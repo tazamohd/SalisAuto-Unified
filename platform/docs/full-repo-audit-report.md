@@ -12,7 +12,7 @@
 | Directory | Identity | State |
 |-----------|----------|-------|
 | `platform/` | Shared rails for the SALIS super app — Identity SSO + Wallet/Ledger | **Active development** (S1.5/S2). Schema complete, wallet services implemented, identity stubs ready. |
-| `gms/` | Business document archive — PowerPoints, Word docs, Excel sheets, screenshots | **Not a codebase.** Contains Arabic marketing plans, training worksheets, customer lists, app screenshots. Two static web files (script.js, style.css). |
+| `gms/` | **SALIS AUTO** — production B2B multi-tenant garage ERP (the supply backbone) | **Production codebase.** Express + React + Drizzle + PG16. 120+ tables, 200+ pages, 65 route files, 20-role RBAC, PayPal/Stripe payments, ZATCA compliance, Arabic RTL, Docker. Plus a `docs/` subfolder with business documents (PPT, Word, Excel). |
 | `fleetco/` | Abandoned Replit Agent PoC — fleet management demo shell | **Dead.** Last commit Dec 5 2025. Zero tests, zero auth, zero working mutations. 84 read-only pages against seeded mock data. |
 
 ---
@@ -53,9 +53,39 @@
 
 **Total: 84 pages, ~200 API endpoints, 0 working mutations.**
 
-### gms/ (Document Archive)
+### gms/ (Production B2B Garage ERP — SALIS AUTO)
 
-Contains: PowerPoint presentations, Word documents, Excel spreadsheets, JPEG screenshots labeled "APP V1", audio/video files, a macOS Bridge.framework binary. Two static web files (script.js, style.css). Zero functional overlap with platform or fleetco.
+| Feature | Status | Scale |
+|---------|--------|-------|
+| Session auth (passport-local + PG store) | COMPLETE | httpOnly cookies, bcrypt |
+| RBAC (20 roles, resource-action matrix) | COMPLETE | Default-deny, tenant isolation |
+| 2FA (TOTP via speakeasy) | COMPLETE | |
+| Core operations (jobs, appointments, estimates, invoices) | COMPLETE | ~15 pages |
+| Customer/Technician/Purchase Agent portals | COMPLETE | ~32 pages |
+| Inventory / Spare Parts / Suppliers | COMPLETE | Full CRUD + reorder |
+| HR (departments, employees, contracts, leave, payroll) | COMPLETE | 15 tables |
+| Payments (PayPal + Stripe) | COMPLETE | With installment plans |
+| ZATCA Phase 1 QR + Phase 2 stubs | COMPLETE | Saudi tax compliance |
+| i18n (7 languages, Arabic RTL) | COMPLETE | i18next + nameAr fields |
+| B2B Parts Network | PARTIAL | Schema + basic routes |
+| Marketing Platform Hub | PARTIAL | Schema + basic routes |
+| AI Chat / Predictive | PARTIAL | OpenAI with graceful degradation |
+| Fleet Management | PARTIAL | Basic CRUD, advanced stubbed |
+| Docker (dev + prod) | COMPLETE | Multi-stage, Caddy, Redis, health checks |
+| Server tests | 42 files | ~30% coverage, 0% client-side |
+
+**Critical gms/ findings:**
+- `@ts-nocheck` on 16 files including RBAC middleware, storage.ts (12K lines), routes.ts (22K lines)
+- Orphaned financial routes with zero auth (not mounted but a time bomb)
+- Zero client-side test coverage (200+ pages)
+- Hardcoded demo passwords with no production guard
+- No CI/CD pipeline
+- Customer portal stores auth in localStorage (XSS risk)
+- 1,789 console.log/error/warn calls — structured logger exists but unused
+- Missing ESLint config
+- Monolith files need decomposition: routes.ts (22K), storage.ts (12K), schema.ts (11K)
+
+**Integration surface for platform/:** gms/ auth.ts (passport-local + bcrypt) is the target for the identity migration (ADR-0003). The migration plan in `platform/docs/salis-identity-migration.md` covers dual-write + opportunistic bcrypt→argon2id rehash.
 
 ---
 
@@ -217,10 +247,18 @@ Contains: PowerPoint presentations, Word documents, Excel spreadsheets, JPEG scr
 - `client/src/pages/` (84 page components)
 - `client/src/components/` (30+ UI components)
 
-### gms/ (document archive)
-- PowerPoint, Word, Excel files
-- JPEG screenshots, audio/video
-- `script.js`, `style.css` (static web)
+### gms/ (production ERP — ~500+ source files)
+- `server/auth.ts`, `server/rbac-config.ts`, `server/rbac-middleware.ts`
+- `server/routes.ts` (22,278 lines), `server/storage.ts` (12,132 lines)
+- `server/routes/` (65 modular route files)
+- `shared/schema.ts` (11,042 lines — 120+ tables)
+- `server/__tests__/` (20 files), `server/routes/__tests__/` (7 files)
+- `client/src/pages/` (~200 pages), `client/src/components/` (~50 components)
+- `server/services/` (email, SMS, blockchain, AI, analytics)
+- `server/integrations/` (Google Calendar, Gmail)
+- `migrations/` (8 SQL files)
+- `e2e/` (3 Playwright specs)
+- `docs/` subfolder (business documents — PPT, Word, Excel, videos)
 
 ---
 
