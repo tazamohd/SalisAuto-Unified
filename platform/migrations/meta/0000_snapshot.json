@@ -1,0 +1,459 @@
+{
+  "id": "0000_init_rails",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.identity_users": {
+      "name": "identity_users",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "kind": { "name": "kind", "type": "identity_user_kind", "primaryKey": false, "notNull": true },
+        "status": { "name": "status", "type": "identity_user_status", "primaryKey": false, "notNull": true, "default": "'pending'" },
+        "email": { "name": "email", "type": "varchar(255)", "primaryKey": false, "notNull": false },
+        "email_verification_status": { "name": "email_verification_status", "type": "identity_verification_status", "primaryKey": false, "notNull": true, "default": "'unverified'" },
+        "phone_e164": { "name": "phone_e164", "type": "varchar(20)", "primaryKey": false, "notNull": false },
+        "phone_verification_status": { "name": "phone_verification_status", "type": "identity_verification_status", "primaryKey": false, "notNull": true, "default": "'unverified'" },
+        "username": { "name": "username", "type": "varchar(64)", "primaryKey": false, "notNull": false },
+        "locale": { "name": "locale", "type": "varchar(16)", "primaryKey": false, "notNull": true, "default": "'ar-SA'" },
+        "consents": { "name": "consents", "type": "jsonb", "primaryKey": false, "notNull": true, "default": "'{}'::jsonb" },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "deleted_at": { "name": "deleted_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "last_seen_at": { "name": "last_seen_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "metadata": { "name": "metadata", "type": "jsonb", "primaryKey": false, "notNull": false }
+      },
+      "indexes": {
+        "identity_users_email_idx": { "name": "identity_users_email_idx", "columns": ["email"], "isUnique": true, "where": "email IS NOT NULL AND deleted_at IS NULL" },
+        "identity_users_phone_idx": { "name": "identity_users_phone_idx", "columns": ["phone_e164"], "isUnique": true, "where": "phone_e164 IS NOT NULL AND deleted_at IS NULL" },
+        "identity_users_username_idx": { "name": "identity_users_username_idx", "columns": ["username"], "isUnique": true, "where": "username IS NOT NULL AND deleted_at IS NULL" },
+        "identity_users_status_idx": { "name": "identity_users_status_idx", "columns": ["status"], "isUnique": false }
+      },
+      "checkConstraints": {
+        "identity_users_phone_e164": { "name": "identity_users_phone_e164", "value": "phone_e164 IS NULL OR phone_e164 ~ '^\\+[1-9][0-9]{6,18}$'" }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_profiles": {
+      "name": "identity_profiles",
+      "schema": "",
+      "columns": {
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": true, "notNull": true },
+        "first_name": { "name": "first_name", "type": "varchar(80)", "primaryKey": false, "notNull": false },
+        "last_name": { "name": "last_name", "type": "varchar(80)", "primaryKey": false, "notNull": false },
+        "display_name": { "name": "display_name", "type": "varchar(160)", "primaryKey": false, "notNull": false },
+        "avatar_url": { "name": "avatar_url", "type": "text", "primaryKey": false, "notNull": false },
+        "country_code": { "name": "country_code", "type": "varchar(2)", "primaryKey": false, "notNull": false },
+        "address": { "name": "address", "type": "jsonb", "primaryKey": false, "notNull": false },
+        "timezone": { "name": "timezone", "type": "varchar(48)", "primaryKey": false, "notNull": false },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {},
+      "checkConstraints": {
+        "identity_profiles_country_iso": { "name": "identity_profiles_country_iso", "value": "country_code IS NULL OR country_code ~ '^[A-Z]{2}$'" }
+      },
+      "foreignKeys": {
+        "identity_profiles_user_id_fkey": { "name": "identity_profiles_user_id_fkey", "tableFrom": "identity_profiles", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_credentials": {
+      "name": "identity_credentials",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "kind": { "name": "kind", "type": "identity_credential_kind", "primaryKey": false, "notNull": true },
+        "secret": { "name": "secret", "type": "text", "primaryKey": false, "notNull": true },
+        "last_used_at": { "name": "last_used_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "expires_at": { "name": "expires_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "revoked_at": { "name": "revoked_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "revoked_reason": { "name": "revoked_reason", "type": "text", "primaryKey": false, "notNull": false },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_credentials_user_kind_idx": { "name": "identity_credentials_user_kind_idx", "columns": ["user_id", "kind"], "isUnique": false },
+        "identity_credentials_one_password_idx": { "name": "identity_credentials_one_password_idx", "columns": ["user_id", "kind"], "isUnique": true, "where": "kind = 'password' AND revoked_at IS NULL" }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_credentials_user_id_fkey": { "name": "identity_credentials_user_id_fkey", "tableFrom": "identity_credentials", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_oauth_accounts": {
+      "name": "identity_oauth_accounts",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "provider": { "name": "provider", "type": "identity_oauth_provider", "primaryKey": false, "notNull": true },
+        "provider_subject": { "name": "provider_subject", "type": "varchar(255)", "primaryKey": false, "notNull": true },
+        "profile": { "name": "profile", "type": "jsonb", "primaryKey": false, "notNull": false },
+        "access_token_cipher": { "name": "access_token_cipher", "type": "text", "primaryKey": false, "notNull": false },
+        "refresh_token_cipher": { "name": "refresh_token_cipher", "type": "text", "primaryKey": false, "notNull": false },
+        "token_expires_at": { "name": "token_expires_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_oauth_provider_subject_idx": { "name": "identity_oauth_provider_subject_idx", "columns": ["provider", "provider_subject"], "isUnique": true },
+        "identity_oauth_user_provider_idx": { "name": "identity_oauth_user_provider_idx", "columns": ["user_id", "provider"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_oauth_accounts_user_id_fkey": { "name": "identity_oauth_accounts_user_id_fkey", "tableFrom": "identity_oauth_accounts", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_kyc": {
+      "name": "identity_kyc",
+      "schema": "",
+      "columns": {
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": true, "notNull": true },
+        "tier": { "name": "tier", "type": "identity_kyc_tier", "primaryKey": false, "notNull": true, "default": "'none'" },
+        "national_id_cipher": { "name": "national_id_cipher", "type": "text", "primaryKey": false, "notNull": false },
+        "national_id_country": { "name": "national_id_country", "type": "varchar(2)", "primaryKey": false, "notNull": false },
+        "nafath_verified_at": { "name": "nafath_verified_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "absher_verified_at": { "name": "absher_verified_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "iban_cipher": { "name": "iban_cipher", "type": "text", "primaryKey": false, "notNull": false },
+        "iban_verified_at": { "name": "iban_verified_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "review_notes": { "name": "review_notes", "type": "text", "primaryKey": false, "notNull": false },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_kyc_tier_idx": { "name": "identity_kyc_tier_idx", "columns": ["tier"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_kyc_user_id_fkey": { "name": "identity_kyc_user_id_fkey", "tableFrom": "identity_kyc", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_roles": {
+      "name": "identity_roles",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "slug": { "name": "slug", "type": "varchar(64)", "primaryKey": false, "notNull": true },
+        "name": { "name": "name", "type": "varchar(160)", "primaryKey": false, "notNull": true },
+        "description": { "name": "description", "type": "text", "primaryKey": false, "notNull": false },
+        "permissions": { "name": "permissions", "type": "jsonb", "primaryKey": false, "notNull": true, "default": "'{}'::jsonb" },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_roles_slug_idx": { "name": "identity_roles_slug_idx", "columns": ["slug"], "isUnique": true }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_user_roles": {
+      "name": "identity_user_roles",
+      "schema": "",
+      "columns": {
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "role_id": { "name": "role_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "granted_by_user_id": { "name": "granted_by_user_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "granted_at": { "name": "granted_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "expires_at": { "name": "expires_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false }
+      },
+      "indexes": {
+        "identity_user_roles_pk": { "name": "identity_user_roles_pk", "columns": ["user_id", "role_id"], "isUnique": true }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_user_roles_user_id_fkey": { "name": "identity_user_roles_user_id_fkey", "tableFrom": "identity_user_roles", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" },
+        "identity_user_roles_role_id_fkey": { "name": "identity_user_roles_role_id_fkey", "tableFrom": "identity_user_roles", "tableTo": "identity_roles", "columnsFrom": ["role_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_sessions": {
+      "name": "identity_sessions",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "kind": { "name": "kind", "type": "identity_session_kind", "primaryKey": false, "notNull": true },
+        "token_hash": { "name": "token_hash", "type": "varchar(128)", "primaryKey": false, "notNull": true },
+        "client_id": { "name": "client_id", "type": "varchar(64)", "primaryKey": false, "notNull": true },
+        "device_id": { "name": "device_id", "type": "varchar(128)", "primaryKey": false, "notNull": false },
+        "user_agent": { "name": "user_agent", "type": "text", "primaryKey": false, "notNull": false },
+        "ip_address": { "name": "ip_address", "type": "varchar(64)", "primaryKey": false, "notNull": false },
+        "two_fa_satisfied_at": { "name": "two_fa_satisfied_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "last_active_at": { "name": "last_active_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "expires_at": { "name": "expires_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true },
+        "revoked_at": { "name": "revoked_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "revoked_reason": { "name": "revoked_reason", "type": "text", "primaryKey": false, "notNull": false },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_sessions_token_hash_idx": { "name": "identity_sessions_token_hash_idx", "columns": ["token_hash"], "isUnique": true },
+        "identity_sessions_user_active_idx": { "name": "identity_sessions_user_active_idx", "columns": ["user_id", "last_active_at"], "isUnique": false, "where": "revoked_at IS NULL" },
+        "identity_sessions_expiry_idx": { "name": "identity_sessions_expiry_idx", "columns": ["expires_at"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_sessions_user_id_fkey": { "name": "identity_sessions_user_id_fkey", "tableFrom": "identity_sessions", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_audit_log": {
+      "name": "identity_audit_log",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "actor_user_id": { "name": "actor_user_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "event": { "name": "event", "type": "identity_audit_event", "primaryKey": false, "notNull": true },
+        "detail": { "name": "detail", "type": "jsonb", "primaryKey": false, "notNull": false },
+        "ip_address": { "name": "ip_address", "type": "varchar(64)", "primaryKey": false, "notNull": false },
+        "user_agent": { "name": "user_agent", "type": "text", "primaryKey": false, "notNull": false },
+        "occurred_at": { "name": "occurred_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_audit_log_user_time_idx": { "name": "identity_audit_log_user_time_idx", "columns": ["user_id", "occurred_at"], "isUnique": false },
+        "identity_audit_log_event_time_idx": { "name": "identity_audit_log_event_time_idx", "columns": ["event", "occurred_at"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_audit_log_user_id_fkey": { "name": "identity_audit_log_user_id_fkey", "tableFrom": "identity_audit_log", "tableTo": "identity_users", "columnsFrom": ["user_id"], "columnsTo": ["id"], "onDelete": "set null", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.identity_salis_link": {
+      "name": "identity_salis_link",
+      "schema": "",
+      "columns": {
+        "identity_user_id": { "name": "identity_user_id", "type": "uuid", "primaryKey": true, "notNull": true },
+        "salis_user_id": { "name": "salis_user_id", "type": "text", "primaryKey": false, "notNull": true },
+        "salis_garage_id": { "name": "salis_garage_id", "type": "text", "primaryKey": false, "notNull": false },
+        "linked_at": { "name": "linked_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "identity_salis_link_salis_user_idx": { "name": "identity_salis_link_salis_user_idx", "columns": ["salis_user_id"], "isUnique": true }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "identity_salis_link_identity_user_id_fkey": { "name": "identity_salis_link_identity_user_id_fkey", "tableFrom": "identity_salis_link", "tableTo": "identity_users", "columnsFrom": ["identity_user_id"], "columnsTo": ["id"], "onDelete": "cascade", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.wallet_accounts": {
+      "name": "wallet_accounts",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "owner_kind": { "name": "owner_kind", "type": "wallet_account_owner_kind", "primaryKey": false, "notNull": true },
+        "owner_id": { "name": "owner_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "kind": { "name": "kind", "type": "wallet_account_kind", "primaryKey": false, "notNull": true },
+        "currency": { "name": "currency", "type": "varchar(3)", "primaryKey": false, "notNull": true },
+        "balance_cached": { "name": "balance_cached", "type": "bigint", "primaryKey": false, "notNull": true, "default": "0" },
+        "min_balance": { "name": "min_balance", "type": "bigint", "primaryKey": false, "notNull": false },
+        "frozen_at": { "name": "frozen_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "frozen_reason": { "name": "frozen_reason", "type": "text", "primaryKey": false, "notNull": false },
+        "metadata": { "name": "metadata", "type": "jsonb", "primaryKey": false, "notNull": false },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "wallet_accounts_owner_kind_currency_idx": { "name": "wallet_accounts_owner_kind_currency_idx", "columns": ["owner_kind", "owner_id", "kind", "currency"], "isUnique": true },
+        "wallet_accounts_owner_idx": { "name": "wallet_accounts_owner_idx", "columns": ["owner_kind", "owner_id"], "isUnique": false }
+      },
+      "checkConstraints": {
+        "wallet_accounts_currency_iso": { "name": "wallet_accounts_currency_iso", "value": "currency ~ '^[A-Z]{3}$'" }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.wallet_transactions": {
+      "name": "wallet_transactions",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "kind": { "name": "kind", "type": "wallet_tx_kind", "primaryKey": false, "notNull": true },
+        "status": { "name": "status", "type": "wallet_tx_status", "primaryKey": false, "notNull": true, "default": "'pending'" },
+        "amount_minor": { "name": "amount_minor", "type": "bigint", "primaryKey": false, "notNull": true },
+        "currency": { "name": "currency", "type": "varchar(3)", "primaryKey": false, "notNull": true },
+        "idempotency_key": { "name": "idempotency_key", "type": "varchar(128)", "primaryKey": false, "notNull": true },
+        "origin_app": { "name": "origin_app", "type": "varchar(32)", "primaryKey": false, "notNull": true },
+        "origin_ref_kind": { "name": "origin_ref_kind", "type": "varchar(32)", "primaryKey": false, "notNull": false },
+        "origin_ref_id": { "name": "origin_ref_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "memo": { "name": "memo", "type": "text", "primaryKey": false, "notNull": false },
+        "reverses_tx_id": { "name": "reverses_tx_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "reversed_by_tx_id": { "name": "reversed_by_tx_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "initiated_by_user_id": { "name": "initiated_by_user_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "posted_at": { "name": "posted_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": false },
+        "metadata": { "name": "metadata", "type": "jsonb", "primaryKey": false, "notNull": false },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "wallet_tx_idempotency_idx": { "name": "wallet_tx_idempotency_idx", "columns": ["origin_app", "idempotency_key"], "isUnique": true },
+        "wallet_tx_origin_ref_idx": { "name": "wallet_tx_origin_ref_idx", "columns": ["origin_ref_kind", "origin_ref_id"], "isUnique": false },
+        "wallet_tx_status_idx": { "name": "wallet_tx_status_idx", "columns": ["status"], "isUnique": false },
+        "wallet_tx_posted_at_idx": { "name": "wallet_tx_posted_at_idx", "columns": ["posted_at"], "isUnique": false }
+      },
+      "checkConstraints": {
+        "wallet_tx_amount_non_negative": { "name": "wallet_tx_amount_non_negative", "value": "amount_minor >= 0" },
+        "wallet_tx_currency_iso": { "name": "wallet_tx_currency_iso", "value": "currency ~ '^[A-Z]{3}$'" }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.wallet_journal_lines": {
+      "name": "wallet_journal_lines",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "tx_id": { "name": "tx_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "seq": { "name": "seq", "type": "integer", "primaryKey": false, "notNull": true },
+        "account_id": { "name": "account_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "direction": { "name": "direction", "type": "wallet_journal_direction", "primaryKey": false, "notNull": true },
+        "amount_minor": { "name": "amount_minor", "type": "bigint", "primaryKey": false, "notNull": true },
+        "currency": { "name": "currency", "type": "varchar(3)", "primaryKey": false, "notNull": true },
+        "memo": { "name": "memo", "type": "text", "primaryKey": false, "notNull": false },
+        "posted_at": { "name": "posted_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "wallet_journal_lines_tx_seq_idx": { "name": "wallet_journal_lines_tx_seq_idx", "columns": ["tx_id", "seq"], "isUnique": true },
+        "wallet_journal_lines_account_idx": { "name": "wallet_journal_lines_account_idx", "columns": ["account_id", "posted_at"], "isUnique": false },
+        "wallet_journal_lines_tx_idx": { "name": "wallet_journal_lines_tx_idx", "columns": ["tx_id"], "isUnique": false }
+      },
+      "checkConstraints": {
+        "wallet_journal_lines_amount_positive": { "name": "wallet_journal_lines_amount_positive", "value": "amount_minor > 0" },
+        "wallet_journal_lines_currency_iso": { "name": "wallet_journal_lines_currency_iso", "value": "currency ~ '^[A-Z]{3}$'" }
+      },
+      "foreignKeys": {
+        "wallet_journal_lines_tx_id_fkey": { "name": "wallet_journal_lines_tx_id_fkey", "tableFrom": "wallet_journal_lines", "tableTo": "wallet_transactions", "columnsFrom": ["tx_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" },
+        "wallet_journal_lines_account_id_fkey": { "name": "wallet_journal_lines_account_id_fkey", "tableFrom": "wallet_journal_lines", "tableTo": "wallet_accounts", "columnsFrom": ["account_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.wallet_external_movements": {
+      "name": "wallet_external_movements",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "rail": { "name": "rail", "type": "wallet_external_rail", "primaryKey": false, "notNull": true },
+        "rail_op": { "name": "rail_op", "type": "varchar(32)", "primaryKey": false, "notNull": true },
+        "external_ref_id": { "name": "external_ref_id", "type": "varchar(128)", "primaryKey": false, "notNull": true },
+        "wallet_tx_id": { "name": "wallet_tx_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "amount_minor": { "name": "amount_minor", "type": "bigint", "primaryKey": false, "notNull": true },
+        "currency": { "name": "currency", "type": "varchar(3)", "primaryKey": false, "notNull": true },
+        "rail_status": { "name": "rail_status", "type": "varchar(32)", "primaryKey": false, "notNull": true },
+        "rail_payload": { "name": "rail_payload", "type": "jsonb", "primaryKey": false, "notNull": false },
+        "occurred_at": { "name": "occurred_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "wallet_external_movements_ref_idx": { "name": "wallet_external_movements_ref_idx", "columns": ["rail", "rail_op", "external_ref_id"], "isUnique": true },
+        "wallet_external_movements_tx_idx": { "name": "wallet_external_movements_tx_idx", "columns": ["wallet_tx_id"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "wallet_external_movements_wallet_tx_id_fkey": { "name": "wallet_external_movements_wallet_tx_id_fkey", "tableFrom": "wallet_external_movements", "tableTo": "wallet_transactions", "columnsFrom": ["wallet_tx_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.wallet_holds": {
+      "name": "wallet_holds",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "user_id": { "name": "user_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "account_id": { "name": "account_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "amount_minor": { "name": "amount_minor", "type": "bigint", "primaryKey": false, "notNull": true },
+        "currency": { "name": "currency", "type": "varchar(3)", "primaryKey": false, "notNull": true },
+        "authorize_tx_id": { "name": "authorize_tx_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "resolve_tx_id": { "name": "resolve_tx_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "status": { "name": "status", "type": "wallet_hold_status", "primaryKey": false, "notNull": true, "default": "'active'" },
+        "expires_at": { "name": "expires_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true },
+        "origin_app": { "name": "origin_app", "type": "varchar(32)", "primaryKey": false, "notNull": true },
+        "origin_ref_kind": { "name": "origin_ref_kind", "type": "varchar(32)", "primaryKey": false, "notNull": false },
+        "origin_ref_id": { "name": "origin_ref_id", "type": "uuid", "primaryKey": false, "notNull": false },
+        "created_at": { "name": "created_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" },
+        "updated_at": { "name": "updated_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "wallet_holds_user_idx": { "name": "wallet_holds_user_idx", "columns": ["user_id", "status"], "isUnique": false },
+        "wallet_holds_expires_idx": { "name": "wallet_holds_expires_idx", "columns": ["expires_at", "status"], "isUnique": false },
+        "wallet_holds_origin_idx": { "name": "wallet_holds_origin_idx", "columns": ["origin_app", "origin_ref_kind", "origin_ref_id"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "wallet_holds_account_id_fkey": { "name": "wallet_holds_account_id_fkey", "tableFrom": "wallet_holds", "tableTo": "wallet_accounts", "columnsFrom": ["account_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" },
+        "wallet_holds_authorize_tx_id_fkey": { "name": "wallet_holds_authorize_tx_id_fkey", "tableFrom": "wallet_holds", "tableTo": "wallet_transactions", "columnsFrom": ["authorize_tx_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" },
+        "wallet_holds_resolve_tx_id_fkey": { "name": "wallet_holds_resolve_tx_id_fkey", "tableFrom": "wallet_holds", "tableTo": "wallet_transactions", "columnsFrom": ["resolve_tx_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.wallet_reconciliations": {
+      "name": "wallet_reconciliations",
+      "schema": "",
+      "columns": {
+        "id": { "name": "id", "type": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        "run_id": { "name": "run_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "account_id": { "name": "account_id", "type": "uuid", "primaryKey": false, "notNull": true },
+        "cached_balance": { "name": "cached_balance", "type": "bigint", "primaryKey": false, "notNull": true },
+        "derived_balance": { "name": "derived_balance", "type": "bigint", "primaryKey": false, "notNull": true },
+        "delta": { "name": "delta", "type": "bigint", "primaryKey": false, "notNull": true },
+        "status": { "name": "status", "type": "wallet_reconciliation_status", "primaryKey": false, "notNull": true },
+        "notes": { "name": "notes", "type": "text", "primaryKey": false, "notNull": false },
+        "ran_at": { "name": "ran_at", "type": "timestamp with time zone", "primaryKey": false, "notNull": true, "default": "now()" }
+      },
+      "indexes": {
+        "wallet_reconciliations_run_idx": { "name": "wallet_reconciliations_run_idx", "columns": ["run_id"], "isUnique": false },
+        "wallet_reconciliations_drift_idx": { "name": "wallet_reconciliations_drift_idx", "columns": ["status", "ran_at"], "isUnique": false }
+      },
+      "checkConstraints": {},
+      "foreignKeys": {
+        "wallet_reconciliations_account_id_fkey": { "name": "wallet_reconciliations_account_id_fkey", "tableFrom": "wallet_reconciliations", "tableTo": "wallet_accounts", "columnsFrom": ["account_id"], "columnsTo": ["id"], "onDelete": "restrict", "onUpdate": "no action" }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    }
+  },
+  "enums": {
+    "public.identity_user_kind": { "name": "identity_user_kind", "schema": "public", "values": ["consumer", "garage_staff", "supplier", "fleet_admin", "driver", "platform_staff"] },
+    "public.identity_user_status": { "name": "identity_user_status", "schema": "public", "values": ["pending", "active", "suspended", "locked", "deleted"] },
+    "public.identity_verification_status": { "name": "identity_verification_status", "schema": "public", "values": ["unverified", "pending", "verified", "failed"] },
+    "public.identity_credential_kind": { "name": "identity_credential_kind", "schema": "public", "values": ["password", "totp", "webauthn", "recovery_code"] },
+    "public.identity_oauth_provider": { "name": "identity_oauth_provider", "schema": "public", "values": ["apple", "google", "nafath", "absher", "microsoft"] },
+    "public.identity_session_kind": { "name": "identity_session_kind", "schema": "public", "values": ["web_cookie", "mobile_refresh", "service_token"] },
+    "public.identity_kyc_tier": { "name": "identity_kyc_tier", "schema": "public", "values": ["none", "tier1", "tier2", "tier3"] },
+    "public.identity_audit_event": { "name": "identity_audit_event", "schema": "public", "values": ["login_success", "login_failure", "logout", "password_changed", "password_reset_requested", "totp_enabled", "totp_disabled", "oauth_linked", "oauth_unlinked", "kyc_submitted", "kyc_verified", "kyc_rejected", "role_granted", "role_revoked", "session_revoked", "user_suspended", "user_reactivated", "user_deleted"] },
+    "public.wallet_account_owner_kind": { "name": "wallet_account_owner_kind", "schema": "public", "values": ["user", "garage", "supplier", "fleet", "platform", "external"] },
+    "public.wallet_account_kind": { "name": "wallet_account_kind", "schema": "public", "values": ["cash", "hold", "payable", "receivable", "reward", "revenue", "expense", "suspense"] },
+    "public.wallet_journal_direction": { "name": "wallet_journal_direction", "schema": "public", "values": ["debit", "credit"] },
+    "public.wallet_tx_kind": { "name": "wallet_tx_kind", "schema": "public", "values": ["topup", "withdraw", "transfer", "booking_authorize", "booking_capture", "booking_release", "payout", "refund", "fee", "reward_grant", "reward_redeem", "adjustment", "reversal"] },
+    "public.wallet_tx_status": { "name": "wallet_tx_status", "schema": "public", "values": ["pending", "posted", "reversed", "failed"] },
+    "public.wallet_external_rail": { "name": "wallet_external_rail", "schema": "public", "values": ["stripe", "paypal", "mada", "stc_pay", "apple_pay", "google_pay", "sadad", "bank_transfer", "manual"] },
+    "public.wallet_hold_status": { "name": "wallet_hold_status", "schema": "public", "values": ["active", "captured", "released", "expired"] },
+    "public.wallet_reconciliation_status": { "name": "wallet_reconciliation_status", "schema": "public", "values": ["ok", "drift", "frozen"] }
+  },
+  "schemas": {},
+  "sequences": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  }
+}

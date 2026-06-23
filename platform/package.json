@@ -1,0 +1,29 @@
+{
+  "name": "@salis/platform",
+  "version": "0.1.0",
+  "description": "Shared rails for the SALIS super app — Identity, Wallet, and future rails",
+  "type": "module",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "bcryptjs": "^3.0.3",
+    "drizzle-orm": "^0.39.1",
+    "otpauth": "^9.5.1",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "20.16.11",
+    "@types/pg": "^8.11.10",
+    "drizzle-kit": "^0.30.4",
+    "tsx": "^4.19.1",
+    "typescript": "5.6.3"
+  }
+}
