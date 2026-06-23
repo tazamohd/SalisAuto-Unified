@@ -1,4 +1,4 @@
-import { eq, sql, and, isNull } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import {
   walletAccounts,
@@ -6,7 +6,7 @@ import {
   walletReconciliations,
 } from "../schema/wallet";
 import type { Uuid, ReconcileResult } from "./types";
-import { WalletError } from "./errors";
+import { freezeAccount } from "./accounts";
 
 interface ReconcileOptions {
   accountIds?: readonly Uuid[];
@@ -83,6 +83,8 @@ export async function reconcileAccounts(
             updatedAt: new Date(),
           })
           .where(eq(walletAccounts.id, account.id));
+
+        await freezeAccount(db, account.id, "reconciliation_drift");
       }
     }
 

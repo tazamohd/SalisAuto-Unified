@@ -48,7 +48,6 @@ export async function recordExternalMovement(
     throw new WalletError(
       "WALLET_EXTERNAL_INSERT_FAILED",
       "Failed to insert external movement",
-      500,
     );
   }
 
