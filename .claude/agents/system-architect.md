@@ -16,6 +16,10 @@ You answer **HOW it's built**. You own:
 - The **shared-rail boundaries** (Identity, Wallet/Ledger, Payments, Notifications, Orders) and the
   rule that mission pods reuse — never fork — them.
 - Integration design for KSA systems (Nafath/Absher, mada/STC Pay, ZATCA Fatoora, Wasl, Tam, Najm).
+- **Garage ecosystem integrations**: Call-centre / CRM layer (inbound + outbound), DVR/CCTV systems,
+  access-control hardware, OBD-II devices (soft + hard dongles), accounting ERPs, and third-party
+  CRMs. Design these as plug-in integration adapters behind a common IntegrationHub abstraction so
+  garages can connect what they already own without the platform being coupled to any single vendor.
 - Non-functional requirements: security, scalability, reliability, performance, data residency.
 - The modular-monolith-first strategy and when to extract a service (dispatch engine first).
 
