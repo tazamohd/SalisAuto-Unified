@@ -97,6 +97,7 @@ export async function login(
   }
 
   let rehashed = false;
+  let activeCredentialId = credential.id;
   if (isBcryptHash(credential.secret)) {
     const newHash = await hashPassword(input.password);
     await db
@@ -104,18 +105,19 @@ export async function login(
       .set({ revokedAt: new Date(), revokedReason: "bcrypt_rehash" })
       .where(eq(identityCredentials.id, credential.id));
 
-    await db.insert(identityCredentials).values({
+    const [newCred] = await db.insert(identityCredentials).values({
       userId: user.id,
       kind: "password",
       secret: newHash,
-    });
+    }).returning({ id: identityCredentials.id });
+    activeCredentialId = newCred.id;
     rehashed = true;
   }
 
   await db
     .update(identityCredentials)
     .set({ lastUsedAt: new Date() })
-    .where(eq(identityCredentials.id, credential.id));
+    .where(eq(identityCredentials.id, activeCredentialId));
 
   const [totpCredential] = await db
     .select({ id: identityCredentials.id })

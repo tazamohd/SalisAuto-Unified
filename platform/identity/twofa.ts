@@ -1,4 +1,4 @@
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, isNull, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as OTPAuth from "otpauth";
 import {
@@ -134,15 +134,16 @@ export async function verifyTwoFactor(
 ): Promise<LoginResult> {
   const challengeHash = hashToken(input.challengeToken);
 
-  const users = await db
+  const [user] = await db
     .select()
     .from(identityUsers)
-    .where(isNull(identityUsers.deletedAt));
-
-  const user = users.find((u) => {
-    const meta = u.metadata as Record<string, unknown> | null;
-    return meta?.twofa_challenge_hash === challengeHash;
-  });
+    .where(
+      and(
+        sql`${identityUsers.metadata}->>'twofa_challenge_hash' = ${challengeHash}`,
+        isNull(identityUsers.deletedAt),
+      ),
+    )
+    .limit(1);
 
   if (!user) throw new InvalidTwoFactorError();
 
@@ -207,19 +208,23 @@ export async function verifyTwoFactor(
 
   if (!verified) throw new InvalidTwoFactorError();
 
+  const metaRaw = user.metadata as Record<string, unknown>;
+  const cleanedMeta: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(metaRaw)) {
+    if (!key.startsWith("twofa_challenge_")) {
+      cleanedMeta[key] = value;
+    }
+  }
+
+  const rehashed = !!(meta.twofa_challenge_rehashed);
+
   await db
     .update(identityUsers)
     .set({
-      metadata: {
-        ...(user.metadata as Record<string, unknown>),
-        twofa_challenge_hash: null,
-        twofa_challenge_expires: null,
-      },
+      metadata: cleanedMeta,
       updatedAt: new Date(),
     })
     .where(eq(identityUsers.id, user.id));
-
-  const rehashed = !!(meta.twofa_challenge_rehashed);
 
   await writeAuditLog(db, "login_success", user.id, user.id, {
     twofa: true,

@@ -32,8 +32,11 @@ import {
   freezeAccount as freezeAccountImpl,
   unfreezeAccount as unfreezeAccountImpl,
   getBalance as getBalanceImpl,
+  getAccount as getAccountImpl,
 } from "./accounts";
 import { recordExternalMovement as recordExternalMovementImpl } from "./external/record";
+import { eq } from "drizzle-orm";
+import { walletTransactions, walletHolds } from "../schema/wallet";
 import { reconcileAccounts as reconcileAccountsImpl } from "./reconcile";
 import { sweepExpiredHolds as sweepExpiredHoldsImpl } from "./sweeper";
 import type {
@@ -102,10 +105,10 @@ export async function openAccount(
  * decide whether the absence is an error in their domain).
  */
 export async function getAccount(
-  _db: WalletDb,
-  _accountId: Uuid,
+  db: WalletDb,
+  accountId: Uuid,
 ): Promise<Account | null> {
-  throw new NotImplementedError("getAccount");
+  return getAccountImpl(db as any, accountId);
 }
 
 /**
@@ -215,10 +218,15 @@ export async function postTransaction(
  * Returns null if not found.
  */
 export async function getTransaction(
-  _db: WalletDb,
-  _transactionId: Uuid,
+  db: WalletDb,
+  transactionId: Uuid,
 ): Promise<Transaction | null> {
-  throw new NotImplementedError("getTransaction");
+  const [tx] = await (db as any)
+    .select()
+    .from(walletTransactions)
+    .where(eq(walletTransactions.id, transactionId))
+    .limit(1);
+  return tx ?? null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -288,10 +296,15 @@ export async function releaseHold(
  * Read a hold by id. Returns null if not found.
  */
 export async function getHold(
-  _db: WalletDb,
-  _holdId: Uuid,
+  db: WalletDb,
+  holdId: Uuid,
 ): Promise<Hold | null> {
-  throw new NotImplementedError("getHold");
+  const [hold] = await (db as any)
+    .select()
+    .from(walletHolds)
+    .where(eq(walletHolds.id, holdId))
+    .limit(1);
+  return hold ?? null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

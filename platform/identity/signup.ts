@@ -112,8 +112,7 @@ export async function signup(
   if (normalizedEmail) pendingVerifications.push("email");
   if (input.phone) pendingVerifications.push("phone");
 
-  await writeAuditLog(db, "login_success", user.id, user.id, {
-    action: "signup",
+  await writeAuditLog(db, "signup", user.id, user.id, {
     email: normalizedEmail ?? null,
     phone: input.phone ?? null,
     kind: input.kind,

@@ -432,6 +432,7 @@ export const identitySessions = pgTable(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const auditEvent = pgEnum("identity_audit_event", [
+  "signup",
   "login_success",
   "login_failure",
   "logout",

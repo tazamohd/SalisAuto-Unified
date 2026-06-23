@@ -96,39 +96,24 @@ export async function oauthCallback(
   db: NodePgDatabase,
   input: OAuthCallbackInput,
 ): Promise<LoginResult> {
-  const [nonceRow] = await db
-    .select()
-    .from(identityOauthAccounts)
+  const consumed = await db
+    .update(identityOauthAccounts)
+    .set({
+      profile: sql`${identityOauthAccounts.profile} || jsonb_build_object('consumedAt', to_jsonb(now()::text))`,
+      updatedAt: new Date(),
+    })
     .where(
       and(
         eq(identityOauthAccounts.provider, input.provider),
         eq(identityOauthAccounts.userId, "00000000-0000-0000-0000-000000000000"),
         sql`${identityOauthAccounts.profile}->>'type' = 'oauth_nonce'`,
         sql`${identityOauthAccounts.profile}->>'state' = ${input.state}`,
-      ),
-    )
-    .limit(1);
-
-  if (!nonceRow) throw new OAuthError("state_mismatch");
-
-  const profile = nonceRow.profile as Record<string, unknown>;
-  if (profile.consumedAt) throw new OAuthError("nonce_replay");
-
-  const updated = await db
-    .update(identityOauthAccounts)
-    .set({
-      profile: { ...profile, consumedAt: new Date().toISOString() },
-      updatedAt: new Date(),
-    })
-    .where(
-      and(
-        eq(identityOauthAccounts.id, nonceRow.id),
         sql`${identityOauthAccounts.profile}->>'consumedAt' IS NULL`,
       ),
     )
     .returning({ id: identityOauthAccounts.id });
 
-  if (updated.length === 0) throw new OAuthError("nonce_replay");
+  if (consumed.length === 0) throw new OAuthError("state_mismatch");
 
   const providerProfile = await exchangeCodeForProfile(input.provider, input.code);
   if (!providerProfile.email) throw new OAuthError("email_unverified");
@@ -172,7 +157,7 @@ export async function oauthCallback(
       .limit(1);
 
     if (existingUser) {
-      userId = existingUser.id;
+      throw new OAuthError("email_already_registered");
     } else {
       const [newUser] = await db
         .insert(identityUsers)

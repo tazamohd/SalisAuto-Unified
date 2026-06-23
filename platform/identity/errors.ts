@@ -112,9 +112,9 @@ export class SessionError extends IdentityError {
  * consumed nonce, provider error, or unverified email from the provider.
  */
 export class OAuthError extends IdentityError {
-  readonly reason: "state_mismatch" | "nonce_replay" | "provider_error" | "email_unverified";
+  readonly reason: "state_mismatch" | "nonce_replay" | "provider_error" | "email_unverified" | "email_already_registered";
   constructor(reason: OAuthError["reason"], options?: ErrorOptions) {
-    super("IDENTITY_OAUTH", `OAuth failed: ${reason}`, 401, options);
+    super("IDENTITY_OAUTH", `OAuth failed: ${reason}`, reason === "email_already_registered" ? 409 : 401, options);
     this.reason = reason;
   }
 }

@@ -9,6 +9,7 @@ import type { User, Uuid } from "./types";
 import { UserNotFoundError } from "./errors";
 import { revokeAllSessions } from "./sessions";
 import { writeAuditLog } from "./audit";
+import { hashToken } from "./crypto";
 
 export async function getUser(
   db: NodePgDatabase,
@@ -47,8 +48,8 @@ export async function deleteUser(
   if (!user) throw new UserNotFoundError(userId);
 
   await writeAuditLog(db, "user_deleted", userId, actorUserId, {
-    email_hash: user.email ? Buffer.from(user.email).toString("base64") : null,
-    phone_hash: user.phoneE164 ? Buffer.from(user.phoneE164).toString("base64") : null,
+    email_hash: user.email ? hashToken(user.email) : null,
+    phone_hash: user.phoneE164 ? hashToken(user.phoneE164) : null,
   });
 
   await revokeAllSessions(db, userId, "user_deleted");

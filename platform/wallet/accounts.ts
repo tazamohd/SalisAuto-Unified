@@ -356,3 +356,20 @@ export async function getAccountsByOwner(
     throw mapPostgresError(err);
   }
 }
+
+export async function getAccount(
+  db: NodePgDatabase,
+  accountId: string,
+): Promise<Account | null> {
+  try {
+    const [account] = await db
+      .select()
+      .from(walletAccounts)
+      .where(eq(walletAccounts.id, accountId))
+      .limit(1);
+
+    return account ?? null;
+  } catch (err) {
+    throw mapPostgresError(err);
+  }
+}
