@@ -21,6 +21,21 @@
  */
 
 import { NotImplementedError } from "./errors";
+import {
+  authorizeHold as authorizeHoldImpl,
+  captureHold as captureHoldImpl,
+  releaseHold as releaseHoldImpl,
+} from "./holds";
+import { postTransaction as postTransactionImpl } from "./postTransaction";
+import {
+  openAccount as openAccountImpl,
+  freezeAccount as freezeAccountImpl,
+  unfreezeAccount as unfreezeAccountImpl,
+  getBalance as getBalanceImpl,
+} from "./accounts";
+import { recordExternalMovement as recordExternalMovementImpl } from "./external/record";
+import { reconcileAccounts as reconcileAccountsImpl } from "./reconcile";
+import { sweepExpiredHolds as sweepExpiredHoldsImpl } from "./sweeper";
 import type {
   Account,
   Transaction,
@@ -44,6 +59,10 @@ import type {
 export * from "./types";
 export * from "./errors";
 export { scrubRailPayload, payloadContainsCardData } from "./external/scrub";
+export { getAccountsByOwner } from "./accounts";
+export type { AccountBalance } from "./accounts";
+export { reconcileAccounts } from "./reconcile";
+export { sweepExpiredHolds } from "./sweeper";
 
 /**
  * Opaque database client interface. The implementation will accept either a
@@ -72,10 +91,10 @@ export type WalletDb = unknown;
  * Throws: none on success. Wraps DB errors via `mapPostgresError`.
  */
 export async function openAccount(
-  _db: WalletDb,
-  _input: OpenAccountInput,
+  db: WalletDb,
+  input: OpenAccountInput,
 ): Promise<Account> {
-  throw new NotImplementedError("openAccount");
+  return openAccountImpl(db as any, input);
 }
 
 /**
@@ -98,12 +117,13 @@ export async function getAccount(
  * into identity for this; reviewed by security-lead).
  */
 export async function freezeAccount(
-  _db: WalletDb,
-  _accountId: Uuid,
-  _reason: string,
+  db: WalletDb,
+  accountId: Uuid,
+  reason: string,
   _actorUserId: Uuid,
 ): Promise<Account> {
-  throw new NotImplementedError("freezeAccount");
+  // TODO: audit log with actorUserId once identity_audit_log writer is wired
+  return freezeAccountImpl(db as any, accountId, reason);
 }
 
 /**
@@ -111,11 +131,12 @@ export async function freezeAccount(
  * grants `wallet.unfreeze`. Audited.
  */
 export async function unfreezeAccount(
-  _db: WalletDb,
-  _accountId: Uuid,
+  db: WalletDb,
+  accountId: Uuid,
   _actorUserId: Uuid,
 ): Promise<Account> {
-  throw new NotImplementedError("unfreezeAccount");
+  // TODO: verify actorUserId has wallet.unfreeze role once RBAC is wired
+  return unfreezeAccountImpl(db as any, accountId);
 }
 
 /**
@@ -127,10 +148,11 @@ export async function unfreezeAccount(
  * immediately as drift.
  */
 export async function getBalance(
-  _db: WalletDb,
-  _accountId: Uuid,
+  db: WalletDb,
+  accountId: Uuid,
 ): Promise<MinorAmount> {
-  throw new NotImplementedError("getBalance");
+  const result = await getBalanceImpl(db as any, accountId);
+  return result.actualBalance as MinorAmount;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -182,10 +204,10 @@ export async function getBalance(
  *   - `AccountNotFoundError`
  */
 export async function postTransaction(
-  _db: WalletDb,
-  _input: PostTxInput,
+  db: WalletDb,
+  input: PostTxInput,
 ): Promise<PostTxResult> {
-  throw new NotImplementedError("postTransaction");
+  return postTransactionImpl(db as Parameters<typeof postTransactionImpl>[0], input);
 }
 
 /**
@@ -216,10 +238,10 @@ export async function getTransaction(
  * captured/released first.
  */
 export async function authorizeHold(
-  _db: WalletDb,
-  _input: AuthorizeHoldInput,
+  db: WalletDb,
+  input: AuthorizeHoldInput,
 ): Promise<AuthorizeHoldResult> {
-  throw new NotImplementedError("authorizeHold");
+  return authorizeHoldImpl(db as any, input);
 }
 
 /**
@@ -234,10 +256,10 @@ export async function authorizeHold(
  * Throws `HoldStateError` if the hold is not currently `active`.
  */
 export async function captureHold(
-  _db: WalletDb,
-  _input: CaptureHoldInput,
+  db: WalletDb,
+  input: CaptureHoldInput,
 ): Promise<CaptureHoldResult> {
-  throw new NotImplementedError("captureHold");
+  return captureHoldImpl(db as any, input);
 }
 
 /**
@@ -256,10 +278,10 @@ export async function captureHold(
  *     `reason='auto_expired'`)
  */
 export async function releaseHold(
-  _db: WalletDb,
-  _input: ReleaseHoldInput,
+  db: WalletDb,
+  input: ReleaseHoldInput,
 ): Promise<ReleaseHoldResult> {
-  throw new NotImplementedError("releaseHold");
+  return releaseHoldImpl(db as any, input);
 }
 
 /**
@@ -290,10 +312,10 @@ export async function getHold(
  * function; the caller should treat that as success.
  */
 export async function recordExternalMovement(
-  _db: WalletDb,
-  _input: RecordExternalMovementInput,
+  db: WalletDb,
+  input: RecordExternalMovementInput,
 ): Promise<RecordExternalMovementResult> {
-  throw new NotImplementedError("recordExternalMovement");
+  return recordExternalMovementImpl(db as any, input);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -314,9 +336,12 @@ export async function recordExternalMovement(
  * `wallet_reconciliations` (+ freeze action on `wallet_accounts`).
  */
 export async function reconcileAccount(
-  _db: WalletDb,
-  _accountId: Uuid,
+  db: WalletDb,
+  accountId: Uuid,
   _runId: Uuid,
 ): Promise<ReconcileResult> {
-  throw new NotImplementedError("reconcileAccount");
+  const results = await reconcileAccountsImpl(db as any, {
+    accountIds: [accountId],
+  });
+  return results[0];
 }
