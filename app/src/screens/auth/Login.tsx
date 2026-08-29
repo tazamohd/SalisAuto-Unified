@@ -1,0 +1,330 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { cn } from '@/lib/cn'
+import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
+import { useToast } from '@/components/ui/Toast'
+import { AuthLayout, BrandMark } from '@/components/shell/AuthLayout'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { ROLES, destinationFor } from '@/data/rbac'
+import type { Role, RoleId } from '@/data/types'
+import { useIsMobile } from '@/lib/useMediaQuery'
+
+/** Sign-in.
+ *
+ *  Two paths through the same form, chosen by whether this build has an API:
+ *
+ *  - **Live** (`VITE_API_URL` set): the credentials go to `POST /auth/login`,
+ *    which decides. The role arrives in a signed token; nothing on this screen
+ *    picks one. The demo cards are hidden, because a card that filled a
+ *    password no server holds would only be a way to fail.
+ *  - **Demo** (every build until the API is deployed): the design's role
+ *    picker. Clicking a card fills the credentials and the user still presses
+ *    Sign In — the two-step is deliberate, it exercises the real form rather
+ *    than side-stepping it.
+ *
+ *  The demo password is a fixture, not a credential: no server accepts it, and
+ *  the seed deliberately ships no password hashes at all. */
+const DEMO_PASSWORD = 'Demo@1234'
+
+export function Login() {
+  const { t, rtl } = usePreferences()
+  const { signIn, signInWithPassword, live } = useSession()
+  const toast = useToast()
+  const navigate = useNavigate()
+  const isMobile = useIsMobile()
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [remember, setRemember] = useState(true)
+  const [picked, setPicked] = useState<RoleId | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  function fillFrom(role: Role) {
+    setEmail(role.demo.email)
+    setPassword(DEMO_PASSWORD)
+    setPicked(role.id as RoleId)
+    setShowPassword(false)
+    toast.show(
+      {
+        title: t('Credentials filled'),
+        description: `${role.demo.email} · ${rtl ? role.ar : role.label}`,
+      },
+      2600
+    )
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const normalized = email.trim().toLowerCase()
+
+    if (!normalized || !password) {
+      toast.show({ title: t('Error'), description: t('Please fill in all fields'), error: true })
+      return
+    }
+
+    if (live) {
+      setBusy(true)
+      const result = await signInWithPassword(normalized, password)
+      setBusy(false)
+      if (!result.ok) {
+        toast.show({ title: t('Sign in failed'), description: result.message, error: true })
+        return
+      }
+      /* Where they land follows from the role the server returned, never from
+       * anything typed into this form. */
+      navigate(destinationFor(result.role), { replace: true })
+      return
+    }
+
+    const role = (ROLES as readonly Role[]).find((r) => r.demo.email === normalized)
+    if (!role || password !== DEMO_PASSWORD) {
+      toast.show({
+        title: t('Sign in failed'),
+        description: t('Pick a demo role to fill valid credentials.'),
+        error: true,
+      })
+      return
+    }
+
+    signIn(role.id as RoleId)
+    toast.show({
+      title: t('Signed in'),
+      description: `${rtl ? role.demo.ar : role.demo.name} · ${rtl ? role.ar : role.label}`,
+    })
+    // Brief pause so the confirmation is readable before the route changes.
+    setTimeout(() => navigate(destinationFor(role.id), { replace: true }), 700)
+  }
+
+  return (
+    <AuthLayout className="mx-auto max-w-[880px]">
+      <div
+        className="grid items-start gap-4"
+        style={{ gridTemplateColumns: isMobile ? '1fr' : 'minmax(340px,400px) 1fr' }}
+      >
+        {/* ── Credentials ─────────────────────────────────────────────── */}
+        <div className="rounded-lg border border-border bg-[color-mix(in_srgb,var(--surface-card)_85%,transparent)] shadow-lg backdrop-blur-[24px]">
+          <div className="flex flex-col gap-4 p-6 pb-0">
+            <div className="flex justify-center">
+              <BrandMark />
+            </div>
+            <div className="text-center">
+              <h2 className="font-display text-2xl font-bold text-heading">{t('Sign In')}</h2>
+              <p className="mt-2 font-action text-sm text-muted">
+                {t('Enter your credentials to access your account')}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={submit} className="flex flex-col gap-5 p-6">
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="email"
+                className="font-action text-xs font-medium tracking-[.025em] text-heading"
+              >
+                {t('Email')}
+              </label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                icon={<Icon name="Mail" size={20} />}
+                dir="ltr"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label
+                htmlFor="pw"
+                className="font-action text-xs font-medium tracking-[.025em] text-heading"
+              >
+                {t('Password')}
+              </label>
+              <Input
+                id="pw"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                icon={<Icon name="Lock" size={20} />}
+                dir="ltr"
+                trailing={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={t('Toggle password visibility')}
+                    className="flex cursor-pointer border-none bg-transparent p-0 text-muted focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+                  >
+                    <Icon name={showPassword ? 'EyeOff' : 'Eye'} size={20} />
+                  </button>
+                }
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={remember}
+                onClick={() => setRemember((v) => !v)}
+                className="flex cursor-pointer items-center gap-2 border-none bg-transparent p-0 font-action text-[13px] text-body focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+              >
+                <span
+                  className={cn(
+                    'inline-flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-[4px] transition-all duration-150',
+                    remember
+                      ? 'border-none bg-salis-gradient text-white'
+                      : 'border-[1.5px] border-border-strong bg-inset text-transparent'
+                  )}
+                >
+                  <Icon name="Check" size={12} strokeWidth={3} />
+                </span>
+                <span>{t('Remember this device')}</span>
+              </button>
+              <Link
+                to="/forgot-password"
+                className="font-action text-[13px] font-medium"
+              >
+                {t('Forgot password?')}
+              </Link>
+            </div>
+
+            <Button type="submit" size="lg" className="w-full" disabled={busy}>
+              {busy ? t('Signing in…') : t('Sign In')}
+            </Button>
+
+            <p className="text-center font-action text-sm text-muted">
+              {t("Don't have an account?")}{' '}
+              <Link to="/register" className="font-semibold">
+                {t('Register')}
+              </Link>
+            </p>
+          </form>
+        </div>
+
+        {/* ── Demo roles ──────────────────────────────────────────────────
+            Hidden once an API is configured: against a real server these cards
+            would fill a password nobody holds, and offering a role picker
+            beside a real sign-in form invites the reading that picking a role
+            grants it. It does not — the server decides — but the screen should
+            not suggest otherwise. */}
+        {live ? null : (
+        <div className="flex flex-col gap-[13px] rounded-lg border border-border bg-[color-mix(in_srgb,var(--surface-card)_85%,transparent)] p-5 shadow-lg backdrop-blur-[24px]">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="flex rounded bg-tint-blue p-1.5 text-salis-blue">
+                <Icon name="Users" size={14} />
+              </span>
+              <p className="font-display text-sm font-bold text-heading">
+                {t('Quick access — pick a role')}
+              </p>
+            </div>
+            <p className="mt-[7px] text-pretty text-xs leading-[1.55] text-muted">
+              {t(
+                'Click any role to fill the email and password above, then press Sign In. Each role carries its own permissions, data scope and approval limit.'
+              )}
+            </p>
+          </div>
+
+          <div className="grid max-h-[428px] grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-[7px] overflow-y-auto pe-0.5">
+            {(ROLES as readonly Role[]).map((role) => (
+              <RoleCard
+                key={role.id}
+                role={role}
+                selected={picked === role.id}
+                onSelect={() => fillFrom(role)}
+              />
+            ))}
+          </div>
+
+          <p className="flex gap-[7px] border-t border-border pt-[11px] text-[11.5px] leading-[1.5] text-muted">
+            <Icon name="Info" size={13} className="mt-px flex-shrink-0 text-salis-blue" />
+            <span>
+              {t('Demo accounts only · shared password')}: {DEMO_PASSWORD} ·{' '}
+              {t('approval limits in SAR')}
+            </span>
+          </p>
+        </div>
+        )}
+      </div>
+    </AuthLayout>
+  )
+}
+
+function RoleCard({
+  role,
+  selected,
+  onSelect,
+}: {
+  role: Role
+  selected: boolean
+  onSelect: () => void
+}) {
+  const { t, rtl } = usePreferences()
+
+  // Approval ceiling: unlimited, none, or thousands of SAR.
+  const limit =
+    role.limit === null ? t('Full') : role.limit === 0 ? '—' : `${role.limit / 1000}k`
+
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={cn(
+        'relative flex min-h-[52px] w-full cursor-pointer items-center gap-[9px] rounded-[10px] border px-[11px] py-[9px] text-start',
+        'transition-all duration-150 hover:-translate-y-px hover:border-salis-blue/[.4] hover:shadow-lg',
+        selected
+          ? 'border-salis-blue bg-salis-blue/5 shadow-[0_0_0_3px_var(--ring-light)] dark:bg-salis-navy dark:shadow-[0_0_0_3px_var(--ring-dark)]'
+          : 'border-border bg-card focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2'
+      )}
+    >
+      <span
+        className="flex h-[30px] w-[30px] flex-shrink-0 items-center justify-center rounded"
+        style={
+          selected
+            ? { background: 'var(--salis-gradient)', color: 'white' }
+            : { background: 'rgba(10,94,215,.09)', color: role.color }
+        }
+      >
+        <Icon name={role.icon} size={15} />
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
+        <span className="block truncate text-[12.5px] font-semibold leading-[1.25] text-heading">
+          {rtl ? role.ar : role.label}
+        </span>
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 flex-1 truncate text-[11px] leading-[1.3] text-muted">
+            {rtl ? role.demo.ar : role.demo.name}
+          </span>
+          <span
+            className={cn(
+              'flex-shrink-0 whitespace-nowrap rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold',
+              role.limit === null
+                ? 'bg-salis-gradient text-white'
+                : role.limit === 0
+                  ? 'bg-inset text-muted'
+                  : 'bg-tint-blue text-salis-blue'
+            )}
+          >
+            {limit}
+          </span>
+        </span>
+      </span>
+
+      {selected ? (
+        <span className="absolute top-[5px] flex h-4 w-4 items-center justify-center rounded-full bg-salis-blue text-white end-[5px]">
+          <Icon name="Check" size={11} strokeWidth={3} />
+        </span>
+      ) : null}
+    </button>
+  )
+}
