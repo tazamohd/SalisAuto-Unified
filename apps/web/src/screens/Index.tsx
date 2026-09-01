@@ -76,7 +76,7 @@ class Index extends DCLogic<Props, any> {
           <div style={{ flex: "1" }} />
           <span style={{ position: "relative", display: "flex", alignItems: "center" }}>
             <Icon name="Search" size="14" style={{ position: "absolute", insetInlineStart: "11px", color: "var(--text-muted)" }} />
-            <input id="q" placeholder={V.t?.filter} onInput={"filterScreens(this.value)"} style={{ width: "260px", height: "36px", borderRadius: "9px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", paddingInlineStart: "31px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box" }} />
+            <input id="q" placeholder={V.t?.filter} onInput={(event: any) => { const self = event.currentTarget; (0, function (this: any) { filterScreens(this.value) }).call(self); }} style={{ width: "260px", height: "36px", borderRadius: "9px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", paddingInlineStart: "31px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box" }} />
           </span>
           <button onClick={V.toggleLang} className={cx(undefined, pseudo("hover", "background:rgba(10,94,215,.08);color:var(--salis-blue)"))} style={{ height: "34px", padding: "0 11px", borderRadius: "9px", border: "none", background: "none", cursor: "pointer", color: "var(--text-muted)", display: "flex", alignItems: "center", gap: "6px", fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500" }}>
             <Icon name="Globe" size="14" />
