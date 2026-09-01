@@ -57,7 +57,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
           <div style={{ padding: "16px", display: "flex", flexDirection: "column", gap: "12px", animation: "fadeUp .3s ease" }}>
             <span style={{ position: "relative", display: "flex", alignItems: "center" }}>
               <Icon name="Search" size="16" style={{ position: "absolute", insetInlineStart: "12px", color: "var(--text-muted)" }} />
-              <input value="camry" readOnly style={{ width: "100%", height: "46px", borderRadius: "12px", border: "1.5px solid var(--salis-blue)", background: "var(--surface-card)", padding: "0 40px", fontSize: "14px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box", boxShadow: "0 0 0 3px rgba(10,94,215,.1)" }} />
+              <input defaultValue="camry" style={{ width: "100%", height: "46px", borderRadius: "12px", border: "1.5px solid var(--salis-blue)", background: "var(--surface-card)", padding: "0 40px", fontSize: "14px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box", boxShadow: "0 0 0 3px rgba(10,94,215,.1)" }} />
               <button style={{ position: "absolute", insetInlineEnd: "10px", width: "24px", height: "24px", border: "none", borderRadius: "6px", background: "var(--surface-inset)", color: "var(--text-muted)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <Icon name="X" size="13" />
               </button>

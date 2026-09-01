@@ -523,12 +523,23 @@ function emitNode(node, scope, ctx, indent, keepWs = false) {
     else props.push(`${propName}={${v.code}}`);
   }
 
-  // A `value` with no change handler is a read-only field. React warns about
-  // this; making it explicit keeps the rendering identical and the console clean.
-  const hasValue = props.some((p) => p.startsWith("value="));
-  const hasChange = props.some((p) => p.startsWith("onChange=") || p.startsWith("readOnly"));
-  if (hasValue && !hasChange && (tag === "input" || tag === "textarea" || tag === "select")) {
-    props.push("readOnly");
+  // A prefilled field with no change handler is uncontrolled, not read-only.
+  //
+  // React treats `value` without `onChange` as a controlled field it must
+  // freeze, warns about it, and refuses to accept typing. The prototypes supply
+  // `value` for the initial text and only sometimes a `readonly` flag, so the
+  // intent is clearly "prefilled but editable" — which is `defaultValue`.
+  // Any explicit `readOnly` the design set is left alone and still applies.
+  if (tag === "input" || tag === "textarea" || tag === "select") {
+    const hasChange = props.some(
+      (p) => p.startsWith("onChange=") || p.startsWith("onInput=")
+    );
+    if (!hasChange) {
+      for (let i = 0; i < props.length; i++) {
+        if (props[i].startsWith("value=")) props[i] = "default" + "V" + props[i].slice(1);
+        else if (props[i].startsWith("checked=")) props[i] = "defaultChecked=" + props[i].slice(8);
+      }
+    }
   }
 
   // className + pseudo classes
@@ -543,8 +554,24 @@ function emitNode(node, scope, ctx, indent, keepWs = false) {
   else if (dynamicStyle) props.push(`style={css(${dynamicStyle})}`);
   else if (staticStyle) props.push(`style={${staticStyle}}`);
 
+  let kids = emitChildren(node, scope, ctx, indent + 1);
+
+  // <textarea>{{ body }}</textarea> — React ignores children on a textarea, so
+  // the design's prefilled text would silently render empty. Its intent is a
+  // prefilled, still-editable field, which is `defaultValue`.
+  if (tag === "textarea" && kids.length && !props.some((p) => p.startsWith("value="))) {
+    const inner = node.childNodes
+      .filter((c) => c.nodeType === 3)
+      .map((c) => decodeEntities(c.rawText))
+      .join("");
+    const compiled = compileAttrValue(inner.trim(), scope, ctx);
+    props.push(
+      `defaultValue={${compiled.kind === "expr" ? compiled.code : JSON.stringify(compiled.value)}}`
+    );
+    kids = [];
+  }
+
   const propsStr = props.length ? " " + props.join(" ") : "";
-  const kids = emitChildren(node, scope, ctx, indent + 1);
 
   if (VOID_TAGS.has(tag) || (isIcon && kids.length === 0)) {
     return `${pad}<${jsxTag}${propsStr} />`;

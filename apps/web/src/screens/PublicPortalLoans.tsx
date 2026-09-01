@@ -67,13 +67,13 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                   <label style={{ fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                     Vehicle Price
                   </label>
-                  <input value="SAR 150,000" dir="ltr" readOnly style={{ height: "48px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 14px", fontFamily: "var(--font-mono)", fontSize: "15px", color: "var(--text-primary)", outline: "none" }} />
+                  <input defaultValue="SAR 150,000" dir="ltr" style={{ height: "48px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 14px", fontFamily: "var(--font-mono)", fontSize: "15px", color: "var(--text-primary)", outline: "none" }} />
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                   <label style={{ fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                     Down Payment
                   </label>
-                  <input value="30,000 (20%)" dir="ltr" readOnly style={{ height: "48px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 14px", fontFamily: "var(--font-mono)", fontSize: "15px", color: "var(--text-primary)", outline: "none" }} />
+                  <input defaultValue="30,000 (20%)" dir="ltr" style={{ height: "48px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 14px", fontFamily: "var(--font-mono)", fontSize: "15px", color: "var(--text-primary)", outline: "none" }} />
                 </div>
               </div>
               <div style={{ marginTop: "20px", background: "rgba(10,94,215,.04)", borderRadius: "14px", padding: "24px", border: "1px solid rgba(10,94,215,.15)", textAlign: "center" }}>

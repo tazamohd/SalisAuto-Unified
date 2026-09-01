@@ -183,7 +183,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                           <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                             {V.t?.quantity}
                           </label>
-                          <input value="1" dir="ltr" readOnly style={{ height: "42px", borderRadius: "9px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 13px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box", width: "100%", transition: "border-color .15s,box-shadow .15s", fontFamily: "var(--font-mono)" }} />
+                          <input defaultValue="1" dir="ltr" style={{ height: "42px", borderRadius: "9px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 13px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box", width: "100%", transition: "border-color .15s,box-shadow .15s", fontFamily: "var(--font-mono)" }} />
                         </div>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -320,7 +320,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                           <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                             {V.t?.neededBy}
                           </label>
-                          <input value="2026-07-28" dir="ltr" readOnly style={{ height: "42px", borderRadius: "9px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 13px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box", width: "100%", transition: "border-color .15s,box-shadow .15s", fontFamily: "var(--font-mono)" }} />
+                          <input defaultValue="2026-07-28" dir="ltr" style={{ height: "42px", borderRadius: "9px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 13px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box", width: "100%", transition: "border-color .15s,box-shadow .15s", fontFamily: "var(--font-mono)" }} />
                         </div>
                         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                           <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>

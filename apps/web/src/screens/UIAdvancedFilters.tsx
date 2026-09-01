@@ -74,7 +74,7 @@ return{rootClass:dark?"dark":"",dir:"ltr",themeIcon:dark?"Sun":"Moon",toggleThem
                           {fr?.op}
                         </option>
                       </select>
-                      <input value={fr?.value ?? ""} readOnly style={{ flex: "1", height: "32px", borderRadius: "6px", border: "1px solid var(--border-default)", background: "var(--surface-card)", padding: "0 8px", fontSize: "12px", color: "var(--text-primary)", outline: "none" }} />
+                      <input defaultValue={fr?.value ?? ""} style={{ flex: "1", height: "32px", borderRadius: "6px", border: "1px solid var(--border-default)", background: "var(--surface-card)", padding: "0 8px", fontSize: "12px", color: "var(--text-primary)", outline: "none" }} />
                       <button style={{ width: "28px", height: "28px", border: "none", borderRadius: "6px", background: "rgba(249,115,22,.08)", color: "var(--salis-orange)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
                         <Icon name="X" size="13" />
                       </button>
