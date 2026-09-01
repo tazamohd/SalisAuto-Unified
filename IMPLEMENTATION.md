@@ -1,0 +1,165 @@
+# SALIS AUTO — implementation notes
+
+This repository now contains a working implementation of the Claude Design
+handoff in `project/`: a React + Vite frontend carrying all 306 design screens,
+and an Express + Prisma + PostgreSQL backend with real authentication,
+role-based access control and row-level tenant isolation.
+
+The design bundle in `project/` is **untouched** and remains the source of
+truth. Screens are regenerated from it, not hand-maintained.
+
+---
+
+## Layout
+
+```
+packages/shared    RBAC engine, nav model, Arabic dictionary, demo tables.
+                   Imported by BOTH the web app and the API so the permission
+                   matrix cannot drift between them.
+apps/api           Express + Prisma. JWT auth, RBAC middleware, RLS, seed.
+apps/web           React 18 + Vite + TS + Tailwind. 306 generated screens.
+tools/             Generators: gms-data port, screen transpiler, smoke tests.
+project/           The original design handoff (read-only).
+```
+
+## Running it
+
+```bash
+npm install
+
+# 1. Database roles (once per database). Creates salis_app and salis_system.
+psql -d salis -f apps/api/prisma/roles.sql
+
+# 2. Schema, policies, demo data.
+cp apps/api/.env.example apps/api/.env      # then edit the credentials
+npm run db:migrate -w @salis/api
+npx tsx apps/api/src/db/applyRls.ts
+npm run db:seed -w @salis/api
+
+# 3. Run
+npm run dev:api      # :4000
+npm run dev:web      # :5173
+```
+
+Sign in with any of the 14 demo accounts from `handoff/README.md` §3 —
+`owner@salisauto.sa`, `tech@salisauto.sa`, … — password `Demo@1234`.
+
+## Regenerating the screens
+
+```bash
+node tools/port-gms-data.mjs      # project/gms-data.js  -> packages/shared
+node tools/build-screen-registry.mjs
+node tools/dc2tsx.mjs             # 306 .dc.html -> apps/web/src/screens/*.tsx
+```
+
+`apps/web/src/screens/` is generated output — never edit it. Change the design
+file and re-run, or add a patch under `tools/patches/`.
+
+---
+
+## Key decisions
+
+### Screens are transpiled, not retyped
+
+`handoff/README.md` asks for pixel-perfect recreation of 306 screens. A
+transpiler (`tools/dc2tsx.mjs`) converts each prototype's markup to JSX and
+carries its `renderVals()` logic class across verbatim — the design's `DCLogic`
+is a React component in all but name, so the port is close to an identity
+transform. This preserves every inline style declaration exactly and means a
+design change re-lands with one command.
+
+The trade-off: generated screens keep the prototypes' inline styles rather than
+being rewritten into Tailwind classes, and carry `@ts-nocheck` for the untyped
+logic bodies (syntax errors still surface, which is what catches transpiler
+bugs). Hand-written app code under `src/app` is fully typed.
+
+### Per-screen shells were kept
+
+`handoff/README.md` §5 suggests replacing the 160 per-screen sidebars with one
+`AppShell`. That was **not** done: excising the shell from 160 independently
+hand-built screens is high-risk and would break the pixel fidelity that is the
+point of the port.
+
+It matters less than it looks. Every sidebar renders from the shared `NAV` data
+through the shared RBAC engine, so a nav or permission change is still one edit
+— the duplication is markup, not behaviour. Extracting `AppShell` remains a
+worthwhile follow-up, best done screen-group by screen-group with visual
+diffing.
+
+### Two database roles, deliberately
+
+Tenant isolation is enforced in PostgreSQL (`apps/api/prisma/rls.sql`), not only
+in application code. That only works if the application connects as a role that
+*cannot* bypass RLS:
+
+- `salis_app` — NOBYPASSRLS. Everything tenant-scoped, via `withTenant()`.
+- `salis_system` — BYPASSRLS, DML only. The few paths with no tenant yet:
+  login, public signup, the superadmin console, seeding. Grep `prismaSystem`
+  to review that surface.
+
+This was found the hard way: with the API connected as `postgres`, every policy
+was silently inert and cross-tenant reads succeeded. `src/db/__checks__/rls.check.ts`
+now proves isolation rather than assuming it.
+
+### Money is integer halalas
+
+No floats anywhere. Totals are computed server-side from line items; VAT rounds
+once on the invoice total, not per line. The client never supplies a total.
+
+---
+
+## What is verified
+
+Run against a live PostgreSQL 16 and a real browser:
+
+| Check | Result |
+|---|---|
+| `tsc` across shared / api / web | 0 errors |
+| `vite build` | 306 screens, code-split |
+| Prisma migrate + RLS + seed | applied; 39 policies |
+| Tenant isolation (`rls.check.ts`) | cross-tenant read by primary key blocked |
+| Login → JWT → refresh rotation | works; replayed refresh revokes the family |
+| RBAC on the API | storekeeper 403 on `/reports/executive`, 200 on `/reports/operational` |
+| Job lifecycle state machine | illegal transitions 409; role gates enforced |
+| Estimate itemised approval | totals recomputed server-side from approved lines |
+| Invoice issue | ZATCA TLV QR decodes to all 5 mandatory tags; hash chain set |
+| Payments | overpayment rejected; exact payment marks paid |
+| Double-entry posting | unbalanced entries refused |
+| Browser smoke (`tools/smoke-ui.mjs`) | 10/10 screens render, 0 console errors, 0 unresolved holes |
+| Arabic / RTL | `dir=rtl`, Arabic labels, mirrored sidebar |
+| RBAC nav filtering in the UI | owner 92 links vs storekeeper 28 |
+
+## Defects found in the design and fixed in the port
+
+1. **`fadeUp` animated opacity on 299 of 303 screens.** The design team
+   identified this bug (a panel can render permanently invisible if the
+   keyframe never advances in a throttled tab) and fixed it on 4 files only.
+   The port drops the buggy keyframe everywhere in favour of the corrected
+   transform-only version.
+
+2. **107 duplicated keys in the Arabic dictionary**, 23 with differing
+   translations, of which three kept the wrong sense — most notably `Decline`
+   resolving to "انخفاض" (*a decrease*) on an estimate's reject button. See
+   `AR_OVERRIDES` in `packages/shared/src/i18n.ts`.
+
+3. **SVG presentation attributes** (`stroke-dasharray`, `text-anchor`,
+   `font-size`, …) are kebab-case in the prototypes' inline charts. React drops
+   unknown kebab-case DOM properties silently, which would have rendered every
+   donut and gauge wrong. Mapped in the transpiler.
+
+## Known gaps
+
+- **Delivery integrations are stubbed**, marked `TODO(delivery)`: email/SMS
+  dispatch, campaign sending, file storage. OTP codes and generated passwords
+  are logged at debug level in development instead.
+- **ZATCA phase 2 is partial.** The QR TLV payload and invoice hash chain are
+  implemented; the signed XML invoice and the cryptographic stamp need real
+  onboarding credentials.
+- **AI, diagnostics streaming and portal endpoints** have schema and routes for
+  the data they own, but no live OBD bridge or model provider — `handoff/README.md`
+  §10 lists these as out of scope for the design.
+- **`AR_AMBIGUOUS`** lists five keys whose single English string carries two
+  senses in the UI (`Condition` as part-condition vs rule-condition). These
+  need context-qualified keys before they can be right everywhere.
+- **Webfonts** load from `fonts.googleapis.com`. Networkless environments fall
+  back to the system stack; self-host them for offline or air-gapped use.

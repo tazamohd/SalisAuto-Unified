@@ -1,0 +1,1527 @@
+// SALIS AUTO — database schema.
+//
+// Derived from handoff/DATA_MODEL.md. That document is explicit that the mock
+// tables are "schema hints, not verbatim shapes": every real row also needs the
+// universal fields (tenant anchor, audit stamps, soft delete, optimistic
+// concurrency), so those are present on every business table here.
+//
+// Conventions (handoff/README.md §7):
+//  - ids are ULIDs (sortable, 26 chars), never incremental integers
+//  - money is an integer count of halalas; formatted at the API boundary
+//  - orgId / branchId are the RLS anchors — see prisma/rls.sql
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Runtime connection: the unprivileged `salis_app` role, so RLS applies.
+  url       = env("DATABASE_URL")
+  // Migrations and DDL run as the owner — see prisma/roles.sql.
+  directUrl = env("DIRECT_URL")
+}
+
+/// ------------------------------------------------------------------ *
+/// Tenancy & identity
+/// ------------------------------------------------------------------
+
+enum OrgStatus {
+  active
+  suspended
+  cancelled
+}
+
+model Organization {
+  id        String    @id
+  name      String
+  nameAr    String?
+  crNumber  String?
+  vatNumber String?
+  city      String?
+  phone     String?
+  email     String?
+  logoUrl   String?
+  status    OrgStatus @default(active)
+
+  planId    String?
+  plan      Plan?   @relation(fields: [planId], references: [id])
+
+  /// Users see dual Gregorian/Hijri dates when their profile opts in.
+  hijriDates Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  branches             Branch[]
+  users                User[]
+  customers            Customer[]
+  vehicles             Vehicle[]
+  fleets               Fleet[]
+  jobs                 Job[]
+  appointments         Appointment[]
+  estimates            Estimate[]
+  invoices             Invoice[]
+  receipts             Receipt[]
+  parts                Part[]
+  purchaseOrders       PurchaseOrder[]
+  technicians          Technician[]
+  departments          Department[]
+  leads                Lead[]
+  opportunities        Opportunity[]
+  campaigns            Campaign[]
+  segments             Segment[]
+  crmTasks             CrmTask[]
+  accounts             Account[]
+  journalEntries       JournalEntry[]
+  expenses             Expense[]
+  notifications        Notification[]
+  files                FileObject[]
+  auditLog             AuditLog[]
+  approvals            ApprovalRequest[]
+  diagnosticSessions   DiagnosticSession[]
+  diagnosticReports    DiagnosticReport[]
+  rfqs                 PartsRfq[]
+  partsOrders          PartsOrder[]
+  supportTickets       SupportTicket[]
+  subscriptionRequests SubscriptionRequest[]
+  rolePermissions      RolePermission[]
+
+  @@index([status])
+  @@map("organizations")
+}
+
+model Branch {
+  id     String @id
+  orgId  String
+  org    Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name   String
+  nameAr String?
+  city   String?
+  phone  String?
+  isMain Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  users        User[]
+  jobs         Job[]
+  appointments Appointment[]
+  technicians  Technician[]
+  departments  Department[]
+  inventory    InventoryLevel[]
+
+  @@index([orgId])
+  @@map("branches")
+}
+
+/// The 14 roles from handoff/RBAC.md. Stored as an enum because the permission
+/// matrix in @salis/shared is keyed by these exact ids and the two must agree.
+enum RoleId {
+  owner
+  superadmin
+  manager
+  advisor
+  technician
+  qc
+  parts
+  accountant
+  hr
+  frontdesk
+  callcenter
+  procurement
+  supplier
+  customer
+}
+
+enum UserStatus {
+  pending
+  active
+  suspended
+  locked
+}
+
+model User {
+  id           String     @id
+  orgId        String?
+  org          Organization? @relation(fields: [orgId], references: [id])
+  branchId     String?
+  branch       Branch?    @relation(fields: [branchId], references: [id])
+  role         RoleId
+  name         String
+  nameAr       String?
+  email        String
+  phone        String?
+  passwordHash String
+  status       UserStatus @default(active)
+  avatarUrl    String?
+  locale       String     @default("en")
+  theme        String     @default("dark")
+  hijriDates   Boolean    @default(false)
+
+  /// Customers self-register against a specific garage (README §6b).
+  garageId String?
+
+  lastLoginAt   DateTime?
+  failedLogins  Int       @default(0)
+  lockedUntil   DateTime?
+  totpSecret    String?
+  totpEnabled   Boolean   @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  sessions          UserSession[]
+  assignedJobs      Job[]           @relation("JobAdvisor")
+  technicianProfile Technician?
+  notifications     Notification[]
+  auditEntries      AuditLog[]
+  approvalsRaised   ApprovalRequest[] @relation("ApprovalRequester")
+  approvalsDecided  ApprovalRequest[] @relation("ApprovalDecider")
+  crmTasks          CrmTask[]
+  ticketsCreated    SupportTicket[] @relation("TicketCreator")
+  ticketsAssigned   SupportTicket[] @relation("TicketAssignee")
+
+  @@unique([email])
+  @@index([orgId, role])
+  @@index([garageId])
+  @@map("users")
+}
+
+model UserSession {
+  id               String   @id
+  userId           String
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the refresh token — never store the token itself.
+  refreshTokenHash String   @unique
+  userAgent        String?
+  ip               String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  /// Set when this session was rotated, to detect refresh-token replay.
+  replacedById     String?
+  createdAt        DateTime @default(now())
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+/// Overrides on top of the compiled matrix in @salis/shared.
+///
+/// handoff/README.md §11: the design's matrix editor writes to state only; in
+/// production it needs a real store. Absent rows mean "use the shipped default",
+/// so an untouched deployment behaves exactly like the design.
+model RolePermission {
+  id      String @id
+  orgId   String
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  role    RoleId
+  module  String
+  /// Action string, e.g. "vcex". Empty means hidden.
+  actions String
+
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+
+  @@unique([orgId, role, module])
+  @@map("role_permissions")
+}
+
+model OtpChallenge {
+  id          String    @id
+  channel     String
+  destination String
+  codeHash    String
+  purpose     String
+  expiresAt   DateTime
+  attempts    Int       @default(0)
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([destination, purpose])
+  @@map("otp_challenges")
+}
+
+model PasswordReset {
+  id        String    @id
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@map("password_resets")
+}
+
+/// ------------------------------------------------------------------ *
+/// Customers & vehicles
+/// ------------------------------------------------------------------
+
+enum CustomerType {
+  individual
+  fleet
+  corporate
+}
+
+model Customer {
+  id       String       @id
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branchId String?
+  type     CustomerType @default(individual)
+  name     String
+  nameAr   String?
+  phone    String
+  email    String?
+  vatNumber String?
+  city     String?
+  address  String?
+  notes    String?
+  loyaltyPoints Int     @default(0)
+  /// Denormalised lifetime spend in halalas; recomputed on invoice payment.
+  totalSpent    BigInt  @default(0)
+  fleetId  String?
+  fleet    Fleet?       @relation(fields: [fleetId], references: [id])
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  updatedBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  vehicles     Vehicle[]
+  jobs         Job[]
+  appointments Appointment[]
+  estimates    Estimate[]
+  invoices     Invoice[]
+  feedback     Feedback[]
+
+  @@index([orgId, name])
+  @@index([orgId, phone])
+  @@map("customers")
+}
+
+model Vehicle {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer?    @relation(fields: [customerId], references: [id])
+  fleetId    String?
+  fleet      Fleet?       @relation(fields: [fleetId], references: [id])
+
+  plate      String
+  vin        String?
+  make       String
+  model      String
+  year       Int?
+  colour     String?
+  mileageKm  Int          @default(0)
+  status     String       @default("active")
+  insuranceExpiry DateTime?
+  registrationExpiry DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  updatedBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  jobs         Job[]
+  appointments Appointment[]
+  estimates    Estimate[]
+  diagnostics  DiagnosticSession[]
+  mileageLog   MileageEntry[]
+
+  /// VIN is unique per tenant, not globally (DATA_MODEL.md).
+  @@unique([orgId, vin])
+  @@index([orgId, plate])
+  @@map("vehicles")
+}
+
+model MileageEntry {
+  id        String   @id
+  vehicleId String
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  readingKm Int
+  recordedAt DateTime @default(now())
+  source    String   @default("checkin")
+
+  @@index([vehicleId, recordedAt])
+  @@map("mileage_entries")
+}
+
+model Fleet {
+  id            String       @id
+  orgId         String
+  org           Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name          String
+  nameAr        String?
+  contractRef   String?
+  contractStart DateTime?
+  contractEnd   DateTime?
+  status        String       @default("active")
+  discountPct   Int          @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  vehicles  Vehicle[]
+  customers Customer[]
+
+  @@index([orgId])
+  @@map("fleets")
+}
+
+/// ------------------------------------------------------------------ *
+/// Workshop core
+/// ------------------------------------------------------------------
+
+/// The job-card lifecycle from handoff/FLOW_SPEC.md. Transitions are validated
+/// server-side in src/domain/jobState.ts — the client may not set this freely.
+enum JobStatus {
+  checkin
+  inspection
+  estimate
+  approval
+  repair
+  qc
+  delivery
+  invoiced
+  closed
+  cancelled
+}
+
+enum Priority {
+  low
+  medium
+  high
+  urgent
+}
+
+model Job {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branchId   String?
+  branch     Branch?      @relation(fields: [branchId], references: [id])
+  reference  String
+  customerId String
+  customer   Customer     @relation(fields: [customerId], references: [id])
+  vehicleId  String
+  vehicle    Vehicle      @relation(fields: [vehicleId], references: [id])
+
+  serviceType  String
+  status       JobStatus @default(checkin)
+  priority     Priority  @default(medium)
+  bay          String?
+  advisorId    String?
+  advisor      User?     @relation("JobAdvisor", fields: [advisorId], references: [id])
+  technicianId String?
+  technician   Technician? @relation(fields: [technicianId], references: [id])
+
+  odometerIn  Int?
+  odometerOut Int?
+  complaint   String?
+  openedAt    DateTime  @default(now())
+  promisedAt  DateTime?
+  closedAt    DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  updatedBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  estimates    Estimate[]
+  invoices     Invoice[]
+  transitions  JobTransition[]
+  diagnostics  DiagnosticSession[]
+  files        FileObject[]
+  feedback     Feedback[]
+
+  @@unique([orgId, reference])
+  @@index([orgId, status])
+  @@index([orgId, branchId, status])
+  @@index([technicianId, status])
+  @@map("jobs")
+}
+
+/// Append-only history — who moved the card, when, and from where.
+model JobTransition {
+  id        String    @id
+  jobId     String
+  job       Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  fromState JobStatus?
+  toState   JobStatus
+  actorId   String?
+  actorRole RoleId?
+  note      String?
+  at        DateTime  @default(now())
+
+  @@index([jobId, at])
+  @@map("job_transitions")
+}
+
+enum AppointmentStatus {
+  requested
+  confirmed
+  arrived
+  no_show
+  cancelled
+  completed
+}
+
+model Appointment {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branchId   String?
+  branch     Branch?      @relation(fields: [branchId], references: [id])
+  customerId String?
+  customer   Customer?    @relation(fields: [customerId], references: [id])
+  vehicleId  String?
+  vehicle    Vehicle?     @relation(fields: [vehicleId], references: [id])
+
+  serviceType   String
+  status        AppointmentStatus @default(requested)
+  scheduledAt   DateTime
+  durationMins  Int      @default(60)
+  bay           String?
+  technicianId  String?
+  notes         String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  @@index([orgId, scheduledAt])
+  @@index([orgId, status])
+  @@map("appointments")
+}
+
+enum EstimateStatus {
+  draft
+  sent
+  awaiting_customer
+  approved
+  partially_approved
+  declined
+  expired
+}
+
+model Estimate {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference  String
+  jobId      String?
+  job        Job?         @relation(fields: [jobId], references: [id])
+  customerId String
+  customer   Customer     @relation(fields: [customerId], references: [id])
+  vehicleId  String?
+  vehicle    Vehicle?     @relation(fields: [vehicleId], references: [id])
+
+  status      EstimateStatus @default(draft)
+  /// Net of VAT, halalas. Totals are derived from the lines, never trusted from the client.
+  netTotal    BigInt         @default(0)
+  vatTotal    BigInt         @default(0)
+  grossTotal  BigInt         @default(0)
+
+  /// Customer e-signature (README §6, FLOW_SPEC estimate approval).
+  signatureFileId String?
+  approvedAt      DateTime?
+  approvedVia     String?
+  declineReason   String?
+  expiresAt       DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  updatedBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  lines EstimateLine[]
+
+  @@unique([orgId, reference])
+  @@index([orgId, status])
+  @@map("estimates")
+}
+
+model EstimateLine {
+  id         String   @id
+  estimateId String
+  estimate   Estimate @relation(fields: [estimateId], references: [id], onDelete: Cascade)
+  kind       String
+  partNumber String?
+  description   String
+  descriptionAr String?
+  qty        Int      @default(1)
+  /// Net unit price in halalas.
+  unitNet    BigInt
+  urgency    String   @default("advisory")
+  note       String?
+  /// The customer may approve line by line — this is the per-line decision.
+  approved   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+
+  @@index([estimateId])
+  @@map("estimate_lines")
+}
+
+enum InvoiceStatus {
+  draft
+  issued
+  partially_paid
+  paid
+  void
+}
+
+model Invoice {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference  String
+  jobId      String?
+  job        Job?         @relation(fields: [jobId], references: [id])
+  customerId String
+  customer   Customer     @relation(fields: [customerId], references: [id])
+
+  status     InvoiceStatus @default(draft)
+  issuedAt   DateTime?
+  dueAt      DateTime?
+
+  netTotal   BigInt @default(0)
+  vatTotal   BigInt @default(0)
+  grossTotal BigInt @default(0)
+  paidTotal  BigInt @default(0)
+
+  // ZATCA phase-2 fields (DATA_MODEL.md).
+  sellerVatNumber String?
+  buyerVatNumber  String?
+  /// Base64 TLV payload rendered as the QR on the invoice.
+  qrCode          String?
+  /// Hash of the previous cleared invoice, forming the chain.
+  previousHash    String?
+  invoiceHash     String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  updatedBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  lines    InvoiceLine[]
+  payments Payment[]
+  receipts Receipt[]
+
+  @@unique([orgId, reference])
+  @@index([orgId, status])
+  @@index([customerId])
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id            String  @id
+  invoiceId     String
+  invoice       Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  kind          String
+  partNumber    String?
+  description   String
+  descriptionAr String?
+  qty           Int     @default(1)
+  unitNet       BigInt
+  sortOrder     Int     @default(0)
+
+  @@index([invoiceId])
+  @@map("invoice_lines")
+}
+
+model Payment {
+  id        String   @id
+  orgId     String
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  method    String
+  reference String?
+  amount    BigInt
+  paidAt    DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  createdBy String?
+
+  @@index([invoiceId])
+  @@map("payments")
+}
+
+model Receipt {
+  id        String       @id
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference String
+  invoiceId String?
+  invoice   Invoice?     @relation(fields: [invoiceId], references: [id])
+  customerId String?
+  method    String
+  amount    BigInt
+  status    String       @default("cleared")
+  issuedAt  DateTime     @default(now())
+
+  createdAt DateTime @default(now())
+  createdBy String?
+
+  @@unique([orgId, reference])
+  @@map("receipts")
+}
+
+model Feedback {
+  id         String   @id
+  orgId      String
+  jobId      String?
+  job        Job?     @relation(fields: [jobId], references: [id])
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  overall    Int
+  quality    Int?
+  timeliness Int?
+  communication Int?
+  value      Int?
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  @@index([orgId, createdAt])
+  @@map("feedback")
+}
+
+/// ------------------------------------------------------------------ *
+/// Inventory & procurement
+/// ------------------------------------------------------------------
+
+model Part {
+  id       String       @id
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  sku      String
+  name     String
+  nameAr   String?
+  category String?
+  brand    String?
+  /// Sale price, net of VAT, in halalas.
+  priceNet BigInt       @default(0)
+  /// Purchase cost — redacted for roles listed in FIELD_RULES.
+  costNet  BigInt       @default(0)
+  reorderLevel Int      @default(0)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  levels    InventoryLevel[]
+  movements InventoryMovement[]
+  poLines   PurchaseOrderLine[]
+
+  @@unique([orgId, sku])
+  @@index([orgId, name])
+  @@map("parts")
+}
+
+/// Stock is per branch, so a transfer is two movements and two levels.
+model InventoryLevel {
+  id       String @id
+  orgId    String
+  partId   String
+  part     Part   @relation(fields: [partId], references: [id], onDelete: Cascade)
+  branchId String
+  branch   Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  onHand   Int    @default(0)
+  reserved Int    @default(0)
+  binLocation String?
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([partId, branchId])
+  @@index([orgId])
+  @@map("inventory_levels")
+}
+
+model InventoryMovement {
+  id       String   @id
+  orgId    String
+  partId   String
+  part     Part     @relation(fields: [partId], references: [id], onDelete: Cascade)
+  branchId String?
+  type     String
+  qty      Int
+  reference String?
+  note     String?
+  at       DateTime @default(now())
+  actorId  String?
+
+  @@index([partId, at])
+  @@map("inventory_movements")
+}
+
+model Supplier {
+  id        String @id
+  orgId     String
+  name      String
+  nameAr    String?
+  crNumber  String?
+  vatNumber String?
+  city      String?
+  phone     String?
+  email     String?
+  rating    Int    @default(0)
+  status    String @default("active")
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  purchaseOrders PurchaseOrder[]
+  quotes         PartsQuote[]
+
+  @@index([orgId, name])
+  @@map("suppliers")
+}
+
+enum PurchaseOrderStatus {
+  draft
+  pending_approval
+  approved
+  sent
+  partially_received
+  received
+  cancelled
+}
+
+model PurchaseOrder {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference  String
+  supplierId String?
+  supplier   Supplier?    @relation(fields: [supplierId], references: [id])
+  branchId   String?
+  status     PurchaseOrderStatus @default(draft)
+  netTotal   BigInt       @default(0)
+  vatTotal   BigInt       @default(0)
+  grossTotal BigInt       @default(0)
+  expectedAt DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
+
+  lines PurchaseOrderLine[]
+
+  @@unique([orgId, reference])
+  @@index([orgId, status])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id       String        @id
+  poId     String
+  po       PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  partId   String?
+  part     Part?         @relation(fields: [partId], references: [id])
+  description String
+  qty      Int
+  received Int           @default(0)
+  unitNet  BigInt
+
+  @@index([poId])
+  @@map("purchase_order_lines")
+}
+
+/// ------------------------------------------------------------------ *
+/// Parts network (B2B RFQ marketplace)
+/// ------------------------------------------------------------------
+
+model PartsRfq {
+  id        String       @id
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference String
+  partNumber String
+  partName   String
+  partNameAr String?
+  brand      String?
+  altBrands  String[]
+  qty        Int
+  vehicleMake  String?
+  vehicleModel String?
+  vehicleYear  Int?
+  vin          String?
+  fulfilment   String   @default("delivery")
+  targetRegions String[]
+  status     String   @default("open")
+  views      Int      @default(0)
+  expiresAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String?
+
+  quotes PartsQuote[]
+  orders PartsOrder[]
+
+  @@unique([orgId, reference])
+  @@index([orgId, status])
+  @@map("parts_rfqs")
+}
+
+model PartsQuote {
+  id         String   @id
+  rfqId      String
+  rfq        PartsRfq @relation(fields: [rfqId], references: [id], onDelete: Cascade)
+  supplierId String?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  supplierOrgId String?
+  unitNet    BigInt
+  available  Int
+  brand      String?
+  condition  String   @default("new")
+  warrantyMonths Int  @default(0)
+  deliveryDays   Int  @default(1)
+  deliverySurcharge BigInt @default(0)
+  status     String   @default("submitted")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([rfqId])
+  @@map("parts_quotes")
+}
+
+model PartsOrder {
+  id        String       @id
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference String
+  rfqId     String?
+  rfq       PartsRfq?    @relation(fields: [rfqId], references: [id])
+  quoteId   String?
+  status    String       @default("placed")
+  amount    BigInt
+  paymentState String    @default("pending")
+  expectedAt   DateTime?
+  deliveredAt  DateTime?
+  trackingRef  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([orgId, reference])
+  @@map("parts_orders")
+}
+
+/// ------------------------------------------------------------------ *
+/// Team & HR
+/// ------------------------------------------------------------------
+
+model Technician {
+  id        String @id
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branchId  String?
+  branch    Branch? @relation(fields: [branchId], references: [id])
+  userId    String? @unique
+  user      User?   @relation(fields: [userId], references: [id])
+  name      String
+  nameAr    String?
+  specialty String?
+  /// Rating out of 5, stored ×10 to avoid floats.
+  ratingX10 Int    @default(0)
+  hourlyRateNet BigInt @default(0)
+  active    Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  jobs Job[]
+
+  @@index([orgId])
+  @@map("technicians")
+}
+
+model Department {
+  id         String @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  branchId   String?
+  branch     Branch? @relation(fields: [branchId], references: [id])
+  name       String
+  nameAr     String?
+  head       String?
+  costCenter String?
+  headcount  Int    @default(0)
+  icon       String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId])
+  @@map("departments")
+}
+
+/// ------------------------------------------------------------------ *
+/// CRM
+/// ------------------------------------------------------------------
+
+model Lead {
+  id      String @id
+  orgId   String
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name    String
+  company String?
+  phone   String?
+  email   String?
+  /// Expected value, halalas.
+  value   BigInt @default(0)
+  source  String?
+  stage   String @default("new")
+  score   Int    @default(0)
+  ownerId String?
+  convertedOpportunityId String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId, stage])
+  @@map("leads")
+}
+
+model Opportunity {
+  id       String @id
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name     String
+  company  String?
+  value    BigInt @default(0)
+  stage    String @default("qualification")
+  probability Int @default(0)
+  closeDate DateTime?
+  ownerId  String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId, stage])
+  @@map("opportunities")
+}
+
+model Campaign {
+  id      String @id
+  orgId   String
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name    String
+  channel String
+  status  String @default("draft")
+  templateId String?
+  segmentId  String?
+  budget  BigInt @default(0)
+  spent   BigInt @default(0)
+  reach   Int    @default(0)
+  opens   Int    @default(0)
+  clicks  Int    @default(0)
+  conversions Int @default(0)
+  sentAt  DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId, status])
+  @@map("campaigns")
+}
+
+model Segment {
+  id    String @id
+  orgId String
+  org   Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  name  String
+  nameAr String?
+  /// Rule tree evaluated to resolve membership.
+  rules Json
+  memberCount Int @default(0)
+  refreshedAt DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId])
+  @@map("segments")
+}
+
+model CrmTask {
+  id         String @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  title      String
+  type       String @default("call")
+  priority   Priority @default(medium)
+  status     String @default("todo")
+  dueAt      DateTime?
+  assignedTo String?
+  assignee   User?  @relation(fields: [assignedTo], references: [id])
+  relatedTo  String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId, status])
+  @@map("crm_tasks")
+}
+
+/// ------------------------------------------------------------------ *
+/// Accounting
+/// ------------------------------------------------------------------
+
+model Account {
+  id       String @id
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  code     String
+  name     String
+  nameAr   String?
+  type     String
+  parentId String?
+  parent   Account?  @relation("AccountTree", fields: [parentId], references: [id])
+  children Account[] @relation("AccountTree")
+  /// Running balance in halalas; derived from posted journal lines.
+  balance  BigInt @default(0)
+  active   Boolean @default(true)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  lines JournalLine[]
+
+  @@unique([orgId, code])
+  @@map("accounts")
+}
+
+enum JournalStatus {
+  draft
+  posted
+  reversed
+}
+
+model JournalEntry {
+  id        String       @id
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference String
+  narration String?
+  entryDate DateTime
+  status    JournalStatus @default(draft)
+  sourceRef String?
+  postedAt  DateTime?
+  postedBy  String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  deletedAt DateTime?
+
+  lines JournalLine[]
+
+  @@unique([orgId, reference])
+  @@index([orgId, entryDate])
+  @@map("journal_entries")
+}
+
+/// Double entry: an entry's lines must sum to zero before it can post.
+model JournalLine {
+  id        String       @id
+  entryId   String
+  entry     JournalEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  accountId String
+  account   Account      @relation(fields: [accountId], references: [id])
+  debit     BigInt       @default(0)
+  credit    BigInt       @default(0)
+  memo      String?
+
+  @@index([entryId])
+  @@index([accountId])
+  @@map("journal_lines")
+}
+
+model Expense {
+  id       String @id
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  reference String
+  category String
+  vendor   String?
+  amount   BigInt
+  vatAmount BigInt @default(0)
+  status   String @default("pending")
+  incurredAt DateTime
+  approvedBy String?
+  approvedAt DateTime?
+  receiptFileId String?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  createdBy String?
+  deletedAt DateTime?
+
+  @@unique([orgId, reference])
+  @@index([orgId, status])
+  @@map("expenses")
+}
+
+/// ------------------------------------------------------------------ *
+/// Approvals
+/// ------------------------------------------------------------------
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+  escalated
+}
+
+/// One row per thing awaiting a decision. handoff/README.md §11: the right to
+/// approve is derived from the role's ceiling, so `requiredLimit` records the
+/// amount and the engine decides who may act.
+model ApprovalRequest {
+  id          String       @id
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  entity      String
+  entityId    String
+  title       String
+  titleAr     String?
+  amount      BigInt       @default(0)
+  status      ApprovalStatus @default(pending)
+  requestedBy String
+  requester   User         @relation("ApprovalRequester", fields: [requestedBy], references: [id])
+  decidedBy   String?
+  decider     User?        @relation("ApprovalDecider", fields: [decidedBy], references: [id])
+  decidedAt   DateTime?
+  reason      String?
+  /// Set when the amount exceeded the decider's ceiling and it moved up a level.
+  escalatedTo RoleId?
+  /// Flagged when requester and approver would breach an SOD pair.
+  sodConflict Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId, status])
+  @@map("approval_requests")
+}
+
+/// ------------------------------------------------------------------ *
+/// Diagnostics
+/// ------------------------------------------------------------------
+
+model DiagnosticSession {
+  id        String       @id
+  orgId     String
+  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  vehicleId String?
+  vehicle   Vehicle?     @relation(fields: [vehicleId], references: [id])
+  jobId     String?
+  job       Job?         @relation(fields: [jobId], references: [id])
+  deviceId  String?
+  bay       String?
+  protocol  String?
+  status    String       @default("live")
+  /// Latest sensor snapshot: rpm, coolant, voltage, load.
+  snapshot  Json?
+  startedAt DateTime     @default(now())
+  endedAt   DateTime?
+
+  codes   DiagnosticCode[]
+  reports DiagnosticReport[]
+
+  @@index([orgId, status])
+  @@map("diagnostic_sessions")
+}
+
+model DiagnosticCode {
+  id        String            @id
+  sessionId String
+  session   DiagnosticSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  code      String
+  description String?
+  descriptionAr String?
+  severity  String            @default("medium")
+  system    String?
+  freezeFrame Json?
+
+  @@index([sessionId])
+  @@map("diagnostic_codes")
+}
+
+/// The five-desk handoff the user specified: technician → reception →
+/// storekeeper → supervisor → customer. Cost accumulates as it moves, and each
+/// stage records what that desk could see (FLOW_SPEC.md).
+model DiagnosticReport {
+  id        String            @id
+  orgId     String
+  org       Organization      @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  sessionId String?
+  session   DiagnosticSession? @relation(fields: [sessionId], references: [id])
+  reference String
+  stage     String            @default("diagnose")
+  findings  Json?
+  partsNet  BigInt            @default(0)
+  labourNet BigInt            @default(0)
+  handlingNet BigInt          @default(0)
+  estimatedMins Int           @default(0)
+  estimateId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  distributions DiagnosticDistribution[]
+
+  @@unique([orgId, reference])
+  @@map("diagnostic_reports")
+}
+
+/// Who received a copy, and when — makes "saved to vehicle history" a fact.
+model DiagnosticDistribution {
+  id         String           @id
+  reportId   String
+  report     DiagnosticReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  recipient  String
+  state      String           @default("sent")
+  at         DateTime         @default(now())
+
+  @@index([reportId])
+  @@map("diagnostic_distributions")
+}
+
+/// ------------------------------------------------------------------ *
+/// Platform control plane (README §6a)
+/// ------------------------------------------------------------------
+
+enum ApplicationStatus {
+  pending
+  approved
+  rejected
+  suspended
+}
+
+model GarageApplication {
+  id            String @id
+  legalName     String
+  crNumber      String?
+  vatNumber     String?
+  contactName   String
+  phone         String
+  email         String
+  city          String?
+  planRequested String?
+  notes         String?
+  status        ApplicationStatus @default(pending)
+  reviewedBy    String?
+  reviewedAt    DateTime?
+  rejectionReason String?
+  /// Set on approval — the org this application became.
+  createdOrgId  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@map("garage_applications")
+}
+
+model SupplierApplication {
+  id          String @id
+  company     String
+  crNumber    String?
+  vatNumber   String?
+  contactName String
+  phone       String
+  email       String
+  categories  String[]
+  regions     String[]
+  status      ApplicationStatus @default(pending)
+  reviewedBy  String?
+  reviewedAt  DateTime?
+  rejectionReason String?
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@map("supplier_applications")
+}
+
+model Plan {
+  id        String @id
+  name      String
+  nameAr    String?
+  /// Monthly price, halalas.
+  priceNet  BigInt @default(0)
+  tier      Int    @default(0)
+  entitlements Json?
+  active    Boolean @default(true)
+
+  organizations Organization[]
+
+  @@map("plans")
+}
+
+enum SubscriptionRequestStatus {
+  pending
+  approved
+  rejected
+  applied
+}
+
+/// README §6c: paid upgrades need approval; downgrades and cancellations apply
+/// immediately, so they never create a pending row.
+model SubscriptionRequest {
+  id          String       @id
+  orgId       String
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  fromPlan    String?
+  toPlan      String
+  direction   String
+  reason      String?
+  status      SubscriptionRequestStatus @default(pending)
+  requestedBy String
+  reviewedBy  String?
+  reviewedAt  DateTime?
+  effectiveAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([orgId, status])
+  @@map("subscription_requests")
+}
+
+model SupportTicket {
+  id         String       @id
+  orgId      String
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  subject    String
+  body       String
+  priority   Priority     @default(medium)
+  status     String       @default("open")
+  assignedTo String?
+  assignee   User?        @relation("TicketAssignee", fields: [assignedTo], references: [id])
+  createdBy  String
+  creator    User         @relation("TicketCreator", fields: [createdBy], references: [id])
+  thread     Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId, status])
+  @@map("support_tickets")
+}
+
+/// Time series, one row per sampling interval.
+model SystemHealth {
+  id            String   @id
+  ts            DateTime @default(now())
+  uptimePct     Float
+  queueDepth    Int
+  errorRatePct  Float
+  dbSizeGb      Float
+  activeSessions Int
+  notes         String?
+
+  @@index([ts])
+  @@map("system_health")
+}
+
+/// ------------------------------------------------------------------ *
+/// Cross-cutting
+/// ------------------------------------------------------------------
+
+model Notification {
+  id      String @id
+  orgId   String
+  org     Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind    String
+  title   String
+  titleAr String?
+  body    String?
+  bodyAr  String?
+  link    String?
+  readAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, readAt])
+  @@map("notifications")
+}
+
+model FileObject {
+  id       String @id
+  orgId    String
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  jobId    String?
+  job      Job?   @relation(fields: [jobId], references: [id])
+  kind     String @default("attachment")
+  filename String
+  mime     String
+  size     Int
+  /// Object-store key; reads go out as short-lived signed URLs.
+  storageKey String
+  uploadedBy String?
+
+  createdAt DateTime @default(now())
+
+  @@index([orgId, jobId])
+  @@map("files")
+}
+
+/// One row per mutating request (DATA_MODEL.md).
+model AuditLog {
+  id        String @id
+  orgId     String?
+  org       Organization? @relation(fields: [orgId], references: [id])
+  actorId   String?
+  actor     User?  @relation(fields: [actorId], references: [id])
+  actorRole RoleId?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  userAgent String?
+  ts        DateTime @default(now())
+
+  @@index([orgId, ts])
+  @@index([entity, entityId])
+  @@map("audit_log")
+}
