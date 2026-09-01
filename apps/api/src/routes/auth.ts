@@ -6,7 +6,7 @@ import { createHash, randomInt } from "node:crypto";
 import type { Principal } from "@salis/shared";
 import { homeForRole, normalizePhone, resolveRole, roleMeta } from "@salis/shared";
 import { prismaSystem } from "../db/prisma.js";
-import { badRequest, forbidden, handler, notFound, unauthorized } from "../http/errors.js";
+import { HttpError, badRequest, forbidden, handler, notFound, unauthorized } from "../http/errors.js";
 import { requireAuth } from "../auth/middleware.js";
 import {
   hashToken,
@@ -14,6 +14,7 @@ import {
   refreshExpiry,
   signAccessToken,
 } from "../auth/tokens.js";
+import { generateSecret, otpauthUri, verifyTotp } from "./../auth/totp.js";
 import { logger } from "../logger.js";
 
 export const authRouter = Router();
@@ -380,4 +381,107 @@ authRouter.post(
     await verifyOtp(normalizePhone(phone), "login", otp);
     res.json({ status: "verified" });
   })
+);
+
+/* ------------------------------------------------------------------ *
+ * Two-factor (TOTP)
+ * ------------------------------------------------------------------ *
+ * handoff/README.md §Business rules: MFA for privileged roles. Enrolment
+ * returns the secret once, for the authenticator QR; it is never returned
+ * again.
+ */
+
+authRouter.post(
+  "/2fa/enrol",
+  requireAuth,
+  handler(async (req, res) => {
+    const user = await prismaSystem.user.findUnique({ where: { id: req.principal!.sub } });
+    if (!user) throw notFound("User");
+    if (user.totpEnabled) throw badRequest("Two-factor is already enabled for this account");
+
+    const secret = generateSecret();
+    await prismaSystem.user.update({
+      where: { id: user.id },
+      // Stored but not yet enabled: a secret only counts once a code proves the
+      // authenticator was actually set up, otherwise a failed enrolment locks
+      // the user out.
+      data: { totpSecret: secret, totpEnabled: false },
+    });
+
+    res.status(201).json({ secret, otpauthUri: otpauthUri(secret, user.email) });
+  })
+);
+
+authRouter.post(
+  "/2fa/verify",
+  requireAuth,
+  handler(async (req, res) => {
+    const { token } = z.object({ token: z.string().min(6).max(8) }).parse(req.body);
+
+    const user = await prismaSystem.user.findUnique({ where: { id: req.principal!.sub } });
+    if (!user?.totpSecret) throw badRequest("Start enrolment before verifying");
+
+    if (!verifyTotp(user.totpSecret, token)) throw unauthorized("Incorrect authentication code");
+
+    if (!user.totpEnabled) {
+      await prismaSystem.user.update({ where: { id: user.id }, data: { totpEnabled: true } });
+    }
+    res.json({ status: "verified", enabled: true });
+  })
+);
+
+authRouter.post(
+  "/2fa/disable",
+  requireAuth,
+  handler(async (req, res) => {
+    const { token } = z.object({ token: z.string().min(6).max(8) }).parse(req.body);
+    const user = await prismaSystem.user.findUnique({ where: { id: req.principal!.sub } });
+    if (!user?.totpSecret || !user.totpEnabled) throw badRequest("Two-factor is not enabled");
+    // Require a valid code to switch it off, or a stolen session could.
+    if (!verifyTotp(user.totpSecret, token)) throw unauthorized("Incorrect authentication code");
+
+    await prismaSystem.user.update({
+      where: { id: user.id },
+      data: { totpSecret: null, totpEnabled: false },
+    });
+    res.json({ status: "disabled" });
+  })
+);
+
+/* ------------------------------------------------------------------ *
+ * Federated and biometric sign-in
+ * ------------------------------------------------------------------ *
+ * These need an identity provider and a WebAuthn relying party that this
+ * deployment has no credentials for. They answer explicitly rather than 404ing,
+ * so the contract is visibly acknowledged and the client gets a usable message.
+ */
+
+const notConfigured = (what: string, needs: string) =>
+  handler(async () => {
+    throw new HttpError(
+      501,
+      "not_configured",
+      `${what} is not configured. ${needs}`
+    );
+  });
+
+authRouter.post(
+  "/sso/start",
+  notConfigured("Enterprise SSO", "Register an OIDC/SAML identity provider first.")
+);
+authRouter.post(
+  "/sso/callback",
+  notConfigured("Enterprise SSO", "Register an OIDC/SAML identity provider first.")
+);
+authRouter.post(
+  "/social/:provider",
+  notConfigured("Social sign-in", "Add Google/Apple OAuth client credentials first.")
+);
+authRouter.post(
+  "/biometric/enrol",
+  notConfigured("Biometric sign-in", "Configure a WebAuthn relying party ID and origin first.")
+);
+authRouter.post(
+  "/biometric/challenge",
+  notConfigured("Biometric sign-in", "Configure a WebAuthn relying party ID and origin first.")
 );

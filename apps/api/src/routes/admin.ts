@@ -2,7 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { ulid } from "ulid";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { PERMS, ROLES, resolveRole, roleMeta } from "@salis/shared";
 import { crudRouter } from "../http/crud.js";
 import { requirePerm } from "../auth/middleware.js";
@@ -195,6 +195,69 @@ adminRouter.post(
   })
 );
 
+/**
+ * Invites a colleague: creates a pending account and a single-use setup token.
+ *
+ * Distinct from POST /admin/users, which provisions an active account with a
+ * generated password — an invited user chooses their own, so no admin ever
+ * knows it.
+ */
+adminRouter.post(
+  "/users/invite",
+  requirePerm("admin", "c"),
+  handler(async (req, res) => {
+    const body = z
+      .object({
+        name: z.string().min(2),
+        email: z.string().email(),
+        role: z.enum(ROLE_IDS),
+        branchId: z.string().optional(),
+      })
+      .parse(req.body);
+
+    const email = body.email.toLowerCase();
+    if (await req.db.user.findUnique({ where: { email } })) {
+      throw conflict("A user with this email already exists");
+    }
+
+    const userId = ulid();
+    // Unusable placeholder hash: the account cannot be signed into until the
+    // invitee sets a password through the reset flow.
+    const placeholder = await bcrypt.hash(randomBytes(32).toString("hex"), 12);
+    const token = `${ulid()}.${randomBytes(24).toString("base64url")}`;
+
+    // Already inside the request's tenant transaction (see tenantScope), so
+    // these two writes are atomic without opening a nested one.
+    const user = await req.db.user.create({
+      data: {
+        id: userId,
+        orgId: req.principal!.orgId,
+        branchId: body.branchId ?? req.principal!.branchId,
+        role: resolveRole(body.role),
+        name: body.name,
+        email,
+        passwordHash: placeholder,
+        status: "pending",
+      },
+      select: USER_FIELDS,
+    });
+    await req.db.passwordReset.create({
+      data: {
+        id: ulid(),
+        userId,
+        tokenHash: createHash("sha256").update(token).digest("hex"),
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000),
+      },
+    });
+
+    await audit(req.db, req, { action: "invite", entity: "user", entityId: user.id, after: user });
+    // TODO(delivery): email the setup link. Logged in development only.
+    logger.debug({ email, token }, "invite issued");
+
+    res.status(201).json({ user, inviteExpiresInDays: 7 });
+  })
+);
+
 /* ------------------------------------------------------------------ *
  * Roles & permissions
  * ------------------------------------------------------------------ */
@@ -230,6 +293,26 @@ adminRouter.get(
       matrix,
       overrides: overrides.length,
     });
+  })
+);
+
+/**
+ * The role roster is fixed.
+ *
+ * handoff/RBAC.md defines exactly 14 roles, and they are baked into the
+ * permission matrix, the JWT claim and the `RoleId` database enum. Adding one
+ * at runtime would leave it with no matrix column and no data scope, so this
+ * says no with a reason instead of half-creating something.
+ *
+ * Customise a role's grants with PATCH /admin/permissions.
+ */
+adminRouter.post(
+  "/roles",
+  requirePerm("admin", "c"),
+  handler(async () => {
+    throw conflict(
+      "Roles are fixed by the RBAC specification (14 roles). Adjust an existing role's permissions with PATCH /admin/permissions."
+    );
   })
 );
 

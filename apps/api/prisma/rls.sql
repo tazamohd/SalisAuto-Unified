@@ -48,7 +48,7 @@ DECLARE
     'approval_requests','diagnostic_sessions','diagnostic_reports','parts_rfqs',
     'parts_orders','support_tickets','subscription_requests','role_permissions',
     'inventory_levels','inventory_movements','technicians','departments',
-    'feedback','payments','audit_log'
+    'feedback','payments','audit_log','teams','notification_preferences'
   ];
   -- Tables carrying both org_id and branch_id.
   branch_tables text[] := ARRAY['jobs','appointments'];
@@ -132,7 +132,8 @@ BEGIN
     'approval_requests','diagnostic_sessions','diagnostic_reports','parts_rfqs',
     'parts_orders','support_tickets','subscription_requests','role_permissions',
     'inventory_levels','inventory_movements','technicians','departments',
-    'feedback','payments','audit_log','jobs','appointments','branches'
+    'feedback','payments','audit_log','teams','notification_preferences',
+    'jobs','appointments','branches'
   ] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM information_schema.columns

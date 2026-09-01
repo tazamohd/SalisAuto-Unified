@@ -6,6 +6,7 @@ import { crudRouter } from "../http/crud.js";
 import { badRequest, conflict, handler, notFound } from "../http/errors.js";
 import { assertQcSegregation, assertTransition } from "../domain/jobState.js";
 import { invoiceHash, serialiseMoney, totals, zatcaQr } from "../domain/money.js";
+import { arabicNote, renderPdf } from "../domain/pdf.js";
 import { audit } from "../domain/audit.js";
 import { env } from "../env.js";
 import type { PrismaTx } from "../db/prisma.js";
@@ -162,6 +163,36 @@ jobsRouter.post(
     });
     await audit(req.db, req, { action: "assign", entity: "job", entityId: job.id, after: { techId } });
     res.json(serialiseMoney(job));
+  })
+);
+
+/**
+ * Registers an inspection photo or document against a job card.
+ *
+ * The bytes go straight to object storage via the signed URL from
+ * `POST /files/upload`; this only links the resulting file to the job, so a
+ * 20MB photo never travels through the API.
+ */
+jobsRouter.post(
+  "/:id/upload",
+  requirePerm("jobcards", "e"),
+  handler(async (req, res) => {
+    const { fileIds } = z.object({ fileIds: z.array(z.string()).min(1) }).parse(req.body);
+
+    const job = await req.db.job.findFirst({ where: { id: req.params.id, deletedAt: null } });
+    if (!job) throw notFound("Job card");
+
+    const { count } = await req.db.fileObject.updateMany({
+      where: { id: { in: fileIds } },
+      data: { jobId: job.id },
+    });
+    if (count !== fileIds.length) {
+      throw badRequest("One or more file ids do not exist in this tenant", "fileIds");
+    }
+
+    const files = await req.db.fileObject.findMany({ where: { jobId: job.id } });
+    await audit(req.db, req, { action: "attach", entity: "job", entityId: job.id, after: { fileIds } });
+    res.status(201).json({ data: files });
   })
 );
 
@@ -629,3 +660,42 @@ export const receiptsRouter = crudRouter({
     reference: await nextReference(req.db, "receipt", "RCP"),
   }),
 });
+
+/**
+ * Printable receipt.
+ *
+ * See src/domain/pdf.ts for why this renders directly rather than pulling in a
+ * PDF engine — and for the Arabic limitation.
+ */
+receiptsRouter.get(
+  "/:id/pdf",
+  requirePerm("payments", "v"),
+  handler(async (req, res) => {
+    const receipt = await req.db.receipt.findFirst({
+      where: { id: req.params.id, deletedAt: null },
+      include: { invoice: { include: { customer: true } } },
+    });
+    if (!receipt) throw notFound("Receipt");
+
+    const org = await req.db.organization.findFirst({ where: { id: receipt.orgId } });
+    const sar = (h: bigint) => `SAR ${(Number(h) / 100).toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+
+    const pdf = renderPdf("PAYMENT RECEIPT", [
+      { text: org?.name ?? "SALIS AUTO", size: 12, bold: true, gap: 6 },
+      { text: `VAT ${org?.vatNumber ?? "-"}`, size: 9 },
+      { text: `Receipt ${receipt.reference}`, size: 11, bold: true, gap: 18 },
+      { text: `Date: ${receipt.issuedAt.toISOString().slice(0, 10)}` },
+      { text: `Customer: ${receipt.invoice?.customer?.name ?? "-"}` },
+      { text: `Invoice: ${receipt.invoice?.reference ?? "-"}` },
+      { text: `Method: ${receipt.method}` },
+      { text: `Status: ${receipt.status}` },
+      { text: `Amount: ${sar(receipt.amount)}`, size: 14, bold: true, gap: 18 },
+      { text: "This is a computer-generated receipt.", size: 8, gap: 28 },
+    ]);
+
+    res.setHeader("content-type", "application/pdf");
+    res.setHeader("content-disposition", `inline; filename="${receipt.reference}.pdf"`);
+    res.setHeader("x-arabic-support", arabicNote);
+    res.send(pdf);
+  })
+);

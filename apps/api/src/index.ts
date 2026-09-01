@@ -46,6 +46,18 @@ import {
   reportsRouter,
   searchRouter,
 } from "./routes/misc.js";
+import { diagnosticsRouter, kbRouter } from "./routes/knowledge.js";
+import { aiRouter, portalRouter } from "./routes/portals.js";
+import { filesRouter, streamsRouter } from "./routes/files.js";
+import {
+  bankReconRouter,
+  extraReportsRouter,
+  hrRouter,
+  notificationPrefsRouter,
+  subscriptionInvoicesRouter,
+  taxRouter,
+  teamsRouter,
+} from "./routes/extras.js";
 
 export const app = express();
 
@@ -102,8 +114,29 @@ app.use("/accounting/journal-entries", journalRouter);
 app.use("/accounting/expenses", expensesRouter);
 app.use("/accounting/statements", statementsRouter);
 
+app.use("/accounting/tax", taxRouter);
+app.use("/accounting/bank-recon", bankReconRouter);
+
+app.use("/admin/teams", teamsRouter);
+app.use("/hr", hrRouter);
+app.use("/admin/departments", departmentsRouter);
+
+app.use("/kb", kbRouter);
+app.use("/diagnostics", diagnosticsRouter);
+app.use("/ai", aiRouter);
+app.use("/portal", portalRouter);
+app.use("/files", filesRouter);
+app.use("/streams", streamsRouter);
+
+app.use("/subscription/invoices", subscriptionInvoicesRouter);
+
 app.use("/approvals", approvalsRouter);
+// Preferences must mount before the router that owns `/:id`, or `preferences`
+// is swallowed as a notification id.
+app.use("/notifications/preferences", notificationPrefsRouter);
 app.use("/notifications", notificationsRouter);
+// Same ordering rule: the extra report routes are siblings of /reports/:name.
+app.use("/reports", extraReportsRouter);
 app.use("/reports", reportsRouter);
 app.use("/search", searchRouter);
 

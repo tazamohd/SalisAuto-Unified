@@ -7,11 +7,21 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prisma } from "./prisma.js";
+import { PrismaClient } from "@prisma/client";
+import { env } from "../env.js";
 import { logger } from "../logger.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sql = readFileSync(resolve(here, "../../prisma/rls.sql"), "utf8");
+
+/**
+ * Creating policies is a DDL operation on tables owned by the migration role,
+ * so this connects as the owner (DIRECT_URL) — the runtime `salis_app` role has
+ * no rights over the schema, which is exactly the point.
+ */
+const prisma = new PrismaClient({
+  datasources: { db: { url: env.DIRECT_URL ?? env.DATABASE_URL } },
+});
 
 /**
  * Splits the file into statements.

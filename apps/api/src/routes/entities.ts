@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { crudRouter } from "../http/crud.js";
 import { requirePerm } from "../auth/middleware.js";
-import { handler, notFound } from "../http/errors.js";
+import { badRequest, handler, notFound } from "../http/errors.js";
 import { serialiseMoney } from "../domain/money.js";
 import { redact } from "../domain/audit.js";
 
@@ -138,6 +138,30 @@ vehiclesRouter.get(
   })
 );
 
+/** Attaches registration / insurance documents to a vehicle. */
+vehiclesRouter.post(
+  "/:id/documents",
+  requirePerm("vehicles", "e"),
+  handler(async (req, res) => {
+    const { fileIds } = z.object({ fileIds: z.array(z.string()).min(1) }).parse(req.body);
+    const vehicle = await req.db.vehicle.findFirst({
+      where: { id: req.params.id, deletedAt: null },
+    });
+    if (!vehicle) throw notFound("Vehicle");
+
+    // Files are tenant-scoped by RLS, so this cannot attach another org's file.
+    const files = await req.db.fileObject.findMany({ where: { id: { in: fileIds } } });
+    if (files.length !== fileIds.length) {
+      throw notFound("One or more files");
+    }
+    await req.db.fileObject.updateMany({
+      where: { id: { in: fileIds } },
+      data: { kind: "document" },
+    });
+    res.status(201).json({ vehicleId: vehicle.id, data: files });
+  })
+);
+
 export const fleetsRouter = crudRouter({
   model: "fleet",
   module: "vehicles",
@@ -165,6 +189,35 @@ export const fleetsRouter = crudRouter({
     discountPct: z.number().int().min(0).max(100).optional(),
   }),
 });
+
+/** Records or replaces a fleet's service contract terms. */
+fleetsRouter.post(
+  "/:id/contracts",
+  requirePerm("vehicles", "e"),
+  handler(async (req, res) => {
+    const body = z
+      .object({
+        contractRef: z.string().min(1),
+        contractStart: z.coerce.date(),
+        contractEnd: z.coerce.date(),
+        discountPct: z.number().int().min(0).max(100).default(0),
+      })
+      .parse(req.body);
+
+    if (body.contractEnd <= body.contractStart) {
+      throw badRequest("Contract end must be after its start", "contractEnd");
+    }
+
+    const fleet = await req.db.fleet.findFirst({ where: { id: req.params.id, deletedAt: null } });
+    if (!fleet) throw notFound("Fleet");
+
+    const updated = await req.db.fleet.update({
+      where: { id: fleet.id },
+      data: { ...body, status: "active", version: { increment: 1 } },
+    });
+    res.status(201).json(serialiseMoney(updated));
+  })
+);
 
 /* ------------------------------------------------------------------ *
  * Team
@@ -226,6 +279,32 @@ techniciansRouter.get(
     });
 
     res.json(serialiseMoney({ date: dayStart, data: technicians }));
+  })
+);
+
+/** Assigns a technician to a job card, from the technician side. */
+techniciansRouter.post(
+  "/:id/assign",
+  requirePerm("technicians", "e"),
+  handler(async (req, res) => {
+    const { jobId } = z.object({ jobId: z.string() }).parse(req.body);
+
+    const tech = await req.db.technician.findFirst({
+      where: { id: req.params.id, deletedAt: null, active: true },
+    });
+    if (!tech) throw notFound("Technician");
+
+    const job = await req.db.job.findFirst({ where: { id: jobId, deletedAt: null } });
+    if (!job) throw notFound("Job card");
+    if (job.status === "closed" || job.status === "cancelled") {
+      throw badRequest(`Cannot assign work to a ${job.status} job card`, "jobId");
+    }
+
+    const updated = await req.db.job.update({
+      where: { id: job.id },
+      data: { technicianId: tech.id, updatedBy: req.principal!.sub, version: { increment: 1 } },
+    });
+    res.json(serialiseMoney(updated));
   })
 );
 
