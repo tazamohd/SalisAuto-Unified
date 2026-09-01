@@ -484,7 +484,19 @@ function emitNode(node, scope, ctx, indent, keepWs = false) {
     // Events
     if (lower.startsWith("on") && EVENT_MAP[lower]) {
       const v = compileAttrValue(rawValue, scope, ctx);
-      props.push(`${EVENT_MAP[lower]}={${v.kind === "expr" ? v.code : JSON.stringify(v.value)}}`);
+      if (v.kind === "expr") {
+        props.push(`${EVENT_MAP[lower]}={${v.code}}`);
+      } else {
+        // A literal value is inline JavaScript from the prototype
+        // (`oninput="filterScreens(this.value)"`). React needs a function, not
+        // a string, so wrap it — `this` becomes the element, as in the DOM.
+        const body = v.value.trim();
+        if (!body) continue;
+        props.push(
+          `${EVENT_MAP[lower]}={(event: any) => { const self = event.currentTarget; ` +
+            `(0, function (this: any) { ${body} }).call(self); }}`
+        );
+      }
       continue;
     }
 
@@ -689,6 +701,9 @@ function rewriteLogic(src, ctx) {
   let out = src;
 
   out = out.replace(/import\(\s*["']\.\/gms-data\.js["']\s*\)/g, 'import("@/dc/gms")');
+  // The `.standalone` offline exports resolve the same module through a
+  // bundler resource map that does not exist outside that export.
+  out = out.replace(/import\(\s*window\.__resources\.\w+\s*\)/g, 'import("@/dc/gms")');
 
   // Every "Screen.dc.html" literal becomes an app route, wherever it appears —
   // direct assignments, lookup tables (`DEST[r.id]`), nav maps.

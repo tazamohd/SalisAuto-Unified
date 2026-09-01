@@ -23,7 +23,7 @@ class CustomersStandalone extends DCLogic<Props, any> {
   };
 
   state={dark:null,lang:null,open:null,data:null,query:""};
-  componentDidMount(){import(window.__resources.gmsData).then(m=>this.setState({data:m}));}
+  componentDidMount(){import("@/dc/gms").then(m=>this.setState({data:m}));}
   renderVals(){
     const dark=this.state.dark??((localStorage.getItem("salis-theme")??this.props.theme)==="dark");
     const lang=this.state.lang??(localStorage.getItem("salis-lang")??this.props.lang??"en");
