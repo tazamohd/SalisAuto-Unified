@@ -110,7 +110,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                       </span>
                     </label>
                     <span style={{ position: "relative", display: "flex", alignItems: "center" }}>
-                      <input value={f?.value ?? ""} placeholder={f?.ph} readOnly={f?.ro} className={f?.cls} style={css(f?.style)} />
+                      <input defaultValue={f?.value ?? ""} placeholder={f?.ph} readOnly={f?.ro} className={f?.cls} style={css(f?.style)} />
                       {f?.hasIcon ? (
                         <>
                           <span style={css(`position:absolute;inset-inline-end:11px;display:flex;color:${f?.iconColor ?? ""};pointer-events:none`)}>
@@ -166,7 +166,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                         *
                       </span>
                     </label>
-                    <input value="Layla Al-Sulaiman" readOnly style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1px solid var(--border-default)" }} />
+                    <input defaultValue="Layla Al-Sulaiman" style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1px solid var(--border-default)" }} />
                     <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "var(--salis-blue)" }}>
                       <Icon name="Check" size="12" />
                       {V.t?.okName}
@@ -179,7 +179,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                         *
                       </span>
                     </label>
-                    <input value="05 5210" dir="ltr" readOnly className={"err"} style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1.5px solid #F97316", fontFamily: "var(--font-mono)" }} />
+                    <input defaultValue="05 5210" dir="ltr" className={"err"} style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1.5px solid #F97316", fontFamily: "var(--font-mono)" }} />
                     <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "#F97316" }}>
                       <Icon name="AlertCircle" size="12" />
                       {V.t?.errPhone}
@@ -189,7 +189,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                     <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                       {V.t?.fEmail}
                     </label>
-                    <input value="layla@" readOnly className={"err"} style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1.5px solid #F97316" }} />
+                    <input defaultValue="layla@" className={"err"} style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1.5px solid #F97316" }} />
                     <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "#F97316" }}>
                       <Icon name="AlertCircle" size="12" />
                       {V.t?.errEmail}
@@ -199,7 +199,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                     <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                       {V.t?.fVat}
                     </label>
-                    <input value="3104567890" dir="ltr" readOnly style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1px solid var(--border-default)", fontFamily: "var(--font-mono)" }} />
+                    <input defaultValue="3104567890" dir="ltr" style={{ height: "44px", borderRadius: "9px", padding: "0 13px", fontSize: "14px", color: "var(--text-primary)", outline: "none", background: "var(--surface-inset)", boxSizing: "border-box", transition: "border-color .15s,box-shadow .15s", width: "100%", border: "1px solid var(--border-default)", fontFamily: "var(--font-mono)" }} />
                     <span style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "11px", color: "var(--text-muted)" }}>
                       <Icon name="Info" size="12" />
                       {V.t?.hintVat}

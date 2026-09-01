@@ -1022,7 +1022,7 @@ class NativeIOS extends DCLogic<Props, any> {
                   <label style={{ fontFamily: "var(--font-action)", fontSize: "11px", fontWeight: "500", color: "var(--text-primary)" }}>
                     {V.t?.fullName}
                   </label>
-                  <input value={V.userName ?? ""} readOnly style={{ height: "44px", borderRadius: "10px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box" }} />
+                  <input defaultValue={V.userName ?? ""} style={{ height: "44px", borderRadius: "10px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", fontSize: "13px", color: "var(--text-primary)", outline: "none", boxSizing: "border-box" }} />
                 </div>
                 <button style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", height: "44px", border: "none", borderRadius: "10px", background: "var(--salis-gradient)", color: "#fff", fontFamily: "var(--font-action)", fontWeight: "600", fontSize: "13px", cursor: "pointer" }}>
                   {V.t?.saveChanges}

@@ -199,9 +199,7 @@ return{rootClass:dark?"dark":"",dir:rtl?"rtl":"ltr",themeIcon:dark?"Sun":"Moon",
                         <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                           {V.t?.systemPrompt}
                         </label>
-                        <textarea rows="4" style={{ borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "10px 12px", fontSize: "13px", color: "var(--text-primary)", outline: "none", resize: "vertical", fontFamily: "var(--font-ui)", lineHeight: "1.6" }}>
-                          {V.systemPromptVal}
-                        </textarea>
+                        <textarea rows="4" style={{ borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "10px 12px", fontSize: "13px", color: "var(--text-primary)", outline: "none", resize: "vertical", fontFamily: "var(--font-ui)", lineHeight: "1.6" }} defaultValue={V.systemPromptVal} />
                       </div>
                     </div>
                   </div>

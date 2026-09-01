@@ -174,13 +174,13 @@ return{rootClass:dark?"dark":"",dir:"ltr",themeIcon:dark?"Sun":"Moon",toggleThem
                     <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                       From
                     </label>
-                    <input value="2026-07-01" readOnly style={{ height: "40px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-primary)", outline: "none" }} />
+                    <input defaultValue="2026-07-01" style={{ height: "40px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-primary)", outline: "none" }} />
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
                     <label style={{ fontFamily: "var(--font-action)", fontSize: "12px", fontWeight: "500", color: "var(--text-primary)" }}>
                       To
                     </label>
-                    <input value="2026-07-24" readOnly style={{ height: "40px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-primary)", outline: "none" }} />
+                    <input defaultValue="2026-07-24" style={{ height: "40px", borderRadius: "8px", border: "1px solid var(--border-default)", background: "var(--surface-inset)", padding: "0 12px", fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--text-primary)", outline: "none" }} />
                   </div>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
@@ -251,7 +251,7 @@ return{rootClass:dark?"dark":"",dir:"ltr",themeIcon:dark?"Sun":"Moon",toggleThem
                           {fr?.op}
                         </option>
                       </select>
-                      <input value={fr?.value ?? ""} readOnly style={{ flex: "1", minWidth: "0", height: "30px", borderRadius: "6px", border: "1px solid var(--border-default)", background: "var(--surface-card)", padding: "0 8px", fontSize: "11px", color: "var(--text-primary)", outline: "none" }} />
+                      <input defaultValue={fr?.value ?? ""} style={{ flex: "1", minWidth: "0", height: "30px", borderRadius: "6px", border: "1px solid var(--border-default)", background: "var(--surface-card)", padding: "0 8px", fontSize: "11px", color: "var(--text-primary)", outline: "none" }} />
                       <button style={{ width: "26px", height: "26px", border: "none", borderRadius: "6px", background: "rgba(249,115,22,.08)", color: "var(--salis-orange)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: "0" }}>
                         <Icon name="X" size="12" />
                       </button>
@@ -308,7 +308,7 @@ return{rootClass:dark?"dark":"",dir:"ltr",themeIcon:dark?"Sun":"Moon",toggleThem
                   {list(V.scopeRadios).map((sr: any, $index: number) => (
                     <React.Fragment key={$index}>
                       <label style={{ display: "flex", alignItems: "center", gap: "9px", cursor: "pointer" }}>
-                        <input type="radio" name="scope" checked={sr?.checked ?? false} style={{ accentColor: "#0A5ED7", width: "15px", height: "15px" }} />
+                        <input type="radio" name="scope" defaultChecked={sr?.checked ?? false} style={{ accentColor: "#0A5ED7", width: "15px", height: "15px" }} />
                         <span style={{ fontSize: "13px", color: "var(--text-body)" }}>
                           {sr?.label}
                         </span>

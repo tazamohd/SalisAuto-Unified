@@ -75,7 +75,9 @@ for (const s of screens) {
 
   if (errors.length) bad.push({ route: s.route, key: s.key, why: errors[0].slice(0, 120) });
   else if (holes) bad.push({ route: s.route, key: s.key, why: `${holes} unresolved template holes` });
-  else if (nodes < 40) blank.push({ route: s.route, key: s.key, why: `only ${nodes} nodes` });
+  // Auth steps, splash and error states are *correctly* sparse — a centred card
+  // is ~25-40 nodes. Only flag a screen that painted essentially nothing.
+  else if (nodes < 15) blank.push({ route: s.route, key: s.key, why: `only ${nodes} nodes` });
   else ok++;
 }
 
