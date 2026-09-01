@@ -682,8 +682,12 @@ model Receipt {
   status    String       @default("cleared")
   issuedAt  DateTime     @default(now())
 
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   createdBy String?
+  updatedBy String?
+  deletedAt DateTime?
+  version   Int       @default(0)
 
   @@unique([orgId, reference])
   @@map("receipts")
@@ -1524,4 +1528,41 @@ model AuditLog {
   @@index([orgId, ts])
   @@index([entity, entityId])
   @@map("audit_log")
+}
+
+/// Teams are a lightweight grouping over users, distinct from branches
+/// (which are physical) and departments (which are org-chart).
+model Team {
+  id       String @id
+  orgId    String
+  name     String
+  nameAr   String?
+  purpose  String?
+  leadId   String?
+  memberIds String[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([orgId])
+  @@map("teams")
+}
+
+/// Per-channel notification opt-in, one row per user.
+model NotificationPreference {
+  id      String @id
+  orgId   String
+  userId  String @unique
+  email   Boolean @default(true)
+  sms     Boolean @default(false)
+  push    Boolean @default(true)
+  whatsapp Boolean @default(false)
+  /// Kinds the user has muted, e.g. ["campaign", "marketing"].
+  muted   String[]
+
+  updatedAt DateTime @updatedAt
+
+  @@index([orgId])
+  @@map("notification_preferences")
 }

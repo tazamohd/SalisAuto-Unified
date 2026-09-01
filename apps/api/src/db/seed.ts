@@ -176,21 +176,37 @@ async function main() {
   }
 
   /* --- Technicians & departments ----------------------------------- */
+  // The technician demo account needs a technician profile, or the Technician
+  // Portal has nothing to resolve "my jobs" against and returns 403.
+  const techRole = ROLES.find((r) => r.id === "technician")!;
+  const techUser = await prisma.user.findUnique({ where: { email: techRole.demo.email } });
+
   const techIds = new Map<string, string>();
-  for (const t of TECHS as any[]) {
+  for (const [i, t] of (TECHS as any[]).entries()) {
     const tid = id("tec", t.name);
     techIds.set(t.name, tid);
+    // Link the first profile to the signed-in demo technician.
+    const userId = i === 0 ? techUser?.id ?? null : null;
     await prisma.technician.upsert({
       where: { id: tid },
       create: {
         id: tid,
         orgId: ORG_ID,
         branchId: BRANCH_MAIN,
-        name: t.name,
+        userId,
+        name: i === 0 ? techRole.demo.name : t.name,
+        nameAr: i === 0 ? techRole.demo.ar : null,
         specialty: t.specialty,
         ratingX10: Math.round(Number(t.rating) * 10) || 0,
+        hourlyRateNet: BigInt(sarToHalalas(150)),
       },
-      update: { name: t.name, specialty: t.specialty },
+      update: {
+        name: i === 0 ? techRole.demo.name : t.name,
+        nameAr: i === 0 ? techRole.demo.ar : null,
+        specialty: t.specialty,
+        userId,
+        hourlyRateNet: BigInt(sarToHalalas(150)),
+      },
     });
   }
 
