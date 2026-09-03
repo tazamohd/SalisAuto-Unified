@@ -2,6 +2,13 @@
    Token files are copied verbatim from the design system bundle
    (_ds/salis-auto-design-system-.../tokens). Do not hand-edit them; re-copy
    when the design system ships new values. */
+
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+@import './tokens/effects.css';
+@import './tokens/base.css';
+
 /* Self-hosted fonts — latin subset only (woff2). Arabic text uses the system
    font stack defined in tokens/typography.css. */
 @font-face {
@@ -77,12 +84,6 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@import './tokens/colors.css';
-@import './tokens/typography.css';
-@import './tokens/spacing.css';
-@import './tokens/effects.css';
-@import './tokens/base.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -112,4 +113,69 @@
   /* Latin-in-Arabic runs (plate numbers, part SKUs, invoice ids, VINs) must not
      get reordered by the bidi algorithm — screens pin them with dir="ltr". */
   [dir='ltr'] { unicode-bidi: isolate; }
+}
+
+/* ── Print styles ────────────────────────────────────────────────────────────
+   Hide the app shell (sidebar, topbar, navigation) and enforce A4 page sizing
+   with proper margins and page-break control. These apply globally whenever
+   `window.print()` is called, whether from a dedicated print view or an
+   inline detail screen. */
+@media print {
+  /* Hide non-print chrome */
+  nav,
+  aside,
+  header,
+  [data-sidebar],
+  [data-topbar],
+  .print\\:hidden {
+    display: none !important;
+  }
+
+  /* Reset page background and remove shadows/borders for clean output */
+  html, body {
+    background: white !important;
+    color: var(--text-heading) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A4 page sizing */
+  @page {
+    size: A4;
+    margin: 12mm 10mm;
+  }
+
+  /* Prevent page breaks inside key elements */
+  table, tr, .print-no-break {
+    page-break-inside: avoid;
+  }
+
+  /* Allow page breaks between sections */
+  .print-break-before {
+    page-break-before: always;
+  }
+
+  /* Remove animations */
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Print layout adjustments */
+  .print-layout {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-layout > div {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
 }

@@ -9,7 +9,36 @@
  */
 import '@testing-library/jest-dom/vitest'
 import { afterEach, beforeEach } from 'vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
+import { preloadArabic } from '@/providers/PreferencesProvider'
+
+/** Testing Library polls `findBy*` for 1 s by default. A screen that fetches
+ *  before it can render its first row needs a query round trip inside that
+ *  window, which holds when the file runs alone and does not when 77 files of
+ *  jsdom share the machine — the flake lands on a different file every run.
+ *  Five seconds is still far short of the Vitest timeout, so a genuinely
+ *  missing element fails the assertion rather than the whole test file. */
+configure({ asyncUtilTimeout: 5000 })
+
+/** The Arabic dictionary is a lazy chunk in the browser, which means `t()`
+ *  returns the English source for the frame or two before it resolves. A test
+ *  that renders in Arabic and asserts synchronously would read that gap as a
+ *  missing translation. Warming the module cache here makes the provider pick
+ *  the dictionary up in its `useState` initialiser, so Arabic renders on the
+ *  first pass exactly as it does for a real user whose language was known
+ *  before the first paint.
+ *
+ *  Setup files run once per *test file*, not once per worker, and `isolate`
+ *  leaves each file its own module registry — so this resolves 77 times a run,
+ *  not once. That is cheap enough to ignore (the dictionary modules stay in
+ *  Vite's transform cache; the measured setup total moves by under a second
+ *  across the suite) but it is not the one-shot the placement suggests.
+ *
+ *  It also means no test sees the un-warmed dictionary. The path where `t()`
+ *  falls back while the chunk is still in flight — what a real user hits
+ *  toggling language mid-session — is covered explicitly in
+ *  `tests/i18n-dictionary-load.test.tsx`, which resets the cache first. */
+await preloadArabic()
 
 type Listener = (event: MediaQueryListEvent) => void
 

@@ -7,15 +7,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { AR } from '@/data/generated/ar'
-import { AR_OVERRIDES } from '@/data/ar-overrides'
 import type { Language, Theme } from '@/data/types'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
-
-// Generated dictionary first, hand-maintained supplement last: overrides win,
-// so a gap the generator missed is filled and a bad generated string can be
-// corrected without editing the generated file. See src/data/ar-overrides.ts.
-const AR_LOOKUP: Record<string, string> = { ...AR, ...AR_OVERRIDES }
 
 /** Theme + language, persisted and applied to <html>.
  *
@@ -48,17 +41,48 @@ const PreferencesContext = createContext<PreferencesValue | null>(null)
 function initialTheme(): Theme {
   const stored = readStored(STORAGE_KEYS.theme)
   if (stored === 'light' || stored === 'dark') return stored
-  // Dark is the product default (established across the design), but respect an
-  // explicit OS preference for light when the user has never chosen.
   const prefersLight =
     typeof window !== 'undefined' &&
     window.matchMedia?.('(prefers-color-scheme: light)').matches
   return prefersLight ? 'light' : 'dark'
 }
 
-function initialLanguage(): Language {
+/** The language a session starts in, read from storage.
+ *
+ *  Exported because `main.tsx` has to answer the same question before it can
+ *  decide whether to wait for the dictionary, and two copies of the rule would
+ *  drift the moment the stored value grows a third case. */
+export function initialLanguage(): Language {
   const stored = readStored(STORAGE_KEYS.lang)
   return stored === 'ar' ? 'ar' : 'en'
+}
+
+let arCache: Record<string, string> | null = null
+
+/** Resolve the Arabic dictionary, once per module instance.
+ *
+ *  The two dictionary modules are lazy so an English session never downloads a
+ *  dictionary it will not read. The cost is that `t()` falls back to the
+ *  English source until they resolve — invisible on a mid-session toggle, but a
+ *  visible English flash for a returning Arabic user whose stored preference is
+ *  `ar`. Callers that know the session is Arabic before the first paint
+ *  (`main.tsx`, and the test harness) await this, which fills `arCache` so the
+ *  `useState` initialiser below picks the dictionary up synchronously. */
+export async function preloadArabic(): Promise<Record<string, string>> {
+  if (arCache) return arCache
+  const [{ AR }, { AR_OVERRIDES }] = await Promise.all([
+    import('@/data/generated/ar'),
+    import('@/data/ar-overrides'),
+  ])
+  arCache = { ...AR, ...AR_OVERRIDES }
+  return arCache
+}
+
+/** Drops the cached dictionary so the next load goes back through the lazy
+ *  import. Only the test that covers the un-warmed path needs this — the app
+ *  itself wants the cache to live for the session. */
+export function resetArabicCacheForTests(): void {
+  arCache = null
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
@@ -67,9 +91,14 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotificationsState] = useState(
     () => (readStored(STORAGE_KEYS.notifications) ?? 'on') === 'on'
   )
+  const [arLookup, setArLookup] = useState<Record<string, string> | null>(arCache)
 
-  // The design system keys dark mode off a `dark` class and RTL off `dir`.
-  // Both belong on <html> so portals and overlays inherit them too.
+  useEffect(() => {
+    if (language === 'ar' && !arLookup) {
+      preloadArabic().then(setArLookup)
+    }
+  }, [language, arLookup])
+
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
@@ -84,9 +113,30 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setThemeState(next)
   }, [])
 
+  /** Switching to Arabic waits for the dictionary, so the language and the
+   *  words it renders change in the same paint.
+   *
+   *  Flipping the state first is what a lazy chunk tempts you into, and it
+   *  reads as a bug: the layout mirrors to RTL while every label is still
+   *  English, for as long as the chunk takes — a blink on a desk, seconds on a
+   *  phone on 3G, with nothing on screen to say the app is working. Waiting
+   *  makes the click cost the download once, then never again. A failed load
+   *  still switches: `t()` falls back to the English source, and a user who
+   *  asked for Arabic should at least get the RTL layout they asked for. */
   const setLanguage = useCallback((next: Language) => {
     writeStored(STORAGE_KEYS.lang, next)
-    setLanguageState(next)
+    if (next !== 'ar' || arCache) {
+      if (arCache) setArLookup(arCache)
+      setLanguageState(next)
+      return
+    }
+    preloadArabic().then(
+      (dict) => {
+        setArLookup(dict)
+        setLanguageState(next)
+      },
+      () => setLanguageState(next)
+    )
   }, [])
 
   const setNotifications = useCallback((on: boolean) => {
@@ -96,6 +146,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<PreferencesValue>(() => {
     const rtl = language === 'ar'
+    const dict = arLookup
     return {
       theme,
       language,
@@ -107,9 +158,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       toggleLanguage: () => setLanguage(rtl ? 'en' : 'ar'),
       setNotifications,
-      t: (source: string) => (rtl ? (AR_LOOKUP[source] ?? source) : source),
+      t: (source: string) => (rtl && dict ? (dict[source] ?? source) : source),
     }
-  }, [theme, language, notifications, setTheme, setLanguage, setNotifications])
+  }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>
 }
