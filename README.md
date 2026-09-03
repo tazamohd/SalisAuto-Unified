@@ -1,3 +1,21 @@
+# SALIS AUTO monorepo (consolidated from 16 tazamohd repositories, 3 Sep 2026)
+
+| Path | Origin | What it is |
+|---|---|---|
+| `app/`, `server/`, `packages/`, `docs/`, `project/`, `project-control/` | SlClNe main | The current SALIS AUTO product: React app, Express server, e2e suite, CI and release gates. This is the root and the line to build on. |
+| `apps-v2/` | sicine `feat/salisauto-implementation` | Prisma-based rewrite (`apps/web`, `apps/api`, `packages/shared`). Kept beside the root app until it reaches parity. |
+| `legacy/salis-gms/` | SALIS-GMS `clean-source` | The Replit-era Garage Management System, newest line (73 route files, 243 server tests). Other lines live on `import/salis-gms/*` branches. |
+| `legacy/gms-design-system/` | GMS | Design-system rebuild scaffold (14 pages). |
+| `legacy/erp-scaffold/` | platform | Vite ERP scaffold (16 pages). |
+| `platform/super-app/` | platformgf | Automotive super-app plan, 17 agents, 25 skills, wallet module. |
+| `audits/` | mnus (+ CDX, gpt) | Platform audit reports, fixes package, bilingual video series, design blueprint. CDX and gpt were identical copies and were not imported. |
+| `site/` | salisco-site | Salisco corporate site. |
+| `tools/opencode/` | opncode | OpenCode command bundle and ECC agent tracker (without `node_modules`). |
+
+Not imported: `design`, `ss`, `GOO`, `platform-`, `slisco-cd` (empty). Tracked secrets (`GMS/.env`, `user_credentials.csv`) were excluded and must be rotated.
+
+---
+
 # CODING AGENTS: READ THIS FIRST
 
 This is a **handoff bundle** from Claude Design (claude.ai/design).
