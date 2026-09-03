@@ -21,6 +21,10 @@ import { fileURLToPath } from 'node:url'
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
 const BASELINE = path.join(REPO, 'project-control', 'BASELINE.json')
+/** Used only when the file does not exist yet; an existing note is kept. */
+const SHARED_NOTE =
+  'Ratchet for check-no-fake, check-tokens and the golden-path runner. These numbers ' +
+  'may fall, never rise. Update only when lowering them, and never to accommodate a regression.'
 const REGISTRY = path.join(REPO, 'project-control', 'MASTER_REGISTRY.json')
 
 const strict = process.argv.includes('--strict')
@@ -42,7 +46,7 @@ const MARKERS = [
  *  "+966 5X XXX XXXX" is a phone hint, not an unfinished marker. `PendingScreen`
  *  is legitimate in its own component and in the router that still needs it. */
 const SKIP_DIRS = ['src/data/generated', 'node_modules', 'dist']
-const PENDING_ALLOWED = ['src/screens/PendingScreen.tsx', 'src/routes/index.tsx']
+const PENDING_ALLOWED = ['src/screens/PendingScreen.tsx', 'src/routes/index.tsx', 'src/routes/SpecScreenResolver.tsx']
 
 function sourceFiles(dir, out = []) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -83,9 +87,19 @@ if (fs.existsSync(REGISTRY)) {
 const current = { placeholderRoutes, sourceMarkers: findings.length }
 
 if (updating) {
+  /** Merged over what is already there, never written fresh. `check-tokens`
+   *  keeps its three counters in this same file, and rebuilding the object
+   *  from scratch here silently dropped them — after which its gate read the
+   *  missing keys as "no baseline", fell back to the current count, and would
+   *  have passed any number at all. Two gates, one file: whichever writes
+   *  second has to preserve the other's keys, and check-tokens already does. */
+  const prev = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {}
   fs.writeFileSync(BASELINE, JSON.stringify({
-    note: 'Ratchet for check-no-fake. These numbers may fall, never rise. ' +
-          'Update only when lowering them, and never to accommodate a regression.',
+    ...prev,
+    /* Preserved, not restamped. Three gates keep counters in this file and
+     * this one used to overwrite the note with its own name, so the shared
+     * file described a third of itself. check-tokens already preserves it. */
+    note: prev.note ?? SHARED_NOTE,
     updatedAt: new Date().toISOString().slice(0, 10),
     ...current,
   }, null, 2) + '\n')

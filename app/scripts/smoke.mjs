@@ -19,9 +19,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { chromium } from 'playwright'
+import { BASE, isExternal, launchBrowser } from './lib/browser.mjs'
 
-const BASE = process.env.SMOKE_BASE ?? 'http://localhost:4173'
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 /** The registry, read straight from the generated module.
@@ -1623,10 +1622,8 @@ const PLACEHOLDER_BUDGET = 0
 /** Marker text `PendingScreen` renders, and nothing else does. */
 const PENDING_MARKER = 'Designed, not yet rebuilt'
 
-/** Third-party hosts (the Google Fonts CDN the design system imports) are
- *  unreachable in sandboxed CI. Those failures say nothing about the app. */
-const isExternal = (text) =>
-  /fonts\.googleapis|fonts\.gstatic|ERR_CERT_AUTHORITY_INVALID/.test(text)
+/* `isExternal` — third-party hosts whose failures say nothing about the app —
+ * is imported from lib/browser.mjs. */
 
 /** What each shell owes the DOM. `PendingScreen` renders inside the operational
  *  shell whatever the registry's eventual target is, so a placeholder is judged
@@ -1681,11 +1678,7 @@ function expectedShell(entry) {
   return entry.shell
 }
 
-const browser = await chromium.launch({
-  ...(process.env.CHROMIUM_PATH
-    ? { executablePath: process.env.CHROMIUM_PATH }
-    : {}),
-})
+const browser = await launchBrowser()
 const failures = []
 
 // ── Generated route coverage ────────────────────────────────────────────────
@@ -1716,6 +1709,43 @@ const failures = []
         return body.length > 20 && (!main || main.innerText.trim().length > 20)
       }, null, { timeout: 10_000 })
       .catch(() => problems.push('page rendered blank'))
+
+    /* The wait above only proves the page is not blank, and a data-backed
+     * screen clears twenty characters on its shell and loading state alone —
+     * so the capture below could read the page before its rows arrived. That
+     * made the content assertion race the fetch: `/integrations` and
+     * `/financial-statements` failed on one CI run and passed on the next, on
+     * the same commit. Wiring screens to the repository seam is what surfaced
+     * it, by turning more routes async.
+     *
+     * Waiting for the text this route is checked for is not a weaker
+     * assertion. Nothing is suppressed here: the check still runs on the
+     * captured text below, so a route that never renders its text fails
+     * exactly as before, just after a bounded wait rather than immediately. */
+    /* Only where the assertion will actually run. Feature-map routes render
+     * generic content and their text check is skipped below, so waiting on
+     * them buys nothing and costs the full timeout each — with ~175 of them
+     * that alone took smoke from 2m30 to 7m40. */
+    const awaited = entry.domain === 'featuremap' ? undefined : EXPECTED_TEXT[entry.route]
+    if (awaited) {
+      const spacedAwaited = awaited
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+      await page
+        .waitForFunction(
+          (needles) => {
+            const text = document.body.innerText
+            return needles.some((n) => text.includes(n))
+          },
+          [awaited, spacedAwaited],
+          { timeout: 5_000 },
+        )
+        .catch(() => {
+          /* Deliberately swallowed: the assertion below is the one that
+           * reports, so a genuine absence is still a failure with its usual
+           * message rather than a timeout stack. */
+        })
+    }
 
     const rendered = await page.evaluate((marker) => {
       const main = document.querySelector('main')
@@ -1815,10 +1845,30 @@ const failures = []
   const page = await context.newPage()
   await page.goto(BASE + '/language-selection', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: /Arabic|العربية/ }).click()
+  // The Arabic dictionary is a lazy chunk, so the click fires an async import()
+  // before t() can resolve the heading. Wait for it to apply rather than reading
+  // synchronously — a genuine failure (chunk never loads) still fails the check below.
+  await page
+    .waitForFunction(() => document.body.innerText.includes('اختر لغتك'), { timeout: 5000 })
+    .catch(() => {})
   const dir = await page.evaluate(() => document.documentElement.dir)
-  const text = await page.locator('body').innerText()
+  /* The direction flips synchronously, the words do not: the Arabic dictionary
+   * is a lazy chunk, so reading innerText straight after the click caught the
+   * page mid-load and reported "Arabic heading not rendered" for a switch that
+   * works. Waiting is not a weaker assertion — the text still has to arrive,
+   * and a switch that never loads its dictionary still fails here, on the
+   * timeout. It is bounded so that failure stays a failure rather than a hang. */
+  const arabicHeading = 'اختر لغتك'
+  let arabicRendered = true
+  try {
+    await page.waitForFunction((needle) => document.body.innerText.includes(needle), arabicHeading, {
+      timeout: 10_000,
+    })
+  } catch {
+    arabicRendered = false
+  }
   if (dir !== 'rtl') failures.push({ route: 'lang switch', problems: [`dir was ${dir}, expected rtl`] })
-  else if (!text.includes('اختر لغتك'))
+  else if (!arabicRendered)
     failures.push({ route: 'lang switch', problems: ['Arabic heading not rendered'] })
   else console.log('  ok  language switch → RTL + Arabic')
   await context.close()

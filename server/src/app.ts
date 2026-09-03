@@ -65,6 +65,38 @@ function isZodError(error: unknown): error is ZodLike {
   )
 }
 
+/** The driver's own error, dug out from under whatever wrapped it.
+ *
+ *  drizzle-orm 0.44 began wrapping every driver failure in a
+ *  `DrizzleQueryError` whose message is the generated SQL and whose `code` is
+ *  undefined; the `PostgresError` carrying the SQLSTATE moved to `.cause`.
+ *  Reading `error.code` directly therefore stopped seeing 23505 and 23503, and
+ *  a duplicate phone answered 500 instead of 409 — the failure was silent
+ *  because both shapes are plain objects and neither TypeScript nor the
+ *  driver complains about a property that is simply absent.
+ *
+ *  The chain is walked rather than the wrapper class imported, so this keeps
+ *  working whether or not a given drizzle version wraps, and if a future one
+ *  adds another layer. `code` is only trusted in SQLSTATE shape — five
+ *  alphanumerics — so an unrelated error carrying, say, `code: 'ENOENT'` is
+ *  not mistaken for a constraint violation. The depth bound is there because
+ *  a cause chain is attacker-adjacent data and need not be acyclic. */
+interface DriverError {
+  code?: string
+  constraint_name?: string
+  constraint?: string
+}
+
+function driverErrorOf(error: unknown): DriverError | undefined {
+  let current: unknown = error
+  for (let depth = 0; depth < 8 && typeof current === 'object' && current !== null; depth += 1) {
+    const code = (current as DriverError).code
+    if (typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code)) return current as DriverError
+    current = (current as { cause?: unknown }).cause
+  }
+  return undefined
+}
+
 /** The colliding column out of a 23505's constraint name (F-018).
  *
  *  Every unique index in the schema is named `<table>_org_<column>_idx`, so
@@ -73,9 +105,8 @@ function isZodError(error: unknown): error is ZodLike {
  *  The postgres driver reports it as `constraint_name`; `constraint` is read
  *  too in case a wrapper renames it. An unrecognised name yields undefined
  *  and the envelope stays field-less rather than guessing. */
-function uniqueViolationField(error: unknown): string | undefined {
-  const source = error as { constraint_name?: string; constraint?: string }
-  const constraint = source.constraint_name ?? source.constraint
+function uniqueViolationField(driver: DriverError): string | undefined {
+  const constraint = driver.constraint_name ?? driver.constraint
   if (typeof constraint !== 'string') return undefined
   const match = /^[a-z0-9_]+_org_([a-z0-9_]+)_idx$/.exec(constraint)
   if (!match?.[1]) return undefined
@@ -133,13 +164,47 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     trustProxy: true,
   })
 
-  await app.register(helmet, { contentSecurityPolicy: false })
+  /** This process serves JSON and nothing else — no HTML, no static files, no
+   *  view engine — so the strictest policy is also the cheapest: deny every
+   *  fetch directive outright. `useDefaults` is off because helmet's defaults
+   *  are written for a page that loads scripts and styles; an API needs none of
+   *  them. `frameguard: deny` over the SAMEORIGIN default for the same reason:
+   *  nothing here is ever meant to be framed. */
+  await app.register(helmet, {
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'none'"],
+      },
+    },
+    frameguard: { action: 'deny' },
+  })
   await app.register(cors, {
     origin: deps.env.corsOrigins.length > 0 ? deps.env.corsOrigins : false,
     credentials: true,
-    exposedHeaders: ['x-request-id'],
+    /** A header the browser cannot read is a header the client does not have.
+     *  `retry-after` and the rate-limit trio are answers to the caller — how
+     *  long to wait, how much budget is left — and the resend countdown on the
+     *  verification screens already reads `retry-after`; unlisted here, every
+     *  cross-origin read of them is `null`. */
+    exposedHeaders: [
+      'x-request-id',
+      'retry-after',
+      'ratelimit-limit',
+      'ratelimit-remaining',
+      'ratelimit-reset',
+    ],
   })
   await app.register(rateLimit, {
+    /** Emit `RateLimit-Limit` / `-Remaining` / `-Reset`: the names
+     *  `docs/security-report.md` documents this API as returning, and the ones
+     *  the IETF draft defines. Left off, `@fastify/rate-limit` emits its legacy
+     *  `X-RateLimit-*` spelling instead, so a client following the documented
+     *  contract saw no budget headers at all. Nothing reads the `x-` names. */
+    enableDraftSpec: true,
     max: deps.env.RATE_LIMIT_MAX,
     timeWindow: '1 minute',
     /** The tenant, not just the address — one noisy branch behind a NAT must
@@ -192,12 +257,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     /* Matched by name rather than `instanceof`: the contract package carries
      * its own Zod instance, and an `instanceof` check across the two would
      * miss the very errors this branch exists for. */
+    /* 400, not 422, and the distinction is the one `docs/api.md` draws: a Zod
+     * failure means the body never matched the schema, so no domain rule was
+     * ever consulted. Every route that parses a body explicitly answers 400
+     * here; this fallback answered 422, so the same malformed request got two
+     * different codes depending on whether the route remembered to catch. */
     if (isZodError(error)) {
       const issue = error.issues[0]
-      reply.code(422)
+      reply.code(400)
       return reply.send({
         error: {
-          code: 'validation_failed',
+          code: 'bad_request',
           message: issue?.message ?? 'The request failed validation.',
           ...(issue?.path.length ? { field: issue.path.join('.') } : {}),
           requestId: request.id,
@@ -205,13 +275,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
     }
 
-    const driverCode = (error as { code?: string }).code
-    if (driverCode === '23505') {
+    const driver = driverErrorOf(error)
+    const driverCode = driver?.code
+    if (driver && driverCode === '23505') {
       /* F-018: the constraint name carries which column collided —
        * `customers_org_phone_idx` means the phone. Without the field, a
        * duplicate phone/plate/VIN lands at form level instead of on the
        * control that caused it. */
-      const field = uniqueViolationField(error)
+      const field = uniqueViolationField(driver)
       reply.code(409)
       return reply.send({
         error: {
