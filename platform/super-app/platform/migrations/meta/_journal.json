@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1750377600000,
+      "tag": "0000_init_rails",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1750464000000,
+      "tag": "0001_journal_immutability_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1750550400000,
+      "tag": "0002_journal_balanced_constraint",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1750636800000,
+      "tag": "0003_external_payload_pci_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1750723200000,
+      "tag": "0004_journal_account_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1750809600000,
+      "tag": "0005_schema_bug_fixes",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1750896000000,
+      "tag": "0006_audit_log_immutability",
+      "breakpoints": true
+    }
+  ]
+}

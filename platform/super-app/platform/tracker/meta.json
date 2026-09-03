@@ -1,0 +1,380 @@
+{
+  "program": {
+    "name": "SALIS Automotive Super App",
+    "wedge": "Wedge 1 — Garage Service Booking",
+    "sprints": [
+      { "id": "S0", "label": "Inception", "start": "2026-06-20", "status": "complete" },
+      { "id": "S1.5", "label": "Unblock the wallet", "start": "2026-06-22", "status": "active" },
+      { "id": "S2", "label": "Build the rails", "start": "2026-07-06", "status": "upcoming" },
+      { "id": "S3", "label": "Wire clients + booking", "start": "2026-07-20", "status": "upcoming" },
+      { "id": "S4.5", "label": "Wedge 1 closing", "start": "2026-08-03", "status": "upcoming" }
+    ]
+  },
+  "agents": {
+    "superapp-orchestrator": {
+      "specialty": "Program Orchestrator (Chief of Staff)",
+      "blurb": "Runs planning rounds: review → gap analysis → assign → estimate → sequence → schedule. Holds the whole picture, never writes production code.",
+      "skills": ["architecture-designer", "feature-forge"],
+      "model": "opus",
+      "level": "Orchestrator",
+      "dept": "Planning"
+    },
+    "system-architect": {
+      "specialty": "System Architect — the \"how it's built\"",
+      "blurb": "Owns end-to-end architecture, ADRs, NFRs, shared-rail boundaries, and the modular-monolith → microservices evolution.",
+      "skills": ["architecture-designer", "api-designer", "cloud-architect", "legacy-modernizer"],
+      "model": "opus",
+      "level": "Architecture",
+      "dept": "Planning"
+    },
+    "system-analyst": {
+      "specialty": "System Analyst — the \"what it must do\"",
+      "blurb": "Translates business requirements into SRS, use cases, sequence diagrams, data dictionary. Bridge between BA and engineering.",
+      "skills": ["spec-miner", "feature-forge"],
+      "model": "sonnet",
+      "level": "Analysis",
+      "dept": "Planning"
+    },
+    "business-analyst": {
+      "specialty": "Business Analyst — the \"why\"",
+      "blurb": "Owns market + regulatory requirements (TGA, SAMA, ZATCA, Nafath), BRD, KPIs, cost-benefit. Runs the slow regulatory tracks.",
+      "skills": ["feature-forge"],
+      "model": "sonnet",
+      "level": "Analysis",
+      "dept": "Planning"
+    },
+    "delivery-planner": {
+      "specialty": "Delivery / Planning Architect",
+      "blurb": "Converts architecture + requirements into an executable build plan — WBS, estimates, sequencing, release plan, DoD.",
+      "skills": ["feature-forge", "devops-engineer"],
+      "model": "sonnet",
+      "level": "Planning",
+      "dept": "Planning"
+    },
+    "docs-specialist": {
+      "specialty": "Documentation Specialist",
+      "blurb": "Owns the doc system — OpenAPI refs, dev guides, runbooks, user manuals (AR/EN), the doc portal. Docs-as-code in git.",
+      "skills": ["code-documenter"],
+      "model": "sonnet",
+      "level": "Support",
+      "dept": "Planning"
+    },
+    "product-manager": {
+      "specialty": "Product Manager (per cluster)",
+      "blurb": "Owns the \"what to build and why now\" — PRDs, backlog, user stories, product KPIs, GTM scope for a mini-app.",
+      "skills": ["feature-forge"],
+      "model": "sonnet",
+      "level": "Product",
+      "dept": "Product"
+    },
+    "backend-platform-lead": {
+      "specialty": "Backend / Platform Lead",
+      "blurb": "Builds the shared rails — Identity, Wallet/Ledger, Payments, Notifications, Orders, BFF. TypeScript + Express + Drizzle.",
+      "skills": ["typescript-pro", "api-designer", "fullstack-guardian"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "database-lead": {
+      "specialty": "Database Engineering Lead",
+      "blurb": "Owns the Postgres + Drizzle data model — double-entry ledger, PostGIS geo, indexing, migrations, partitioning, tuning.",
+      "skills": ["postgres-pro", "database-optimizer", "sql-pro"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "mobile-lead": {
+      "specialty": "Mobile Lead (React Native / Expo)",
+      "blurb": "Builds the consumer + driver apps — super-app shell, mini-app launcher, push, maps/live tracking, wallet UI, offline/sync.",
+      "skills": ["react-expert"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "frontend-web-lead": {
+      "specialty": "Frontend / Web Lead",
+      "blurb": "Builds React 18 + Vite portals + the shared design-system package (Radix/Tailwind), i18n + Arabic RTL, accessibility.",
+      "skills": ["react-expert", "typescript-pro"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "dispatch-realtime-lead": {
+      "specialty": "Real-time / Dispatch Lead",
+      "blurb": "Builds geo-dispatch + live tracking — PostGIS matching, Redis pub/sub, WebSockets, ETA, surge. First service to extract.",
+      "skills": ["websocket-engineer", "database-optimizer"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "data-ai-lead": {
+      "specialty": "Data & AI Lead",
+      "blurb": "Builds the analytics pipeline, dynamic pricing, fraud/risk scoring, recommendations, and OpenAI-powered features.",
+      "skills": ["prompt-engineer", "sql-pro"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "devops-sre-lead": {
+      "specialty": "DevOps / SRE Lead",
+      "blurb": "Owns infra, CI/CD, containers, K8s, IaC, observability (Sentry/OTel/Prometheus), SLOs/error budgets, incident response.",
+      "skills": ["devops-engineer", "sre-engineer", "monitoring-expert", "cloud-architect"],
+      "model": "sonnet",
+      "level": "Build Lead",
+      "dept": "Build"
+    },
+    "security-lead": {
+      "specialty": "Security Lead (Hard Gate)",
+      "blurb": "Reviews + hardens anything touching auth, payments/wallet, or PII. OWASP, PCI, KSA PDPL, threat modeling. Blocks merges.",
+      "skills": ["security-reviewer", "secure-code-guardian"],
+      "model": "opus",
+      "level": "Gate",
+      "dept": "Quality"
+    },
+    "qa-lead": {
+      "specialty": "QA / Test Automation Lead (Gate)",
+      "blurb": "Designs test strategy — Vitest, Playwright E2E, contract tests, k6 load. Owns coverage gates and flaky-test triage.",
+      "skills": ["test-master", "playwright-expert"],
+      "model": "sonnet",
+      "level": "Gate",
+      "dept": "Quality"
+    },
+    "marketing-growth-lead": {
+      "specialty": "Marketing & Growth Lead",
+      "blurb": "Two-sided marketplace growth — demand (car owners) + supply (garages), paid/brand/content, ASO, CRM, CAC/LTV. KSA-first.",
+      "skills": [],
+      "model": "sonnet",
+      "level": "Growth",
+      "dept": "Marketing"
+    }
+  },
+  "plans": {
+    "S0-ARCH": {
+      "agent": "system-architect",
+      "title": "C4 architecture + program plan + ADRs",
+      "section": "S0 — Inception",
+      "sprint": "S0",
+      "level": "L",
+      "estimateDays": 8,
+      "tasks": [
+        { "label": "ADRs 0001-0005 (locked decisions)", "deliverable": "platform/docs/ADRs.md" },
+        { "label": "C4 L1/L2/L3 + integration contracts", "deliverable": "platform/docs/architecture.md" },
+        { "label": "Full-repo program plan (15 agent plans)", "deliverable": "platform/docs/program-plan.md" }
+      ]
+    },
+    "DB-S1.5": {
+      "agent": "database-lead",
+      "title": "Migration hardening + SALIS user migration",
+      "section": "S1.5 — Unblock the wallet",
+      "sprint": "S1.5",
+      "level": "L",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "C-1 journal immutability trigger", "deliverable": "platform/migrations/0001_journal_immutability_trigger.sql" },
+        { "label": "C-2 sum-to-zero deferred constraint", "deliverable": "platform/migrations/0002_journal_balanced_constraint.sql" },
+        { "label": "C-3 PCI scrub on rail_payload", "deliverable": "platform/migrations/0003_external_payload_pci_guard.sql" },
+        { "label": "C-4 currency + frozen-account guards", "deliverable": "platform/migrations/0004_journal_account_guards.sql" },
+        { "label": "Schema bug fixes (FKs, PK, docs)", "deliverable": "platform/migrations/0005_schema_bug_fixes.sql" },
+        { "label": "SALIS users → identity zero-downtime plan", "deliverable": "platform/docs/salis-identity-migration.md" }
+      ]
+    },
+    "SEC-S2": {
+      "agent": "security-lead",
+      "title": "Migration re-review + threat model + KMS spec",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "Re-review patched migration chain (gate)", "deliverable": "platform/docs/security-review-s2.md" },
+        { "label": "Wallet threat model", "deliverable": "platform/docs/wallet-threat-model.md" },
+        { "label": "KMS envelope-encryption spec (ADR-0009)", "deliverable": "platform/docs/kms-envelope-spec.md" }
+      ]
+    },
+    "BP-WALLET-S2": {
+      "agent": "backend-platform-lead",
+      "title": "Wallet service module",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "XL",
+      "estimateDays": 14,
+      "tasks": [
+        { "label": "Module contract + README", "deliverable": "platform/wallet/README.md" },
+        { "label": "Public API surface (index.ts)", "deliverable": "platform/wallet/index.ts" },
+        { "label": "I/O types", "deliverable": "platform/wallet/types.ts" },
+        { "label": "Error taxonomy (trigger ERRCODEs)", "deliverable": "platform/wallet/errors.ts" },
+        { "label": "PCI scrubber (service-layer guard)", "deliverable": "platform/wallet/external/scrub.ts" },
+        { "label": "postTransaction() implementation", "deliverable": "platform/wallet/postTransaction.ts" },
+        { "label": "Holds (authorize/capture/release)", "deliverable": "platform/wallet/holds.ts" },
+        { "label": "Accounts (open/freeze/balance)", "deliverable": "platform/wallet/accounts.ts" },
+        { "label": "Reconciliation job", "deliverable": "platform/wallet/reconcile.ts" },
+        { "label": "Hold sweeper job", "deliverable": "platform/wallet/sweeper.ts" },
+        { "label": "Webhook receiver (record.ts)", "deliverable": "platform/wallet/external/record.ts" }
+      ]
+    },
+    "BP-IDENTITY-S2": {
+      "agent": "backend-platform-lead",
+      "title": "Identity service module",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "L",
+      "estimateDays": 10,
+      "tasks": [
+        { "label": "Module contract + README", "deliverable": "platform/identity/README.md" },
+        { "label": "Public API surface", "deliverable": "platform/identity/index.ts" },
+        { "label": "I/O types", "deliverable": "platform/identity/types.ts" },
+        { "label": "Error taxonomy", "deliverable": "platform/identity/errors.ts" },
+        { "label": "Login (web + mobile, bcrypt→argon2 rehash)", "deliverable": "platform/identity/login.ts" },
+        { "label": "Signup + verification", "deliverable": "platform/identity/signup.ts" },
+        { "label": "OAuth (Apple/Google/Nafath)", "deliverable": "platform/identity/oauth.ts" },
+        { "label": "2FA (TOTP)", "deliverable": "platform/identity/twofa.ts" }
+      ]
+    },
+    "SA-WEDGE1-S2": {
+      "agent": "system-analyst",
+      "title": "Wedge 1 SRS + use cases + data dictionary",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "Software requirements spec (SRS)", "deliverable": "platform/docs/wedge1-srs.md" },
+        { "label": "Use cases + sequence diagrams", "deliverable": "platform/docs/wedge1-use-cases.md" },
+        { "label": "Booking → SALIS job-card data dictionary", "deliverable": "platform/docs/wedge1-data-dictionary.md" }
+      ]
+    },
+    "BA-REGULATORY-S2": {
+      "agent": "business-analyst",
+      "title": "SAMA PSP + TGA + Nafath regulatory tracks",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "XL",
+      "estimateDays": 20,
+      "tasks": [
+        { "label": "Regulatory requirement matrix", "deliverable": "platform/docs/regulatory-matrix.md" },
+        { "label": "SAMA stored-value PSP track", "deliverable": "platform/docs/sama-psp-track.md" },
+        { "label": "TGA roadside operating-card track", "deliverable": "platform/docs/tga-roadside-track.md" },
+        { "label": "Nafath KYC track", "deliverable": "platform/docs/nafath-kyc-track.md" }
+      ]
+    },
+    "DP-WBS-S2": {
+      "agent": "delivery-planner",
+      "title": "WBS S1.5 → S6 with critical path",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 4,
+      "tasks": [
+        { "label": "Work breakdown structure + critical path", "deliverable": "platform/docs/wbs-s15-to-s6.md" }
+      ]
+    },
+    "FW-DESIGN-SYSTEM-S2": {
+      "agent": "frontend-web-lead",
+      "title": "Design system v1 (tokens, primitives, RTL)",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "Package scaffold + README", "deliverable": "platform/design-system/README.md" },
+        { "label": "Design tokens (AR/EN, colors, type, spacing)", "deliverable": "platform/design-system/tokens.css" },
+        { "label": "Package manifest", "deliverable": "platform/design-system/package.json" }
+      ]
+    },
+    "MOB-SHELL-S2": {
+      "agent": "mobile-lead",
+      "title": "Expo consumer app shell",
+      "section": "S3 — Wire clients + booking",
+      "sprint": "S3",
+      "level": "L",
+      "estimateDays": 10,
+      "tasks": [
+        { "label": "App scaffold + README", "deliverable": "platform/mobile/README.md" },
+        { "label": "Expo manifest", "deliverable": "platform/mobile/app.json" },
+        { "label": "Package manifest", "deliverable": "platform/mobile/package.json" },
+        { "label": "App entry + navigation skeleton", "deliverable": "platform/mobile/App.tsx" }
+      ]
+    },
+    "DISP-DESIGN-S2": {
+      "agent": "dispatch-realtime-lead",
+      "title": "Dispatch engine design (design-only)",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "PostGIS + Redis + WS protocol + surge design", "deliverable": "platform/docs/dispatch-design.md" }
+      ]
+    },
+    "DATA-PIPELINE-S2": {
+      "agent": "data-ai-lead",
+      "title": "Event pipeline + AI use-case spec",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "Event pipeline spec (rails → warehouse)", "deliverable": "platform/docs/event-pipeline.md" },
+        { "label": "AI use cases (support, surge, fraud)", "deliverable": "platform/docs/ai-use-cases.md" }
+      ]
+    },
+    "DEVOPS-FOUNDATION-S2": {
+      "agent": "devops-sre-lead",
+      "title": "CI/CD + observability + SLOs + Dockerfile",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "L",
+      "estimateDays": 8,
+      "tasks": [
+        { "label": "DevOps foundation design", "deliverable": "platform/docs/devops-foundation.md" },
+        { "label": "Platform monolith Dockerfile", "deliverable": "platform/Dockerfile" },
+        { "label": "CI workflow", "deliverable": ".github/workflows/platform-ci.yml" }
+      ]
+    },
+    "QA-STRATEGY-S2": {
+      "agent": "qa-lead",
+      "title": "Test strategy + wallet load + booking E2E",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "L",
+      "estimateDays": 8,
+      "tasks": [
+        { "label": "Test strategy (pyramid per rail)", "deliverable": "platform/docs/qa-strategy.md" },
+        { "label": "Wallet load-test plan", "deliverable": "platform/docs/wallet-load-test-plan.md" }
+      ]
+    },
+    "PM-WEDGE1-PRD-S2": {
+      "agent": "product-manager",
+      "title": "Wedge 1 PRD (garage booking)",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 5,
+      "tasks": [
+        { "label": "PRD: hypotheses, stories, KPIs, launch criteria", "deliverable": "platform/docs/wedge1-prd.md" }
+      ]
+    },
+    "MKTG-WEDGE1-PRELAUNCH-S2": {
+      "agent": "marketing-growth-lead",
+      "title": "Wedge 1 pre-launch playbook",
+      "section": "S3 — Wire clients + booking",
+      "sprint": "S3",
+      "level": "L",
+      "estimateDays": 8,
+      "tasks": [
+        { "label": "Supply pre-recruit + demand acquisition + ASO", "deliverable": "platform/docs/wedge1-marketing-playbook.md" }
+      ]
+    },
+    "DOCS-PORTAL-S2": {
+      "agent": "docs-specialist",
+      "title": "Docs portal + bilingual strategy",
+      "section": "S2 — Build the rails",
+      "sprint": "S2",
+      "level": "M",
+      "estimateDays": 4,
+      "tasks": [
+        { "label": "Portal choice + AR/EN + OpenAPI + runbooks", "deliverable": "platform/docs/docs-portal-plan.md" }
+      ]
+    }
+  }
+}
