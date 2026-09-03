@@ -20,3 +20,12 @@ app/vite.config.d.ts
 
 # Transient agent worktrees
 .claude/worktrees/
+
+# consolidation: never track these anywhere in the monorepo
+**/node_modules/
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+**/user_credentials.csv
+**/dist/
