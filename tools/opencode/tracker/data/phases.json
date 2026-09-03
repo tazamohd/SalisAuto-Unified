@@ -1,0 +1,7 @@
+[
+  {"id":1,"name":"Foundation","description":"Fill plan.md, create tasks.md, fix TS errors, setup verification","status":"pending","taskCount":6,"completedCount":0},
+  {"id":2,"name":"Implementation","description":"Connect 24 pages to real APIs, polish UI","status":"pending","taskCount":12,"completedCount":0},
+  {"id":3,"name":"Quality","description":"Run reviewers, write tests, security audit","status":"pending","taskCount":10,"completedCount":0},
+  {"id":4,"name":"Production","description":"Performance audit, production audit, harness audit, security scan","status":"pending","taskCount":5,"completedCount":0},
+  {"id":5,"name":"Improvement","description":"Code tours, continuous learning, refactoring, docs","status":"pending","taskCount":4,"completedCount":0}
+]
