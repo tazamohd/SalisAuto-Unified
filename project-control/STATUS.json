@@ -1,34 +1,36 @@
 {
-  "generatedAt": "2026-09-02",
+  "generatedAt": "2026-09-04",
   "totals": {
     "capabilities": 424,
-    "product": 384,
+    "product": 377,
     "referenceOnly": 28,
     "externalDependency": 12,
     "rendered": 424,
     "placeholder": 0,
-    "designedMobileOwed": 0,
+    "designedMobileOwed": 7,
     "untested": 0,
-    "mockOnly": 285,
-    "dataBacked": 99,
+    "mockOnly": 174,
+    "dataBacked": 158,
     "e2eCovered": 424,
     "contentAsserted": 424,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 143,
-    "hasErrorState": 111,
-    "hasEmptyState": 168,
+    "hasLoadingState": 200,
+    "hasErrorState": 169,
+    "hasEmptyState": 231,
+    "hasSuccessState": 109,
+    "redirects": 7,
     "tabletVerified": 4,
-    "arabicVerified": 82,
+    "arabicVerified": 85,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 32,
-    "crudRead": 98,
-    "crudUpdate": 24,
-    "crudDelete": 24,
+    "crudCreate": 35,
+    "crudRead": 109,
+    "crudUpdate": 26,
+    "crudDelete": 26,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 0
@@ -38,7 +40,7 @@
       "total": 28,
       "rendered": 28,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 2,
       "e2e": 28,
       "dataBacked": 0
     },
@@ -46,9 +48,9 @@
       "total": 313,
       "rendered": 313,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 5,
       "e2e": 313,
-      "dataBacked": 89
+      "dataBacked": 148
     },
     "call-center": {
       "total": 2,
@@ -112,7 +114,7 @@
       "total": 28,
       "rendered": 28,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 2,
       "e2e": 28,
       "dataBacked": 0
     },
@@ -120,7 +122,7 @@
       "total": 18,
       "rendered": 18,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 18,
       "dataBacked": 4
     },
@@ -136,9 +138,9 @@
       "total": 22,
       "rendered": 22,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 4,
       "e2e": 22,
-      "dataBacked": 18
+      "dataBacked": 20
     },
     "accounting": {
       "total": 23,
@@ -218,7 +220,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 211,
-      "dataBacked": 24
+      "dataBacked": 81
     }
   },
   "byModule": {
@@ -226,7 +228,7 @@
       "total": 16,
       "rendered": 16,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 16,
       "dataBacked": 0
     },
@@ -234,7 +236,7 @@
       "total": 7,
       "rendered": 7,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 1,
       "e2e": 7,
       "dataBacked": 2
     },
@@ -362,9 +364,9 @@
       "total": 10,
       "rendered": 10,
       "placeholder": 0,
-      "mobileOwed": 0,
+      "mobileOwed": 4,
       "e2e": 10,
-      "dataBacked": 7
+      "dataBacked": 9
     },
     "vehicles": {
       "total": 4,

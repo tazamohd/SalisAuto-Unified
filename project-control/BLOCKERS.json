@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-02",
-  "open": 3,
+  "generatedAt": "2026-09-03",
+  "open": 4,
   "blockers": [
     {
       "id": "BLK-003",
@@ -13,10 +13,18 @@
     {
       "id": "BLK-004",
       "severity": "CRITICAL",
-      "title": "285 rendered capabilities are mock-only",
+      "title": "174 rendered capabilities are mock-only",
       "detail": "They render, but read fixtures rather than an API. Cleared per capability as G4+ lands.",
       "owner": "05",
       "wave": "W2"
+    },
+    {
+      "id": "BLK-006",
+      "severity": "HIGH",
+      "title": "7 built screens owe their designed mobile layout",
+      "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
+      "owner": "18",
+      "wave": "W3"
     },
     {
       "id": "BLK-008",
