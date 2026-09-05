@@ -27,8 +27,26 @@ them. Nothing here is marked passing without output that was actually observed.
 | 12 | `cd app && npm run lint:css` | **PASS** — no physical-direction utilities in `src/` |
 | 13 | `cd app && npm run lint:a11y` | **PASS** — every `aria-label` goes through `t()` |
 | 14 | `cd app && npm run check-headers` | **PASS** — 8 headers, all three deploy configs in sync (see the Windows note below) |
-| 15 | `find . -mindepth 2 -name .git` | **PASS** — no nested repositories |
-| 16 | `node -e JSON.parse(GOLDEN_PATHS.json / MASTER_REGISTRY.json)` | **PASS** — both valid after conflict resolution |
+| 15 | `cd app && npx playwright test` | **PASS** — 861 passed, 248 skipped, exit 0, 10.8 min (desktop + mobile projects) |
+| 16 | `find . -mindepth 2 -name .git` | **PASS** — no nested repositories |
+| 17 | `node -e JSON.parse(GOLDEN_PATHS.json / MASTER_REGISTRY.json)` | **PASS** — both valid after conflict resolution |
+
+**On the 248 skips in gate 15** (22% of the suite). Most are legitimate viewport scoping —
+`axe.spec.ts:22`, `nav-journey.spec.ts:13`, `keyboard.spec.ts:11` and `data-table.spec.ts:12`
+all declare *desktop project only*, so they skip in the mobile project by design. Two are not
+scoping and matter:
+
+- `visual.spec.ts:11` — `test.skip(!process.env.VISUAL, …)`. `VISUAL` is set nowhere, so the
+  screenshot sweep has never run and there is no snapshot baseline. Visual regression is
+  `ABSENT`, not merely untested.
+- `states.spec.ts:39` — `test.skip(!hasApi, 'fixtures cannot fail; exercised against a live
+  API')`. **Error-state coverage is gated on the live API that does not exist.** This is §4
+  showing up directly in the suite: the specs know what they cannot prove and say so.
+
+The spec titles are worth reading for the same reason. *"approving an estimate without a live
+API surfaces a real refusal"*, *"the walk-up customer identifies by plate, and the flow honestly
+stops there"* — the e2e suite is passing on the fixture build and is explicit that this is what
+it is measuring. It is not claiming the journeys work.
 
 Items 4–7 were red when the migration merges landed and are green because of three fixes made
 in this session; see §2.
@@ -47,7 +65,6 @@ doing, because a gate that cries wolf locally is a gate people learn to skip.
 
 | Gate | Status | Why |
 |---|---|---|
-| `npx playwright test` | **NOT RUN** | Requires a preview server alongside the run. |
 | `npm audit --audit-level=high` ×3 | **NOT RUN** | Green on `SlClNe@main` in CI; not re-confirmed here. |
 | `cd app && npm run coverage` | **NOT RUN** | Never a CI gate either, so the 90% RBAC/Money thresholds are unenforced. |
 | `cd server && npm run check-migrations` | **NOT RUN** | Static integrity only; runs in CI. |
