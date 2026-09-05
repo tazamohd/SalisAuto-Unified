@@ -1,6 +1,6 @@
 # Glossary / المسرد
 
-Source of the house terms: the header of `app/src/data/ar-overrides.ts`. ZATCA vocabulary follows the authority's own Arabic. Product names, plates, SKUs and units stay Latin in Arabic text and are isolated with `dir="ltr"` when rendered as HTML.
+Source of the house terms: the header of `app/src/data/ar-overrides.ts`. ZATCA vocabulary follows the authority's own Arabic. The general product glossary is `docs/knowledge-base/reference/glossary.md`; this file adds only the house terms, the official Arabic, and the role ceilings a caption or subtitle needs. Product names, plates, SKUs and units stay Latin in Arabic text and are isolated with `dir="ltr"` when rendered as HTML.
 
 ## House terms / المصطلحات المعتمدة
 
