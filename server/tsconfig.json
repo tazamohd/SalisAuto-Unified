@@ -18,6 +18,7 @@
     "allowImportingTsExtensions": true,
     "baseUrl": ".",
     "paths": {
+      "@/*": ["../app/src/*"],
       "@salis/contract": ["../packages/contract/src/index.ts"],
       "@salis/contract/rules": ["../packages/contract/src/rules/index.ts"]
     }

@@ -1,4 +1,4 @@
-import type { Stat } from '@/components/shell/FeatureScreen'
+import type { Stat } from '@/components/shell/featureScreen.types'
 import type { CollectionKey } from '@/data/repository'
 
 /** Declarative description of a feature screen.
