@@ -83,3 +83,103 @@ The corresponding rule for the destination: three 0-byte accident files that had
 *committed* into the consolidated history were removed, because they were verified empty and
 referenced by nothing. Deletion in the destination is allowed on evidence; deletion in a source
 is not allowed at all.
+
+---
+
+## ADR-002 — RESOLVED: the canonical runtime is `app/` + `server/` + `packages/contract`
+
+**Date:** 2026-09-05 · **Status:** accepted · supersedes the OPEN entry above
+
+**Decision.** The unified product is built on the root line. `legacy/salis-gms/` becomes a
+**feature quarry**, not a runtime: its data models and its ZATCA implementation are ported onto
+the root's control plane. `apps-v2/` is retired as a runtime and mined for screens.
+`legacy/gms-design-system/` and `legacy/erp-scaffold/` are scaffolds and are not merged.
+
+**Evidence.** The two candidates are not close on the axes that matter for a multi-tenant
+Saudi SaaS, and each wins a different axis:
+
+| Axis | root `app`+`server` | `legacy/salis-gms` |
+|---|---|---|
+| Tables | 68 (`org_id`) | 430 (`garage_id`) — 6.3× the domain |
+| Row-level security | 65/68 tables `ENABLE`+`FORCE RLS`; superuser DSN refused at `server/src/db/client.ts:38-50` | **zero** RLS in all 4 migration files |
+| Query scoping | DB-enforced | 490 of 711 `.from(…)` in `server/storage.ts` unscoped; ownership middleware on 8 of 73 route files |
+| Auth | argon2id, JOSE JWT, scope re-derived from the DB, **zero** bypasses in `server/src` | 6 bypasses, incl. `POST /api/demo/login` — anonymous passwordless ADMIN, CSRF-exempt, no production hard-fail |
+| Money | integer halalas end to end; VAT in basis points | float throughout; PO and invoice totals computed in the browser and trusted by the server |
+| Audit | DB-enforced append-only, same transaction, credential-redacting | best-effort middleware; the main stock-consumption path writes none |
+| Tests | 2,495 server tests against real Postgres with a non-superuser role, incl. 20+ tenant-isolation negatives and a 2,352-cell RBAC matrix | ~1,481 tests, none running in any workflow at the repo root |
+| ZATCA Phase 2 | columns only, no implementation | ~70% real: UBL XML, ICV, PIH chain, 9-tag QR, ECDSA, CSID onboarding |
+| CI | the only line any workflow builds | no workflow at the repo root |
+
+Domain breadth is recoverable — a table can be ported in an afternoon. Tenant isolation,
+integer money and an append-only audit trail are architectural: retrofitting RLS onto 430
+tables and 490 unscoped queries, and converting float money that the browser computes, is a
+larger and far riskier job than porting the domain the other way. So the direction of travel is
+**legacy's domain onto the root's control plane**, never the reverse.
+
+**Consequences.** Every ported table must arrive with `org_id`, a FORCE RLS policy, halalas
+money and an audit hook, or it does not land. The three `legacy` bypasses and the ~30
+speculative tables (metaverse, quantum, holographic, drone, satellite) are not ported at all.
+
+---
+
+## ADR-004 — The launch blocker is integration, not features
+
+**Date:** 2026-09-05 · **Status:** accepted
+
+**Decision.** The first work package is to run the existing front end against the existing API
+end to end. No feature work is scheduled ahead of it.
+
+**Evidence.** `app/src/data/repository.ts:1592-1605` selects the backend from `VITE_API_URL`
+and falls back to `mockRepository` when it is unset. Nothing sets it: not a committed `.env`,
+not `app/playwright.config.ts`, not any CI job, not the Pages deploy. So the front end has only
+ever been exercised against fixtures, and `project-control/STATUS.json`'s "424 capabilities,
+424 e2e-covered, 23/23 golden paths" describes the **fixture build**.
+
+This is a real gap but it is **not** dishonest engineering, and the distinction matters for
+how it gets fixed. The seam is deliberate and it fails loudly: writes on the fixture build
+refuse with a visible "Set `VITE_API_URL` to run against the API" notice, `isLive` gates the
+screens that need a server computation, and there are tests asserting that the refusal happens
+(`app/tests/component/crm-write-gaps.test.tsx:39`, `app/tests/unit/crm-api-fixture.test.ts:17`).
+The API side is genuinely proven: 2,495 server tests run against a real PostgreSQL with a
+non-superuser role so RLS actually applies.
+
+What is missing is the join. Two proven halves have never been run against each other.
+
+**Consequence.** Until a Playwright project builds the app with `VITE_API_URL` pointed at a
+seeded server, no user-facing capability can be classified better than
+`IMPLEMENTED_UNVERIFIED`, however many green checks the front-end suite reports. WP-01 in
+`EXECUTION_LEDGER.md` exists to close exactly this, and it is the dependency of nearly
+everything else.
+
+---
+
+## ADR-005 — ZATCA Phase 2 is ported, not rewritten
+
+**Date:** 2026-09-05 · **Status:** accepted
+
+**Decision.** Extract `legacy/salis-gms/server/services/zatca-phase2.ts`, `zatca-signing.ts`,
+the onboarding module and `zatcaUtils` into a new `packages/zatca`, convert its money handling
+to halalas, and call it from `POST /invoices/:id/issue` on the root line.
+
+**Why not build it on the root line from scratch.** Phase 2 is a specification-conformance
+problem — UBL 2.1, canonicalization, XAdES, TLV tag order, CSID onboarding, the clearance
+versus reporting split. The legacy implementation already has roughly 70% of it working and
+fails closed on error. Rewriting it would reproduce the same specification reading with none of
+the evidence.
+
+**Why not simply keep using it in place.** It lives in a frozen line with float money and no
+RLS. It has to move to land on invoices that carry integer halalas and a tenant.
+
+**What the root line has today, and what is wrong with it.** Columns exist
+(`server/src/db/schema.ts:319-334`) and there is a partial QR and hash implementation that is
+**not fit to issue a production invoice**: the TLV writes `customerName` into tag 1 where the
+seller name belongs (`server/src/routes/invoices.ts:518`), only tags 1–5 are emitted, the
+"previous invoice hash" is a hex SHA-256 of concatenated fields rather than a base64 hash of
+canonicalized XML, there is no genesis PIH, no ICV counter, no invoice UUID, no signature, and
+the hash-chain read is unlocked and ignores its own `orgId` argument (`invoices.ts:488-497`).
+The only test asserts `typeof qrCode === 'string'` (`server/tests/api.test.ts:410`).
+
+**Consequence.** The QR tag-1 fix and the hash-chain scoping are one-line corrections and are
+scheduled ahead of the port, because they are wrong today and cheap to fix. The full port lands
+behind a fixture suite that decodes the TLV and validates the XML, since "it produced a string"
+is the assertion that let this through.
