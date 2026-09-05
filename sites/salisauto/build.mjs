@@ -5,12 +5,14 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SITE, APP, DEMO, SIGNIN, FAMILY, MAIL, PAGES, PRODUCT_KEYS, PRODUCT_MENU } from './config.mjs';
+import { SITE, APP, DEMO, SIGNIN, FAMILY, MAIL, PAGES,
+  PRODUCT_KEYS, START_KEYS, COMPANY_KEYS, PRODUCT_MENU, START_MENU, COMPANY_MENU } from './config.mjs';
 import { t } from './components.mjs';
 import { traceSymbol } from './blocks.mjs';
 import { home } from './page-home.mjs';
 import { lifecycle, features, zatca, parts, fleet, customer, portals, security } from './page-product.mjs';
 import { pricing, about, contact, notFound } from './page-info.mjs';
+import { rolesPage, onboarding, support, roadmap, faqPage, partners, press } from './page-more.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 
@@ -19,6 +21,17 @@ const baseOf = (path) => '../'.repeat((path.match(/\//g) || []).length);
 let B = '';
 
 const logo = () => `<img class="full" src="${B}assets/logo-full-colour.svg" alt="" width="500" height="500"><img class="rev" src="${B}assets/logo-reversed-white.svg" alt="" width="500" height="500"><span dir="ltr" translate="no">SALIS AUTO</span>`;
+
+/** One top-level nav item that opens a menu. The label itself points at the menu's first entry. */
+function dropdown(page, en, ar, menu, keys) {
+  const on = (k) => (page.key === k ? ' aria-current="page"' : '');
+  return `<li class="has-menu">
+          <a href="${B}${menu[0][0]}"${keys.includes(page.key) ? ' aria-current="true"' : ''}>${t(en, ar)}</a>
+          <ul class="menu">
+            ${menu.map(([h, k, len, lar, sen, sar]) => `<li><a href="${B}${h}"${on(k)}><b>${t(len, lar)}</b><span>${t(sen, sar)}</span></a></li>`).join('\n            ')}
+          </ul>
+        </li>`;
+}
 
 function header(page) {
   B = baseOf(page.path);
@@ -30,16 +43,10 @@ function header(page) {
     <a class="logo" href="${B}index.html" aria-label="SALIS AUTO home">${logo()}</a>
     <nav aria-label="Main">
       <ul>
-        <li class="has-menu">
-          <a href="${B}lifecycle.html"${PRODUCT_KEYS.includes(page.key) ? ' aria-current="true"' : ''}>${t('Product', 'المنتج')}</a>
-          <ul class="menu">
-            ${PRODUCT_MENU.map(([h, k, en, ar, sen, sar]) => `<li><a href="${B}${h}"${on(k)}><b>${t(en, ar)}</b><span>${t(sen, sar)}</span></a></li>`).join('\n            ')}
-          </ul>
-        </li>
+        ${dropdown(page, 'Product', 'المنتج', PRODUCT_MENU, PRODUCT_KEYS)}
         <li><a href="${B}pricing.html"${on('pricing')}>${t('Pricing', 'الأسعار')}</a></li>
-        <li><a href="${B}about.html"${on('about')}>${t('About', 'عن المنتج')}</a></li>
-        <li><a href="${B}contact.html"${on('contact')}>${t('Contact', 'تواصل')}</a></li>
-        <li><a href="${B}resources/index.html"${page.key === 'resources' ? ' aria-current="page"' : ''}>${t('Resources', 'المصادر')}</a></li>
+        ${dropdown(page, 'Getting started', 'البدء', START_MENU, START_KEYS)}
+        ${dropdown(page, 'Company', 'الشركة', COMPANY_MENU, COMPANY_KEYS)}
       </ul>
     </nav>
     <div class="hdr-actions">
@@ -50,11 +57,13 @@ function header(page) {
     </div>
   </div>
   <div id="mobile-menu" class="mobile" hidden>
+    <span class="grp">${t('Product', 'المنتج')}</span>
     ${PRODUCT_MENU.map(([h, , en, ar]) => `<a href="${B}${h}">${t(en, ar)}</a>`).join('\n    ')}
     <a href="${B}pricing.html">${t('Pricing', 'الأسعار')}</a>
-    <a href="${B}about.html">${t('About', 'عن المنتج')}</a>
-    <a href="${B}contact.html">${t('Contact', 'تواصل')}</a>
-    <a href="${B}resources/index.html">${t('Resources', 'المصادر')}</a>
+    <span class="grp">${t('Getting started', 'البدء')}</span>
+    ${START_MENU.map(([h, , en, ar]) => `<a href="${B}${h}">${t(en, ar)}</a>`).join('\n    ')}
+    <span class="grp">${t('Company', 'الشركة')}</span>
+    ${COMPANY_MENU.map(([h, , en, ar]) => `<a href="${B}${h}">${t(en, ar)}</a>`).join('\n    ')}
     <a href="${SIGNIN}">${t('Sign in', 'تسجيل الدخول')}</a>
     <a href="${DEMO}">${t('Book a demo', 'احجز عرضاً')}</a>
   </div>
@@ -76,7 +85,16 @@ function footer(page) {
       <ul>
         ${PRODUCT_MENU.map(([h, , en, ar]) => `<li><a href="${B}${h}">${t(en, ar)}</a></li>`).join('\n        ')}
         <li><a href="${B}pricing.html">${t('Pricing', 'الأسعار')}</a></li>
-        <li><a href="${B}resources/index.html">${t('Resources', 'المصادر')}</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="k">${t('Getting started', 'البدء')}</span>
+      <ul>
+        ${START_MENU.map(([h, , en, ar]) => `<li><a href="${B}${h}">${t(en, ar)}</a></li>`).join('\n        ')}
+      </ul>
+      <span class="k" style="margin-top:24px">${t('Company', 'الشركة')}</span>
+      <ul>
+        ${COMPANY_MENU.map(([h, , en, ar]) => `<li><a href="${B}${h}">${t(en, ar)}</a></li>`).join('\n        ')}
       </ul>
     </div>
     <div>
@@ -88,9 +106,7 @@ function footer(page) {
         <li><a href="${FAMILY}/products/insurance.html" dir="ltr">SALIS Insurance</a> <em>${t('planned', 'مخطط')}</em></li>
         <li><a href="${FAMILY}" dir="ltr">salisco.com</a></li>
       </ul>
-    </div>
-    <div>
-      <span class="k">${t('Contact', 'تواصل')}</span>
+      <span class="k" style="margin-top:24px">${t('Contact', 'تواصل')}</span>
       <ul>
         <li><a href="mailto:${MAIL}" dir="ltr">${MAIL}</a></li>
         <li><a href="${DEMO}">${t('Book a demo', 'احجز عرضاً')}</a></li>
@@ -148,7 +164,10 @@ function head(page) {
 </head>`;
 }
 
-const BODIES = { home, lifecycle, features, zatca, parts, fleet, customer, portals, security, pricing, about, contact };
+const BODIES = {
+  home, lifecycle, features, zatca, parts, fleet, customer, portals, security, roles: rolesPage,
+  onboarding, support, roadmap, faq: faqPage, partners, press, pricing, about, contact,
+};
 
 /* ---------------------------------------------------------------- write */
 /** Wrap a page body in the shared chrome. `page` needs path, key, title, desc. */

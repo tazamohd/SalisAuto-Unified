@@ -753,6 +753,8 @@ html[lang="ar"] .st{font-family:var(--f-ar);letter-spacing:0;font-size:12px}
 .st.plan{background:transparent;color:var(--orange-hover);border:1px solid var(--orange)}
 .st.cfg{background:var(--chip-o);color:var(--chip-o-fg)}
 .band .st.in{background:rgba(255,255,255,.1);color:var(--bright)}
+.band .st.cfg{background:rgba(249,115,22,.18);color:#FDBA74}
+.band .st.live{background:var(--bright);color:var(--navy)}
 
 /* how it connects: three bezel links */
 .connect{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
@@ -875,3 +877,13 @@ html.js .rv.pre.in{opacity:1;transform:none;transition:opacity var(--d-5) var(--
 /* A scene needs a frame taller than the mock it replaces on the short product pages. */
 .hero-mock.has-scene{min-height:440px;display:grid}
 .hero-mock.has-scene .scene{position:absolute;inset:-8% -6%}
+
+/* Mobile menu: the three groups are labelled, so a long list stays navigable. */
+.mobile .grp{padding:18px 24px 6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);opacity:0;transform:translateY(10px);transition:opacity var(--d-4) var(--ease-out),transform var(--d-4) var(--ease-out)}
+html[lang="ar"] .mobile .grp{font-family:var(--f-ar);letter-spacing:0;font-size:12.5px}
+.mobile.open .grp{opacity:1;transform:none;transition-delay:calc(var(--i,0) * 40ms)}
+.mobile .grp+a{border-top:1px solid var(--border)}
+@media (prefers-reduced-motion:reduce){.mobile .grp{opacity:1;transform:none;transition:none}}
+
+/* A cross-reference to a document that is not published here: the words stay, the link does not. */
+.doc-body .unlinked{color:var(--body);border-bottom:1px dotted var(--border-strong)}
