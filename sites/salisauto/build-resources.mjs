@@ -5,7 +5,7 @@
 // The markdown files stay the source of truth; nothing here is copy. Documents render in the
 // language(s) they were written in, so every block is dir="auto".
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
-import { join, dirname, relative, basename, extname } from 'node:path';
+import { join, dirname, relative, basename, extname, sep } from 'node:path';
 import { renderPage, writePages, writeNotFound, writeSitemap, t, ROOT } from './build.mjs';
 
 const REPO = join(ROOT, '..', '..');
@@ -124,7 +124,9 @@ ${html}
   // section index
   const groups = [...new Set(entries.map((e) => e.group))];
   const idxPath = `resources/${sec.out}/index.html`;
-  const b = '../../';
+  // A section index can sit two or three levels deep (training, training/guides), so the
+  // prefix back to the site root is counted rather than assumed.
+  const b = '../'.repeat(idxPath.split('/').length - 1);
   const list = groups.map((g) => `
   ${g ? `<h3 dir="auto">${g.replace(/-/g, ' ')}</h3>` : ''}
   <ul class="doc-list">
@@ -153,5 +155,28 @@ const landing = `
 writeFileSync(join(ROOT, 'resources/index.html'), renderPage({ path: 'resources/index.html', key: 'resources', title: ['Resources', 'المصادر'], desc: ['Training, manuals, how-to guides, knowledge base and the media kit for SALIS AUTO.', 'التدريب والأدلة وأدلة الخطوات وقاعدة المعرفة وعدة الوسائط لـ SALIS AUTO.'] }, landing, { scenes: false }));
 written.push('resources/index.html');
 
+/* The markdown cross-references sections that are not published here (the owner's decision is that
+ * only training and the media kit are public). A link to a page that was never rendered is a dead
+ * link, so the reference keeps its words and loses its href. */
+const toPosix = (s) => s.split(sep).join('/');
+function deadenLinks() {
+  const have = new Set(written.map(toPosix));
+  let fixed = 0;
+  for (const rel of written) {
+    const file = join(ROOT, rel);
+    const before = readFileSync(file, 'utf8');
+    const dir = toPosix(dirname(rel));
+    const after = before.replace(/<a href="([^":]+\.html(?:#[^"]*)?)">([\s\S]*?)<\/a>/g, (m, href, text) => {
+      const target = toPosix(join(dir, href.split('#')[0]));
+      if (have.has(target) || existsSync(join(ROOT, target))) return m;
+      fixed++;
+      return `<span class="unlinked">${text}</span>`;
+    });
+    if (after !== before) writeFileSync(file, after);
+  }
+  return fixed;
+}
+const deadened = deadenLinks();
+
 writeSitemap(written);
-console.log('resources:', docPages.length, 'documents,', written.length, 'pages');
+console.log('resources:', docPages.length, 'documents,', written.length, 'pages,', deadened, 'unpublished cross-references de-linked');

@@ -34,6 +34,27 @@ export const PAGES = [
   { path: 'security.html', key: 'security', title: ['Security and data', 'الأمان والبيانات'],
     desc: ['Tenant isolation at the database level, fourteen roles over twenty-eight modules, an audit row for every change, SMS one-time codes, backups and seven-year retention.',
            'عزل كل ورشة على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثمانٍ وعشرين وحدة، وسطر تدقيق لكل تغيير، ورموز تحقق برسائل نصية، ونسخ احتياطي وحفظ لسبع سنوات.'] },
+  { path: 'roles.html', key: 'roles', title: ['Roles and permissions', 'الأدوار والصلاحيات'],
+    desc: ['Fourteen roles across twenty-eight permission modules, each with its scope and its fixed approval ceiling in SAR.',
+           'أربعة عشر دوراً عبر ثمانٍ وعشرين وحدة صلاحيات، لكل دور نطاقه وسقف اعتماده الثابت بالريال.'] },
+  { path: 'onboarding.html', key: 'onboarding', title: ['Getting started', 'البدء'],
+    desc: ['The first week, session by session: what each role learns on each day, the three tasks they complete, and the check that says they passed.',
+           'الأسبوع الأول جلسةً جلسة: ما يتعلمه كل دور في كل يوم، والمهام الثلاث التي ينجزها، والتحقق الذي يقول إنه اجتاز.'] },
+  { path: 'support.html', key: 'support', title: ['Support', 'الدعم'],
+    desc: ['Response times, uptime and backup by tier, what to send when something is wrong, and where the training material lives.',
+           'أزمنة الرد والتوافر والنسخ الاحتياطي بحسب الخطة، وما ترسله عند وجود خلل، وأين توجد مواد التدريب.'] },
+  { path: 'roadmap.html', key: 'roadmap', title: ['Where it stands', 'أين يقف'],
+    desc: ['What ships today, what needs a provider connected at deployment, what is a preview, and what is planned. No dates.',
+           'ما هو متاح اليوم، وما يحتاج مزوّداً عند النشر، وما هو معاينة، وما هو مخطط. بلا تواريخ.'] },
+  { path: 'faq.html', key: 'faq', title: ['Questions', 'الأسئلة'],
+    desc: ['Every question asked before a demo, in one place: buying, the product, compliance, data, and what still needs configuration.',
+           'كل سؤال يُطرح قبل العرض التوضيحي في مكان واحد: الشراء، والمنتج، والامتثال، والبيانات، وما يحتاج إلى إعداد.'] },
+  { path: 'partners.html', key: 'partners', title: ['Partners', 'الشركاء'],
+    desc: ['Three ways to work with SALIS AUTO: referral, reseller and implementation. Terms are agreed in writing, not published.',
+           'ثلاث طرق للعمل مع SALIS AUTO: الإحالة، وإعادة البيع، والتنفيذ. وتُتفق الشروط كتابةً ولا تُنشر.'] },
+  { path: 'press.html', key: 'press', title: ['Press', 'الإعلام'],
+    desc: ['Boilerplate in three lengths, the taglines, the logo files, the facts with their sources, and who to write to.',
+           'نص تعريفي بثلاثة أطوال، والشعارات النصية، وملفات الشعار، والحقائق مع مصادرها، ولمن تكتب.'] },
   { path: 'pricing.html', key: 'pricing', title: ['Pricing', 'الأسعار'],
     desc: ['Starter, Professional and Enterprise. Monthly or annual, in SAR, with the modules each tier includes stated line by line.',
            'البداية، الاحترافية، والمؤسسات. شهرياً أو سنوياً، بالريال، مع الوحدات التي تشملها كل خطة سطراً بسطر.'] },
@@ -45,7 +66,9 @@ export const PAGES = [
            'البريد، صفحة حجز العرض، تسجيل الدخول، وحسابات SALIS AUTO على لينكدإن وإكس وإنستغرام ويوتيوب.'] },
 ];
 
-export const PRODUCT_KEYS = ['lifecycle', 'features', 'zatca', 'parts', 'fleet', 'customer', 'portals', 'security'];
+export const PRODUCT_KEYS = ['lifecycle', 'features', 'zatca', 'parts', 'fleet', 'customer', 'portals', 'security', 'roles'];
+export const START_KEYS = ['onboarding', 'support', 'roadmap', 'faq', 'resources'];
+export const COMPANY_KEYS = ['about', 'partners', 'press', 'contact'];
 export const PRODUCT_MENU = [
   ['lifecycle.html', 'lifecycle', 'The lifecycle', 'دورة الورشة', 'Check-in to delivery', 'من الاستقبال إلى التسليم'],
   ['features.html', 'features', 'Thirteen domains', 'ثلاثة عشر مجالاً', 'Every module, one record', 'كل الوحدات، سجل واحد'],
@@ -55,4 +78,22 @@ export const PRODUCT_MENU = [
   ['customer-app.html', 'customer', 'Customer app', 'تطبيق العملاء', 'Approve from the phone', 'الاعتماد من الهاتف'],
   ['portals.html', 'portals', 'Portals', 'البوابات', 'Technician and supplier', 'الفني والمورّد'],
   ['security.html', 'security', 'Security and data', 'الأمان والبيانات', 'Isolation, roles, audit', 'العزل، الأدوار، التدقيق'],
+  ['roles.html', 'roles', 'Roles and permissions', 'الأدوار والصلاحيات', 'Fourteen roles, fixed ceilings', 'أربعة عشر دوراً، وسقوف ثابتة'],
+];
+
+/** "Getting started": what a workshop reads once it is interested. */
+export const START_MENU = [
+  ['onboarding.html', 'onboarding', 'Getting started', 'البدء', 'The first week, day by day', 'الأسبوع الأول يوماً بيوم'],
+  ['support.html', 'support', 'Support', 'الدعم', 'Response times and uptime', 'أزمنة الرد والتوافر'],
+  ['roadmap.html', 'roadmap', 'Where it stands', 'أين يقف', 'Status on every line, no dates', 'الحالة على كل سطر، بلا تواريخ'],
+  ['faq.html', 'faq', 'Questions', 'الأسئلة', 'Everything asked before a demo', 'كل ما يُسأل قبل العرض'],
+  ['resources/index.html', 'resources', 'Resources', 'المصادر', 'Training, manuals, media kit', 'التدريب، والأدلة، وعدة الوسائط'],
+];
+
+/** "Company": who we are and how to work with us. */
+export const COMPANY_MENU = [
+  ['about.html', 'about', 'About', 'عن المنتج', 'Built in Riyadh, one of four lines', 'مبني في الرياض، واحد من أربعة خطوط'],
+  ['partners.html', 'partners', 'Partners', 'الشركاء', 'Referral, reseller, implementation', 'الإحالة، وإعادة البيع، والتنفيذ'],
+  ['press.html', 'press', 'Press', 'الإعلام', 'Boilerplate, logos, the facts', 'النص التعريفي، والشعارات، والحقائق'],
+  ['contact.html', 'contact', 'Contact', 'تواصل', 'Email, demo, sign in', 'البريد، والعرض، وتسجيل الدخول'],
 ];
