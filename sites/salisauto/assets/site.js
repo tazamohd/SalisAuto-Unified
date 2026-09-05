@@ -82,7 +82,8 @@
   /* Reveals: only for blocks below the first viewport, so the page at rest is fully visible. */
   if (!reduce && 'IntersectionObserver' in window) {
     var vh = window.innerHeight;
-    var blocks = [].slice.call(document.querySelectorAll('main section > .wrap > *, main section.wrap > *, .domains > div, .tier, .roles > div, .quotes > blockquote, .stage, .facts > li'));
+    var blocks = [].slice.call(document.querySelectorAll('main section > .wrap > *, main section.wrap > *, .domains > div, .tier, .roles > div, .quotes > blockquote, .stage, .facts > li'))
+      .filter(function (el) { return !el.closest('.tabpanel') && !el.classList.contains('cards') && !el.classList.contains('tabs'); });
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     blocks.forEach(function (el) {
       if (el.getBoundingClientRect().top < vh * 0.9) return;
@@ -119,7 +120,7 @@
 
   /* Hero entrance: eyebrow, headline, lede, buttons, status line, then the mock, 80 ms apart. */
   if (!reduce) {
-    var heroCol = document.querySelector('.hero .hero-grid > div:first-child, .phero .hero-grid > div:first-child, .phero .wrap:not(.hero-grid)');
+    var heroCol = document.querySelector('.field.centred > .wrap, .hero .hero-grid > div:first-child, .phero .hero-grid > div:first-child, .phero .wrap:not(.hero-grid)');
     if (heroCol) { var kids = [].slice.call(heroCol.children); kids.forEach(function (k, i) { k.classList.add('seq'); k.style.setProperty('--i', i); }); var mock = document.querySelector('.hero-mock'); if (mock) { mock.classList.add('seq', 'seq-mock'); mock.style.setProperty('--i', kids.length); } }
   }
 
@@ -140,4 +141,121 @@
   }
 
   root.classList.add('motion-ready');
+})();
+
+/* Variant C layer: tabs, the settling card stack, reveals for the new blocks.
+   Progressive throughout — without JavaScript every panel reads and the stack is a plain column. */
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* no matchMedia */ }
+  var wide = function () { return (window.innerWidth || root.clientWidth) > 768; };
+  var all = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+
+  /* ---------- tabs: roving tabindex, RTL-aware arrows, Home and End, a sliding indicator ---------- */
+  function placeIndicator(tabs) {
+    var ind = tabs.querySelector('.ind');
+    var on = tabs.querySelector('.tab[aria-selected="true"]');
+    if (!ind || !on) return;
+    ind.style.setProperty('--x', on.offsetLeft + 'px');
+    ind.style.setProperty('--w', on.offsetWidth);
+  }
+  function placeAll() { all('[data-tabs]').forEach(placeIndicator); }
+  function select(tabs, tab, byPointer) {
+    var list = all('.tab', tabs), panels = all('.tabpanel', tabs);
+    list.forEach(function (t, i) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var p = panels[i];
+      if (!p) return;
+      if (on) {
+        p.removeAttribute('data-tab-hidden');
+        if (byPointer && !reduce) { p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter'); }
+      } else { p.setAttribute('data-tab-hidden', ''); p.classList.remove('enter'); }
+    });
+    placeIndicator(tabs);
+    if (tab.scrollIntoView) { try { tab.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* older signature */ } }
+  }
+  all('[data-tabs]').forEach(function (tabs) {
+    var list = all('.tab', tabs);
+    list.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tabs, tab, true); });
+      tab.addEventListener('keydown', function (e) {
+        var rtl = root.dir === 'rtl', next = null;
+        if (e.key === 'ArrowRight') next = list[(i + (rtl ? -1 : 1) + list.length) % list.length];
+        else if (e.key === 'ArrowLeft') next = list[(i + (rtl ? 1 : -1) + list.length) % list.length];
+        else if (e.key === 'Home') next = list[0];
+        else if (e.key === 'End') next = list[list.length - 1];
+        if (!next) return;
+        e.preventDefault();
+        select(tabs, next, false);
+        next.focus();
+      });
+    });
+    placeIndicator(tabs);
+  });
+  window.addEventListener('resize', placeAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeAll);
+  /* The language toggle swaps direction and label widths; re-measure when it does. */
+  if (window.MutationObserver) new MutationObserver(function () { setTimeout(placeAll, 0); })
+    .observe(root, { attributes: true, attributeFilter: ['dir', 'lang'] });
+
+  /* ---------- the stack: rotation unwinds with scroll progress and locks at 0 degrees
+     once a card has taken the viewport. Transform only; off below 769px and under reduced motion. ---------- */
+  var cards = all('.cards .card');
+  if (cards.length && !reduce && 'IntersectionObserver' in window) {
+    var rots = cards.map(function (c) { return parseFloat(getComputedStyle(c).getPropertyValue('--rot')) || 0; });
+    var locked = cards.map(function () { return false; });
+    var ticking = false;
+    function drive() {
+      ticking = false;
+      if (!wide()) { cards.forEach(function (c) { c.style.transform = ''; c.classList.remove('driving'); }); return; }
+      var vh = window.innerHeight || root.clientHeight;
+      cards.forEach(function (c, i) {
+        if (locked[i]) return;
+        var r = c.getBoundingClientRect();
+        var p = Math.max(0, Math.min(1, (vh - r.top) / (r.height * 0.6)));
+        c.classList.add('driving');
+        c.style.transform = 'rotate(' + (rots[i] * (1 - p)).toFixed(3) + 'deg)';
+      });
+    }
+    var sio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting || en.intersectionRatio < 0.6) return;
+        var i = cards.indexOf(en.target);
+        locked[i] = true;
+        en.target.classList.remove('driving');
+        en.target.style.transform = '';
+        en.target.classList.add('settled');
+        sio.unobserve(en.target);
+      });
+    }, { threshold: [0.6] });
+    cards.forEach(function (c) { sio.observe(c); });
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(drive); } }, { passive: true });
+    window.addEventListener('resize', function () { if (!ticking) { ticking = true; requestAnimationFrame(drive); } });
+    drive();
+  }
+
+  /* ---------- reveals for the blocks the first pass does not reach, staggered by sibling index ---------- */
+  if ('IntersectionObserver' in window && !reduce) {
+    var vh0 = window.innerHeight || root.clientHeight;
+    var below = [];
+    all('.dk, .pc, .road li, .faq details, .connect > a, .rgi, .iso > div, .acct a').forEach(function (el) {
+      if (el.closest('.tabpanel')) return;
+      if (el.getBoundingClientRect().top <= vh0) return;
+      var idx = 0, sib = el;
+      while ((sib = sib.previousElementSibling) && idx < 6) idx++;
+      el.style.setProperty('--i', idx);
+      el.classList.add('rv', 'pre');
+      below.push(el);
+    });
+    if (below.length) {
+      var rio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); rio.unobserve(en.target); } });
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+      below.forEach(function (el) { rio.observe(el); });
+    }
+  }
 })();

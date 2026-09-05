@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and data</title>
+<meta name="description" content="Tenant isolation at the database level, fourteen roles over twenty-eight modules, an audit row for every change, SMS one-time codes, backups and seven-year retention.">
+<meta name="description" lang="ar" content="عزل كل ورشة على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثمانٍ وعشرين وحدة، وسطر تدقيق لكل تغيير، ورموز تحقق برسائل نصية، ونسخ احتياطي وحفظ لسبع سنوات.">
+<link rel="canonical" href="https://salisauto.app/security.html">
+<link rel="alternate" hreflang="en" href="https://salisauto.app/security.html?lang=en">
+<link rel="alternate" hreflang="ar" href="https://salisauto.app/security.html?lang=ar">
+<link rel="alternate" hreflang="x-default" href="https://salisauto.app/security.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SALIS AUTO">
+<meta property="og:title" content="Security and data">
+<meta property="og:description" content="Tenant isolation at the database level, fourteen roles over twenty-eight modules, an audit row for every change, SMS one-time codes, backups and seven-year retention.">
+<meta property="og:url" content="https://salisauto.app/security.html">
+<meta property="og:image" content="https://salisauto.app/assets/logo-full-colour.svg">
+<meta property="og:locale" content="en_SA">
+<meta property="og:locale:alternate" content="ar_SA">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@SalisAuto">
+<meta name="theme-color" content="#0B1F3B">
+<link rel="icon" href="assets/logo-reversed-white.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.className+=' js';document.documentElement.dataset.titleAr="الأمان والبيانات";document.documentElement.dataset.titleEn="Security and data";</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="trace" viewBox="0 0 400 200">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" class="draw">
+      <path d="M22 160 H118 L160 118 H262" stroke="#0BB3FF"/>
+      <path d="M62 44 H140 L182 86 H300 L342 44" stroke="#0A5ED7"/>
+      <path d="M204 176 H318 L362 132" stroke="#F97316"/>
+      <path d="M22 100 H84" stroke="#0BB3FF"/>
+    </g>
+    <g class="dots">
+      <circle cx="22" cy="160" r="10" fill="#0BB3FF"/>
+      <circle cx="262" cy="118" r="10" fill="#0B1F3B" stroke="#0BB3FF" stroke-width="7"/>
+      <circle cx="62" cy="44" r="10" fill="#F97316"/>
+      <circle cx="342" cy="44" r="10" fill="#0B1F3B" stroke="#0A5ED7" stroke-width="7"/>
+      <circle cx="362" cy="132" r="10" fill="#F97316"/>
+      <circle cx="204" cy="176" r="10" fill="#0B1F3B" stroke="#F97316" stroke-width="7"/>
+      <circle cx="84" cy="100" r="10" fill="#0B1F3B" stroke="#0BB3FF" stroke-width="7"/>
+    </g>
+  </symbol>
+</svg>
+<a class="skip" href="#main"><span lang="en">Skip to content</span><span lang="ar">انتقل إلى المحتوى</span></a>
+<header id="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="SALIS AUTO home"><img class="full" src="assets/logo-full-colour.svg" alt="" width="500" height="500"><img class="rev" src="assets/logo-reversed-white.svg" alt="" width="500" height="500"><span dir="ltr" translate="no">SALIS AUTO</span></a>
+    <nav aria-label="Main">
+      <ul>
+        <li class="has-menu">
+          <a href="lifecycle.html" aria-current="true"><span lang="en">Product</span><span lang="ar">المنتج</span></a>
+          <ul class="menu">
+            <li><a href="lifecycle.html"><b><span lang="en">The lifecycle</span><span lang="ar">دورة الورشة</span></b><span><span lang="en">Check-in to delivery</span><span lang="ar">من الاستقبال إلى التسليم</span></span></a></li>
+            <li><a href="features.html"><b><span lang="en">Thirteen domains</span><span lang="ar">ثلاثة عشر مجالاً</span></b><span><span lang="en">Every module, one record</span><span lang="ar">كل الوحدات، سجل واحد</span></span></a></li>
+            <li><a href="zatca.html"><b><span lang="en">ZATCA Phase 2</span><span lang="ar">الفوترة الإلكترونية</span></b><span><span lang="en">QR, hash chain, retention</span><span lang="ar">رمز الاستجابة، سلسلة التجزئة، الحفظ</span></span></a></li>
+            <li><a href="spare-parts.html"><b><span lang="en">Spare Parts</span><span lang="ar">قطع الغيار</span></b><span><span lang="en">Supplier network and reorder</span><span lang="ar">شبكة الموردين وإعادة الطلب</span></span></a></li>
+            <li><a href="fleet.html"><b><span lang="en">Fleet</span><span lang="ar">الأساطيل</span></b><span><span lang="en">Contract vehicles across branches</span><span lang="ar">مركبات العقود عبر الفروع</span></span></a></li>
+            <li><a href="customer-app.html"><b><span lang="en">Customer app</span><span lang="ar">تطبيق العملاء</span></b><span><span lang="en">Approve from the phone</span><span lang="ar">الاعتماد من الهاتف</span></span></a></li>
+            <li><a href="portals.html"><b><span lang="en">Portals</span><span lang="ar">البوابات</span></b><span><span lang="en">Technician and supplier</span><span lang="ar">الفني والمورّد</span></span></a></li>
+            <li><a href="security.html" aria-current="page"><b><span lang="en">Security and data</span><span lang="ar">الأمان والبيانات</span></b><span><span lang="en">Isolation, roles, audit</span><span lang="ar">العزل، الأدوار، التدقيق</span></span></a></li>
+          </ul>
+        </li>
+        <li><a href="pricing.html"><span lang="en">Pricing</span><span lang="ar">الأسعار</span></a></li>
+        <li><a href="about.html"><span lang="en">About</span><span lang="ar">عن المنتج</span></a></li>
+        <li><a href="contact.html"><span lang="en">Contact</span><span lang="ar">تواصل</span></a></li>
+        <li><a href="resources/index.html"><span lang="en">Resources</span><span lang="ar">المصادر</span></a></li>
+      </ul>
+    </nav>
+    <div class="hdr-actions">
+      <button class="lang" type="button" id="langToggle" aria-label="Switch language"><span lang="en">العربية</span><span lang="ar" dir="ltr">English</span></button>
+      <a class="signin" href="https://app.salisauto.app/login"><span lang="en">Sign in</span><span lang="ar">تسجيل الدخول</span></a>
+      <a class="btn small" href="https://app.salisauto.app/public-portal/book-demo"><span lang="en">Book a demo</span><span lang="ar">احجز عرضاً</span></a>
+      <button class="burger" type="button" id="menuToggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="mobile" hidden>
+    <a href="lifecycle.html"><span lang="en">The lifecycle</span><span lang="ar">دورة الورشة</span></a>
+    <a href="features.html"><span lang="en">Thirteen domains</span><span lang="ar">ثلاثة عشر مجالاً</span></a>
+    <a href="zatca.html"><span lang="en">ZATCA Phase 2</span><span lang="ar">الفوترة الإلكترونية</span></a>
+    <a href="spare-parts.html"><span lang="en">Spare Parts</span><span lang="ar">قطع الغيار</span></a>
+    <a href="fleet.html"><span lang="en">Fleet</span><span lang="ar">الأساطيل</span></a>
+    <a href="customer-app.html"><span lang="en">Customer app</span><span lang="ar">تطبيق العملاء</span></a>
+    <a href="portals.html"><span lang="en">Portals</span><span lang="ar">البوابات</span></a>
+    <a href="security.html"><span lang="en">Security and data</span><span lang="ar">الأمان والبيانات</span></a>
+    <a href="pricing.html"><span lang="en">Pricing</span><span lang="ar">الأسعار</span></a>
+    <a href="about.html"><span lang="en">About</span><span lang="ar">عن المنتج</span></a>
+    <a href="contact.html"><span lang="en">Contact</span><span lang="ar">تواصل</span></a>
+    <a href="resources/index.html"><span lang="en">Resources</span><span lang="ar">المصادر</span></a>
+    <a href="https://app.salisauto.app/login"><span lang="en">Sign in</span><span lang="ar">تسجيل الدخول</span></a>
+    <a href="https://app.salisauto.app/public-portal/book-demo"><span lang="en">Book a demo</span><span lang="ar">احجز عرضاً</span></a>
+  </div>
+</header>
+<main id="main">
+<section class="hero field phero" aria-labelledby="ph">
+  
+  <svg class="trace anim" viewBox="0 0 400 200" style="width:900px;inset-inline-end:-320px;top:-200px"><use href="#trace"/></svg>
+  
+  <div class="wrap hero-grid">
+    <div>
+      <div class="crumbs"><a href="index.html">SALIS AUTO</a> <span aria-hidden="true">/</span> <span lang="en">Security and data</span><span lang="ar">الأمان والبيانات</span></div>
+      <div class="eyebrow"><span lang="en">Security and data</span><span lang="ar">الأمان والبيانات</span></div>
+      <h1 id="ph"><span lang="en">Your workshop’s data is <span class="o">isolated, not just filtered.</span></span><span lang="ar">بيانات ورشتك <span class="o">معزولة، لا مُرشَّحة فقط.</span></span></h1>
+      <p class="lede"><span lang="en">Isolation at the database level, fourteen roles over twenty-eight modules, an audit row for every change written in the same transaction, and a retention policy that outlives the invoice.</span><span lang="ar">عزل على مستوى قاعدة البيانات، وأربعة عشر دوراً على ثمانٍ وعشرين وحدة، وسطر تدقيق لكل تغيير يُكتب في المعاملة نفسها، وسياسة حفظ تتجاوز عمر الفاتورة.</span></p>
+      <div class="ctas"><a class="btn on-dark" href="https://app.salisauto.app/public-portal/book-demo"><span lang="en">Book a 20-minute demo</span><span lang="ar">احجز عرضاً لعشرين دقيقة</span><i class="arr" aria-hidden="true">&rarr;</i></a></div>
+      <div class="statusline"><span lang="en"><b>What this page is.</b> A plain description of the controls in the product, not a certification claim. Ask for anything here in writing before you sign.</span><span lang="ar"><b>ما هذه الصفحة.</b> وصف صريح للضوابط الموجودة في المنتج، لا ادعاء شهادة. اطلب أياً مما هنا كتابةً قبل التوقيع.</span></div>
+      
+    </div>
+    <div class="hero-mock tilt-deep">
+<div class="mock" aria-label="Audit rows, illustrative">
+  <div class="bar"><b><span lang="en">Audit log</span><span lang="ar">سجل التدقيق</span> <span class="mono" dir="ltr">JC-4F2A</span></b><span class="mono" dir="ltr">3 <span lang="en">changes</span><span lang="ar">تغييرات</span></span></div>
+  <div class="audit">
+    <div class="ar-row"><i dir="ltr">11:05</i><div><b><span lang="en">Estimate approved</span><span lang="ar">اعتماد عرض السعر</span></b><span><span lang="en">Actor: customer, SMS-verified · before: sent · after: approved</span><span lang="ar">الفاعل: العميل، موثّق برسالة · قبل: مُرسل · بعد: معتمد</span></span><span class="mono" dir="ltr">req 7c41-9b02</span></div></div>
+    <div class="ar-row"><i dir="ltr">11:22</i><div><b><span lang="en">Part consumed from stock</span><span lang="ar">صرف قطعة من المخزون</span></b><span><span lang="en">Actor: technician · before: 12 · after: 11</span><span lang="ar">الفاعل: الفني · قبل: ١٢ · بعد: ١١</span></span><span class="mono" dir="ltr">req 7c41-9b18</span></div></div>
+    <div class="ar-row"><i dir="ltr">15:48</i><div><b><span lang="en">Invoice issued</span><span lang="ar">إصدار الفاتورة</span></b><span><span lang="en">Actor: service advisor · before: draft · after: issued, immutable</span><span lang="ar">الفاعل: مستشار الخدمة · قبل: مسودة · بعد: صادرة، غير قابلة للتعديل</span></span><span class="mono" dir="ltr">req 7c41-9c07</span></div></div>
+  </div>
+  <div class="foot"><span lang="en">Every row is written in the same transaction as the change it describes.</span><span lang="ar">كل سطر يُكتب في المعاملة نفسها مع التغيير الذي يصفه.</span></div>
+</div></div>
+  </div>
+</section>
+<section class="wrap" aria-label="Security and data">
+  <div class="tabs" data-tabs><div class="tablist" role="tablist" aria-label="Security and data"><button class="tab" role="tab" type="button" id="tabs-10-t0" aria-selected="true" aria-controls="tabs-10-p0" tabindex="0"><span lang="en">Overview</span><span lang="ar">نظرة عامة</span></button><button class="tab" role="tab" type="button" id="tabs-10-t1" aria-selected="false" aria-controls="tabs-10-p1" tabindex="-1"><span lang="en">What ships today</span><span lang="ar">ما المتاح اليوم</span></button><button class="tab" role="tab" type="button" id="tabs-10-t2" aria-selected="false" aria-controls="tabs-10-p2" tabindex="-1"><span lang="en">Who it is for</span><span lang="ar">لمن هو</span></button><button class="tab" role="tab" type="button" id="tabs-10-t3" aria-selected="false" aria-controls="tabs-10-p3" tabindex="-1"><span lang="en">How it connects</span><span lang="ar">كيف يتصل</span></button><button class="tab" role="tab" type="button" id="tabs-10-t4" aria-selected="false" aria-controls="tabs-10-p4" tabindex="-1"><span lang="en">Questions</span><span lang="ar">أسئلة</span></button><span class="ind" aria-hidden="true"></span></div><div class="tabpanel" role="tabpanel" id="tabs-10-p0" aria-labelledby="tabs-10-t0" tabindex="0"><div class="tp"><div><h3><span lang="en">The guarantee is in the schema, not in the copy.</span><span lang="ar">الضمان في المخطط، لا في النص.</span></h3><p><span lang="en">Two claims are easy to make and hard to keep: that workshops cannot see each other, and that every change can be traced. Both are enforced where the data lives rather than in the screens on top of it, which is why they hold for an API call as much as for a button.</span><span lang="ar">ادعاءان سهل قولهما وصعب الوفاء بهما: أن الورش لا يرى بعضها بعضاً، وأن كل تغيير قابل للتتبع. وكلاهما مفروض حيث تعيش البيانات لا في الشاشات فوقها، ولذلك يصمدان لنداء برمجي كما يصمدان لزر.</span></p></div><div class="bezel">
+<div class="mock" aria-label="Roles and modules, illustrative">
+  <div class="bar"><b><span lang="en">Access by role</span><span lang="ar">الوصول بحسب الدور</span></b><span class="mono" dir="ltr">14 <span lang="en">roles</span><span lang="ar">دوراً</span> · 28 <span lang="en">modules</span><span lang="ar">وحدة</span></span></div>
+  <div class="row head"><span><span lang="en">Role</span><span lang="ar">الدور</span></span><span><span lang="en">Module</span><span lang="ar">الوحدة</span></span><span><span lang="en">Actions</span><span lang="ar">الإجراءات</span></span></div>
+  <div class="row"><span><span lang="en">Owner</span><span lang="ar">المالك</span></span><span><span lang="en">Accounting</span><span lang="ar">المحاسبة</span></span><span class="st "><span lang="en">View, edit, post</span><span lang="ar">عرض، تعديل، ترحيل</span></span></div>
+  <div class="row"><span><span lang="en">Service advisor</span><span lang="ar">مستشار الخدمة</span></span><span><span lang="en">Accounting</span><span lang="ar">المحاسبة</span></span><span class="st o"><span lang="en">No access</span><span lang="ar">بلا وصول</span></span></div>
+  <div class="row"><span><span lang="en">Technician</span><span lang="ar">الفني</span></span><span><span lang="en">Job cards</span><span lang="ar">بطاقات العمل</span></span><span class="st "><span lang="en">View, update own</span><span lang="ar">عرض، تحديث الخاص</span></span></div>
+  <div class="row"><span><span lang="en">Accountant</span><span lang="ar">المحاسب</span></span><span><span lang="en">Invoices</span><span lang="ar">الفواتير</span></span><span class="st "><span lang="en">View, issue</span><span lang="ar">عرض، إصدار</span></span></div>
+  <div class="foot"><span lang="en">Permission is per role, per module, per action. Approval ceilings are fixed for each role.</span><span lang="ar">الصلاحية بحسب الدور، ولكل وحدة، ولكل إجراء. وسقوف الاعتماد ثابتة لكل دور.</span></div>
+</div></div></div></div><div class="tabpanel" role="tabpanel" id="tabs-10-p1" aria-labelledby="tabs-10-t1" tabindex="0" data-tab-hidden><div class="tp one"><div><h3><span lang="en">The controls, stated plainly.</span><span lang="ar">الضوابط، مذكورة بوضوح.</span></h3><p class="lead"><span lang="en">Where something needs configuring at deployment, the line says so.</span><span lang="ar">وحيث يحتاج شيء إلى إعداد عند النشر، يذكر السطر ذلك.</span></p><ul class="ships"><li><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><span><span lang="en">Tenant isolation at the database level: a workshop’s rows are not reachable from another workshop’s session.</span><span lang="ar">عزل كل مستأجر على مستوى قاعدة البيانات: صفوف الورشة غير قابلة للوصول من جلسة ورشة أخرى.</span></span></li><li><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><span><span lang="en">Fourteen roles across twenty-eight permission modules, by module and by action, with approval ceilings fixed per role.</span><span lang="ar">أربعة عشر دوراً عبر ثمانٍ وعشرين وحدة صلاحيات، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور.</span></span></li><li><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><span><span lang="en">One audit row per change: actor, value before, value after and the request id, written in the same transaction as the change.</span><span lang="ar">سطر تدقيق واحد لكل تغيير: الفاعل، والقيمة قبل، والقيمة بعد، ورقم الطلب، يُكتب في المعاملة نفسها مع التغيير.</span></span></li><li><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><span><span lang="en">Password policy and session control, including expiry and revoking a device.</span><span lang="ar">سياسة كلمات المرور والتحكم في الجلسات، بما فيه الانتهاء وإلغاء جهاز.</span></span></li><li><span class="st cfg"><span lang="en">Needs a provider</span><span lang="ar">يحتاج مزوّداً</span></span><span><span lang="en">The SMS one-time code, used at sign-in and for estimate approval, needs an SMS provider connected at deployment.</span><span lang="ar">رمز التحقق برسالة نصية، المستخدم عند تسجيل الدخول ولاعتماد عروض الأسعار، يحتاج مزوّد رسائل مربوطاً عند النشر.</span></span></li><li><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><span><span lang="en">Daily backup with 14 to 30 days of restore points by tier, and seven-year retention for issued invoices and their XML.</span><span lang="ar">نسخ احتياطي يومي بنقاط استعادة من ١٤ إلى ٣٠ يوماً بحسب الخطة، وحفظ لسبع سنوات للفواتير الصادرة وملفات XML.</span></span></li></ul></div></div></div><div class="tabpanel" role="tabpanel" id="tabs-10-p2" aria-labelledby="tabs-10-t2" tabindex="0" data-tab-hidden><div class="tp wide"><div><h3><span lang="en">Who asks for this page.</span><span lang="ar">من يسأل عن هذه الصفحة.</span></h3><p class="lead"><span lang="en">Usually before the contract, occasionally during an audit.</span><span lang="ar">عادة قبل العقد، وأحياناً أثناء تدقيق.</span></p><div class="roles"><div><b><span lang="en">Owner</span><span lang="ar">المالك</span></b><p><span lang="en">Whether a departing employee can take, or quietly change, the record.</span><span lang="ar">هل يستطيع موظف مغادر أخذ السجل أو تغييره بهدوء.</span></p></div><div><b><span lang="en">Accountant</span><span lang="ar">المحاسب</span></b><p><span lang="en">Whether a fiscal document can be altered after the fact. It cannot.</span><span lang="ar">هل يمكن تعديل مستند مالي بعد وقوعه. لا يمكن.</span></p></div><div><b><span lang="en">Auditor</span><span lang="ar">المدقق</span></b><p><span lang="en">Who changed what, when, and under which request.</span><span lang="ar">من غيّر ماذا ومتى وتحت أي طلب.</span></p></div><div><b><span lang="en">IT</span><span lang="ar">تقنية المعلومات</span></b><p><span lang="en">Where the data sits, how long it is kept, and how it comes back.</span><span lang="ar">أين تجلس البيانات، وكم تُحفظ، وكيف تعود.</span></p></div></div></div></div></div><div class="tabpanel" role="tabpanel" id="tabs-10-p3" aria-labelledby="tabs-10-t3" tabindex="0" data-tab-hidden><div class="tp wide"><div><h3><span lang="en">What these controls sit under.</span><span lang="ar">تحت ماذا تجلس هذه الضوابط.</span></h3><p class="lead"><span lang="en">They are not a module. They apply to every row in the product.</span><span lang="ar">ليست وحدة. بل تسري على كل صف في المنتج.</span></p><div class="connect"><a class="bezel" href="zatca.html"><div class="core"><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><b><span lang="en">Fiscal documents</span><span lang="ar">المستندات المالية</span></b><p><span lang="en">Immutable after issue, chained by hash, retained for seven years.</span><span lang="ar">غير قابلة للتعديل بعد الإصدار، مسلسلة بالتجزئة، محفوظة سبع سنوات.</span></p></div></a><a class="bezel" href="features.html"><div class="core"><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><b><span lang="en">Every domain</span><span lang="ar">كل مجال</span></b><p><span lang="en">The same audit row and the same role check in all thirteen.</span><span lang="ar">سطر التدقيق نفسه وفحص الدور نفسه في الثلاثة عشر جميعاً.</span></p></div></a><a class="bezel" href="portals.html"><div class="core"><span class="st live"><span lang="en">Shipping</span><span lang="ar">متاح</span></span><b><span lang="en">Everyone outside</span><span lang="ar">كل من في الخارج</span></b><p><span lang="en">A portal user is a role, scoped to their own rows.</span><span lang="ar">مستخدم البوابة دور، محصور بصفوفه هو.</span></p></div></a></div></div></div></div><div class="tabpanel" role="tabpanel" id="tabs-10-p4" aria-labelledby="tabs-10-t4" tabindex="0" data-tab-hidden><div class="tp one"><div><div class="faq"><details class="bezel" open><summary><span lang="en">Where is the data hosted?</span><span lang="ar">أين تُستضاف البيانات؟</span><i aria-hidden="true"></i></summary><div class="ans"><p><span lang="en">Bring the question to the demo. Enterprise includes a dedicated infrastructure option, and the hosting arrangement is written into the agreement rather than assumed from a web page.</span><span lang="ar">أحضر السؤال إلى العرض التوضيحي. تشمل خطة المؤسسات خيار بنية تحتية مخصصة، ويُكتب ترتيب الاستضافة في الاتفاقية بدل افتراضه من صفحة ويب.</span></p></div></details><details class="bezel"><summary><span lang="en">Can I get my data out if I leave?</span><span lang="ar">هل أستطيع إخراج بياناتي إذا غادرت؟</span><i aria-hidden="true"></i></summary><div class="ans"><p><span lang="en">Yes. Invoices export with every ZATCA field, up to 50,000 at a time, in a form an accountant’s tools read.</span><span lang="ar">نعم. تُصدَّر الفواتير بكل حقول الهيئة، حتى ٥٠٬٠٠٠ في المرة، بصيغة تقرؤها أدوات المحاسب.</span></p></div></details><details class="bezel"><summary><span lang="en">Can an administrator delete the audit trail?</span><span lang="ar">هل يستطيع مسؤول حذف سجل التدقيق؟</span><i aria-hidden="true"></i></summary><div class="ans"><p><span lang="en">The audit row is written by the same transaction as the change it describes; it is not an application-level log that a user maintains.</span><span lang="ar">يُكتب سطر التدقيق بالمعاملة نفسها مع التغيير الذي يصفه؛ وليس سجلاً على مستوى التطبيق يديره مستخدم.</span></p></div></details><details class="bezel"><summary><span lang="en">Do you hold a certification?</span><span lang="ar">هل تحملون شهادة؟</span><i aria-hidden="true"></i></summary><div class="ans"><p><span lang="en">This page describes controls, not certifications. Anything you need in writing, ask for it in writing before you sign.</span><span lang="ar">تصف هذه الصفحة ضوابط لا شهادات. وأي شيء تحتاجه مكتوباً، اطلبه مكتوباً قبل التوقيع.</span></p></div></details></div></div></div></div></div>
+</section>
+<section class="wrap" aria-labelledby="iso-h">
+  <div class="sec-head"><div class="eyebrow"><span lang="en">Three layers</span><span lang="ar">ثلاث طبقات</span></div><h2 id="iso-h"><span lang="en">Isolation, permission, and the record of what happened.</span><span lang="ar">العزل، والصلاحية، وسجل ما حدث.</span></h2><p><span lang="en">Each layer holds on its own. A failure in one is not a way through the next.</span><span lang="ar">كل طبقة تصمد وحدها. والخلل في واحدة ليس منفذاً إلى التالية.</span></p></div>
+  <div class="iso">
+    <div class="bezel"><div class="core"><div class="bar" aria-hidden="true"></div><span class="t">01</span><b><span lang="en">Isolation</span><span lang="ar">العزل</span></b><p><span lang="en">A workshop’s rows are separated at the database level, not filtered in the application. Another workshop’s session cannot reach them.</span><span lang="ar">صفوف الورشة مفصولة على مستوى قاعدة البيانات، لا مرشَّحة في التطبيق. ولا تستطيع جلسة ورشة أخرى الوصول إليها.</span></p></div></div>
+    <div class="bezel"><div class="core"><div class="bar" aria-hidden="true"></div><span class="t">02</span><b><span lang="en">Permission</span><span lang="ar">الصلاحية</span></b><p><span lang="en">Fourteen roles over twenty-eight modules, by module and by action, with approval ceilings fixed for each role rather than set per person.</span><span lang="ar">أربعة عشر دوراً على ثمانٍ وعشرين وحدة، بحسب الوحدة وبحسب الإجراء، وسقوف اعتماد ثابتة لكل دور لا تُضبط لكل شخص.</span></p></div></div>
+    <div class="bezel"><div class="core"><div class="bar o" aria-hidden="true"></div><span class="t">03</span><b><span lang="en">The record</span><span lang="ar">السجل</span></b><p><span lang="en">One audit row per change, with actor, before, after and request id, written in the transaction that made the change.</span><span lang="ar">سطر تدقيق واحد لكل تغيير، بالفاعل والقيمة قبل وبعد ورقم الطلب، يُكتب في المعاملة التي أحدثت التغيير.</span></p></div></div>
+  </div>
+</section>
+<section class="wrap two-col" aria-label="Sign-in and retention">
+  <div><div class="sec-head"><div class="eyebrow"><span lang="en">Getting in</span><span lang="ar">الدخول</span></div><h2 id="si-h"><span lang="en">Password policy, one-time codes, session control.</span><span lang="ar">سياسة كلمات المرور، ورموز التحقق، والتحكم في الجلسات.</span></h2></div>
+<div class="mock" aria-label="Sign-in controls, illustrative">
+  <div class="bar"><b><span lang="en">Sign-in and sessions</span><span lang="ar">تسجيل الدخول والجلسات</span></b><span class="st "><span lang="en">Per workshop</span><span lang="ar">لكل ورشة</span></span></div>
+  <div class="row head"><span><span lang="en">Control</span><span lang="ar">الضابط</span></span><span><span lang="en">Setting</span><span lang="ar">الإعداد</span></span><span><span lang="en">State</span><span lang="ar">الحالة</span></span></div>
+  <div class="row"><span><span lang="en">Password policy</span><span lang="ar">سياسة كلمات المرور</span></span><span><span lang="en">Length, complexity, reuse</span><span lang="ar">الطول، التعقيد، إعادة الاستخدام</span></span><span class="st "><span lang="en">Enforced</span><span lang="ar">مفروضة</span></span></div>
+  <div class="row"><span><span lang="en">SMS one-time code</span><span lang="ar">رمز التحقق برسالة</span></span><span><span lang="en">Sign-in and estimate approval</span><span lang="ar">تسجيل الدخول واعتماد عرض السعر</span></span><span class="st o"><span lang="en">Needs a provider</span><span lang="ar">يحتاج مزوّداً</span></span></div>
+  <div class="row"><span><span lang="en">Session control</span><span lang="ar">التحكم في الجلسات</span></span><span><span lang="en">Expiry, revoke a device</span><span lang="ar">الانتهاء، إلغاء جهاز</span></span><span class="st "><span lang="en">Enforced</span><span lang="ar">مفروضة</span></span></div>
+  <div class="foot"><span lang="en">The one-time code needs an SMS provider connected at deployment; until then it is shown as unconfigured.</span><span lang="ar">يحتاج رمز التحقق إلى مزوّد رسائل مربوط عند النشر؛ وحتى ذلك يُعرض بأنه غير مهيأ.</span></div>
+</div></div>
+  <div><div class="sec-head"><div class="eyebrow"><span lang="en">Keeping the record</span><span lang="ar">حفظ السجل</span></div><h2 id="rt-h"><span lang="en">Backups, retention, and getting the data back out.</span><span lang="ar">النسخ الاحتياطي، والحفظ، وإخراج البيانات.</span></h2></div>
+<div class="mock" aria-label="Retention and backup, illustrative">
+  <div class="bar"><b><span lang="en">Keeping the record</span><span lang="ar">حفظ السجل</span></b><span class="mono" dir="ltr">7 <span lang="en">years</span><span lang="ar">سنوات</span></span></div>
+  <div class="row head"><span><span lang="en">What</span><span lang="ar">ماذا</span></span><span><span lang="en">How long</span><span lang="ar">كم</span></span><span><span lang="en">Where</span><span lang="ar">أين</span></span></div>
+  <div class="row"><span><span lang="en">Issued invoices and their XML</span><span lang="ar">الفواتير الصادرة وملفات XML</span></span><span><span lang="en">Seven years</span><span lang="ar">سبع سنوات</span></span><span class="st "><span lang="en">Archive</span><span lang="ar">الأرشيف</span></span></div>
+  <div class="row"><span><span lang="en">Audit rows</span><span lang="ar">أسطر التدقيق</span></span><span><span lang="en">Life of the account</span><span lang="ar">عمر الحساب</span></span><span class="st "><span lang="en">Primary</span><span lang="ar">الأساسي</span></span></div>
+  <div class="row"><span><span lang="en">Daily backup</span><span lang="ar">النسخ اليومي</span></span><span><span lang="en">14 to 30 days by tier</span><span lang="ar">١٤ إلى ٣٠ يوماً بحسب الخطة</span></span><span class="st "><span lang="en">Restorable</span><span lang="ar">قابل للاستعادة</span></span></div>
+  <div class="foot"><span lang="en">Export up to 50,000 invoices with every ZATCA field for the accountant’s own tools.</span><span lang="ar">تصدير حتى ٥٠٬٠٠٠ فاتورة بكل حقول الهيئة لأدوات المحاسب.</span></div>
+</div></div>
+</section>
+
+<section class="wrap cta-end" aria-label="Next step">
+  <h2><span lang="en">Bring the security questions to the demo.</span><span lang="ar">أحضر أسئلة الأمان إلى العرض التوضيحي.</span></h2>
+  <p><span lang="en">Twenty minutes, in Arabic or English, and anything you need in writing you will get in writing.</span><span lang="ar">عشرون دقيقة، بالعربية أو الإنجليزية، وما تحتاجه مكتوباً ستحصل عليه مكتوباً.</span></p>
+  <div class="ctas"><a class="btn" href="https://app.salisauto.app/public-portal/book-demo"><span lang="en">Book a 20-minute demo</span><span lang="ar">احجز عرضاً لعشرين دقيقة</span><i class="arr" aria-hidden="true">&rarr;</i></a><a class="btn ghost" href="pricing.html"><span lang="en">See pricing</span><span lang="ar">اطّلع على الأسعار</span></a></div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="logo" href="index.html"><img class="full" src="assets/logo-full-colour.svg" alt="" width="500" height="500"><img class="rev" src="assets/logo-reversed-white.svg" alt="" width="500" height="500"><span dir="ltr" translate="no">SALIS AUTO</span></a>
+      <p class="tag"><span lang="en">Workshop management, Saudi standard. SALIS Garage, one of four SALISCO product lines. Riyadh.</span><span lang="ar">إدارة ورش السيارات بمعيار سعودي. SALIS Garage، واحد من أربعة خطوط منتجات ساليسكو. الرياض.</span></p>
+      <p class="fine"><a href="https://app.salisauto.app/privacy-policy"><span lang="en">Privacy</span><span lang="ar">الخصوصية</span></a> · <a href="https://app.salisauto.app/terms-conditions"><span lang="en">Terms</span><span lang="ar">الشروط</span></a> · <a href="https://app.salisauto.app/cookie-policy"><span lang="en">Cookies</span><span lang="ar">ملفات الارتباط</span></a></p>
+    </div>
+    <div>
+      <span class="k"><span lang="en">Product</span><span lang="ar">المنتج</span></span>
+      <ul>
+        <li><a href="lifecycle.html"><span lang="en">The lifecycle</span><span lang="ar">دورة الورشة</span></a></li>
+        <li><a href="features.html"><span lang="en">Thirteen domains</span><span lang="ar">ثلاثة عشر مجالاً</span></a></li>
+        <li><a href="zatca.html"><span lang="en">ZATCA Phase 2</span><span lang="ar">الفوترة الإلكترونية</span></a></li>
+        <li><a href="spare-parts.html"><span lang="en">Spare Parts</span><span lang="ar">قطع الغيار</span></a></li>
+        <li><a href="fleet.html"><span lang="en">Fleet</span><span lang="ar">الأساطيل</span></a></li>
+        <li><a href="customer-app.html"><span lang="en">Customer app</span><span lang="ar">تطبيق العملاء</span></a></li>
+        <li><a href="portals.html"><span lang="en">Portals</span><span lang="ar">البوابات</span></a></li>
+        <li><a href="security.html"><span lang="en">Security and data</span><span lang="ar">الأمان والبيانات</span></a></li>
+        <li><a href="pricing.html"><span lang="en">Pricing</span><span lang="ar">الأسعار</span></a></li>
+        <li><a href="resources/index.html"><span lang="en">Resources</span><span lang="ar">المصادر</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="k"><span lang="en">The SALIS family</span><span lang="ar">عائلة SALIS</span></span>
+      <ul>
+        <li><a href="https://salisco.com/products/garage.html" dir="ltr">SALIS Garage</a> <em><span lang="en">this product</span><span lang="ar">هذا المنتج</span></em></li>
+        <li><a href="https://salisco.com/products/spare-parts.html" dir="ltr">SALIS Spare Parts</a> <em><span lang="en">inside</span><span lang="ar">داخله</span></em></li>
+        <li><a href="https://salisco.com/products/fleet.html" dir="ltr">SALIS Fleet</a> <em><span lang="en">inside</span><span lang="ar">داخله</span></em></li>
+        <li><a href="https://salisco.com/products/insurance.html" dir="ltr">SALIS Insurance</a> <em><span lang="en">planned</span><span lang="ar">مخطط</span></em></li>
+        <li><a href="https://salisco.com" dir="ltr">salisco.com</a></li>
+      </ul>
+    </div>
+    <div>
+      <span class="k"><span lang="en">Contact</span><span lang="ar">تواصل</span></span>
+      <ul>
+        <li><a href="mailto:info@salisauto.app" dir="ltr">info@salisauto.app</a></li>
+        <li><a href="https://app.salisauto.app/public-portal/book-demo"><span lang="en">Book a demo</span><span lang="ar">احجز عرضاً</span></a></li>
+        <li><a href="https://app.salisauto.app/login"><span lang="en">Sign in</span><span lang="ar">تسجيل الدخول</span></a></li>
+        <li><a href="https://www.linkedin.com/company/salisauto" dir="ltr">linkedin.com/company/salisauto</a></li>
+        <li><a href="https://x.com/SalisAuto" dir="ltr">@SalisAuto</a> · <a href="https://www.instagram.com/salisauto" dir="ltr">@salisauto</a></li>
+        <li><a href="https://www.youtube.com/@salisauto" dir="ltr">youtube.com/@salisauto</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script src="assets/scenes.js" defer></script>
+</body>
+</html>
