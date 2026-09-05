@@ -1,5 +1,5 @@
-/* SALIS AUTO scenes, pass 2: four lazy Three.js scenes (hero constellation, lifecycle rail,
- * ZATCA invoice, AI-era map). Loads the vendored Three only when a scene is near the viewport,
+/* SALIS AUTO scenes: six lazy Three.js scenes (hero constellation, lifecycle rail, ZATCA invoice,
+ * AI-era map, the record and its portals, stock below minimum). Loads the vendored Three only when a scene is near the viewport,
  * motion is allowed, the viewport is wide, and WebGL exists. Otherwise the static SVG and HTML
  * fallbacks in the markup stay exactly as they are. Every per-frame path reuses its vectors;
  * nodes and dots are instanced or single point clouds; textures are drawn on canvas, never fetched. */
@@ -117,9 +117,27 @@
     return new T.CanvasTexture(cv);
   }
   function roundRect(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }
-  function slab(T, w, h) {
+  /* The drafted purchase order, for the stock scene. */
+  function poTexture(T) {
+    if (texCache.po) return texCache.po;
+    var cv = doc.createElement('canvas'); cv.width = 512; cv.height = 320; var x = cv.getContext('2d');
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 512, 320);
+    x.fillStyle = '#0B1F3B'; x.fillRect(0, 0, 512, 78);
+    x.fillStyle = '#FFFFFF'; x.font = '600 25px Poppins, Inter, sans-serif'; x.fillText('Purchase order', 28, 48);
+    x.fillStyle = '#0BB3FF'; x.font = '500 25px "JetBrains Mono", monospace'; x.fillText('PO-10421', 316, 48);
+    x.fillStyle = '#64748B'; x.font = '500 15px "JetBrains Mono", monospace'; x.fillText('TRIGGER', 28, 114);
+    x.fillStyle = '#0B1F3B'; x.font = '400 20px Inter, sans-serif'; x.fillText('Stock below minimum: 4 of 12', 28, 144);
+    x.fillStyle = '#E2E8F0'; x.fillRect(28, 168, 456, 2);
+    x.fillStyle = '#0B1F3B'; x.font = '400 19px Inter, sans-serif'; x.fillText('Front brake pads', 28, 202);
+    x.font = '500 19px "JetBrains Mono", monospace'; x.fillText('8', 300, 202); x.fillText('SAR 1,160.00', 336, 202);
+    x.fillStyle = '#FFF1E8'; roundRect(x, 28, 226, 232, 46, 23); x.fill();
+    x.fillStyle = '#C2410C'; x.font = '600 20px Poppins, Inter, sans-serif'; x.fillText('Awaiting approval', 48, 256);
+    x.fillStyle = '#F97316'; x.beginPath(); x.arc(462, 250, 11, 0, 6.283); x.fill();
+    var t = new T.CanvasTexture(cv); t.anisotropy = 4; texCache.po = t; return t;
+  }
+  function slab(T, w, h, tex) {
     var g = new T.Group();
-    var mats = [lit(T, C.blue, 0.5), lit(T, C.blue, 0.5), lit(T, C.blue, 0.5), lit(T, C.blue, 0.5), new T.MeshPhongMaterial({ map: jobCardTexture(T), shininess: 30 }), lit(T, C.navy, 0.2)];
+    var mats = [lit(T, C.blue, 0.5), lit(T, C.blue, 0.5), lit(T, C.blue, 0.5), lit(T, C.blue, 0.5), new T.MeshPhongMaterial({ map: tex || jobCardTexture(T), shininess: 30 }), lit(T, C.navy, 0.2)];
     g.add(new T.Mesh(new T.BoxGeometry(w, h, 0.12), mats));
     var rim = new T.Mesh(new T.PlaneGeometry(w * 1.12, h * 1.18), new T.MeshBasicMaterial({ color: C.bright, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false }));
     rim.position.z = -0.09; g.add(rim);
@@ -513,7 +531,165 @@
     };
   }
 
-  var builders = { hero: hero, rail: rail, invoice: invoice, map: map };
+  /* ---------- scene 5: one record, several sides. A job card with tethered satellites ----------
+   * Reads its satellites from data-nodes: [[en, ar, colourIndex], ...]. Explains the claim that the
+   * technician, the supplier and the customer write to the same record rather than to copies of it. */
+  function orbit(api) {
+    var T = api.T, S = api.scene, el = api.el;
+    lights(T, S);
+    api.cam.position.set(0, 0.6, 10); api.cam.lookAt(0, 0, 0);
+    S.fog = new T.Fog(C.navy, 12, 30);
+    var g = new T.Group(); S.add(g);
+    var nodes = [];
+    try { nodes = JSON.parse(el.dataset.nodes || '[]'); } catch (e) { nodes = []; }
+    if (!nodes.length) nodes = [['Technician', 'الفني', 0], ['Supplier', 'المورّد', 1], ['Customer', 'العميل', 2]];
+    var PAL = [C.bright, C.blue, C.orange];
+    var card = slab(T, 3.0, 1.9); card.scale.setScalar(0.001); g.add(card);
+    var ring = new T.Mesh(new T.TorusGeometry(3.0, 0.014, 6, 120), new T.MeshBasicMaterial({ color: C.bright, transparent: true, opacity: 0.28 }));
+    ring.rotation.x = Math.PI / 2.35; g.add(ring);
+    var sphere = new T.SphereGeometry(0.22, 14, 14);
+    var sats = nodes.slice(0, 5).map(function (n, i) {
+      var col = PAL[(n[2] || 0) % PAL.length];
+      var m = new T.Mesh(sphere, lit(T, col, 0.8)); m.scale.setScalar(0.001); g.add(m);
+      var h = halo(T, col, 2.0, 0.5); g.add(h);
+      var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(6), 3));
+      var ln = new T.Line(lg, new T.LineBasicMaterial({ color: col, transparent: true, opacity: 0.22 })); g.add(ln);
+      var label = new T.Sprite(new T.SpriteMaterial({ map: labelTexture(T, n[0], n[1] || ''), transparent: true, opacity: 0, depthWrite: false }));
+      label.scale.set(1.85, 0.7, 1); g.add(label);
+      return { m: m, halo: h, line: ln, arr: lg.attributes.position.array, geo: lg, label: label, col: col, base: 2.0 };
+    });
+    /* Points that travel the tethers inward: every change lands on the one card. */
+    var FN = sats.length * 5, fpos = new Float32Array(FN * 3), fst = [], frnd = seeded(13);
+    for (var f = 0; f < FN; f++) fst.push({ s: f % sats.length, t: frnd() });
+    var fg = new T.BufferGeometry(); fg.setAttribute('position', new T.BufferAttribute(fpos, 3));
+    g.add(new T.Points(fg, new T.PointsMaterial({ color: C.white, map: glowTexture(T, C.white), size: 0.34, transparent: true, opacity: 0.9, blending: T.AdditiveBlending, depthWrite: false })));
+    var age = 0, dist = hoverer(api), R = 3.0;
+    return function (dt, ptr) {
+      age += dt;
+      var cs = easeOut(age / 0.7); card.scale.setScalar(Math.max(0.001, cs));
+      var side = rtl() ? -1 : 1;
+      g.scale.x = side;
+      card.rotation.y += ((ptr.x * 0.26 * side + Math.sin(api.t * 0.3) * 0.08) - card.rotation.y) * 0.06;
+      card.rotation.x += ((-ptr.y * 0.12) - card.rotation.x) * 0.06;
+      card.position.y = Math.sin(api.t * 0.9) * 0.09;
+      var a = api.t * 0.4;
+      sats.forEach(function (s, i) {
+        var ang = a + (i * 2 * Math.PI) / sats.length;
+        var x = Math.cos(ang) * R, y = Math.sin(ang) * R * 0.42, z = Math.sin(ang) * 1.8;
+        s.m.position.set(x, y, z);
+        s.halo.position.copy(s.m.position);
+        s.label.position.set(x, y + 0.72, z);
+        s.arr[0] = 0; s.arr[1] = 0; s.arr[2] = 0;
+        s.arr[3] = x; s.arr[4] = y; s.arr[5] = z;
+        s.geo.attributes.position.needsUpdate = true;
+        var born = easeOut((age - 0.5 - i * 0.16) / 0.5);
+        s.m.scale.setScalar(Math.max(0.001, born));
+        s.label.material.opacity += ((born > 0.9 ? 1 : 0) - s.label.material.opacity) * 0.08;
+        s.line.material.opacity = 0.1 + 0.4 * Math.max(0, Math.sin(ang) * 0.5 + 0.5) * born;
+        var want = s.base * (dist(s.m) < 1.5 ? 1.8 : 1) * born;
+        s.halo.scale.setScalar(s.halo.scale.x + (want - s.halo.scale.x) * 0.14);
+      });
+      for (var k = 0; k < FN; k++) {
+        var st = fst[k], sat = sats[st.s];
+        if (age < 1.2) { fpos[k * 3 + 2] = -60; continue; }
+        st.t += dt * 0.5; if (st.t > 1) st.t = 0;
+        var u = 1 - st.t;
+        fpos[k * 3] = sat.m.position.x * u; fpos[k * 3 + 1] = sat.m.position.y * u; fpos[k * 3 + 2] = sat.m.position.z * u + 0.1;
+      }
+      fg.attributes.position.needsUpdate = true;
+      g.rotation.y += ((ptr.x * 0.08) - g.rotation.y) * 0.05;
+      g.rotation.x += ((-ptr.y * 0.06) - g.rotation.x) * 0.05;
+      ring.rotation.z += dt * 0.06;
+    };
+  }
+
+  /* ---------- scene 6: stock below minimum drafts the order ----------
+   * Bins on a shelf; scroll drains one of them past the minimum line, a pulse runs the trace to the
+   * supplier node, and the order slab appears. The claim on the parts page, drawn once. */
+  function stock(api) {
+    var T = api.T, S = api.scene, el = api.el;
+    lights(T, S);
+    api.cam.position.set(0, 0.3, 10.5); api.cam.lookAt(0, -0.1, 0);
+    S.fog = new T.Fog(C.navy, 12, 28);
+    var g = new T.Group(); S.add(g); g.rotation.x = -0.12;
+    var COLS = 4, ROWS = 2, bw = 1.15, bh = 0.92, gap = 0.3;
+    var shellGeo = new T.BoxGeometry(bw, bh, 0.9), rnd = seeded(21);
+    var bins = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+      var x = (c - (COLS - 1) / 2) * (bw + gap) - 2.0;
+      var y = ((ROWS - 1) / 2 - r) * (bh + gap) + 0.15;
+      var shell = new T.Mesh(shellGeo, new T.MeshPhongMaterial({ color: C.navy2, emissive: C.navy2, emissiveIntensity: 0.16, shininess: 20 }));
+      shell.position.set(x, y, 0); g.add(shell);
+      var lvl = 0.35 + rnd() * 0.6;
+      /* The level sits on the face of the bin, not inside it, so its colour stays the brand colour. */
+      var fill = new T.Mesh(new T.BoxGeometry(bw - 0.26, 1, 0.06), lit(T, C.blue, 0.5));
+      fill.position.set(x, y, 0.49); g.add(fill);
+      bins.push({ shell: shell, fill: fill, x: x, y: y, lvl: Math.min(1, lvl), base: Math.min(1, lvl) });
+    }
+    var target0 = bins[Math.floor(COLS / 2)];
+    /* The minimum line across the shelf. */
+    var minY = target0.y - bh / 2 + bh * 0.3;
+    var minLine = new T.Mesh(new T.BoxGeometry(COLS * (bw + gap), 0.03, 0.02), new T.MeshBasicMaterial({ color: C.orange, transparent: true, opacity: 0.55 }));
+    minLine.position.set(-2.0, minY, 0.42); g.add(minLine);
+    /* The supplier node and the trace from the low bin to it. */
+    var supPos = new T.Vector3(2.95, 0.75, 0.2);
+    var sup = new T.Mesh(new T.SphereGeometry(0.34, 16, 16), lit(T, C.navy2, 0.2)); sup.position.copy(supPos); g.add(sup);
+    var supHalo = halo(T, C.orange, 2.6, 0); supHalo.position.copy(supPos); g.add(supHalo);
+    var supLabel = new T.Sprite(new T.SpriteMaterial({ map: labelTexture(T, 'Supplier', 'المورّد'), transparent: true, opacity: 0, depthWrite: false }));
+    supLabel.scale.set(1.85, 0.7, 1); supLabel.position.set(supPos.x, supPos.y + 0.9, supPos.z); g.add(supLabel);
+    var from = new T.Vector3(target0.x, target0.y - bh / 2, 0.3);
+    var path = rightAngle(T, from, supPos);
+    var traceGeo = new T.TubeGeometry(path, 40, 0.045, 6, false); traceGeo.setDrawRange(0, 0);
+    var traceMat = traceMaterial(T, C.orange, 0.85); g.add(new T.Mesh(traceGeo, traceMat));
+    var PN = 14, ppos = new Float32Array(PN * 3), pst = [];
+    for (var p = 0; p < PN; p++) pst.push({ t: p / PN });
+    var pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(ppos, 3));
+    g.add(new T.Points(pg, new T.PointsMaterial({ color: C.orange, map: glowTexture(T, C.orange), size: 0.42, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false })));
+    var order = slab(T, 1.75, 1.1, poTexture(T)); order.scale.setScalar(0.001);
+    order.position.set(supPos.x, -1.05, 1.1); g.add(order);
+    var driver = (el.dataset.driver && doc.querySelector(el.dataset.driver)) || el.closest('section') || el.parentElement;
+    var target = 0, prog = 0, tmp = new T.Vector3();
+    function progress() { var r = driver.getBoundingClientRect(), vh = window.innerHeight; target = Math.max(0, Math.min(1, (vh * 0.9 - r.top) / (r.height + vh * 0.4))); }
+    window.addEventListener('scroll', progress, { passive: true }); progress();
+    return function (dt, ptr) {
+      prog += (target - prog) * 0.07;
+      bins.forEach(function (b) {
+        var want = b === target0 ? Math.max(0.16, b.base - prog * 0.9) : b.base;
+        b.lvl += (want - b.lvl) * 0.1;
+        b.fill.scale.y = Math.max(0.02, b.lvl * bh * 0.82);
+        b.fill.position.y = b.y - (bh * 0.82) / 2 + b.fill.scale.y / 2;
+        b.fill.position.z = 0.49;
+        var low = b.lvl <= 0.3;
+        var col = low ? C.orange : C.blue;
+        b.fill.material.color.setHex(col); b.fill.material.emissive.setHex(col);
+      });
+      var fired = target0.lvl <= 0.32 ? 1 : 0;
+      drawTo(traceGeo, fired ? Math.min(1, (0.32 - target0.lvl) * 8 + 0.15) : 0);
+      traceMat.opacity += ((fired ? 0.85 : 0) - traceMat.opacity) * 0.08;
+      supHalo.material.opacity += ((fired ? 0.6 : 0) - supHalo.material.opacity) * 0.06;
+      supLabel.material.opacity += ((fired ? 1 : 0) - supLabel.material.opacity) * 0.06;
+      sup.material.emissiveIntensity += ((fired ? 0.75 : 0.2) - sup.material.emissiveIntensity) * 0.06;
+      sup.material.color.setHex(fired ? C.orange : C.navy2); sup.material.emissive.setHex(fired ? C.orange : C.navy2);
+      for (var i = 0; i < PN; i++) {
+        if (!fired) { ppos[i * 3 + 2] = -60; continue; }
+        pst[i].t += dt * 0.34; if (pst[i].t > 1) pst[i].t = 0;
+        path.getPoint(pst[i].t, tmp);
+        ppos[i * 3] = tmp.x; ppos[i * 3 + 1] = tmp.y; ppos[i * 3 + 2] = tmp.z + 0.06;
+      }
+      pg.attributes.position.needsUpdate = true;
+      var os = fired ? easeOut((0.32 - target0.lvl) * 5) : 0;
+      order.scale.setScalar(Math.max(0.001, os));
+      order.rotation.y = Math.sin(api.t * 0.5) * 0.18 + ptr.x * 0.18;
+      order.rotation.x = -0.1 + ptr.y * -0.08;
+      order.position.y = -1.05 + Math.sin(api.t * 1.3) * 0.06;
+      minLine.material.opacity = 0.4 + Math.sin(api.t * 1.6) * 0.15 * fired + 0.15;
+      g.scale.x = rtl() ? -1 : 1;
+      g.rotation.y += ((ptr.x * 0.1) - g.rotation.y) * 0.05;
+      g.rotation.x += ((-0.12 - ptr.y * 0.05) - g.rotation.x) * 0.05;
+    };
+  }
+
+  var builders = { hero: hero, rail: rail, invoice: invoice, map: map, orbit: orbit, stock: stock };
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) return;
