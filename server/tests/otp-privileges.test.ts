@@ -35,12 +35,30 @@ afterAll(async () => {
 
 /** Runs one statement as the application role. Returns the PostgreSQL error
  *  code, or null when it succeeded. `42501` is insufficient_privilege. */
+/** The SQLSTATE of a driver error, wherever the driver put it.
+ *
+ *  drizzle-orm 0.45 wraps every query failure in a `DrizzleQueryError` and
+ *  hangs the `PostgresError` — the object that actually carries `code` and
+ *  `constraint_name` — off `.cause`. Reading `.code` from the top-level error
+ *  yields `undefined`, so a suite that switches on it stops recognising the
+ *  rejection it is asserting. That is why this walks the cause chain instead of
+ *  reading one property. */
+function pgError(error: unknown): { code?: string; constraint_name?: string; message?: string } {
+  let current: unknown = error
+  for (let depth = 0; current && depth < 5; depth += 1) {
+    const candidate = current as { code?: string; cause?: unknown }
+    if (typeof candidate.code === 'string') return candidate
+    current = candidate.cause
+  }
+  return (error ?? {}) as { code?: string; constraint_name?: string; message?: string }
+}
+
 async function asAppRole(statement: ReturnType<typeof sql>): Promise<string | null> {
   try {
     await app.db.execute(statement)
     return null
   } catch (error) {
-    return (error as { code?: string }).code ?? 'unknown'
+    return pgError(error).code ?? 'unknown'
   }
 }
 

@@ -33,6 +33,24 @@ const id = () => `01TEST${String(++n).padStart(20, '0')}`
 
 /** Runs one statement outside every handler, and reports the constraint that
  *  rejected it (PostgreSQL 23514) or `null` when the row was accepted. */
+/** The SQLSTATE of a driver error, wherever the driver put it.
+ *
+ *  drizzle-orm 0.45 wraps every query failure in a `DrizzleQueryError` and
+ *  hangs the `PostgresError` — the object that actually carries `code` and
+ *  `constraint_name` — off `.cause`. Reading `.code` from the top-level error
+ *  yields `undefined`, so a suite that switches on it stops recognising the
+ *  rejection it is asserting. That is why this walks the cause chain instead of
+ *  reading one property. */
+function pgError(error: unknown): { code?: string; constraint_name?: string; message?: string } {
+  let current: unknown = error
+  for (let depth = 0; current && depth < 5; depth += 1) {
+    const candidate = current as { code?: string; cause?: unknown }
+    if (typeof candidate.code === 'string') return candidate
+    current = candidate.cause
+  }
+  return (error ?? {}) as { code?: string; constraint_name?: string; message?: string }
+}
+
 async function rejectedBy(statement: ReturnType<typeof sql>): Promise<string | null> {
   try {
     await withAuthPlane(handle.db, async (tx) => {
@@ -40,7 +58,7 @@ async function rejectedBy(statement: ReturnType<typeof sql>): Promise<string | n
     })
     return null
   } catch (error) {
-    const e = error as { code?: string; constraint_name?: string; message?: string }
+    const e = pgError(error)
     if (e.code !== '23514') throw error
     return e.constraint_name ?? e.message ?? 'unknown'
   }
