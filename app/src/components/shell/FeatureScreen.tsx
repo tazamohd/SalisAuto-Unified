@@ -1,3 +1,4 @@
+import type { Stat } from './featureScreen.types'
 import { type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
@@ -53,18 +54,7 @@ export function TabBar({
   )
 }
 
-export interface Stat {
-  label: string
-  value: string | number
-  /** Small line under the value, e.g. "Requires attention". */
-  caption?: string
-  /** Draws attention without colour: the lead card is gradient-filled. */
-  highlight?: boolean
-  /** Orange for anything needing action. Blue is the neutral/positive tone —
-   *  the palette has no green or red (README §7). */
-  tone?: 'warning' | 'info'
-  icon?: string
-}
+export type { Stat } from './featureScreen.types'
 
 /** Row of metric cards. The first is usually the headline figure. */
 export function StatRow({ stats }: { stats: readonly Stat[] }) {
