@@ -1,0 +1,39 @@
+Read and follow `SALISAUTO_OPENCODE_MULTI_AGENT_MASTER_PROMPT.md`.
+
+Start with read-only reconnaissance. Do not modify production code yet.
+
+First:
+
+1. Detect available OpenCode subagents, skills, MCP servers, Ruflo CLI/MCP, browser automation, persistent memory, and delegated coding tools.
+2. Inspect the repository, git status, current branch, recent commits, CI, architecture, routes, portals, tests, integrations, and existing completion documents.
+3. Verify whether the historically reported Wave 0 and Wave 1 work is present and still passing.
+4. Audit every unmounted portal for authentication, ownership, tenant isolation, IDOR, route collisions, and real-versus-demo data.
+5. Run the actual baseline type-check, lint, tests, coverage, and build commands found in the repository.
+6. Create the capability matrix, current-state audit, reconciled backlog, and proposed first executable wave.
+7. Stop at the first checkpoint and present the evidence before implementing or merging anything.
+
+Live program, wave, task, and agent tracking
+Backlog creation, editing, prioritization, and dependencies
+Gate, test, build, coverage, and CI monitoring
+Security and IDOR findings dashboard
+Dedicated portal-readiness view
+Git status, changed files, and diff review
+Logs and live activity feed
+Evidence viewer with stale-result detection
+User decision inbox
+Wave checkpoint approval and rejection
+Pause, resume, rerun, and reassignment controls
+Local-only operation on 127.0.0.1
+Read-only first implementation
+Safe allowlisted actions instead of arbitrary shell execution
+Atomic state updates and conflict detection
+Arabic, English, RTL, accessibility, and responsive support
+Full audit trail
+OpenCode and optional Ruflo integration
+A dedicated two-stage implementation wave:
+Wave CC: read-only monitoring dashboard
+Wave CC2: controlled interaction and management
+
+The GUI uses .salisauto/, specifications, evidence, checkpoints, and repository state as its source of truth, so it does not become a separate and conflicting project-management system.
+Never assume a Ruflo agent or command exists. Map each required role to the capabilities actually detected and use the documented fallback when unavailable.
+::: 
