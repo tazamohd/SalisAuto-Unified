@@ -1,0 +1,536 @@
+<title>SALIS AUTO Architecture</title>
+<style>
+  :root {
+    --bg: #0a0a0c; --bg2: #0e0e11; --fg: #f5f5f7; --muted: #8a8a93;
+    --accent: #DA7756; --blue: #6ba4d9; --green: #7dbb7d; --purple: #a98ee0; --gold: #d9b86b;
+    --panel: rgba(255,255,255,0.04); --line: rgba(255,255,255,0.09);
+  }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif; font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  .glow { position: fixed; inset: -20% -10% auto -10%; height: 70vh; background: radial-gradient(ellipse at 50% 0%, rgba(218,119,86,0.35), transparent 60%); opacity: 0.25; pointer-events: none; z-index: 0; }
+  main { position: relative; z-index: 1; }
+  section { padding: 72px 24px; }
+  section.alt { background: var(--bg2); }
+  section.grid { background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 24px 24px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); font-weight: 600; margin: 0 0 12px; }
+  h1 { font-size: clamp(40px, 6vw, 64px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 16px; text-wrap: balance; background: linear-gradient(120deg, #f5f5f7 30%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  h2 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; text-wrap: balance; }
+  p { max-width: 640px; }
+  p.lead { font-size: 20px; color: var(--muted); margin: 0 0 40px; }
+  p.sub { color: var(--muted); margin: 0 0 32px; }
+  .hero { padding: 88px 24px 40px; }
+  svg { width: 100%; height: auto; display: block; }
+  .diagram { overflow-x: auto; }
+  .diagram svg { min-width: 640px; }
+  .diagram svg#rbac { min-width: 0; }
+  .caption-bar { margin-top: 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); font-size: 15px; min-height: 46px; }
+  .caption-bar strong { color: var(--fg); }
+  /* svg text */
+  .nlabel { fill: #f5f5f7; font-size: 14px; font-weight: 600; font-family: inherit; }
+  .nsub { fill: #8a8a93; font-size: 11.5px; font-family: inherit; }
+  .layerlabel { fill: #8a8a93; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; font-family: inherit; }
+  .callout { fill: #f5f5f7; font-size: 13px; font-family: inherit; }
+  .callout.m { fill: #8a8a93; font-size: 12px; }
+  .edge { fill: #8a8a93; font-size: 11.5px; font-family: inherit; }
+  .stepnum { fill: #DA7756; font-size: 15px; font-weight: 700; font-family: inherit; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .flow { stroke-dasharray: 6 10; animation: flowmove 1.6s linear infinite; }
+  .flow.slow { animation-duration: 2.6s; }
+  @keyframes flowmove { to { stroke-dashoffset: -32; } }
+  .pulse { animation: pulse 3s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+  @keyframes pulse { 50% { transform: scale(1.14); opacity: 0.55; } }
+  .node { cursor: pointer; transition: transform 0.2s ease, filter 0.2s ease; transform-box: fill-box; transform-origin: center; }
+  .node:hover { transform: scale(1.05); filter: brightness(1.25); }
+  .node rect, .node circle, .node path.box { transition: stroke 0.2s; }
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-top: 8px; }
+  .stat { padding: 20px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .stat b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .stat span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
+  /* the one card grid */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); transition: transform 0.2s, border-color 0.2s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .card h3 { margin: 0 0 6px; font-size: 18px; display: flex; align-items: center; gap: 10px; }
+  .card h3 svg { width: 22px; height: 22px; flex: none; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; color: var(--fg); background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 900px) { .two { grid-template-columns: 1fr; } section { padding: 56px 18px; } }
+  .takeaway { border: 1px solid rgba(218,119,86,0.4); background: rgba(218,119,86,0.07); border-radius: 16px; padding: 28px 30px; }
+  .takeaway p { margin: 0; font-size: 19px; max-width: 800px; }
+  .takeaway p + p { margin-top: 12px; font-size: 16px; color: var(--muted); }
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+  footer { padding: 28px 24px 48px; color: var(--muted); font-size: 13px; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .flow, .pulse, .reveal { animation: none; transition: none; } .reveal { opacity: 1; transform: none; } }
+</style>
+
+<div class="glow"></div>
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero grid">
+  <div class="wrap">
+    <p class="eyebrow">Architecture overview</p>
+    <h1>How SALIS AUTO fits together</h1>
+    <p class="lead">A multi-tenant workshop management system: one React SPA, one Express API, and a design bundle that generates the data both sides depend on.</p>
+
+    <div class="diagram">
+    <svg viewBox="0 0 1000 560" id="hero" aria-label="System map: design bundle feeds the React SPA, whose repository seam talks to either mock fixtures or the Express API and PostgreSQL">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#DA7756" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#6ba4d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrow-gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="#d9b86b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 1 L 9 5 L 0 9" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- ===== Design bundle (left) ===== -->
+      <rect x="30" y="40" width="240" height="250" rx="18" fill="none" stroke="rgba(217,184,107,0.5)" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <text x="52" y="70" class="layerlabel" fill="#d9b86b" style="fill:#d9b86b">Design bundle · project/</text>
+
+      <g class="node" data-tip="<strong>gms-data.js</strong> — the source of truth exported from Claude Design: screens, nav, fixture tables, RBAC matrix, Arabic strings.">
+        <rect x="70" y="90" width="160" height="40" rx="9" fill="#141210" stroke="#d9b86b" stroke-width="1.5"/>
+        <g transform="translate(92,110)" fill="none" stroke="#d9b86b" stroke-width="1.6" stroke-linecap="round"><path d="M -6 -8 h8 l4 4 v12 h-12 z"/><path d="M 2 -8 v4 h4"/><path d="M -3 1 h6 M -3 4 h4"/></g>
+        <text x="110" y="115" class="nlabel mono" style="font-size:13px">gms-data.js</text>
+      </g>
+      <path d="M 150 130 C 150 145, 150 145, 150 158" fill="none" stroke="rgba(217,184,107,0.5)" stroke-width="1.5" marker-end="url(#arrow-gold)"/>
+      <g class="node" data-tip="<strong>port-design-data.mjs</strong> — a build-time script that extracts structured data from the bundle. Nobody edits generated files by hand.">
+        <rect x="70" y="160" width="160" height="40" rx="9" fill="#141210" stroke="rgba(217,184,107,0.6)" stroke-width="1.5"/>
+        <g transform="translate(92,180)" fill="none" stroke="#d9b86b" stroke-width="1.6"><circle cx="0" cy="0" r="3.5"/><path d="M 0 -8 v3 M 0 5 v3 M -8 0 h3 M 5 0 h3 M -5.7 -5.7 l2 2 M 3.7 3.7 l2 2 M 5.7 -5.7 l-2 2 M -3.7 3.7 l-2 2"/></g>
+        <text x="110" y="185" class="nlabel mono" style="font-size:12.5px">port-design-data</text>
+      </g>
+      <path d="M 150 200 C 150 215, 150 215, 150 228" fill="none" stroke="rgba(217,184,107,0.5)" stroke-width="1.5" marker-end="url(#arrow-gold)"/>
+      <g class="node" data-tip="<strong>app/src/data/generated/</strong> — screens.ts (191 routes), nav.ts, tables.ts (fixtures), rbac.ts, badges.ts, ar.ts.">
+        <rect x="70" y="230" width="160" height="40" rx="9" fill="#141210" stroke="#d9b86b" stroke-width="1.5"/>
+        <g transform="translate(92,250)"><path d="M -9 -5 h6 l3 3 h9 a2 2 0 0 1 2 2 v7 a2 2 0 0 1 -2 2 h-18 a2 2 0 0 1 -2 -2 v-10 a2 2 0 0 1 2 -2 z" fill="none" stroke="#d9b86b" stroke-width="1.6" stroke-linejoin="round"/></g>
+        <text x="110" y="255" class="nlabel mono" style="font-size:13px">generated/</text>
+      </g>
+
+      <!-- generated -> SPA -->
+      <path d="M 230 250 C 290 250, 270 110, 340 110" fill="none" stroke="rgba(217,184,107,0.35)" stroke-width="2" marker-end="url(#arrow-gold)"/>
+      <path d="M 230 250 C 290 250, 270 110, 340 110" fill="none" stroke="#d9b86b" stroke-width="2" class="flow slow"/>
+      <text x="238" y="176" class="edge" transform="rotate(-62 238 176)">screens · nav · rbac · ar</text>
+
+      <!-- ===== Browser / SPA (center) ===== -->
+      <rect x="330" y="40" width="340" height="480" rx="18" fill="rgba(218,119,86,0.04)" stroke="rgba(218,119,86,0.45)" stroke-width="1.5"/>
+      <text x="352" y="70" class="layerlabel" style="fill:#DA7756">Browser · React 18 SPA</text>
+
+      <g class="node" data-tip="<strong>191 screens</strong> in app/src/screens, grouped by domain (workshop, finance, crm, admin…). Each is React.lazy-loaded; unbuilt ones fall back to PendingScreen.">
+        <rect x="390" y="90" width="220" height="42" rx="9" fill="#16110e" stroke="#DA7756" stroke-width="1.5"/>
+        <g transform="translate(414,111)" fill="none" stroke="#f5f5f7" stroke-width="1.6"><rect x="-9" y="-7" width="18" height="14" rx="2"/><path d="M -9 -2 h18 M -4 -7 v14"/></g>
+        <text x="500" y="116" text-anchor="middle" class="nlabel">Screens (191, lazy)</text>
+      </g>
+      <path d="M 500 132 C 500 150, 500 150, 500 166" fill="none" stroke="rgba(218,119,86,0.35)" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M 500 132 C 500 150, 500 150, 500 166" fill="none" stroke="#DA7756" stroke-width="2" class="flow"/>
+      <text x="512" y="154" class="edge mono">useCollection('jobs')</text>
+
+      <g class="node" data-tip="<strong>useCollection</strong> — a thin TanStack Query hook. Cache key = collection name + repository identity, staleTime 60s.">
+        <rect x="405" y="168" width="190" height="40" rx="9" fill="#16110e" stroke="rgba(218,119,86,0.6)" stroke-width="1.5"/>
+        <text x="500" y="193" text-anchor="middle" class="nlabel">React Query cache</text>
+      </g>
+      <path d="M 500 208 C 500 225, 500 225, 500 236" fill="none" stroke="rgba(218,119,86,0.35)" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M 500 208 C 500 225, 500 225, 500 236" fill="none" stroke="#DA7756" stroke-width="2" class="flow"/>
+
+      <!-- focal: repository seam -->
+      <g class="node focal" data-tip="<strong>Repository seam</strong> — one interface, 31 collections, each with list(). Screens never know where rows come from. This is the single most important boundary in the codebase.">
+        <circle cx="500" cy="290" r="66" fill="rgba(218,119,86,0.12)" class="pulse"/>
+        <circle cx="500" cy="290" r="46" fill="#16110e" stroke="#DA7756" stroke-width="2.2"/>
+        <g transform="translate(500,278)" fill="none" stroke="#DA7756" stroke-width="1.8" stroke-linecap="round"><path d="M -12 -6 h24 M -12 0 h24 M -12 6 h24"/><path d="M -12 -6 v12 M 12 -6 v12"/></g>
+        <text x="500" y="306" text-anchor="middle" class="nlabel">Repository</text>
+        <text x="500" y="320" text-anchor="middle" class="nsub">31 collections</text>
+      </g>
+
+      <!-- fork -->
+      <text x="500" y="368" text-anchor="middle" class="edge mono">VITE_API_BASE_URL set?</text>
+      <path d="M 464 322 C 430 360, 410 380, 410 398" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" marker-end="url(#arrow-dim)"/>
+      <path d="M 464 322 C 430 360, 410 380, 410 398" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" class="flow slow"/>
+      <text x="380" y="356" class="edge">no</text>
+      <path d="M 536 322 C 570 360, 590 380, 590 398" fill="none" stroke="rgba(107,164,217,0.35)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+      <path d="M 536 322 C 570 360, 590 380, 590 398" fill="none" stroke="#6ba4d9" stroke-width="2" class="flow"/>
+      <text x="606" y="356" class="edge">yes</text>
+
+      <g class="node" data-tip="<strong>mockRepository</strong> — the default. Serves static fixture rows from tables.ts, so the whole app runs with no backend.">
+        <rect x="345" y="400" width="130" height="44" rx="9" fill="#111114" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+        <text x="410" y="419" text-anchor="middle" class="nlabel">mockRepository</text>
+        <text x="410" y="434" text-anchor="middle" class="nsub">fixture data</text>
+      </g>
+      <g class="node" data-tip="<strong>httpRepository → ApiClient</strong> — Bearer JWT, ?page&amp;pageSize&amp;sort=field:dir&amp;q=&amp;filter[field]=. Collections with no endpoint yet throw MissingEndpointError on purpose.">
+        <rect x="525" y="400" width="130" height="44" rx="9" fill="#0f1418" stroke="#6ba4d9" stroke-width="1.5"/>
+        <text x="590" y="419" text-anchor="middle" class="nlabel">httpRepository</text>
+        <text x="590" y="434" text-anchor="middle" class="nsub">ApiClient</text>
+      </g>
+
+      <!-- providers hint -->
+      <text x="352" y="478" class="nsub">Wrapped in providers:</text>
+      <text x="352" y="496" class="nsub mono" style="font-size:11px">QueryClient › Preferences › Session › Repository › Toast › Router</text>
+
+      <!-- ApiClient -> server -->
+      <path d="M 655 422 C 700 422, 690 108, 736 108" fill="none" stroke="rgba(107,164,217,0.35)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+      <path d="M 655 422 C 700 422, 690 108, 736 108" fill="none" stroke="#6ba4d9" stroke-width="2" class="flow"/>
+      <text x="676" y="272" class="edge" transform="rotate(-85 676 272)">Authorization: Bearer</text>
+
+      <!-- ===== Express server (right) ===== -->
+      <rect x="720" y="40" width="250" height="330" rx="18" fill="rgba(107,164,217,0.04)" stroke="rgba(107,164,217,0.45)" stroke-width="1.5"/>
+      <text x="742" y="70" class="layerlabel" style="fill:#6ba4d9">Express 4 API · server/</text>
+
+      <g class="node" data-tip="<strong>requireAuth</strong> — verifies the JWT and reads claims: sub, role, org_id, branch_id, scope. Access tokens live 15 minutes.">
+        <rect x="750" y="88" width="190" height="40" rx="9" fill="#0f1418" stroke="#6ba4d9" stroke-width="1.5"/>
+        <g transform="translate(772,108)" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-linecap="round"><rect x="-6" y="-2" width="12" height="9" rx="1.5"/><path d="M -4 -2 v-3 a4 4 0 0 1 8 0 v3"/></g>
+        <text x="850" y="113" text-anchor="middle" class="nlabel mono" style="font-size:13px">requireAuth</text>
+      </g>
+      <path d="M 845 128 C 845 142, 845 142, 845 152" fill="none" stroke="rgba(107,164,217,0.5)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+      <g class="node" data-tip="<strong>requireModule(module, action)</strong> — checks the 14-role × 28-module permission matrix on every data endpoint. The client's route guard is only a convenience; this is the real boundary.">
+        <rect x="750" y="154" width="190" height="40" rx="9" fill="#0f1418" stroke="#6ba4d9" stroke-width="1.5"/>
+        <g transform="translate(772,174)" fill="none" stroke="#6ba4d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M 0 -8 l7 2.5 v5 c0 4 -3 6.5 -7 8.5 c-4 -2 -7 -4.5 -7 -8.5 v-5 z"/><path d="M -3 0 l2 2 l4 -4"/></g>
+        <text x="850" y="179" text-anchor="middle" class="nlabel mono" style="font-size:13px">requireModule</text>
+      </g>
+      <path d="M 845 194 C 845 208, 845 208, 845 218" fill="none" stroke="rgba(107,164,217,0.5)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+      <g class="node" data-tip="<strong>Route modules</strong> — auth (login, refresh, logout, me) and collections. Errors always use the envelope {error: {code, message, field?}}.">
+        <rect x="750" y="220" width="190" height="40" rx="9" fill="#0f1418" stroke="rgba(107,164,217,0.6)" stroke-width="1.5"/>
+        <text x="845" y="245" text-anchor="middle" class="nlabel">Routes: auth · collections</text>
+      </g>
+      <path d="M 845 260 C 845 274, 845 274, 845 284" fill="none" stroke="rgba(107,164,217,0.5)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+      <g class="node" data-tip="<strong>Drizzle ORM 0.36</strong> — schema, seed and migrations in server/src/db; generated migration files in server/drizzle/.">
+        <rect x="750" y="286" width="190" height="40" rx="9" fill="#0f1418" stroke="rgba(107,164,217,0.6)" stroke-width="1.5"/>
+        <text x="845" y="311" text-anchor="middle" class="nlabel">Drizzle ORM</text>
+      </g>
+
+      <!-- Postgres -->
+      <path d="M 845 370 C 845 395, 845 395, 845 410" fill="none" stroke="rgba(107,164,217,0.35)" stroke-width="2" marker-end="url(#arrow-blue)"/>
+      <path d="M 845 370 C 845 395, 845 395, 845 410" fill="none" stroke="#6ba4d9" stroke-width="2" class="flow"/>
+      <g class="node" data-tip="<strong>PostgreSQL</strong> in production; <strong>PGlite</strong> (embedded Postgres) for local dev. Rows carry org_id and branch_id for tenant isolation.">
+        <path d="M 775 428 a70 14 0 0 0 140 0 v60 a70 14 0 0 1 -140 0 z" fill="#0f1418" stroke="#6ba4d9" stroke-width="1.5"/>
+        <ellipse cx="845" cy="428" rx="70" ry="14" fill="#151b22" stroke="#6ba4d9" stroke-width="1.5"/>
+        <text x="845" y="466" text-anchor="middle" class="nlabel">PostgreSQL</text>
+        <text x="845" y="481" text-anchor="middle" class="nsub">PGlite in dev</text>
+      </g>
+
+      <!-- Tenancy note -->
+      <text x="720" y="530" class="nsub">Every row is scoped by</text>
+      <text x="720" y="546" class="nsub mono" style="font-size:11px">org_id · branch_id · scope</text>
+    </svg>
+    </div>
+    <div class="caption-bar" id="cap-hero">Hover any box to see what it does. Orange is the frontend, blue is the API, gold is the design bundle that generates data for both.</div>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="alt">
+  <div class="wrap reveal">
+    <p class="eyebrow">By the numbers</p>
+    <div class="stats">
+      <div class="stat"><b>191</b><span>screens, generated from gms-data.js</span></div>
+      <div class="stat"><b>31</b><span>data collections behind one Repository interface</span></div>
+      <div class="stat"><b>14</b><span>roles, from Owner to Customer</span></div>
+      <div class="stat"><b>28</b><span>permission modules in the RBAC matrix</span></div>
+      <div class="stat"><b>14</b><span>sidebar groups, filtered per role</span></div>
+      <div class="stat"><b>2</b><span>languages — English and RTL Arabic</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROVIDERS ============ -->
+<section class="grid">
+  <div class="wrap reveal">
+    <p class="eyebrow">Provider tree</p>
+    <h2>Six nested shells, each owning one concern</h2>
+    <p class="sub">App.tsx wraps the router in providers from the outside in. Anything deeper can read anything shallower.</p>
+    <div class="diagram">
+    <svg viewBox="0 0 1000 400" id="providers">
+      <g class="node" data-tip="<strong>QueryClientProvider</strong> — the TanStack Query cache. staleTime is 60 seconds, so revisiting a list within a minute costs no request.">
+        <rect x="40" y="20" width="600" height="360" rx="18" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <text x="60" y="44" class="layerlabel">QueryClientProvider</text>
+      </g>
+      <g class="node" data-tip="<strong>PreferencesProvider</strong> — theme (dark default), language en/ar, notifications. Persists to localStorage; sets &lt;html dir='rtl'&gt; for Arabic and exposes t().">
+        <rect x="64" y="54" width="552" height="312" rx="16" fill="rgba(169,142,224,0.05)" stroke="rgba(169,142,224,0.6)" stroke-width="1.5"/>
+        <text x="84" y="78" class="layerlabel" style="fill:#a98ee0">PreferencesProvider</text>
+      </g>
+      <g class="node" data-tip="<strong>SessionProvider</strong> — current user + role. Exposes can(module, action), canScreen(), canApprove(amountSar), fieldHidden(), and role-filtered nav. Reads localStorage in demo, JWT claims in production.">
+        <rect x="88" y="88" width="504" height="264" rx="14" fill="rgba(107,164,217,0.05)" stroke="rgba(107,164,217,0.65)" stroke-width="1.5"/>
+        <text x="108" y="112" class="layerlabel" style="fill:#6ba4d9">SessionProvider</text>
+      </g>
+      <g class="node" data-tip="<strong>RepositoryProvider</strong> — the mock ↔ HTTP seam. When VITE_API_BASE_URL is set it dynamically imports ApiClient and createHttpRepository.">
+        <rect x="112" y="122" width="456" height="216" rx="12" fill="rgba(218,119,86,0.07)" stroke="#DA7756" stroke-width="1.8"/>
+        <text x="132" y="146" class="layerlabel" style="fill:#DA7756">RepositoryProvider</text>
+      </g>
+      <g class="node" data-tip="<strong>ToastProvider</strong> — a queue of toast notifications any screen can push to.">
+        <rect x="136" y="156" width="408" height="168" rx="10" fill="rgba(125,187,125,0.05)" stroke="rgba(125,187,125,0.6)" stroke-width="1.5"/>
+        <text x="156" y="180" class="layerlabel" style="fill:#7dbb7d">ToastProvider</text>
+      </g>
+      <g class="node" data-tip="<strong>BrowserRouter → AppRoutes</strong> — routes generated from the SCREENS array; every screen React.lazy-loaded.">
+        <rect x="160" y="190" width="360" height="120" rx="10" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <text x="180" y="214" class="layerlabel">BrowserRouter</text>
+        <rect x="240" y="236" width="200" height="50" rx="9" fill="#16110e" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+        <text x="340" y="258" text-anchor="middle" class="nlabel">AppRoutes</text>
+        <text x="340" y="274" text-anchor="middle" class="nsub">191 lazy screens</text>
+      </g>
+
+      <!-- callouts -->
+      <path d="M 640 40 C 680 40, 680 44, 700 44" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <text x="708" y="48" class="callout">Cache · staleTime 60s</text>
+      <path d="M 616 74 C 660 74, 670 100, 700 100" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <text x="708" y="104" class="callout">Theme · en/ar · t() · RTL</text>
+      <path d="M 592 108 C 640 108, 660 156, 700 156" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <text x="708" y="160" class="callout">Auth state · can() · canScreen() · nav</text>
+      <path d="M 568 142 C 620 142, 650 212, 700 212" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <text x="708" y="216" class="callout">Data seam: mock or HTTP</text>
+      <path d="M 544 176 C 600 176, 640 268, 700 268" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <text x="708" y="272" class="callout">Toast queue</text>
+      <path d="M 520 210 C 580 210, 630 324, 700 324" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <text x="708" y="328" class="callout">Registry-driven routes</text>
+    </svg>
+    </div>
+    <div class="caption-bar" id="cap-providers">Hover a layer to read what it owns.</div>
+  </div>
+</section>
+
+<!-- ============ AUTH LOOP ============ -->
+<section class="alt">
+  <div class="wrap reveal">
+    <p class="eyebrow">Authentication</p>
+    <h2>Short-lived access, rotating refresh</h2>
+    <p class="sub">A 15-minute access token does the work; a 14-day refresh token quietly renews it, and every refresh revokes the old one.</p>
+    <div class="diagram">
+    <svg viewBox="0 0 1000 340" id="auth">
+      <!-- login -> access -->
+      <path d="M 190 170 C 240 170, 250 110, 300 110" fill="none" stroke="rgba(218,119,86,0.3)" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M 190 170 C 240 170, 250 110, 300 110" fill="none" stroke="#DA7756" stroke-width="2" class="flow"/>
+      <text x="196" y="118" class="edge">email + password</text>
+      <!-- access -> api -->
+      <path d="M 500 110 C 540 110, 560 110, 600 110" fill="none" stroke="rgba(218,119,86,0.3)" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M 500 110 C 540 110, 560 110, 600 110" fill="none" stroke="#DA7756" stroke-width="2" class="flow"/>
+      <text x="550" y="98" text-anchor="middle" class="edge">Bearer header</text>
+      <!-- api -> refresh (expiry) -->
+      <path d="M 700 150 C 700 190, 700 200, 700 220" fill="none" stroke="rgba(217,184,107,0.4)" stroke-width="2" marker-end="url(#arrow-gold)"/>
+      <path d="M 700 150 C 700 190, 700 200, 700 220" fill="none" stroke="#d9b86b" stroke-width="2" class="flow slow"/>
+      <text x="712" y="190" class="edge">401 after 15 min</text>
+      <!-- refresh -> access (loop back) -->
+      <path d="M 600 262 C 520 262, 460 262, 400 262 C 360 262, 400 150, 400 150" fill="none" stroke="rgba(217,184,107,0.4)" stroke-width="2" marker-end="url(#arrow-gold)"/>
+      <path d="M 600 262 C 520 262, 460 262, 400 262 C 360 262, 400 150, 400 150" fill="none" stroke="#d9b86b" stroke-width="2" class="flow slow"/>
+      <text x="500" y="284" text-anchor="middle" class="edge">revoke old · issue new pair</text>
+      <!-- refresh -> logout -->
+      <path d="M 800 262 C 830 262, 840 262, 870 262" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" marker-end="url(#arrow-dim)"/>
+
+      <g class="node" data-tip="<strong>POST /auth/login</strong> — validates email + password and returns {accessToken, refreshToken, user}.">
+        <rect x="40" y="140" width="150" height="60" rx="12" fill="#16110e" stroke="#DA7756" stroke-width="1.8"/>
+        <g transform="translate(70,170)" fill="none" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round"><circle cx="0" cy="-6" r="5"/><path d="M -8 10 C -8 2, 8 2, 8 10"/></g>
+        <text x="122" y="167" text-anchor="middle" class="nlabel">Login</text>
+        <text x="122" y="183" text-anchor="middle" class="nsub mono">POST /auth/login</text>
+      </g>
+      <g class="node" data-tip="<strong>Access token</strong> — a JWT carrying sub, role, org_id, branch_id and scope. TTL 15 minutes (ACCESS_TOKEN_TTL).">
+        <rect x="300" y="80" width="200" height="70" rx="12" fill="#16110e" stroke="#DA7756" stroke-width="1.8"/>
+        <text x="400" y="106" text-anchor="middle" class="nlabel">Access token · 15 min</text>
+        <text x="400" y="124" text-anchor="middle" class="nsub mono" style="font-size:10.5px">{sub, role, org_id, branch_id, scope}</text>
+        <text x="400" y="139" text-anchor="middle" class="nsub">signed JWT</text>
+      </g>
+      <g class="node" data-tip="<strong>Protected endpoints</strong> — GET /auth/me and every collection route. requireAuth verifies the token; requireModule checks the permission matrix.">
+        <rect x="600" y="70" width="200" height="80" rx="12" fill="#0f1418" stroke="#6ba4d9" stroke-width="1.8"/>
+        <text x="700" y="100" text-anchor="middle" class="nlabel">Protected API</text>
+        <text x="700" y="118" text-anchor="middle" class="nsub mono">GET /auth/me · /collections</text>
+        <text x="700" y="136" text-anchor="middle" class="nsub">requireAuth → requireModule</text>
+      </g>
+      <g class="node" data-tip="<strong>POST /auth/refresh</strong> — rotates the refresh token: the old one is revoked and a new access + refresh pair is issued. Refresh TTL 14 days (REFRESH_TOKEN_TTL).">
+        <rect x="600" y="222" width="200" height="80" rx="12" fill="#141210" stroke="#d9b86b" stroke-width="1.8"/>
+        <text x="700" y="252" text-anchor="middle" class="nlabel">Refresh · 14 days</text>
+        <text x="700" y="270" text-anchor="middle" class="nsub mono">POST /auth/refresh</text>
+        <text x="700" y="288" text-anchor="middle" class="nsub">rotate: revoke old, issue new</text>
+      </g>
+      <g class="node" data-tip="<strong>POST /auth/logout</strong> — revokes the refresh token so it can never be rotated again.">
+        <rect x="872" y="236" width="100" height="52" rx="12" fill="#111114" stroke="rgba(255,255,255,0.35)" stroke-width="1.5"/>
+        <text x="922" y="259" text-anchor="middle" class="nlabel">Logout</text>
+        <text x="922" y="275" text-anchor="middle" class="nsub">revokes</text>
+      </g>
+    </svg>
+    </div>
+    <div class="caption-bar" id="cap-auth">Hover a step. The refresh loop keeps users signed in for up to 14 days without re-entering a password.</div>
+  </div>
+</section>
+
+<!-- ============ ROUTING + RBAC ============ -->
+<section class="grid">
+  <div class="wrap reveal">
+    <p class="eyebrow">Routing &amp; access</p>
+    <h2>One screen list, three kinds of route</h2>
+    <p class="sub">The router iterates the 191-entry SCREENS array and sorts each screen into a shell. Missing screens render PendingScreen, so navigation never dead-ends.</p>
+    <div class="diagram">
+    <svg viewBox="0 0 1000 400" id="routing">
+      <!-- source -->
+      <g class="node" data-tip="<strong>SCREENS</strong> — 191 entries in generated/screens.ts, each with a route, purpose and module. Sourced from project/gms-data.js.">
+        <rect x="40" y="165" width="170" height="70" rx="12" fill="#141210" stroke="#d9b86b" stroke-width="1.8"/>
+        <text x="125" y="195" text-anchor="middle" class="nlabel mono">SCREENS[191]</text>
+        <text x="125" y="214" text-anchor="middle" class="nsub">generated/screens.ts</text>
+      </g>
+      <!-- three branches -->
+      <path d="M 210 185 C 280 185, 280 70, 350 70" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="2" marker-end="url(#arrow-dim)"/>
+      <path d="M 210 185 C 280 185, 280 70, 350 70" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2" class="flow slow"/>
+      <path d="M 210 200 C 280 200, 280 200, 350 200" fill="none" stroke="rgba(169,142,224,0.35)" stroke-width="2" marker-end="url(#arrow-dim)"/>
+      <path d="M 210 200 C 280 200, 280 200, 350 200" fill="none" stroke="#a98ee0" stroke-width="2" class="flow slow"/>
+      <path d="M 210 215 C 280 215, 280 330, 350 330" fill="none" stroke="rgba(218,119,86,0.35)" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M 210 215 C 280 215, 280 330, 350 330" fill="none" stroke="#DA7756" stroke-width="2" class="flow"/>
+
+      <g class="node" data-tip="<strong>Public screens</strong> — the auth chain (login, register, OTP, SSO), marketing pages, and external portals. No AppShell, no role check.">
+        <rect x="350" y="40" width="230" height="60" rx="12" fill="#111114" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+        <text x="465" y="65" text-anchor="middle" class="nlabel">Public</text>
+        <text x="465" y="83" text-anchor="middle" class="nsub">auth · marketing · portals</text>
+      </g>
+      <g class="node" data-tip="<strong>Customer app screens</strong> — rendered inside CustomerAppShell: a 430px mobile frame with a bottom tab bar.">
+        <rect x="350" y="170" width="230" height="60" rx="12" fill="#14121a" stroke="#a98ee0" stroke-width="1.5"/>
+        <text x="465" y="195" text-anchor="middle" class="nlabel">Customer app</text>
+        <text x="465" y="213" text-anchor="middle" class="nsub">CustomerAppShell · 430px frame</text>
+      </g>
+      <g class="node" data-tip="<strong>App screens</strong> — the workshop back office, inside AppShell with sidebar. Every route passes through the RequireAccess guard.">
+        <rect x="350" y="300" width="230" height="60" rx="12" fill="#16110e" stroke="#DA7756" stroke-width="1.8"/>
+        <text x="465" y="325" text-anchor="middle" class="nlabel">App</text>
+        <text x="465" y="343" text-anchor="middle" class="nsub">AppShell + RequireAccess</text>
+      </g>
+
+      <!-- guard -->
+      <path d="M 580 330 C 620 330, 620 330, 655 330" fill="none" stroke="rgba(218,119,86,0.35)" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M 580 330 C 620 330, 620 330, 655 330" fill="none" stroke="#DA7756" stroke-width="2" class="flow"/>
+      <g class="node" data-tip="<strong>RequireAccess</strong> — two checks: not signed in → /login (with return path); signed in but role lacks the module → /unauthorized. A UX convenience — the API re-checks every request.">
+        <path class="box" d="M 720 290 L 780 330 L 720 370 L 660 330 Z" fill="#16110e" stroke="#DA7756" stroke-width="1.8" stroke-linejoin="round"/>
+        <text x="720" y="326" text-anchor="middle" class="nlabel" style="font-size:12px">Require</text>
+        <text x="720" y="341" text-anchor="middle" class="nlabel" style="font-size:12px">Access</text>
+      </g>
+      <path d="M 780 330 C 820 330, 820 250, 860 250" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" marker-end="url(#arrow-dim)"/>
+      <text x="800" y="282" class="edge">no session</text>
+      <path d="M 780 330 C 820 330, 820 330, 860 330" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" marker-end="url(#arrow-dim)"/>
+      <text x="798" y="322" class="edge">no module</text>
+      <path d="M 780 330 C 820 330, 820 385, 860 385" fill="none" stroke="rgba(125,187,125,0.4)" stroke-width="2" marker-end="url(#arrow-dim)"/>
+      <path d="M 780 330 C 820 330, 820 385, 860 385" fill="none" stroke="#7dbb7d" stroke-width="2" class="flow"/>
+      <text x="800" y="368" class="edge">allowed</text>
+      <text x="866" y="254" class="callout mono">/login</text>
+      <text x="866" y="334" class="callout mono">/unauthorized</text>
+      <text x="866" y="389" class="callout" style="fill:#7dbb7d">screen renders</text>
+
+      <!-- pending fallback -->
+      <path d="M 465 230 C 465 250, 465 255, 465 275" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <g class="node" data-tip="<strong>PendingScreen</strong> — any screen not yet built renders a placeholder showing its name and purpose, so links never 404.">
+        <rect x="620" y="150" width="200" height="60" rx="12" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.25)" stroke-width="1.2" stroke-dasharray="5 5"/>
+        <text x="720" y="175" text-anchor="middle" class="nlabel" style="fill:#8a8a93">PendingScreen</text>
+        <text x="720" y="193" text-anchor="middle" class="nsub">fallback for unbuilt screens</text>
+      </g>
+      <path d="M 580 200 C 600 200, 600 180, 620 180" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <path d="M 580 70 C 610 70, 590 165, 620 168" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="3 4"/>
+      <path d="M 580 315 C 610 315, 590 215, 620 205" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.2" stroke-dasharray="3 4"/>
+    </svg>
+    </div>
+    <div class="caption-bar" id="cap-routing">Hover a route type. Dashed lines show where unbuilt screens fall back.</div>
+  </div>
+
+  <div class="wrap reveal" style="margin-top:64px">
+    <div class="two">
+      <div>
+        <p class="eyebrow">RBAC</p>
+        <h2>Reading a permission cell</h2>
+        <p class="sub">The matrix maps every module × role to a string of allowed actions. An empty string hides the module from that role entirely. The same rbac.ts drives <span class="mono">can()</span> on the client and <span class="mono">requireModule()</span> on the server.</p>
+        <p class="sub" style="margin:0">Data scopes decide row visibility: <span class="mono">platform · all · org · branch · own · self · assigned · external</span>.</p>
+      </div>
+      <div class="diagram">
+      <svg viewBox="0 0 520 300" id="rbac">
+        <!-- matrix cell -->
+        <text x="30" y="34" class="layerlabel">module × role</text>
+        <g class="node" data-tip="<strong>A matrix cell</strong> — e.g. Job Cards × Service Advisor. The string lists every action that role may take on that module.">
+          <rect x="30" y="48" width="180" height="70" rx="12" fill="#16110e" stroke="#DA7756" stroke-width="1.8"/>
+          <text x="120" y="80" text-anchor="middle" class="nlabel mono" style="font-size:24px;letter-spacing:0.18em">"vcex"</text>
+          <text x="120" y="104" text-anchor="middle" class="nsub">one cell of the matrix</text>
+        </g>
+        <!-- fan out -->
+        <g fill="none" stroke="rgba(218,119,86,0.35)" stroke-width="1.6">
+          <path d="M 210 83 C 260 83, 260 40, 310 40" marker-end="url(#arrow)"/>
+          <path d="M 210 83 C 260 83, 260 90, 310 90" marker-end="url(#arrow)"/>
+          <path d="M 210 83 C 260 83, 260 140, 310 140" marker-end="url(#arrow)"/>
+          <path d="M 210 83 C 260 83, 260 190, 310 190" marker-end="url(#arrow)"/>
+        </g>
+        <path d="M 210 83 C 260 83, 260 240, 310 240" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.4" stroke-dasharray="3 4"/>
+        <g class="node" data-tip="<strong>v</strong> — view. Without it the module is not in the sidebar at all."><rect x="312" y="22" width="180" height="36" rx="8" fill="#111114" stroke="rgba(125,187,125,0.7)" stroke-width="1.4"/><text x="330" y="45" class="nlabel mono" style="fill:#7dbb7d">v</text><text x="352" y="45" class="nlabel">view</text></g>
+        <g class="node" data-tip="<strong>c</strong> — create new records in this module."><rect x="312" y="72" width="180" height="36" rx="8" fill="#111114" stroke="rgba(125,187,125,0.7)" stroke-width="1.4"/><text x="330" y="95" class="nlabel mono" style="fill:#7dbb7d">c</text><text x="352" y="95" class="nlabel">create</text></g>
+        <g class="node" data-tip="<strong>e</strong> — edit existing records."><rect x="312" y="122" width="180" height="36" rx="8" fill="#111114" stroke="rgba(125,187,125,0.7)" stroke-width="1.4"/><text x="330" y="145" class="nlabel mono" style="fill:#7dbb7d">e</text><text x="352" y="145" class="nlabel">edit</text></g>
+        <g class="node" data-tip="<strong>x</strong> — delete records."><rect x="312" y="172" width="180" height="36" rx="8" fill="#111114" stroke="rgba(125,187,125,0.7)" stroke-width="1.4"/><text x="330" y="195" class="nlabel mono" style="fill:#7dbb7d">x</text><text x="352" y="195" class="nlabel">delete</text></g>
+        <g class="node" data-tip="<strong>a</strong> — approve. Not in this example cell, so this role cannot approve. canApprove(amountSar) additionally checks the role's approval ceiling."><rect x="312" y="222" width="180" height="36" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.2)" stroke-width="1.2" stroke-dasharray="4 4"/><text x="330" y="245" class="nlabel mono" style="fill:#8a8a93">a</text><text x="352" y="245" class="nlabel" style="fill:#8a8a93">approve — absent</text></g>
+        <text x="30" y="200" class="nsub">14 roles × 28 modules</text>
+        <text x="30" y="218" class="nsub">= 392 cells like this one</text>
+        <text x="30" y="250" class="nsub">"" (empty) = module hidden</text>
+      </svg>
+      </div>
+    </div>
+    <div class="caption-bar" id="cap-rbac">Hover an action letter.</div>
+  </div>
+</section>
+
+<!-- ============ DEPLOY (the one card grid) ============ -->
+<section class="alt">
+  <div class="wrap reveal">
+    <p class="eyebrow">Deployment</p>
+    <h2>Three targets, one static build</h2>
+    <p class="sub">All three build <span class="mono">app/</span> with Vite into <span class="mono">app/dist</span> and rewrite every route to <span class="mono">index.html</span> so the SPA router owns the URL.</p>
+    <div class="cards">
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>GitHub Pages</h3>
+        <p><code>.github/workflows/deploy-pages.yml</code> runs on push to <code>main</code>, builds with <code>VITE_BASE_PATH</code> set to the repo name, and publishes via <code>actions/deploy-pages@v4</code>.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 21 19H3z"/></svg>Vercel</h3>
+        <p><code>vercel.json</code>: <code>cd app &amp;&amp; npm install &amp;&amp; npm run build</code>, output <code>app/dist</code>, all routes rewritten to <code>/index.html</code>.</p>
+      </div>
+      <div class="card">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="#f5f5f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>Netlify</h3>
+        <p><code>netlify.toml</code>: base <code>app/</code>, command <code>npm run build</code>, publish <code>dist</code>, with a <code>/* → /index.html</code> 200 redirect.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAKEAWAY ============ -->
+<section>
+  <div class="wrap reveal">
+    <div class="takeaway">
+      <p>Everything in SALIS AUTO hangs off two seams: the <strong>design bundle</strong> that generates screens, nav, fixtures and permissions, and the <strong>Repository interface</strong> that lets those screens run identically on fixtures or on the Express + PostgreSQL API.</p>
+      <p>Security lives on the server — requireAuth then requireModule on every endpoint, with org_id and branch_id in the JWT for tenant isolation. The client's guards and role-filtered sidebar only make the experience feel right.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>Generated from architecture.md · React 18 · TypeScript 5.7 · Vite 5 · Express 4 · Drizzle 0.36 · PostgreSQL</footer>
+
+<script>
+(function () {
+  // Caption bars: each SVG maps to the caption directly after its .diagram wrapper
+  document.querySelectorAll('.diagram svg').forEach(function (svg) {
+    var cap = svg.closest('.wrap').querySelector('.caption-bar');
+    if (!cap) return;
+    var idle = cap.innerHTML;
+    svg.querySelectorAll('.node').forEach(function (n) {
+      n.addEventListener('mouseenter', function () { cap.innerHTML = n.dataset.tip; });
+      n.addEventListener('focus', function () { cap.innerHTML = n.dataset.tip; });
+      n.setAttribute('tabindex', '0');
+    });
+    svg.addEventListener('mouseleave', function () { cap.innerHTML = idle; });
+  });
+
+  // Scroll reveal — only for sections below the fold at load; anything visible stays visible.
+  var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var vh = window.innerHeight;
+  els.forEach(function (el) { if (el.getBoundingClientRect().top < vh) el.classList.add('visible'); });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(function (el) { if (!el.classList.contains('visible')) io.observe(el); });
+  } else {
+    els.forEach(function (el) { el.classList.add('visible'); });
+  }
+})();
+</script>
