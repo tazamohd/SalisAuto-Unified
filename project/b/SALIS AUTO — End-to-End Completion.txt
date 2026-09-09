@@ -1,0 +1,617 @@
+SALIS AUTO — End-to-End Completion Program
+
+STATUS: SORTED (2026-08-21). The four workstreams the user pointed to as
+"all 4 — 1-2-3-4" have landed on the default branches. This revision records
+what shipped, what remains measured directly against clean-source and
+main, and the single next PR to open.
+
+Context
+
+The user is not targeting an MVP. The goal is to take the SALIS AUTO
+garage-management platform from its current state to complete, start to end.
+
+What triggered the current program. A report that the Technician sidebar
+showed items outside a technician's remit. PR #145 fixed the sidebar and made
+the deeper issue plain — the frontend was hiding menu entries, the backend was
+not blocking direct API access. The rebuilt Vite/React front-end (SlClNe) was
+in parallel making the seams that would let a real API sit behind screens
+that had been shipped against fixture data.
+
+What "all 4 — 1-2-3-4" resolved to in this session.
+
+WS1 — backend per-endpoint role enforcement (SALIS-GMS)
+
+WS2 — API client layer behind the repository seam (SlClNe)
+
+WS3 — land the SlClNe screen-lane PRs #3–#13
+
+WS4 — screen polish: RTL, mobile, design-fidelity (SlClNe)
+
+Those four are now done and merged. This document rolls the outstanding work
+forward from there and picks the next slice.
+
+Working assumptions (unchanged, all four still hold)
+
+Scope = everything: engineering completeness, feature completeness,
+launch-ready operations, and screen polish are all in scope.
+
+Integrations: build now, keys later. Real code paths are completed and
+tested against sandboxes/mocks; live activation is a config step when
+credentials arrive.
+
+Delivery = incremental slices, one reviewable PR per slice.
+
+clean-source is the line of truth on SALIS-GMS. main is the line
+of truth on SlClNe (this session merged into main, not clean-source).
+
+Verified baseline — this session (measured 2026-08-21)
+
+SALIS-GMS on origin/clean-source (@ 37d6cf2)
+
+Metric
+
+Value
+
+server/routes.ts (monolith)
+
+15,149 lines / 785 endpoint registrations
+
+Layered modules under server/modules/
+
+37 domains
+
+Server test files
+
+241 (up from 246 baseline — some consolidated)
+
+Server test count
+
+1,487 passing (full server suite, on the extended policy)
+
+ROUTE_POLICIES entries (server/middleware/routePolicy.ts)
+
+22 prefixes
+
+routePolicy.test.ts — assertion tests
+
+29 it() blocks → 47 tests via loops
+
+SlClNe on origin/main (@ acaa6b5)
+
+Metric
+
+Value
+
+APP_SCREENS (operational screens routed)
+
+98
+
+PUBLIC_SCREENS (auth / legal / status)
+
+32
+
+CUSTOMER_APP_SCREENS
+
+11
+
+Combined routed
+
+141
+
+Designed screens in SCREENS (generated)
+
+191
+
+Designed screens still hitting PendingScreen
+
+~50 (191 − 141)
+
+Spec-only screens in SPEC_SCREENS
+
+235 (feature-map, no .dc.html)
+
+ENDPOINTS map (src/data/http/endpoints.ts)
+
+21 mapped, 14 explicitly null
+
+ar-overrides.ts entries
+
+16 (design bundle's AR has 2,122)
+
+Test files under src/
+
+4 (icon-registry, ar-coverage, http client, http repository)
+
+Distinct t()-wrapped strings across screens/components
+
+699 across 51 files
+
+Smoke suite (scripts/smoke.mjs) checks
+
+~88 (74 route checks + 14 named assertion blocks)
+
+Mobile audit (scripts/mobile-audit.mjs) at 390×844
+
+402/402 routes, no overflow
+
+Fidelity audit literal-copy render rate
+
+628 / 886 phrases (71%) — misses are deliberate divergence (fixture data, translated copy, dynamic content)
+
+Authorization floor — what is and isn't enforced (SALIS-GMS)
+
+Wired in server/routes/index.ts, in this order:
+
+requireAuthByDefault — anonymous blocked
+
+requireStaffByDefault — customer sessions blocked from staff APIs
+
+loadUserPermissions — populates req.userPermissions
+
+enforceRoutePolicy (this session) — enforces the 22-row policy table before route mounts
+
+The customer-vs-staff boundary is solid. The staff-role boundary is now
+enforced for the 22 listed prefixes; the remainder still fall through to
+staff-only.
+
+Shipped this session (merged, on the default branch)
+
+PR
+
+Merge commit
+
+Effect
+
+SALIS-GMS #147
+
+37d6cf2 (clean-source)
+
+Declarative ROUTE_POLICIES + enforceRoutePolicy. First slice covered HR/payroll/accounting/fin-reports/tax/security/licenses/compliance/integrations-writes/dyn-pricing-writes. Second slice extended to /financial, /analytics, /platform-admin, /audit (read/write split), /training, /call-center, /fleet, /marketing-campaigns, /loyalty-*. 47 tests.
+
+SlClNe #14
+
+9fbd46c (main)
+
+Typed ApiClient + ApiError + total CollectionKey → path map with 14 explicit nulls (MissingEndpointError beats fixture fallback). createHttpRepository, createRepository() env switch. 23 unit tests.
+
+SlClNe #15
+
+ed510a7 (main)
+
+port-design-data.mjs icon-registry generator fix (42 icons were missing). ar-overrides.ts + ar-coverage.test.ts — the mechanism for copy the design bundle never carried, seeded with 16 entries. icon-registry.test.ts asserts every icon resolves.
+
+SlClNe #16
+
+acaa6b5 (main)
+
+Two RTL bugs (QR corner brackets, notification dot). Nine aria-labels wrapped in t() — Arabic screen-reader users hear Arabic. Three guard scripts: lint:css (physical-direction utilities), lint:a11y (literal aria-labels), and two audit reports (mobile-audit, fidelity-audit) whose results are documented on the PR. Mobile audit 402/402 clean; fidelity 71% literal, misses characterised.
+
+Remote branches for all four were auto-deleted on merge. No open PRs from this
+session remain.
+
+Workstream 0 — Repo consolidation (unchanged from earlier plan; not attempted this session)
+
+Finding. The repository has three mutually unrelated git roots. Measured:
+
+Root
+
+Last commit
+
+Commits
+
+routes.ts
+
+server/modules/
+
+Tests
+
+Files
+
+main
+
+2026-06-06 (stale)
+
+1062
+
+22,257
+
+0
+
+42
+
+1571
+
+claude/scan-check-review-run-5bya6j
+
+2026-08-10
+
+154
+
+22,274
+
+0
+
+152
+
+821
+
+clean-source
+
+2026-08-09
+
+94
+
+15,149
+
+298
+
+246
+
+1187
+
+clean-source is a deliberate re-root ("clean source"), which is why histories are
+unrelated — this is intentional, not corruption. The claude/* root is a separate
+2026-07-25 re-import of the app source.
+
+Feature parity check (decisive). File-presence comparison across roots for
+zatca, gate-pass, training-lms, tabby, tamara, gmb, quick-actions,
+moyasar, hyperpay: clean-source and the claude/* root are identical;
+only main is behind (missing gate-pass, Tabby/Tamara, GMB, quick-actions, Moyasar,
+HyperPay).
+
+Conclusion — no work is stranded. clean-source has all the feature work and the
+modernized structure. The other two roots are redundant/legacy.
+
+Cost already incurred: PR #144 was structurally unmergeable and CI physically could
+not run on it (0 check runs, vs 4 on the equivalent clean-source PR #145), because
+GitHub cannot build a merge ref between unrelated histories. PRs #71 and #72 were
+closed unmerged for the same reason.
+
+Actions
+
+Declare clean-source the single line of truth; make it the repo default branch so
+new PRs default to a mergeable base.
+
+Retire main and the claude/* root — archive as tags (e.g. archive/main-2026-06,
+archive/claude-import-2026-07) rather than deleting, then remove the branches.
+
+Close PR #144 (unmergeable by construction). PR #145 carries the same fix on a
+mergeable base.
+
+Update CLAUDE.md, which currently describes a different repo layout (it references
+.salisauto/ and route/schema line counts that do not match clean-source) and
+states loadUserPermissions is unwired, which is no longer true.
+
+Workstream 1 — Backend authorization ✅ + follow-ups
+
+Done (this session, PR #147):
+
+The ROUTE_POLICIES table now covers 22 prefixes. enforceRoutePolicy mounts
+once, after auth + loadUserPermissions, before the route mounts. The check
+is fail-closed on missing/blank role, additive by construction (routes absent
+from the table keep their existing staff-only floor), and its test file
+asserts both a per-prefix role matrix and a structural guard that fails if
+any rule is shadowed by a broader rule placed above it — swapped the two
+/audit rules to confirm the guard actually fails, not just passes.
+
+Deliberately unlisted, documented in the file: /reports, /documents,
+/ai, /mobile. Reasons in the file header. A test asserts they stay
+unlisted so the note can't quietly become false.
+
+What remains (WS1b — extend policy to the last sensitive prefixes)
+
+Measured on origin/clean-source, biggest prefixes still in the monolith
+(server/routes.ts) with no policy row:
+
+Prefix
+
+Endpoints in monolith
+
+Also in module?
+
+Notes
+
+/mobile
+
+18
+
+—
+
+Deliberately unlisted (facade over guarded domains). Reconfirm on review.
+
+/warranties
+
+10
+
+yes — server/modules/warranty/
+
+DUPLICATION. routes/index.ts mounts warrantyRoutes, and the monolith re-declares the same paths.
+
+/analytics
+
+8
+
+—
+
+Already policy-covered (WS1b). Monolith copies are dead code or overriding.
+
+/marketing-campaigns
+
+7
+
+yes
+
+Duplication.
+
+/documents
+
+7
+
+—
+
+Deliberately unlisted (mixed content).
+
+/warranty-claims
+
+6
+
+yes
+
+Duplication.
+
+/subscription-licenses
+
+6
+
+yes
+
+Duplication.
+
+/loyalty-programs /loyalty-accounts
+
+6 + 6
+
+yes
+
+Duplication.
+
+/tow-trucks /towing-requests
+
+6 + 5
+
+—
+
+Not yet policy-covered. Sensitive if trucks carry a vehicle owned by a customer.
+
+/tax-regions
+
+5
+
+yes
+
+Duplication.
+
+/fulfillment-orders
+
+6
+
+—
+
+Not covered.
+
+The duplication pattern is the finding. Extraction PRs E-* moved code
+into modules but did not delete the monolith copies. Whichever mounts first
+wins at runtime; the loser is dead. This needs a separate reconciliation slice
+before more extraction, otherwise every future E-* PR adds another
+duplicate.
+
+Also still missing: a role-matrix integration test that boots the app
+with fake sessions for each role and asserts 403 outside the remit. The unit
+tests in routePolicy.test.ts mock req/res; the integration one would
+exercise the whole middleware chain.
+
+Workstream 2 — Finish the monolith extraction
+
+Target: server/routes.ts deleted.
+
+Current state: 785 endpoint registrations remain in routes.ts (unchanged
+from the earlier baseline, because the duplicates were never deleted). 37
+modules exist. HR is fully extracted (server/modules/hr/ — 0 /hr endpoints
+in routes.ts). Every domain in the E-* task chain (E-CUSTOMERS through
+E-SUBLICENSES) has a module folder.
+
+The blocker: reconciliation before extraction. Right now several domains
+exist in both places:
+
+warranties (10) + warranty-claims (6) in monolith and in
+modules/warranty/
+
+marketing-campaigns (7) in monolith and in modules/marketing/
+
+loyalty-* (18 across three prefixes) in monolith and in
+modules/loyalty/
+
+tax-regions (5) in monolith and in modules/tax/
+
+subscription-licenses (6) in monolith and in
+modules/subscriptions/
+
+Extracting more domains without cleaning this up produces more duplicates and
+makes the ROUTE_POLICIES table ambiguous (which handler is being enforced?).
+
+Next slices in order
+
+RECONCILE-1 — delete the duplicated monolith declarations for the six
+already-extracted domains named above. Verify test suite stays green.
+Should drop routes.ts from 785 → ~730 endpoints in one PR.
+
+E-HR-DASHBOARDS — HR module has 37 endpoints; the monolith likely
+still has HR dashboard handlers (payroll summaries, attendance reports)
+that reference HR data. Audit and either extract or delete.
+
+E-MOBILE — 18 /mobile/* endpoints. This is the technician mobile
+app's facade. It calls existing modules, but the facade itself is not in a
+module. Extract to modules/mobile-facade/.
+
+E-FULFILLMENT — fulfillment-orders, warehouse-nodes, oem-products,
+vendor-catalogs (20+ endpoints). A logical cluster around parts
+fulfillment.
+
+E-TOWING — tow-trucks (6) + towing-requests (5) + loaner-vehicles
+
+loaner-reservations. Roadside-assist cluster.
+
+Estimate: 6–10 PRs to zero routes.ts. Each PR bumps the route policy where
+appropriate on the way out.
+
+Workstream 3 — Feature gaps & integrations
+
+Not touched this session. Still open.
+
+The four gaps the earlier plan called out:
+
+Design-system tokens
+
+Contract versioning + approval
+
+WooCommerce sync
+
+Parts synonyms → AI recommender
+
+Plus the frontend HTTP client seam (WS2 above) shipped in SlClNe #14, but
+no consumer yet uses createRepository(). Every screen still reads
+from mockRepository via useCollection(key). Turning any single screen
+end-to-end against a real endpoint is a small, satisfying slice that would
+prove the seam works before more depend on it.
+
+Workstream 4 — Frontend completeness
+
+Done this session (PR #16): RTL fixes, a11y aria-labels, three guard
+checks (lint:css, lint:a11y, audit scripts), mobile audit clean
+(402/402), fidelity audit ran with characterised misses.
+
+What remains:
+
+~50 designed screens still fall to PendingScreen. First names when
+grouped alphabetically: AIAnalytics, AIAssistant, AdvancedSettings,
+AuditLog, AutomationRules, Backup, BankReconciliation, Branches,
+CRMCalendar, CallCenter, CallCenter.Logs, CustomReports,
+CustomerDetail, CustomerFeedback, CustomerPortal. Some of these
+matter (AuditLog, Backup, Branches, CustomerDetail); others are
+low-signal admin surfaces.
+
+175 spec-only screens fall to PendingScreen. These come from
+SPEC_SCREENS and have no .dc.html design, only a screenshot and a
+templated spec. 36 render through FeatureScreenView because a
+FEATURE_DEF_BY_ROUTE exists for them; the other 175 don't and are
+placeholder-only.
+
+Arabic overrides: 16 / ~258 needed. The mechanism is in place; the
+translation work isn't. Accounting/IFRS wording deliberately deferred to a
+human review pass.
+
+No proper test infrastructure on rebuilt tree beyond the 4 landed test
+files. No component tests, no route tests. Vitest is now installed via
+#14; scaling coverage needs a decision.
+
+CI absent from SlClNe. No .github/workflows/. Everything runs
+locally.
+
+Workstream 5 — CI, quality gates & operations
+
+SALIS-GMS. vitest.config.ts projects: server (node) + client
+(jsdom). Coverage thresholds are low: lines 36%, statements 35%, functions
+19%, branches 23%, coverage.all: false. These need to rise as each
+extraction slice lands.
+
+Scripts wired: typecheck, check, test, test:coverage, lint,
+lint:arch. lint:arch runs scripts/check-architecture.mjs.
+
+SlClNe. No CI configured. No .github/workflows/. Scripts wired:
+dev, build, preview, typecheck, port-design, smoke, test (added
+by #14), lint:css and lint:a11y (added by #16). A minimal GitHub Actions
+workflow that runs typecheck + test + lint:css + lint:a11y on every
+push would prevent the guard scripts from being routed around.
+
+Sorted — what to do next, in order
+
+Ranked by two questions: does this unblock later work? and does it reduce
+a live risk?
+
+1. RECONCILE-1 — delete monolith duplicates for already-extracted domains (SALIS-GMS)
+
+Why first: every remaining E-* slice will silently create a new duplicate
+without this. The ROUTE_POLICIES table is also ambiguous while duplicates
+exist — a MANAGER-only prefix might be reaching a monolith handler,
+not the module one. This is the single blocker.
+
+What to change: delete the six duplicate blocks in server/routes.ts:
+/warranties (10) + /warranty-claims (6), /marketing-campaigns (7),
+/loyalty-programs (6) + /loyalty-accounts (6) + /loyalty-rewards,
+/tax-regions (5), /subscription-licenses (6). Confirm each module already
+covers the same endpoint set (spot-check server/modules/warranty/index.ts
+etc.). Server suite must stay green — every one of these is already covered
+by module tests.
+
+Verify: npm test, then grep '/warranties' server/routes.ts → 0.
+routes.ts line count should drop by ~1,000. ROUTE_POLICIES needs no
+change (prefixes are the same; only the handler location shifts).
+
+2. Role-matrix integration test (SALIS-GMS)
+
+Why: the current routePolicy.test.ts tests mock req/res. It proves
+the middleware behaves as documented; it does not prove the middleware is
+actually reached by every route. An integration test that boots the app with
+each role and hits a representative endpoint per prefix closes that gap.
+
+Pattern to reuse: server/__tests__/rbac-wiring.test.ts shows how a
+supertest-style boot is set up. Extend to loop over roles × prefixes.
+
+3. SlClNe: wire one screen end-to-end against a real endpoint
+
+Why: the HTTP repository is a seam nothing uses. Proving one screen works
+end-to-end (fetch → render → error path) demonstrates the seam and unblocks
+migrating more screens. Small, satisfying.
+
+Suggested first screen: Vehicles.tsx (uses useCollection('vehicles'),
+maps to /vehicles, which is a fully-extracted SALIS-GMS module and has
+GET /vehicles).
+
+4. E-MOBILE — extract the 18 /mobile/* monolith endpoints
+
+Why: biggest single untouched cluster in the monolith. This is the
+technician mobile app's facade. Extracting it makes the front-end story
+coherent — the SlClNe rebuild's mobile screens have an owner.
+
+5. Fill the highest-value PendingScreen surfaces on SlClNe
+
+Why: the guard scripts and mobile-safety are in place, but half the app
+is placeholder. Prioritise: CustomerDetail, AuditLog, Backup,
+Branches, CustomReports.
+
+Further back in the queue
+
+CI on SlClNe (.github/workflows/ci.yml — typecheck, test, lint,
+lint, smoke on merged PRs)
+
+Coverage-threshold ratchet on SALIS-GMS (raise 5 points per slice)
+
+Fill Arabic overrides for accounting/IFRS wording (human review)
+
+WooCommerce sync, contract versioning, parts-synonym AI recommender
+(WS3 named gaps — none started)
+
+Repo consolidation on SALIS-GMS (retire main and the stray claude/*
+root; WS0 in the earlier plan)
+
+Verification for any next slice
+
+SALIS-GMS: npx tsc --noEmit, npx vitest run --project server (must
+stay 241 / 1,487+ passing), npm run lint:arch.
+
+SlClNe: npm run typecheck, npm test (must stay 28/28 passing),
+npm run lint:css, npm run lint:a11y, npm run build, and on
+UI-affecting changes npm run smoke (all ~88 checks pass).
+
+Role-matrix work adds a new integration test that must be part of the
+standard suite.`1
