@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { pushBackHandler } from '@/lib/back-stack'
 import { cn } from '@/lib/cn'
-import { cycleFocus, focusFirst } from '@/lib/focusTrap'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Icon } from './Icon'
 
@@ -34,8 +34,26 @@ export function Drawer({
         onClose()
         return
       }
+      if (e.key !== 'Tab') return
       const el = drawerRef.current
-      if (el) cycleFocus(el, e)
+      if (!el) return
+      const focusable = el.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      )
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
+      }
     },
     [onClose],
   )
@@ -45,13 +63,25 @@ export function Drawer({
     previousFocus.current = document.activeElement as HTMLElement
     document.body.style.overflow = 'hidden'
     document.addEventListener('keydown', handleKeyDown)
-    requestAnimationFrame(() => focusFirst(drawerRef.current))
+    requestAnimationFrame(() => {
+      const el = drawerRef.current
+      if (el) {
+        const first = el.querySelector<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        )
+        first?.focus()
+      }
+    })
     return () => {
       document.body.style.overflow = ''
       document.removeEventListener('keydown', handleKeyDown)
       previousFocus.current?.focus()
     }
   }, [open, handleKeyDown])
+
+  /* Android back closes the drawer before it navigates — the same thing
+   * Escape does above. */
+  useEffect(() => (open ? pushBackHandler(onClose) : undefined), [open, onClose])
 
   if (!open) return null
 
@@ -73,7 +103,10 @@ export function Drawer({
           'relative flex flex-col bg-card shadow-xl',
           width,
           'max-h-full overflow-y-auto',
-          side === 'end' ? 'ms-auto' : 'me-auto',
+          // `fixed inset-0` now spans under the notch and the home indicator,
+          // and the panel is flush against whichever edge it slides in from.
+          'pt-safe-top pb-safe-bottom',
+          side === 'end' ? 'ms-auto pe-safe-end' : 'me-auto ps-safe-start',
           'animate-fade-up motion-reduce:animate-none',
           className,
         )}

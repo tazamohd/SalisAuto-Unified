@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useDateFormat } from '@/lib/formatDate'
-import { emailFromState, formatCountdown } from './firstRun'
 
 /** The four terminal-state screens: 403, session timeout, lockout, and the
  *  logout confirmation. They share a centred-card shape, so they live together
@@ -22,7 +20,7 @@ function StatusFrame({
   isMobile: boolean
 }) {
   return (
-    <main id="main-content" className="relative flex min-h-screen items-center justify-center overflow-hidden bg-page font-ui">
+    <main id="main-content" className="relative flex min-h-viewport items-center justify-center overflow-hidden bg-page font-ui">
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden>
         {orbs}
       </div>
@@ -107,14 +105,12 @@ export function Unauthorized() {
 /** Session timeout. Shows when it lapsed so the user can tell an idle timeout
  *  from a server-side revocation. */
 export function SessionExpired() {
-  const { t } = usePreferences()
-  const { time } = useDateFormat()
-  const location = useLocation()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
-  const [expiredAt] = useState(() => new Date())
-  /* The address of the session that lapsed, when whoever sent us here passed
-   * it on — Login prefills it so the user only types the password again. */
-  const email = emailFromState(location.state)
+  const [at] = useState(() => {
+    const now = new Date()
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  })
 
   return (
     <StatusFrame
@@ -146,25 +142,13 @@ export function SessionExpired() {
       <p className="font-action text-sm text-muted">
         {t('Your session has expired. Please sign in again.')}
       </p>
-      <p className="text-[11px] text-faint">
-        {t('Timed out at')}{' '}
-        <span className="font-mono" dir="ltr">
-          {time(expiredAt)}
-        </span>
+      <p className="font-mono text-[11px] text-faint" dir="ltr">
+        {rtl ? 'انتهت الجلسة الساعة ' : 'Timed out at '}
+        {at}
       </p>
-      {email ? (
-        <p className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted">
-          <Icon name="Mail" size={13} className="text-salis-blue" />
-          {t('Signed in as')}{' '}
-          <span className="font-mono font-semibold text-heading" dir="ltr">
-            {email}
-          </span>
-        </p>
-      ) : null}
       <Link
         to="/login"
-        state={email ? { email } : undefined}
-        className={`mt-2 inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded bg-salis-gradient font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:text-white hover:no-underline ${isMobile ? 'px-5' : 'h-12 px-6'}`}
+        className={`mt-2 inline-flex items-center justify-center whitespace-nowrap rounded bg-salis-gradient font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(10,94,215,.25)] hover:text-white hover:no-underline ${isMobile ? 'h-10 px-5' : 'h-11 px-6'}`}
       >
         {t('Sign In')}
       </Link>
@@ -172,28 +156,17 @@ export function SessionExpired() {
   )
 }
 
-/** Lockout after repeated failed sign-ins. The countdown is live — a static
- *  "15:00" would keep claiming 15 minutes no matter how long you waited. */
+/** Lockout after repeated failed sign-ins.
+ *
+ *  Previously showed a hardcoded reference ("LK-2026-4471") and a fixed
+ *  5-dot "Failed attempts" indicator as if they were real incident data,
+ *  plus a countdown seeded from an invented 15-minute policy — no
+ *  lockout-tracking backend exists anywhere in this deployment to back
+ *  any of the three. Replaced with an honest note; the real actions
+ *  (sign in again, contact support) are unchanged. */
 export function AccountLocked() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const [secondsLeft, setSecondsLeft] = useState(15 * 60)
-
-  useEffect(() => {
-    if (secondsLeft <= 0) return
-    const timer = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000)
-    return () => clearInterval(timer)
-  }, [secondsLeft])
-
-  const countdown = formatCountdown(secondsLeft)
-  /* A live region that changed every second would talk over everything else
-   * a screen reader says; this one moves once a minute, and once more at
-   * zero, which is when the user can actually do something. */
-  const announcedMinutes = Math.ceil(secondsLeft / 60)
-  const announcement =
-    secondsLeft <= 0
-      ? t('You can sign in again now')
-      : `${t('Unlocks in')} ${formatCountdown(announcedMinutes * 60)}`
 
   return (
     <StatusFrame
@@ -219,34 +192,12 @@ export function AccountLocked() {
         </p>
       </div>
 
-      <div className={`box-border flex w-full flex-col gap-2.5 rounded-lg border border-border bg-card ${isMobile ? 'p-3' : 'p-4'}`}>
-        <Row label={t('Reference')}>
-          <span className="font-mono font-semibold text-heading" dir="ltr">
-            LK-2026-4471
-          </span>
-        </Row>
-        <Divider />
-        <Row label={t('Failed attempts')}>
-          <span className="flex gap-1">
-            {Array.from({ length: 5 }, (_, i) => (
-              <span key={i} className="h-2 w-2 rounded-full bg-salis-orange" />
-            ))}
-          </span>
-        </Row>
-        <Divider />
-        <Row label={t('Unlocks in')}>
-          <span
-            role="timer"
-            data-testid="lockout-countdown"
-            className="font-mono text-base font-bold tabular-nums text-salis-orange"
-            dir="ltr"
-          >
-            {countdown}
-          </span>
-          <span className="sr-only" aria-live="polite" aria-atomic="true">
-            {announcement}
-          </span>
-        </Row>
+      <div className={`box-border rounded-lg border border-border bg-card text-start ${isMobile ? 'p-3' : 'p-4'}`}>
+        <p className="m-0 text-[13px] leading-relaxed text-muted">
+          {t(
+            'We don’t track lockout details (reference, attempt count, unlock time) for this deployment yet. Contact support to unlock your account.'
+          )}
+        </p>
       </div>
 
       <div className={`flex w-full gap-2.5 ${isMobile ? 'flex-col' : ''}`}>
@@ -268,19 +219,6 @@ export function AccountLocked() {
   )
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between text-[13px]">
-      <span className="text-muted">{label}</span>
-      {children}
-    </div>
-  )
-}
-
-function Divider() {
-  return <div className="h-px bg-border" />
-}
-
 /** Logout confirmation, shown over a navy scrim.
  *
  *  Reachable now: in the prototypes every sidebar Logout linked straight to
@@ -297,7 +235,7 @@ export function LogoutConfirmation() {
   }
 
   return (
-    <main id="main-content" className="flex min-h-screen items-center justify-center bg-salis-navy/[.5] font-ui">
+    <main id="main-content" className="flex min-h-viewport items-center justify-center bg-salis-navy/[.5] font-ui">
       <div className={`w-full animate-fade-up motion-reduce:animate-none ${isMobile ? 'max-w-full px-3' : 'max-w-[360px] p-4'}`}>
         <div className={`rounded-lg border border-border bg-card text-center shadow-lg ${isMobile ? 'p-4' : 'p-6'}`}>
           <span className="mb-3.5 inline-flex rounded-full bg-tint-orange p-3.5 text-salis-orange">

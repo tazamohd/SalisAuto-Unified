@@ -143,3 +143,14 @@ Agent B's scan re-checks this against the unified tree; its findings are in
 - **Default branch:** `main`
 - Source repositories and the original `SlClNe` and `SALIS-GMS` folders are untouched
   read-only migration sources. Nothing in them was deleted, reset, cleaned or renamed.
+
+---
+
+## 6. Addendum 2026-09-20 — second sync
+
+The account now lists **19** repositories (three new since this inventory: `aistudio`,
+`sitestest`, and `GOO`, which was empty on 2026-09-05 and now holds the Agent Company Map).
+Four repositories moved after the first pass: `SlClNe` (324 commits on `main`), `sicine`
+(one PR), `SALIS-GMS` (three new branches) and `salisco-site` (rebuilt on Next.js). All of it
+is now in this repository. The per-repository disposition, the branch map and the delete list
+are in `CONSOLIDATION_2026-09-20.md`; the README's layout table is current.

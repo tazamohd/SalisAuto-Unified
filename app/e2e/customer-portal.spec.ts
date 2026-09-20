@@ -10,7 +10,12 @@ test.describe('Customer Portal (Golden Path 19)', () => {
     test('customer portal dashboard loads with the active job and the garage', async ({ page }) => {
       await gotoReady(page, '/customer-portal')
       const text = await bodyText(page)
-      expect(text).toContain('Khalid Al-Amri')
+      /* The demo customer is Ahmed Al-Rashid, and the active job below is his:
+       * `A3F8B2C1` is the Toyota Camry the design's board has in the workshop.
+       * They agree on purpose — the login used to be a Khalid who matched no
+       * `customers` row, so the portal greeted one person and showed another's
+       * car. */
+      expect(text).toContain('Ahmed Al-Rashid')
       expect(text).toContain('Active Service')
       expect(text).toContain('A3F8B2C1')
       expect(text).toContain('My Vehicles')
@@ -30,11 +35,17 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       expect(text).toContain('My Vehicles')
     })
 
-    test('customer app garage loads', async ({ page }) => {
+    /* "Add Vehicle" is deliberately gone: `vehicles` grants `customer` `v` and
+     * no create, so the button could only ever navigate to the route it was
+     * already on — which is exactly what it did. The screen now names who
+     * registers a vehicle instead, and this asserts that sentence rather than
+     * the label of a control that did nothing. */
+    test('customer app garage loads and says who registers a vehicle', async ({ page }) => {
       await gotoReady(page, '/customer-app/garage')
       const text = await bodyText(page)
       expect(text).toContain('My Garage')
-      expect(text).toContain('Add Vehicle')
+      expect(text).toContain('Vehicles are registered by the workshop')
+      await expect(page.getByRole('button', { name: 'Add Vehicle' })).toHaveCount(0)
     })
 
     test('customer app appointments loads', async ({ page }) => {
@@ -49,29 +60,41 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       const text = await bodyText(page)
       expect(text).toContain('Active Service')
       expect(text).toContain('Progress')
-      expect(text).toContain('Vehicle Checked In')
+      /* The timeline is wired to the real job stage (BLK-004): it renders
+       * all six real workshop stages from WorkflowStepper.ts, not the old
+       * fixture's invented "Vehicle Checked In" wording. "Check-In" is
+       * always present as the first rail step regardless of which stage
+       * the seeded active job is actually on. */
+      expect(text).toContain('Check-In')
     })
 
-    test('customer app wallet loads with balance', async ({ page }) => {
+    test('customer app wallet has no data source yet', async ({ page }) => {
       await gotoReady(page, '/customer-app/wallet')
       const text = await bodyText(page)
-      expect(text).toContain('Balance')
-      expect(text).toContain('SAR 850.00')
-      expect(text).toContain('Transactions')
+      /* No wallet/balance/ledger backend exists (BLK-004): the previous
+       * three invented transactions and their summed "SAR 850.00" balance
+       * are gone, replaced with an honest gap state. */
+      expect(text).toContain('Wallet')
+      expect(text).toContain('Wallet not available yet')
     })
 
-    test('customer app orders loads', async ({ page }) => {
+    test('customer app orders has no data source yet', async ({ page }) => {
       await gotoReady(page, '/customer-app/orders')
       const text = await bodyText(page)
       expect(text).toContain('My Orders')
-      expect(text).toContain('ORD-0042')
+      /* No order/catalog backend exists (BLK-004): the previous invented
+       * "ORD-0042" row is gone, replaced with an honest gap state. */
+      expect(text).toContain('Order history not available yet')
     })
 
-    test('customer app notifications loads', async ({ page }) => {
+    test('customer app notifications has no data source yet', async ({ page }) => {
       await gotoReady(page, '/customer-app/notifications')
       const text = await bodyText(page)
       expect(text).toContain('Notifications')
-      expect(text).toContain('Service Update')
+      /* No notification feed/delivery backend exists (BLK-004): the
+       * previous invented "Service Update" row is gone, replaced with an
+       * honest gap state. */
+      expect(text).toContain('Notifications not available yet')
     })
 
     test('customer app profile loads', async ({ page }) => {
@@ -112,10 +135,12 @@ test.describe('Customer portal lifecycle', () => {
     await gotoReady(page, '/customer-app/service-tracking')
     expect(await bodyText(page)).toContain('Active Service')
 
+    // No wallet/order backend exists (BLK-004) — the honest gap state, not
+    // the old fixture's invented balance and order number.
     await gotoReady(page, '/customer-app/wallet')
-    expect(await bodyText(page)).toContain('SAR 850.00')
+    expect(await bodyText(page)).toContain('Wallet not available yet')
 
     await gotoReady(page, '/customer-app/orders')
-    expect(await bodyText(page)).toContain('ORD-0042')
+    expect(await bodyText(page)).toContain('Order history not available yet')
   })
 })

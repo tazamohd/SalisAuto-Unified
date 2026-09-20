@@ -50,6 +50,18 @@ function get(url: string, token?: string) {
   })
 }
 
+function patch(url: string, body: unknown, token?: string) {
+  return app.inject({
+    method: 'PATCH',
+    url: `/api/v1${url}`,
+    headers: {
+      'content-type': 'application/json',
+      ...(token ? { authorization: `Bearer ${token}` } : {}),
+    },
+    payload: JSON.stringify(body ?? {}),
+  })
+}
+
 async function login(email: string, password = PASSWORD) {
   return post('/auth/login', { email, password })
 }
@@ -380,6 +392,100 @@ describe('GET /auth/me', () => {
   })
 })
 
+describe('PATCH /auth/me', () => {
+  it("updates the caller's own name and nothing else", async () => {
+    const session = (await login('owner@salisauto.sa')).json()
+    const res = await patch('/auth/me', { name: '  Khalid Al-Salis  ' }, session.accessToken)
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json().user.name).toBe('Khalid Al-Salis')
+
+    // Persisted, not just echoed back.
+    const again = (await get('/auth/me', session.accessToken)).json()
+    expect(again.user.name).toBe('Khalid Al-Salis')
+
+    // Restore the seed name so later tests reading it aren't surprised.
+    await patch('/auth/me', { name: 'Khalid Al-Salis' }, session.accessToken)
+  })
+
+  it('rejects a blank name and refuses without a token', async () => {
+    const session = (await login('manager@salisauto.sa', OTHER_PASSWORD)).json()
+    const blank = await patch('/auth/me', { name: '   ' }, session.accessToken)
+    expect(blank.statusCode).toBe(400)
+    expect((await patch('/auth/me', { name: 'Someone' })).statusCode).toBe(401)
+  })
+})
+
+describe('POST /auth/change-password', () => {
+  it("changes the caller's password and signs every device out", async () => {
+    const email = 'manager@salisauto.sa'
+    const live = (await login(email, OTHER_PASSWORD)).json()
+    const other = (await login(email, OTHER_PASSWORD)).json()
+
+    const next = 'a-different-and-also-quite-long-password'
+    const done = await post(
+      '/auth/change-password',
+      { currentPassword: OTHER_PASSWORD, newPassword: next },
+      live.accessToken,
+    )
+    expect(done.statusCode, done.body).toBe(200)
+
+    // Every session opened before the change is dead, including the one that
+    // made the request.
+    expect((await post('/auth/refresh', { refreshToken: live.refreshToken })).statusCode).toBe(401)
+    expect((await post('/auth/refresh', { refreshToken: other.refreshToken })).statusCode).toBe(401)
+
+    // The old password no longer works, the new one does.
+    expect((await login(email, OTHER_PASSWORD)).statusCode).toBe(401)
+    expect((await login(email, next)).statusCode).toBe(200)
+
+    // Restore the seed password so later tests logging in as this role aren't
+    // surprised, using the same self-service route just proven to work.
+    const restored = (await login(email, next)).json()
+    const revert = await post(
+      '/auth/change-password',
+      { currentPassword: next, newPassword: OTHER_PASSWORD },
+      restored.accessToken,
+    )
+    expect(revert.statusCode, revert.body).toBe(200)
+  })
+
+  it('refuses a wrong current password without revoking anything', async () => {
+    const email = 'tech@salisauto.sa'
+    const live = (await login(email)).json()
+
+    const wrong = await post(
+      '/auth/change-password',
+      { currentPassword: 'not-the-real-password', newPassword: 'irrelevant-but-long-enough' },
+      live.accessToken,
+    )
+    expect(wrong.statusCode).toBe(400)
+    expect(wrong.json().error.field).toBe('current')
+
+    // The session the wrong attempt was made from is still alive.
+    expect((await get('/auth/me', live.accessToken)).statusCode).toBe(200)
+    // And the real password still works.
+    expect((await login(email)).statusCode).toBe(200)
+  })
+
+  it('enforces the password policy on the new password', async () => {
+    const live = (await login('tech@salisauto.sa')).json()
+    const weak = await post(
+      '/auth/change-password',
+      { currentPassword: PASSWORD, newPassword: 'short' },
+      live.accessToken,
+    )
+    expect(weak.statusCode).toBe(400)
+    expect(weak.json().error.field).toBe('next')
+    expect(weak.json().error.message).toMatch(/at least 12/)
+  })
+
+  it('refuses without a token', async () => {
+    expect(
+      (await post('/auth/change-password', { currentPassword: 'x', newPassword: 'y' })).statusCode,
+    ).toBe(401)
+  })
+})
+
 describe('one-time codes', () => {
   it('issues a code, keeps only its digest and verifies it once', async () => {
     const destination = '+966550000111'
@@ -481,6 +587,186 @@ describe('password recovery', () => {
     expect((await login(email, next)).statusCode).toBe(200)
     // And the recovery token is spent.
     expect((await post('/auth/reset-password', { token, password: next })).statusCode).toBe(400)
+  })
+})
+
+describe('POST /admin/staff — garage-employee accounts (Phase A)', () => {
+  async function ownerToken() {
+    return (await login('owner@salisauto.sa')).json().accessToken as string
+  }
+
+  it('creates a staff account directly, active immediately, with a one-time password', async () => {
+    const token = await ownerToken()
+    const email = `direct-${Date.now()}@salisauto.sa`
+    const response = await post(
+      '/admin/staff',
+      { name: 'Direct Hire', email, role: 'parts', mode: 'direct' },
+      token,
+    )
+    expect(response.statusCode, response.body).toBe(201)
+    const body = response.json()
+    expect(body.mode).toBe('direct')
+    expect(body.user.role).toBe('parts')
+    expect(body.temporaryPassword).toBeTypeOf('string')
+    expect(body.temporaryPassword.length).toBeGreaterThanOrEqual(12)
+
+    // The password works, and it works right away — no separate activation.
+    const signIn = await login(email, body.temporaryPassword)
+    expect(signIn.statusCode, signIn.body).toBe(200)
+    expect(signIn.json().user.role).toBe('parts')
+  })
+
+  it('invites a staff account, which cannot sign in until the invite is accepted', async () => {
+    const token = await ownerToken()
+    const email = `invite-${Date.now()}@salisauto.sa`
+    const response = await post(
+      '/admin/staff',
+      { name: 'Invited Hire', email, role: 'technician', mode: 'invite' },
+      token,
+    )
+    expect(response.statusCode, response.body).toBe(201)
+    expect(response.json().mode).toBe('invite')
+    expect(response.json().expiresAt).toBeTypeOf('string')
+
+    // Nothing usable exists yet: there is no password, so login fails rather
+    // than succeeding on none.
+    expect((await login(email, 'anything-at-all')).statusCode).toBe(401)
+
+    const inviteToken = codes.codeFor(email)
+    expect(inviteToken).toBeTypeOf('string')
+
+    const preview = await get(`/auth/invite/${inviteToken}`)
+    expect(preview.statusCode, preview.body).toBe(200)
+    expect(preview.json().email).toBe(email)
+    expect(preview.json().name).toBe('Invited Hire')
+
+    const weak = await post(`/auth/invite/${inviteToken}/accept`, { password: 'short' })
+    expect(weak.statusCode).toBe(400)
+
+    const newPassword = 'a-brand-new-and-quite-long-password'
+    const accepted = await post(`/auth/invite/${inviteToken}/accept`, { password: newPassword })
+    expect(accepted.statusCode, accepted.body).toBe(200)
+
+    // Spent: a second accept on the same link fails.
+    expect((await post(`/auth/invite/${inviteToken}/accept`, { password: newPassword })).statusCode).toBe(400)
+
+    const signIn = await login(email, newPassword)
+    expect(signIn.statusCode, signIn.body).toBe(200)
+    expect(signIn.json().user.role).toBe('technician')
+  })
+
+  it('refuses a role this endpoint may not create', async () => {
+    const token = await ownerToken()
+    for (const role of ['owner', 'superadmin', 'customer', 'supplier', 'test']) {
+      const response = await post(
+        '/admin/staff',
+        { name: 'X', email: `refused-${role}@salisauto.sa`, role, mode: 'direct' },
+        token,
+      )
+      expect(response.statusCode, `${role} → ${response.body}`).toBe(400)
+      expect(response.json().error.field).toBe('role')
+    }
+  })
+
+  it('refuses an email already in use', async () => {
+    const token = await ownerToken()
+    const response = await post(
+      '/admin/staff',
+      { name: 'Duplicate', email: 'owner@salisauto.sa', role: 'parts', mode: 'direct' },
+      token,
+    )
+    expect(response.statusCode).toBe(409)
+  })
+
+  it('is refused for a role without admin:c — the matrix gives manager view-only', async () => {
+    const managerToken = (await login('manager@salisauto.sa', OTHER_PASSWORD)).json().accessToken
+    const response = await post(
+      '/admin/staff',
+      { name: 'X', email: `manager-attempt-${Date.now()}@salisauto.sa`, role: 'parts', mode: 'direct' },
+      managerToken,
+    )
+    expect(response.statusCode).toBe(403)
+  })
+
+  it('lists the organization’s staff — readable by manager, excludes customers', async () => {
+    const managerToken = (await login('manager@salisauto.sa', OTHER_PASSWORD)).json().accessToken
+    const response = await get('/admin/staff', managerToken)
+    expect(response.statusCode, response.body).toBe(200)
+    const roles = (response.json().users as { role: string }[]).map((u) => u.role)
+    expect(roles).toContain('owner')
+    expect(roles).not.toContain('customer')
+  })
+})
+
+describe('POST /customers/:id/portal-access — staff-granted customer login (Phase B)', () => {
+  async function ownerToken() {
+    return (await login('owner@salisauto.sa')).json().accessToken as string
+  }
+
+  async function createCustomer(token: string, email?: string) {
+    const response = await post(
+      '/customers',
+      {
+        name: 'Portal Access Test Customer',
+        phone: `+9665${Math.floor(Math.random() * 1e8)}`,
+        ...(email ? { email } : {}),
+      },
+      token,
+    )
+    expect(response.statusCode, response.body).toBe(201)
+    return response.json()._id as string
+  }
+
+  it('grants a login, leaving the public self-signup path untouched', async () => {
+    const token = await ownerToken()
+    const email = `pac-${Date.now()}@example.com`
+    const customerId = await createCustomer(token, email)
+
+    const response = await post(`/customers/${customerId}/portal-access`, {}, token)
+    expect(response.statusCode, response.body).toBe(201)
+    expect(response.json().user.role).toBe('customer')
+    expect(response.json().expiresAt).toBeTypeOf('string')
+
+    // No password yet: login fails until the invite is accepted.
+    expect((await login(email, 'anything-at-all')).statusCode).toBe(401)
+
+    const inviteToken = codes.codeFor(email)
+    const newPassword = 'a-brand-new-and-quite-long-password'
+    const accepted = await post(`/auth/invite/${inviteToken}/accept`, { password: newPassword })
+    expect(accepted.statusCode, accepted.body).toBe(200)
+
+    const signIn = await login(email, newPassword)
+    expect(signIn.statusCode, signIn.body).toBe(200)
+    expect(signIn.json().user.role).toBe('customer')
+
+    // The public self-signup route is unaffected by any of this.
+    expect((await post('/public/customers/register', {
+      garageId: SEED.orgId,
+      name: 'Someone Else',
+      phone: `+9665${Math.floor(Math.random() * 1e8)}`,
+      email: `unaffected-${Date.now()}@example.com`,
+      password: 'a-perfectly-fine-password',
+    })).statusCode).toBe(202)
+  })
+
+  it('refuses a customer with no email on file', async () => {
+    const token = await ownerToken()
+    const customerId = await createCustomer(token)
+    const response = await post(`/customers/${customerId}/portal-access`, {}, token)
+    expect(response.statusCode).toBe(400)
+  })
+
+  it('refuses to grant access twice', async () => {
+    const token = await ownerToken()
+    const customerId = await createCustomer(token, `pac-${Date.now()}@example.com`)
+    expect((await post(`/customers/${customerId}/portal-access`, {}, token)).statusCode).toBe(201)
+    expect((await post(`/customers/${customerId}/portal-access`, {}, token)).statusCode).toBe(409)
+  })
+
+  it('404s for a customer that does not exist', async () => {
+    const token = await ownerToken()
+    const response = await post('/customers/not-a-real-id/portal-access', {}, token)
+    expect(response.statusCode).toBe(404)
   })
 })
 

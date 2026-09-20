@@ -4,7 +4,7 @@ import type { ComponentType } from 'react'
 import { SCREENS } from '@/data/generated/screens'
 import { SPEC_SCREENS } from '@/data/generated/spec-screens'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
-import { RequireAccess, ScreenSkeleton } from './RequireAccess'
+import { RequireAccess } from './RequireAccess'
 import { PendingScreen } from '@/screens/PendingScreen'
 import {
   composeScreens,
@@ -19,19 +19,6 @@ import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
 import { FeatureScreenView } from '@/screens/feature/FeatureScreenView'
 import { FEATURE_DEF_BY_ROUTE } from '@/screens/feature/definitions'
-import redirectTable from '../../route-redirects.json'
-
-/** Routes that hand off to a canonical screen (`route-redirects.json`, shared
- *  with the registry generator and the smoke runner). A loser renders
- *  `<Navigate replace>` so the back button never lands on it. */
-const REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(redirectTable).filter(([key]) => key.startsWith('/'))
-) as Record<string, string>
-
-function redirectFor(route: string) {
-  const to = REDIRECTS[route]
-  return to ? <Navigate to={to} replace /> : null
-}
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -140,7 +127,7 @@ const APP_SCREENS: Record<string, ComponentType> = {
   InvoiceDetail: lazyNamed(() => import('@/screens/finance/InvoiceDetail'), 'InvoiceDetail'),
   InvoiceCreate: lazyNamed(() => import('@/screens/finance/InvoiceCreate'), 'InvoiceCreate'),
   Payments: lazyNamed(() => import('@/screens/finance/Payments'), 'Payments'),
-  Inventory: lazyNamed(() => import('@/screens/inventory/InventoryScreen'), 'Inventory'),
+  Inventory: lazyNamed(() => import('@/screens/feature/Inventory'), 'Inventory'),
   Customers: lazyNamed(() => import('@/screens/registry/Registries'), 'Customers'),
   Vehicles: lazyNamed(() => import('@/screens/registry/Registries'), 'Vehicles'),
   Estimates: lazyNamed(() => import('@/screens/registry/Registries'), 'Estimates'),
@@ -150,14 +137,12 @@ const APP_SCREENS: Record<string, ComponentType> = {
   // Dotted design names map to sub-routes like /parts-network/requests.
   PartsNetwork: lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkDashboard'),
   'PartsNetwork.Requests': lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkRequests'),
-  'PartsNetwork.Quotations': lazyNamed(() => import('@/screens/network/Procurement'), 'PartsNetworkQuotations'),
+  'PartsNetwork.Quotations': lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkQuotations'),
   'PartsNetwork.Orders': lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkOrders'),
   'PartsNetwork.Members': lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkMembers'),
   'PartsNetwork.Incoming': lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkIncoming'),
-  'PartsNetwork.SendRequest': lazyNamed(() => import('@/screens/network/Procurement'), 'PartsNetworkSendRequest'),
-  PartsSupplyNetwork: lazyNamed(() => import('@/screens/network/Procurement'), 'PartsSupplyNetwork'),
-  ProcurementPortal: lazyNamed(() => import('@/screens/network/Procurement'), 'ProcurementPortal'),
-  'ProcurementPortal.Requisitions': lazyNamed(() => import('@/screens/network/Procurement'), 'ProcurementRequisitions'),
+  'PartsNetwork.SendRequest': lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsNetworkSendRequest'),
+  PartsSupplyNetwork: lazyNamed(() => import('@/screens/network/PartsNetwork'), 'PartsSupplyNetwork'),
   ChartOfAccounts: lazyNamed(() => import('@/screens/accounting/Accounting'), 'ChartOfAccounts'),
   JournalEntries: lazyNamed(() => import('@/screens/accounting/Accounting'), 'JournalEntries'),
   Expenses: lazyNamed(() => import('@/screens/accounting/Accounting'), 'Expenses'),
@@ -186,6 +171,17 @@ const APP_SCREENS: Record<string, ComponentType> = {
   NotificationCenter: lazyNamed(() => import('@/screens/admin/NotificationCenter'), 'NotificationCenter'),
   GlobalSearch: lazyNamed(() => import('@/screens/admin/GlobalSearch'), 'GlobalSearch'),
   AuditLog: lazyNamed(() => import('@/screens/admin/AuditLog'), 'AuditLog'),
+}
+
+/** F-024: implemented in `network/Procurement.tsx` (not a `screens/domains/`
+ *  file `portals.ts` owns), but PortalShell — a single-audience door with a
+ *  narrow nav — is the correct chrome, the same as the customer/technician/
+ *  supplier portals. Split out of `APP_SCREENS` so this pair can carry a
+ *  shell the rest of that map does not, rather than adding a per-screen
+ *  override to `asDomain`. */
+const PROCUREMENT_PORTAL_SCREENS: Record<string, ComponentType> = {
+  ProcurementPortal: lazyNamed(() => import('@/screens/network/Procurement'), 'ProcurementPortal'),
+  'ProcurementPortal.Requisitions': lazyNamed(() => import('@/screens/network/Procurement'), 'ProcurementRequisitions'),
 }
 
 /** Customer-app screens. Rendered in `CustomerAppShell`, not `AppShell`. */
@@ -217,10 +213,14 @@ const asDomain = (
     Object.entries(screens).map(([name, component]) => [name, { component, shell, ungated }])
   )
 
-const SCREEN_ENTRIES = composeScreens({
+/** Every screen's resolved entry — the chrome and gating each route actually
+ *  gets. Exported for `tests/unit/route-shells.test.ts`, which compares it
+ *  against what the domain barrels declare. */
+export const SCREEN_ENTRIES = composeScreens({
   'legacy:auth': asDomain(PUBLIC_SCREENS, null, true),
   'legacy:customer-app': asDomain(CUSTOMER_APP_SCREENS, CustomerAppShell),
   'legacy:app': asDomain(APP_SCREENS, undefined),
+  'legacy:procurement-portal': asDomain(PROCUREMENT_PORTAL_SCREENS, PortalShell),
   'auth-extra': lazyBarrel(
     () => import('@/screens/domains/auth-extra'),
     ['Register', 'SSOLogin', 'SocialLogin', 'RoleSelection', 'WorkspaceSelection', 'OrganizationSelection', 'ProfileCompletion', 'InviteAcceptance', 'Onboarding'],
@@ -235,6 +235,8 @@ const SCREEN_ENTRIES = composeScreens({
   workshop: lazyBarrel(() => import('@/screens/domains/workshop'), [
     'JobCardDetail',
     'ApprovalInbox',
+    'DeclinedJobs',
+    'CannedJobs',
     'EstimateDetail',
     'AppointmentCalendar',
     'TechnicianSchedule',
@@ -249,6 +251,8 @@ const SCREEN_ENTRIES = composeScreens({
     'Vehicle-Inspections',
     'Fleet-Tracking',
     'Towing-Assistance',
+    'Loaner-Vehicles',
+    'Towing-Services',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',
@@ -327,6 +331,8 @@ const SCREEN_ENTRIES = composeScreens({
     'Neural-Network-Prediction',
     'Smart-Parts-Recommendations',
     'Intelligent-Price-Optimizer',
+    'Voice-Commands',
+    'Voice-Command-Interface',
   ]),
   'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [
@@ -372,7 +378,8 @@ const SCREEN_ENTRIES = composeScreens({
     () => import('@/screens/domains/portals'),
     [
       'TechnicianPortal', 'TechnicianPortal.JobDetail', 'CustomerPortal', 'CustomerPortal.Booking',
-      'SupplierPortal', 'SupplierPortal.Orders', 'KioskCheckIn',
+      'HealthCheckReport',
+      'SupplierPortal', 'SupplierPortal.Orders',
       'Client-Portal-Dashboard', 'Client-Portal-Vehicles', 'Client-Portal-Appointments',
       'Client-Portal-Invoices', 'Client-Portal-Profile', 'Client-Portal-Service-History',
       'Client-Portal-Live-Tracking', 'Client-Portal-Reminders', 'Client-Portal-Review-Chat',
@@ -391,6 +398,21 @@ const SCREEN_ENTRIES = composeScreens({
     ],
     { shell: PortalShell }
   ),
+  /* The kiosk is the one screen in this barrel that is not a portal.
+   *
+   *  `domains/portals.ts` already declares it `shell: null`, and its own
+   *  docstring says it "renders fullscreen with no sidebar or topbar" — but
+   *  `lazyBarrel` reads only `.component` from a barrel and applies its own
+   *  `meta` to every name, so that declaration was discarded and the kiosk drew
+   *  `PortalShell`. On a terminal in the reception area that shell puts the
+   *  signed-in receptionist's name, their role and a Logout button in front of
+   *  whoever walks up to it.
+   *
+   *  A separate call rather than a per-screen override in `lazyBarrel`: the
+   *  barrel is loaded lazily and its shell cannot be read at route-build time
+   *  without giving up the code split. `tests/unit/route-shells.test.ts` is what
+   *  keeps the two declarations from drifting apart again. */
+  kiosk: lazyBarrel(() => import('@/screens/domains/portals'), ['KioskCheckIn'], { shell: null }),
   website: lazyBarrel(
     () => import('@/screens/domains/website'),
     [
@@ -402,26 +424,34 @@ const SCREEN_ENTRIES = composeScreens({
       'PublicPortal.Blog',
       'PublicPortal.BookDemo',
       'PublicPortal.Careers',
+      'PublicPortal.CompanyStory',
+      'PublicPortal.ComparePlans',
       'PublicPortal.Contact',
       'PublicPortal.CRM',
       'PublicPortal.CustomerPortal',
       'PublicPortal.FAQ',
       'PublicPortal.Features',
       'PublicPortal.Fleet',
+      'PublicPortal.GettingStarted',
       'PublicPortal.Industries',
       'PublicPortal.Insurance',
       'PublicPortal.Integrations',
       'PublicPortal.Loans',
-      'PublicPortal.Marketplace',
       'PublicPortal.MiniERP',
+      'PublicPortal.PartsAccessories',
+      'PublicPortal.DealsOffers',
+      'PublicPortal.Platform',
       'PublicPortal.Pricing',
       'PublicPortal.Products',
       'PublicPortal.RequestDemo',
       'PublicPortal.Resources',
+      'PublicPortal.RoiCalculator',
+      'PublicPortal.Security',
       'PublicPortal.Services',
       'PublicPortal.Solutions',
       'PublicPortal.SpareParts',
       'PublicPortal.SupplierPortal',
+      'PublicPortal.SupplyChain',
       'PublicPortal.Support',
       'PublicPortal.TechnicianPortal',
       'PublicPortal.Workshop',
@@ -505,8 +535,6 @@ export function AppRoutes() {
 
         {SCREENS.map((screen) => {
           const entry = SCREEN_ENTRIES[screen.name]
-          const redirect = redirectFor(screen.route)
-          if (redirect) return <Route key={screen.name} path={screen.route} element={redirect} />
 
           // Ungated screens render outside RequireAccess entirely rather than
           // passing a flag through it: the guard redirects anyone without a
@@ -521,9 +549,7 @@ export function AppRoutes() {
                 element={
                   UngatedShell ? (
                     <UngatedShell>
-                      <Suspense fallback={<ScreenSkeleton />}>
-                        <Ungated />
-                      </Suspense>
+                      <Ungated />
                     </UngatedShell>
                   ) : (
                     <Ungated />
@@ -552,8 +578,6 @@ export function AppRoutes() {
             entry exist and PendingScreen names what to build from. Screens that
             do have a design are already routed above. */}
         {SPEC_SCREENS.filter((spec) => !spec.designScreen).map((spec) => {
-          const redirect = redirectFor(spec.route)
-          if (redirect) return <Route key={spec.id} path={spec.route} element={redirect} />
           const def = FEATURE_DEF_BY_ROUTE.get(spec.route)
           // A domain that has built the real screen outranks both the kit and the
           // placeholder — that is how a feature-map route graduates.

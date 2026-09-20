@@ -17,49 +17,7 @@ import {
   arabicStateFrom,
   classNameTokens,
   layoutFacts,
-  stateFacts,
 } from '../../scripts/lib/screen-facts.mjs'
-
-describe('the async-state detectors', () => {
-  it('credit a screen that branches on the query itself', () => {
-    const src = `
-      const { data, isLoading, isError, error } = useCollection('jobs')
-      if (isLoading) return <Loading />
-      if (isError) return <ErrorState description={error?.message} />
-      if (data.length === 0) return <EmptyState />
-    `
-    expect(stateFacts(src)).toMatchObject({ loading: true, error: true, empty: true, success: false })
-  })
-
-  it('credit all three to a screen rendered through a state frame', () => {
-    for (const frame of ['ScreenFrame', 'ListPage', 'DetailPage', 'FeatureScreenView']) {
-      expect(stateFacts(`return <${frame} title="X" query={q}>{body}</${frame}>`)).toMatchObject({
-        loading: true,
-        error: true,
-        empty: true,
-      })
-    }
-  })
-
-  it('does not credit a screen with none of it', () => {
-    expect(stateFacts(`export function Static() { return <table>{ROWS.map(r => <tr />)}</table> }`)).toEqual({
-      loading: false,
-      error: false,
-      empty: false,
-      success: false,
-    })
-  })
-
-  it('reads success feedback from a toast, however the hook is destructured', () => {
-    expect(stateFacts(`const toast = useToast(); toast.show({ title: 'Saved' })`).success).toBe(true)
-    expect(stateFacts(`const { show } = useToast(); show({ title: 'Saved' })`).success).toBe(true)
-    expect(stateFacts(`const toast = useToast(); await toast.promise(save(), copy)`).success).toBe(true)
-  })
-
-  it('does not count a toast hook that is imported but never raised', () => {
-    expect(stateFacts(`const toast = useToast()`).success).toBe(false)
-  })
-})
 import { scanFile } from '../../scripts/lib/i18n-scan.mjs'
 
 describe('classNameTokens', () => {
@@ -121,6 +79,30 @@ describe('the tablet-breakpoint detector', () => {
     ['flex', 'no breakpoint at all'],
   ])('does not count %s (%s)', (cls) => {
     expect(layoutFacts(`<a className="${cls}" />`).tabletBreakpoints).toBe(false)
+  })
+
+  // The public landing carries its breakpoints in a stylesheet it imports, not
+  // in Tailwind variants. A Tailwind-only detector called that screen — which
+  // reflows at 900px, 860px and 760px — a page with no tablet layout at all.
+  it.each([
+    ['@media (max-width:860px){.a{display:none}}', 'a max-width inside the range'],
+    ['@media (min-width: 768px) { .a { display: grid } }', 'a min-width at the boundary'],
+    ['@media screen and (max-width:1024px){.a{gap:0}}', 'a compound query at the top of the range'],
+  ])('counts a stylesheet with %s (%s)', (css) => {
+    expect(layoutFacts('<a className="flex" />', css).tabletBreakpoints).toBe(true)
+  })
+
+  it.each([
+    ['@media (max-width:520px){.a{display:none}}', 'below the tablet range'],
+    ['@media (min-width:1280px){.a{display:none}}', 'above the tablet range'],
+    ['@media (prefers-reduced-motion:reduce){.a{animation:none}}', 'not a width query'],
+    ['', 'no stylesheet offered'],
+  ])('does not count a stylesheet with %s (%s)', (css) => {
+    expect(layoutFacts('<a className="flex" />', css).tabletBreakpoints).toBe(false)
+  })
+
+  it('keeps the Tailwind answer when no stylesheet is passed at all', () => {
+    expect(layoutFacts('<a className="md:flex" />').tabletBreakpoints).toBe(true)
   })
 })
 

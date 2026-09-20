@@ -1,29 +1,28 @@
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
-import { PageHeader, type PageHeaderProps } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useNotifications } from '@/data/useNotifications'
-import { CommandPalette, useGlobalSearch } from './CommandPalette'
-import { CountBadge } from './Topbar'
+import { GlobalSearchPalette, useGlobalSearch } from './GlobalSearch'
 
 /** Mobile chrome: 56px header with the drawer trigger, user chip and controls.
  *
  *  The design's mobile screens are not narrow desktop screens — the header is
  *  a different composition (hamburger + avatar + name, no search box), padding
- *  drops 24px → 16px, and the body scrolls in a `100vh - 56px` container rather
- *  than the page. `AppShell` renders this instead of the sidebar below 860px. */
+ *  drops 24px → 16px, and the body scrolls in a viewport-height container
+ *  (`h-viewport`, i.e. `100dvh`) below the header rather than the page.
+ *  `AppShell` renders this instead of the sidebar below 860px. */
 export function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
   const { t, theme, toggleTheme } = usePreferences()
   const { userName } = useSession()
-  const navigate = useNavigate()
   const { open: searchOpen, setOpen: setSearchOpen } = useGlobalSearch()
-  const { unread } = useNotifications()
 
   return (
-    <header className="relative z-[5] flex h-14 flex-shrink-0 items-center gap-2 border-b border-border bg-sidebar px-3 shadow-sm">
+    /* `h-topbar-safe` + `pt-safe-top` keeps the 56px bar 56px tall and pushes it
+       clear of the status bar / notch, rather than letting the inset eat into
+       the row. The horizontal padding folds the design's 12px into the same
+       calc so a landscape notch can't sit on the menu button. */
+    <header className="relative z-[5] flex h-topbar-safe flex-shrink-0 items-center gap-2 border-b border-border bg-sidebar pt-safe-top shadow-sm ps-[calc(0.75rem+var(--safe-start))] pe-[calc(0.75rem+var(--safe-end))]">
       <button
         type="button"
         onClick={onOpenNav}
@@ -52,15 +51,13 @@ export function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
       </button>
       <button
         type="button"
-        onClick={() => navigate('/notification-center')}
-        aria-label={unread > 0 ? `${t('Notifications')}: ${unread} ${t('unread')}` : t('Notifications')}
-        data-testid="topbar-notifications"
+        aria-label={t('Notifications')}
         className="relative inline-flex h-10 w-10 flex-shrink-0 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
       >
         <Icon name="Bell" size={16} />
-        {unread > 0 ? <CountBadge count={unread} /> : null}
+        <span className="absolute top-1.5 h-[7px] w-[7px] rounded-full border-2 border-sidebar bg-salis-orange end-[7px]" />
       </button>
-      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <GlobalSearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </header>
   )
 }
@@ -160,10 +157,28 @@ export function MobileList({ children }: { children: ReactNode }) {
 }
 
 /** Compact page title for mobile screens (the 48px gradient heading doesn't
- *  fit a phone).
- *  @deprecated `PageHeader` from `@/components/ui/PageHeader` renders this
- *  layout itself below 860px, so a screen no longer needs an `isMobile`
- *  branch to pick it. Kept for the screens that still do. */
-export function MobilePageHeader(props: Omit<PageHeaderProps, 'variant'>) {
-  return <PageHeader variant="compact" {...props} />
+ *  fit a phone). */
+export function MobilePageHeader({
+  icon,
+  title,
+  subtitle,
+  actions,
+}: {
+  icon: string
+  title: string
+  subtitle?: ReactNode
+  actions?: ReactNode
+}) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <div className="flex rounded-lg bg-salis-gradient p-2.5 text-white shadow-[0_12px_20px_-6px_rgba(10,94,215,.3)]">
+        <Icon name={icon} size={20} />
+      </div>
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate font-display text-xl font-black text-heading">{title}</h1>
+        {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
+      </div>
+      {actions}
+    </div>
+  )
 }

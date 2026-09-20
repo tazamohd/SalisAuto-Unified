@@ -3,7 +3,25 @@
 import type { ScreenMeta } from '../types'
 
 /** Every designed screen with its canonical route. Parsed from
- *  handoff/SCREEN_MAP.md — 213 screens. */
+ *  handoff/SCREEN_MAP.md — 214 screens.
+ *
+ *  Two entries are hand-added rather than ported, for the same reason: no
+ *  design source exists for either capability, so there was nothing for
+ *  `port-design-data.mjs` to port.
+ *
+ *  - `DeclinedJobs` — Declined Job Tracking & Follow-Up (Sprint 1, P0).
+ *  - `HealthCheckReport` — the customer-facing DVHC report
+ *    (Sprint 2, P0).
+ *  - `CannedJobs` — predefined, priced service packages an advisor can
+ *    apply to an estimate (build-order item 5).
+ *
+ *  `npm run registry` (`build-registry.mjs`) still discovers each correctly
+ *  from its route plus its screen file; leaving them here rather than
+ *  inventing a `.dc.html` source is the honest choice (§3, §A25 — provenance
+ *  is never misrepresented). A future design-bundle regeneration should fold
+ *  these in properly. The array below must stay valid JSON (`build-registry.mjs`
+ *  parses it with `JSON.parse`, not a JS evaluator), so this note lives here
+ *  rather than as an inline comment next to either entry. */
 export const SCREENS: readonly ScreenMeta[] = [
   {
     "name": "AccountLocked",
@@ -28,6 +46,30 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/agent-registry",
     "hasMobile": true,
     "purpose": "Deployed AI agents"
+  },
+  {
+    "name": "AI-Automation",
+    "route": "/ai-automation",
+    "hasMobile": false,
+    "purpose": "AI-driven workshop automation rules"
+  },
+  {
+    "name": "AI-Chatbot",
+    "route": "/ai-chatbot",
+    "hasMobile": false,
+    "purpose": "Customer-facing AI chatbot"
+  },
+  {
+    "name": "AI-Chatbot-Assistant",
+    "route": "/ai-chatbot-assistant",
+    "hasMobile": false,
+    "purpose": "Staff-facing AI chatbot assistant"
+  },
+  {
+    "name": "AI-Service-Advisor",
+    "route": "/ai-service-advisor",
+    "hasMobile": false,
+    "purpose": "AI-assisted service advisor recommendations"
   },
   {
     "name": "AIAnalytics",
@@ -58,6 +100,24 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/approval-inbox",
     "hasMobile": false,
     "purpose": "Approve/reject items above your delegated limit"
+  },
+  {
+    "name": "DeclinedJobs",
+    "route": "/declined-jobs",
+    "hasMobile": false,
+    "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue"
+  },
+  {
+    "name": "CannedJobs",
+    "route": "/canned-jobs",
+    "hasMobile": false,
+    "purpose": "Maintain predefined, priced service packages and apply one to an estimate"
+  },
+  {
+    "name": "HealthCheckReport",
+    "route": "/customer-portal/health-check-report",
+    "hasMobile": true,
+    "purpose": "Customer-facing digital vehicle health check: findings, severity and photo/video evidence for one visit"
   },
   {
     "name": "AuditLog",
@@ -274,6 +334,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/dashboard",
     "hasMobile": true,
     "purpose": "Role-adaptive KPI home"
+  },
+  {
+    "name": "DeclinedJobs",
+    "route": "/declined-jobs",
+    "hasMobile": false,
+    "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue"
   },
   {
     "name": "Departments",
@@ -510,6 +576,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": "System maintenance banner"
   },
   {
+    "name": "ML-Fraud-Detection",
+    "route": "/ml-fraud-detection",
+    "hasMobile": false,
+    "purpose": "Machine-learning fraud detection on claims/transactions"
+  },
+  {
     "name": "ModelSettings",
     "route": "/model-settings",
     "hasMobile": true,
@@ -526,6 +598,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/native/i-os",
     "hasMobile": false,
     "purpose": "Native shell frame — iOS"
+  },
+  {
+    "name": "Neural-Network-Prediction",
+    "route": "/neural-network-prediction",
+    "hasMobile": false,
+    "purpose": "Neural-network demand/failure prediction"
   },
   {
     "name": "NotificationCenter",
@@ -714,6 +792,18 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": "Public website — Careers"
   },
   {
+    "name": "PublicPortal.CompanyStory",
+    "route": "/public-portal/story",
+    "hasMobile": false,
+    "purpose": "Public website — Our Story (company origin, principles, dispatches)"
+  },
+  {
+    "name": "PublicPortal.ComparePlans",
+    "route": "/public-portal/compare-plans",
+    "hasMobile": false,
+    "purpose": "Public website — Compare plans in detail"
+  },
+  {
     "name": "PublicPortal.Contact",
     "route": "/public-portal/contact",
     "hasMobile": false,
@@ -732,6 +822,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": "Public website — Customer Portal product page"
   },
   {
+    "name": "PublicPortal.DealsOffers",
+    "route": "/public-portal/deals-offers",
+    "hasMobile": false,
+    "purpose": "Public website — Deals & Offers"
+  },
+  {
     "name": "PublicPortal.FAQ",
     "route": "/public-portal/faq",
     "hasMobile": false,
@@ -748,6 +844,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/public-portal/fleet",
     "hasMobile": false,
     "purpose": "Public website — Fleet Management product page"
+  },
+  {
+    "name": "PublicPortal.GettingStarted",
+    "route": "/public-portal/getting-started",
+    "hasMobile": false,
+    "purpose": "Public website — Getting started, onboarding walkthrough"
   },
   {
     "name": "PublicPortal.Industries",
@@ -780,16 +882,22 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": "Public website — Loans"
   },
   {
-    "name": "PublicPortal.Marketplace",
-    "route": "/public-portal/marketplace",
-    "hasMobile": false,
-    "purpose": "Public website — Marketplace"
-  },
-  {
     "name": "PublicPortal.MiniERP",
     "route": "/public-portal/mini-erp",
     "hasMobile": false,
     "purpose": "Public website — Mini ERP product page"
+  },
+  {
+    "name": "PublicPortal.PartsAccessories",
+    "route": "/public-portal/parts-accessories",
+    "hasMobile": false,
+    "purpose": "Public website — Services, Parts & Accessories"
+  },
+  {
+    "name": "PublicPortal.Platform",
+    "route": "/public-portal/platform",
+    "hasMobile": false,
+    "purpose": "Public website — Platform architecture deep-dive"
   },
   {
     "name": "PublicPortal.Pricing",
@@ -816,6 +924,18 @@ export const SCREENS: readonly ScreenMeta[] = [
     "purpose": "Public website — Resources & learning hub"
   },
   {
+    "name": "PublicPortal.RoiCalculator",
+    "route": "/public-portal/roi-calculator",
+    "hasMobile": false,
+    "purpose": "Public website — ROI calculator"
+  },
+  {
+    "name": "PublicPortal.Security",
+    "route": "/public-portal/security",
+    "hasMobile": false,
+    "purpose": "Public website — Security & data"
+  },
+  {
     "name": "PublicPortal.Services",
     "route": "/public-portal/services",
     "hasMobile": false,
@@ -838,6 +958,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/public-portal/supplier-portal",
     "hasMobile": false,
     "purpose": "Public website — Supplier Portal product page"
+  },
+  {
+    "name": "PublicPortal.SupplyChain",
+    "route": "/public-portal/supply-chain",
+    "hasMobile": false,
+    "purpose": "Public website — Supply chain, requisition to issue"
   },
   {
     "name": "PublicPortal.Support",
@@ -934,6 +1060,12 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/settings",
     "hasMobile": true,
     "purpose": "General tenant settings"
+  },
+  {
+    "name": "Smart-Damage-Assessment",
+    "route": "/smart-damage-assessment",
+    "hasMobile": false,
+    "purpose": "AI vehicle damage assessment from photos"
   },
   {
     "name": "SMSCampaigns",
@@ -1216,6 +1348,18 @@ export const SCREENS: readonly ScreenMeta[] = [
     "route": "/vehicles",
     "hasMobile": true,
     "purpose": "Vehicle registry"
+  },
+  {
+    "name": "Voice-Command-Interface",
+    "route": "/voice-command-interface",
+    "hasMobile": false,
+    "purpose": "Voice recognition configuration and training"
+  },
+  {
+    "name": "Voice-Commands",
+    "route": "/voice-commands",
+    "hasMobile": false,
+    "purpose": "Voice-activated hands-free workshop controls"
   },
   {
     "name": "Welcome",
