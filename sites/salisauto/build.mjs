@@ -133,7 +133,7 @@ function head(page) {
   "offers":[{"@type":"Offer","name":"Starter","price":"999","priceCurrency":"SAR","billingIncrement":"P1M"},{"@type":"Offer","name":"Professional","price":"2499","priceCurrency":"SAR","billingIncrement":"P1M"}]}]
 </script>` : '';
   return `<!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-title-en="${attr(page.title[0])}" data-title-ar="${attr(page.title[1])}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -160,7 +160,7 @@ function head(page) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="${B}assets/site.css">
-<script>document.documentElement.className+=' js';document.documentElement.dataset.titleAr=${JSON.stringify(page.title[1])};document.documentElement.dataset.titleEn=${JSON.stringify(page.title[0])};</script>${jsonld}
+<script>document.documentElement.className+=' js';</script>${jsonld}
 </head>`;
 }
 
@@ -171,6 +171,10 @@ const BODIES = {
 
 /* ---------------------------------------------------------------- write */
 /** Wrap a page body in the shared chrome. `page` needs path, key, title, desc. */
+/* Page-specific values ride on <html data-*> so the one inline bootstrap
+ * script is byte-identical on every page and a single CSP sha256 covers it. */
+const attr = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
 export function renderPage(page, body, { scenes = true } = {}) {
   const b = baseOf(page.path);
   return head(page) + '\n<body>' + traceSymbol + header(page) + `\n<main id="main">${body}\n</main>` + footer(page) +
