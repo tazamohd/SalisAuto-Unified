@@ -289,6 +289,12 @@ jobs:
     name: Secrets and dependencies
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # gitleaks-action lists the pull request's commits on pull_request events;
+    # without pull-requests: read that call is a 403 and the job fails before
+    # scanning anything.
+    permissions:
+      contents: read
+      pull-requests: read
 
     steps:
       - uses: actions/checkout@v4

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-19",
+  "generatedAt": "2026-09-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1332,7 +1332,6 @@
     },
     "evidence": [
       "server/drizzle/0000_init.sql",
-      "server/drizzle/0000_lonely_black_widow.sql",
       "server/drizzle/0001_rls.sql",
       "server/drizzle/0002_own_scope_tech.sql",
       "server/drizzle/0003_transfer_pair_branches.sql",
@@ -1358,7 +1357,8 @@
       "server/drizzle/0023_notifications.sql",
       "server/drizzle/0024_parts_network.sql",
       "server/drizzle/0025_warehouse_zones.sql",
-      "server/drizzle/0026_training_lms.sql"
+      "server/drizzle/0026_training_lms.sql",
+      "server/drizzle/0027_money_and_quantity_invariants.sql"
     ]
   },
   "authenticationSurface": [

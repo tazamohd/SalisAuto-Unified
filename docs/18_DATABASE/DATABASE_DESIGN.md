@@ -8,7 +8,7 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-19
+**Status:** GENERATED · **Sources as of:** 2026-09-20
 
 PostgreSQL, accessed through Drizzle ORM. 84 tables, 1450 columns, 28 migrations.
 
@@ -17,7 +17,6 @@ PostgreSQL, accessed through Drizzle ORM. 84 tables, 1450 columns, 28 migrations
 | Migration | Adds |
 | --- | --- |
 | `server/drizzle/0000_init.sql` | Initial schema |
-| `server/drizzle/0000_lonely_black_widow.sql` | Initial schema (drizzle-kit generated) |
 | `server/drizzle/0001_rls.sql` | Row-level security, version trigger, audit immutability |
 | `server/drizzle/0002_own_scope_tech.sql` | Own-scope policy for technicians |
 | `server/drizzle/0003_transfer_pair_branches.sql` | Branch pairing for inventory transfers |
@@ -44,6 +43,7 @@ PostgreSQL, accessed through Drizzle ORM. 84 tables, 1450 columns, 28 migrations
 | `server/drizzle/0024_parts_network.sql` | — |
 | `server/drizzle/0025_warehouse_zones.sql` | — |
 | `server/drizzle/0026_training_lms.sql` | — |
+| `server/drizzle/0027_money_and_quantity_invariants.sql` | — |
 
 ## Structural guarantees
 
