@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import type { ComponentType, ReactElement } from 'react'
 import { PreferencesProvider } from '@/providers/PreferencesProvider'
@@ -25,16 +25,32 @@ function renderPublic(ui: ReactElement, route = '/') {
 }
 
 const PAGES: readonly { name: string; h1: string; title: string }[] = [
-  { name: 'PublicPortal.Landing', h1: 'Workshop Management. Saudi Standard.', title: 'SALIS AUTO — Workshop Management. Saudi Standard.' },
+  {
+    name: 'PublicPortal.Landing',
+    h1: 'One number, entered once, carried everywhere.',
+    title: 'SALIS AUTO — Workshop Management, Saudi Standard',
+  },
   { name: 'PublicPortal.About', h1: 'About SALIS AUTO', title: 'About — SALIS AUTO' },
   { name: 'PublicPortal.Services', h1: 'Our Services', title: 'Services — SALIS AUTO' },
-  { name: 'PublicPortal.Marketplace', h1: 'Parts Marketplace', title: 'Parts Marketplace — SALIS AUTO' },
+  {
+    name: 'PublicPortal.PartsAccessories',
+    h1: 'Services, Parts & Accessories',
+    title: 'Services, Parts & Accessories — SALIS AUTO',
+  },
+  { name: 'PublicPortal.DealsOffers', h1: 'Deals & Offers', title: 'Deals & Offers — SALIS AUTO' },
+  { name: 'PublicPortal.RoiCalculator', h1: 'ROI Calculator', title: 'ROI Calculator — SALIS AUTO' },
+  { name: 'PublicPortal.Security', h1: 'Security & Data', title: 'Security & Data — SALIS AUTO' },
   { name: 'PublicPortal.Insurance', h1: 'Vehicle Insurance', title: 'Vehicle Insurance — SALIS AUTO' },
   { name: 'PublicPortal.Loans', h1: 'Auto Financing', title: 'Auto Financing — SALIS AUTO' },
   { name: 'PublicPortal.Blog', h1: 'Blog', title: 'Blog — SALIS AUTO' },
   { name: 'PublicPortal.FAQ', h1: 'FAQ', title: 'FAQ — SALIS AUTO' },
   { name: 'PublicPortal.Contact', h1: 'Contact Us', title: 'Contact — SALIS AUTO' },
   { name: 'PublicPortal.Support', h1: 'Help & Support', title: 'Help & Support — SALIS AUTO' },
+  { name: 'PublicPortal.Platform', h1: 'Platform Architecture', title: 'Platform Architecture — SALIS AUTO' },
+  { name: 'PublicPortal.SupplyChain', h1: 'Supply Chain', title: 'Supply Chain — SALIS AUTO' },
+  { name: 'PublicPortal.ComparePlans', h1: 'Compare Plans', title: 'Compare Plans — SALIS AUTO' },
+  { name: 'PublicPortal.CompanyStory', h1: 'Our Story', title: 'Our Story — SALIS AUTO' },
+  { name: 'PublicPortal.GettingStarted', h1: 'Getting Started', title: 'Getting Started — SALIS AUTO' },
 ]
 
 function componentOf(name: string): ComponentType {
@@ -73,6 +89,12 @@ describe('website domain barrel', () => {
 })
 
 describe('Tier A public pages', () => {
+  // Landing mirrors its active page to `location.hash`; reset it before every
+  // test in this file so one test's page switch never leaks into the next.
+  beforeEach(() => {
+    window.location.hash = ''
+  })
+
   for (const page of PAGES) {
     it(`${page.name} renders signed-out with its designed h1 and page meta`, () => {
       const Page = componentOf(page.name)
@@ -98,24 +120,18 @@ describe('Tier A public pages', () => {
     const Page = componentOf('PublicPortal.Landing')
     renderPublic(<Page />)
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Workshop Management. Saudi Standard.' })
+      screen.getByRole('heading', { level: 1, name: /One number, entered once, carried everywhere\./ })
     ).toBeInTheDocument()
-    // One primary CTA (the demo) and a text-link secondary (pricing), both with
-    // real destinations. Scoped to the page body: the shell's header carries
-    // its own persistent "Book a Demo" link.
-    const main = within(screen.getByRole('main'))
-    expect(main.getByRole('link', { name: 'Book a 20-minute demo' })).toHaveAttribute(
-      'href',
-      '/public-portal/book-demo'
-    )
-    expect(main.getByRole('link', { name: 'See pricing' })).toHaveAttribute(
-      'href',
-      '/public-portal/pricing'
-    )
-    // The header's persistent demo link leads to the booking form.
-    expect(
-      within(screen.getByRole('banner')).getByRole('link', { name: 'Book a Demo' })
-    ).toHaveAttribute('href', '/public-portal/book-demo')
+    // The hero CTA pair, both with real destinations: one to the real demo
+    // request route, one an in-page scroll to the proof section. Neither is
+    // a decorative dead end, and neither invents a route.
+    for (const cta of screen.getAllByRole('link', { name: 'Request a Demo' })) {
+      expect(cta).toHaveAttribute('href', '/public-portal/request-demo')
+    }
+    expect(screen.getByRole('link', { name: 'See how it works' })).toHaveAttribute('href', '#home-proof')
+    // Every mockup panel carries its sample-data disclosure, same discipline
+    // as the rest of the honest public copy.
+    expect(screen.getAllByText(/SAMPLE DATA/).length).toBeGreaterThan(0)
   })
 
   it('Landing renders in Arabic with the document flipped to RTL', () => {
@@ -123,8 +139,38 @@ describe('Tier A public pages', () => {
     const Page = componentOf('PublicPortal.Landing')
     renderPublic(<Page />)
     expect(document.documentElement.dir).toBe('rtl')
-    // The primary CTA's Arabic key lives in ar-overrides.
-    expect(screen.getByRole('link', { name: 'احجز عرضاً لعشرين دقيقة' })).toBeInTheDocument()
+    // The hero CTA carries the Arabic translation from `ar-overrides.ts`.
+    expect(screen.getAllByRole('link', { name: 'اطلب عرضًا توضيحيًا' }).length).toBeGreaterThan(0)
+  })
+
+  it('the proof section shows real structural facts, not fabricated metrics', () => {
+    const Page = componentOf('PublicPortal.Landing')
+    renderPublic(<Page />)
+    // The same figures already used on About/SystemPage — 13 domains, the
+    // 14×28 role/permission matrix, 6 separation-of-duty pairs — not new
+    // numbers invented for the homepage.
+    expect(screen.getByText('13')).toBeInTheDocument()
+    expect(screen.getByText('14 × 28')).toBeInTheDocument()
+    expect(screen.getByText('6')).toBeInTheDocument()
+  })
+
+  it('the release timeline shows real version numbers, including the one still ahead', () => {
+    const Page = componentOf('PublicPortal.Landing')
+    renderPublic(<Page />)
+    for (const version of ['0.1.0', '1.0.0', '2.0.0']) {
+      expect(screen.getByText(version)).toBeInTheDocument()
+    }
+    expect(screen.getByText('You are here')).toBeInTheDocument()
+  })
+
+  it('closes with a real Request a Demo CTA, not a dead-end banner', () => {
+    const Page = componentOf('PublicPortal.Landing')
+    renderPublic(<Page />)
+    const ctas = screen.getAllByRole('link', { name: 'Request a Demo' })
+    expect(ctas.length).toBeGreaterThan(0)
+    for (const cta of ctas) {
+      expect(cta).toHaveAttribute('href', '/public-portal/request-demo')
+    }
   })
 
   it('pages render at 390px without the desktop nav', () => {
@@ -146,22 +192,45 @@ describe('Tier A public pages', () => {
   it('Insurance quote CTAs lead to the contact page — no fake quote flow', () => {
     const Page = componentOf('PublicPortal.Insurance')
     renderPublic(<Page />)
-    const quotes = screen.getAllByRole('link', { name: 'Ask about a quote' })
+    const quotes = screen.getAllByRole('link', { name: 'Get Quote' })
     expect(quotes).toHaveLength(2)
     for (const quote of quotes) {
       expect(quote).toHaveAttribute('href', '/public-portal/contact')
     }
   })
 
-  it('Blog and Marketplace cards are informational, not links to nowhere', () => {
-    const Blog = componentOf('PublicPortal.Blog')
-    const { unmount } = renderPublic(<Blog />)
-    // Six post cards, none of them anchors.
-    expect(screen.getAllByRole('article')).toHaveLength(6)
-    unmount()
+  it('ComparePlans names real plans and invents no branch/user/SLA figures', () => {
+    // The "SALIS AUTO 2030" design study's `access` page this was cascaded
+    // from published a "Starter" plan and specific branch/user/uptime/SLA
+    // numbers found nowhere else in the codebase, contradicting Pricing.tsx's
+    // deliberate no-published-numbers policy — see ComparePlans.tsx's
+    // docstring. This pins the correction: real plan names, no invented
+    // figures republished.
+    const Page = componentOf('PublicPortal.ComparePlans')
+    const { container } = renderPublic(<Page />)
+    expect(screen.getByText('Essential')).toBeInTheDocument()
+    expect(screen.queryByText('Starter')).toBeNull()
+    const text = container.textContent ?? ''
+    for (const figure of ['24 hours', '4 hours', '1 hour', '99.5%', '99.9%', '99.95%', '10 GB', '50 GB']) {
+      expect(text).not.toContain(figure)
+    }
+  })
 
-    const Marketplace = componentOf('PublicPortal.Marketplace')
-    renderPublic(<Marketplace />)
-    expect(screen.getAllByRole('article')).toHaveLength(8)
+  it('catalogue cards are informational, not links to nowhere', () => {
+    const PartsAccessories = componentOf('PublicPortal.PartsAccessories')
+    renderPublic(<PartsAccessories />)
+    // Six services + eight parts + six accessories, each a plain tile.
+    expect(screen.getAllByRole('article')).toHaveLength(20)
+    expect(screen.getByRole('region', { name: 'Services' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Parts' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Accessories' })).toBeInTheDocument()
+  })
+
+  it('Blog has no fabricated posts — an honest empty state instead', () => {
+    const Blog = componentOf('PublicPortal.Blog')
+    renderPublic(<Blog />)
+    expect(screen.queryAllByRole('article')).toHaveLength(0)
+    expect(screen.getByText('No posts published yet')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'contact us' })).toHaveAttribute('href', '/public-portal/contact')
   })
 })

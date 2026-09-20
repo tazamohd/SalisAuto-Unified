@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /variants/
 Sitemap: https://salisco.com/sitemap.xml

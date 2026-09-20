@@ -153,6 +153,86 @@ export function rejectEstimate(ref: string, reason: string): Promise<Record<stri
   return post(`estimates/${encodeURIComponent(ref)}/reject`, { reason })
 }
 
+/** Declines one line of an estimate (Sprint 1, P0 — Declined Job Tracking).
+ *
+ *  `POST /estimates/:id/lines/:lineId/decline` — an action, not a field
+ *  update: the server creates the tracked follow-up record atomically with
+ *  the decline, snapshotting the line's description and value so the two can
+ *  never drift apart. A second decline of the same line while the first is
+ *  still active is a 409, which the caller surfaces rather than retries. */
+export function declineEstimateLine(
+  estimateRef: string,
+  lineId: string,
+  input: {
+    reasonCategory: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
+    reasonNotes?: string
+    safetySeverity: 'monitor' | 'attention' | 'urgent' | 'unsafe'
+    followUpDate?: string
+  }
+): Promise<Record<string, unknown>> {
+  return post(
+    `estimates/${encodeURIComponent(estimateRef)}/lines/${encodeURIComponent(lineId)}/decline`,
+    input
+  )
+}
+
+/** `GET /reports/declined-jobs` — lost/recovered revenue, decline reasons and
+ *  advisor conversion, all summed server-side (§A10: never re-derived from a
+ *  page of rows). */
+export function fetchDeclinedJobsReport(): Promise<DeclinedJobsReport> {
+  return get('reports/declined-jobs')
+}
+
+export interface DeclinedJobsReport {
+  lostRevenueHalalas: number
+  recoveredRevenueHalalas: number
+  openCount: number
+  resolvedCount: number
+  byReason: { reason: string; count: number; valueHalalas: number }[]
+  byAdvisor: {
+    advisorId: string | null
+    declinedCount: number
+    recoveredCount: number
+    recoveredHalalas: number
+  }[]
+}
+
+/** Approves one row of the unified approval queue.
+ *
+ *  The queue is mixed — estimates, requisitions, purchase orders and insurance
+ *  claims — and each source has its own approve route. The server names the
+ *  right one per row (`approvePath`), so the client posts to the endpoint that
+ *  actually decides that document instead of re-deriving it from `kind`; the
+ *  first version of this screen posted every decision to
+ *  `/estimates/:id/approve`, which is a 404 for three of the four sources.
+ *
+ *  The path is validated before use. It comes from our own API, but it is
+ *  interpolated into a URL, so anything that could escape the API root — a
+ *  scheme, a leading slash, a `..` segment — is refused rather than fetched. */
+export function approveQueueItem(path: string, reason?: string): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), reason ? { reason } : {})
+}
+
+/** Rejects one row of the queue. Every source that has a reject route requires
+ *  a reason; a row whose `rejectPath` is null has no reject route at all and
+ *  must not reach here. */
+export function rejectQueueItem(path: string, reason: string): Promise<Record<string, unknown>> {
+  return post(requireApiPath(path), { reason })
+}
+
+/** A relative, single-rooted API path: no scheme, no host, no leading slash and
+ *  no parent segment. */
+export function requireApiPath(path: string): string {
+  const ok =
+    /^[A-Za-z0-9][A-Za-z0-9\-_/.]*$/.test(path) &&
+    !path.includes('//') &&
+    !path.split('/').includes('..')
+  if (!ok) {
+    throw new RepositoryError('unsupported', `The server named an action path this client will not call: ${path}`)
+  }
+  return path
+}
+
 /** The estimate's line items, from `GET /estimates/:id/lines`. */
 export function fetchEstimateLines(ref: string): Promise<{ rows: EstimateLineRow[] }> {
   return get(`estimates/${encodeURIComponent(ref)}/lines`)
@@ -169,6 +249,49 @@ export interface EstimateLineRow {
   unitPriceHalalas: number
   partSku?: string | null
   sort: number
+}
+
+export interface EstimateLineInput {
+  description: string
+  descriptionAr?: string
+  kind: 'part' | 'labour'
+  qty: number
+  unitPriceHalalas: number
+  partSku?: string
+}
+
+async function patch<TResult>(path: string, body: unknown): Promise<TResult> {
+  if (!isLive) {
+    throw new RepositoryError(
+      'unsupported',
+      'The fixture repository cannot change an estimate. Set VITE_API_URL to run against the API.'
+    )
+  }
+  let response: Response
+  try {
+    response = await fetch(`${API_URL.replace(/\/$/, '')}/${path}`, {
+      method: 'PATCH',
+      headers: authHeaders(true),
+      body: JSON.stringify(body),
+      credentials: 'include',
+    })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+  const text = await response.text()
+  const parsed: unknown = text ? JSON.parse(text) : null
+  if (!response.ok) throw errorFrom(parsed, response.status)
+  return parsed as TResult
+}
+
+/** Replaces an estimate's line items — `PATCH /estimates/:id`'s existing
+ *  full-replace-and-recompute behaviour (`server/src/routes/estimates.ts`),
+ *  the same one editing an estimate's own lines already runs. Applying a
+ *  canned job (`CannedJobs.tsx`'s catalog) is this call with the existing
+ *  lines plus the package's own, not a second write path: appending would
+ *  need a new endpoint, replacing needs none. */
+export function replaceEstimateLines(ref: string, lines: EstimateLineInput[]): Promise<Record<string, unknown>> {
+  return patch(`estimates/${encodeURIComponent(ref)}`, { lines })
 }
 
 /** What to put in front of the user when a stage change is refused.
@@ -205,8 +328,7 @@ export function isRefusal(error: unknown): boolean {
 export function isExternalDependency(error: unknown): boolean {
   return (
     error instanceof RepositoryError &&
-    (error.status === 503 ||
-      (error.code as string) === 'external_dependency_unavailable')
+    (error.status === 503 || error.code === 'external_dependency_unavailable')
   )
 }
 

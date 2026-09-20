@@ -1,9 +1,9 @@
-import { useCallback, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 
-import { FeatureHeader, Section, StatRow, TabBar } from '@/components/shell/FeatureScreen'
+import { FeatureHeader, Section, StatRow } from '@/components/shell/FeatureScreen'
 
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -11,7 +11,6 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
-import { Field as AuthField } from '@/components/shell/AuthCard'
 import { DataTable, EmptyState, TableFooter, type Column } from '@/components/ui/DataTable'
 import {
   Field,
@@ -24,12 +23,12 @@ import {
   useZodForm,
 } from '@/components/ui/Form'
 import { Modal, useModal } from '@/components/ui/Modal'
-import { ErrorState, ReadOnlyNotice } from '@/components/ui/States'
+import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { useCollection } from '@/data/useCollection'
 import {
   procurement as procurementActions,
   repository,
@@ -42,274 +41,6 @@ import {
 } from '@/data/repository'
 import { approvalLimit, canApprove as roleCanApprove, sodCounterpart } from '@/data/rbac'
 import { NETWORK_STATUS, PRIORITY_TONE, type Requisition } from '@/data/network'
-
-// ── Send request ────────────────────────────────────────────────────────────
-const PRIORITIES = ['urgent', 'normal', 'low'] as const
-
-/** Raise a quotation request to the network.
- *
- *  The design's version had no validation — you could send an empty request to
- *  every supplier on the network. Part name and quantity are required here. */
-export function PartsNetworkSendRequest() {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const navigate = useNavigate()
-
-  const [part, setPart] = useState('')
-  const [partNumber, setPartNumber] = useState('')
-  const [vehicle, setVehicle] = useState('')
-  const [qty, setQty] = useState('1')
-  const [priority, setPriority] = useState<string>('normal')
-  const [notes, setNotes] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-
-  const missingPart = !part.trim()
-  const badQty = !(Number(qty) > 0)
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    setSubmitted(true)
-    if (missingPart || badQty) {
-      toast.show({
-        title: t('Error'),
-        description: t('Enter a part name and a quantity above zero.'),
-        error: true,
-      })
-      return
-    }
-    toast.show({
-      title: t('Request sent'),
-      description: t('Suppliers in your network will respond with quotes.'),
-    })
-    setTimeout(() => navigate('/parts-network/requests'), 700)
-  }
-
-  return (
-    <>
-      <FeatureHeader
-        icon="Send"
-        title={t('Send Request')}
-        subtitle={t('Ask the network for a price on a part')}
-      />
-
-      <form onSubmit={submit} noValidate className="contents">
-        <Section title={t('Part Details')}>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <AuthField label={t('Part Name')} htmlFor="part">
-              <Input
-                id="part"
-                inputSize="md"
-                value={part}
-                onChange={(e) => setPart(e.target.value)}
-                placeholder={t('Front Brake Pads Set')}
-                invalid={submitted && missingPart}
-              />
-            </AuthField>
-            <AuthField label={t('Part Number')} htmlFor="part-number">
-              <Input
-                id="part-number"
-                inputSize="md"
-                value={partNumber}
-                onChange={(e) => setPartNumber(e.target.value)}
-                placeholder="04465-33450"
-                dir="ltr"
-              />
-            </AuthField>
-            <AuthField label={t('Vehicle')} htmlFor="vehicle">
-              <Input
-                id="vehicle"
-                inputSize="md"
-                value={vehicle}
-                onChange={(e) => setVehicle(e.target.value)}
-                placeholder={t('Toyota Camry 2022')}
-              />
-            </AuthField>
-            <AuthField label={t('Quantity')} htmlFor="qty">
-              <Input
-                id="qty"
-                inputSize="md"
-                type="number"
-                min={1}
-                value={qty}
-                onChange={(e) => setQty(e.target.value)}
-                invalid={submitted && badQty}
-                dir="ltr"
-              />
-            </AuthField>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <span className="font-action text-xs font-medium text-heading">{t('Priority')}</span>
-            <ChipGroup label={t('Priority')}>
-              {PRIORITIES.map((option) => (
-                <Chip
-                  key={option}
-                  label={t(option[0].toUpperCase() + option.slice(1))}
-                  selected={priority === option}
-                  onToggle={() => setPriority(option)}
-                />
-              ))}
-            </ChipGroup>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="notes" className="font-action text-xs font-medium text-heading">
-              {t('Notes')}
-            </label>
-            <Textarea
-              id="notes"
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder={t('Condition, brand preference, delivery window...')}
-              className="text-[13px]"
-            />
-          </div>
-        </Section>
-
-        <div className="flex justify-end gap-3">
-          <Button variant="outline" size="lg" onClick={() => navigate('/parts-network')}>
-            {t('Cancel')}
-          </Button>
-          <Button type="submit" size="lg">
-            <Icon name="Send" size={16} />
-            {t('Send Request')}
-          </Button>
-        </div>
-      </form>
-    </>
-  )
-}
-
-// ── Quotations ──────────────────────────────────────────────────────────────
-interface Quote {
-  supplier: string
-  city: string
-  unit: number
-  qty: number
-  lead: string
-  rating: number
-}
-
-/** Quotes received against a request. Transcribed from
- *  PartsNetwork.Quotations.dc.html. */
-const QUOTES: readonly Quote[] = [
-  { supplier: 'Al-Faisal Auto Parts', city: 'Riyadh', unit: 250, qty: 4, lead: '2 days', rating: 4.8 },
-  { supplier: 'Parts Hub KSA', city: 'Dammam', unit: 265, qty: 4, lead: '1 day', rating: 4.4 },
-  { supplier: 'Saudi Parts Company', city: 'Jeddah', unit: 240, qty: 4, lead: '4 days', rating: 4.5 },
-]
-
-const SORTS = [
-  { id: 'price', label: 'Price', icon: 'ArrowUpDown' },
-  { id: 'rating', label: 'Rating', icon: 'Star' },
-  { id: 'lead', label: 'Lead Time', icon: 'Clock' },
-] as const
-
-export function PartsNetworkQuotations() {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const [sort, setSort] = useState<string>('price')
-
-  // Sorting is real: the design's buttons only restyled themselves. Comparing
-  // quotes is the entire point of the screen.
-  const sorted = useMemo(() => {
-    const rows = [...QUOTES]
-    if (sort === 'price') rows.sort((a, b) => a.unit - b.unit)
-    if (sort === 'rating') rows.sort((a, b) => b.rating - a.rating)
-    if (sort === 'lead') rows.sort((a, b) => parseInt(a.lead, 10) - parseInt(b.lead, 10))
-    return rows
-  }, [sort])
-
-  const best = Math.min(...QUOTES.map((q) => q.unit))
-
-  const columns: Column<Quote>[] = [
-    {
-      header: 'Supplier',
-      cell: (q) => (
-        <span className="flex items-center gap-2">
-          {q.supplier}
-          {q.unit === best ? (
-            <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-              {t('Best price')}
-            </Badge>
-          ) : null}
-        </span>
-      ),
-    },
-    { header: 'City', cell: (q) => t(q.city) },
-    { header: 'Unit Price', cell: (q) => <Money sar={q.unit} /> },
-    { header: 'Total', cell: (q) => <Money sar={q.unit * q.qty} className="font-semibold" /> },
-    { header: 'Lead Time', cell: (q) => t(q.lead) },
-    {
-      header: 'Rating',
-      cell: (q) => (
-        <span className="inline-flex items-center gap-1">
-          <Icon name="Star" size={13} className="text-salis-orange" />
-          <span className="font-mono text-[13px]" dir="ltr">
-            {q.rating}
-          </span>
-        </span>
-      ),
-    },
-  ]
-
-  return (
-    <>
-      <FeatureHeader
-        icon="FileText"
-        title={t('Quotations')}
-        subtitle={t('Compare quotes received for Front Brake Pads Set')}
-      />
-
-      <ChipGroup label={t('Sort by')}>
-        {SORTS.map((option) => (
-          <Chip key={option.id} label={t(option.label)} selected={sort === option.id} onToggle={() => setSort(option.id)} />
-        ))}
-      </ChipGroup>
-
-      <DataTable
-        caption="Supplier quotations"
-        columns={columns}
-        rows={sorted}
-        rowKey={(q) => q.supplier}
-        mobileCard={(q) => (
-          <>
-            <MobileCardHeader
-              title={q.supplier}
-              trailing={
-                q.unit === best ? (
-                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-                    {t('Best price')}
-                  </Badge>
-                ) : undefined
-              }
-            />
-            <MobileCardRow label={t('Unit Price')}>
-              <Money sar={q.unit} className="text-heading" />
-            </MobileCardRow>
-            <MobileCardRow label={t('Total')}>
-              <Money sar={q.unit * q.qty} className="font-semibold text-heading" />
-            </MobileCardRow>
-            <MobileCardRow label={t('Lead Time')}>{t(q.lead)}</MobileCardRow>
-          </>
-        )}
-        empty={<EmptyState icon="FileText" title={t('No quotes received yet')} />}
-      />
-
-      <div className="flex justify-end">
-        <Button
-          size="lg"
-          onClick={() =>
-            toast.show({ title: t('Order placed'), description: t('The supplier has been notified.') })
-          }
-        >
-          <Icon name="ShoppingCart" size={16} />
-          {t('Accept & Order')}
-        </Button>
-      </div>
-    </>
-  )
-}
 
 /* ═══════════════════════════════ procurement: the live transport (F-022) */
 
@@ -1593,8 +1324,16 @@ export function ProcurementPortal() {
   const navigate = useNavigate()
   const { can } = useSession()
 
-  const pending = REQUISITION_ROWS.filter((r) => r.status === 'pending')
-  const pendingValue = pending.reduce((sum, r) => sum + r.amount, 0)
+  const requisitions = useCollection('requisitions', { filter: { status: 'submitted' } })
+  const purchaseOrders = useCollection('purchaseOrders')
+  const suppliers = useCollection('suppliers')
+
+  const pending = ((requisitions.data ?? []) as readonly RequisitionRow[]).map(reqFromRow)
+  const pendingValue = pending.reduce((sum, r) => sum + r.amountHalalas, 0) / 100
+  const openOrders = ((purchaseOrders.data ?? []) as readonly PurchaseOrderRow[]).filter(
+    (po) => po.status === 'sent' || po.status === 'receiving'
+  ).length
+  const supplierCount = suppliers.data?.length ?? 0
 
   // Raising and approving a purchase order are a segregation-of-duties pair.
   // Named from the table so the wording cannot drift from the control.
@@ -1636,8 +1375,8 @@ export function ProcurementPortal() {
             caption: 'Awaiting sign-off',
             tone: 'warning',
           },
-          { label: 'Open Orders', value: 3, caption: 'With suppliers', tone: 'info' },
-          { label: 'Suppliers', value: 156, caption: 'On the network' },
+          { label: 'Open Orders', value: openOrders, caption: 'With suppliers', tone: 'info' },
+          { label: 'Suppliers', value: supplierCount, caption: 'On the network' },
         ]}
       />
 
@@ -1645,30 +1384,48 @@ export function ProcurementPortal() {
         title={t('Approval Queue')}
         subtitle={t('Oldest and highest-value requests first')}
       >
-        <div className="flex flex-col gap-2.5">
-          {pending.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => navigate('/procurement-portal/requisitions')}
-              className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-border bg-inset p-3.5 text-start transition-colors duration-150 hover:border-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-            >
-              <span className="flex flex-shrink-0 rounded-[10px] bg-salis-blue/[.09] p-2 text-salis-blue">
-                <Icon name="Package" size={16} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] font-semibold text-heading">{t(r.what)}</p>
-                <p className="mt-0.5 text-[11px] text-muted">
-                  <span className="font-mono" dir="ltr">
-                    {r.id}
-                  </span>{' '}
-                  · {t(r.from)} · {t(r.age)}
-                </p>
-              </div>
-              <Money sar={r.amount} className="font-semibold text-heading" />
-            </button>
-          ))}
-        </div>
+        {requisitions.isLoading ? (
+          <Loading label={t('Loading requisitions...')} />
+        ) : requisitions.isError ? (
+          <ErrorState
+            title={t("Couldn't load this")}
+            description={requisitions.error?.message}
+            onRetry={() => void requisitions.refetch()}
+          />
+        ) : pending.length === 0 ? (
+          <EmptyState
+            icon="ClipboardCheck"
+            title={t('Nothing pending')}
+            description={t('No requisitions are waiting for approval right now.')}
+          />
+        ) : (
+          <div className="flex flex-col gap-2.5">
+            {pending.map((r) => (
+              <button
+                key={r.ref}
+                type="button"
+                onClick={() => navigate('/procurement-portal/requisitions')}
+                className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-border bg-inset p-3.5 text-start transition-colors duration-150 hover:border-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+              >
+                <span className="flex flex-shrink-0 rounded-[10px] bg-salis-blue/[.09] p-2 text-salis-blue">
+                  <Icon name="Package" size={16} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold text-heading">{r.notes || r.code}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">
+                    <span className="font-mono" dir="ltr">
+                      {r.code}
+                    </span>{' '}
+                    · {r.requester}
+                    {r.department ? ` · ${r.department}` : ''}
+                    {r.when ? ` · ${r.when}` : ''}
+                  </p>
+                </div>
+                <Money sar={r.amountHalalas / 100} className="font-semibold text-heading" />
+              </button>
+            ))}
+          </div>
+        )}
         {counterpart ? (
           <p className="flex items-start gap-2 text-[11px] text-muted">
             <Icon name="ShieldCheck" size={13} className="mt-0.5 flex-shrink-0" />
@@ -1677,76 +1434,6 @@ export function ProcurementPortal() {
           </p>
         ) : null}
       </Section>
-    </>
-  )
-}
-
-/** Group-buying and fulfilment view across partner garages. */
-export function PartsSupplyNetwork() {
-  const { t } = usePreferences()
-  const tabs = [
-    { id: 'partners', label: 'Network Partners', icon: 'Users' },
-    { id: 'fulfillment', label: 'Fulfillment Orders', icon: 'Package' },
-    { id: 'shipments', label: 'Shipments', icon: 'Truck' },
-    { id: 'warehouses', label: 'Warehouses', icon: 'Warehouse' },
-  ]
-  const [tab, setTab] = useState(tabs[0].id)
-
-  return (
-    <>
-      <FeatureHeader
-        icon="Network"
-        title={t('Parts Supply Network')}
-        subtitle={t('Partner warehouses, fulfilment and shipment tracking')}
-      />
-
-      <TabBar tabs={tabs} value={tab} onChange={setTab} />
-
-      <StatRow
-        stats={[
-          { label: 'Partners', value: 156, caption: 'Connected', highlight: true },
-          { label: 'Open Fulfilments', value: 0, caption: 'In progress', tone: 'info' },
-          { label: 'In Transit', value: 0, caption: 'Shipments', tone: 'info' },
-          { label: 'Warehouses', value: 0, caption: 'Stocking points' },
-        ]}
-      />
-
-      {tab === 'partners' && (
-        <Section title={t('Network Partners')}>
-          <EmptyState
-            icon="Users"
-            title={t('No network partners')}
-            description={t('Partner garages appear here once they join the supply network.')}
-          />
-        </Section>
-      )}
-      {tab === 'fulfillment' && (
-        <Section title={t('Fulfillment Orders')}>
-          <EmptyState
-            icon="Package"
-            title={t('No fulfillment orders')}
-            description={t('Group-buy and fulfillment orders appear here once placed.')}
-          />
-        </Section>
-      )}
-      {tab === 'shipments' && (
-        <Section title={t('Shipments')}>
-          <EmptyState
-            icon="Truck"
-            title={t('No shipments in transit')}
-            description={t('Shipments and delivery tracking appear here once orders are dispatched.')}
-          />
-        </Section>
-      )}
-      {tab === 'warehouses' && (
-        <Section title={t('Warehouses')}>
-          <EmptyState
-            icon="Warehouse"
-            title={t('No warehouses registered')}
-            description={t('Partner warehouse locations and stock levels appear here.')}
-          />
-        </Section>
-      )}
     </>
   )
 }

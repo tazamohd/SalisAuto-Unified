@@ -13,7 +13,7 @@
  *
  *      tsx scripts/seed.ts
  */
-import { sql } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import { monotonicFactory } from 'ulid'
 import { parseSarToHalalas, sarToHalalas, minuteOfDay } from '@salis/contract'
 import {
@@ -134,12 +134,83 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   suppliers: 2,
   requisitions: 1,
   purchaseOrders: 1,
+  /** Warehouse zones (BLK-004) — **zero extras, deliberately.** Unlike every
+   *  other new BLK-004 table, the six zones are a fixture the app itself ships
+   *  (`WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository.ts`), because
+   *  Golden Path 7 asserts a real numeric utilisation per zone in a build with
+   *  no API at all. The seed below inserts exactly those six rows, in that
+   *  order, so `tests/seed-fidelity.test.ts` and
+   *  `tests/repository-swap.test.ts` both compare the two copies field by
+   *  field and neither can drift from the other unnoticed. */
+  warehouseZones: 0,
+  /** Training courses (BLK-004) — **zero extras, deliberately**, for the same
+   *  reason as the warehouse zones above: the eight courses are a fixture the
+   *  app itself ships (`TRAINING_COURSE_FIXTURE` in
+   *  `app/src/data/repository.ts`), because Golden Path 14 asserts the catalogue
+   *  contains `Workplace Safety Essentials` in a build with no API at all. The
+   *  seed inserts exactly those eight rows, in that order, so
+   *  `tests/seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare
+   *  the two copies field by field and neither can drift unnoticed. */
+  trainingCourses: 0,
+  /** Training enrolments (BLK-004) — the roster every head count and completion
+   *  percentage on the Training screen is counted from. No app fixture (it would
+   *  have to name employees, and the app's `employees` fixture is empty by
+   *  design — the prototype had no staff records), so all eighteen rows are
+   *  extras: five seeded employees spread unevenly across six of the eight
+   *  courses, including one withdrawal, so the derived figures differ per
+   *  course. */
+  trainingEnrolments: 18,
+  /** Equipment warranties (BLK-004) — no design fixture; one of each status a
+   *  screen needs to render (active, expired, claimed). */
+  equipmentWarranties: 8,
+  /** Notifications (BLK-004) — no design fixture; a handful spanning every
+   *  category (job, appointment, invoice, stock) and read/unread state. */
+  notifications: 8,
+  /** Parts network (BLK-004) — no design fixture; the eight parts-network
+   *  screens all rendered an honest GAP state. A small coherent network: the
+   *  two seeded suppliers plus the `Neighbouring Garage` organization as
+   *  members, four requests (three outgoing, one incoming), the three
+   *  quotations that answer two of them, and the three orders. */
+  partsNetworkMembers: 3,
+  partsNetworkRequests: 4,
+  partsNetworkQuotations: 3,
+  partsNetworkOrders: 3,
 }
 
-/** The 14 demo identities from `RBAC.md`. Passwords are **not** set here —
+/** Which warehouse zone each seeded part is racked in (BLK-004), by SKU.
+ *
+ *  Kept as data rather than an index-based rule so the assignment is plausible
+ *  rather than arbitrary: filters and pads on the main floor, the smaller
+ *  service items on the mezzanine. A part not listed here is simply not put
+ *  away yet (`zone_code` null), which `InternalWarehouse.tsx` reports as
+ *  unassigned stock rather than dropping from the zone totals.
+ *
+ *  Mirrored by `PART_ZONE_CODES` in `app/src/data/repository.ts`, whose fixture
+ *  build must agree with this one row for row; `tests/repository-swap.test.ts`
+ *  compares them. */
+const PART_ZONE_CODES: Readonly<Record<string, string>> = {
+  'OF-TY-118': 'A1',
+  'BP-FR-220': 'A1',
+  'AF-UN-002': 'A2',
+  'SP-SET-04': 'A2',
+}
+
+/** The demo identities from `RBAC.md`, one per role. Passwords are **not** set here —
  *  credentials belong to the authentication module, and a seeded password hash
- *  in a repository is a credential in a repository. */
-const DEMO_USERS: readonly { role: string; email: string; name: string }[] = [
+ *  in a repository is a credential in a repository. Exported so
+ *  `scripts/set-demo-passwords.ts` — the dev-only script that actually sets
+ *  one, locally, after this file has run — has one list to work from rather
+ *  than a second copy of these emails that can drift from this one. */
+export const DEMO_USERS: readonly {
+  role: string
+  email: string
+  name: string
+  /** For a portal login, the `customers` row this account *is*. Resolved to an
+   *  id after `seed()` has inserted the customers and written to
+   *  `users.customer_id` — the value `app_customer()` carries and every
+   *  `r_self` policy in `drizzle/0014` narrows by. */
+  customer?: string
+}[] = [
   { role: 'owner', email: 'owner@salisauto.sa', name: 'Abdullah Al-Salis' },
   { role: 'superadmin', email: 'admin@salisauto.com', name: 'Platform Admin' },
   { role: 'manager', email: 'manager@salisauto.sa', name: 'Branch Manager' },
@@ -153,7 +224,22 @@ const DEMO_USERS: readonly { role: string; email: string; name: string }[] = [
   { role: 'callcenter', email: 'calls@salisauto.sa', name: 'Call Centre Agent' },
   { role: 'procurement', email: 'procurement@salisauto.sa', name: 'Procurement Agent' },
   { role: 'supplier', email: 'supplier@aljazira.sa', name: 'Al Jazira Supplies' },
-  { role: 'customer', email: 'khalid@example.sa', name: 'Khalid Al-Otaibi' },
+  /* The customer demo login is Ahmed Al-Rashid rather than `RBAC.md`'s Khalid.
+   * Khalid matched no `customers` row, so the portal had nothing of his to show
+   * even once the grants existed; Ahmed is the one fixture customer carrying a
+   * vehicle, a job card, an appointment, an estimate and an invoice, and
+   * `project/CustomerPortal.dc.html` greets "Hi, Ahmed" in its own copy. The
+   * design bundle is what the screens and the seed are built from, so the prose
+   * follows it rather than the other way round. */
+  { role: 'customer', email: 'ahmed@example.sa', name: 'Ahmed Al-Rashid', customer: 'Ahmed Al-Rashid' },
+  /* The all-access QA account. It is seeded exactly like the other thirteen —
+   * same tenant, same branch, no password hash in the repository — and its
+   * breadth comes from the matrix row for `test`, not from anything special
+   * here. Everything it does is audited under this user id. It carries the same
+   * customer link as the customer login, so switching into `customer` lands on
+   * a portal with rows in it; the link is inert under every other role, because
+   * only the `self` scope reads `app_customer()`. */
+  { role: 'test', email: 'test@salisauto.sa', name: 'Test User', customer: 'Ahmed Al-Rashid' },
 ]
 
 /** Back-computes the VAT split from a gross total, so `subtotal + tax` equals
@@ -207,15 +293,25 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     }),
   )
   await tx.insert(s.customers).values(customerRows)
-  /* Name → id, so the insurance policies and loan contracts below reference a
-   * real customer rather than a free-standing string (F-016 coherence). */
+  /* Name → id, so every row that names a customer references a real one rather
+   * than a free-standing string (F-016 coherence).
+   *
+   *  `customer_id` is also what the `self` scope narrows by: `drizzle/0014`'s
+   *  `r_self` policies read `customer_id = app_customer()`, so a row left with
+   *  a null link is a row its own customer cannot see. The fixtures name eight
+   *  customers and carry four, so `?? null` is the honest answer for the rest —
+   *  those rows stay staff-only rather than being attached to someone who is
+   *  not in the bundle. */
   const customerIdByName = new Map(customerRows.map((c) => [c.name, c.id]))
+  const customerIdFor = (name: string | null | undefined) =>
+    (name ? customerIdByName.get(name) : undefined) ?? null
 
   const vehicleRows = T.VEHICLES.map((v) =>
     row({
       plate: v.plate,
       makeModel: v.make,
       ownerName: v.owner,
+      customerId: customerIdFor(v.owner),
       mileageKm: parseKilometres(v.mileage),
       lastServiceLabel: v.last,
       status: v.status,
@@ -257,6 +353,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     row({
       code: j.id,
       customerName: j.cust,
+      customerId: customerIdFor(j.cust),
       vehicleLabel: j.veh,
       service: j.svc,
       status: j.st,
@@ -275,6 +372,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
         startMinute: minuteOfDay(a.time),
         durationMins: a.mins,
         customerName: a.cust,
+        customerId: customerIdFor(a.cust),
         vehicleLabel: a.veh,
         plate: a.plate,
         serviceLabel: a.svc,
@@ -293,6 +391,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
         code: e.id,
         jobCardId: jobIdByCustomer.get(e.cust) ?? null,
         customerName: e.cust,
+        customerId: customerIdFor(e.cust),
         vehicleLabel: e.veh,
         subtotalHalalas: subtotal,
         taxHalalas: tax,
@@ -323,6 +422,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
         code: i.id,
         jobCardId: jobIdByCustomer.get(i.cust) ?? null,
         customerName: i.cust,
+        customerId: customerIdFor(i.cust),
         dueDate: parseDisplayDate(i.due) ?? SEED.appointmentDate,
         status: i.status,
         subtotalHalalas: subtotal,
@@ -360,6 +460,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
         ...base,
         code: i.code,
         customerName: i.cust,
+        customerId: customerIdFor(i.cust),
         dueDate: parseDisplayDate(i.due) ?? SEED.appointmentDate,
         status: i.status,
         subtotalHalalas: subtotal,
@@ -439,6 +540,44 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     ),
   )
 
+  /* ------------------------------------------------------- warehouse zones (BLK-004)
+   * The bays stock is put away in. `InternalWarehouse.tsx` rendered these six
+   * zones as a hardcoded array with invented capacity, utilisation and item
+   * counts; the names and capacities are ported from it (they are plausible
+   * shop zones, not invented people or customers), and nothing else is.
+   *
+   * These rows must stay identical, and in this order, to
+   * `WAREHOUSE_ZONE_FIXTURE` in `app/src/data/repository.ts` — the app ships
+   * the same six zones as its no-API fixture, because Golden Path 7 asserts a
+   * real per-zone utilisation in a build with no API. `tests/
+   * seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare the two
+   * copies field by field, so they cannot drift.
+   *
+   * Note what is *not* here: no item count and no utilisation. Both are
+   * derived from the parts assigned to each zone below. `capacityUnits` is
+   * recorded, because how many units a bay holds is a property of the bay. */
+  await tx.insert(s.warehouseZones).values([
+    row({ code: 'A1', name: 'Main Floor', nameAr: 'الصالة الرئيسية', kind: 'storage', capacityUnits: 500 }),
+    row({ code: 'A2', name: 'Mezzanine', nameAr: 'الميزانين', kind: 'storage', capacityUnits: 200 }),
+    row({
+      code: 'A3',
+      name: 'Cold Storage',
+      nameAr: 'التخزين المبرد',
+      kind: 'cold',
+      capacityUnits: 80,
+      /* One bay out of service, so the lifecycle the screen can drive is
+       * visible in the demo data. `maintenanceSince` is set here because the
+       * status is; through the API it is derived from the transition and never
+       * accepted as input (`writers.ts`). */
+      status: 'maintenance',
+      maintenanceSince: new Date('2026-09-10T06:00:00.000Z'),
+      notes: 'Compressor service; chiller offline.',
+    }),
+    row({ code: 'A4', name: 'Hazmat', nameAr: 'المواد الخطرة', kind: 'hazmat', capacityUnits: 50 }),
+    row({ code: 'A5', name: 'Receiving', nameAr: 'الاستلام', kind: 'receiving', capacityUnits: 150 }),
+    row({ code: 'A6', name: 'Shipping', nameAr: 'الشحن', kind: 'shipping', capacityUnits: 120 }),
+  ])
+
   await tx.insert(s.parts).values(
     T.PARTS.map((p) => {
       const price = parseSarToHalalas(p.price)
@@ -451,6 +590,12 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
         costHalalas: Math.round(price * 0.65),
         onHand: p.stock,
         reorderLevel: p.reorder,
+        /* Where this part is actually racked (BLK-004). This is what makes
+         * `InternalWarehouse.tsx`'s item counts and utilisation derived rather
+         * than typed in: the zone's count is these rows, counted. Mirrored by
+         * `PART_ZONE_CODES` in `app/src/data/repository.ts`, which
+         * `tests/repository-swap.test.ts` compares against this. */
+        zoneCode: PART_ZONE_CODES[p.sku] ?? null,
       })
     }),
   )
@@ -595,22 +740,34 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
 
   /* F-027: a few customer feedback rows so the read-back the capture form's
    * screen lists has coherent tenant-scoped data. Counted in
-   * SEED_COHERENCE_EXTRAS (the design bundle carries no feedback fixture). */
+   * SEED_COHERENCE_EXTRAS (the design bundle carries no feedback fixture).
+   *
+   * BLK-004: each row now names the job it is feedback *about*, by the same
+   * customer-name join the seeded estimates and invoices already use — each
+   * design customer has exactly one job on the board. Without that link a
+   * rating is a loose star with nothing behind it, and
+   * `GET /reports/technician-leaderboard` — which reaches the technician
+   * through `customer_feedback.job_card_id` → `job_cards.assigned_tech_id` —
+   * could only ever report "no rated jobs". A customer with no job card keeps a
+   * null, rather than being attached to somebody else's work. */
   await tx.insert(s.customerFeedback).values([
     row({
       rating: 5,
       comment: 'Excellent service, my car was ready ahead of schedule.',
       customerName: 'Ahmed Al-Rashid',
+      jobCardId: jobIdByCustomer.get('Ahmed Al-Rashid') ?? null,
     }),
     row({
       rating: 4,
       comment: 'Friendly staff and clear pricing. Waiting area could be better.',
       customerName: 'Layla Al-Sulaiman',
+      jobCardId: jobIdByCustomer.get('Layla Al-Sulaiman') ?? null,
     }),
     row({
       rating: 5,
       comment: 'Diagnostics were thorough and the estimate was honest.',
       customerName: 'Fahad Al-Qahtani',
+      jobCardId: jobIdByCustomer.get('Fahad Al-Qahtani') ?? null,
     }),
   ])
 
@@ -966,6 +1123,102 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     }),
   ])
 
+  /* ------------------------------------------------- training LMS (BLK-004)
+   * The course catalogue and the roster against it. `TrainingLMS.tsx` rendered
+   * these eight courses as a hardcoded array in which each `enrolled` head
+   * count and each `completion` percentage was invented; the titles, categories
+   * and durations are ported from it (plausible course names, not invented
+   * people), and the two numbers deliberately are not — there is nowhere to
+   * record them, because they are counted from the enrolments below.
+   *
+   * These rows must stay identical, and in this order, to
+   * `TRAINING_COURSE_FIXTURE` in `app/src/data/repository.ts`: the app ships the
+   * same eight courses as its no-API fixture, because Golden Path 14 asserts the
+   * catalogue contains `Workplace Safety Essentials` in a build with no API.
+   * `tests/seed-fidelity.test.ts` and `tests/repository-swap.test.ts` compare the
+   * two copies field by field, so they cannot drift.
+   *
+   * One title is not ported verbatim: the mock's `Regulatory Compliance 2024` is
+   * seeded as `Regulatory Compliance 2026`, so a course published in 2026 is not
+   * named after a compliance year two years gone. */
+  await tx.insert(s.trainingCourses).values([
+    row({ code: 'TRN-0001', title: 'Workplace Safety Essentials', titleAr: 'أساسيات السلامة في مكان العمل', category: 'safety', durationMinutes: 240, status: 'active', publishedAt: new Date('2026-01-15T08:00:00.000Z') }),
+    row({ code: 'TRN-0002', title: 'Advanced Engine Diagnostics', titleAr: 'تشخيص المحركات المتقدم', category: 'technical', durationMinutes: 480, status: 'active', publishedAt: new Date('2026-02-01T08:00:00.000Z') }),
+    row({ code: 'TRN-0003', title: 'Customer Communication Skills', titleAr: 'مهارات التواصل مع العملاء', category: 'customer_service', durationMinutes: 180, status: 'active', publishedAt: new Date('2026-02-20T08:00:00.000Z') }),
+    row({ code: 'TRN-0004', title: 'Regulatory Compliance 2026', titleAr: 'الالتزام التنظيمي 2026', category: 'compliance', durationMinutes: 120, status: 'active', publishedAt: new Date('2026-03-05T08:00:00.000Z') }),
+    row({ code: 'TRN-0005', title: 'Electrical Systems Overview', titleAr: 'نظرة عامة على الأنظمة الكهربائية', category: 'technical', durationMinutes: 360, status: 'active', publishedAt: new Date('2026-03-18T08:00:00.000Z') }),
+    /* Two courses still being written, so the publish move the screen can drive
+     * is visible in the demo data as well as in a test. */
+    row({ code: 'TRN-0006', title: 'Fire Safety Procedures', titleAr: 'إجراءات السلامة من الحرائق', category: 'safety', durationMinutes: 90, status: 'draft' }),
+    row({ code: 'TRN-0007', title: 'Hybrid Vehicle Maintenance', titleAr: 'صيانة المركبات الهجينة', category: 'technical', durationMinutes: 600, status: 'draft' }),
+    /* Retired from the catalogue, but its roster stays: who has done a course is
+     * a fact that outlives the course. */
+    row({
+      code: 'TRN-0008',
+      title: 'Service Desk Best Practices',
+      titleAr: 'أفضل ممارسات مكتب الخدمة',
+      category: 'customer_service',
+      durationMinutes: 150,
+      status: 'archived',
+      publishedAt: new Date('2025-06-01T08:00:00.000Z'),
+      archivedAt: new Date('2026-06-30T08:00:00.000Z'),
+    }),
+  ])
+
+  /* The roster — one row per (employee, course), and the only place a head count
+   * or a completion rate comes from. The spread is deliberately uneven so the
+   * derived figures differ course by course (80%, 33%, 100%, 50%, 0%, and two
+   * courses with no denominator at all) rather than all reading alike, which is
+   * what a stored percentage would have let slide.
+   *
+   * Only the five seeded employees appear; no new people are invented. A
+   * withdrawn enrolment is on the list on purpose: it is excluded from both the
+   * head count and the completion denominator, so Electrical Systems Overview
+   * reads one enrolled and 0%, not two enrolled and 0%. */
+  const enrolmentDefs: readonly {
+    course: string
+    employee: string
+    status: string
+    completedAt?: string
+  }[] = [
+    { course: 'TRN-0001', employee: 'Ahmed Al-Rashid', status: 'completed', completedAt: '2026-01-28T11:00:00.000Z' },
+    { course: 'TRN-0001', employee: 'Fatima Al-Zahrani', status: 'completed', completedAt: '2026-02-04T11:00:00.000Z' },
+    { course: 'TRN-0001', employee: 'Nasser Al-Dosari', status: 'completed', completedAt: '2026-02-11T11:00:00.000Z' },
+    { course: 'TRN-0001', employee: 'Omar Al-Ghamdi', status: 'completed', completedAt: '2026-02-18T11:00:00.000Z' },
+    { course: 'TRN-0001', employee: 'Saeed Al-Zahrani', status: 'in_progress' },
+
+    { course: 'TRN-0002', employee: 'Ahmed Al-Rashid', status: 'completed', completedAt: '2026-03-10T11:00:00.000Z' },
+    { course: 'TRN-0002', employee: 'Saeed Al-Zahrani', status: 'in_progress' },
+    { course: 'TRN-0002', employee: 'Nasser Al-Dosari', status: 'enrolled' },
+
+    { course: 'TRN-0003', employee: 'Fatima Al-Zahrani', status: 'completed', completedAt: '2026-03-02T11:00:00.000Z' },
+    { course: 'TRN-0003', employee: 'Omar Al-Ghamdi', status: 'completed', completedAt: '2026-03-09T11:00:00.000Z' },
+
+    { course: 'TRN-0004', employee: 'Ahmed Al-Rashid', status: 'completed', completedAt: '2026-03-20T11:00:00.000Z' },
+    { course: 'TRN-0004', employee: 'Fatima Al-Zahrani', status: 'completed', completedAt: '2026-03-24T11:00:00.000Z' },
+    { course: 'TRN-0004', employee: 'Nasser Al-Dosari', status: 'enrolled' },
+    { course: 'TRN-0004', employee: 'Omar Al-Ghamdi', status: 'in_progress' },
+
+    { course: 'TRN-0005', employee: 'Saeed Al-Zahrani', status: 'enrolled' },
+    { course: 'TRN-0005', employee: 'Nasser Al-Dosari', status: 'withdrawn' },
+
+    { course: 'TRN-0008', employee: 'Fatima Al-Zahrani', status: 'completed', completedAt: '2025-07-02T11:00:00.000Z' },
+    { course: 'TRN-0008', employee: 'Ahmed Al-Rashid', status: 'in_progress' },
+  ]
+  await tx.insert(s.trainingEnrolments).values(
+    enrolmentDefs.map((e) =>
+      row({
+        courseCode: e.course,
+        employeeId: employeeByName.get(e.employee)!.id,
+        /* Read from the employee here exactly as `writers.ts` reads it through
+         * the API, so the roster never carries a name nobody employs. */
+        employeeName: employeeByName.get(e.employee)!.name,
+        status: e.status,
+        completedAt: e.completedAt ? new Date(e.completedAt) : null,
+      }),
+    ),
+  )
+
   await tx.insert(s.aiAgents).values(
     T.AI_AGENTS.map((a) =>
       row({
@@ -1209,6 +1462,7 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
   ]
   await tx.insert(s.suppliers).values(supplierRows)
   const aljazira = supplierRows[0]!
+  const gulfSpare = supplierRows[1]!
 
   /* The requisition and the lines it carries. Estimated unit prices are the
    * budget figures at request time; the PO sets the agreed price. */
@@ -1264,6 +1518,402 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
   await tx.insert(s.purchaseOrderLines).values(
     poLineDefs.map((line, index) => row({ purchaseOrderId: purchaseOrder.id, sort: index, ...line })),
   )
+
+  /* ------------------------------------------------------- equipment warranties (BLK-004)
+   * Cover on the shop's own tools and fixed assets — a lift, a scanner, a
+   * paint booth — never a customer's vehicle. No design bundle fixture
+   * carries this table (BLK-004), so every row here is a declared coherence
+   * extra (SEED_COHERENCE_EXTRAS), served after the (empty) fixture like the
+   * supplier directory: one of each status a screen needs to render
+   * (`active`, `expired`, `claimed`), with the claimed one carrying real
+   * `claimedAt`/`claimNotes`, not a placeholder. */
+  await tx.insert(s.equipmentWarranties).values([
+    row({
+      warrantyNumber: 'WRN-0001',
+      itemName: 'Hydraulic Lift #1',
+      provider: 'LiftMaster Co',
+      coverage: 'full',
+      startDate: '2024-08-01',
+      endDate: '2027-07-31',
+      status: 'active',
+    }),
+    row({
+      warrantyNumber: 'WRN-0002',
+      itemName: 'Diagnostic Scanner Pro',
+      provider: 'AutoDiag Inc',
+      coverage: 'limited',
+      startDate: '2025-04-18',
+      endDate: '2027-04-17',
+      status: 'active',
+    }),
+    row({
+      warrantyNumber: 'WRN-0003',
+      itemName: 'AC Compressor Unit',
+      provider: 'CoolTech SA',
+      coverage: 'full',
+      startDate: '2023-06-01',
+      endDate: '2026-05-31',
+      status: 'expired',
+    }),
+    row({
+      warrantyNumber: 'WRN-0004',
+      itemName: 'Paint Booth System',
+      provider: 'SprayTech Ltd',
+      coverage: 'extended',
+      startDate: '2025-01-15',
+      endDate: '2028-01-14',
+      status: 'active',
+    }),
+    row({
+      warrantyNumber: 'WRN-0005',
+      itemName: 'Wheel Alignment Machine',
+      provider: 'AlignPro',
+      coverage: 'limited',
+      startDate: '2024-03-10',
+      endDate: '2026-09-09',
+      status: 'active',
+    }),
+    row({
+      warrantyNumber: 'WRN-0006',
+      itemName: 'Battery Charger Pro',
+      provider: 'PowerMax SA',
+      coverage: 'full',
+      startDate: '2023-11-20',
+      endDate: '2025-11-19',
+      status: 'claimed',
+      claimedAt: new Date('2025-10-02T09:00:00Z'),
+      claimNotes: 'Charger stopped holding voltage; provider replaced the unit under warranty.',
+    }),
+    row({
+      warrantyNumber: 'WRN-0007',
+      itemName: 'Tire Changer',
+      provider: 'TireTech Inc',
+      coverage: 'full',
+      startDate: '2025-07-01',
+      endDate: '2027-06-30',
+      status: 'active',
+    }),
+    row({
+      warrantyNumber: 'WRN-0008',
+      itemName: 'Old Welder Unit',
+      provider: 'WeldMaster',
+      coverage: 'limited',
+      startDate: '2021-02-15',
+      endDate: '2024-02-14',
+      status: 'expired',
+    }),
+  ])
+
+  /* --------------------------------------------------------------- notifications (BLK-004)
+   * A per-tenant feed of job, appointment, invoice and stock alerts.
+   * `NotificationCenter.tsx` had no collection to read at all (BLK-004), so
+   * every row here is a declared coherence extra (SEED_COHERENCE_EXTRAS),
+   * pointed at real seeded records rather than invented ones: the job codes
+   * are `T.JOBS` ids, the invoice numbers and amounts are `T.INVOICES`
+   * rows (the overdue Fatima Al-Zahrani notice is the same fact the old
+   * fabricated mock alluded to, now against a real invoice), and the
+   * low-stock alerts are `T.PARTS` rows whose seeded `stock` already sits
+   * below their `reorder` level. One of each category, a mix of read and
+   * unread, and severities across info/warning/critical so the screen has
+   * something to render in every state. */
+  await tx.insert(s.notifications).values([
+    row({
+      category: 'job',
+      severity: 'info',
+      title: 'Job C2A9F4E3 completed',
+      message: "Diagnostic completed for Omar Al-Ghamdi's Hyundai Sonata 2023.",
+      link: 'C2A9F4E3',
+    }),
+    row({
+      category: 'job',
+      severity: 'info',
+      title: 'Job E5D7A3B5 delivered',
+      message: "Sara Al-Mutairi's Ford Explorer 2022 has been delivered.",
+      link: 'E5D7A3B5',
+      readAt: new Date('2026-07-20T09:15:00Z'),
+    }),
+    row({
+      category: 'appointment',
+      severity: 'warning',
+      title: 'Appointment awaiting confirmation',
+      message: 'Layla Al-Sulaiman — GMC Yukon 2023, 10:30 AM, Bay 3 — is still awaiting confirmation.',
+    }),
+    row({
+      category: 'appointment',
+      severity: 'info',
+      title: 'Appointment confirmed',
+      message: 'Ahmed Al-Rashid — Toyota Camry 2022, 9:00 AM, Bay 1 — confirmed for Maintenance.',
+      readAt: new Date('2026-07-19T08:00:00Z'),
+    }),
+    row({
+      category: 'invoice',
+      severity: 'critical',
+      title: 'Invoice INV-2026-0141 overdue',
+      message: "Fatima Al-Zahrani's invoice for SAR 4,250 is overdue.",
+      link: 'INV-2026-0141',
+    }),
+    row({
+      category: 'invoice',
+      severity: 'warning',
+      title: 'Invoice INV-2026-0139 due soon',
+      message: "Mohammed Hassan's invoice for SAR 2,975 is due Jul 30, 2026.",
+      link: 'INV-2026-0139',
+      readAt: new Date('2026-07-22T11:30:00Z'),
+    }),
+    row({
+      category: 'stock',
+      severity: 'warning',
+      title: 'Brake Pads (Front) low on stock',
+      message: '18 units on hand, below the reorder level of 25 (SKU BP-FR-220).',
+      link: 'BP-FR-220',
+    }),
+    row({
+      category: 'stock',
+      severity: 'critical',
+      title: 'Spark Plug Set critically low',
+      message: '12 units on hand, below the reorder level of 20 (SKU SP-SET-04).',
+      link: 'SP-SET-04',
+      readAt: new Date('2026-07-23T07:45:00Z'),
+    }),
+  ])
+
+  /* ------------------------------------------------------- parts network (BLK-004)
+   * A small, coherent supply network: three members, four requests, three
+   * quotations and three orders. No design bundle fixture carries any of these
+   * tables — the eight parts-network screens all rendered an honest "no data
+   * source yet" shell — so every row is a declared coherence extra
+   * (SEED_COHERENCE_EXTRAS), served after the (empty) fixture like the
+   * supplier directory.
+   *
+   * Nothing invented: the two supplier members *are* the two seeded suppliers
+   * and point at their `suppliers` rows through `supplierId`, the garage member
+   * is the `Neighbouring Garage` organization the seed already creates for the
+   * isolation tests, every `partSku` is a `T.PARTS` row, and every request's
+   * vehicle and `jobCode` are a `T.JOBS` row. Coherent, not merely present:
+   * NRQ-0001 is `quoted` with exactly the two quotations that name it,
+   * NRQ-0002 is `ordered` because NQT-0003 was accepted and NOR-0001 came out
+   * of it, and NOR-0001's total is `qty × unitPrice`.
+   *
+   * These rows belong to the primary tenant and to no one else. The
+   * `Neighbouring Garage` member below is *this* workshop's directory entry for
+   * that garage — a name and a phone number it keeps — not a window into that
+   * organization's own data, which stays invisible under RLS. See
+   * `drizzle/0024_parts_network.sql`. */
+  const networkMemberRows = [
+    row({
+      code: 'NWM-0001',
+      name: aljazira.name,
+      nameAr: aljazira.nameAr,
+      kind: 'supplier',
+      city: 'Riyadh',
+      contactName: aljazira.contactName,
+      contactPhone: aljazira.contactPhone,
+      contactEmail: aljazira.contactEmail,
+      /* Reuse over invention: the same vendor this workshop raises purchase
+       * orders against, related by FK rather than duplicated. */
+      supplierId: aljazira.id,
+      status: 'active',
+      ratingTenths: 46,
+      notes: 'Primary parts vendor; also quotes on network requests.',
+    }),
+    row({
+      code: 'NWM-0002',
+      name: gulfSpare.name,
+      nameAr: gulfSpare.nameAr,
+      kind: 'supplier',
+      city: 'Dammam',
+      contactName: gulfSpare.contactName,
+      contactPhone: gulfSpare.contactPhone,
+      contactEmail: gulfSpare.contactEmail,
+      supplierId: gulfSpare.id,
+      status: 'active',
+      ratingTenths: 42,
+    }),
+    row({
+      code: 'NWM-0003',
+      name: 'Neighbouring Garage',
+      kind: 'garage',
+      city: 'Riyadh',
+      status: 'active',
+      /* Unrated: this workshop has not traded enough with them to score them,
+       * and the screen shows no stars rather than a fabricated default. */
+      ratingTenths: null,
+      notes: 'Trades spare stock both ways; sends occasional requests.',
+    }),
+  ]
+  await tx.insert(s.partsNetworkMembers).values(networkMemberRows)
+  const [memberAlJazira, memberGulfSpare, memberNeighbour] = networkMemberRows as [
+    (typeof networkMemberRows)[number],
+    (typeof networkMemberRows)[number],
+    (typeof networkMemberRows)[number],
+  ]
+
+  const brakePadsRequest = row({
+    code: 'NRQ-0001',
+    direction: 'outgoing',
+    partSku: 'BP-FR-220',
+    partName: 'Brake Pads (Front)',
+    partNumber: 'BP-FR-220',
+    qty: 40,
+    urgency: 'high',
+    vehicleInfo: 'Toyota Camry 2022',
+    jobCode: 'A3F8B2C1',
+    neededBy: '2026-08-02',
+    /* Two quotations arrived, neither accepted yet. */
+    status: 'quoted',
+    quotationCount: 2,
+    quotedAt: new Date('2026-07-27T08:30:00Z'),
+    notes: 'Broadcast to the network — front pads below reorder level.',
+  })
+  const sparkPlugRequest = row({
+    code: 'NRQ-0002',
+    direction: 'outgoing',
+    memberId: memberAlJazira.id,
+    memberName: memberAlJazira.name,
+    partSku: 'SP-SET-04',
+    partName: 'Spark Plug Set',
+    partNumber: 'SP-SET-04',
+    qty: 20,
+    urgency: 'urgent',
+    vehicleInfo: 'Nissan Patrol 2021',
+    jobCode: 'B7E4D9A2',
+    neededBy: '2026-07-30',
+    /* NQT-0003 was accepted and NOR-0001 raised from it. */
+    status: 'ordered',
+    quotationCount: 1,
+    quotedAt: new Date('2026-07-25T11:00:00Z'),
+    orderedAt: new Date('2026-07-26T09:15:00Z'),
+  })
+  const airFilterRequest = row({
+    code: 'NRQ-0003',
+    direction: 'outgoing',
+    partSku: 'AF-UN-002',
+    partName: 'Air Filter (Universal)',
+    partNumber: 'AF-UN-002',
+    qty: 30,
+    urgency: 'normal',
+    vehicleInfo: 'Hyundai Sonata 2023',
+    jobCode: 'C2A9F4E3',
+    neededBy: '2026-08-10',
+    /* Still waiting on the network: no quotations, so the Quotations view has
+     * a genuinely empty case to render. */
+    status: 'open',
+  })
+  const incomingRequest = row({
+    code: 'NRQ-0004',
+    /* An `incoming` request: one this workshop recorded as having been sent to
+     * it by a member. Still its own row under its own `orgId` — the member is a
+     * directory entry, not another tenant. */
+    direction: 'incoming',
+    memberId: memberNeighbour.id,
+    memberName: memberNeighbour.name,
+    partSku: 'OF-TY-118',
+    partName: 'Oil Filter (Toyota)',
+    partNumber: 'OF-TY-118',
+    qty: 12,
+    urgency: 'normal',
+    neededBy: '2026-08-05',
+    status: 'open',
+    notes: 'Asked whether we can spare a dozen from the Riyadh shelf.',
+  })
+  await tx
+    .insert(s.partsNetworkRequests)
+    .values([brakePadsRequest, sparkPlugRequest, airFilterRequest, incomingRequest])
+
+  const acceptedQuotationAt = new Date('2026-07-26T09:15:00Z')
+  const acceptedQuotation = row({
+    code: 'NQT-0003',
+    requestId: sparkPlugRequest.id,
+    memberId: memberAlJazira.id,
+    memberName: memberAlJazira.name,
+    unitPriceHalalas: 13500,
+    qtyAvailable: 24,
+    leadTimeDays: 3,
+    condition: 'new',
+    warrantyMonths: 12,
+    status: 'accepted',
+    acceptedAt: acceptedQuotationAt,
+  })
+  await tx.insert(s.partsNetworkQuotations).values([
+    row({
+      code: 'NQT-0001',
+      requestId: brakePadsRequest.id,
+      memberId: memberAlJazira.id,
+      memberName: memberAlJazira.name,
+      /* The same SAR 85 a pad costs on PO-0001 — the network quote and the
+       * purchase order agree because they are the same vendor. */
+      unitPriceHalalas: 8500,
+      qtyAvailable: 40,
+      leadTimeDays: 2,
+      condition: 'new',
+      warrantyMonths: 12,
+      status: 'pending',
+    }),
+    row({
+      code: 'NQT-0002',
+      requestId: brakePadsRequest.id,
+      memberId: memberGulfSpare.id,
+      memberName: memberGulfSpare.name,
+      unitPriceHalalas: 9100,
+      qtyAvailable: 60,
+      leadTimeDays: 1,
+      condition: 'oem',
+      warrantyMonths: 24,
+      status: 'pending',
+      notes: 'OEM part, next-day from Dammam.',
+    }),
+    acceptedQuotation,
+  ])
+
+  await tx.insert(s.partsNetworkOrders).values([
+    row({
+      code: 'NOR-0001',
+      requestId: sparkPlugRequest.id,
+      quotationId: acceptedQuotation.id,
+      memberId: memberAlJazira.id,
+      memberName: memberAlJazira.name,
+      direction: 'outbound',
+      partName: 'Spark Plug Set',
+      qty: 20,
+      unitPriceHalalas: 13500,
+      /* `qty × unitPrice`, the figure the server computes — not a literal. */
+      totalHalalas: 20 * 13500,
+      status: 'shipped',
+      trackingRef: 'AJ-SHP-40218',
+      expectedAt: '2026-07-30',
+      shippedAt: new Date('2026-07-27T06:00:00Z'),
+      notes: 'Raised from NQT-0003.',
+    }),
+    row({
+      code: 'NOR-0002',
+      memberId: memberGulfSpare.id,
+      memberName: memberGulfSpare.name,
+      direction: 'outbound',
+      partName: 'Air Filter (Universal)',
+      qty: 30,
+      unitPriceHalalas: 7800,
+      totalHalalas: 30 * 7800,
+      status: 'received',
+      trackingRef: 'GS-SHP-11907',
+      expectedAt: '2026-07-18',
+      shippedAt: new Date('2026-07-15T07:30:00Z'),
+      receivedAt: new Date('2026-07-18T10:05:00Z'),
+      notes: 'Agreed directly with Gulf Spare, outside the quotation flow.',
+    }),
+    row({
+      code: 'NOR-0003',
+      memberId: memberNeighbour.id,
+      memberName: memberNeighbour.name,
+      /* `inbound`: this workshop is the one fulfilling. */
+      direction: 'inbound',
+      partName: 'Oil Filter (Toyota)',
+      qty: 12,
+      unitPriceHalalas: 4500,
+      totalHalalas: 12 * 4500,
+      status: 'placed',
+      expectedAt: '2026-08-05',
+    }),
+  ])
 }
 
 /** Creates the tenants, their branches and users, then fills the primary one
@@ -1272,7 +1922,17 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
  *  tenant proves nothing. */
 export async function seedAll(tx: Tx): Promise<void> {
   await tx.insert(s.organizations).values([
-    { id: SEED.orgId, name: 'SALIS AUTO Riyadh', slug: 'salis-riyadh', plan: 'enterprise' },
+    /* vatNumber: issuing an invoice reads this and refuses without one
+     * (routes/invoices.ts) — a real ZATCA-format registration (15 digits,
+     * starting and ending with 3), not the literal the frontend used to
+     * hardcode in its place. */
+    {
+      id: SEED.orgId,
+      name: 'SALIS AUTO Riyadh',
+      slug: 'salis-riyadh',
+      plan: 'enterprise',
+      vatNumber: '300123456700003',
+    },
     { id: SEED.otherOrgId, name: 'Neighbouring Garage', slug: 'neighbour', plan: 'starter' },
   ])
 
@@ -1326,6 +1986,28 @@ export async function seedAll(tx: Tx): Promise<void> {
   ])
 
   await seed(tx, SEED.orgId, SEED.mainBranchId)
+
+  /* Link the portal logins to the customer they are. This runs after `seed()`
+   * because the `customers` rows do not exist until it has, and a portal login
+   * with no link is not so much broken as blind: `r_self` compares
+   * `customer_id` against `app_customer()`, and NULL matches nothing. */
+  for (const demo of DEMO_USERS) {
+    if (!demo.customer) continue
+    const [customer] = await tx
+      .select({ id: s.customers.id })
+      .from(s.customers)
+      .where(and(eq(s.customers.orgId, SEED.orgId), eq(s.customers.name, demo.customer)))
+      .limit(1)
+    if (!customer) {
+      throw new Error(
+        `demo user ${demo.email} names customer "${demo.customer}", which the seed does not create`,
+      )
+    }
+    await tx
+      .update(s.users)
+      .set({ customerId: customer.id })
+      .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, demo.email)))
+  }
 
   /* A minimal neighbour: enough rows for a cross-tenant read to have something
    * real to be refused. */

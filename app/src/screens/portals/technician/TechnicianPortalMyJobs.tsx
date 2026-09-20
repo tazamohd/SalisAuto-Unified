@@ -1,71 +1,84 @@
 import { useNavigate } from 'react-router-dom'
-import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { ScreenFrame } from '@/components/shell/ScreenFrame'
+import { PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
-import { railLabelFor, type JobRow } from '@/screens/workshop/stages'
-import { detailRoute, isDone } from '../portal-data'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { useCollection, type RowOf } from '@/data/useCollection'
 
-/** The technician's work orders, read through the repository seam.
+type Job = RowOf<'jobs'>
+
+/** My Jobs — a technician's own work queue, `TechnicianPortal.MyJobs.dc.html`.
  *
- *  The design listed six invented `WO-` rows with bays and hour estimates the
- *  job collection does not carry. What it does carry — the card, the customer,
- *  the vehicle, the service, the status and the stage — is what this shows,
- *  scoped by the server to the signed-in technician (F-015). A row opens the
- *  portal job detail. */
+ *  `useCollection('jobs')` needs no client-side filter to "my" jobs: the
+ *  server's row-level security narrows a `technician`-scoped principal
+ *  (`ROLE_META.technician.scope === 'own'`) to the job cards whose
+ *  `assigned_tech_id` is theirs before the row ever reaches this screen
+ *  (`0002_own_scope_tech.sql`). What the design invented — bay, estimated
+ *  hours, a plate column — has no backing column on the presented row
+ *  (`registry.ts`'s `present()` for `jobs` carries id/customer/vehicle/
+ *  service/priority/status/stage only), so this shows exactly those fields,
+ *  the same set `workshop/JobCards.tsx` shows the front desk. Opening a row
+ *  goes to `TechnicianPortal.JobDetail`, which is where the real stage
+ *  actions — start repair, mark complete, hand to QC — already live. */
 export function TechnicianPortalMyJobs() {
   const { t } = usePreferences()
   const navigate = useNavigate()
-  const jobs = useCollection('jobs')
-  const rows = (jobs.data ?? []) as readonly JobRow[]
+  const { data: jobs = [], isLoading, isError, error, refetch } = useCollection('jobs')
 
-  const columns: Column<JobRow>[] = [
-    { header: 'Job Card', cell: (job) => job.id, code: true, sortValue: (job) => job.id },
-    { header: 'Customer', cell: (job) => <span className="font-medium text-heading">{job.cust}</span>, sortValue: (job) => job.cust },
-    { header: 'Vehicle', cell: (job) => job.veh, sortValue: (job) => job.veh },
-    { header: 'Service', cell: (job) => <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} /> },
-    { header: 'Stage', cell: (job) => t(railLabelFor(job.stage)) },
-    { header: 'Status', cell: (job) => <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />, sortValue: (job) => job.st },
+  const open = (job: Job) => navigate(`/technician-portal/job-detail?id=${encodeURIComponent(job.id)}`)
+
+  const columns: Column<Job>[] = [
+    { header: t('Job Card'), cell: (j) => j.id, code: true },
+    { header: t('Vehicle'), cell: (j) => j.veh },
+    { header: t('Customer'), cell: (j) => j.cust },
+    {
+      header: t('Service'),
+      cell: (j) => <ServiceBadge value={j.svc} label={t((j.svc ?? '').replace(/_/g, ' '))} />,
+    },
+    { header: t('Priority'), cell: (j) => <PriorityBadge value={j.pr} label={t(j.pr)} /> },
+    {
+      header: t('Status'),
+      cell: (j) => <StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />,
+    },
   ]
 
   return (
-    <ScreenFrame
-      icon="ClipboardList"
-      title="My Jobs"
-      subtitle={t('Assigned work orders and status')}
-      query={jobs}
-      skeleton="table"
-      empty={
-        rows.length === 0 && {
-          icon: 'Wrench',
-          title: 'No jobs assigned to you',
-          description: 'Jobs appear here as soon as the workshop assigns one to you.',
-        }
-      }
-    >
-      <DataTable
-        caption="Technician assigned work orders"
-        columns={columns}
-        rows={rows}
-        rowKey={(job) => job._id ?? job.id}
-        onRowClick={(job) => navigate(detailRoute(job.id))}
-        pageSize={20}
-        mobileCard={(job) => (
-          <>
-            <MobileCardHeader
-              title={job.cust}
-              trailing={<StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />}
-            />
-            <MobileCardRow label={t('Job Card')}>
-              <span className="font-mono" dir="ltr">{job.id}</span>
-            </MobileCardRow>
-            <MobileCardRow label={t('Vehicle')}>{job.veh}</MobileCardRow>
-            <MobileCardRow label={t('Stage')}>{isDone(job) ? t('Done') : t(railLabelFor(job.stage))}</MobileCardRow>
-          </>
-        )}
-      />
-    </ScreenFrame>
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="Clipboard" title={t('My Jobs')} subtitle={t('Assigned work orders and status')} />
+
+      {isError ? (
+        <ErrorState title={t("Couldn't load this")} description={error?.message} onRetry={() => void refetch()} />
+      ) : isLoading ? (
+        <Loading label={t('Loading job cards...')} inline />
+      ) : jobs.length === 0 ? (
+        <EmptyState
+          icon="Clipboard"
+          title={t('No jobs assigned')}
+          description={t('Work assigned to you shows up here as soon as an advisor hands it to your bay.')}
+        />
+      ) : (
+        <DataTable
+          caption="Technician assigned work orders"
+          columns={columns}
+          rows={jobs}
+          rowKey={(j) => j.id}
+          onRowClick={open}
+          mobileCard={(j) => (
+            <>
+              <MobileCardHeader
+                title={j.id}
+                code
+                trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />}
+              />
+              <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
+              <MobileCardRow label={t('Customer')}>{j.cust}</MobileCardRow>
+              <MobileCardRow label={t('Priority')}><PriorityBadge value={j.pr} label={t(j.pr)} /></MobileCardRow>
+            </>
+          )}
+        />
+      )}
+    </div>
   )
 }

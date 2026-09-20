@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-03",
+  "generatedAt": "2026-09-19",
   "domains": [
     {
       "id": "workshop",
@@ -57,7 +57,7 @@
           "route": "/diagnostic-report",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -147,7 +147,7 @@
           "route": "/workshop-check-in",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -156,7 +156,7 @@
           "route": "/workshop-delivery",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -174,7 +174,7 @@
           "route": "/workshop-inspection",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -183,7 +183,7 @@
           "route": "/workshop-qc",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -397,7 +397,7 @@
           "route": "/parts-network",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -406,7 +406,7 @@
           "route": "/parts-network/incoming",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -415,7 +415,7 @@
           "route": "/parts-network/members",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -424,7 +424,7 @@
           "route": "/parts-network/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -433,7 +433,7 @@
           "route": "/parts-network/quotations",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -442,7 +442,7 @@
           "route": "/parts-network/requests",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -451,7 +451,7 @@
           "route": "/parts-network/send-request",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -460,7 +460,7 @@
           "route": "/parts-supply-network",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -740,6 +740,42 @@
           "category": "PRODUCT"
         },
         {
+          "name": "AI-Automation",
+          "route": "/ai-automation",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "AI-Chatbot",
+          "route": "/ai-chatbot",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "AI-Chatbot-Assistant",
+          "route": "/ai-chatbot-assistant",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "AI-Service-Advisor",
+          "route": "/ai-service-advisor",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "AIAnalytics",
           "route": "/aianalytics",
           "status": "built",
@@ -817,11 +853,38 @@
       "id": "admin",
       "label": "Administration",
       "group": "G9",
-      "agent": "—",
+      "agent": "25",
       "items": [
         {
           "name": "AdvancedSettings",
           "route": "/advanced-settings",
+          "status": "built",
+          "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "DeclinedJobs",
+          "route": "/declined-jobs",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "CannedJobs",
+          "route": "/canned-jobs",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "HealthCheckReport",
+          "route": "/customer-portal/health-check-report",
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
@@ -856,8 +919,8 @@
           "category": "PRODUCT"
         },
         {
-          "name": "CookiePolicy",
-          "route": "/cookie-policy",
+          "name": "DeclinedJobs",
+          "route": "/declined-jobs",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -878,6 +941,24 @@
           "route": "/integrations",
           "status": "built",
           "mobile": "designed",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "ML-Fraud-Detection",
+          "route": "/ml-fraud-detection",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Neural-Network-Prediction",
+          "route": "/neural-network-prediction",
+          "status": "built",
+          "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
@@ -932,7 +1013,16 @@
           "route": "/settings",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Smart-Damage-Assessment",
+          "route": "/smart-damage-assessment",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -950,7 +1040,7 @@
           "route": "/super-admin",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -980,6 +1070,24 @@
           "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
+        },
+        {
+          "name": "Voice-Command-Interface",
+          "route": "/voice-command-interface",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "Voice-Commands",
+          "route": "/voice-commands",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
         }
       ]
     },
@@ -1004,6 +1112,15 @@
           "status": "built",
           "mobile": "designed",
           "mobileDone": true,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "CookiePolicy",
+          "route": "/cookie-policy",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1057,7 +1174,7 @@
           "route": "/login",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1084,7 +1201,7 @@
           "route": "/onboarding",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1263,7 +1380,7 @@
           "route": "/call-center/logs",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1317,7 +1434,7 @@
           "route": "/procurement-portal",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1326,7 +1443,7 @@
           "route": "/procurement-portal/requisitions",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1344,7 +1461,7 @@
           "route": "/supplier-portal/orders",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1545,6 +1662,24 @@
           "category": "PRODUCT"
         },
         {
+          "name": "PublicPortal · CompanyStory",
+          "route": "/public-portal/story",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · ComparePlans",
+          "route": "/public-portal/compare-plans",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "PublicPortal · Contact",
           "route": "/public-portal/contact",
           "status": "built",
@@ -1572,6 +1707,15 @@
           "category": "PRODUCT"
         },
         {
+          "name": "PublicPortal · DealsOffers",
+          "route": "/public-portal/deals-offers",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "PublicPortal · FAQ",
           "route": "/public-portal/faq",
           "status": "built",
@@ -1592,6 +1736,15 @@
         {
           "name": "PublicPortal · Fleet",
           "route": "/public-portal/fleet",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · GettingStarted",
+          "route": "/public-portal/getting-started",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -1644,8 +1797,8 @@
           "category": "PRODUCT"
         },
         {
-          "name": "PublicPortal · Marketplace",
-          "route": "/public-portal/marketplace",
+          "name": "PublicPortal · MiniERP",
+          "route": "/public-portal/mini-erp",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -1653,8 +1806,17 @@
           "category": "PRODUCT"
         },
         {
-          "name": "PublicPortal · MiniERP",
-          "route": "/public-portal/mini-erp",
+          "name": "PublicPortal · PartsAccessories",
+          "route": "/public-portal/parts-accessories",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · Platform",
+          "route": "/public-portal/platform",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -1698,6 +1860,24 @@
           "category": "PRODUCT"
         },
         {
+          "name": "PublicPortal · RoiCalculator",
+          "route": "/public-portal/roi-calculator",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · Security",
+          "route": "/public-portal/security",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
           "name": "PublicPortal · Services",
           "route": "/public-portal/services",
           "status": "built",
@@ -1727,6 +1907,15 @@
         {
           "name": "PublicPortal · SupplierPortal",
           "route": "/public-portal/supplier-portal",
+          "status": "built",
+          "mobile": "responsive",
+          "mobileDone": false,
+          "source": "design",
+          "category": "PRODUCT"
+        },
+        {
+          "name": "PublicPortal · SupplyChain",
+          "route": "/public-portal/supply-chain",
           "status": "built",
           "mobile": "responsive",
           "mobileDone": false,
@@ -2035,7 +2224,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "Welcome Page",
@@ -2053,7 +2242,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "Customers List",
@@ -2062,7 +2251,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "Customer Loyalty",
@@ -2170,7 +2359,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "Vehicle Inspections",
@@ -2215,7 +2404,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Vehicle Storage",
@@ -2242,7 +2431,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Tire Management",
@@ -2287,7 +2476,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Digital Vehicle Walkaround",
@@ -2305,7 +2494,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Diagnostics OBD Hub",
@@ -2386,7 +2575,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Video Estimates",
@@ -2404,7 +2593,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Stripe Payment Processing",
@@ -2413,7 +2602,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Refund Management",
@@ -2431,7 +2620,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "Parts Availability",
@@ -3421,7 +3610,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Social Media Monitoring",
@@ -3430,7 +3619,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Google My Business",
@@ -3439,7 +3628,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Chat",
@@ -3568,87 +3757,6 @@
           "category": "PRODUCT"
         },
         {
-          "name": "AI Automation",
-          "route": "/ai-automation",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI Chatbot",
-          "route": "/ai-chatbot",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI Chatbot Assistant",
-          "route": "/ai-chatbot-assistant",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI Service Advisor",
-          "route": "/ai-service-advisor",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Voice Commands",
-          "route": "/voice-commands",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "EXTERNAL_DEPENDENCY"
-        },
-        {
-          "name": "Voice Command Interface",
-          "route": "/voice-command-interface",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "EXTERNAL_DEPENDENCY"
-        },
-        {
-          "name": "Smart Damage Assessment",
-          "route": "/smart-damage-assessment",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "ML Fraud Detection",
-          "route": "/ml-fraud-detection",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "Neural Network Prediction",
-          "route": "/neural-network-prediction",
-          "status": "kit",
-          "mobile": "responsive",
-          "mobileDone": false,
-          "source": "spec",
-          "category": "PRODUCT"
-        },
-        {
           "name": "Emerging Technologies",
           "route": "/emerging-technologies",
           "status": "kit",
@@ -3673,7 +3781,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Edge Computing",
@@ -3682,7 +3790,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Digital Twin Viewer",
@@ -3691,7 +3799,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Drone Inspection",
@@ -3763,7 +3871,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Digital Signage",
@@ -3790,7 +3898,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Document Management",
@@ -3808,7 +3916,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Data Import Export",
@@ -3844,7 +3952,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "User Settings",
@@ -3853,7 +3961,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "REDIRECT"
+          "category": "PRODUCT"
         },
         {
           "name": "Security Settings",
@@ -3916,7 +4024,7 @@
           "mobile": "responsive",
           "mobileDone": false,
           "source": "spec",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Sales Guide",
@@ -3931,8 +4039,8 @@
     }
   ],
   "totals": {
-    "total": 424,
-    "built": 424,
-    "designedMobile": 113
+    "total": 436,
+    "built": 436,
+    "designedMobile": 114
   }
 }

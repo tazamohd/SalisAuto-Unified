@@ -13,10 +13,6 @@
  *  back.
  */
 import * as T from './generated/tables'
-import { FEATURE_ROWS_SEED, type FeatureRow } from './feature-rows'
-import { NOTIFICATIONS_SEED, type NotificationRow } from './notifications-seed'
-
-export type { FeatureRow, NotificationRow }
 
 /* ------------------------------------------------------------------- types */
 
@@ -76,6 +72,14 @@ export type RepositoryErrorCode =
   | 'rule_violated'
   | 'approval_required'
   | 'rate_limited'
+  /** An integration exists as an adapter but has no credentials configured
+   *  (the OBD bridge, SMS/WhatsApp, SSO/WebAuthn) — the server's real code,
+   *  mirrored from `packages/contract`'s `ErrorCode`. Screens already branch
+   *  on `error.status === 503` for this (workshop/api.ts's
+   *  `isExternalDependency`); naming the code here just lets that check stop
+   *  casting `error.code as string` to compare against a literal outside the
+   *  union. */
+  | 'external_dependency_unavailable'
   | 'internal'
   | 'network'
   | 'unsupported'
@@ -148,6 +152,280 @@ export interface FeedbackRow extends EntityMeta {
  *  was gapped in the prototype — so the shape is declared here rather than
  *  inferred from `generated/tables.ts`, like `BranchRow`. Read-only through the
  *  collection; the reconciling write is `POST /bank-statements/:id/match`. */
+/** A declined job, as `GET /declined-jobs` presents it (Sprint 1, P0). No
+ *  design fixture — the capability is new — so the shape is declared here
+ *  rather than inferred, like `BankStatementRow`. Read-only through the
+ *  collection except for the follow-up lifecycle (`status`, `followUpDate`,
+ *  `followUpNotes`), which the server accepts on `PATCH`; every other field,
+ *  including creation itself, is server-owned and only ever set by
+ *  `POST /estimates/:id/lines/:lineId/decline` or a whole-estimate reject. */
+export interface DeclinedJobRow extends EntityMeta {
+  estimateId: string
+  estimateLineId: string | null
+  jobCardId: string | null
+  customer: string
+  vehicle: string
+  advisorId: string | null
+  description: string
+  reasonCategory: 'cost' | 'timing' | 'second_opinion' | 'not_urgent' | 'trust' | 'other'
+  reasonNotes: string | null
+  safetySeverity: 'monitor' | 'attention' | 'urgent' | 'unsafe'
+  value: string
+  valueHalalas: number
+  status:
+    | 'declined'
+    | 'follow_up_scheduled'
+    | 'contacted'
+    | 'reconsidering'
+    | 'approved_later'
+    | 'permanently_declined'
+    | 'expired'
+  followUpDate: string | null
+  followUpNotes: string | null
+  declinedAt: string | null
+  resolvedAt: string | null
+}
+
+/** One overlay drawn on a piece of DVHC evidence, in the media's own 0–1
+ *  fractional coordinates. Mirrors `packages/contract/src/entities/inspection.ts`'s
+ *  `inspectionAnnotation`. */
+export interface InspectionAnnotation {
+  type: 'arrow' | 'box' | 'text'
+  x: number
+  y: number
+  x2?: number
+  y2?: number
+  text?: string
+  color: 'blue' | 'orange'
+}
+
+/** A DVHC inspection finding, as `GET /inspection-findings` presents it
+ *  (Sprint 2, P0). No design fixture — the capability is new — so the shape is
+ *  declared here rather than inferred, like `DeclinedJobRow`. Read-only
+ *  through the collection except for `PATCH` (severity, notes, the estimate
+ *  line link); creation is only ever `POST /job-cards/:id/inspection-findings`
+ *  (`screens/workshop/inspection-api.ts`), never this collection's `POST`. */
+export interface InspectionFindingRow extends EntityMeta {
+  jobCardId: string
+  category: string
+  categoryAr: string | null
+  item: string
+  itemAr: string | null
+  severity: 'ok' | 'monitor' | 'attention' | 'urgent' | 'unsafe'
+  /** Shop-only. Server-redacted to `null` for a customer-scoped principal —
+   *  see `server/src/registry.ts`'s `REDACTIONS` — so this can genuinely be
+   *  `null` here even on a row the caller may otherwise fully read. */
+  internalNote: string | null
+  customerNote: string | null
+  estimateLineId: string | null
+  recordedBy: string | null
+}
+
+/** The photo/video evidence attached to a finding, as `GET /inspection-media`
+ *  presents it. `url` is the only way to reach the bytes — never a storage
+ *  path — and works the same way whether the row came from this collection or
+ *  from a health-check report. Read-only except for `PATCH` (`annotations`);
+ *  creation is only ever the multipart `POST /inspection-findings/:id/media`. */
+export interface InspectionMediaRow extends EntityMeta {
+  findingId: string
+  jobCardId: string
+  kind: 'photo' | 'video'
+  stage: 'before' | 'after'
+  mimeType: string
+  sizeBytes: number
+  annotations: InspectionAnnotation[]
+  uploadedBy: string | null
+  url: string
+}
+
+/** The six items `WorkshopDelivery.tsx`'s checklist walks. Mirrors
+ *  `packages/contract/src/entities/deliverySignoff.ts`'s
+ *  `deliverySignoffChecklist`. */
+export interface DeliverySignoffChecklist {
+  customerNotified: boolean
+  keysReturned: boolean
+  documentsReady: boolean
+  invoiceAttached: boolean
+  cleaned: boolean
+  qualityCheck: boolean
+}
+
+/** Customer sign-off at delivery, as `GET /delivery-signoffs` presents it
+ *  (Sprint 2, P0). No design fixture — the capability is new — so the shape
+ *  is declared here rather than inferred, like `InspectionFindingRow`.
+ *  Read-only through the collection except for `PATCH` (checklist,
+ *  odometer); creation is only ever the multipart
+ *  `POST /job-cards/:id/delivery-signoff` (`screens/workshop/delivery-api.ts`),
+ *  never this collection's `POST`. */
+export interface DeliverySignoffRow extends EntityMeta {
+  jobCardId: string
+  signedByName: string
+  agreedAt: string
+  checklist: DeliverySignoffChecklist
+  odometerOut: number | null
+  mimeType: string
+  sizeBytes: number
+  /** `GET /delivery-signoffs/:id/signature` — the only way to reach the
+   *  signature image's bytes, never a storage path. */
+  url: string
+}
+
+/** A canned job — a predefined, priced service package (build-order item
+ *  5), as `GET /canned-jobs` presents it. No design fixture — the capability
+ *  is new — so the shape is declared here rather than inferred, like
+ *  `DeclinedJobRow`. Read-only through the collection except for `PATCH`;
+ *  creation is only ever `POST /canned-jobs`
+ *  (`screens/workshop/canned-job-api.ts`), never this collection's `POST`. */
+export interface CannedJobRow extends EntityMeta {
+  name: string
+  nameAr: string | null
+  category: string | null
+  description: string | null
+  active: boolean
+  priceHalalas: number
+  lineCount: number
+}
+
+/** An equipment warranty — cover on the shop's own tools and fixed assets
+ *  (a lift, a scanner, a paint booth), never a customer's vehicle (BLK-004),
+ *  as `GET /equipment-warranties` presents it. No design fixture — the shape
+ *  is declared here rather than inferred, like `CannedJobRow`. Writable
+ *  through the generic collection: create, edit, delete and the one
+ *  lifecycle move (`active` → `claimed`) are all a plain `POST`/`PATCH`/
+ *  `DELETE` on this same collection, unlike `cannedJobs`, which needs a
+ *  bespoke route. */
+export interface EquipmentWarrantyRow extends EntityMeta {
+  warrantyNumber: string
+  itemName: string
+  provider: string
+  coverage: 'full' | 'limited' | 'extended'
+  start: string
+  end: string
+  status: 'active' | 'claimed' | 'expired'
+  claimedAt: string | null
+  claimNotes: string | null
+  notes: string | null
+}
+
+/** A notification — a job, appointment, invoice or stock alert on the
+ *  tenant's own feed (BLK-004), as `GET /notifications` presents it. No
+ *  design fixture — the shape is declared here rather than inferred, like
+ *  `EquipmentWarrantyRow`. Writable through the generic collection: create,
+ *  edit, delete and the one lifecycle move (unread → read) are all a plain
+ *  `POST`/`PATCH`/`DELETE` on this same collection. */
+export interface NotificationRow extends EntityMeta {
+  category: 'job' | 'appointment' | 'invoice' | 'stock' | 'system'
+  severity: 'info' | 'warning' | 'critical'
+  title: string
+  message: string
+  link: string | null
+  read: boolean
+  readAt: string | null
+}
+
+/* ------------------------------------------- parts supply network (BLK-004)
+ *
+ * The four collections behind the eight parts-network screens, which all
+ * rendered an honest "no data source yet" shell. No design fixture — the
+ * shapes are declared here rather than inferred, like `NotificationRow`.
+ *
+ * Nothing in this domain crosses the tenant boundary: every row belongs to one
+ * organization, and a `memberId` names a counterparty in *this* tenant's own
+ * directory, never a foreign org. `direction` is what makes that honest — an
+ * `incoming` request is one this workshop recorded as sent to it. See
+ * `server/drizzle/0024_parts_network.sql`. */
+
+/** A participant this workshop trades parts with. `supplierId` points at the
+ *  matching `suppliers` row when the member is also a vendor of record, rather
+ *  than duplicating the vendor concept. */
+export interface PartsNetworkMemberRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  nameAr: string | null
+  kind: 'garage' | 'dealer' | 'store' | 'supplier'
+  city: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  supplierId: string | null
+  status: 'active' | 'pending' | 'suspended'
+  ratingTenths: number | null
+  /** `46` presented as `4.6`; null when unrated, never a fabricated default. */
+  rating: number | null
+  notes: string | null
+}
+
+/** A part request. `outgoing` went out to the network, `incoming` came in from
+ *  a member — the Incoming view is a filtered read over this one collection,
+ *  not a second table. `quotationCount` and every `*At` are server-maintained. */
+export interface PartsNetworkRequestRow extends EntityMeta {
+  id: string
+  code: string
+  direction: 'outgoing' | 'incoming'
+  memberId: string | null
+  memberName: string | null
+  partSku: string | null
+  partName: string
+  partNumber: string | null
+  qty: number
+  urgency: 'low' | 'normal' | 'high' | 'urgent'
+  vehicleInfo: string | null
+  jobCode: string | null
+  neededBy: string | null
+  status: 'open' | 'quoted' | 'ordered' | 'closed' | 'cancelled'
+  quotationCount: number
+  quotedAt: string | null
+  orderedAt: string | null
+  closedAt: string | null
+  notes: string | null
+}
+
+/** A member's offer against a request. `accepted` is unreachable through the
+ *  generic `PATCH` — accepting also rejects the siblings and raises the order,
+ *  so it goes through `partsNetwork.acceptQuotation` (live only). */
+export interface PartsNetworkQuotationRow extends EntityMeta {
+  id: string
+  code: string
+  requestId: string
+  memberId: string | null
+  memberName: string
+  unitPriceHalalas: number
+  unitPrice: string
+  qtyAvailable: number
+  leadTimeDays: number | null
+  condition: 'new' | 'used' | 'oem' | 'aftermarket'
+  warrantyMonths: number | null
+  status: 'pending' | 'accepted' | 'rejected' | 'withdrawn'
+  acceptedAt: string | null
+  rejectedAt: string | null
+  notes: string | null
+}
+
+/** An accepted quotation, become an order. `outbound` is one this workshop
+ *  placed, `inbound` one it is fulfilling; the total is computed server-side. */
+export interface PartsNetworkOrderRow extends EntityMeta {
+  id: string
+  code: string
+  requestId: string | null
+  quotationId: string | null
+  memberId: string | null
+  memberName: string
+  direction: 'outbound' | 'inbound'
+  partName: string
+  qty: number
+  unitPriceHalalas: number
+  totalHalalas: number
+  total: string
+  status: 'placed' | 'shipped' | 'received' | 'cancelled'
+  trackingRef: string | null
+  expectedAt: string | null
+  shippedAt: string | null
+  receivedAt: string | null
+  cancelledAt: string | null
+  notes: string | null
+}
+
 export interface BankStatementRow extends EntityMeta {
   date: string
   description: string
@@ -342,6 +620,52 @@ export interface LeaveRequestRow extends EntityMeta {
   approverId: string | null
 }
 
+/** A training course, as `GET /training/courses` presents it (BLK-004). No
+ *  design fixture, so the shape is declared here like `EmployeeRow`.
+ *
+ *  Note what is absent: no `enrolled` and no `completion`. Those are aggregates
+ *  over `trainingEnrolments`, not properties of a course, and
+ *  `screens/hr/TrainingLMS.tsx` counts the roster for them — so neither can
+ *  drift from the enrolments it describes. `durationMinutes` is the one recorded
+ *  number, and correctly so: how long a course takes to sit is a property of the
+ *  course, and no roster knows it.
+ *
+ *  Writable through the generic collection: publishing and archiving are plain
+ *  `PATCH`es, and `publishedAt`/`archivedAt` are derived server-side from the
+ *  status transition rather than accepted as input. */
+export interface TrainingCourseRow extends EntityMeta {
+  /** The catalogue code, `TRN-0001` — the id the detail route accepts. */
+  id: string
+  code: string
+  title: string
+  titleAr: string | null
+  category: 'safety' | 'technical' | 'customer_service' | 'compliance'
+  durationMinutes: number
+  status: 'draft' | 'active' | 'archived'
+  publishedAt: string | null
+  archivedAt: string | null
+  notes: string | null
+}
+
+/** One employee's enrolment on one course, as `GET /training/enrolments`
+ *  presents it (BLK-004). This is the collection a course's head count and
+ *  completion percentage are *counted from*: `enrolled` is the rows naming a
+ *  course minus the withdrawn ones, and completion is how many of those are
+ *  `completed`.
+ *
+ *  `withdrawn` is a state rather than a deletion — somebody who started and
+ *  stopped is a fact about the course — and is excluded from both the count and
+ *  the completion denominator. `completedAt` is derived from the status
+ *  transition server-side, never posted. */
+export interface TrainingEnrolmentRow extends EntityMeta {
+  courseCode: string
+  employeeId: string
+  employeeName: string
+  status: 'enrolled' | 'in_progress' | 'completed' | 'withdrawn'
+  completedAt: string | null
+  notes: string | null
+}
+
 /** A supplier, as `GET /procurement/suppliers` presents it (F-022). No design
  *  fixture — the parts network carried only free-text supplier names — so the
  *  shape is declared here, like `BranchRow`. Writable through the collection;
@@ -424,29 +748,140 @@ export interface RequisitionLineRow {
   sort: number
 }
 
+/** A fixture-backed collection's row: the design shape (`generated/tables.ts`,
+ *  literally the JSON the `.dc.html` prototypes carried) plus the entity
+ *  metadata every real record has. `EntityMeta`'s fields are optional, same as
+ *  `BranchRow`/`FeedbackRow`/every other hand-declared row below, because the
+ *  mock's seed rows do not carry them either — only `create`/`update` mint one
+ *  (F-020: this used to be missing project-wide, so most screens re-declared
+ *  `& { _id?: string }` themselves, one guess per file). */
+type WithMeta<TRow> = TRow & EntityMeta
+
+/** Columns `GET /vehicles` serves that the design fixture never carried
+ *  (F-020) — every screen reading vehicles used to widen `RowOf<'vehicles'>`
+ *  with its own copy of this. */
+export type VehicleRow = WithMeta<(typeof T.VEHICLES)[number]> & {
+  vin?: string | null
+  mileageKm?: number
+  customerId?: string | null
+}
+
+/** Columns `GET /customers` serves that the design fixture never carried
+ *  (F-020), same story as `VehicleRow`. `totalSpentHalalas` is the halalas
+ *  figure `spent` is formatted from — see `customerRow` in
+ *  `packages/contract`. */
+export type CustomerRow = WithMeta<(typeof T.CUSTOMERS)[number]> & {
+  email?: string | null
+  type?: 'individual' | 'fleet'
+  totalSpentHalalas?: number
+}
+
+/** `costHalalas` is redacted (null) for a role the margin field rule hides it
+ *  from, and every column here is absent entirely from the design fixture
+ *  either way (F-020) — `Inventory.tsx` and `ProcurementPurchaseOrder.tsx`
+ *  each re-declared this same set by hand as a local `PartExtras`. */
+export type PartRow = WithMeta<(typeof T.PARTS)[number]> & {
+  reserved?: number
+  available?: number
+  priceHalalas?: number
+  costHalalas?: number | null
+  backorderable?: boolean
+  /** The `warehouseZones.code` this part is racked in, or null when it has not
+   *  been put away yet (BLK-004). This is the field `InternalWarehouse.tsx`
+   *  groups on, which is what makes each zone's item count and utilisation
+   *  *derived* from the stock rather than a number typed onto the zone. Unlike
+   *  the other extras here it is present in the fixture build too (see
+   *  `PART_ZONE_CODES`), because Golden Path 7 asserts a real per-zone
+   *  utilisation with no API at all. */
+  zoneCode?: string | null
+}
+
+/** A warehouse zone — a bay, rack or bin stock is put away in (BLK-004), as
+ *  `GET /warehouse-zones` presents it. No design fixture; the shape is
+ *  declared here rather than inferred, like `EquipmentWarrantyRow`.
+ *
+ *  Note what is absent: no `itemCount`, no `utilization`. Those are facts about
+ *  stock, not about the bay, and `screens/inventory/InternalWarehouse.tsx`
+ *  derives them by grouping `parts` on `zoneCode`, so they cannot drift from
+ *  the inventory they describe. `capacityUnits` is the one recorded number, and
+ *  correctly so: how many units a bay holds is a property of the bay.
+ *
+ *  Writable through the generic collection: the lifecycle move a bay makes
+ *  (`active` ⇄ `maintenance`) is a plain `PATCH`, and `maintenanceSince` is
+ *  derived server-side from that transition rather than accepted as input. */
+export interface WarehouseZoneRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  nameAr: string | null
+  kind: 'storage' | 'receiving' | 'shipping' | 'cold' | 'hazmat'
+  capacityUnits: number
+  status: 'active' | 'maintenance' | 'closed'
+  maintenanceSince: string | null
+  notes: string | null
+}
+
+/** `scheduledDate`/`startMinute` are the machine values `timeLabel` is
+ *  rendered from; the design fixture carries only the label (F-020). */
+export type AppointmentRow = WithMeta<(typeof T.APPOINTMENTS)[number]> & {
+  scheduledDate?: string | null
+  startMinute?: number
+}
+
+/** The VAT breakdown and document chain `GET /invoices` serves beside the
+ *  design's `amount`/`due` strings (F-029, F-020). */
+export type InvoiceRow = WithMeta<(typeof T.INVOICES)[number]> & {
+  subtotalHalalas?: number
+  taxHalalas?: number
+  discountHalalas?: number
+  totalHalalas?: number
+  paidHalalas?: number
+  balanceHalalas?: number
+  jobCardId?: string | null
+  estimateId?: string | null
+}
+
+/** The VAT breakdown and approval chain `GET /estimates` serves beside the
+ *  design's `amount` string (F-029, F-020). */
+export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
+  subtotalHalalas?: number
+  taxHalalas?: number
+  discountHalalas?: number
+  totalHalalas?: number
+  jobCardId?: string | null
+  submittedBy?: string | null
+  approvedBy?: string | null
+}
+
 export interface Repository {
   branches: Collection<BranchRow>
-  vehicles: Collection<(typeof T.VEHICLES)[number]>
-  invoices: Collection<(typeof T.INVOICES)[number]>
-  invoiceLines: Collection<(typeof T.INVOICE_LINES)[number]>
-  invoicePayments: Collection<(typeof T.INVOICE_PAYMENTS)[number]>
-  jobs: Collection<(typeof T.JOBS)[number]>
-  appointments: Collection<(typeof T.APPOINTMENTS)[number]>
-  estimates: Collection<(typeof T.ESTIMATES)[number]>
-  customers: Collection<(typeof T.CUSTOMERS)[number]>
-  fleets: Collection<(typeof T.FLEETS)[number]>
-  parts: Collection<(typeof T.PARTS)[number]>
-  technicians: Collection<(typeof T.TECHS)[number]>
-  services: Collection<(typeof T.SERVICES)[number]>
-  leads: Collection<(typeof T.LEADS)[number]>
-  opportunities: Collection<(typeof T.OPPORTUNITIES)[number]>
-  campaigns: Collection<(typeof T.CAMPAIGNS)[number]>
-  segments: Collection<(typeof T.SEGMENTS)[number]>
-  crmTasks: Collection<(typeof T.CRM_TASKS)[number]>
+  vehicles: Collection<VehicleRow>
+  invoices: Collection<InvoiceRow>
+  invoiceLines: Collection<WithMeta<(typeof T.INVOICE_LINES)[number]>>
+  invoicePayments: Collection<WithMeta<(typeof T.INVOICE_PAYMENTS)[number]>>
+  jobs: Collection<WithMeta<(typeof T.JOBS)[number]>>
+  appointments: Collection<AppointmentRow>
+  estimates: Collection<EstimateRow>
+  declinedJobs: Collection<DeclinedJobRow>
+  inspectionFindings: Collection<InspectionFindingRow>
+  inspectionMedia: Collection<InspectionMediaRow>
+  deliverySignoffs: Collection<DeliverySignoffRow>
+  cannedJobs: Collection<CannedJobRow>
+  customers: Collection<CustomerRow>
+  fleets: Collection<WithMeta<(typeof T.FLEETS)[number]>>
+  parts: Collection<PartRow>
+  warehouseZones: Collection<WarehouseZoneRow>
+  technicians: Collection<WithMeta<(typeof T.TECHS)[number]>>
+  services: Collection<WithMeta<(typeof T.SERVICES)[number]>>
+  leads: Collection<WithMeta<(typeof T.LEADS)[number]>>
+  opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
+  campaigns: Collection<WithMeta<(typeof T.CAMPAIGNS)[number]>>
+  segments: Collection<WithMeta<(typeof T.SEGMENTS)[number]>>
+  crmTasks: Collection<WithMeta<(typeof T.CRM_TASKS)[number]>>
   feedback: Collection<FeedbackRow>
-  chartOfAccounts: Collection<(typeof T.ACCOUNTS_COA)[number]>
-  journalEntries: Collection<(typeof T.JOURNAL_ENTRIES)[number]>
-  expenses: Collection<(typeof T.EXPENSES_DATA)[number]>
+  chartOfAccounts: Collection<WithMeta<(typeof T.ACCOUNTS_COA)[number]>>
+  journalEntries: Collection<WithMeta<(typeof T.JOURNAL_ENTRIES)[number]>>
+  expenses: Collection<WithMeta<(typeof T.EXPENSES_DATA)[number]>>
   bankStatements: Collection<BankStatementRow>
   savedReports: Collection<SavedReportRow>
   insurancePolicies: Collection<InsurancePolicyRow>
@@ -458,41 +893,36 @@ export interface Repository {
   payrollLines: Collection<PayrollLineRow>
   timesheets: Collection<TimesheetRow>
   leaveRequests: Collection<LeaveRequestRow>
+  trainingCourses: Collection<TrainingCourseRow>
+  trainingEnrolments: Collection<TrainingEnrolmentRow>
   suppliers: Collection<SupplierRow>
   requisitions: Collection<RequisitionRow>
   purchaseOrders: Collection<PurchaseOrderRow>
-  receipts: Collection<(typeof T.RECEIPTS)[number]>
-  departments: Collection<(typeof T.DEPARTMENTS)[number]>
-  aiAgents: Collection<(typeof T.AI_AGENTS)[number]>
-  conversations: Collection<(typeof T.CONVERSATIONS)[number]>
-  obdDevices: Collection<(typeof T.OBD_DEVICES)[number]>
-  obdReadings: Collection<ObdReadingRow>
-  dtcCodes: Collection<(typeof T.DTC_CODES)[number]>
-  oemTools: Collection<(typeof T.OEM_TOOLS)[number]>
-  integrations: Collection<(typeof T.SYS_INTEGRATIONS)[number]>
-  kbProcedures: Collection<(typeof T.KB_PROCEDURES)[number]>
-  approvalLines: Collection<(typeof T.APPROVAL_LINES)[number]>
-  diagStages: Collection<(typeof T.DIAG_STAGES)[number]>
-  diagFindings: Collection<(typeof T.DIAG_FINDINGS)[number]>
-  diagParts: Collection<(typeof T.DIAG_PARTS)[number]>
-  diagLabour: Collection<(typeof T.DIAG_LABOUR)[number]>
-  diagCopies: Collection<(typeof T.DIAG_COPIES)[number]>
-  /** Feature-kit table rows, keyed by route and panel. Client-local. */
-  featureRows: Collection<FeatureRow>
-  /** In-app notifications behind the bell. Client-local. */
+  equipmentWarranties: Collection<EquipmentWarrantyRow>
   notifications: Collection<NotificationRow>
+  partsNetworkMembers: Collection<PartsNetworkMemberRow>
+  partsNetworkRequests: Collection<PartsNetworkRequestRow>
+  partsNetworkQuotations: Collection<PartsNetworkQuotationRow>
+  partsNetworkOrders: Collection<PartsNetworkOrderRow>
+  receipts: Collection<WithMeta<(typeof T.RECEIPTS)[number]>>
+  departments: Collection<WithMeta<(typeof T.DEPARTMENTS)[number]>>
+  aiAgents: Collection<WithMeta<(typeof T.AI_AGENTS)[number]>>
+  conversations: Collection<WithMeta<(typeof T.CONVERSATIONS)[number]>>
+  obdDevices: Collection<WithMeta<(typeof T.OBD_DEVICES)[number]>>
+  obdReadings: Collection<ObdReadingRow>
+  dtcCodes: Collection<WithMeta<(typeof T.DTC_CODES)[number]>>
+  oemTools: Collection<WithMeta<(typeof T.OEM_TOOLS)[number]>>
+  integrations: Collection<WithMeta<(typeof T.SYS_INTEGRATIONS)[number]>>
+  kbProcedures: Collection<WithMeta<(typeof T.KB_PROCEDURES)[number]>>
+  approvalLines: Collection<WithMeta<(typeof T.APPROVAL_LINES)[number]>>
+  diagStages: Collection<WithMeta<(typeof T.DIAG_STAGES)[number]>>
+  diagFindings: Collection<WithMeta<(typeof T.DIAG_FINDINGS)[number]>>
+  diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
+  diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
+  diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
 }
 
 export type CollectionKey = keyof Repository
-
-/** Collections the API does not serve yet. Both repositories back them with
- *  the same session fixture, so a screen reads them through the one seam and
- *  gains a real endpoint the day the server registers one — by deleting the
- *  key from this set. Said plainly rather than hidden behind a 404 handler. */
-export const CLIENT_LOCAL: ReadonlySet<CollectionKey> = new Set<CollectionKey>([
-  'featureRows',
-  'notifications',
-])
 
 /** Where each collection lives on the API. Mirrors `server/src/registry.ts`;
  *  the seed-fidelity suite fetches every one of these paths, so a name that
@@ -506,11 +936,17 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   jobs: 'jobs',
   appointments: 'appointments',
   estimates: 'estimates',
+  declinedJobs: 'declined-jobs',
+  inspectionFindings: 'inspection-findings',
+  inspectionMedia: 'inspection-media',
+  deliverySignoffs: 'delivery-signoffs',
+  cannedJobs: 'canned-jobs',
   invoices: 'invoices',
   invoiceLines: 'invoice-lines',
   invoicePayments: 'payments',
   receipts: 'receipts',
   parts: 'inventory',
+  warehouseZones: 'warehouse-zones',
   technicians: 'technicians',
   departments: 'admin/departments',
   leads: 'crm/leads',
@@ -533,9 +969,17 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   payrollLines: 'payroll/lines',
   timesheets: 'timesheets',
   leaveRequests: 'leave-requests',
+  trainingCourses: 'training/courses',
+  trainingEnrolments: 'training/enrolments',
   suppliers: 'procurement/suppliers',
   requisitions: 'procurement/requisitions',
   purchaseOrders: 'procurement/purchase-orders',
+  equipmentWarranties: 'equipment-warranties',
+  notifications: 'notifications',
+  partsNetworkMembers: 'parts-network/members',
+  partsNetworkRequests: 'parts-network/requests',
+  partsNetworkQuotations: 'parts-network/quotations',
+  partsNetworkOrders: 'parts-network/orders',
   aiAgents: 'ai/agents',
   conversations: 'ai/conversations',
   obdDevices: 'diagnostics/devices',
@@ -550,10 +994,6 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   diagParts: 'diagnostics/parts',
   diagLabour: 'diagnostics/labour',
   diagCopies: 'diagnostics/copies',
-  // Not served yet — see CLIENT_LOCAL. The paths are reserved so the day the
-  // server registers them nothing on the client needs renaming.
-  featureRows: 'feature-rows',
-  notifications: 'notifications',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -632,7 +1072,7 @@ function listSlice<TRow>(data: TRow[], query: Query) {
  *  copy — data resets on reload, which is honest: no fake persistence, no
  *  silent data loss. This lets every screen with mutation hooks work in demo
  *  mode without a backend. */
-export function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
+function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
   const data: TRow[] = seed.slice()
 
   const idempotencyLog = new Map<string, TRow | TRow[] | void>()
@@ -724,6 +1164,108 @@ export function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
   }
 }
 
+/** Which warehouse zone each design-bundle part is racked in (BLK-004), by
+ *  SKU. The prototype had no zones, so this assignment lives here rather than
+ *  in the generated fixture — filters and pads on the main floor, the smaller
+ *  service items on the mezzanine.
+ *
+ *  Mirrored by `PART_ZONE_CODES` in `server/scripts/seed.ts`, which assigns the
+ *  same zone to the same SKU; `server/tests/repository-swap.test.ts` compares
+ *  the fixture rows against the seeded ones field by field, so the two copies
+ *  cannot drift apart unnoticed. */
+export const PART_ZONE_CODES: Readonly<Record<string, string>> = {
+  'OF-TY-118': 'A1',
+  'BP-FR-220': 'A1',
+  'AF-UN-002': 'A2',
+  'SP-SET-04': 'A2',
+}
+
+/** The eight training courses the fixture build serves (BLK-004).
+ *
+ *  Most collections new to BLK-004 ship an **empty** fixture, because
+ *  `server/tests/repository-swap.test.ts` asserts each collection's live rows are
+ *  exactly this fixture's rows plus `SEED_COHERENCE_EXTRAS`. The course
+ *  catalogue is an exception on purpose, the same one `WAREHOUSE_ZONE_FIXTURE`
+ *  below is: Golden Path 14 (`app/e2e/employee-onboarding.spec.ts`) asserts the
+ *  catalogue contains `Workplace Safety Essentials` in a build with **no API**,
+ *  so an empty fixture here would leave the screen with nothing real to render.
+ *  The answer is not to weaken the assertion but to ship the same eight courses
+ *  the server seeds: `server/scripts/seed.ts` inserts these rows, in this order,
+ *  with `SEED_COHERENCE_EXTRAS.trainingCourses = 0`, and both
+ *  `repository-swap.test.ts` and `seed-fidelity.test.ts` compare the two copies
+ *  field by field.
+ *
+ *  The titles, categories and durations are ported from the array
+ *  `TrainingLMS.tsx` used to render (course names, not invented people). What is
+ *  deliberately *not* ported is that array's `enrolled` and `completion`: both
+ *  are counted from `trainingEnrolments`, so a course row has no place to record
+ *  them. One title is not verbatim — the mock's `Regulatory Compliance 2024` is
+ *  `Regulatory Compliance 2026` here, so a course published in 2026 is not named
+ *  after a compliance year two years gone.
+ *
+ *  There is no matching enrolment fixture, and so no head count in this build:
+ *  an enrolment names an employee, and the app's `employees` fixture is
+ *  deliberately empty (the prototype had no staff records). Inventing fixture
+ *  employees to make the percentages look busy is exactly the fabrication this
+ *  change removes, so a fixture build reads 0 enrolled and no completion figure —
+ *  which is what "nobody is enrolled" honestly looks like. */
+export const TRAINING_COURSE_FIXTURE: readonly TrainingCourseRow[] = [
+  { id: 'TRN-0001', code: 'TRN-0001', title: 'Workplace Safety Essentials', titleAr: 'أساسيات السلامة في مكان العمل', category: 'safety', durationMinutes: 240, status: 'active', publishedAt: '2026-01-15T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0002', code: 'TRN-0002', title: 'Advanced Engine Diagnostics', titleAr: 'تشخيص المحركات المتقدم', category: 'technical', durationMinutes: 480, status: 'active', publishedAt: '2026-02-01T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0003', code: 'TRN-0003', title: 'Customer Communication Skills', titleAr: 'مهارات التواصل مع العملاء', category: 'customer_service', durationMinutes: 180, status: 'active', publishedAt: '2026-02-20T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0004', code: 'TRN-0004', title: 'Regulatory Compliance 2026', titleAr: 'الالتزام التنظيمي 2026', category: 'compliance', durationMinutes: 120, status: 'active', publishedAt: '2026-03-05T08:00:00.000Z', archivedAt: null, notes: null },
+  { id: 'TRN-0005', code: 'TRN-0005', title: 'Electrical Systems Overview', titleAr: 'نظرة عامة على الأنظمة الكهربائية', category: 'technical', durationMinutes: 360, status: 'active', publishedAt: '2026-03-18T08:00:00.000Z', archivedAt: null, notes: null },
+  /* Two courses still being written, so the publish move the screen can drive is
+   * visible in the demo build too. */
+  { id: 'TRN-0006', code: 'TRN-0006', title: 'Fire Safety Procedures', titleAr: 'إجراءات السلامة من الحرائق', category: 'safety', durationMinutes: 90, status: 'draft', publishedAt: null, archivedAt: null, notes: null },
+  { id: 'TRN-0007', code: 'TRN-0007', title: 'Hybrid Vehicle Maintenance', titleAr: 'صيانة المركبات الهجينة', category: 'technical', durationMinutes: 600, status: 'draft', publishedAt: null, archivedAt: null, notes: null },
+  /* Retired from the catalogue. Its roster outlives it on the server: who has
+   * done a course is a fact the course being withdrawn does not undo. */
+  { id: 'TRN-0008', code: 'TRN-0008', title: 'Service Desk Best Practices', titleAr: 'أفضل ممارسات مكتب الخدمة', category: 'customer_service', durationMinutes: 150, status: 'archived', publishedAt: '2025-06-01T08:00:00.000Z', archivedAt: '2026-06-30T08:00:00.000Z', notes: null },
+]
+
+/** The six warehouse zones the fixture build serves (BLK-004).
+ *
+ *  Every other collection new to BLK-004 ships an **empty** fixture, because
+ *  `server/tests/repository-swap.test.ts` asserts each collection's live rows
+ *  are exactly this fixture's rows plus `SEED_COHERENCE_EXTRAS`. Zones are the
+ *  exception on purpose: Golden Path 7 (`app/e2e/inventory-receiving.spec.ts`)
+ *  asserts a real numeric utilisation per zone in a build with **no API**, so an
+ *  empty fixture here would leave the screen with nothing real to render. The
+ *  answer is not to weaken the assertion but to ship the same six zones the
+ *  server seeds: `server/scripts/seed.ts` inserts these rows, in this order,
+ *  with `SEED_COHERENCE_EXTRAS.warehouseZones = 0`, and both
+ *  `repository-swap.test.ts` and `seed-fidelity.test.ts` compare the two copies
+ *  field by field.
+ *
+ *  The names and capacities are ported from the array `InternalWarehouse.tsx`
+ *  used to render (they are plausible shop bays, not invented people or
+ *  customers). What is deliberately *not* ported is that array's `utilized` and
+ *  `itemCount`: those are derived from the parts assigned to each zone, so a
+ *  zone row has no place to record them. */
+export const WAREHOUSE_ZONE_FIXTURE: readonly WarehouseZoneRow[] = [
+  { id: 'A1', code: 'A1', name: 'Main Floor', nameAr: 'الصالة الرئيسية', kind: 'storage', capacityUnits: 500, status: 'active', maintenanceSince: null, notes: null },
+  { id: 'A2', code: 'A2', name: 'Mezzanine', nameAr: 'الميزانين', kind: 'storage', capacityUnits: 200, status: 'active', maintenanceSince: null, notes: null },
+  /* One bay genuinely out of service, so the lifecycle the screen can drive is
+   * visible in the demo build too. `maintenanceSince` matches the seed's fixed
+   * timestamp exactly — through the API it is derived from the status
+   * transition and never posted. */
+  {
+    id: 'A3',
+    code: 'A3',
+    name: 'Cold Storage',
+    nameAr: 'التخزين المبرد',
+    kind: 'cold',
+    capacityUnits: 80,
+    status: 'maintenance',
+    maintenanceSince: '2026-09-10T06:00:00.000Z',
+    notes: 'Compressor service; chiller offline.',
+  },
+  { id: 'A4', code: 'A4', name: 'Hazmat', nameAr: 'المواد الخطرة', kind: 'hazmat', capacityUnits: 50, status: 'active', maintenanceSince: null, notes: null },
+  { id: 'A5', code: 'A5', name: 'Receiving', nameAr: 'الاستلام', kind: 'receiving', capacityUnits: 150, status: 'active', maintenanceSince: null, notes: null },
+  { id: 'A6', code: 'A6', name: 'Shipping', nameAr: 'الشحن', kind: 'shipping', capacityUnits: 120, status: 'active', maintenanceSince: null, notes: null },
+]
+
 /** Demo data straight from the design bundle. Same rows every screen in the
  *  prototypes showed, so a rebuilt screen can be diffed against its `.dc.html`
  *  original without accounting for different content — and the same rows
@@ -740,9 +1282,46 @@ export const mockRepository: Repository = {
   jobs: fixture(T.JOBS),
   appointments: fixture(T.APPOINTMENTS),
   estimates: fixture(T.ESTIMATES),
+  /* No design fixture — declined job tracking is new (Sprint 1, P0). An empty
+   * read-only mock is the honest fixture: every row is born from an estimate
+   * decline action, which the fixture repository cannot perform (`isLive` is
+   * false), so there is nothing to seed here. The live API serves rows once a
+   * line has actually been declined. */
+  declinedJobs: fixture<DeclinedJobRow>([]),
+  /* No design fixture — DVHC is new (Sprint 2, P0). An empty read-only mock is
+   * the honest fixture, same reasoning as declinedJobs: every finding is born
+   * from `POST /job-cards/:id/inspection-findings` and every media row from a
+   * multipart upload, neither of which the fixture repository can perform
+   * (`isLive` is false) — `screens/workshop/inspection-api.ts` refuses both
+   * outright in that mode rather than routing through this collection. */
+  inspectionFindings: fixture<InspectionFindingRow>([]),
+  inspectionMedia: fixture<InspectionMediaRow>([]),
+  /* No design fixture — customer sign-off at delivery is new (Sprint 2, P0).
+   * An empty read-only mock is the honest fixture, same reasoning as
+   * inspectionFindings: every row is born from
+   * `POST /job-cards/:id/delivery-signoff`, which the fixture repository
+   * cannot perform (`isLive` is false) — `screens/workshop/delivery-api.ts`
+   * refuses it outright in that mode rather than routing through this
+   * collection. */
+  deliverySignoffs: fixture<DeliverySignoffRow>([]),
+  /* No design fixture — canned jobs are new (build-order item 5). An empty
+   * read-only mock is the honest fixture, same reasoning as declinedJobs:
+   * every row is born from `POST /canned-jobs`, which the fixture
+   * repository cannot perform (`isLive` is false) —
+   * `screens/workshop/canned-job-api.ts` refuses it outright in that mode
+   * rather than routing through this collection. */
+  cannedJobs: fixture<CannedJobRow>([]),
   customers: fixture(T.CUSTOMERS),
   fleets: fixture(T.FLEETS),
-  parts: fixture(T.PARTS),
+  /* The design bundle's parts, each with the bay it is racked in (BLK-004).
+   * `zoneCode` is absent from the generated fixture — the prototype had no
+   * warehouse zones — so it is added here rather than left undefined, because
+   * Golden Path 7 asserts a real numeric utilisation per zone in a build with
+   * no API, and a fixture with no zone assignment could only ever show 0%. */
+  parts: fixture<PartRow>(
+    T.PARTS.map((part) => ({ ...part, zoneCode: PART_ZONE_CODES[part.sku] ?? null }) as PartRow),
+  ),
+  warehouseZones: fixture<WarehouseZoneRow>(WAREHOUSE_ZONE_FIXTURE),
   technicians: fixture(T.TECHS),
   services: fixture(T.SERVICES),
   leads: fixture(T.LEADS),
@@ -777,6 +1356,13 @@ export const mockRepository: Repository = {
   payrollLines: fixture<PayrollLineRow>([]),
   timesheets: fixture<TimesheetRow>([]),
   leaveRequests: fixture<LeaveRequestRow>([]),
+  /* The course catalogue is the one HR collection with a real fixture, because
+   * Golden Path 14 asserts a course *title* in a build with no API (see
+   * `TRAINING_COURSE_FIXTURE`). The roster stays empty: an enrolment names an
+   * employee, and there are no fixture employees to name — so this build shows
+   * no head count rather than an invented one. */
+  trainingCourses: fixture<TrainingCourseRow>(TRAINING_COURSE_FIXTURE),
+  trainingEnrolments: fixture<TrainingEnrolmentRow>([]),
   /* No design fixture for any procurement table (F-022) — the procurement
    * server did not exist in the prototype. An empty read-only collection is the
    * honest mock; the live API serves the seeded coherent rows, and the writes
@@ -784,6 +1370,38 @@ export const mockRepository: Repository = {
   suppliers: fixture<SupplierRow>([]),
   requisitions: fixture<RequisitionRow>([]),
   purchaseOrders: fixture<PurchaseOrderRow>([]),
+  /* No design fixture — equipment warranties are new (BLK-004). Unlike
+   * `cannedJobs`/`declinedJobs`, a warranty is born from a plain create on
+   * this same collection rather than a bespoke route, so `fixture()`'s
+   * generic create/update/delete genuinely works here in demo mode too —
+   * session-local, same as everywhere else `isLive` is false. */
+  equipmentWarranties: fixture<EquipmentWarrantyRow>([]),
+  /* No design fixture — notifications are new (BLK-004). Empty, same as
+   * `equipmentWarranties`: `tests/repository-swap.test.ts` asserts every
+   * collection's live rows are exactly this fixture's rows plus
+   * `SEED_COHERENCE_EXTRAS`, so a literal seed here would have to match the
+   * server's seeded rows verbatim or break that check. Unlike
+   * `equipmentWarranties` there is no create action on the real screen (a
+   * notification is filed by the system, not typed in by a user, so
+   * `dashboard` grants `c` only to `test` — see `writers.ts`), so
+   * `app/tests/component/notification-center.test.tsx` seeds this fixture
+   * directly through `repository.notifications.create(...)` before
+   * rendering, the same generic write path the real API's `test` role
+   * uses. */
+  notifications: fixture<NotificationRow>([]),
+  /* No design fixture — the parts network is new (BLK-004). Empty, for the
+   * same reason `notifications` is: `tests/repository-swap.test.ts` asserts
+   * every collection's live rows are exactly this fixture's rows plus
+   * `SEED_COHERENCE_EXTRAS`, so a literal seed here would have to match the
+   * server's seeded rows verbatim or break that check. The generic
+   * create/update/delete genuinely works against these in demo mode, so
+   * `app/tests/component/parts-network.test.tsx` seeds them through
+   * `repository.partsNetworkRequests.create(...)` and friends before
+   * rendering — the same write path a live deployment uses. */
+  partsNetworkMembers: fixture<PartsNetworkMemberRow>([]),
+  partsNetworkRequests: fixture<PartsNetworkRequestRow>([]),
+  partsNetworkQuotations: fixture<PartsNetworkQuotationRow>([]),
+  partsNetworkOrders: fixture<PartsNetworkOrderRow>([]),
   receipts: fixture(T.RECEIPTS),
   departments: fixture(T.DEPARTMENTS),
   aiAgents: fixture(T.AI_AGENTS),
@@ -794,10 +1412,6 @@ export const mockRepository: Repository = {
    * readings, and the commands that write them refuse without a bridge. */
   obdReadings: fixture<ObdReadingRow>([]),
   dtcCodes: fixture(T.DTC_CODES),
-  /* Client-local collections (CLIENT_LOCAL): the same instances back the HTTP
-   * repository until the server serves them. */
-  featureRows: fixture<FeatureRow>(FEATURE_ROWS_SEED),
-  notifications: fixture<NotificationRow>(NOTIFICATIONS_SEED),
   oemTools: fixture(T.OEM_TOOLS),
   integrations: fixture(T.SYS_INTEGRATIONS),
   kbProcedures: fixture(T.KB_PROCEDURES),
@@ -957,9 +1571,7 @@ function httpCollection<TRow>(base: string, path: string): Collection<TRow> {
 export function createHttpRepository(baseUrl: string): Repository {
   const entries = Object.entries(ENDPOINTS).map(([key, path]) => [
     key,
-    CLIENT_LOCAL.has(key as CollectionKey)
-      ? mockRepository[key as CollectionKey]
-      : httpCollection(baseUrl, path),
+    httpCollection(baseUrl, path),
   ])
   return Object.fromEntries(entries) as Repository
 }
@@ -967,23 +1579,30 @@ export function createHttpRepository(baseUrl: string): Repository {
 /* --------------------------------------------------------- approval queue */
 
 /** One pending decision in the unified queue, as `GET /approvals` presents it
- *  (F-029). Uniform across sources: a `kind` discriminates estimate / purchase
- *  order / journal / payroll, but the fields a screen renders are the same. The
- *  row carries `amountHalalas` and `module` so the client's own `canApprove`
- *  reads honestly, plus the server's standing so the two cannot disagree. */
+ *  (F-029). Uniform across sources: a `kind` discriminates estimate /
+ *  requisition / purchase order / insurance claim, but the fields a screen
+ *  renders are the same. The row carries `amountHalalas` and `module` so the
+ *  client's own `canApprove` reads honestly, plus the server's standing so the
+ *  two cannot disagree, and `approvePath`/`rejectPath` so a mixed queue posts
+ *  each decision to the endpoint that actually decides it. */
 export interface ApprovalItem extends EntityMeta {
-  kind: 'estimate'
+  kind: 'estimate' | 'requisition' | 'purchase_order' | 'insurance_claim'
   module: string
   entityId: string
   reference: string
   title: string
-  customerName: string
-  vehicleLabel: string
+  /** Whoever the document is with — customer, supplier, requester, policy. */
+  party: string
+  /** What it is about — vehicle, department. Empty where the source has none. */
+  subject: string
   amountHalalas: number
   amount: string
   submittedBy: string | null
   status: string
   submittedAt: string
+  approvePath: string
+  /** Null where the source has no reject endpoint (a purchase order). */
+  rejectPath: string | null
   approval: {
     canApprove: boolean
     ceilingHalalas: number | null
@@ -998,6 +1617,9 @@ export interface ApprovalQueue {
     count: number
     pendingHalalas: number
     byModule: Record<string, { count: number; totalHalalas: number }>
+    /** Beside `byModule`, because requisitions and purchase orders share the
+     *  `procurement` module and a badge per source needs them apart. */
+    byKind: Record<string, { count: number; totalHalalas: number }>
   }
 }
 
@@ -1068,6 +1690,54 @@ export function createHistoryApi(baseUrl: string): HistoryApi {
     },
     async job(id) {
       return request<EntityHistory>(`${root}/jobs/${encodeURIComponent(id)}/history`)
+    },
+  }
+}
+
+/* ------------------------------------------------------------ audit log */
+
+/** One entry in the org-wide audit feed, as `GET /audit-log` presents it.
+ *  `category` is a server-derived classification (auth / data / system),
+ *  not a stored column — see the route's own docstring for the partition. */
+export interface AuditLogEntry {
+  id: string
+  actorId: string | null
+  actorName: string | null
+  actorRole: string | null
+  action: string
+  entity: string
+  entityId: string | null
+  reason: string | null
+  source: string
+  ip: string | null
+  category: 'auth' | 'data' | 'system'
+  at: string
+}
+
+export interface AuditLogQuery {
+  category?: 'auth' | 'data' | 'system'
+  q?: string
+  limit?: number
+}
+
+/** The org-wide audit trail AuditLog reads. Live only: the feed is a server
+ *  computation over the append-only audit log across every entity in the
+ *  tenant scope, and there is no fixture that could reproduce it without
+ *  fabricating history that never happened. */
+export interface AuditLogApi {
+  list(query?: AuditLogQuery): Promise<AuditLogEntry[]>
+}
+
+export function createAuditLogApi(baseUrl: string): AuditLogApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(query = {}) {
+      const url = new URL(`${root}/audit-log`)
+      if (query.category) url.searchParams.set('category', query.category)
+      if (query.q) url.searchParams.set('q', query.q)
+      if (query.limit) url.searchParams.set('limit', String(query.limit))
+      const { entries } = await request<{ entries: AuditLogEntry[] }>(url.toString())
+      return entries
     },
   }
 }
@@ -1189,6 +1859,49 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
     },
     async trialBalance() {
       return request<TrialBalance>(reportUrl(baseUrl, 'accounting/reports/trial-balance'))
+    },
+  }
+}
+
+/* ------------------------------------------- organization tax identity */
+
+/** `GET /organization` — what the organization has *recorded* about
+ *  its own tax identity, plus the VAT rate the deployment *enforces*.
+ *
+ *  The two are different kinds of fact and the field names keep them apart.
+ *  `vatNumber` and `crNumber` are recorded properties of the organization's own
+ *  row; `POST /invoices/:id/issue` reads the VAT number, stamps it onto the
+ *  invoice and its ZATCA QR, and refuses to issue when it is null — so `null`
+ *  here means "not recorded, and invoicing is blocked", which is a state a
+ *  screen must show rather than paper over with a plausible-looking number.
+ *  `vatRateBps` is read from the server's own configuration, the same value the
+ *  invoice pricing rule charges at, so a screen displaying it cannot quote a
+ *  rate the ledger did not apply. Nothing here is editable: the rate is a
+ *  deployment setting, and a form over it would be a control the enforcement
+ *  ignores. */
+export interface OrgTaxProfile {
+  name: string
+  nameAr: string | null
+  /** The ZATCA VAT registration number on the organization's row, or null when
+   *  it has recorded none. Never a stand-in. */
+  vatNumber: string | null
+  /** Commercial-registration number, same discipline. */
+  crNumber: string | null
+  /** The enforced rate, in basis points — 1500 is 15%. */
+  vatRateBps: number
+  /** Where `vatRateBps` came from, so a screen can label it honestly. */
+  vatRateSource: string
+}
+
+export interface OrganizationApi {
+  taxProfile(): Promise<OrgTaxProfile>
+}
+
+export function createOrganizationApi(baseUrl: string): OrganizationApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async taxProfile() {
+      return request<OrgTaxProfile>(`${root}/organization`)
     },
   }
 }
@@ -1327,6 +2040,63 @@ export function createWorkshopReports(baseUrl: string): WorkshopReportsApi {
   return {
     async workshop() {
       return request<WorkshopReport>(`${root}/reports/workshop`)
+    },
+  }
+}
+
+/* ------------------------------------------ technician leaderboard aggregate */
+
+/** One technician's derived performance figures, as
+ *  `GET /reports/technician-leaderboard` returns them (BLK-004).
+ *
+ *  Every field is computed by the server from records the workshop holds — job
+ *  cards grouped by `assignedTechId`, the invoices raised against those jobs and
+ *  the customer feedback left on them. None of it is stored against the
+ *  technician, and there is deliberately no `rank`: a rank is an ordering over
+ *  these numbers, so the screen derives it from the order rather than reading a
+ *  column that could disagree with the figures beside it. */
+export interface TechnicianLeaderboardRow {
+  technicianId: string
+  name: string
+  specialty: string | null
+  jobsAssigned: number
+  jobsCompleted: number
+  /** Invoices raised against their completed jobs, excluding draft/cancelled. */
+  invoiceCount: number
+  invoicedHalalas: number
+  /** How many of their jobs a customer rated — the denominator of the average. */
+  ratedJobs: number
+  /** Tenths (4.6 reads as 46), or null when none of their jobs is rated. */
+  avgRatingTenths: number | null
+}
+
+export interface TechnicianLeaderboard {
+  /** The metric the server ordered by, named rather than implied. */
+  rankedBy: string
+  /** The job statuses counted as completed work. */
+  completedStatuses: string[]
+  /** Invoice statuses left out of the invoiced total. */
+  excludedInvoiceStatuses: string[]
+  counted: {
+    technicians: number
+    jobCards: number
+    assignedJobCards: number
+    completedJobCards: number
+    ratedJobCards: number
+    invoices: number
+  }
+  rows: TechnicianLeaderboardRow[]
+}
+
+export interface HrReportsApi {
+  technicianLeaderboard(): Promise<TechnicianLeaderboard>
+}
+
+export function createHrReports(baseUrl: string): HrReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async technicianLeaderboard() {
+      return request<TechnicianLeaderboard>(`${root}/reports/technician-leaderboard`)
     },
   }
 }
@@ -1618,6 +2388,13 @@ export const financeReports: FinanceReportsApi | null = API_URL
  *  reads it when `isLive` and shows the honest gap otherwise. */
 export const history: HistoryApi | null = API_URL ? createHistoryApi(API_URL) : null
 
+/** The org-wide audit feed (BLK-004), live only against the API. Null on the
+ *  fixtures: the trail is a server computation across every entity in the
+ *  tenant scope, and there is no fixture set rich enough to reproduce it
+ *  without fabricating history. AuditLog reads this when `isLive` and shows
+ *  the honest gap otherwise. */
+export const auditLogApi: AuditLogApi | null = API_URL ? createAuditLogApi(API_URL) : null
+
 /** The unified approval queue (F-029), live only against the API. Null on the
  *  fixtures: a per-caller approval standing is a server computation, and a mock
  *  that invented one would misinform the gate it drives. */
@@ -1631,11 +2408,64 @@ export const workshopReports: WorkshopReportsApi | null = API_URL
   ? createWorkshopReports(API_URL)
   : null
 
+/** The server-computed technician leaderboard (BLK-004), live only against the
+ *  API. Null on the fixtures, for the same reason as the workshop analytics
+ *  above: the invoiced value of a technician's completed jobs is a cross-record
+ *  money total, and §5b puts that on the server. In that build the screen
+ *  derives its job counts and ratings from the real `jobs`, `technicians` and
+ *  `feedback` collections — tallies a client may compute — and shows the money
+ *  column as unavailable rather than summing the page of invoices it holds. */
+export const hrReports: HrReportsApi | null = API_URL ? createHrReports(API_URL) : null
+
 /** The OBD device commands and integration status (F-029), live only. Null on
  *  the fixtures: a device command touches an external bridge, and even live it
  *  refuses with a 503 until a bridge is deployed (§40) — the mock never fakes a
  *  scan. */
 export const diagnostics: DiagnosticsApi | null = API_URL ? createDiagnosticsApi(API_URL) : null
+
+/** The organization's recorded tax identity and the enforced VAT rate
+ *  (BLK-004), live only. Null on the fixtures, and deliberately with no mock: a
+ *  VAT registration number is the seller identity on every tax document this
+ *  system issues, and a fixture that invented one is exactly what the compliance
+ *  screens used to do. Those screens read this where it exists and say plainly
+ *  that they cannot know it otherwise. */
+export const organizationApi: OrganizationApi | null = API_URL
+  ? createOrganizationApi(API_URL)
+  : null
+
+/** The security policy this deployment actually enforces (BLK-004), read from
+ *  `GET /security/summary` rather than the six hand-picked literals
+ *  `SecuritySettings` used to show. `passwordMinLength` / `loginMaxAttempts` /
+ *  `loginLockoutSeconds` / `refreshTokenTtlDays` are deployment configuration —
+ *  the same figures the login/password-change endpoints actually enforce, not
+ *  a database row. `activeSessions` is the one figure that varies by caller: a
+ *  real count of that org's live `user_sessions` rows, narrowed to the
+ *  caller's own row-level scope like every other tenant read. */
+export interface SecuritySummary {
+  passwordMinLength: number
+  loginMaxAttempts: number
+  loginLockoutSeconds: number
+  refreshTokenTtlDays: number
+  activeSessions: number
+}
+
+export interface SecurityApi {
+  summary(): Promise<SecuritySummary>
+}
+
+export function createSecurityApi(baseUrl: string): SecurityApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<SecuritySummary>(`${root}/security/summary`)
+    },
+  }
+}
+
+/** Null on the fixtures, and deliberately with no mock: a "Require 2FA" or
+ *  "IP Whitelist Enabled" toggle with nothing behind it is exactly what this
+ *  screen used to show. */
+export const securityApi: SecurityApi | null = API_URL ? createSecurityApi(API_URL) : null
 
 /** The customer-approval OTP e-signature (F-029), live only. SMS is an external
  *  dependency; the request refuses with a 503 until a provider is configured. */
@@ -1663,6 +2493,43 @@ export const productReports: ProductReportsApi | null = API_URL
  *  faked one would be the fake-completion this seam refuses. Agent 11's
  *  Procurement screens read this when `isLive` and show the honest gap otherwise. */
 export const procurement: ProcurementApi | null = API_URL ? createProcurementApi(API_URL) : null
+
+/** Accepting a parts-network quotation (BLK-004). Not a field write: it rejects
+ *  the request's other pending quotations, moves the request to `ordered` and
+ *  creates the order, all in one server transaction with its audit entry
+ *  (`server/src/routes/parts-network.ts`), and it is gated on `network:a`
+ *  because it commits money.
+ *
+ *  Live only, and `null` on the fixtures for the same reason
+ *  `procurement`/`insuranceClaimsApi` are: a mock that faked the acceptance
+ *  would leave the siblings pending, the request `quoted` and no order
+ *  anywhere — the false-success write BLK-004 forbids. The Quotations screen
+ *  shows an honest read-only notice instead of an Accept button when this is
+ *  null, rather than offering a button that cannot work. */
+export interface PartsNetworkApi {
+  acceptQuotation(
+    id: string,
+    body?: { qty?: number; expectedAt?: string; notes?: string },
+  ): Promise<{
+    quotation: PartsNetworkQuotationRow
+    order: PartsNetworkOrderRow
+    rejectedQuotationCodes: string[]
+  }>
+}
+
+export function createPartsNetworkApi(baseUrl: string): PartsNetworkApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async acceptQuotation(id, body = {}) {
+      return request(`${root}/parts-network/quotations/${encodeURIComponent(id)}/accept`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+  }
+}
+
+export const partsNetwork: PartsNetworkApi | null = API_URL ? createPartsNetworkApi(API_URL) : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */

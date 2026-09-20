@@ -1,0 +1,61 @@
+name: Site
+
+# The SALIS AUTO marketing site in sites/salisauto. Its committed HTML is the
+# deployed artifact, so the two things worth guarding are that the pages still
+# match what the build produces, and the invariants a browser would only break
+# in production. app/ is covered by ci.yml and is untouched here.
+#
+# The path lists are duplicated because GitHub Actions does not read YAML anchors.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sites/salisauto/**'
+      - 'docs/training/**'
+      - 'docs/enablement/**'
+      - 'docs/marketing/media/**'
+      - '.github/workflows/site.yml'
+  pull_request:
+    paths:
+      - 'sites/salisauto/**'
+      - 'docs/training/**'
+      - 'docs/enablement/**'
+      - 'docs/marketing/media/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, drift and gates
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/salisauto
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Rebuild the site
+        run: node build.mjs && node build-resources.mjs
+
+      - name: Committed pages match the build
+        run: |
+          if ! git diff --quiet -- .; then
+            echo "::error::sites/salisauto is stale. Run 'node build.mjs && node build-resources.mjs' in sites/salisauto and commit the result."
+            git diff --stat -- .
+            exit 1
+          fi
+
+      - name: Structure, local references and the CSP hash
+        run: node check.mjs

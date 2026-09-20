@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-03'
+export const REGISTRY_GENERATED_AT = '2026-09-19'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -12,7 +12,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "AccountLocked",
     "route": "/account-locked",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -20,7 +20,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/AccountLocked.dc.html",
@@ -42,10 +43,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/AdvancedSettings.dc.html",
@@ -66,8 +65,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AgentDashboard.dc.html",
@@ -81,19 +79,106 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/agent-registry",
     "surface": "app",
     "shell": "AppShell",
-    "module": "ai",
+    "module": "aiadmin",
     "category": "PRODUCT",
     "domain": "ai",
     "owner": "15",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AgentRegistry.dc.html",
     "designMobileSource": "project/AgentRegistry.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-AI-Automation",
+    "name": "AI-Automation",
+    "title": "AI-Automation",
+    "route": "/ai-automation",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "ai",
+    "owner": "15",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-AI-Chatbot",
+    "name": "AI-Chatbot",
+    "title": "AI-Chatbot",
+    "route": "/ai-chatbot",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "ai",
+    "owner": "15",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-AI-Chatbot-Assistant",
+    "name": "AI-Chatbot-Assistant",
+    "title": "AI-Chatbot-Assistant",
+    "route": "/ai-chatbot-assistant",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "ai",
+    "owner": "15",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-AI-Service-Advisor",
+    "name": "AI-Service-Advisor",
+    "title": "AI-Service-Advisor",
+    "route": "/ai-service-advisor",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "ai",
+    "owner": "15",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -111,11 +196,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/AIAnalytics.dc.html",
@@ -137,10 +219,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/AIAssistant.dc.html",
@@ -162,8 +241,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AppointmentCalendar.dc.html",
@@ -185,7 +263,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Appointments.dc.html",
@@ -215,6 +293,72 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "featureMapSource": null
   },
   {
+    "screenId": "D-DeclinedJobs",
+    "name": "DeclinedJobs",
+    "title": "DeclinedJobs",
+    "route": "/declined-jobs",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "DUPLICATE",
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CannedJobs",
+    "name": "CannedJobs",
+    "title": "CannedJobs",
+    "route": "/canned-jobs",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-HealthCheckReport",
+    "name": "HealthCheckReport",
+    "title": "HealthCheckReport",
+    "route": "/customer-portal/health-check-report",
+    "surface": "app",
+    "shell": "PortalShell",
+    "module": "jobcards",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "A-designed",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/HealthCheckReport.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
     "screenId": "D-AuditLog",
     "name": "AuditLog",
     "title": "AuditLog",
@@ -228,9 +372,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AuditLog.dc.html",
@@ -244,7 +387,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/automation-rules",
     "surface": "app",
     "shell": "AppShell",
-    "module": "ai",
+    "module": "aiadmin",
     "category": "PRODUCT",
     "domain": "ai",
     "owner": "15",
@@ -253,11 +396,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/AutomationRules.dc.html",
@@ -279,10 +418,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/Backup.dc.html",
@@ -325,9 +462,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/BIDashboard.dc.html",
@@ -340,7 +475,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "BiometricSetup",
     "route": "/biometric-setup",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -348,7 +483,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/BiometricSetup.dc.html",
@@ -370,8 +506,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Branches.dc.html",
@@ -394,9 +529,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "ERROR_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/CallCenter.dc.html",
@@ -419,10 +552,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/CallCenter.Logs.dc.html",
@@ -443,8 +573,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Campaigns.dc.html",
@@ -466,8 +595,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ChartOfAccounts.dc.html",
@@ -481,15 +609,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/conversation-history",
     "surface": "app",
     "shell": "AppShell",
-    "module": "ai",
+    "module": "aiadmin",
     "category": "PRODUCT",
     "domain": "ai",
     "owner": "15",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ConversationHistory.dc.html",
@@ -501,22 +628,17 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "name": "CookiePolicy",
     "title": "CookiePolicy",
     "route": "/cookie-policy",
-    "surface": "app",
-    "shell": "AppShell",
+    "surface": "auth",
+    "shell": "PublicShell",
     "module": null,
     "category": "PRODUCT",
-    "domain": "admin",
-    "owner": "—",
+    "domain": "auth",
+    "owner": "06",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -529,7 +651,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "CreatePIN",
     "route": "/create-pin",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -537,7 +659,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/CreatePIN.dc.html",
@@ -558,8 +681,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CRMCalendar.dc.html",
@@ -580,8 +702,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CRMTasks.dc.html",
@@ -673,7 +794,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -697,7 +817,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -721,7 +840,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -745,7 +864,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -769,7 +888,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -793,7 +912,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
+      "CONTENT_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -817,7 +936,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -841,7 +959,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -863,8 +981,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CustomerApproval.dc.html",
@@ -886,8 +1003,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/CustomerDetail.dc.html",
@@ -909,8 +1025,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CustomerFeedback.dc.html",
@@ -932,8 +1047,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CustomerPortal.dc.html",
@@ -955,9 +1069,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/CustomerPortal.Booking.dc.html",
@@ -978,7 +1090,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Customers.dc.html",
@@ -999,8 +1111,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CustomerSegments.dc.html",
@@ -1042,11 +1153,34 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Dashboard.dc.html",
     "designMobileSource": "project/Dashboard.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-DeclinedJobs",
+    "name": "DeclinedJobs",
+    "title": "DeclinedJobs",
+    "route": "/declined-jobs",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "estimates",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "DUPLICATE",
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -1064,8 +1198,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Departments.dc.html",
@@ -1086,8 +1219,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/DiagnosticReport.dc.html",
@@ -1108,8 +1240,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/EmailMarketing.dc.html",
@@ -1122,7 +1253,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Error404",
     "route": "/error404",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -1130,7 +1261,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Error404.dc.html",
@@ -1174,8 +1306,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Estimates.dc.html",
@@ -1196,9 +1327,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ExecutiveReports.dc.html",
@@ -1220,8 +1349,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Expenses.dc.html",
@@ -1242,10 +1370,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/FinancialReports.dc.html",
@@ -1266,10 +1391,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/FinancialStatements.dc.html",
@@ -1291,8 +1413,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/FleetContract.dc.html",
@@ -1314,8 +1435,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/FleetManagement.dc.html",
@@ -1328,7 +1448,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "FlowSpec",
     "route": "/flow-spec",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": "ungated",
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -1349,7 +1469,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "ForgotPassword",
     "route": "/forgot-password",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -1357,7 +1477,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/ForgotPassword.dc.html",
@@ -1379,11 +1500,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/GlobalSearch.dc.html",
@@ -1405,9 +1522,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/HRPayroll.dc.html",
@@ -1420,7 +1535,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Index",
     "route": "/index",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": "ungated",
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -1450,10 +1565,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/InsuranceReports.dc.html",
@@ -1474,8 +1586,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Integrations.dc.html",
@@ -1497,7 +1608,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Inventory.dc.html",
@@ -1518,7 +1629,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
       "ARABIC_MISSING"
     ],
     "inNav": true,
@@ -1532,7 +1642,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "InviteAcceptance",
     "route": "/invite-acceptance",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -1540,7 +1650,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/InviteAcceptance.dc.html",
@@ -1561,9 +1673,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/InvoiceCreate.dc.html",
@@ -1584,8 +1695,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/InvoiceDetail.dc.html",
@@ -1606,8 +1717,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/InvoicePreview.dc.html",
@@ -1627,7 +1737,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "ARABIC_MISSING"
+    ],
     "inNav": true,
     "designSource": "project/Invoices.dc.html",
     "designMobileSource": "project/Invoices.Mobile.dc.html",
@@ -1668,7 +1780,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/JobCards.dc.html",
@@ -1689,6 +1801,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
+      "TABLET_MISSING",
       "ARABIC_MISSING"
     ],
     "inNav": false,
@@ -1711,8 +1824,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/JournalEntries.dc.html",
@@ -1725,7 +1837,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "KioskCheckIn",
     "route": "/kiosk-check-in",
     "surface": "kiosk",
-    "shell": "KioskShell",
+    "shell": "none",
     "module": "kiosk",
     "category": "PRODUCT",
     "domain": "portals",
@@ -1733,11 +1845,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/KioskCheckIn.dc.html",
@@ -1758,11 +1867,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/KnowledgeBase.dc.html",
@@ -1775,7 +1880,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "LanguageSelection",
     "route": "/language-selection",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -1783,7 +1888,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/LanguageSelection.dc.html",
@@ -1805,8 +1911,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/LeadDetail.dc.html",
@@ -1827,8 +1932,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/LeadPipeline.dc.html",
@@ -1850,10 +1954,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/LoanReports.dc.html",
@@ -1866,7 +1967,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Login",
     "route": "/login",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -1874,8 +1975,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Login.dc.html",
@@ -1896,7 +1997,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/LogoutConfirmation.dc.html",
@@ -1909,7 +2011,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Maintenance",
     "route": "/maintenance",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -1917,11 +2019,34 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Maintenance.dc.html",
     "designMobileSource": "project/Maintenance.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-ML-Fraud-Detection",
+    "name": "ML-Fraud-Detection",
+    "title": "ML-Fraud-Detection",
+    "route": "/ml-fraud-detection",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -1931,7 +2056,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/model-settings",
     "surface": "app",
     "shell": "AppShell",
-    "module": "ai",
+    "module": "aiadmin",
     "category": "PRODUCT",
     "domain": "ai",
     "owner": "15",
@@ -1940,10 +2065,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/ModelSettings.dc.html",
@@ -1956,7 +2078,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Native · Android",
     "route": "/native/android",
     "surface": "native",
-    "shell": "CustomerAppShell",
+    "shell": "AppShell",
     "module": null,
     "category": "PRODUCT",
     "domain": "portals",
@@ -1966,6 +2088,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "CONTENT_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -1979,7 +2102,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Native · iOS",
     "route": "/native/i-os",
     "surface": "native",
-    "shell": "CustomerAppShell",
+    "shell": "AppShell",
     "module": null,
     "category": "PRODUCT",
     "domain": "portals",
@@ -1989,10 +2112,33 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "CONTENT_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": "project/Native.iOS.dc.html",
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Neural-Network-Prediction",
+    "name": "Neural-Network-Prediction",
+    "title": "Neural-Network-Prediction",
+    "route": "/neural-network-prediction",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -2011,8 +2157,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/NotificationCenter.dc.html",
@@ -2033,8 +2178,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/OBDDiagnostics.dc.html",
@@ -2056,8 +2200,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/OEMIntegrations.dc.html",
@@ -2070,7 +2213,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Onboarding",
     "route": "/onboarding",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -2078,9 +2221,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "ARABIC_MISSING"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Onboarding.dc.html",
@@ -2101,9 +2242,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/OperationalReports.dc.html",
@@ -2124,8 +2263,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Opportunities.dc.html",
@@ -2139,7 +2277,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/organizations",
     "surface": "app",
     "shell": "AppShell",
-    "module": "admin",
+    "module": "superadmin",
     "category": "PRODUCT",
     "domain": "admin",
     "owner": "—",
@@ -2148,10 +2286,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/Organizations.dc.html",
@@ -2164,7 +2299,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "OrganizationSelection",
     "route": "/organization-selection",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -2172,7 +2307,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/OrganizationSelection.dc.html",
@@ -2185,7 +2322,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "OTPVerification",
     "route": "/otpverification",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -2193,7 +2330,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/OTPVerification.dc.html",
@@ -2214,11 +2352,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/PartsNetwork.dc.html",
@@ -2240,11 +2374,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": "project/PartsNetwork.Incoming.dc.html",
@@ -2266,11 +2396,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": "project/PartsNetwork.Members.dc.html",
@@ -2292,11 +2418,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": "project/PartsNetwork.Orders.dc.html",
@@ -2318,7 +2440,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2341,11 +2462,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": "project/PartsNetwork.Requests.dc.html",
@@ -2367,7 +2484,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2389,8 +2505,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/PartsSupplyNetwork.dc.html",
@@ -2411,8 +2526,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Payments.dc.html",
@@ -2425,7 +2539,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "PrivacyPolicy",
     "route": "/privacy-policy",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "PublicShell",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -2433,7 +2547,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/PrivacyPolicy.dc.html",
@@ -2454,8 +2569,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ProcurementPortal.dc.html",
@@ -2476,8 +2591,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/ProcurementPortal.Requisitions.dc.html",
@@ -2498,11 +2613,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Profile.dc.html",
@@ -2515,7 +2627,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "ProfileCompletion",
     "route": "/profile-completion",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -2524,7 +2636,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/ProfileCompletion.dc.html",
@@ -2546,10 +2659,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/PromptLibrary.dc.html",
@@ -2569,7 +2680,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": "project/PublicPortal.About.dc.html",
     "designMobileSource": null,
@@ -2588,7 +2701,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2607,7 +2722,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2626,7 +2743,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2646,7 +2765,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/PublicPortal.Blog.dc.html",
@@ -2666,7 +2785,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2686,7 +2808,50 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.CompanyStory",
+    "name": "PublicPortal.CompanyStory",
+    "title": "PublicPortal · CompanyStory",
+    "route": "/public-portal/story",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.ComparePlans",
+    "name": "PublicPortal.ComparePlans",
+    "title": "PublicPortal · ComparePlans",
+    "route": "/public-portal/compare-plans",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -2707,7 +2872,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/PublicPortal.Contact.dc.html",
@@ -2727,7 +2893,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2746,7 +2914,31 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.DealsOffers",
+    "name": "PublicPortal.DealsOffers",
+    "title": "PublicPortal · DealsOffers",
+    "route": "/public-portal/deals-offers",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2765,7 +2957,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": "project/PublicPortal.FAQ.dc.html",
     "designMobileSource": null,
@@ -2784,7 +2978,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2803,7 +2999,31 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.GettingStarted",
+    "name": "PublicPortal.GettingStarted",
+    "title": "PublicPortal · GettingStarted",
+    "route": "/public-portal/getting-started",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2822,7 +3042,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2842,7 +3065,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/PublicPortal.Insurance.dc.html",
@@ -2862,7 +3086,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2882,7 +3109,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/PublicPortal.Landing.dc.html",
@@ -2903,31 +3130,11 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/PublicPortal.Loans.dc.html",
-    "designMobileSource": null,
-    "featureMapSource": null
-  },
-  {
-    "screenId": "D-PublicPortal.Marketplace",
-    "name": "PublicPortal.Marketplace",
-    "title": "PublicPortal · Marketplace",
-    "route": "/public-portal/marketplace",
-    "surface": "public",
-    "shell": "PublicShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "website",
-    "owner": "17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
-    "inNav": false,
-    "designSource": "project/PublicPortal.Marketplace.dc.html",
     "designMobileSource": null,
     "featureMapSource": null
   },
@@ -2944,7 +3151,52 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.PartsAccessories",
+    "name": "PublicPortal.PartsAccessories",
+    "title": "PublicPortal · PartsAccessories",
+    "route": "/public-portal/parts-accessories",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.Platform",
+    "name": "PublicPortal.Platform",
+    "title": "PublicPortal · Platform",
+    "route": "/public-portal/platform",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -2964,7 +3216,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -2984,7 +3237,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3003,7 +3258,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3023,7 +3281,52 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.RoiCalculator",
+    "name": "PublicPortal.RoiCalculator",
+    "title": "PublicPortal · RoiCalculator",
+    "route": "/public-portal/roi-calculator",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.Security",
+    "name": "PublicPortal.Security",
+    "title": "PublicPortal · Security",
+    "route": "/public-portal/security",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": null,
@@ -3043,7 +3346,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": "project/PublicPortal.Services.dc.html",
     "designMobileSource": null,
@@ -3062,7 +3367,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3081,7 +3388,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3100,7 +3409,31 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.SupplyChain",
+    "name": "PublicPortal.SupplyChain",
+    "title": "PublicPortal · SupplyChain",
+    "route": "/public-portal/supply-chain",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3119,7 +3452,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": "project/PublicPortal.Support.dc.html",
     "designMobileSource": null,
@@ -3138,7 +3473,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3157,7 +3494,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [],
+    "flags": [
+      "CONTENT_ONLY"
+    ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -3191,7 +3530,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "RBACSpec",
     "route": "/rbacspec",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": "ungated",
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3221,8 +3560,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Receipts.dc.html",
@@ -3235,7 +3573,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "RegionSelection",
     "route": "/region-selection",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3244,7 +3582,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/RegionSelection.dc.html",
@@ -3257,7 +3596,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Register",
     "route": "/register",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3266,7 +3605,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Register.dc.html",
@@ -3321,7 +3661,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "ResetPassword",
     "route": "/reset-password",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3329,7 +3669,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/ResetPassword.dc.html",
@@ -3342,7 +3683,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "RoleSelection",
     "route": "/role-selection",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3351,7 +3692,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/RoleSelection.dc.html",
@@ -3365,7 +3707,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/roles-permissions",
     "surface": "app",
     "shell": "AppShell",
-    "module": "admin",
+    "module": "superadmin",
     "category": "PRODUCT",
     "domain": "admin",
     "owner": "—",
@@ -3373,11 +3715,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "CONTENT_ONLY"
     ],
     "inNav": true,
     "designSource": "project/RolesPermissions.dc.html",
@@ -3411,7 +3749,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "SessionExpired",
     "route": "/session-expired",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -3419,7 +3757,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/SessionExpired.dc.html",
@@ -3440,16 +3779,35 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/Settings.dc.html",
     "designMobileSource": "project/Settings.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Smart-Damage-Assessment",
+    "name": "Smart-Damage-Assessment",
+    "title": "Smart-Damage-Assessment",
+    "route": "/smart-damage-assessment",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "TABLET_MISSING",
+      "NO_BACKEND"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -3466,8 +3824,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/SMSCampaigns.dc.html",
@@ -3480,7 +3837,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "SocialLogin",
     "route": "/social-login",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3488,7 +3845,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/SocialLogin.dc.html",
@@ -3501,7 +3859,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Splash",
     "route": "/splash",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -3509,7 +3867,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Splash.dc.html",
@@ -3522,7 +3881,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "SSOLogin",
     "route": "/ssologin",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3531,7 +3890,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/SSOLogin.dc.html",
@@ -3554,10 +3914,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/Subscription.dc.html",
@@ -3571,7 +3928,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/super-admin",
     "surface": "app",
     "shell": "AppShell",
-    "module": "settings",
+    "module": "superadmin",
     "category": "PRODUCT",
     "domain": "admin",
     "owner": "—",
@@ -3579,11 +3936,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/SuperAdmin.dc.html",
@@ -3605,8 +3959,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/SupplierPortal.dc.html",
@@ -3628,8 +3981,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/SupplierPortal.Orders.dc.html",
@@ -3651,8 +4003,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/SystemIntegrations.dc.html",
@@ -3674,8 +4025,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TaxManagement.dc.html",
@@ -3697,8 +4047,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TechnicianKB.dc.html",
@@ -3719,8 +4068,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING",
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TechnicianPortal.dc.html",
@@ -3764,8 +4113,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Technicians.dc.html",
@@ -3786,7 +4134,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TechnicianSchedule.dc.html",
@@ -3808,10 +4156,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/Templates.dc.html",
@@ -3824,7 +4170,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "TermsConditions",
     "route": "/terms-conditions",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "PublicShell",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -3832,7 +4178,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/TermsConditions.dc.html",
@@ -3845,7 +4192,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "TwoFactorVerification",
     "route": "/two-factor-verification",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -3853,7 +4200,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/TwoFactorVerification.dc.html",
@@ -3866,7 +4214,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · ActivityFeed",
     "route": "/ui/activity-feed",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3887,7 +4235,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · AdvancedFilters",
     "route": "/ui/advanced-filters",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3908,7 +4256,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Attachments",
     "route": "/ui/attachments",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3929,7 +4277,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · CalendarView",
     "route": "/ui/calendar-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3950,7 +4298,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · CardView",
     "route": "/ui/card-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3971,7 +4319,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Charts",
     "route": "/ui/charts",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -3992,7 +4340,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Comments",
     "route": "/ui/comments",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4013,7 +4361,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · EmptyStates",
     "route": "/ui/empty-states",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": "ungated",
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4034,7 +4382,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · ExportCenter",
     "route": "/ui/export-center",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4055,7 +4403,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · FormValidation",
     "route": "/ui/form-validation",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": "ungated",
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4076,7 +4424,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · ImportCenter",
     "route": "/ui/import-center",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4097,7 +4445,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · KanbanView",
     "route": "/ui/kanban-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4118,7 +4466,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · ListView",
     "route": "/ui/list-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4139,7 +4487,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · LoadingStates",
     "route": "/ui/loading-states",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": "ungated",
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4160,7 +4508,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · MapView",
     "route": "/ui/map-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4181,7 +4529,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · MediaGallery",
     "route": "/ui/media-gallery",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4202,7 +4550,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Messages",
     "route": "/ui/messages",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4223,7 +4571,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Modals · Actions",
     "route": "/ui/modals/actions",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4244,7 +4592,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Modals · Capture",
     "route": "/ui/modals/capture",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4265,7 +4613,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Modals · CRUD",
     "route": "/ui/modals/crud",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4286,7 +4634,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Modals · Data",
     "route": "/ui/modals/data",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4307,7 +4655,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Modals · Lifecycle",
     "route": "/ui/modals/lifecycle",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4328,7 +4676,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · Modals · Status",
     "route": "/ui/modals/status",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4349,7 +4697,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · TableView",
     "route": "/ui/table-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4370,7 +4718,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "UI · TimelineView",
     "route": "/ui/timeline-view",
     "surface": "reference",
-    "shell": "none",
+    "shell": "AppShell",
     "module": null,
     "category": "REFERENCE_ONLY",
     "domain": "ui",
@@ -4391,7 +4739,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Unauthorized",
     "route": "/unauthorized",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -4399,7 +4747,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Unauthorized.dc.html",
@@ -4421,11 +4770,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/UsersTeams.dc.html",
@@ -4469,11 +4814,55 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Vehicles.dc.html",
     "designMobileSource": "project/Vehicles.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Voice-Command-Interface",
+    "name": "Voice-Command-Interface",
+    "title": "Voice-Command-Interface",
+    "route": "/voice-command-interface",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "MOCK_ONLY"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-Voice-Commands",
+    "name": "Voice-Commands",
+    "title": "Voice-Commands",
+    "route": "/voice-commands",
+    "surface": "app",
+    "shell": "AppShell",
+    "module": "ai",
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "B-responsive",
+    "status": "IMPLEMENTED",
+    "flags": [
+      "ARABIC_MISSING",
+      "MOCK_ONLY"
+    ],
+    "inNav": true,
+    "designSource": null,
+    "designMobileSource": null,
     "featureMapSource": null
   },
   {
@@ -4482,7 +4871,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "Welcome",
     "route": "/welcome",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": "ungated",
     "category": "PRODUCT",
     "domain": "auth",
@@ -4491,7 +4880,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "CONTENT_ONLY"
     ],
     "inNav": false,
     "designSource": "project/Welcome.dc.html",
@@ -4512,8 +4901,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/WhatsAppCampaigns.dc.html",
@@ -4527,7 +4915,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/workflow-builder",
     "surface": "app",
     "shell": "AppShell",
-    "module": "ai",
+    "module": "aiadmin",
     "category": "PRODUCT",
     "domain": "ai",
     "owner": "15",
@@ -4536,11 +4924,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND"
     ],
     "inNav": true,
     "designSource": "project/WorkflowBuilder.dc.html",
@@ -4561,11 +4945,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopCheckIn.dc.html",
@@ -4585,13 +4965,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "ARABIC_MISSING",
-      "LOADING_MISSING",
-      "ERROR_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/WorkshopDelivery.dc.html",
     "designMobileSource": "project/WorkshopDelivery.Mobile.dc.html",
@@ -4612,11 +4986,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopEstimate.dc.html",
@@ -4637,13 +5007,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopInspection.dc.html",
@@ -4664,8 +5028,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY",
       "ARABIC_MISSING"
     ],
     "inNav": false,
@@ -4687,9 +5049,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/WorkshopReports.dc.html",
@@ -4710,11 +5070,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopSignature.dc.html",
@@ -4727,7 +5083,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "title": "WorkspaceSelection",
     "route": "/workspace-selection",
     "surface": "auth",
-    "shell": "AuthLayout",
+    "shell": "none",
     "module": null,
     "category": "PRODUCT",
     "domain": "auth",
@@ -4750,13 +5106,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "REDIRECT",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -4779,12 +5136,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -4799,13 +5151,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "REDIRECT",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -4819,8 +5172,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customers-list",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
-    "category": "REDIRECT",
+    "module": "customers",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
@@ -4849,6 +5202,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -4872,6 +5226,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -4895,6 +5250,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -4917,13 +5273,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -4946,6 +5297,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -4969,6 +5321,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -4992,9 +5345,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5008,7 +5359,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/workshop-calendar",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -5016,10 +5367,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "EMPTY_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5042,6 +5390,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5065,6 +5414,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5088,6 +5438,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5103,13 +5454,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "REDIRECT",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING"
+      "TABLET_MISSING",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5131,12 +5483,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5159,6 +5507,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5181,12 +5530,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5209,6 +5554,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5224,15 +5570,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5255,6 +5600,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5278,6 +5624,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5293,19 +5640,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5328,6 +5669,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5350,10 +5692,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5375,12 +5715,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5402,10 +5738,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5420,15 +5754,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5451,6 +5784,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5466,15 +5800,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5497,6 +5830,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5520,6 +5854,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5543,6 +5878,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5566,6 +5902,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5589,6 +5926,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5612,6 +5950,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5635,6 +5974,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5658,6 +5998,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5673,15 +6014,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5704,6 +6044,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5719,15 +6060,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5742,15 +6082,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5773,6 +6112,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5788,14 +6128,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "REDIRECT",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5818,6 +6159,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5841,6 +6183,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5864,6 +6207,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5886,13 +6230,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5915,6 +6254,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
+      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5937,13 +6277,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5966,11 +6301,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -5994,11 +6325,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "TABLET_MISSING",
       "ARABIC_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6012,7 +6339,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/internal-warehouse",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "inventory",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6020,12 +6347,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6039,7 +6361,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/interactive-3-d-parts",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "inventory",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6047,9 +6369,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6070,13 +6390,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING",
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6098,13 +6414,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6126,13 +6437,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6155,11 +6461,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6182,12 +6484,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6209,13 +6506,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6236,14 +6528,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6264,14 +6550,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6292,14 +6572,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6322,8 +6596,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6346,12 +6619,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6374,12 +6643,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6393,7 +6658,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-payments",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "procurement",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6401,13 +6666,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6430,12 +6689,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6458,12 +6713,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6477,16 +6727,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/purchase-agent-suppliers",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "procurement",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6508,12 +6755,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6536,12 +6778,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6564,12 +6802,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6592,12 +6826,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6611,7 +6841,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-dashboard",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6619,9 +6849,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6635,7 +6863,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-my-jobs",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6643,9 +6871,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6668,12 +6894,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6696,8 +6918,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6720,12 +6942,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6747,12 +6965,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6775,12 +6989,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6803,12 +7013,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6831,12 +7037,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6858,13 +7060,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6878,7 +7075,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-leaderboards",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6886,13 +7083,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6914,12 +7105,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6933,7 +7120,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-mobile",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6941,13 +7128,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6969,12 +7150,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -6988,7 +7164,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-app-jobs",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -6996,13 +7172,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7025,12 +7195,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7053,12 +7219,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7080,12 +7241,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7106,9 +7263,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
+      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7122,7 +7279,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/client-portal-vehicles",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "vehicles",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7130,9 +7287,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7146,7 +7301,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/client-portal-appointments",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "appointments",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7154,9 +7309,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7178,8 +7331,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7201,12 +7353,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7229,8 +7377,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7253,8 +7400,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7277,12 +7423,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7303,13 +7445,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
+      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7331,8 +7470,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7354,8 +7492,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7377,8 +7514,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7401,12 +7537,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7429,8 +7561,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7452,8 +7583,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7476,8 +7606,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7500,12 +7629,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7527,13 +7652,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7555,13 +7675,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7583,13 +7698,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7611,13 +7721,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7639,13 +7744,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7667,13 +7767,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7687,7 +7782,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/hr-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7695,8 +7790,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7710,7 +7804,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/staff-directory",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7718,8 +7812,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7742,12 +7835,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7770,12 +7859,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7789,7 +7874,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/timesheet-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7797,9 +7882,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7813,7 +7896,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/timeclock-payroll",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7821,9 +7904,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7837,7 +7918,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/payroll-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7845,8 +7926,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7860,7 +7940,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/leave-requests",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7868,8 +7948,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7883,7 +7962,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/training-lms",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7891,13 +7970,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7942,11 +8015,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7969,11 +8038,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -7995,12 +8060,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8022,12 +8082,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8049,12 +8104,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING",
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8077,11 +8129,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8103,12 +8151,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8130,11 +8174,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8156,11 +8197,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8182,11 +8220,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8208,12 +8243,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8235,12 +8266,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8263,11 +8290,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8290,10 +8313,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8315,12 +8335,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8342,12 +8358,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8369,12 +8381,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8397,11 +8405,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8424,8 +8428,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8448,11 +8451,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8474,12 +8473,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8500,13 +8494,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
+      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8520,7 +8510,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/warranty-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "accounting",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -8528,12 +8518,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8555,12 +8540,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8574,7 +8555,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/insurance-claims",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "insurance",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -8582,8 +8563,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8606,12 +8586,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8633,13 +8608,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8653,7 +8623,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/email-marketing-campaigns",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "crm",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -8661,9 +8631,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_RBAC_MODULE",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8678,19 +8646,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8705,20 +8667,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8733,19 +8689,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8767,13 +8717,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8795,13 +8740,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8824,12 +8764,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8851,13 +8786,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8871,21 +8801,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/zatca-settings",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "accounting",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8899,20 +8822,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/vat-settings",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "accounting",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8926,21 +8843,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/zakat-settings",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "accounting",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8962,13 +8872,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -8990,13 +8895,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9018,13 +8918,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9046,13 +8941,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9074,12 +8964,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9101,13 +8987,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9129,256 +9010,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
     "featureMapSource": "project/spec-shots/192-Multi-Location-Dashboard.png"
-  },
-  {
-    "screenId": "F-193",
-    "name": "AI-Automation",
-    "title": "AI Automation",
-    "route": "/ai-automation",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/193-AI-Automation.png"
-  },
-  {
-    "screenId": "F-194",
-    "name": "AI-Chatbot",
-    "title": "AI Chatbot",
-    "route": "/ai-chatbot",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/194-AI-Chatbot.png"
-  },
-  {
-    "screenId": "F-195",
-    "name": "AI-Chatbot-Assistant",
-    "title": "AI Chatbot Assistant",
-    "route": "/ai-chatbot-assistant",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/195-AI-Chatbot-Assistant.png"
-  },
-  {
-    "screenId": "F-196",
-    "name": "AI-Service-Advisor",
-    "title": "AI Service Advisor",
-    "route": "/ai-service-advisor",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/196-AI-Service-Advisor.png"
-  },
-  {
-    "screenId": "F-197",
-    "name": "Voice-Commands",
-    "title": "Voice Commands",
-    "route": "/voice-commands",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "EXTERNAL_DEPENDENCY",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/197-Voice-Commands.png"
-  },
-  {
-    "screenId": "F-198",
-    "name": "Voice-Command-Interface",
-    "title": "Voice Command Interface",
-    "route": "/voice-command-interface",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "EXTERNAL_DEPENDENCY",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/198-Voice-Command-Interface.png"
-  },
-  {
-    "screenId": "F-199",
-    "name": "Smart-Damage-Assessment",
-    "title": "Smart Damage Assessment",
-    "route": "/smart-damage-assessment",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/199-Smart-Damage-Assessment.png"
-  },
-  {
-    "screenId": "F-200",
-    "name": "ML-Fraud-Detection",
-    "title": "ML Fraud Detection",
-    "route": "/ml-fraud-detection",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/200-ML-Fraud-Detection.png"
-  },
-  {
-    "screenId": "F-201",
-    "name": "Neural-Network-Prediction",
-    "title": "Neural Network Prediction",
-    "route": "/neural-network-prediction",
-    "surface": "app",
-    "shell": "AppShell",
-    "module": null,
-    "category": "PRODUCT",
-    "domain": "featuremap",
-    "owner": "08–17",
-    "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
-    ],
-    "inNav": false,
-    "designSource": null,
-    "designMobileSource": null,
-    "featureMapSource": "project/spec-shots/201-Neural-Network-Prediction.png"
   },
   {
     "screenId": "F-202",
@@ -9395,13 +9033,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9423,13 +9056,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9444,20 +9072,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9472,20 +9094,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9500,20 +9116,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9682,20 +9292,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9754,20 +9358,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9789,12 +9387,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9809,20 +9403,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9846,11 +9434,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "TABLET_MISSING",
       "ARABIC_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9874,11 +9458,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "TABLET_MISSING",
       "ARABIC_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9900,13 +9480,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9921,13 +9495,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "REDIRECT",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "ARABIC_MISSING",
+      "MOCK_ONLY",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9942,13 +9518,15 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "REDIRECT",
+    "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING"
+      "TABLET_MISSING",
+      "CONTENT_ONLY",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9969,13 +9547,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
+      "TABLET_MISSING",
       "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -9997,13 +9571,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -10027,10 +9595,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "TABLET_MISSING",
       "ARABIC_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -10052,13 +9617,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -10082,11 +9642,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "TABLET_MISSING",
       "ARABIC_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -10110,11 +9666,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "TABLET_MISSING",
       "ARABIC_MISSING",
       "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,
@@ -10129,20 +9681,14 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "surface": "app",
     "shell": "AppShell",
     "module": null,
-    "category": "PRODUCT",
+    "category": "EXTERNAL_DEPENDENCY",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -10164,13 +9710,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING",
-      "SUCCESS_MISSING"
+      "NO_BACKEND",
+      "NO_RBAC_MODULE"
     ],
     "inNav": false,
     "designSource": null,

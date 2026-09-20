@@ -1,105 +1,54 @@
-import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { useToast } from '@/components/ui/Toast'
-import { MobileCard, MobileCardHeader } from '@/components/shell/MobileShell'
-import { usePreferences } from '@/providers/PreferencesProvider'
+import { Icon } from '@/components/ui/Icon'
+import { EmptyState } from '@/components/ui/States'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { isLive } from '@/data/repository'
+import { usePreferences } from '@/providers/PreferencesProvider'
 
-interface BillingEntry {
-  date: string
-  amount: string
-}
-
-const FIXTURE_HISTORY: BillingEntry[] = [
-  { date: 'Jul 20, 2026', amount: 'SAR 499' },
-  { date: 'Jun 20, 2026', amount: 'SAR 499' },
-  { date: 'May 20, 2026', amount: 'SAR 499' },
-]
-
-const USAGE_STATS = [
-  { labelKey: 'Users', value: '8 / 15' },
-  { labelKey: 'Storage', value: '4.2 / 20 GB' },
-  { labelKey: 'Vehicles', value: 'Unlimited' },
-]
-
+/* This screen was MOCK_ONLY (BLK-004): the plan name, billing amount,
+ * billing dates and usage stats ("8 / 15 Users", "4.2 / 20 GB Storage")
+ * were hardcoded fixture data. It already disclosed this when offline
+ * ("...the plan, usage and history above are simulated demo data"), but
+ * still rendered the fabricated numbers either way.
+ *
+ * There is no subscription/billing collection in Repository
+ * (app/src/data/repository.ts) or API_REGISTRY.json. Rather than invent a
+ * billing plan, this is an honest GAP state, following
+ * CallCenterLogs.tsx's pattern. */
 export function Subscription() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const toast = useToast()
+
+  const gap = (
+    <Card className="p-5">
+      <EmptyState
+        icon="CreditCard"
+        title={t('Subscription has no data source yet')}
+        description={t(
+          'Plan, billing schedule and usage limits have no collection this API serves. Nothing is shown here rather than invented billing data.',
+        )}
+      />
+      <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+        <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+        {t('Connect the API — no data source yet:')}{' '}
+        <span dir="ltr" className="font-mono text-body">subscription</span>
+      </p>
+    </Card>
+  )
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="CreditCard" title={t('Subscription')} />
+        {gap}
+      </div>
+    )
+  }
 
   return (
     <div className="flex max-w-[800px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <h1 className="font-display text-[30px] font-black text-heading">
-        {t('Subscription')}
-      </h1>
-
-      {/* Current plan hero */}
-      <div className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-salis-gradient p-7 text-white shadow-[0_12px_24px_rgba(10,94,215,.25)]">
-        <div>
-          <p className="m-0 text-[13px] opacity-85">{t('Current Plan')}</p>
-          <h2 className="m-0 mt-1.5 font-display text-[28px] font-black">PRO</h2>
-          <p className="m-0 mt-1.5 text-[13px] opacity-90">
-            {t('Next Billing Date')}: Aug 20, 2026
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          className="border-white/30 bg-white text-salis-blue hover:bg-white/90"
-          disabled={!isLive}
-          onClick={() => toast.show({ title: t('Manage Plan') })}
-        >
-          {t('Manage Plan')}
-        </Button>
-      </div>
-
-      {/* Usage stats */}
-      <div className={isMobile ? 'flex flex-col gap-4' : 'grid grid-cols-3 gap-5'}>
-        {USAGE_STATS.map((stat) => (
-          <Card key={stat.labelKey} className="rounded-[14px] p-[18px]">
-            <p className="m-0 text-xs text-muted">{t(stat.labelKey)}</p>
-            <p className="m-0 mt-1.5 text-[22px] font-bold text-heading">
-              {stat.value}
-            </p>
-          </Card>
-        ))}
-      </div>
-
-      {/* Billing history */}
-      <Card className="flex flex-col gap-3 rounded-2xl p-5">
-        <h2 className="text-base font-bold text-heading">{t('Billing History')}</h2>
-
-        {isMobile ? (
-          <div className="flex flex-col gap-2.5">
-            {FIXTURE_HISTORY.map((h) => (
-              <MobileCard key={h.date}>
-                <MobileCardHeader
-                  leading={<span className="text-[13px] text-body">{h.date}</span>}
-                  trailing={
-                    <span dir="ltr" className="font-mono text-[13px] text-muted">
-                      {h.amount}
-                    </span>
-                  }
-                />
-              </MobileCard>
-            ))}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-2.5">
-            {FIXTURE_HISTORY.map((h) => (
-              <div
-                key={h.date}
-                className="flex justify-between border-b border-border py-2 text-[13px] last:border-0"
-              >
-                <span className="text-body">{h.date}</span>
-                <span dir="ltr" className="font-mono text-muted">
-                  {h.amount}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
+      <h1 className="font-display text-[30px] font-black text-heading">{t('Subscription')}</h1>
+      {gap}
     </div>
   )
 }

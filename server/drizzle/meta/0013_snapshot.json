@@ -1,5 +1,5 @@
 {
-  "id": "77d262a7-f259-4086-a98f-ad4c6aa6047c",
+  "id": "958c33c6-431c-48fa-bea7-6387f3eb8a9b",
   "prevId": "e84fd58f-c874-448c-ac05-14c2b8d0d187",
   "version": "7",
   "dialect": "postgresql",
@@ -1600,12 +1600,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "customer_feedback_rating_range": {
-          "name": "customer_feedback_rating_range",
-          "value": "rating BETWEEN 1 AND 5"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.customers": {
@@ -3003,16 +2998,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "estimate_lines_qty_positive": {
-          "name": "estimate_lines_qty_positive",
-          "value": "qty > 0"
-        },
-        "estimate_lines_unit_price_non_negative": {
-          "name": "estimate_lines_unit_price_non_negative",
-          "value": "unit_price_halalas >= 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.estimates": {
@@ -4495,12 +4481,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "inventory_movements_qty_positive": {
-          "name": "inventory_movements_qty_positive",
-          "value": "qty >= 1"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.invoice_lines": {
@@ -4655,16 +4636,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "invoice_lines_qty_positive": {
-          "name": "invoice_lines_qty_positive",
-          "value": "qty > 0"
-        },
-        "invoice_lines_unit_price_non_negative": {
-          "name": "invoice_lines_unit_price_non_negative",
-          "value": "unit_price_halalas >= 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.invoices": {
@@ -7068,28 +7040,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "parts_price_non_negative": {
-          "name": "parts_price_non_negative",
-          "value": "price_halalas >= 0"
-        },
-        "parts_cost_non_negative": {
-          "name": "parts_cost_non_negative",
-          "value": "cost_halalas IS NULL OR cost_halalas >= 0"
-        },
-        "parts_on_hand_non_negative": {
-          "name": "parts_on_hand_non_negative",
-          "value": "on_hand >= 0"
-        },
-        "parts_reserved_non_negative": {
-          "name": "parts_reserved_non_negative",
-          "value": "reserved >= 0"
-        },
-        "parts_reorder_level_non_negative": {
-          "name": "parts_reorder_level_non_negative",
-          "value": "reorder_level >= 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.payments": {
@@ -7237,12 +7188,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "payments_amount_positive": {
-          "name": "payments_amount_positive",
-          "value": "amount_halalas > 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.payroll_lines": {
@@ -7885,16 +7831,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "po_lines_qty_positive": {
-          "name": "po_lines_qty_positive",
-          "value": "qty >= 1"
-        },
-        "po_lines_received_qty_non_negative": {
-          "name": "po_lines_received_qty_non_negative",
-          "value": "received_qty >= 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.purchase_orders": {
@@ -8264,12 +8201,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "receipts_amount_non_negative": {
-          "name": "receipts_amount_non_negative",
-          "value": "amount_halalas >= 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.requisition_lines": {
@@ -8418,16 +8350,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "requisition_lines_qty_positive": {
-          "name": "requisition_lines_qty_positive",
-          "value": "qty >= 1"
-        },
-        "requisition_lines_est_unit_price_non_negative": {
-          "name": "requisition_lines_est_unit_price_non_negative",
-          "value": "est_unit_price_halalas >= 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.requisitions": {
@@ -10062,6 +9985,12 @@
           "type": "varchar(32)",
           "primaryKey": false,
           "notNull": true
+        },
+        "acting_role": {
+          "name": "acting_role",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": false
         },
         "password_hash": {
           "name": "password_hash",

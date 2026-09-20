@@ -3,7 +3,7 @@
  *  Defined once, in a plain module, because the same set has to reach four
  *  places that cannot import from each other: `vite.config.ts` (so `npm run
  *  preview` — and therefore the E2E suite — runs under the real policy),
- *  `nginx.conf` for the container, and `vercel.json` / `netlify.toml` for the
+ *  `nginx.conf` for the container, and `vercel.json` for the
  *  hosted deploys. `npm run gen:headers` rewrites the three deploy files from
  *  this module, and `check-headers.mjs` fails the build when they drift.
  *
@@ -34,9 +34,9 @@
  *                        today, but icon libraries emit them and a build that
  *                        starts to would otherwise fail silently in production.
  *    connect-src         'self' only. THIS IS THE ONE TO EDIT: when
- *                        VITE_API_BASE_URL points at another origin — which it
- *                        does in every deployment where nginx does not proxy
- *                        the API — that origin must be added here or every
+ *                        VITE_API_URL points at another origin — which it does
+ *                        in every deployment where nginx does not proxy the
+ *                        API — that origin must be added here or every
  *                        request the app makes is blocked.
  *    frame-ancestors     'none' — nothing here is ever meant to be framed, and
  *                        this is the directive that enforces it. X-Frame-Options
@@ -48,7 +48,18 @@
 export const SECURITY_HEADERS = {
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self'",
+    // 'self' plus one CDN, and the exception is worth stating plainly.
+    // `screens/public/landing/scenes.ts` loads three.js r128 from cdnjs at
+    // runtime for the WebGL scenes behind the public landing. Nothing else
+    // here reaches off-origin, and this is the directive that actually stops
+    // an injected script, so it is the one to keep narrow.
+    //
+    // Taking it back to a bare 'self' means bundling three.js through npm
+    // instead of fetching it — which would also remove a render-blocking
+    // third-party request from the marketing page and the supply-chain trust
+    // that comes with it. Until then this is pinned to one host, and the
+    // pin in scenes.ts (r128) should carry an SRI hash.
+    "script-src 'self' https://cdnjs.cloudflare.com",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

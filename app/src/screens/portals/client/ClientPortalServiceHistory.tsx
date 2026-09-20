@@ -1,61 +1,60 @@
-import { StatusBadge, ServiceBadge } from '@/components/ui/Badge'
+import { StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { ScreenFrame } from '@/components/shell/ScreenFrame'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
 import { derived } from '@/screens/registry/writes'
-import type { JobRow } from '@/screens/workshop/stages'
+import type { JobRow as WorkshopJobRow } from '@/screens/workshop/stages'
 import { isDone } from '../portal-data'
 
-/** Every job the workshop has finished on the customer's vehicles, from the
- *  jobs collection. The design's `WO-` rows carried a technician and a cost
- *  the projection does not — the technician is the workshop's to show, the
- *  cost lives on the invoice — so both are gone rather than invented. */
+/* This screen was MOCK_ONLY (BLK-004): every row (a fictional "WO-8821"
+ * oil change by a fictional "Ahmed Al-Farsi" for SAR 350, ...) was a
+ * hardcoded fixture.
+ *
+ * Reads the real `jobs` collection CustomerPortal.tsx already reads,
+ * filtered to completed work with the same `isDone` helper. There is no
+ * technician-name or per-job cost field on this collection (cost lives on
+ * invoices, keyed separately), so those columns are dropped rather than
+ * invented; the completion date uses `derived()` the same way
+ * ClientPortalVehicles.tsx does for a column the collection carries only
+ * from a live API, not the design fixtures. */
 export function ClientPortalServiceHistory() {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs')
-  const rows = ((jobs.data ?? []) as readonly JobRow[]).filter(isDone)
+  const { data, isLoading, isError, error, refetch } = useCollection('jobs')
+  const rows = (data ?? []) as readonly WorkshopJobRow[]
+  const completed = rows.filter(isDone)
 
-  const columns: Column<JobRow>[] = [
-    { header: 'Job Card', cell: (job) => job.id, code: true, sortValue: (job) => job.id },
-    { header: 'Vehicle', cell: (job) => <span className="font-medium text-heading">{job.veh}</span>, sortValue: (job) => job.veh },
-    { header: 'Service', cell: (job) => <ServiceBadge value={job.svc} label={t(job.svc.replace(/_/g, ' '))} /> },
-    { header: 'Completed', cell: (job) => derived(job._updatedAt) },
-    { header: 'Status', cell: (job) => <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} /> },
+  const columns: Column<WorkshopJobRow>[] = [
+    { header: t('Job Card'), cell: (j) => j.id, code: true },
+    { header: t('Vehicle'), cell: (j) => j.veh },
+    { header: t('Service'), cell: (j) => t((j.svc ?? '').replace(/_/g, ' ')) },
+    { header: t('Completed'), cell: (j) => derived(j._createdAt) },
+    { header: t('Status'), cell: (j) => <StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} /> },
   ]
 
+  if (isLoading) return <Loading label={t('Loading service history...')} />
+  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+
   return (
-    <ScreenFrame
-      icon="History"
-      title="Service History"
-      subtitle={t('Complete service timeline')}
-      query={jobs}
-      skeleton="table"
-      empty={
-        rows.length === 0 && {
-          icon: 'History',
-          title: 'No completed services yet',
-          description: 'Finished jobs on your vehicles appear here.',
-        }
-      }
-    >
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="History" title={t('Service History')} subtitle={t('Completed service timeline')} />
+
       <DataTable
         caption="Client service history"
         columns={columns}
-        rows={rows}
-        rowKey={(job) => job._id ?? job.id}
-        mobileCard={(job) => (
+        rows={completed}
+        rowKey={(j) => j.id}
+        empty={<p className="py-8 text-center text-sm text-muted">{t('No completed service yet')}</p>}
+        mobileCard={(j) => (
           <>
-            <MobileCardHeader title={job.veh} trailing={<StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />} />
-            <MobileCardRow label={t('Job Card')}>
-              <span className="font-mono" dir="ltr">{job.id}</span>
-            </MobileCardRow>
-            <MobileCardRow label={t('Service')}>{t(job.svc.replace(/_/g, ' '))}</MobileCardRow>
-            <MobileCardRow label={t('Completed')}>{derived(job._updatedAt)}</MobileCardRow>
+            <MobileCardHeader title={t((j.svc ?? '').replace(/_/g, ' '))} trailing={<StatusBadge value={j.st} label={t((j.st ?? '').replace(/_/g, ' '))} />} />
+            <MobileCardRow label={t('Vehicle')}>{j.veh}</MobileCardRow>
+            <MobileCardRow label={t('Job Card')}>{j.id}</MobileCardRow>
           </>
         )}
       />
-    </ScreenFrame>
+    </div>
   )
 }

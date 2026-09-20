@@ -11,6 +11,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:passwords": "tsx scripts/set-demo-passwords.ts",
     "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts",
     "check-migrations": "node scripts/check-migrations.mjs",
     "rbac-lab": "tsx scripts/rbac-lab.ts",
@@ -20,6 +21,7 @@
   "dependencies": {
     "@fastify/cors": "^10.0.1",
     "@fastify/helmet": "^12.0.1",
+    "@fastify/multipart": "^10.1.1",
     "@fastify/rate-limit": "^10.2.1",
     "@node-rs/argon2": "^2.0.2",
     "drizzle-orm": "^0.45.2",
