@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/cn'
+import { hapticSelection } from '@/lib/native'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { ShellContext } from './ShellContext'
+import { DemoBadge } from './DemoBadge'
 
-/** The chrome for a single-audience portal — technician, customer, supplier,
- *  purchase agent, and the client portal.
+/** The chrome for a single-audience portal — technician, customer, and later
+ *  supplier and procurement.
  *
  *  Deliberately not derived from `AppShell`: a portal serves one audience with
  *  a handful of destinations, so it gets a narrow nav rather than the 28-module
@@ -26,23 +27,17 @@ import { ShellContext } from './ShellContext'
  *  dressing from the current route against the `SURFACES` table below. A domain
  *  whose portal is not in that table has two options:
  *
- *  - add its surface to `SURFACES` (one entry: route base, title, icon, nav);
+ *  - add its surface to `SURFACES` (one entry: route base, title, icon, nav) —
+ *    an edit to this file, which is owned by agent 04 outside the W2 grant, so
+ *    it goes through the owner or the orchestrator; or
  *  - bind its own config with `portalShellFor(config)` and declare the bound
  *    component in its barrel, touching nothing here.
- *
- *  ### Route matching
- *
- *  A surface owns `base`, everything under `base/`, and everything the
- *  registry routes *flat* as `base-…` — the technician's sub-screens live at
- *  `/technician-portal-my-jobs`, not `/technician-portal/my-jobs`, and before
- *  the hyphen form was matched they rendered the unregistered "Portal" chrome
- *  with no tab bar at all. `also` lists prefixes that belong to a surface
- *  without sharing its base (the vendor page is a supplier tab).
  *
  *  Nav items may name the registry screen they lead to; items the signed-in
  *  role cannot open are removed, exactly like the operational sidebar. Every
  *  nav destination must be a built screen — this shell never links to a route
- *  that renders a placeholder.
+ *  that renders a placeholder, which is why the tables below carry fewer tabs
+ *  than the design mock-ups until the remaining portal screens exist.
  *
  *  Session affordances: the signed-in identity (name + role), theme and
  *  language toggles, and sign-out via `/logout-confirmation` — the same
@@ -67,11 +62,6 @@ export interface PortalNavItem {
 export interface PortalConfig {
   /** Route prefix that identifies this surface, e.g. `/technician-portal`. */
   base: string
-  /** Where the brand chip links. Defaults to `base`; set it when the base
-   *  itself is not a route (`/purchase-agent` → `/purchase-agent-dashboard`). */
-  home?: string
-  /** Extra route prefixes that belong to this surface. */
-  also?: readonly string[]
   /** English portal name shown in the header — translated at render. */
   title: string
   /** lucide icon for the brand chip. */
@@ -79,19 +69,25 @@ export interface PortalConfig {
   nav: readonly PortalNavItem[]
 }
 
-/** The portals this shell recognises by route. Five tabs at most: a bottom
- *  bar with more than five is a bar with labels nobody can read. */
+/** The portals this shell recognises by route.
+ *
+ *  Nav is deliberately shorter than the design's five-tab bar: the remaining
+ *  tabs (Time, Parts, Profile…) are tranche-3 screens, and a tab that lands on
+ *  a placeholder is a dead end wearing chrome. Tabs are added here as the
+ *  screens become real. */
 const SURFACES: readonly PortalConfig[] = [
   {
     base: '/technician-portal',
     title: 'Technician Portal',
     icon: 'Wrench',
     nav: [
-      { to: '/technician-portal', icon: 'Home', label: 'Home', screen: 'TechnicianPortal', end: true },
-      { to: '/technician-portal-my-jobs', icon: 'ClipboardList', label: 'Jobs', screen: 'Technician-Portal-My-Jobs' },
-      { to: '/technician-portal-time-clock', icon: 'Clock', label: 'Clock', screen: 'Technician-Portal-Time-Clock' },
-      { to: '/technician-portal-parts', icon: 'Package', label: 'Parts', screen: 'Technician-Portal-Parts' },
-      { to: '/technician-portal-profile', icon: 'User', label: 'Profile', screen: 'Technician-Portal-Profile' },
+      {
+        to: '/technician-portal',
+        icon: 'Home',
+        label: 'Home',
+        screen: 'TechnicianPortal',
+        end: true,
+      },
     ],
   },
   {
@@ -109,21 +105,7 @@ const SURFACES: readonly PortalConfig[] = [
     ],
   },
   {
-    base: '/client-portal',
-    home: '/client-portal-dashboard',
-    title: 'Client Portal',
-    icon: 'UserCircle',
-    nav: [
-      { to: '/client-portal-dashboard', icon: 'Home', label: 'Home', screen: 'Client-Portal-Dashboard' },
-      { to: '/client-portal-vehicles', icon: 'Car', label: 'Vehicles', screen: 'Client-Portal-Vehicles' },
-      { to: '/client-portal-appointments', icon: 'Calendar', label: 'Appointments', screen: 'Client-Portal-Appointments' },
-      { to: '/client-portal-invoices', icon: 'Receipt', label: 'Invoices', screen: 'Client-Portal-Invoices' },
-      { to: '/client-portal-profile', icon: 'User', label: 'Profile', screen: 'Client-Portal-Profile' },
-    ],
-  },
-  {
     base: '/supplier-portal',
-    also: ['/vendor-supplier-portal'],
     title: 'Supplier Portal',
     icon: 'Truck',
     nav: [
@@ -134,28 +116,27 @@ const SURFACES: readonly PortalConfig[] = [
         label: 'Orders',
         screen: 'SupplierPortal.Orders',
       },
-      { to: '/vendor-supplier-portal', icon: 'Store', label: 'Vendor', screen: 'Vendor-Supplier-Portal' },
     ],
   },
   {
-    base: '/purchase-agent',
-    home: '/purchase-agent-dashboard',
-    title: 'Purchase Agent',
+    base: '/procurement-portal',
+    title: 'Procurement Portal',
     icon: 'ShoppingCart',
     nav: [
-      { to: '/purchase-agent-dashboard', icon: 'LayoutDashboard', label: 'Dashboard', screen: 'Purchase-Agent-Dashboard' },
-      { to: '/purchase-agent-orders', icon: 'ClipboardList', label: 'Orders', screen: 'Purchase-Agent-Orders' },
-      { to: '/purchase-agent-quotations', icon: 'FileText', label: 'Quotations', screen: 'Purchase-Agent-Quotations' },
-      { to: '/purchase-agent-suppliers', icon: 'Users', label: 'Suppliers', screen: 'Purchase-Agent-Suppliers' },
-      { to: '/purchase-agent-reports', icon: 'BarChart3', label: 'Reports', screen: 'Purchase-Agent-Reports' },
+      {
+        to: '/procurement-portal',
+        icon: 'Home',
+        label: 'Home',
+        screen: 'ProcurementPortal',
+        end: true,
+      },
+      {
+        to: '/procurement-portal/requisitions',
+        icon: 'ClipboardList',
+        label: 'Requisitions',
+        screen: 'ProcurementPortal.Requisitions',
+      },
     ],
-  },
-  {
-    base: '/customer-app',
-    home: '/customer-app/home',
-    title: 'Customer App',
-    icon: 'Smartphone',
-    nav: [],
   },
 ]
 
@@ -169,14 +150,10 @@ const UNREGISTERED: PortalConfig = {
   nav: [],
 }
 
-function owns(prefix: string, pathname: string): boolean {
-  return pathname === prefix || pathname.startsWith(`${prefix}/`) || pathname.startsWith(`${prefix}-`)
-}
-
-export function surfaceFor(pathname: string): PortalConfig {
+function surfaceFor(pathname: string): PortalConfig {
   return (
     SURFACES.find(
-      (surface) => owns(surface.base, pathname) || (surface.also ?? []).some((prefix) => owns(prefix, pathname))
+      (surface) => pathname === surface.base || pathname.startsWith(`${surface.base}/`)
     ) ?? UNREGISTERED
   )
 }
@@ -195,8 +172,6 @@ export function portalShellFor(config: PortalConfig) {
   }
 }
 
-const PORTAL_SHELL = { kind: 'portal' } as const
-
 function PortalFrame({ config, children }: { config: PortalConfig; children: ReactNode }) {
   const { t, theme, toggleTheme, rtl, toggleLanguage } = usePreferences()
   const { userName, roleLabel, canScreen } = useSession()
@@ -205,18 +180,17 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
   const tabbed = nav.length > 1
 
   return (
-    <ShellContext.Provider value={PORTAL_SHELL}>
-    <div className="flex min-h-screen flex-col bg-page-alt font-ui">
+    <div className="flex min-h-viewport flex-col bg-page-alt font-ui">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only fixed start-4 top-2 z-[100] inline-flex min-h-[44px] min-w-[44px] items-center rounded-lg bg-salis-blue px-5 py-2.5 text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-salis-blue focus:ring-offset-2"
       >
         {t('Skip to main content')}
       </a>
-      <header className="sticky top-0 z-20 border-b border-border bg-sidebar">
+      <header className="sticky top-0 z-20 border-b border-border bg-sidebar pt-safe-top">
         <div className="mx-auto flex w-full max-w-[960px] items-center gap-2.5 px-4 py-3">
           <NavLink
-            to={config.home ?? config.base ?? '/'}
+            to={config.base || '/'}
             end
             className="flex items-center gap-2.5 no-underline hover:no-underline"
           >
@@ -241,7 +215,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
                   end={item.end ?? false}
                   className={({ isActive }) =>
                     cn(
-                      'flex min-h-[44px] items-center gap-1.5 rounded-md px-3 py-1.5 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
+                      'flex items-center gap-1.5 rounded-md px-3 py-1.5 font-action text-[13px] font-medium no-underline transition-colors hover:no-underline',
                       isActive
                         ? 'bg-salis-gradient-r text-white shadow'
                         : 'text-heading hover:bg-salis-blue/[.08]'
@@ -257,10 +231,12 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
 
           <span className="flex-1" />
 
+          <DemoBadge />
+
           <button
             type="button"
             onClick={toggleLanguage}
-            className="flex h-11 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent px-2 font-action text-xs font-medium text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent px-2 font-action text-xs font-medium text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name="Globe" size={14} />
             <span>{rtl ? 'English' : 'عربي'}</span>
@@ -270,7 +246,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
             type="button"
             onClick={toggleTheme}
             aria-label={t('Toggle theme')}
-            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
           </button>
@@ -292,7 +268,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           <NavLink
             to="/logout-confirmation"
             aria-label={t('Logout')}
-            className="flex h-11 items-center gap-1.5 rounded-md px-2 font-action text-xs font-medium text-salis-orange no-underline transition-colors hover:bg-salis-orange hover:text-white hover:no-underline"
+            className="flex h-8 items-center gap-1.5 rounded-md px-2 font-action text-xs font-medium text-salis-orange no-underline transition-colors hover:bg-salis-orange hover:text-white hover:no-underline"
           >
             <Icon name="LogOut" size={15} />
             <span className="hidden sm:inline">{t('Logout')}</span>
@@ -300,7 +276,16 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         </div>
       </header>
 
-      <main id="main-content" className={cn('mx-auto w-full max-w-[960px] flex-1 p-4 md:p-6', tabbed && 'pb-24 md:pb-6')}>
+      {/* The bottom bar is `fixed`, so the page has to reserve its height
+          itself — and that reservation has to include the home-indicator inset
+          the bar now pads itself by, or the last row still ends up under it. */}
+      <main
+        id="main-content"
+        className={cn(
+          'mx-auto w-full max-w-[960px] flex-1 p-4 md:p-6',
+          tabbed && 'pb-[calc(6rem+var(--safe-bottom))] md:pb-6'
+        )}
+      >
         {children}
       </main>
 
@@ -310,27 +295,28 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
       {tabbed ? (
         <nav
           aria-label={t(config.title)}
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden"
+          data-hide-on-keyboard
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end md:hidden"
         >
           {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end ?? false}
+              onClick={hapticSelection}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 no-underline transition-colors hover:no-underline',
+                  'flex flex-1 flex-col items-center gap-1 py-2.5 no-underline transition-colors hover:no-underline',
                   isActive ? 'text-salis-blue' : 'text-muted'
                 )
               }
             >
               <Icon name={item.icon} size={19} />
-              <span className="max-w-full truncate font-action text-[11px] font-semibold">{t(item.label)}</span>
+              <span className="font-action text-[10px] font-semibold">{t(item.label)}</span>
             </NavLink>
           ))}
         </nav>
       ) : null}
     </div>
-    </ShellContext.Provider>
   )
 }

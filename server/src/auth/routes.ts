@@ -16,18 +16,37 @@
  */
 import { z } from 'zod'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { PERMS, ROLE_META, type ModuleId } from '@salis/contract'
+import {
+  PERMS,
+  ROLE_META,
+  publicCustomerRegister,
+  publicCustomerResend,
+  publicCustomerVerify,
+  type ModuleId,
+} from '@salis/contract'
 import { badRequest } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { GRANT_ACTIONS, describeAction } from '../security/actions'
 import { ceilingHalalas } from '../security/approvals'
+import { requirePermission } from '../security/permissions'
 import type { AuthConfig } from './config'
 import { ProviderNotConfigured, providerStatus, type Providers } from './providers'
 import { ResendTooSoon, TransportUnavailable } from './otp'
-import { AuthFailure, LockedOut, type AuthService, type RequestFacts } from './service'
+import {
+  AuthFailure,
+  CustomerPortalAccessRefused,
+  LockedOut,
+  RegistrationRefused,
+  RoleSwitchRefused,
+  StaffCreationRefused,
+  STAFF_ROLES,
+  type AuthService,
+  type RequestFacts,
+} from './service'
 
 const PUBLIC_AUTH_PATHS = [
   '/auth/login',
+  '/auth/register',
   '/auth/refresh',
   '/auth/logout',
   '/auth/forgot-password',
@@ -41,9 +60,21 @@ const PUBLIC_AUTH_PATHS = [
   '/auth/sso/start',
   '/auth/sso/callback',
   '/auth/providers',
+  /* Customer self-registration. These are `/public/…` rather than `/auth/…`
+   * because that is the path `handoff/README.md` publishes, but they are
+   * listed here because the handlers are in this file and this list is the one
+   * that sits beside them. A route not named here is authenticated, which is
+   * how these three were caught the first time they ran. */
+  '/public/customers/register',
+  '/public/customers/verify-otp',
+  '/public/customers/resend-otp',
 ] as const
 
-const PUBLIC_AUTH_PREFIXES = ['/auth/social/'] as const
+/* `/auth/invite/:token` (preview) and `/auth/invite/:token/accept` are public
+ * for the same reason `/public/customers/verify-otp` is: the person holding
+ * the link has not signed in yet — the link *is* how they get their first
+ * credential. The token itself, not a session, is what authorizes these. */
+const PUBLIC_AUTH_PREFIXES = ['/auth/social/', '/auth/invite/'] as const
 
 /** Does this request path skip the access-token check?
  *
@@ -66,6 +97,18 @@ const loginBody = z.object({
   orgSlug: z.string().trim().min(1).max(80).optional(),
 })
 
+const registerBody = z.object({
+  name: z.string().trim().min(1, 'Please enter your name.').max(200),
+  email: z.string().trim().min(3).max(254).email('Please enter a valid email address.'),
+  password: z.string().min(1).max(200),
+  /* Collected by the form and recorded in the audit entry; the user row has no
+   * column for it, so it is not stored as though it were one. */
+  phone: z.string().trim().min(3).max(40).optional(),
+  organizationName: z.string().trim().min(1).max(200).optional(),
+})
+
+const switchRoleBody = z.object({ role: z.string().trim().min(1).max(32) })
+
 const refreshBody = z.object({ refreshToken: z.string().min(10).max(4096) })
 const forgotBody = z.object({ email: z.string().trim().min(3).max(254) })
 const resetBody = z.object({
@@ -81,6 +124,26 @@ const verifyOtpBody = z.object({
   otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
 })
 const revokeAllBody = z.object({ keepCurrent: z.boolean().optional(), sessionId: z.string().optional() })
+
+const updateProfileBody = z.object({
+  name: z.string().trim().min(1, 'Please enter your name.').max(200),
+})
+const changePasswordBody = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: z.string().min(1).max(200),
+})
+
+const staffCreateBody = z.object({
+  name: z.string().trim().min(1, 'Please enter a name.').max(200),
+  email: z.string().trim().min(3).max(254).email('Please enter a valid email address.'),
+  role: z.enum(STAFF_ROLES as [string, ...string[]]),
+  branchId: z.string().trim().min(1).max(40).optional(),
+  mode: z.enum(['direct', 'invite']),
+})
+
+const inviteAcceptBody = z.object({
+  password: z.string().min(1).max(200),
+})
 
 function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
   const parsed = schema.safeParse(body ?? {})
@@ -150,6 +213,35 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     }
   })
 
+  app.post('/auth/register', veryStrictLimit, async (request, reply) => {
+    const body = parse(registerBody, request.body)
+    try {
+      const { tokens, user } = await service.register(body, facts(request))
+      return reply.code(201).send({
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        expiresIn: tokens.expiresIn,
+        tokenType: tokens.tokenType,
+        user: presentUser(user),
+      })
+    } catch (error) {
+      if (error instanceof RegistrationRefused) {
+        /* 409 for a taken address, 400 for a password the policy refuses: the
+         * first is a state of the world the caller cannot fix by editing the
+         * request, the second is exactly that. */
+        return reply.code(error.code === 'email_taken' ? 409 : 400).send({
+          error: {
+            code: error.code === 'email_taken' ? 'conflict' : 'bad_request',
+            message: error.message,
+            field: error.field,
+            requestId: request.id,
+          },
+        })
+      }
+      return authFailureReply(reply, request, error)
+    }
+  })
+
   app.post('/auth/refresh', strictLimit, async (request, reply) => {
     const body = parse(refreshBody, request.body)
     try {
@@ -204,6 +296,33 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     })
   })
 
+  app.get('/auth/invite/:token', veryStrictLimit, async (request, reply) => {
+    const { token } = request.params as { token: string }
+    const invite = await service.previewInvite(token)
+    if (!invite) {
+      return reply.code(404).send({
+        error: {
+          code: 'not_found',
+          message: 'That invite link is invalid or has expired.',
+          requestId: request.id,
+        },
+      })
+    }
+    return reply.code(200).send(invite)
+  })
+
+  app.post('/auth/invite/:token/accept', veryStrictLimit, async (request, reply) => {
+    const { token } = request.params as { token: string }
+    const body = parse(inviteAcceptBody, request.body)
+    const result = await service.acceptInvite({ token, password: body.password }, facts(request))
+    if (!result.ok) {
+      return reply.code(400).send({
+        error: { code: 'bad_request', message: result.reason, requestId: request.id },
+      })
+    }
+    return reply.code(200).send({ message: 'Your password has been set. Sign in to continue.' })
+  })
+
   app.post('/auth/request-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(requestOtpBody, request.body)
     try {
@@ -244,6 +363,91 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     return reply.code(401).send({
       error: { code: 'unauthenticated', message, requestId: request.id },
     })
+  })
+
+  /* ------------------------------------------- customer self-registration */
+
+  /* These three sit on `/public/…` rather than `/auth/…` because that is what
+   * `handoff/README.md` publishes and what the sign-up screens call. They live
+   * in this file, not `routes/public.ts`, because they need the auth service,
+   * the OTP transport and the rate limiters that are already here — and
+   * because everything that opens a session or issues a credential belongs in
+   * `src/auth/**`, which is the boundary `tests/isolation-plane.test.ts`
+   * enforces.
+   *
+   * The security posture is `routes/public.ts`'s, with one deliberate
+   * widening: the caller names a tenant. `publicCustomerRegister` in the
+   * contract says why that is safe and what bounds it. */
+
+  app.post('/public/customers/register', veryStrictLimit, async (request, reply) => {
+    const body = parse(publicCustomerRegister, request.body)
+    try {
+      const result = await service.registerCustomer(body, facts(request))
+      /* 202, not 201: the account exists but cannot be used yet. The response
+       * carries no id, no token and nothing about the organization — a public
+       * caller learns only that a code is on its way. */
+      return reply.code(202).send({
+        status: result.status,
+        message: 'A one-time code has been sent to that number.',
+        expiresAt: result.expiresAt.toISOString(),
+      })
+    } catch (error) {
+      if (error instanceof RegistrationRefused) {
+        const conflict = error.code === 'email_taken'
+        return reply.code(conflict ? 409 : 400).send({
+          error: {
+            code: conflict ? 'conflict' : 'bad_request',
+            message: error.message,
+            field: error.field,
+            requestId: request.id,
+          },
+        })
+      }
+      if (error instanceof ResendTooSoon) {
+        reply.header('retry-after', String(error.retryAfterSeconds))
+        return reply.code(429).send({
+          error: { code: 'rate_limited', message: error.message, requestId: request.id },
+        })
+      }
+      if (error instanceof TransportUnavailable) {
+        /* No SMS provider configured. The account was written and the code
+         * issued; saying "sent" would be the fiction §40 exists to prevent. */
+        return unavailable(reply, request, `${error.message} ${error.detail}`)
+      }
+      return authFailureReply(reply, request, error)
+    }
+  })
+
+  app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
+    const body = parse(publicCustomerVerify, request.body)
+    try {
+      await service.verifyCustomer(body.phone, body.code, facts(request))
+      return reply.code(200).send({ verified: true })
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
+  })
+
+  app.post('/public/customers/resend-otp', veryStrictLimit, async (request, reply) => {
+    const body = parse(publicCustomerResend, request.body)
+    try {
+      await service.resendCustomerCode(body.phone)
+      /* Always 202, whether or not that number has a pending account: a
+       * different answer for a number nobody registered would make this an
+       * oracle for which customers a workshop has. */
+      return reply.code(202).send({ message: 'If that number is awaiting verification, a new code has been sent.' })
+    } catch (error) {
+      if (error instanceof ResendTooSoon) {
+        reply.header('retry-after', String(error.retryAfterSeconds))
+        return reply.code(429).send({
+          error: { code: 'rate_limited', message: error.message, requestId: request.id },
+        })
+      }
+      if (error instanceof TransportUnavailable) {
+        return unavailable(reply, request, `${error.message} ${error.detail}`)
+      }
+      throw error
+    }
   })
 
   /* ------------------------------------- unconfigured external providers */
@@ -318,6 +522,62 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     return { user: presentUser(user), entitlements: entitlementsFor(user.role) }
   })
 
+  app.patch('/auth/me', async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(updateProfileBody, request.body)
+    try {
+      const user = await service.updateProfile(principal, { name: body.name }, facts(request))
+      return { user: presentUser(user), entitlements: entitlementsFor(user.role) }
+    } catch (error) {
+      return authFailureReply(reply, request, error)
+    }
+  })
+
+  /** Every session dies on success (see the service method's own docstring),
+   *  so this is the one authenticated route whose caller must expect its own
+   *  access token to stop being renewable right after a 200 — the response
+   *  carries no new tokens to replace it with, on purpose: the client signs
+   *  itself out and returns to login rather than being handed a session that
+   *  survived a password nothing set. */
+  app.post('/auth/change-password', async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(changePasswordBody, request.body)
+    const result = await service.changePassword(
+      principal,
+      { currentPassword: body.currentPassword, newPassword: body.newPassword },
+      facts(request),
+    )
+    if (!result.ok) {
+      return reply.code(400).send({
+        error: { code: 'invalid_credentials', message: result.reason, field: result.field, requestId: request.id },
+      })
+    }
+    return { ok: true }
+  })
+
+  app.post('/auth/switch-role', async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(switchRoleBody, request.body)
+    try {
+      const { tokens, user } = await service.switchRole(principal, body.role, facts(request))
+      return reply.code(200).send({
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        expiresIn: tokens.expiresIn,
+        tokenType: tokens.tokenType,
+        user: presentUser(user),
+        entitlements: entitlementsFor(user.role),
+      })
+    } catch (error) {
+      if (error instanceof RoleSwitchRefused) {
+        return reply.code(403).send({
+          error: { code: 'forbidden', message: error.message, requestId: request.id },
+        })
+      }
+      return authFailureReply(reply, request, error)
+    }
+  })
+
   app.get('/auth/sessions', async (request) => {
     const principal = principalOf(request)
     return { sessions: await service.sessions(principal) }
@@ -347,6 +607,89 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
     )
     return { revoked: count }
   })
+
+  app.get('/admin/staff', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'v')
+    const staff = await service.listStaffUsers(principal)
+    return { users: staff.map((u) => ({ ...presentUser(u), status: u.status })) }
+  })
+
+  /** A garage's own employee account — `admin:c`, so today only `owner`,
+   *  `superadmin` and `test` may call it (the matrix gives `manager` view-only
+   *  on `admin`). Widening that is a design-bundle change, not a hand-edit
+   *  here — `rbac-parity.test.ts` would fail against the un-regenerated
+   *  frontend copy the moment the two disagreed. */
+  app.post('/admin/staff', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'admin', 'c')
+    const body = parse(staffCreateBody, request.body)
+    try {
+      const result = await service.createStaffUser(principal, body, facts(request))
+      if (result.mode === 'direct') {
+        return reply.code(201).send({
+          mode: 'direct',
+          user: presentUser(result.user),
+          /* Shown once. Not persisted anywhere in plaintext past this response. */
+          temporaryPassword: result.temporaryPassword,
+        })
+      }
+      return reply.code(201).send({
+        mode: 'invite',
+        user: presentUser(result.user),
+        expiresAt: result.expiresAt.toISOString(),
+      })
+    } catch (error) {
+      if (error instanceof StaffCreationRefused) {
+        return reply.code(error.code === 'email_taken' ? 409 : 400).send({
+          error: {
+            code: error.code === 'email_taken' ? 'conflict' : 'bad_request',
+            message: error.message,
+            field: error.field,
+            requestId: request.id,
+          },
+        })
+      }
+      if (error instanceof TransportUnavailable) {
+        return unavailable(reply, request, `${error.message} ${error.detail}`)
+      }
+      throw error
+    }
+  })
+
+  /** The second way a customer gets an account (Phase B) — staff-granted,
+   *  beside the public phone-OTP self-signup. `customers:e`: granting a
+   *  login is a change to the customer record's standing, gated the same as
+   *  editing one, and already reaches everyone who can (`manager`, `advisor`,
+   *  `frontdesk`, `callcenter`, plus `owner`/`test`). */
+  app.post('/customers/:id/portal-access', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'customers', 'e')
+    const { id } = request.params as { id: string }
+    try {
+      const result = await service.grantCustomerPortalAccess(principal, id, facts(request))
+      return reply.code(201).send({
+        user: presentUser(result.user),
+        expiresAt: result.expiresAt.toISOString(),
+      })
+    } catch (error) {
+      if (error instanceof CustomerPortalAccessRefused) {
+        const status =
+          error.code === 'not_found' ? 404 : error.code === 'no_email' ? 400 : 409
+        return reply.code(status).send({
+          error: {
+            code: status === 404 ? 'not_found' : status === 400 ? 'bad_request' : 'conflict',
+            message: error.message,
+            requestId: request.id,
+          },
+        })
+      }
+      if (error instanceof TransportUnavailable) {
+        return unavailable(reply, request, `${error.message} ${error.detail}`)
+      }
+      throw error
+    }
+  })
 }
 
 function presentUser(user: {
@@ -354,6 +697,7 @@ function presentUser(user: {
   email: string
   name: string
   role: string
+  baseRole?: string
   orgId: string
   branchId: string | null
 }) {
@@ -362,6 +706,11 @@ function presentUser(user: {
     email: user.email,
     name: user.name,
     role: user.role,
+    /* The account's own role, beside the one it is acting as. The client needs
+     * both: the effective role drives what it renders, and the base role is
+     * what tells it whether to offer the role switcher at all. They are equal
+     * for every account that has never switched. */
+    baseRole: user.baseRole ?? user.role,
     orgId: user.orgId,
     branchId: user.branchId,
   }

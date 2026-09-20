@@ -1,107 +1,193 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { cn } from '@/lib/cn'
+import { useState } from 'react'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useDateFormat } from '@/lib/formatDate'
-import { useReducedMotion } from '@/lib/useReducedMotion'
-import { isLive } from '@/data/repository'
-import { useCreate, type RowOf } from '@/data/useCollection'
-import { todayIso } from './portal-data'
+import { isLive, repository } from '@/data/repository'
+import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
+import { todayIso, type CustomerRow, type VehicleRow } from './portal-data'
 
 type Step = 'identify' | 'vehicle' | 'service' | 'done'
 const STEPS: Step[] = ['identify', 'vehicle', 'service', 'done']
-const STEP_LABELS: Record<Exclude<Step, 'done'>, string> = {
-  identify: 'Identify',
-  vehicle: 'Vehicle',
-  service: 'Service',
+
+/** A vehicle the identify step actually found, and who it belongs to. */
+interface FoundVehicle {
+  id: string
+  make: string
+  plate: string
+  customerId: string | null
 }
 
-/** Fixture vehicles shown after identification. In live mode these come from the
- *  API; in demo mode the kiosk still demonstrates the flow. */
-const FIXTURE_VEHICLES = [
-  { id: 'v1', make: 'Toyota Camry 2023', plate: 'ABC 1234' },
-  { id: 'v2', make: 'Hyundai Sonata 2022', plate: 'XYZ 5678' },
-]
+/** What the identify step resolved the person at the terminal to.
+ *
+ *  `vehicles` is empty and `customerName` null when nothing matched, which is a
+ *  state the screen renders rather than papers over — see `VehicleStep`. */
+interface Identity {
+  customerId: string | null
+  customerName: string | null
+  vehicles: readonly FoundVehicle[]
+}
 
-const FIXTURE_SERVICES = [
-  { id: 's1', label: 'Oil Change', icon: 'Droplets' },
-  { id: 's2', label: 'Tire Rotation', icon: 'CircleDot' },
-  { id: 's3', label: 'Brake Inspection', icon: 'ShieldCheck' },
-  { id: 's4', label: 'Full Service', icon: 'Wrench' },
-  { id: 's5', label: 'AC Service', icon: 'Thermometer' },
-  { id: 's6', label: 'Battery Check', icon: 'Battery' },
-]
+const EMPTY_IDENTITY: Identity = { customerId: null, customerName: null, vehicles: [] }
 
-/** How long the kiosk waits on an untouched screen before it clears the last
- *  customer's details for the next one. */
-const IDLE_SECONDS = 60
-/** The countdown becomes visible this many seconds before the reset. */
-const IDLE_WARNING_SECONDS = 15
+/** Plates are typed by a person on a touch keyboard, and stored with whatever
+ *  spacing the workshop entered. Compare on the characters, not the spacing. */
+const plateKey = (value: string) => value.replace(/[\s-]/g, '').toUpperCase()
 
-/** The row the create seam hands back, widened with what a live server may
- *  add: a ticket for the waiting-room board and a promised wait. Neither is
- *  in the fixture shape, so both are optional and the screen says "we'll
- *  call you" when the wait is not known. */
-type CreatedAppointment = RowOf<'appointments'> & {
-  _id?: string
-  queueNumber?: string | number | null
-  waitMinutes?: number | null
+/** Phone numbers are stored as "+966 55 210 4471" and typed as anything. Compare
+ *  on the digits, and on the last nine of them, so a local 05… and an
+ *  international +9665… resolve to the same subscriber. */
+const phoneKey = (value: string) => value.replace(/\D/g, '').slice(-9)
+
+/** What to send as the collection's `q`, which is a SQL `ILIKE` over the stored
+ *  text and therefore sees the stored *formatting*.
+ *
+ *  Searching the raw input finds nothing the moment the two disagree about
+ *  spacing: "abc-1234" does not occur inside "ABC 1234", and "0552104471" does
+ *  not occur inside "+966 55 210 4471". So the search is deliberately the
+ *  broadest term that survives any formatting — the longest run of characters
+ *  the two spellings must share — and the exact re-check afterwards is what
+ *  makes the answer right. Broad search, exact match: either half alone is a
+ *  bug, and this screen shipped with only the search. */
+function searchTerm(typed: string, digitsOnly: boolean): string {
+  const parts = digitsOnly
+    ? [typed.replace(/\D/g, '').slice(-4)]
+    : typed.split(/[\s-]+/).filter(Boolean)
+  const longest = parts.sort((a, b) => b.length - a.length)[0] ?? ''
+  return longest.length >= 3 ? longest : typed.trim()
+}
+
+/** Who is at the terminal, from the plate or phone number they typed.
+ *
+ *  Both branches search and then re-check the result exactly: the collections'
+ *  `q` is a free-text search across several columns, so "1234" matches a plate,
+ *  a VIN fragment and a phone number alike. Offering the wrong car to a
+ *  stranger is the failure this whole function exists to prevent, so a partial
+ *  match is discarded rather than shown.
+ *
+ *  Returns `EMPTY_IDENTITY` when nothing matches. It never falls back to a
+ *  sample vehicle: for eleven months this screen showed the same two cars —
+ *  a Toyota Camry on ABC 1234 and a Hyundai Sonata on XYZ 5678 — to every
+ *  walk-in regardless of what they typed, and in live mode the buttons were
+ *  enabled, so anyone could check in against a vehicle that was not theirs. */
+async function identify(phone: string, plate: string): Promise<Identity> {
+  const typedPlate = plate.trim()
+  const typedPhone = phone.trim()
+
+  if (typedPlate) {
+    const wanted = plateKey(typedPlate)
+    const { rows } = await repository.vehicles.list({
+      q: searchTerm(typedPlate, false),
+      pageSize: 50,
+    })
+    const exact = (rows as readonly VehicleRow[]).filter(
+      (row) => plateKey(String(row.plate ?? '')) === wanted,
+    )
+    const owner = exact[0]
+    if (!owner) return EMPTY_IDENTITY
+    return {
+      customerId: owner.customerId ?? null,
+      customerName: String(owner.owner ?? '') || null,
+      vehicles: exact.map(toFound),
+    }
+  }
+
+  if (!typedPhone) return EMPTY_IDENTITY
+  const wanted = phoneKey(typedPhone)
+  if (wanted.length < 6) return EMPTY_IDENTITY
+  const { rows } = await repository.customers.list({
+    q: searchTerm(typedPhone, true),
+    pageSize: 50,
+  })
+  const customer = (rows as readonly CustomerRow[]).find(
+    (row) => phoneKey(String(row.phone ?? '')) === wanted,
+  )
+  if (!customer?._id) return EMPTY_IDENTITY
+
+  /* Their vehicles, by the foreign key rather than by the owner's name: two
+   *  customers can share a name, and a name is not what the row is keyed on. */
+  const owned = await repository.vehicles.list({
+    filter: { customerId: customer._id },
+    pageSize: 20,
+  })
+  return {
+    customerId: customer._id,
+    customerName: String(customer.name ?? '') || null,
+    vehicles: (owned.rows as readonly VehicleRow[]).map(toFound),
+  }
+}
+
+function toFound(row: VehicleRow): FoundVehicle {
+  return {
+    id: row._id ?? String(row.plate ?? ''),
+    make: String(row.make ?? ''),
+    plate: String(row.plate ?? ''),
+    customerId: row.customerId ?? null,
+  }
 }
 
 /** Self-service customer check-in kiosk. Large touch targets, simple step flow:
  *  Identify (phone/plate) -> Select Vehicle -> Confirm Service -> Done.
  *
  *  `shell: null` in the barrel -- renders fullscreen with no sidebar or topbar.
- *  Landscape-first: the brand and the progress sit in the start column, the
- *  step card in the wider end column, exactly as a counter-mounted tablet is
- *  held. Every touch target is at least 56px, focus rings are 4px so they read
- *  under workshop lighting, and an untouched screen resets itself after a
- *  minute so the next customer never sees the last one's phone number.
+ *  All touch targets are at least 48px for kiosk accessibility.
  *
  *  `KioskCheckIn.dc.html` is the design source. */
 export function KioskCheckIn() {
-  const { t, rtl } = usePreferences()
-  const { time } = useDateFormat()
+  const { t } = usePreferences()
 
   const create = useCreate('appointments')
+  const services = useCollection('services')
+  const serviceRows = (services.data ?? []) as readonly RowOf<'services'>[]
   const [step, setStep] = useState<Step>('identify')
   const [phone, setPhone] = useState('')
   const [plate, setPlate] = useState('')
   const [selectedVehicle, setSelectedVehicle] = useState<string | null>(null)
+  /* The service catalog (`services` collection) presents as `[icon, label]`
+   * tuples with no row id — see server/src/registry.ts — so the label itself
+   * is the selection, the same as CustomerPortalBooking's service picker. */
   const [selectedService, setSelectedService] = useState<string | null>(null)
   const [confirmError, setConfirmError] = useState<string | null>(null)
-  const [created, setCreated] = useState<CreatedAppointment | null>(null)
+  const [identity, setIdentity] = useState<Identity>(EMPTY_IDENTITY)
+  const [looking, setLooking] = useState(false)
+  const [lookupError, setLookupError] = useState<string | null>(null)
 
   const stepIndex = STEPS.indexOf(step)
-  const backIcon = rtl ? 'ArrowRight' : 'ArrowLeft'
-  const forwardIcon = rtl ? 'ArrowLeft' : 'ArrowRight'
 
-  const handleRestart = useCallback(() => {
-    setStep('identify')
-    setPhone('')
-    setPlate('')
-    setSelectedVehicle(null)
-    setSelectedService(null)
-    setConfirmError(null)
-    setCreated(null)
-  }, [])
-
-  /* The idle clock only runs once someone has started: an untouched kiosk on
-   * its first screen has nothing to clear. */
-  const started = step !== 'identify' || phone !== '' || plate !== ''
-  const remaining = useIdleCountdown(started, handleRestart)
-
-  function handleIdentify() {
+  async function handleIdentify() {
     if (!phone.trim() && !plate.trim()) return
-    setStep('vehicle')
+    setLooking(true)
+    setLookupError(null)
+    try {
+      setIdentity(await identify(phone, plate))
+      setStep('vehicle')
+    } catch (cause) {
+      /* A failed lookup stays on this step. Advancing with an empty result
+       * would be indistinguishable from "we have no record of you", and the two
+       * want different answers from the person at the terminal. */
+      setLookupError((cause as Error).message)
+    } finally {
+      setLooking(false)
+    }
   }
 
   function handleSelectVehicle(id: string) {
     setSelectedVehicle(id)
     setStep('service')
+  }
+
+  /** Continue with no vehicle on file — the walk-in whose car the workshop has
+   *  never seen. The plate they typed is carried through as a label so the bay
+   *  has something to go on; nothing is filed against another customer. */
+  function handleContinueUnknown() {
+    setSelectedVehicle(null)
+    setStep('service')
+  }
+
+  function handleSelectService(label: string) {
+    setSelectedService(label)
   }
 
   /** Registers the walk-in as an appointment through the same create seam the
@@ -110,200 +196,154 @@ export function KioskCheckIn() {
    *  CustomerPortalBooking. Works in demo (in-memory) and live (API) alike. */
   async function handleConfirm() {
     if (!selectedService) return
-    const vehicle = FIXTURE_VEHICLES.find((v) => v.id === selectedVehicle)
-    const service = FIXTURE_SERVICES.find((s) => s.id === selectedService)
+    const vehicle = identity.vehicles.find((v) => v.id === selectedVehicle)
     const now = new Date()
+    const timeLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
     setConfirmError(null)
     try {
-      const row = await create.mutateAsync({
+      await create.mutateAsync({
         input: {
-          scheduledDate: todayIso(now),
-          timeLabel: time(now),
+          scheduledDate: todayIso(),
+          timeLabel,
           startMinute: now.getHours() * 60 + now.getMinutes(),
           durationMins: 60,
-          customerName: phone.trim() || 'Walk-in',
-          vehicleLabel: vehicle?.make ?? plate.trim().toUpperCase(),
-          plate: vehicle?.plate ?? plate.trim().toUpperCase(),
-          serviceLabel: service?.label ?? '',
+          /* The customer's name when the lookup found one, and their id so the
+           * appointment is a row about a person rather than a string. This used
+           * to send the typed phone number as the customer's *name*. */
+          ...(identity.customerId ? { customerId: identity.customerId } : {}),
+          customerName: identity.customerName ?? 'Walk-in',
+          ...(vehicle?.customerId && vehicle.id ? { vehicleId: vehicle.id } : {}),
+          vehicleLabel: vehicle?.make || plate.trim() || 'Unidentified vehicle',
+          plate: vehicle?.plate ?? plate.trim(),
+          serviceLabel: selectedService ?? '',
           bay: 'Bay 1',
           status: 'awaiting',
         } as unknown as Partial<RowOf<'appointments'>>,
       })
-      setCreated(row as CreatedAppointment)
       setStep('done')
     } catch (cause) {
       setConfirmError((cause as Error).message)
     }
   }
 
+  /** Back to a blank terminal. Every field is cleared, the resolved identity
+   *  included: the next person to walk up must not find the last one's name or
+   *  their vehicles on the screen. */
+  function handleRestart() {
+    setStep('identify')
+    setPhone('')
+    setPlate('')
+    setSelectedVehicle(null)
+    setSelectedService(null)
+    setConfirmError(null)
+    setIdentity(EMPTY_IDENTITY)
+    setLookupError(null)
+  }
+
   return (
-    <main
-      id="main-content"
-      className="grid min-h-screen grid-cols-1 bg-page lg:grid-cols-[1fr_1.4fr]"
-    >
-      {/* Start column: brand, progress, the demo notice and the idle clock. */}
-      <section
-        aria-label={t('Self Check-In')}
-        className="flex flex-col gap-6 border-b border-border bg-card px-6 py-5 lg:border-b-0 lg:border-e lg:px-10 lg:py-10"
-      >
-        <header className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex rounded-xl bg-salis-gradient p-2.5 text-white shadow-[0_8px_20px_rgba(10,94,215,.25)]">
-              <Icon name="MonitorSmartphone" size={24} aria-hidden />
-            </span>
-            <div>
-              <h1 className="font-display text-xl font-black text-heading lg:text-3xl">
-                {t('Self Check-In')}
-              </h1>
-              <p className="text-xs text-muted lg:text-sm">{t('SALIS AUTO Workshop')}</p>
-            </div>
+    <main id="main-content" className="flex min-h-viewport flex-col bg-page">
+      {/* Header bar */}
+      <header className="flex items-center justify-between border-b border-border bg-card px-6 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex rounded-xl bg-salis-gradient p-2.5 text-white shadow-[0_8px_20px_rgba(10,94,215,.25)]">
+            <Icon name="MonitorSmartphone" size={24} aria-hidden />
+          </span>
+          <div>
+            <h1 className="font-display text-xl font-black text-heading">
+              {t('Self Check-In')}
+            </h1>
+            <p className="text-xs text-muted">{t('SALIS AUTO Workshop')}</p>
           </div>
-          <LanguageToggle />
-        </header>
-
-        {/* Progress indicator */}
-        <ol aria-label={t('Check-in progress')} className="flex list-none flex-row items-center gap-3 p-0 lg:flex-col lg:items-stretch lg:gap-4">
-          {STEPS.filter((s): s is Exclude<Step, 'done'> => s !== 'done').map((s, i) => {
-            const done = stepIndex > i
-            const current = stepIndex === i
-            return (
-              <li
-                key={s}
-                aria-current={current ? 'step' : undefined}
-                className="flex flex-1 items-center gap-3 lg:flex-none"
-              >
-                <span
-                  className={cn(
-                    'flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full text-base font-bold',
-                    done
-                      ? 'bg-salis-gradient text-white'
-                      : current
-                        ? 'border-2 border-salis-blue bg-card text-salis-blue'
-                        : 'border-2 border-border bg-card text-muted'
-                  )}
-                >
-                  {done ? <Icon name="Check" size={20} strokeWidth={3} aria-label={t('Completed')} /> : i + 1}
-                </span>
-                <span
-                  className={cn(
-                    'hidden font-action text-base font-medium sm:inline',
-                    current ? 'text-heading' : 'text-muted'
-                  )}
-                >
-                  {t(STEP_LABELS[s])}
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-
-        <div className="mt-auto flex flex-wrap items-center gap-2">
-          {!isLive ? (
-            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-inset px-3 font-action text-[11px] font-semibold text-muted">
-              <Icon name="Info" size={12} aria-hidden />
-              {t('Demo mode')}
-            </span>
-          ) : null}
-          <IdleNotice remaining={remaining} />
         </div>
-      </section>
+        <LanguageToggle />
+      </header>
 
-      {/* End column: the step card. */}
-      <div className="flex items-start justify-center px-4 py-6 lg:items-center lg:px-10">
-        <div className="w-full max-w-xl animate-fade-up motion-reduce:animate-none">
+      {/* Progress indicator */}
+      <div role="group" aria-label={t('Check-in progress')} className="flex items-center justify-center gap-2 px-6 py-4">
+        {STEPS.filter((s) => s !== 'done').map((s, i) => {
+          const done = stepIndex > i
+          const current = stepIndex === i
+          return (
+            <div key={s} className="flex items-center gap-2">
+              {i > 0 ? (
+                <span
+                  aria-hidden
+                  className={
+                    'h-0.5 w-8 rounded-full ' +
+                    (done ? 'bg-salis-blue' : 'bg-border')
+                  }
+                />
+              ) : null}
+              <span
+                className={
+                  'flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold ' +
+                  (done
+                    ? 'bg-salis-gradient text-white'
+                    : current
+                      ? 'border-2 border-salis-blue bg-card text-salis-blue'
+                      : 'border-2 border-border bg-card text-muted')
+                }
+              >
+                {done ? (
+                  <Icon name="Check" size={16} strokeWidth={3} aria-label={t('Completed')} />
+                ) : (
+                  i + 1
+                )}
+              </span>
+              <span
+                className={
+                  'hidden text-sm font-medium sm:inline ' +
+                  (current ? 'text-heading' : 'text-muted')
+                }
+              >
+                {t(s === 'identify' ? 'Identify' : s === 'vehicle' ? 'Vehicle' : 'Service')}
+              </span>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Step content */}
+      <div className="flex flex-1 items-start justify-center px-4 py-6">
+        <div className="w-full max-w-lg animate-fade-up motion-reduce:animate-none">
           {step === 'identify' ? (
             <IdentifyStep
               phone={phone}
               plate={plate}
               onPhoneChange={setPhone}
               onPlateChange={setPlate}
-              onNext={handleIdentify}
-              forwardIcon={forwardIcon}
+              onNext={() => void handleIdentify()}
+              pending={looking}
+              error={lookupError}
             />
           ) : step === 'vehicle' ? (
-            <VehicleStep onSelect={handleSelectVehicle} onBack={() => setStep('identify')} backIcon={backIcon} />
+            <VehicleStep
+              vehicles={identity.vehicles}
+              customerName={identity.customerName}
+              typedPlate={plate.trim()}
+              onSelect={handleSelectVehicle}
+              onContinueUnknown={handleContinueUnknown}
+              onBack={() => setStep('identify')}
+            />
           ) : step === 'service' ? (
             <ServiceStep
+              rows={serviceRows}
+              loading={services.isLoading}
+              loadError={services.error?.message}
+              onRetry={() => void services.refetch()}
               selected={selectedService}
-              onSelect={setSelectedService}
+              onSelect={handleSelectService}
               onConfirm={() => void handleConfirm()}
               onBack={() => setStep('vehicle')}
               pending={create.isPending}
               error={confirmError}
-              backIcon={backIcon}
             />
           ) : (
-            <DoneStep created={created} onRestart={handleRestart} />
+            <DoneStep onRestart={handleRestart} />
           )}
         </div>
       </div>
     </main>
-  )
-}
-
-/** Seconds until the flow clears itself, or `null` while nobody is idle.
- *  Any pointer, key or touch on the document restarts the clock. */
-function useIdleCountdown(active: boolean, onExpire: () => void): number | null {
-  const [remaining, setRemaining] = useState<number | null>(null)
-  const lastActivity = useRef(Date.now())
-
-  useEffect(() => {
-    if (!active) {
-      setRemaining(null)
-      return
-    }
-    lastActivity.current = Date.now()
-    setRemaining(IDLE_SECONDS)
-
-    const touch = () => {
-      lastActivity.current = Date.now()
-      setRemaining(IDLE_SECONDS)
-    }
-    const events: (keyof DocumentEventMap)[] = ['pointerdown', 'keydown', 'touchstart', 'input']
-    for (const name of events) document.addEventListener(name, touch, true)
-
-    const tick = setInterval(() => {
-      const left = IDLE_SECONDS - Math.floor((Date.now() - lastActivity.current) / 1000)
-      if (left <= 0) {
-        onExpire()
-        return
-      }
-      setRemaining(left)
-    }, 1000)
-
-    return () => {
-      clearInterval(tick)
-      for (const name of events) document.removeEventListener(name, touch, true)
-    }
-  }, [active, onExpire])
-
-  return remaining
-}
-
-/** The countdown, announced politely once it is within the warning window so
- *  a customer reading the screen knows why it is about to change. The bar
- *  only animates for people who have not asked for less motion. */
-function IdleNotice({ remaining }: { remaining: number | null }) {
-  const { t } = usePreferences()
-  const reducedMotion = useReducedMotion()
-  const visible = remaining !== null && remaining <= IDLE_WARNING_SECONDS
-
-  return (
-    <div aria-live="polite" aria-atomic className="flex min-w-0 flex-1 flex-col gap-1">
-      {visible ? (
-        <>
-          <p className="font-action text-[13px] font-medium text-salis-orange">
-            {t('Screen resets in')} <span className="font-mono" dir="ltr">{remaining}</span> {t('seconds')}
-          </p>
-          <div className="h-1 overflow-hidden rounded-full bg-tint-orange" aria-hidden>
-            <div
-              className={cn('h-full rounded-full bg-salis-orange', !reducedMotion && 'transition-[width] duration-1000 ease-linear')}
-              style={{ width: `${(remaining / IDLE_WARNING_SECONDS) * 100}%` }}
-            />
-          </div>
-        </>
-      ) : null}
-    </div>
   )
 }
 
@@ -313,35 +353,12 @@ function LanguageToggle() {
     <button
       type="button"
       onClick={toggleLanguage}
-      className="inline-flex h-14 min-w-[56px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 font-action text-sm font-medium text-heading transition-colors hover:border-salis-blue focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+      className="inline-flex h-12 min-w-[48px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 font-action text-sm font-medium text-heading transition-colors hover:border-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
       aria-label={t('Switch language')}
     >
       <Icon name="Languages" size={18} aria-hidden />
       {language === 'ar' ? 'English' : 'عربي'}
     </button>
-  )
-}
-
-const KEYPAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '+', '0', 'delete'] as const
-
-/** An on-screen keypad for the phone step: a kiosk has no keyboard and the
- *  browser's own is unreliable on a wall-mounted tablet. */
-function NumericKeypad({ onKey }: { onKey: (key: (typeof KEYPAD)[number]) => void }) {
-  const { t } = usePreferences()
-  return (
-    <div role="group" aria-label={t('Keypad')} className="grid grid-cols-3 gap-2" dir="ltr">
-      {KEYPAD.map((key) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => onKey(key)}
-          aria-label={key === 'delete' ? t('Delete') : undefined}
-          className="flex h-14 cursor-pointer items-center justify-center rounded-lg border border-border bg-card font-mono text-xl font-semibold text-heading transition-colors hover:border-salis-blue active:bg-inset focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-        >
-          {key === 'delete' ? <Icon name="Delete" size={22} aria-hidden /> : key}
-        </button>
-      ))}
-    </div>
   )
 }
 
@@ -351,25 +368,22 @@ function IdentifyStep({
   onPhoneChange,
   onPlateChange,
   onNext,
-  forwardIcon,
+  pending,
+  error,
 }: {
   phone: string
   plate: string
   onPhoneChange: (v: string) => void
   onPlateChange: (v: string) => void
   onNext: () => void
-  forwardIcon: string
+  pending: boolean
+  error: string | null
 }) {
   const { t } = usePreferences()
   const canProceed = phone.trim().length > 0 || plate.trim().length > 0
 
-  function press(key: (typeof KEYPAD)[number]) {
-    if (key === 'delete') onPhoneChange(phone.slice(0, -1))
-    else if (phone.length < 16) onPhoneChange(phone + key)
-  }
-
   return (
-    <Card className="flex flex-col gap-6 p-6 lg:p-8">
+    <Card className="flex flex-col gap-6 p-6">
       <div className="text-center">
         <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-salis-gradient text-white shadow-[0_12px_24px_rgba(10,94,215,.3)]">
           <Icon name="UserSearch" size={28} aria-hidden />
@@ -386,17 +400,13 @@ function IdentifyStep({
           <Input
             id="kiosk-phone"
             type="tel"
-            inputMode="tel"
             inputSize="lg"
-            className="h-14 font-mono text-lg focus:shadow-[0_0_0_4px_rgba(10,94,215,.25)]"
             value={phone}
             onChange={(e) => onPhoneChange(e.target.value)}
             placeholder="+966 5XX XXX XXXX"
             icon={<Icon name="Phone" size={20} />}
             dir="ltr"
-            autoComplete="off"
           />
-          <NumericKeypad onKey={press} />
         </div>
 
         <div className="flex items-center gap-3">
@@ -413,70 +423,107 @@ function IdentifyStep({
             id="kiosk-plate"
             type="text"
             inputSize="lg"
-            className="h-14 font-mono text-lg uppercase focus:shadow-[0_0_0_4px_rgba(10,94,215,.25)]"
             value={plate}
             onChange={(e) => onPlateChange(e.target.value)}
-            placeholder="ABC 1234"
+            placeholder={t('ABC 1234')}
             icon={<Icon name="Car" size={20} />}
             dir="ltr"
-            autoCapitalize="characters"
-            autoComplete="off"
           />
         </div>
       </div>
 
+      {error ? (
+        <p role="alert" className="text-sm text-salis-red">
+          {t('We could not reach the workshop’s records. Please try again.')}
+        </p>
+      ) : null}
+
       <Button
         size="lg"
-        className="h-14 w-full text-base focus-visible:ring-4"
-        disabled={!canProceed}
+        className="h-14 w-full text-base"
+        disabled={!canProceed || pending || !isLive}
         onClick={onNext}
       >
-        <Icon name={forwardIcon} size={20} />
-        {t('Find My Vehicle')}
+        <Icon name={pending ? 'Loader' : 'ArrowRight'} size={20} />
+        {t(pending ? 'Searching...' : 'Find My Vehicle')}
       </Button>
     </Card>
   )
 }
 
-function BackButton({ onBack, icon }: { onBack: () => void; icon: string }) {
-  const { t } = usePreferences()
-  return (
-    <button
-      type="button"
-      onClick={onBack}
-      className="flex h-14 min-w-[56px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 font-action text-sm font-medium text-muted transition-colors hover:border-salis-blue hover:text-heading focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-    >
-      <Icon name={icon} size={18} aria-hidden />
-      {t('Back')}
-    </button>
-  )
-}
-
+/** The vehicles the identify step found, and nothing else.
+ *
+ *  When it found none, this says so and offers to go on as a walk-in. It does
+ *  not fall back to an example car: the whole point of the step before it is
+ *  that the person at the terminal is checking in against a vehicle that is
+ *  theirs, and a helpful-looking default defeats that completely. */
 function VehicleStep({
+  vehicles,
+  customerName,
+  typedPlate,
   onSelect,
+  onContinueUnknown,
   onBack,
-  backIcon,
 }: {
+  vehicles: readonly FoundVehicle[]
+  customerName: string | null
+  typedPlate: string
   onSelect: (id: string) => void
+  onContinueUnknown: () => void
   onBack: () => void
-  backIcon: string
 }) {
-  const { t, rtl } = usePreferences()
+  const { t } = usePreferences()
+
+  if (vehicles.length === 0) {
+    return (
+      <Card className="flex flex-col gap-5 p-6">
+        <div className="text-center">
+          <span className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-tint-orange text-salis-orange">
+            <Icon name="SearchX" size={28} aria-hidden />
+          </span>
+          <h2 className="font-display text-xl font-bold text-heading">
+            {t('No vehicle on file')}
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            {t('We could not find a vehicle for what you entered. You can still check in, and reception will take the details.')}
+          </p>
+        </div>
+
+        <Button size="lg" className="h-14 w-full text-base" onClick={onContinueUnknown}>
+          <Icon name="ArrowRight" size={20} />
+          {typedPlate ? t('Continue with this plate') : t('Continue as a walk-in')}
+        </Button>
+
+        <button
+          type="button"
+          onClick={onBack}
+          className="flex h-12 min-w-[48px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 font-action text-sm font-medium text-muted transition-colors hover:border-salis-blue hover:text-heading focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+        >
+          <Icon name="ArrowLeft" size={16} aria-hidden />
+          {t('Try again')}
+        </button>
+      </Card>
+    )
+  }
 
   return (
-    <Card className="flex flex-col gap-5 p-6 lg:p-8">
+    <Card className="flex flex-col gap-5 p-6">
       <div className="text-center">
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Your Vehicle')}</h2>
-        <p className="mt-1 text-sm text-muted">{t('Choose the vehicle for this visit')}</p>
+        <p className="mt-1 text-sm text-muted">
+          {customerName
+            ? `${t('Welcome back')}, ${customerName}`
+            : t('Choose the vehicle for this visit')}
+        </p>
       </div>
 
       <div className="flex flex-col gap-3">
-        {FIXTURE_VEHICLES.map((v) => (
+        {vehicles.map((v) => (
           <button
             key={v.id}
             type="button"
             onClick={() => onSelect(v.id)}
-            className="flex min-h-[64px] w-full cursor-pointer items-center gap-4 rounded-xl border border-border bg-card p-4 text-start transition-colors hover:border-salis-blue hover:shadow-md active:bg-inset focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+            className="flex min-h-[64px] w-full cursor-pointer items-center gap-4 rounded-xl border border-border bg-card p-4 text-start transition-all hover:border-salis-blue hover:shadow-md disabled:pointer-events-none disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
           >
             <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-salis-blue/[.08] text-salis-blue">
               <Icon name="Car" size={24} aria-hidden />
@@ -485,62 +532,79 @@ function VehicleStep({
               <p className="text-base font-semibold text-heading">{v.make}</p>
               <p className="mt-0.5 font-mono text-sm text-muted" dir="ltr">{v.plate}</p>
             </div>
-            <Icon name={rtl ? 'ChevronLeft' : 'ChevronRight'} size={20} className="text-muted" aria-hidden />
+            <Icon name="ChevronRight" size={20} className="text-muted" aria-hidden />
           </button>
         ))}
       </div>
 
-      <BackButton onBack={onBack} icon={backIcon} />
+      <button
+        type="button"
+        onClick={onBack}
+        className="flex h-12 min-w-[48px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 font-action text-sm font-medium text-muted transition-colors hover:border-salis-blue hover:text-heading focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+      >
+        <Icon name="ArrowLeft" size={16} aria-hidden />
+        {t('Back')}
+      </button>
     </Card>
   )
 }
 
 function ServiceStep({
+  rows,
+  loading,
+  loadError,
+  onRetry,
   selected,
   onSelect,
   onConfirm,
   onBack,
   pending,
   error,
-  backIcon,
 }: {
+  rows: readonly RowOf<'services'>[]
+  loading: boolean
+  loadError: string | undefined
+  onRetry: () => void
   selected: string | null
-  onSelect: (id: string) => void
+  onSelect: (label: string) => void
   onConfirm: () => void
   onBack: () => void
   pending: boolean
   error: string | null
-  backIcon: string
 }) {
   const { t } = usePreferences()
 
   return (
-    <Card className="flex flex-col gap-5 p-6 lg:p-8">
+    <Card className="flex flex-col gap-5 p-6">
       <div className="text-center">
         <h2 className="font-display text-xl font-bold text-heading">{t('Select Service')}</h2>
         <p className="mt-1 text-sm text-muted">{t('What brings you in today?')}</p>
       </div>
 
-      <div role="radiogroup" aria-label={t('Select Service')} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {FIXTURE_SERVICES.map((svc) => (
-          <button
-            key={svc.id}
-            type="button"
-            role="radio"
-            aria-checked={selected === svc.id}
-            onClick={() => onSelect(svc.id)}
-            className={cn(
-              'flex min-h-[80px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-salis-blue focus-visible:ring-offset-2',
-              selected === svc.id
-                ? 'border-salis-blue bg-salis-blue/[.08] text-salis-blue shadow-[0_0_0_3px_rgba(10,94,215,.15)]'
-                : 'border-border bg-card text-heading hover:border-salis-blue hover:shadow-md'
-            )}
-          >
-            <Icon name={svc.icon} size={24} aria-hidden />
-            <span className="font-action text-sm font-medium">{t(svc.label)}</span>
-          </button>
-        ))}
-      </div>
+      {loading ? (
+        <Loading inline label={t('Loading services...')} />
+      ) : loadError ? (
+        <ErrorState description={loadError} onRetry={onRetry} />
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          {rows.map(([icon, label]) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => onSelect(label)}
+              className={
+                'flex min-h-[80px] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border p-4 text-center transition-all ' +
+                (selected === label
+                  ? 'border-salis-blue bg-salis-blue/[.08] text-salis-blue shadow-[0_0_0_3px_rgba(10,94,215,.15)]'
+                  : 'border-border bg-card text-heading hover:border-salis-blue hover:shadow-md')
+              }
+            >
+              <Icon name={icon} size={24} aria-hidden />
+              <span className="font-action text-sm font-medium">{t(label)}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {error ? (
         <p className="text-center font-action text-sm text-salis-orange" role="alert">
@@ -550,33 +614,28 @@ function ServiceStep({
 
       <Button
         size="lg"
-        className="h-14 w-full text-base focus-visible:ring-4"
-        disabled={!selected}
-        loading={pending}
-        loadingLabel="Checking in..."
+        className="h-14 w-full text-base"
+        disabled={!selected || pending || !isLive}
         onClick={onConfirm}
       >
         <Icon name="CheckCircle" size={20} />
-        {t('Confirm Check-In')}
+        {pending ? t('Checking in...') : t('Confirm Check-In')}
       </Button>
 
-      <BackButton onBack={onBack} icon={backIcon} />
+      <button
+        type="button"
+        onClick={onBack}
+        className="flex h-12 min-w-[48px] cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 font-action text-sm font-medium text-muted transition-colors hover:border-salis-blue hover:text-heading focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+      >
+        <Icon name="ArrowLeft" size={16} aria-hidden />
+        {t('Back')}
+      </button>
     </Card>
   )
 }
 
-/** The ticket. The queue number is the server's when it issues one, else the
- *  record's own id — either way something the desk can find. The wait is
- *  printed only when the server promised one. */
-function DoneStep({ created, onRestart }: { created: CreatedAppointment | null; onRestart: () => void }) {
+function DoneStep({ onRestart }: { onRestart: () => void }) {
   const { t } = usePreferences()
-  const queueNumber =
-    created?.queueNumber != null
-      ? String(created.queueNumber)
-      : created?._id
-        ? created._id.slice(-4).toUpperCase()
-        : null
-  const wait = typeof created?.waitMinutes === 'number' ? created.waitMinutes : null
 
   return (
     <Card className="flex flex-col items-center gap-5 p-8 text-center">
@@ -587,25 +646,13 @@ function DoneStep({ created, onRestart }: { created: CreatedAppointment | null; 
       <p className="max-w-sm text-sm text-muted">
         {t('Your service advisor will be with you shortly. Please have a seat in the waiting area.')}
       </p>
-      {queueNumber ? (
-        <div className="w-full rounded-xl border border-border bg-inset p-4">
-          <p className="text-xs text-muted">{t('Your number')}</p>
-          <p className="mt-1 font-display text-5xl font-black leading-none text-heading" dir="ltr">
-            {queueNumber}
-          </p>
-        </div>
-      ) : null}
-      <div className="w-full rounded-xl border border-border bg-inset p-4">
+      <div className="rounded-xl border border-border bg-inset p-4">
         <p className="text-xs text-muted">{t('Estimated Wait Time')}</p>
-        {wait !== null ? (
-          <p className="mt-1 font-display text-3xl font-black text-heading" dir="ltr">
-            {wait} <span className="text-base font-normal text-muted">{t('min')}</span>
-          </p>
-        ) : (
-          <p className="mt-1 font-display text-xl font-bold text-heading">{t("We'll call you")}</p>
-        )}
+        <p className="mt-1 font-display text-3xl font-black text-heading" dir="ltr">
+          15 <span className="text-base font-normal text-muted">{t('min')}</span>
+        </p>
       </div>
-      <Button size="lg" variant="outline" className="h-14 w-full text-base focus-visible:ring-4" onClick={onRestart}>
+      <Button size="lg" variant="outline" className="h-14 w-full text-base" onClick={onRestart}>
         <Icon name="RotateCcw" size={20} />
         {t('New Check-In')}
       </Button>

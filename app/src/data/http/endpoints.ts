@@ -16,6 +16,11 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   jobs: '/jobs',
   appointments: '/appointments',
   estimates: '/estimates',
+  declinedJobs: '/declined-jobs',
+  inspectionFindings: '/inspection-findings',
+  inspectionMedia: '/inspection-media',
+  deliverySignoffs: '/delivery-signoffs',
+  cannedJobs: '/canned-jobs',
   invoices: '/invoices',
   receipts: '/receipts',
 
@@ -26,6 +31,7 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
 
   // ─── Inventory and team ──────────────────────────────────────────────────
   parts: '/inventory',
+  warehouseZones: '/warehouse-zones',
   technicians: '/technicians',
 
   // ─── CRM ─────────────────────────────────────────────────────────────────
@@ -39,6 +45,12 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   chartOfAccounts: '/accounting/coa',
   journalEntries: '/accounting/journal-entries',
   expenses: '/accounting/expenses',
+  equipmentWarranties: '/equipment-warranties',
+  notifications: '/notifications',
+  partsNetworkMembers: '/parts-network/members',
+  partsNetworkRequests: '/parts-network/requests',
+  partsNetworkQuotations: '/parts-network/quotations',
+  partsNetworkOrders: '/parts-network/orders',
 
   // ─── AI platform and knowledge base ──────────────────────────────────────
   aiAgents: '/ai/agents',
@@ -51,6 +63,12 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   payrollLines: '/hr/payroll-lines',
   leaveRequests: '/hr/leave-requests',
   timesheets: '/hr/timesheets',
+  /* BLK-004. The real server paths, as `server/src/registry.ts` mounts them —
+   * the `/hr/` prefix on the four rows above predates those collections and is
+   * not copied here, because a guessed URL is exactly what this map exists to
+   * prevent. */
+  trainingCourses: '/training/courses',
+  trainingEnrolments: '/training/enrolments',
 
   // ─── Insurance & Loans ──────────────────────────────────────────────────
   insuranceClaims: '/insurance/claims',
@@ -85,10 +103,6 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   services: null,
   departments: null,
   integrations: null,
-
-  // ─── Client-local until the server serves them (see CLIENT_LOCAL) ───────
-  featureRows: null,
-  notifications: null,
 }
 
 /** Collections the API can actually serve today. */

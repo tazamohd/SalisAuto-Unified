@@ -1,37 +1,21 @@
 {
-  "generatedAt": "2026-09-03",
-  "open": 4,
+  "generatedAt": "2026-09-19",
+  "open": 2,
   "blockers": [
-    {
-      "id": "BLK-003",
-      "severity": "BLOCKER",
-      "title": "Three GitHub PATs were exposed in chat and are not confirmed rotated",
-      "detail": "Rotate, then add secret scanning to CI. Do not reuse the exposed credentials.",
-      "owner": "06",
-      "wave": "W0"
-    },
     {
       "id": "BLK-004",
       "severity": "CRITICAL",
-      "title": "174 rendered capabilities are mock-only",
-      "detail": "They render, but read fixtures rather than an API. Cleared per capability as G4+ lands.",
+      "title": "10 rendered capabilities are mock-only",
+      "detail": "They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands.",
       "owner": "05",
       "wave": "W2"
     },
     {
-      "id": "BLK-006",
+      "id": "BLK-013",
       "severity": "HIGH",
-      "title": "7 built screens owe their designed mobile layout",
-      "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
-      "owner": "18",
-      "wave": "W3"
-    },
-    {
-      "id": "BLK-008",
-      "severity": "MEDIUM",
-      "title": "Tablet verification samples 6 screens, not the full inventory",
-      "detail": "e2e/tablet.spec.ts checks 8 viewports (768/820/834/1024, portrait and landscape) plus a rotation across the 860px breakpoint, against 6 screens chosen one per layout family. It asserts no horizontal overflow, the shell the width implies, and touch-target size. That is a sample, not the inventory: a screen outside those families can still break at tablet width. Cleared when the sweep runs over every registered capability.",
-      "owner": "18",
+      "title": "123 rendered capabilities have no backend collection yet",
+      "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
+      "owner": "05",
       "wave": "W3"
     }
   ]

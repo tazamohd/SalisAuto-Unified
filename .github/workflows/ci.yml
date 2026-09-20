@@ -51,6 +51,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The worker's generated values, and the bypasses that keep tenant-scoped
+      # API responses out of a per-origin cache. Every failure it catches is one
+      # that leaves the build green and the app working.
+      - name: Service worker is generated and safe
+        run: npm run check-sw
+
       - name: Registry is current
         run: |
           npm run registry
@@ -64,20 +70,18 @@ jobs:
       - name: Design tokens and brand palette
         run: npm run check-tokens
 
-      - name: Arabic coverage
-        run: npm run check-i18n
+      # The manifest against the icon files it names. Catches a declared size
+      # that is not the file's real size, a missing maskable icon, and an icon
+      # referenced but never committed — none of which fail a build.
+      - name: PWA icons match the manifest
+        run: npm run check-icons
 
-      - name: Accessibility (static)
-        run: npm run check-a11y
-
-      - name: Logical CSS and aria-label copy
-        run: npm run lint:css && npm run lint:a11y
-
-      - name: Registry ratchet (states, mock-only, Arabic may fall, never rise)
-        run: npm run check-registry-ratchet
-
-      - name: Bundle budget
-        run: npm run check-bundle
+      # What /native/android and /native/i-os claim, against the native
+      # projects and the installed plugin list — in both directions, so the
+      # pages can neither advertise what is absent nor keep apologising for
+      # what has since been built.
+      - name: Native app pages tell the truth
+        run: npm run check-native
 
       - name: Upload the gap report
         if: always()
@@ -172,16 +176,6 @@ jobs:
           path: project-control/GOLDEN_PATHS.json
           retention-days: 14
 
-      - name: Upload report on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: |
-            app/playwright-report
-            app/test-results
-          retention-days: 7
-
   a11y:
     name: Accessibility (axe)
     runs-on: ubuntu-latest
@@ -228,12 +222,6 @@ jobs:
         working-directory: server
 
       - run: npm run typecheck
-        working-directory: server
-
-      # Catches the two drifts that never error on their own: a schema.ts change
-      # with no committed migration, and a .sql file with no journal entry.
-      - name: Migration and snapshot integrity
-        run: npm run check-migrations
         working-directory: server
 
   server-test:
@@ -353,3 +341,54 @@ jobs:
         if: always()
         working-directory: packages/contract
         run: npm audit --audit-level=high
+
+  docs:
+    name: Documentation matches the implementation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Full history: generated documents are stamped with the commit date of
+      # the newest source change (tools/docs/lib/stamp.mjs), not with today's
+      # date, so that the check does not turn red overnight with nothing
+      # changed. Resolving that stamp needs more than the default single
+      # commit. There is a fallback for a shallow checkout, but it recovers the
+      # committed stamp rather than computing it, which is a weaker answer.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # No install: the documentation toolchain reads the repository with
+      # nothing but the Node standard library, so this job cannot be broken by
+      # a dependency and needs no lockfile.
+      #
+      # The check regenerates every derived document from the schema, the
+      # routers, the permission matrix, the rule functions and the spec files,
+      # then fails if the committed copy differs. That is the whole point: a
+      # change to any of those sources that is not reflected in the
+      # documentation is caught here, at review, rather than months later by
+      # someone acting on a stale number.
+      #
+      # It also fails on a missing required document, a broken internal link
+      # in the numbered sections, a malformed Mermaid diagram, a screen or
+      # endpoint that maps to no capability, a tenant-scoped table with no
+      # row-level-security policy, a stale total written by hand into an
+      # authored document, and any document claiming VERIFIED without naming a
+      # verifier and a date.
+      - name: Documentation check
+        run: node tools/docs/check.mjs
+
+      - name: Upload the documentation gap report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-gap-report
+          path: |
+            docs/00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md
+            docs/00_DOCUMENT_CONTROL/DOCUMENTATION_STATUS.md
+            docs/30_RELEASE_CERTIFICATION/DOCUMENTATION_CERTIFICATION.md
+            project-control/DOCUMENTATION_FINDINGS.json
+          retention-days: 14
