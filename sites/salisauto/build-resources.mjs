@@ -50,7 +50,7 @@ function md(src) {
     const line = lines[i];
     if (/^```/.test(line)) { flushPara(para); para = []; const code = []; i++; while (i < lines.length && !/^```/.test(lines[i])) code.push(lines[i++]); i++; out.push(`<pre dir="ltr"><code>${esc(code.join('\n'))}</code></pre>`); continue; }
     const h = line.match(/^(#{1,6})\s+(.*)$/);
-    if (h) { flushPara(para); para = []; const lvl = h[1].length; const text = h[2].trim(); if (lvl === 1 && !title) title = text; out.push(`<h${Math.min(lvl + 1, 6)} dir="auto" id="${slug(text)}">${inline(text)}</h${Math.min(lvl + 1, 6)}>`); i++; continue; }
+    if (h) { flushPara(para); para = []; const lvl = h[1].length; const text = h[2].trim(); const first = lvl === 1 && !title; if (first) title = text; const tag = first ? 1 : Math.min(lvl + 1, 6); out.push(`<h${tag} dir="auto" id="${slug(text)}">${inline(text)}</h${tag}>`); i++; continue; }
     if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
       flushPara(para); para = [];
       const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
@@ -112,7 +112,7 @@ for (const sec of SECTIONS) {
   <nav class="crumbs" aria-label="Breadcrumb"><a href="${b}resources/index.html">${t('Resources', 'المصادر')}</a> › <a href="${b}resources/${sec.out}/index.html">${t(sec.title[0], sec.title[1])}</a></nav>
   <p class="fine">${t('Shown in the language it was written in. Source:', 'يُعرض باللغة التي كُتب بها. المصدر:')} <code dir="ltr">${page.desc[0] ? entries[entries.length - 1].source : ''}</code></p>
   <article class="doc-body" dir="${/[؀-ۿ]/.test(docTitle) ? 'rtl' : 'ltr'}">
-${html}
+${title ? '' : `<h1 dir="auto">${docTitle}</h1>\n`}${html}
   </article>
 </section>`;
     const outPath = join(ROOT, outRel);
