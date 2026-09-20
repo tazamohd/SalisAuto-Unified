@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 35 present of 35 |
 | Documents generated from source | 124 |
-| Documents authored by hand | 389 |
+| Documents authored by hand | 390 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 84 of 84 |
 | Relationships documented | 212 (78 FK-backed, 134 convention only) |
@@ -126,7 +126,7 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-09-19; 2 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-20; 2 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
