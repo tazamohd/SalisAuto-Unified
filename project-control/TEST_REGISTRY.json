@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-19",
+  "generatedAt": "2026-09-20",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 233,
-    "cases": 2546,
+    "suites": 235,
+    "cases": 2566,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 226,
-      "UNIT_OR_API": 1423,
+      "UNIT_OR_API": 1443,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -6267,6 +6267,35 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DB-INVARIANTS-TEST-TS",
+      "file": "server/tests/db-invariants.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "money invariants live in the database, not only the contract",
+        "quantity invariants live in the database, not only the contract",
+        "invariants that are deliberately absent"
+      ],
+      "cases": [
+        "rejects a negative part price",
+        "rejects a negative part cost",
+        "still accepts an unrecorded cost, because NULL means unknown",
+        "rejects a payment of zero, which is not a payment",
+        "rejects a negative estimate line price",
+        "rejects a zero-quantity estimate line",
+        "rejects a zero-quantity invoice line",
+        "rejects a non-positive inventory movement quantity",
+        "accepts a negative movement delta, which is how a consumption is recorded",
+        "rejects negative stock on a part",
+        "rejects a feedback rating outside 1-5",
+        "accepts a negative bank statement amount",
+        "accepts an over-receipt, because approval is not visible to a CHECK"
+      ],
+      "caseCount": 13,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
       "file": "server/tests/declined-jobs.test.ts",
       "kind": "UNIT_OR_API",
@@ -6924,6 +6953,28 @@
         "technician",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-OTP-PRIVILEGES-TEST-TS",
+      "file": "server/tests/otp-privileges.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the application role keeps exactly the OTP privileges the code uses",
+        "the application role cannot do anything else to a challenge"
+      ],
+      "cases": [
+        "may count a failed attempt — this is the brute-force cap",
+        "may consume a challenge — this is what stops replay",
+        "may read challenges, for the throttle and for verification",
+        "cannot rewrite the code hash",
+        "cannot extend an expiry",
+        "cannot redirect a challenge to another destination",
+        "cannot delete a challenge"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
