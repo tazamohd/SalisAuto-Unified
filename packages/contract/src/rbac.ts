@@ -51,9 +51,33 @@ export const moduleId = z.enum([
   'portalcustomer',
   'portalsupplier',
   'portalprocure',
+  /* Insurance policies/claims and loan contracts/repayments — vertical A's
+   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:
+   * these were gated on `accounting`, which conflated ledger authority with
+   * claim adjudication; no dedicated role exists to hold different grants
+   * here yet, so every cell below is copied verbatim from what `accounting`
+   * granted, on its own column so the two can diverge without touching
+   * ledger access. */
+  'insurance',
   'ai',
+  /* AI platform administration — model/provider config, agent registry,
+   * automation rules, workflow builder, cross-org conversation history — kept
+   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who
+   * may run an assistant can never reach what configures the platform. */
+  'aiadmin',
   'admin',
+  /* Department directory only — split from `admin` (F-038) so Staff-Directory/
+   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,
+   * create departments without also opening `admin`'s other collections
+   * (branches, users, integrations, templates) to hr/accountant. */
+  'departments',
   'settings',
+  /* Platform/cross-tenant administration: the Super Admin console, global
+   * roles & permissions, cross-tenant organization management. Distinct from
+   * `admin` (tenant-scoped departments/branches/users) and `settings`
+   * (tenant-scoped config) so a tenant role granted either of those never
+   * inherits this one. */
+  'superadmin',
   'audit',
   'network',
 ])
@@ -74,6 +98,12 @@ export const roleId = z.enum([
   'procurement',
   'supplier',
   'customer',
+  /* The all-access QA account. Not a business role: `test` holds every action
+   * on every module, so one login can walk the whole product end to end, and
+   * it is the only role `/auth/switch-role` will act as another one from.
+   * Its breadth is the reason `audit` is enforced rather than assumed — every
+   * request it makes is written to the audit log under its own user id. */
+  'test',
 ])
 export type RoleId = z.infer<typeof roleId>
 
@@ -83,36 +113,64 @@ export type RoleId = z.infer<typeof roleId>
 export const dataScope = z.enum(['platform', 'all', 'org', 'branch', 'own', 'self', 'assigned', 'external'])
 export type DataScope = z.infer<typeof dataScope>
 
-/** module → role → granted actions, e.g. `'vcedax'`. `''` means denied. */
+/** module → role → granted actions, e.g. `'vcedax'`. `''` means denied.
+ *
+ *  The `customer` column is worth reading twice. It held `''` on every module
+ *  but `portalcustomer` — a nav flag with no collection behind it — so the
+ *  customer portal's five reads (`vehicles`, `appointments`, `invoices`,
+ *  `jobs`, `estimates`) each returned 403 and the screen rendered error alerts
+ *  to the only audience it has. The grants below are the smallest set those
+ *  screens need: `v` on the four they read, `vc` on `appointments` because
+ *  booking creates one. No `e`, no `d`, no `a`, and no `x` beyond the portal
+ *  flag it already had.
+ *
+ *  Those grants are only safe because `drizzle/0014` gave the `self` scope
+ *  something to narrow by. Read a grant here as "which module", never as
+ *  "which rows": `jobcards: 'v'` also covers the diagnostic and knowledge-base
+ *  collections, and what keeps a customer out of them is the deny-by-default
+ *  `r_self` policy, not this table. */
 export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>> = {
-  'dashboard': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': 'v', 'technician': 'v', 'qc': 'v', 'parts': 'v', 'accountant': 'vx', 'hr': 'v', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': 'v', 'supplier': '', 'customer': '' },
-  'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '' },
-  'appointments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vced', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vced', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': '' },
-  'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '' },
-  'customers': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': '' },
-  'vehicles': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '' },
-  'inventory': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': '', 'parts': 'vcedax', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcex', 'supplier': '', 'customer': '' },
-  'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vc', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '' },
-  'invoices': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '' },
-  'payments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'accounting': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'hr': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'technicians': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': '', 'hr': 'vcedx', 'frontdesk': 'v', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'crm': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': '' },
-  'callcenter': { 'owner': 'vx', 'superadmin': 'v', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'vcedx', 'procurement': '', 'supplier': '', 'customer': '' },
-  'reports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': 'v', 'parts': 'vx', 'accountant': 'vx', 'hr': 'vx', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '' },
-  'approvals': { 'owner': 'vax', 'superadmin': 'vx', 'manager': 'vax', 'advisor': 'va', 'technician': '', 'qc': '', 'parts': 'va', 'accountant': 'vax', 'hr': 'va', 'frontdesk': '', 'callcenter': '', 'procurement': 'vax', 'supplier': '', 'customer': '' },
-  'kiosk': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vcex', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '' },
-  'execreports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'portaltech': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': 'vx', 'qc': 'vx', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'portalcustomer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vx' },
-  'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '' },
-  'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '' },
-  'ai': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'vce', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'admin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'settings': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 've', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '' },
-  'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '' },
+  /* `e`/`d` added to every role that already holds `v` here (BLK-004,
+   * Notification Center — same hand-applied-exception discipline the header
+   * comment above describes for `SCREEN_MODULE`, applied here instead
+   * because notifications need write letters `dashboard` never carried).
+   * Marking a notification read or dismissing it is a personal act on a
+   * user's own tenant-visible feed, not a business-record edit, so it rides
+   * on the same broad view grant every operating role already holds on this
+   * module rather than gating it behind a narrower one. `supplier`/
+   * `customer` stay blank: neither role has a notification feed. */
+  'dashboard': { 'owner': 'vedx', 'superadmin': 'vedx', 'manager': 'vedx', 'advisor': 'ved', 'technician': 'ved', 'qc': 'ved', 'parts': 'ved', 'accountant': 'vedx', 'hr': 'ved', 'frontdesk': 'ved', 'callcenter': 'ved', 'procurement': 'ved', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'jobcards': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vcea', 'technician': 've', 'qc': 'va', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
+  'appointments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'vced', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vced', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': 'vc', 'test': 'vcedax' },
+  'estimates': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': 'v', 'accountant': 'vx', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
+  'customers': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'vce', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'vehicles': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': 'vce', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
+  'inventory': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': '', 'parts': 'vcedax', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcex', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'procurement': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vc', 'accountant': 'vax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'v', 'customer': '', 'test': 'vcedax' },
+  'invoices': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vceax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'v', 'test': 'vcedax' },
+  'payments': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcax', 'advisor': 'vc', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': 'vc', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'accounting': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'hr': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'technicians': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedax', 'advisor': 'v', 'technician': 'v', 'qc': 'v', 'parts': '', 'accountant': '', 'hr': 'vcedx', 'frontdesk': 'v', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'crm': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': 'vce', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': 'vced', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'callcenter': { 'owner': 'vx', 'superadmin': 'v', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'vcedx', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'reports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': 'v', 'technician': '', 'qc': 'v', 'parts': 'vx', 'accountant': 'vx', 'hr': 'vx', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'approvals': { 'owner': 'vax', 'superadmin': 'vx', 'manager': 'vax', 'advisor': 'va', 'technician': '', 'qc': '', 'parts': 'va', 'accountant': 'vax', 'hr': 'va', 'frontdesk': '', 'callcenter': '', 'procurement': 'vax', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'kiosk': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'vcex', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'execreports': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'portaltech': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': 'vx', 'qc': 'vx', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'portalcustomer': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': 'v', 'callcenter': 'v', 'procurement': '', 'supplier': '', 'customer': 'vx', 'test': 'vcedax' },
+  'portalsupplier': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'v', 'supplier': 'vx', 'customer': '', 'test': 'vcedax' },
+  'portalprocure': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'v', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vx', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'insurance': { 'owner': 'vax', 'superadmin': 'v', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vcedax', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'ai': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'vce', 'advisor': 'v', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'aiadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'admin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'departments': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 'v', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'v', 'hr': 'vc', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'settings': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': 've', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'superadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '', 'test': 'vcedax' },
 }
 
 export interface RoleMeta {
@@ -136,6 +194,11 @@ export const ROLE_META: Readonly<Record<RoleId, RoleMeta>> = {
   'procurement': { scope: 'all', limitSar: 20000 },
   'supplier': { scope: 'external', limitSar: 0 },
   'customer': { scope: 'self', limitSar: 0 },
+  /* Organization-wide, not `platform`: "do everything" stops at the tenant
+   * boundary. A test account that could read another organization's rows would
+   * make every isolation guarantee conditional on which demo user is signed
+   * in. Unlimited ceiling, because approving is one of the things it tests. */
+  'test': { scope: 'all', limitSar: null },
 }
 
 /** Field-level redaction: named fields hidden from named roles. */
@@ -147,6 +210,12 @@ export const FIELD_RULES: readonly { field: string; ar: string; hidden: readonly
   { field: 'Customer contact details', ar: 'بيانات اتصال العميل', hidden: ['technician', 'qc', 'supplier'] },
   { field: 'Bank account details', ar: 'بيانات الحساب البنكي', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'hr', 'procurement', 'supplier', 'customer'] },
   { field: 'Branch P&L', ar: 'أرباح وخسائر الفرع', hidden: ['advisor', 'technician', 'qc', 'parts', 'frontdesk', 'callcenter', 'procurement', 'supplier', 'customer'] },
+  /* DVHC (Sprint 2, P0). RLS lets a customer read their own job's inspection
+   * findings — the point of a customer-facing health-check report — but a
+   * technician's internal note is a column those rows carry, not a row a
+   * policy could deny outright. `server/src/registry.ts`'s `REDACTIONS` nulls
+   * it for whatever role this rule hides it from. */
+  { field: 'Inspection internal notes', ar: 'ملاحظات الفحص الداخلية', hidden: ['customer', 'supplier'] },
 ]
 
 /** Segregation of duties — two responsibilities one person must not hold. */

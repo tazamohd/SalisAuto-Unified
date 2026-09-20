@@ -1,19 +1,19 @@
 import { useMemo } from 'react'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
 import { BarList, CountBars, Donut } from '@/components/ui/Charts'
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar, parseSar } from '@/components/ui/Money'
-import { Card } from '@/components/ui/Card'
-import { DashboardSkeleton, ErrorState, Loading } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { useCollection, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
-import { useTrialBalance } from './useFinanceReports'
+import { AggregateGapNotice } from './ReportControls'
+import { useInvoicesSummary, useTrialBalance } from './useFinanceReports'
 
 /** The reporting screens.
  *
@@ -37,44 +37,44 @@ function ExportButtons() {
   )
 }
 
-/** The one header every report shares: quiet, under the Accounting eyebrow,
- *  with export and print in the actions slot. Rendered in every state, so a
- *  report that is still loading keeps its title instead of blanking. */
-function ReportHeader({ icon, title, subtitle }: { icon: string; title: string; subtitle?: string }) {
-  const { t } = usePreferences()
-  return (
-    <PageHeader
-      variant="quiet"
-      icon={icon}
-      eyebrow={t('Accounting')}
-      title={t(title)}
-      subtitle={subtitle ? t(subtitle) : undefined}
-      actions={<ExportButtons />}
-    />
-  )
+/** Pure derivation over the three ledger collections — kept separate from the
+ *  fetch so both reports can call `useCollection` in their own body (what
+ *  BLK-004's detector requires) without duplicating this arithmetic. */
+function computeLedgerTotals(
+  accounts: readonly RowOf<'chartOfAccounts'>[],
+  expenses: readonly RowOf<'expenses'>[],
+  invoices: readonly RowOf<'invoices'>[],
+) {
+  const byType = (type: string) =>
+    accounts.filter((a) => a.type === type).reduce((sum, a) => sum + parseSar(a.balance), 0)
+
+  const assets = byType('Assets')
+  const liabilities = byType('Liabilities')
+  const equity = byType('Equity')
+  const revenue = byType('Revenue')
+  const expenseAccounts = byType('Expense')
+
+  const expenseClaims = expenses.reduce((sum, e) => sum + parseSar(e.amount), 0)
+  const receivable = invoices
+    .filter((i) => i.status !== 'paid')
+    .reduce((sum, i) => sum + parseSar(i.amount), 0)
+
+  return {
+    accounts,
+    expenses,
+    assets,
+    liabilities,
+    equity,
+    revenue,
+    expenseAccounts,
+    expenseClaims,
+    receivable,
+    profit: revenue - expenseAccounts,
+  }
 }
 
-function ReportLoading({ header }: { header: React.ReactNode }) {
-  return (
-    <>
-      {header}
-      <DashboardSkeleton />
-    </>
-  )
-}
-
-function ReportError({ header, message, onRetry }: { header: React.ReactNode; message?: string; onRetry: () => void }) {
-  return (
-    <>
-      {header}
-      <Card className="p-6">
-        <ErrorState description={message} onRetry={onRetry} />
-      </Card>
-    </>
-  )
-}
-
-/** Aggregates the ledger once, for every report that needs it. */
+/** Fetches the three ledger collections and derives their totals — the shape
+ *  `ExecutiveReports` and `BIDashboard` consume. */
 function useLedgerTotals() {
   const { data: accounts = [], isLoading: aL, isError: aE, error: aErr, refetch: aR } = useCollection('chartOfAccounts')
   const { data: expenses = [], isLoading: eL } = useCollection('expenses')
@@ -85,43 +85,80 @@ function useLedgerTotals() {
   const error = aErr
   const refetch = aR
 
-  const totals = useMemo(() => {
-    const byType = (type: string) =>
-      accounts.filter((a) => a.type === type).reduce((sum, a) => sum + parseSar(a.balance), 0)
-
-    const assets = byType('Assets')
-    const liabilities = byType('Liabilities')
-    const equity = byType('Equity')
-    const revenue = byType('Revenue')
-    const expenseAccounts = byType('Expense')
-
-    const expenseClaims = expenses.reduce((sum, e) => sum + parseSar(e.amount), 0)
-    const receivable = invoices
-      .filter((i) => i.status !== 'paid')
-      .reduce((sum, i) => sum + parseSar(i.amount), 0)
-
-    return {
-      accounts,
-      expenses,
-      assets,
-      liabilities,
-      equity,
-      revenue,
-      expenseAccounts,
-      expenseClaims,
-      receivable,
-      profit: revenue - expenseAccounts,
-    }
-  }, [accounts, expenses, invoices])
+  const totals = useMemo(
+    () => computeLedgerTotals(accounts, expenses, invoices),
+    [accounts, expenses, invoices],
+  )
 
   return { ...totals, isLoading, isError, error, refetch }
+}
+
+/** The headline money figures, live-safe.
+ *
+ *  `useLedgerTotals` sums whatever page of `chartOfAccounts` / `invoices`
+ *  `useCollection` happened to fetch — exactly right on the fixture build,
+ *  where the mock repository hands back every row when no `pageSize` is
+ *  given, and silently wrong against the live API, whose default page is 25
+ *  rows (`DEFAULT_PAGE_SIZE`, `data/repository.ts`): an organization with
+ *  more than 25 chart-of-accounts rows or invoices would see a real-looking
+ *  revenue, profit or balance-sheet total that is quietly short — the same
+ *  class of bug `MAX_PAGE_SIZE`'s own docstring warns about elsewhere.
+ *  `GET /accounting/reports/trial-balance` and `GET /invoices/summary`
+ *  already compute these same figures in SQL over the whole tenant scope
+ *  (F-028), so live mode reads those instead of re-summing a page. The
+ *  fixture path is untouched — its collections are never paginated, so the
+ *  client sum there is exact.
+ *
+ *  Takes the fixture totals as a parameter rather than calling
+ *  `useLedgerTotals()` itself: `FinancialReports`/`FinancialStatements` fetch
+ *  their three collections with `useCollection` directly in their own body
+ *  (BLK-004's registry detector only recognizes a call written there, not one
+ *  nested inside a wrapper hook), so they build the same shape by hand and
+ *  hand it in; `ExecutiveReports`/`BIDashboard` pass `useLedgerTotals()`
+ *  straight through. */
+function useHeadlineFigures(fixture: ReturnType<typeof useLedgerTotals>) {
+  const tb = useTrialBalance()
+  const invoicesSummary = useInvoicesSummary({})
+
+  if (!isLive) return { ...fixture, live: false as const }
+
+  const p = tb.data?.profitAndLoss
+  const b = tb.data?.balanceSheet
+
+  return {
+    ...fixture,
+    isLoading: fixture.isLoading || tb.isLoading,
+    isError: fixture.isError || tb.isError,
+    error: fixture.error ?? tb.error,
+    revenue: p ? fromHalalas(p.revenueHalalas) : 0,
+    expenseAccounts: p ? fromHalalas(p.expenseHalalas) : 0,
+    profit: p ? fromHalalas(p.netHalalas) : 0,
+    assets: b ? fromHalalas(b.assetsHalalas) : 0,
+    liabilities: b ? fromHalalas(b.liabilitiesHalalas) : 0,
+    equity: b ? fromHalalas(b.equityHalalas) : 0,
+    receivable: invoicesSummary.data ? fromHalalas(invoicesSummary.data.outstandingHalalas) : 0,
+    live: true as const,
+  }
 }
 
 // ── Financial reports ───────────────────────────────────────────────────────
 export function FinancialReports() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { isLoading, isError, error, refetch, ...totals } = useLedgerTotals()
+  const { data: accounts = [], isLoading: aL, isError: aE, error: aErr, refetch: aR } = useCollection('chartOfAccounts')
+  const { data: expenses = [], isLoading: eL } = useCollection('expenses')
+  const { data: invoices = [], isLoading: iL } = useCollection('invoices')
+  const fixtureTotals = useMemo(
+    () => computeLedgerTotals(accounts, expenses, invoices),
+    [accounts, expenses, invoices],
+  )
+  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures({
+    ...fixtureTotals,
+    isLoading: aL || eL || iL,
+    isError: aE,
+    error: aErr,
+    refetch: aR,
+  })
 
   const stats: Stat[] = [
     { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
@@ -130,6 +167,12 @@ export function FinancialReports() {
     { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding invoices' },
   ]
 
+  /* Live mode: this is a money sum grouped by category, and there is no
+   * `GET /expenses/summary`-style endpoint to compute it over the whole
+   * organization — `totals.expenses` here is only the page `useCollection`
+   * fetched, so the honest state is the gap notice, not a chart that looks
+   * complete and silently is not. The fixture build's collection is never
+   * paginated, so the chart stays real there. */
   const byCategory = useMemo(() => {
     const map = new Map<string, number>()
     for (const expense of totals.expenses) {
@@ -140,16 +183,13 @@ export function FinancialReports() {
       .sort((a, b) => b.value - a.value)
   }, [totals.expenses])
 
-  const header = (
-    <ReportHeader icon="TrendingUp" title="Financial Reports" subtitle="Balance sheet, P&L, cash flow and trial balance" />
-  )
-  if (isLoading) return <ReportLoading header={header} />
-  if (isError) return <ReportError header={header} message={error?.message} onRetry={() => void refetch()} />
+  if (isLoading) return <Loading label={t('Loading reports...')} />
+  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   if (isMobile) {
     return (
       <>
-        {header}
+        <MobilePageHeader icon="TrendingUp" title={t('Financial Reports')} />
         <StatRow stats={stats} />
         <Section title={t('Profit & Loss')} subtitle={t('Derived from the chart of accounts')}>
           <BarList
@@ -161,7 +201,9 @@ export function FinancialReports() {
           />
         </Section>
         <Section title={t('Expenses by Category')} subtitle={t('Approved and pending claims')}>
-          {byCategory.length ? (
+          {isLive ? (
+            <AggregateGapNotice endpoint="GET /expenses/summary — no endpoint sums expense totals by category" />
+          ) : byCategory.length ? (
             <BarList rows={byCategory} />
           ) : (
             <p className="text-[13px] text-muted">{t('No expenses recorded')}</p>
@@ -185,7 +227,12 @@ export function FinancialReports() {
 
   return (
     <>
-      {header}
+      <FeatureHeader
+        icon="TrendingUp"
+        title={t('Financial Reports')}
+        subtitle={t('Balance sheet, P&L, cash flow and trial balance')}
+        actions={<ExportButtons />}
+      />
       <StatRow stats={stats} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -200,7 +247,9 @@ export function FinancialReports() {
         </Section>
 
         <Section title={t('Expenses by Category')} subtitle={t('Approved and pending claims')}>
-          {byCategory.length ? (
+          {isLive ? (
+            <AggregateGapNotice endpoint="GET /expenses/summary — no endpoint sums expense totals by category" />
+          ) : byCategory.length ? (
             <BarList rows={byCategory} />
           ) : (
             <p className="text-[13px] text-muted">{t('No expenses recorded')}</p>
@@ -312,7 +361,20 @@ function ServerLedgerSummary() {
 export function FinancialStatements() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { isLoading, isError, error, refetch, ...totals } = useLedgerTotals()
+  const { data: accounts = [], isLoading: aL, isError: aE, error: aErr, refetch: aR } = useCollection('chartOfAccounts')
+  const { data: expenses = [], isLoading: eL } = useCollection('expenses')
+  const { data: invoices = [], isLoading: iL } = useCollection('invoices')
+  const fixtureTotals = useMemo(
+    () => computeLedgerTotals(accounts, expenses, invoices),
+    [accounts, expenses, invoices],
+  )
+  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures({
+    ...fixtureTotals,
+    isLoading: aL || eL || iL,
+    isError: aE,
+    error: aErr,
+    refetch: aR,
+  })
 
   const rows: readonly { label: string; value: number; strong?: boolean }[] = [
     { label: 'Revenue', value: totals.revenue },
@@ -323,16 +385,13 @@ export function FinancialStatements() {
     { label: 'Equity', value: totals.equity, strong: true },
   ]
 
-  const header = (
-    <ReportHeader icon="FileText" title="Financial Statements" subtitle="IFRS statements for the current period" />
-  )
-  if (isLoading) return <ReportLoading header={header} />
-  if (isError) return <ReportError header={header} message={error?.message} onRetry={() => void refetch()} />
+  if (isLoading) return <Loading label={t('Loading statements...')} />
+  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   if (isMobile) {
     return (
       <>
-        {header}
+        <MobilePageHeader icon="FileText" title={t('Financial Statements')} />
         <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
           <div className="flex flex-col">
             {rows.map((row) => (
@@ -355,7 +414,12 @@ export function FinancialStatements() {
 
   return (
     <>
-      {header}
+      <FeatureHeader
+        icon="FileText"
+        title={t('Financial Statements')}
+        subtitle={t('IFRS statements for the current period')}
+        actions={<ExportButtons />}
+      />
       <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
         <div className="flex flex-col">
           {rows.map((row) => (
@@ -381,22 +445,19 @@ export function ExecutiveReports() {
   const { t } = usePreferences()
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
-  const { isLoading, isError, error, refetch, ...totals } = useLedgerTotals()
+  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(useLedgerTotals())
   const { data: jobs = [] } = useCollection('jobs')
   const { data: customers = [] } = useCollection('customers')
 
   const hidePnl = fieldHidden('Branch P&L')
 
-  const header = (
-    <ReportHeader icon="BarChart3" title="Executive Reports" subtitle="Board and CEO level KPIs" />
-  )
-  if (isLoading) return <ReportLoading header={header} />
-  if (isError) return <ReportError header={header} message={error?.message} onRetry={() => void refetch()} />
+  if (isLoading) return <Loading label={t('Loading reports...')} />
+  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   if (isMobile) {
     return (
       <>
-        {header}
+        <MobilePageHeader icon="BarChart3" title={t('Executive Reports')} />
         <StatRow stats={[
           { label: 'Revenue', value: hidePnl ? '---' : formatSar(totals.revenue), caption: 'Period to date', highlight: true },
           { label: 'Net Profit', value: hidePnl ? '---' : formatSar(totals.profit), caption: 'Revenue less expenses', tone: 'info' },
@@ -422,7 +483,12 @@ export function ExecutiveReports() {
 
   return (
     <>
-      {header}
+      <FeatureHeader
+        icon="BarChart3"
+        title={t('Executive Reports')}
+        subtitle={t('Board and CEO level KPIs')}
+        actions={<ExportButtons />}
+      />
       <StatRow
         stats={[
           {
@@ -484,14 +550,10 @@ export function OperationalReports() {
     [technicians],
   )
 
-  const header = (
-    <ReportHeader icon="Activity" title="Operational Reports" subtitle="Workshop throughput, bookings and technician load" />
-  )
-
   if (isMobile) {
     return (
       <>
-        {header}
+        <MobilePageHeader icon="ClipboardList" title={t('Operational Reports')} />
         <StatRow
           stats={[
             { label: 'Job Cards', value: jobs.length, caption: 'In this period', highlight: true },
@@ -511,7 +573,12 @@ export function OperationalReports() {
 
   return (
     <>
-      {header}
+      <FeatureHeader
+        icon="Activity"
+        title={t('Operational Reports')}
+        subtitle={t('Workshop throughput, bookings and technician load')}
+        actions={<ExportButtons />}
+      />
       <StatRow
         stats={[
           { label: 'Job Cards', value: jobs.length, caption: 'In this period', highlight: true },
@@ -540,7 +607,7 @@ export function OperationalReports() {
 export function BIDashboard() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { isLoading, isError, error, refetch, ...totals } = useLedgerTotals()
+  const { isLoading, isError, error, refetch, ...totals } = useHeadlineFigures(useLedgerTotals())
   const { data: jobs = [] } = useCollection('jobs')
 
   const bySvc = useMemo(() => {
@@ -549,14 +616,13 @@ export function BIDashboard() {
     return [...map.entries()].map(([label, value]) => ({ label, value }))
   }, [jobs])
 
-  const header = <ReportHeader icon="PieChart" title="BI Dashboard" subtitle="Cross-module analytics" />
-  if (isLoading) return <ReportLoading header={header} />
-  if (isError) return <ReportError header={header} message={error?.message} onRetry={() => void refetch()} />
+  if (isLoading) return <Loading label={t('Loading dashboard...')} />
+  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   if (isMobile) {
     return (
       <>
-        {header}
+        <MobilePageHeader icon="PieChart" title={t('BI Dashboard')} />
         <StatRow stats={[
           { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
           { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding', tone: 'warning' },
@@ -579,7 +645,12 @@ export function BIDashboard() {
 
   return (
     <>
-      {header}
+      <FeatureHeader
+        icon="PieChart"
+        title={t('BI Dashboard')}
+        subtitle={t('Cross-module analytics')}
+        actions={<ExportButtons />}
+      />
       <StatRow
         stats={[
           { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },

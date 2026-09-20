@@ -1,36 +1,18 @@
 /** Shared row shapes and small derivations for the portal screens.
  *
- *  Like `workshop/stages.ts`, the row types widen the fixture-inferred
- *  `RowOf<…>` with the columns only the API serves (`scheduledDate`,
- *  `balanceHalalas`, entity metadata). Both shapes reach these screens —
- *  fixtures with `VITE_API_URL` unset, API rows with it set — so every extra
- *  column is optional and every screen degrades honestly when one is absent. */
+ *  These used to widen the fixture-inferred `RowOf<…>` by hand with the
+ *  columns only the API serves (`scheduledDate`, `balanceHalalas`, entity
+ *  metadata) — that widening is typed on `Repository` itself now (F-020), so
+ *  each of these is a plain alias, kept because the screens below already
+ *  import it by this name. */
 import type { RowOf } from '@/data/useCollection'
 import type { JobRow } from '@/screens/workshop/stages'
 
-export type AppointmentRow = RowOf<'appointments'> & {
-  _id?: string
-  /** ISO date the API stores; fixture rows carry only the time label. */
-  scheduledDate?: string | null
-  startMinute?: number
-}
-
-export type VehicleRow = RowOf<'vehicles'> & {
-  _id?: string
-  customerId?: string | null
-}
-
-export type InvoiceRow = RowOf<'invoices'> & {
-  _id?: string
-  totalHalalas?: number
-  paidHalalas?: number
-  balanceHalalas?: number
-}
-
-export type EstimateRow = RowOf<'estimates'> & {
-  _id?: string
-  totalHalalas?: number
-}
+export type AppointmentRow = RowOf<'appointments'>
+export type VehicleRow = RowOf<'vehicles'>
+export type CustomerRow = RowOf<'customers'>
+export type InvoiceRow = RowOf<'invoices'>
+export type EstimateRow = RowOf<'estimates'>
 
 /** Job states the board treats as finished. `st` is the design's status
  *  vocabulary; `stage` (API only) is the machine's. Either saying "done" wins. */
@@ -64,20 +46,4 @@ export function minuteOf(label: string): number {
 /** The technician job-detail route for a job code. */
 export function detailRoute(code: string): string {
   return `/technician-portal/job-detail?id=${encodeURIComponent(code)}`
-}
-
-/** Narrows a portal list to the signed-in customer's rows — when a field lets
- *  it. The server's own scope is the access control: a customer principal is
- *  only ever sent their rows, so this is a display courtesy for staff roles
- *  reading the same screen, never a boundary. It applies only when the rows
- *  carry `customerId` and at least one matches the signed-in user; a fixture
- *  list (no ids) or a mismatch (staff viewing a branch) passes through whole
- *  rather than hiding everything behind a guess. */
-export function mineOnly<TRow extends { customerId?: string | null }>(
-  rows: readonly TRow[],
-  userId: string | null | undefined
-): readonly TRow[] {
-  if (!userId) return rows
-  const mine = rows.filter((row) => row.customerId === userId)
-  return mine.length > 0 ? mine : rows
 }

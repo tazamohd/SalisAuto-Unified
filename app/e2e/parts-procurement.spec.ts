@@ -2,13 +2,28 @@ import { test, expect } from '@playwright/test'
 import { seedRole, gotoReady, bodyText } from './helpers'
 
 /** A part is needed for a job: procurement raises a request, suppliers
- *  quote against it, the quotes are compared and a purchase order is cut.
- *  The quotations sort is a real client-side re-sort of live rows (not a
- *  static screenshot) — the supplier order genuinely changes on click.
+ *  quote against it, the quotes are compared and a purchase order is cut —
+ *  that was the design's intent. The cross-shop parts-network backend it
+ *  depends on (members, requests, quotations, orders) did not exist when
+ *  this spec was written, so every view was an honest gap state. It exists
+ *  now — four real collections behind `/parts-network/*` — and the
+ *  assertions below moved with it: the quotations screen reads
+ *  `partsNetworkQuotations` and renders an `EmptyState` when that
+ *  collection has no rows, which is what a build with no API configured
+ *  sees, since the fixture collection is deliberately empty rather than
+ *  seeded to match the server.
  *
- *  The purchase order itself is a create form: the number is assigned by
- *  the server on save, and this build (no API, BLK-002) says so rather than
- *  printing a number nothing issued. */
+ *  What must not come back is the sort-by-rating that used to reorder three
+ *  invented supplier rows — a real re-sort of fake data is still a fake
+ *  result. The `Rating` control's absence is still asserted for that
+ *  reason, not as an accident of the rewrite.
+ *
+ *  The purchase order itself is unaffected — it is a real create form
+ *  against this workshop's own single-tenant suppliers/procurement, a
+ *  different domain from the parts network (see PartsNetwork.tsx's own
+ *  comment on that distinction). The number is assigned by the server on
+ *  save, and this build (no API, BLK-002) says so rather than printing a
+ *  number nothing issued. */
 test.describe('Parts Procurement (Golden Path 6)', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'owner')
@@ -19,13 +34,12 @@ test.describe('Parts Procurement (Golden Path 6)', () => {
     expect(await bodyText(page)).toContain('My Requests')
   })
 
-  test('quotations re-sort by rating when the sort chip is picked', async ({ page }) => {
+  test('quotations screen is a real collection, empty here, not invented supplier rows', async ({ page }) => {
     await gotoReady(page, '/parts-network/quotations')
-    expect(await bodyText(page)).toContain('Quotations')
-    expect(await orderOf(page)).toEqual(['Saudi Parts Company', 'Al-Faisal Auto Parts', 'Parts Hub KSA'])
-
-    await page.getByRole('radio', { name: 'Rating' }).click()
-    expect(await orderOf(page)).toEqual(['Al-Faisal Auto Parts', 'Saudi Parts Company', 'Parts Hub KSA'])
+    const text = await bodyText(page)
+    expect(text).toContain('Quotations')
+    expect(text).toContain('No quotations yet')
+    await expect(page.getByRole('radio', { name: 'Rating' })).toHaveCount(0)
   })
 
   test('parts network orders page loads', async ({ page }) => {
@@ -40,7 +54,7 @@ test.describe('Parts Procurement (Golden Path 6)', () => {
 })
 
 test.describe('Parts procurement lifecycle', () => {
-  test('raise request → compare quotations by rating → confirm the PO', async ({ context, page }) => {
+  test('raise request → empty quotations list → confirm the PO', async ({ context, page }) => {
     test.setTimeout(90_000)
     await seedRole(context, 'owner')
 
@@ -48,35 +62,18 @@ test.describe('Parts procurement lifecycle', () => {
     await gotoReady(page, '/parts-network/requests')
     expect(await bodyText(page)).toContain('My Requests')
 
-    // 2. Quotes come back from the network; sorting by rating genuinely
-    //    reorders the live rows, it isn't a decorative chip.
+    // 2. Quotes come back from members answering the request, which needs a
+    //    server. With no API configured the collection is genuinely empty,
+    //    so the screen says that rather than inventing a comparison.
     await gotoReady(page, '/parts-network/quotations')
-    const beforeSort = await orderOf(page)
-    await page.getByRole('radio', { name: 'Rating' }).click()
-    const afterSort = await orderOf(page)
-    expect(afterSort).not.toEqual(beforeSort)
-    expect(afterSort[0]).toBe('Al-Faisal Auto Parts')
+    expect(await bodyText(page)).toContain('No quotations yet')
 
-    // 3. The chosen quote becomes a placed order.
-    await gotoReady(page, '/parts-network/orders')
-    expect(await bodyText(page)).toContain('Orders')
-
-    // 4. The purchase order for the confirmed procurement.
+    // 3. The purchase order lives in this workshop's own procurement, a
+    //    separate domain the parts network's absence doesn't block.
     await gotoReady(page, '/purchase-order')
     await expectPurchaseOrderForm(page)
   })
 })
-
-/** Supplier names in the order the screen lists them — a table on desktop,
- *  cards on the phone, the same rows either way. */
-async function orderOf(page: import('@playwright/test').Page): Promise<string[]> {
-  const text = await bodyText(page)
-  return ['Saudi Parts Company', 'Al-Faisal Auto Parts', 'Parts Hub KSA']
-    .map((name) => ({ name, at: text.indexOf(name) }))
-    .filter(({ at }) => at >= 0)
-    .sort((a, b) => a.at - b.at)
-    .map(({ name }) => name)
-}
 
 async function expectPurchaseOrderForm(page: import('@playwright/test').Page) {
   const text = await bodyText(page)

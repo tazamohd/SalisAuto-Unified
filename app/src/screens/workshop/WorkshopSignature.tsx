@@ -1,51 +1,60 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { BackLink } from '@/components/ui/BackLink'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useDateFormat } from '@/lib/formatDate'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
-import { formatSar } from '@/components/ui/Money'
-import { useModal } from '@/components/ui/Modal'
+import { formatSar, parseSar } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
-import { StageFrame } from './StageFrame'
+import { RepositoryError } from '@/data/repository'
+import { uploadDeliverySignature } from './delivery-api'
 import { useJobStage } from './useJobStage'
+import { StageNotice } from './StageNotice'
 
-type InvoiceRow = RowOf<'invoices'> & { _id?: string; totalHalalas?: number }
+/** The live invoice row carries the total the server computed (F-029); the
+ *  fixture row carries only the pre-formatted `amount`. */
+type Invoice = RowOf<'invoices'> & { _id?: string; totalHalalas?: number }
 
-/** Customer e-signature on handover.
+/** Customer e-signature on handover (Sprint 2, P0 backlog item 4).
  *
  *  The design showed a "tap to sign" placeholder; this captures an actual
- *  signature on a canvas, because a handover record with no signature in it
- *  isn't a handover record. Strokes are kept as paths so the result can be
- *  serialised and stored once file storage exists (README §10).
- *
- *  The summary is the job card's own: the code, the customer, the vehicle
- *  and the invoiced total when there is one. The prototype printed one
- *  customer's name and one figure for every card, which is the fabrication
- *  this rebuild removes. Clearing a signature asks first and can be undone
- *  from the toast, because a customer who has just signed on a tablet does
- *  not want to do it twice over a slipped thumb. */
+ *  signature on a canvas and uploads it as a real PNG through
+ *  `POST /job-cards/:id/delivery-signoff` — a handover record with no
+ *  signature in it isn't a handover record. A second signature for the same
+ *  job is refused by the server (already captured), which this screen
+ *  treats as success rather than an error: the record exists either way, so
+ *  the customer moves on to `WorkshopDelivery` exactly as if this were the
+ *  first submission. The job summary above it is real: the job card,
+ *  customer, vehicle and service come from `jobs`, and the total from the
+ *  invoice raised for this job card, same as `WorkshopDelivery` reads it. */
 export function WorkshopSignature() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
-  const { confirm } = useModal()
   const navigate = useNavigate()
-  const { dateTime } = useDateFormat()
   const stage = useJobStage()
-  const job = stage.job
-  const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
-  const invoice = invoices.data?.[0] as InvoiceRow | undefined
-
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const drawing = useRef(false)
   const [hasSignature, setHasSignature] = useState(false)
   const [agreed, setAgreed] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  const invoices = useCollection('invoices', { filter: { jobCardId: stage.job?._id ?? '' } })
+  const invoice = ((invoices.data ?? []) as readonly Invoice[])[0]
+  const totalSar = invoice
+    ? invoice.totalHalalas != null
+      ? invoice.totalHalalas / 100
+      : parseSar(invoice.amount)
+    : null
+  const signedAt = new Intl.DateTimeFormat('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+  }).format(new Date())
 
   function pointFrom(event: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current
@@ -85,79 +94,92 @@ export function WorkshopSignature() {
     drawing.current = false
   }
 
-  async function clear() {
+  function clear() {
     const canvas = canvasRef.current
     const context = canvas?.getContext('2d')
     if (!canvas || !context) return
-    const agreedToClear = await confirm({
-      title: 'Clear the signature?',
-      description: 'The customer will need to sign again. You can undo this from the notice that follows.',
-      icon: 'Eraser',
-      confirmLabel: 'Clear',
-      destructive: true,
-    })
-    if (!agreedToClear) return
-    const snapshot = context.getImageData(0, 0, canvas.width, canvas.height)
     context.clearRect(0, 0, canvas.width, canvas.height)
     setHasSignature(false)
-    toast.show({
-      title: t('Signature cleared'),
-      undo: () => {
-        context.putImageData(snapshot, 0, 0)
-        setHasSignature(true)
-      },
+  }
+
+  const ready = hasSignature && agreed && !submitting
+
+  function canvasToPng(): Promise<Blob | null> {
+    return new Promise((resolve) => {
+      const canvas = canvasRef.current
+      if (!canvas) {
+        resolve(null)
+        return
+      }
+      canvas.toBlob((blob) => resolve(blob), 'image/png')
     })
   }
 
-  const ready = hasSignature && agreed && Boolean(job)
-
-  function confirmSignature() {
-    if (!ready || !job) return
-    toast.show({ title: t('Signature captured'), description: t('Ready for Delivery') })
-    navigate(`/workshop-delivery?id=${encodeURIComponent(job.id)}`)
+  async function confirm() {
+    if (!ready || !stage.job) return
+    const jobId = stage.job.id
+    setSubmitting(true)
+    try {
+      const blob = await canvasToPng()
+      if (!blob) throw new Error('Could not read the signature canvas.')
+      await uploadDeliverySignature(jobId, blob)
+      toast.show({ title: t('Signature captured'), description: t('Ready for Delivery') })
+      navigate(`/workshop-delivery?id=${encodeURIComponent(jobId)}`)
+    } catch (cause) {
+      if (cause instanceof RepositoryError && cause.code === 'conflict') {
+        /* A signature already exists for this job — the record is there
+         * either way, so this is not a failure from the customer's side. */
+        toast.show({ title: t('Signature captured'), description: t('Ready for Delivery') })
+        navigate(`/workshop-delivery?id=${encodeURIComponent(jobId)}`)
+        return
+      }
+      const message = cause instanceof RepositoryError ? cause.message : t('The signature could not be saved.')
+      toast.show({ title: t('Signature not saved'), description: message, error: true })
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
-    <StageFrame
-      icon="PenTool"
-      title="Customer Signature"
-      stage={stage}
-      className="max-w-[900px]"
-      actions={
-        <Button size="lg" icon="CheckCircle" onClick={confirmSignature} disabled={!ready}>
-          {t('Confirm Signature')}
-        </Button>
-      }
-    >
+    <div className="flex max-w-[900px] flex-col gap-6">
+      <BackLink to="/job-cards" label="Back to Job Cards" />
+
+      <PageHeader
+        icon="PenTool"
+        title={t('Customer Signature')}
+        subtitle={<span dir="ltr">{stage.job ? `${stage.job.id} · ${stage.job.cust}` : '—'}</span>}
+        compact={isMobile}
+      />
+
+      <StageNotice stage={stage} />
+
       <Panel icon="FileText" title={t('Job Summary')}>
         <FieldGrid>
-          <ReadField label={t('Job Card')} value={job?.id ?? '—'} code emphasis />
-          <ReadField label={t('Customer')} value={job?.cust ?? '—'} emphasis />
-          <ReadField label={t('Vehicle')} value={job?.veh ?? '—'} />
-          <ReadField label={t('Service')} value={job ? t(job.svc.replace(/_/g, ' ')) : '—'} />
+          <ReadField label={t('Job Card')} value={stage.job?.id ?? '—'} code emphasis />
+          <ReadField label={t('Customer')} value={stage.job?.cust ?? '—'} emphasis />
+          <ReadField label={t('Vehicle')} value={stage.job?.veh ?? '—'} />
+          <ReadField label={t('Service')} value={stage.job?.svc ?? '—'} />
           <ReadField
             label={t('Total Amount')}
-            value={invoice?.totalHalalas != null ? formatSar(invoice.totalHalalas / 100) : t('Not invoiced yet')}
-            code={invoice?.totalHalalas != null}
-            emphasis
+            value={totalSar != null ? formatSar(totalSar) : t('No invoice yet')}
+            code emphasis
           />
-          <ReadField label={t('Date & Time')} value={job?._createdAt ? dateTime(job._createdAt) : '—'} code />
+          <ReadField label={t('Date & Time')} value={signedAt} />
         </FieldGrid>
       </Panel>
 
       <Card className="flex flex-col gap-3.5 rounded-lg p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-heading">{t('Sign Below')}</h2>
-          <Button
-            variant="outline"
-            size="sm"
-            icon="Eraser"
-            onClick={() => void clear()}
+          <button
+            type="button"
+            onClick={clear}
             disabled={!hasSignature}
-            className="border-border text-muted hover:border-salis-orange hover:bg-transparent hover:text-salis-orange"
+            className="flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md border border-border bg-transparent px-3 font-action text-xs text-muted transition-colors hover:border-salis-orange hover:text-salis-orange disabled:cursor-not-allowed disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
           >
+            <Icon name="Eraser" size={13} />
             {t('Clear')}
-          </Button>
+          </button>
         </div>
 
         <div className="relative">
@@ -180,7 +202,7 @@ export function WorkshopSignature() {
           )}
         </div>
 
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5">
+        <label className="flex cursor-pointer items-center gap-2.5">
           <input
             type="checkbox"
             checked={agreed}
@@ -203,6 +225,11 @@ export function WorkshopSignature() {
           </span>
         </label>
       </Card>
-    </StageFrame>
+
+      <Button size="lg" className="self-end" onClick={() => void confirm()} disabled={!ready}>
+        <Icon name="CheckCircle" size={18} />
+        {submitting ? t('Saving...') : t('Confirm Signature')}
+      </Button>
+    </div>
   )
 }

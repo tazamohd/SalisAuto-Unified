@@ -34,12 +34,30 @@ export function classNameTokens(src) {
     .filter(Boolean)
 }
 
-/** `{ physical, tabletBreakpoints }` for one source file. */
-export function layoutFacts(src) {
+/** A CSS media query whose width lands in 768-1024, the same range `md:`/`lg:`
+ *  covers. A screen that reaches for a stylesheet instead of Tailwind is still
+ *  a screen with a tablet layout, and a Tailwind-only detector reported the
+ *  landing page — which breaks at 900px, 860px and 760px — as having none. */
+export const TABLET_MEDIA = /@media[^{]*\(\s*(?:min|max)-width\s*:\s*(\d+(?:\.\d+)?)px/g
+
+export function cssTabletBreakpoints(css) {
+  for (const m of css.matchAll(TABLET_MEDIA)) {
+    const px = Number(m[1])
+    if (px >= 768 && px <= 1024) return true
+  }
+  return false
+}
+
+/** `{ physical, tabletBreakpoints }` for one source file.
+ *
+ *  `css` is the text of any stylesheet the file imports, concatenated. It is
+ *  optional: callers with no stylesheet to offer pass nothing and get the
+ *  Tailwind-only answer they got before. */
+export function layoutFacts(src, css = '') {
   const tokens = classNameTokens(src)
   return {
     physical: tokens.some((c) => PHYSICAL_CLASS.test(c)),
-    tabletBreakpoints: tokens.some((c) => TABLET_PREFIX.test(c)),
+    tabletBreakpoints: tokens.some((c) => TABLET_PREFIX.test(c)) || cssTabletBreakpoints(css),
   }
 }
 
@@ -60,31 +78,4 @@ export function arabicStateFrom({ translated, uncovered, dynamic }) {
   if (uncovered) return 'MISSING'
   if (dynamic) return 'PARTIAL'
   return translated ? 'VERIFIED' : 'MISSING'
-}
-
-/** The frames that carry all three async states for whatever they wrap. A
- *  screen rendered through one of them has loading, error and empty handled
- *  by construction, which is the whole reason the frames exist. */
-const STATE_FRAMES = /<(?:ScreenFrame|ListPage|DetailPage|FeatureScreenView)\b/
-
-/** `{ loading, error, empty, success }` for one source file.
- *
- *  The first three predicates are the ones `build-registry` used inline for
- *  a year — kept verbatim, plus the frames above. `success` is new: it was a
- *  hardcoded 'MISSING' on all 424 entries, which is not a measurement. A
- *  screen counts as giving success feedback when it raises a toast or wraps a
- *  write in `toast.promise`; a toast that only ever reports errors is still
- *  feedback the user sees. */
-export function stateFacts(src) {
-  const framed = STATE_FRAMES.test(src)
-  return {
-    loading:
-      framed || (src.includes('Loading') && (src.includes('isLoading') || src.includes('<Loading'))),
-    error: framed || src.includes('ErrorState') || (src.includes('isError') && src.includes('error')),
-    empty:
-      framed ||
-      src.includes('EmptyState') ||
-      (src.includes('empty') && (src.includes('length === 0') || src.includes('.length'))),
-    success: /\buseToast\s*\(/.test(src) && /\b(?:show|promise|update)\s*\(/.test(src),
-  }
 }

@@ -1,123 +1,94 @@
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
-import { Badge } from '@/components/ui/Badge'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { EmptyState } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useNavigate } from 'react-router-dom'
-import { UNKNOWN } from '@/screens/registry/writes'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 
-/** The signed-in customer, from the session rather than a constant.
+/* This screen was MOCK_ONLY (BLK-004): the name, email, phone, national ID,
+ * membership date, loyalty tier, visit count and preferred branch were all
+ * a hardcoded fake customer ("Abdullah Al-Qahtani").
  *
- *  The design's "Abdullah Al-Qahtani" with a Gold tier and fourteen visits was
- *  a fixture; the session knows the name, email and role, and a live session
- *  knows the branch. Everything else — loyalty tier, visit count, national id —
- *  has no field behind it and shows the em dash instead of an invented value. */
+ * Full Name and Email are now the signed-in customer's own real identity
+ * from `useSession()` — the same source CustomerPortal.tsx's greeting
+ * already reads. Phone, national ID and loyalty/membership fields have no
+ * backing field or collection in Repository (app/src/data/repository.ts)
+ * or API_REGISTRY.json, so they're an honest GAP note rather than invented
+ * values. */
 export function ClientPortalProfile() {
-  const { t, theme, toggleTheme, rtl, toggleLanguage } = usePreferences()
-  const { user, userName, roleLabel } = useSession()
-  const navigate = useNavigate()
+  const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const { userName, user } = useSession()
 
-  const personal = [
+  const personalFields = [
     { label: 'Full Name', value: userName, icon: 'User' },
-    { label: 'Email', value: user?.email || UNKNOWN, icon: 'Mail', code: true },
-    { label: 'Phone', value: UNKNOWN, icon: 'Phone', code: true },
-    { label: 'National ID', value: UNKNOWN, icon: 'CreditCard', code: true },
+    ...(user?.email ? [{ label: 'Email', value: user.email, icon: 'Mail' }] : []),
   ]
 
-  const membership = [
-    { label: 'Role', value: roleLabel },
-    { label: 'Branch', value: user?.branchId ?? UNKNOWN },
-    { label: 'Member Since', value: UNKNOWN },
-    { label: 'Total Visits', value: UNKNOWN },
-  ]
+  const gapNote = (
+    <Card className="rounded-2xl p-6 shadow-sm">
+      <div className="mb-4 flex items-center gap-2">
+        <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Award" size={16} /></span>
+        <h2 className="text-sm font-semibold text-heading">{t('Membership')}</h2>
+      </div>
+      <EmptyState
+        icon="Award"
+        title={t('Membership has no data source yet')}
+        description={t('Phone, national ID, loyalty tier, visit count and preferred branch are not recorded by any system this API exposes.')}
+      />
+    </Card>
+  )
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="User" title={t('My Profile')} subtitle={t('Account details')} />
+        <Card className="rounded-xl p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tint-blue text-salis-blue">
+              <Icon name="User" size={24} />
+            </span>
+            <p className="text-[15px] font-bold text-heading">{userName}</p>
+          </div>
+        </Card>
+        <MobileCard>
+          <MobileCardHeader leading={<p className="text-[13px] font-semibold text-heading">{t('Personal Information')}</p>} />
+          {personalFields.map((f) => (
+            <MobileCardRow key={f.label} label={t(f.label)} value={f.value} />
+          ))}
+        </MobileCard>
+        {gapNote}
+      </div>
+    )
+  }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader
-        icon="User"
-        title="My Profile"
-        subtitle={t('Account details and preferences')}
-        actions={
-          <Button variant="destructive" size="lg" icon="LogOut" onClick={() => navigate('/logout-confirmation')}>
-            {t('Logout')}
-          </Button>
-        }
-      />
-
-      <Card className="flex items-center gap-4 rounded-2xl p-5 shadow-sm">
-        <Avatar name={userName} size={56} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-bold text-heading">{userName}</p>
-          <Badge background="var(--tint-blue)" color="var(--salis-blue)">
-            {roleLabel}
-          </Badge>
-        </div>
-      </Card>
+      <PageHeader icon="User" title={t('My Profile')} subtitle={t('Account details and preferences')} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="rounded-2xl p-6 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
-            <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
-              <Icon name="User" size={16} />
-            </span>
+            <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="User" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Personal Information')}</h2>
           </div>
-          <dl className="grid gap-4">
-            {personal.map((field) => (
-              <div
-                key={field.label}
-                className="flex items-center justify-between gap-3 border-b border-border/50 pb-3 last:border-0 last:pb-0"
-              >
-                <dt className="flex items-center gap-2 text-sm text-muted">
-                  <Icon name={field.icon} size={14} className="text-muted" />
-                  {t(field.label)}
-                </dt>
-                <dd
-                  dir={field.code && field.value !== UNKNOWN ? 'ltr' : undefined}
-                  className={field.code ? 'font-mono text-sm font-medium text-heading' : 'text-sm font-medium text-heading'}
-                >
-                  {field.value}
-                </dd>
+          <div className="grid gap-4">
+            {personalFields.map((f) => (
+              <div key={f.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
+                <div className="flex items-center gap-2">
+                  <Icon name={f.icon} size={14} className="text-muted" />
+                  <span className="text-sm text-muted">{t(f.label)}</span>
+                </div>
+                <span className="text-sm font-medium text-heading">{f.value}</span>
               </div>
             ))}
-          </dl>
-        </Card>
-
-        <Card className="rounded-2xl p-6 shadow-sm">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
-              <Icon name="Award" size={16} />
-            </span>
-            <h2 className="text-sm font-semibold text-heading">{t('Membership')}</h2>
           </div>
-          <dl className="grid gap-4">
-            {membership.map((field) => (
-              <div
-                key={field.label}
-                className="flex items-center justify-between gap-3 border-b border-border/50 pb-3 last:border-0 last:pb-0"
-              >
-                <dt className="text-sm text-muted">{t(field.label)}</dt>
-                <dd className="text-sm font-medium text-heading">{field.value}</dd>
-              </div>
-            ))}
-          </dl>
         </Card>
-      </div>
 
-      <Card className="rounded-2xl p-6 shadow-sm">
-        <h2 className="mb-4 text-sm font-semibold text-heading">{t('Preferences')}</h2>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" size="lg" icon="Globe" onClick={toggleLanguage}>
-            {rtl ? 'English' : 'عربي'}
-          </Button>
-          <Button variant="outline" size="lg" icon={theme === 'dark' ? 'Sun' : 'Moon'} onClick={toggleTheme}>
-            {theme === 'dark' ? t('Light mode') : t('Dark mode')}
-          </Button>
-        </div>
-      </Card>
+        {gapNote}
+      </div>
     </div>
   )
 }

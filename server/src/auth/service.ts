@@ -16,24 +16,32 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import { roleId, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { users } from '../db/schema'
+import { branches, customers, organizations, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
-import { withTenant, type Principal } from '../db/tenant'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
 import type { AuthConfig } from './config'
 import {
   ResendTooSoon,
   issueChallenge,
+  peekRecoveryToken,
   recoveryToken,
   verifyChallenge,
   verifyRecoveryToken,
   type OtpChannel,
   type OtpTransport,
 } from './otp'
-import { checkPasswordPolicy, hashPassword, needsRehash, verifyPassword } from './password'
+import {
+  checkPasswordPolicy,
+  generateTemporaryPassword,
+  hashPassword,
+  needsRehash,
+  verifyPassword,
+} from './password'
 import {
   createSession,
   judge,
@@ -71,11 +79,81 @@ export interface AuthenticatedUser {
   id: string
   email: string
   name: string
+  /** The role every check runs against: the acting role when one is set. */
   role: RoleId
+  /** The role the account actually holds. Differs from `role` only while the
+   *  `test` account is acting as another one. */
+  baseRole: RoleId
   orgId: string
   branchId: string | null
+  /** The `customers` row this account is, for a portal login; null for staff.
+   *  Read from the row on every login and refresh rather than carried forward,
+   *  so unlinking an account takes effect within an access token's lifetime. */
+  customerId: string | null
   status: string
 }
+
+/** The only role permitted to act as another one. */
+const SWITCHABLE_BASE_ROLE: RoleId = 'test'
+
+export class RegistrationRefused extends Error {
+  readonly code: 'email_taken' | 'weak_password' | 'unknown_garage'
+  readonly field: string
+  constructor(code: RegistrationRefused['code'], message: string, field: string) {
+    super(message)
+    this.name = 'RegistrationRefused'
+    this.code = code
+    this.field = field
+  }
+}
+
+export class RoleSwitchRefused extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'RoleSwitchRefused'
+  }
+}
+
+export class CustomerPortalAccessRefused extends Error {
+  readonly code: 'not_found' | 'no_email' | 'already_linked' | 'email_taken'
+  constructor(code: CustomerPortalAccessRefused['code'], message: string) {
+    super(message)
+    this.name = 'CustomerPortalAccessRefused'
+    this.code = code
+  }
+}
+
+export class StaffCreationRefused extends Error {
+  readonly code: 'email_taken' | 'invalid_role' | 'invalid_branch'
+  readonly field: string
+  constructor(code: StaffCreationRefused['code'], message: string, field: string) {
+    super(message)
+    this.name = 'StaffCreationRefused'
+    this.code = code
+    this.field = field
+  }
+}
+
+/** Internal roles `POST /admin/staff` may create — a garage's own employees.
+ *
+ *  `owner` and `superadmin` are excluded: nobody hands out tenant ownership or
+ *  platform administration from a form. `supplier` and `customer` are
+ *  excluded because they have their own onboarding paths (Phase D's
+ *  supplier-as-tenant application, and `registerCustomer`/`POST /customers`
+ *  respectively) — a supplier or customer created here would bypass whatever
+ *  that path is responsible for. `test` is provisioning-only. */
+export const STAFF_ROLES: readonly RoleId[] = [
+  'manager',
+  'advisor',
+  'technician',
+  'qc',
+  'parts',
+  'accountant',
+  'hr',
+  'frontdesk',
+  'callcenter',
+  'procurement',
+]
 
 export interface TokenPair {
   accessToken: string
@@ -140,7 +218,7 @@ type UserRow = typeof users.$inferSelect
 function toUser(row: UserRow): AuthenticatedUser {
   const parsed = roleId.safeParse(row.role)
   if (!parsed.success) {
-    /* A role in the database that is not one of the fourteen is a data defect,
+    /* A role in the database that is not one of the matrix's is a data defect,
      * and the safe reading of it is *no access*, not a default. Failing closed
      * here is the server-side half of F-006. */
     throw new AuthFailure(
@@ -148,13 +226,23 @@ function toUser(row: UserRow): AuthenticatedUser {
       'This account carries a role the system does not recognise. Contact an administrator.',
     )
   }
+  /* `acting_role` is read with the same suspicion as `role`: an unparseable
+   * value is a data defect, and the safe reading of a defect is the account's
+   * own role rather than a guess. A stored acting role is honoured only for the
+   * one account allowed to have set it, so a value written into this column for
+   * any other user grants nothing. */
+  const acting = row.actingRole ? roleId.safeParse(row.actingRole) : null
+  const effective =
+    acting?.success && parsed.data === SWITCHABLE_BASE_ROLE ? acting.data : parsed.data
   return {
     id: row.id,
     email: row.email,
     name: row.name,
-    role: parsed.data,
+    role: effective,
+    baseRole: parsed.data,
     orgId: row.orgId,
     branchId: row.branchId,
+    customerId: row.customerId ?? null,
     status: row.status,
   }
 }
@@ -165,7 +253,33 @@ function principalOf(user: AuthenticatedUser): Principal {
     orgId: user.orgId,
     branchId: user.branchId,
     role: user.role,
+    customerId: user.customerId,
   })
+}
+
+
+/** A URL-safe, unique-in-the-database slug for a newly registered tenant.
+ *
+ *  Derived from the organization's name, falling back to the local part of the
+ *  registrant's address when the name transliterates to nothing (an all-Arabic
+ *  workshop name does exactly that). A numeric suffix resolves collisions;
+ *  slugs are not secrets and a predictable one is fine. */
+async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<string> {
+  const base =
+    orgName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || email.split('@')[0].replace(/[^a-z0-9]+/g, '-').slice(0, 60) || 'workshop'
+  for (let attempt = 0; ; attempt++) {
+    const candidate = attempt === 0 ? base : `${base}-${attempt + 1}`
+    const clash = await tx
+      .select({ id: organizations.id })
+      .from(organizations)
+      .where(eq(organizations.slug, candidate))
+      .limit(1)
+    if (clash.length === 0) return candidate
+  }
 }
 
 export function createAuthService(deps: AuthDeps) {
@@ -205,6 +319,7 @@ export function createAuthService(deps: AuthDeps) {
         role: user.role,
         orgId: user.orgId,
         branchId: user.branchId,
+        customerId: user.customerId,
         name: user.name,
       })
       return {
@@ -289,6 +404,767 @@ export function createAuthService(deps: AuthDeps) {
         })
       })
       return { tokens, user }
+    },
+
+    /** `POST /auth/register` — a brand-new organization and its first user.
+     *
+     *  Sign-up is the one flow with no tenant to run in: the caller is asking
+     *  for the organization to exist. So it runs on the authentication plane,
+     *  like `login`, and it is deliberately the smallest thing that can be
+     *  called sign-up — one organization, its main branch, and one `owner` who
+     *  is the owner of *that* organization and of nothing else.
+     *
+     *  The role is not an input. A public endpoint that took one would be a
+     *  self-service grant of any role in the matrix; what a registrant gets is
+     *  ownership of the tenant they just created, which is the only authority
+     *  that can be handed out without anybody deciding to hand it out.
+     *
+     *  A taken address is answered as a conflict rather than silently, because
+     *  registration cannot be made non-enumerable in any case — an address that
+     *  is free can be registered, and that is observable whatever the response
+     *  says. Login and password recovery, where the leak is avoidable, still
+     *  answer identically for known and unknown addresses.
+     */
+    async register(
+      input: { name: string; email: string; password: string; phone?: string; organizationName?: string },
+      facts: RequestFacts,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const email = input.email.trim().toLowerCase()
+      const name = input.name.trim()
+      const policy = checkPasswordPolicy(input.password)
+      if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
+
+      const taken = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (taken.length > 0) {
+        throw new RegistrationRefused(
+          'email_taken',
+          'That email address already has an account. Sign in instead, or use password recovery.',
+          'email',
+        )
+      }
+
+      const orgName = input.organizationName?.trim() || `${name}’s Workshop`
+      const passwordHash = await hashPassword(input.password, config)
+      const orgId = ulid()
+      const branchId = ulid()
+      const userId = ulid()
+
+      const created = await withAuthPlane(db, async (tx) => {
+        await tx.insert(organizations).values({
+          id: orgId,
+          name: orgName,
+          slug: await uniqueSlug(tx, orgName, email),
+          plan: 'starter',
+          status: 'active',
+        })
+        await tx.insert(branches).values({
+          id: branchId,
+          orgId,
+          branchId,
+          name: 'Main Branch',
+          isMain: true,
+          createdBy: userId,
+          updatedBy: userId,
+        })
+        const [row] = await tx
+          .insert(users)
+          .values({
+            id: userId,
+            orgId,
+            branchId,
+            email,
+            name,
+            role: 'owner',
+            passwordHash,
+            status: 'active',
+            createdBy: userId,
+            updatedBy: userId,
+          })
+          .returning()
+        return toUser(row as UserRow)
+      })
+
+      const tokens = await openSession(created, facts)
+      const principal = principalOf(created)
+      await withTenant(db, principal, async (tx) => {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: 'organization',
+          entityId: orgId,
+          after: { event: 'registered', name: orgName, branchId },
+          ...facts,
+        })
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: 'user',
+          entityId: created.id,
+          /* `phone` is recorded as *given*, not stored on the user row: there
+           * is no column for it, and an audit entry claiming a field the row
+           * does not carry would be a fiction the log is meant to be free of. */
+          after: { event: 'registered', email, role: created.role, phoneProvided: !!input.phone?.trim() },
+          ...facts,
+        })
+      })
+      return { tokens, user: created }
+    },
+
+    /** A customer signing themselves up at a named garage.
+     *
+     *  Distinct from `register` above in every way that matters. That one
+     *  creates an organization and signs the owner straight in; this one joins
+     *  an organization that already exists, creates no session at all, and
+     *  leaves the account unusable until a code sent to the customer's phone
+     *  comes back.
+     *
+     *  **The `customers` row and the link are the point.** An account with a
+     *  `customer` role and no `users.customer_id` is not refused anywhere — it
+     *  signs in and reads an empty portal, because `drizzle/0014`'s `r_self`
+     *  policies compare `customer_id` against `app_customer()` and NULL matches
+     *  no row. So the user, the customer and the link between them are one
+     *  transaction: either the customer exists and is reachable, or nothing was
+     *  written.
+     *
+     *  The account is `pending` until the code is verified. Nothing new
+     *  enforces that — `login` already refuses any status but `active`. */
+    async registerCustomer(
+      input: { garageId: string; name: string; phone: string; email: string; password: string },
+      facts: RequestFacts,
+    ): Promise<{ status: 'pending'; expiresAt: Date }> {
+      const email = input.email.trim().toLowerCase()
+      const name = input.name.trim()
+      const phone = input.phone.trim()
+
+      const policy = checkPasswordPolicy(input.password)
+      if (policy) throw new RegistrationRefused('weak_password', policy.message, policy.field)
+
+      /* One message and one code for "no such garage", "suspended garage" and
+       * "deleted garage" alike: an unauthenticated caller must not be able to
+       * tell a real organization id from an invented one by the answer it
+       * gets. */
+      const refuseGarage = () =>
+        new RegistrationRefused(
+          'unknown_garage',
+          'That workshop is not accepting registrations. Check the link you followed.',
+          'garageId',
+        )
+
+      const [garage] = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({ id: organizations.id, branchId: branches.id })
+          .from(organizations)
+          .leftJoin(
+            branches,
+            and(eq(branches.orgId, organizations.id), eq(branches.isMain, true)),
+          )
+          .where(
+            and(
+              eq(organizations.id, input.garageId),
+              eq(organizations.status, 'active'),
+              isNull(organizations.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (!garage) throw refuseGarage()
+
+      const taken = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (taken.length > 0) {
+        throw new RegistrationRefused(
+          'email_taken',
+          'That email address already has an account. Sign in instead, or use password recovery.',
+          'email',
+        )
+      }
+
+      const passwordHash = await hashPassword(input.password, config)
+      const userId = ulid()
+      const customerId = ulid()
+
+      const issued = await withAuthPlane(db, async (tx) => {
+        await tx.insert(customers).values({
+          id: customerId,
+          orgId: garage.id,
+          branchId: garage.branchId,
+          name,
+          phone,
+          type: 'individual',
+          createdBy: userId,
+          updatedBy: userId,
+        })
+        await tx.insert(users).values({
+          id: userId,
+          orgId: garage.id,
+          branchId: garage.branchId,
+          email,
+          name,
+          role: 'customer',
+          customerId,
+          passwordHash,
+          /* Not `active`. `login` refuses anything else, so the account cannot
+           * be used before the code below is verified. */
+          status: 'pending',
+          createdBy: userId,
+          updatedBy: userId,
+        })
+        /* Inside the same transaction: a challenge issued against a
+         * registration that then failed to write would leave a code in the
+         * table for an account that does not exist. */
+        return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
+      })
+
+      await transport.send({ channel: 'sms', destination: phone, code: issued.code })
+
+      const principal: Principal = {
+        userId,
+        orgId: garage.id,
+        branchId: garage.branchId,
+        role: 'customer',
+        scope: 'self',
+        customerId,
+        name,
+      }
+      await withTenant(db, principal, async (tx) => {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: 'customer',
+          entityId: customerId,
+          /* The phone number is the OTP destination and is on the row already;
+           * it is not repeated into the log. */
+          after: { event: 'self_registered', name, email, userId },
+          ...facts,
+        })
+      })
+
+      return { status: 'pending', expiresAt: issued.expiresAt }
+    },
+
+    /** The code, against the number it was sent to. Activates the account.
+     *
+     *  Answers the same way whether the number has no pending account or the
+     *  code is simply wrong: a caller must not learn which phone numbers have
+     *  registered here by watching the error change. */
+    async verifyCustomer(phone: string, code: string, facts: RequestFacts): Promise<void> {
+      const destination = phone.trim()
+      const verdict = await withAuthPlane(db, (tx) =>
+        verifyChallenge(tx, { destination, code: code.trim(), channel: 'sms' }, config),
+      )
+      if (verdict.kind !== 'verified') {
+        throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
+      }
+
+      const activated = await withAuthPlane(db, async (tx) => {
+        const [row] = await tx
+          .update(users)
+          .set({ status: 'active', updatedAt: new Date() })
+          .where(
+            and(
+              eq(users.role, 'customer'),
+              eq(users.status, 'pending'),
+              isNull(users.deletedAt),
+              /* The link is what ties the code's destination to an account:
+               * the phone number lives on the `customers` row, not on `users`. */
+              eq(
+                users.customerId,
+                tx
+                  .select({ id: customers.id })
+                  .from(customers)
+                  .where(and(eq(customers.phone, destination), isNull(customers.deletedAt)))
+                  .limit(1),
+              ),
+            ),
+          )
+          .returning({ id: users.id, orgId: users.orgId, branchId: users.branchId, customerId: users.customerId })
+        return row
+      })
+      if (!activated) {
+        throw new AuthFailure('invalid_credentials', 'That code is not valid. Request a new one.')
+      }
+
+      const principal: Principal = {
+        userId: activated.id,
+        orgId: activated.orgId,
+        branchId: activated.branchId,
+        role: 'customer',
+        scope: 'self',
+        customerId: activated.customerId,
+      }
+      await withTenant(db, principal, async (tx) => {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'update',
+          entity: 'user',
+          entityId: activated.id,
+          before: { status: 'pending' },
+          after: { event: 'phone_verified', status: 'active' },
+          ...facts,
+        })
+      })
+    },
+
+    /** Another code to the same number. `issueChallenge` enforces the cooldown,
+     *  and the caller is told nothing about whether the number is registered. */
+    async resendCustomerCode(phone: string): Promise<void> {
+      const destination = phone.trim()
+      const pending = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .innerJoin(customers, eq(customers.id, users.customerId))
+          .where(
+            and(
+              eq(customers.phone, destination),
+              eq(users.status, 'pending'),
+              isNull(users.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      /* No pending account is not an error the caller sees — that would make
+       * this endpoint a phone-number oracle. The cooldown still applies to the
+       * request, so it is not a free probe either. */
+      if (pending.length === 0) return
+
+      const issued = await withAuthPlane(db, (tx) =>
+        issueChallenge(tx, { channel: 'sms', destination }, config),
+      )
+      await transport.send({ channel: 'sms', destination, code: issued.code })
+    },
+
+    /** `GET /admin/staff` — the organization's own accounts, for the Users &
+     *  Teams screen. Customers are excluded: they have their own list
+     *  (`customers`), and a portal login is not "staff". */
+    async listStaffUsers(principal: Principal): Promise<AuthenticatedUser[]> {
+      const rows = await withTenant(db, principal, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(isNull(users.deletedAt), ne(users.role, 'customer')))
+          .orderBy(asc(users.name)),
+      )
+      return rows.map((row) => toUser(row as UserRow))
+    },
+
+    /** `POST /admin/staff` — a garage's own employee account, made by its
+     *  owner or manager rather than by the person themselves.
+     *
+     *  Two modes, chosen by the caller per person:
+     *  - `direct`: active immediately, with a generated password returned
+     *    **once** in this response for the admin to relay in person. Never
+     *    logged, never stored in plaintext.
+     *  - `invite`: created `pending`, with a `channel: 'invite'` recovery
+     *    token emailed to the new hire — the same mechanism `forgotPassword`
+     *    uses for `reset`, so accepting it is `acceptInvite` below rather
+     *    than a second credential system.
+     *
+     *  Runs under the caller's own tenant context (`withTenant`), unlike
+     *  `register`/`registerCustomer`: there is already an organization and an
+     *  authenticated principal here, so this is an ordinary tenant write, not
+     *  the auth plane. Only the `otp_challenges` step — a table with no
+     *  tenant column — reaches for `withAuthPlane`, exactly as
+     *  `forgotPassword` does. */
+    async createStaffUser(
+      principal: Principal,
+      input: {
+        name: string
+        email: string
+        role: string
+        branchId?: string | null
+        mode: 'direct' | 'invite'
+      },
+      facts: RequestFacts,
+    ): Promise<
+      | { mode: 'direct'; user: AuthenticatedUser; temporaryPassword: string }
+      | { mode: 'invite'; user: AuthenticatedUser; expiresAt: Date }
+    > {
+      const email = input.email.trim().toLowerCase()
+      const name = input.name.trim()
+
+      const parsedRole = roleId.safeParse(input.role)
+      if (!parsedRole.success || !STAFF_ROLES.includes(parsedRole.data)) {
+        throw new StaffCreationRefused(
+          'invalid_role',
+          `"${input.role}" is not a role this endpoint may create.`,
+          'role',
+        )
+      }
+      const role = parsedRole.data
+
+      const taken = await withTenant(db, principal, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (taken.length > 0) {
+        throw new StaffCreationRefused(
+          'email_taken',
+          'That email address already has an account in this organization.',
+          'email',
+        )
+      }
+
+      const requestedBranchId = input.branchId?.trim() || principal.branchId || null
+      if (requestedBranchId) {
+        const [branch] = await withTenant(db, principal, async (tx) =>
+          tx
+            .select({ id: branches.id })
+            .from(branches)
+            .where(and(eq(branches.id, requestedBranchId), isNull(branches.deletedAt)))
+            .limit(1),
+        )
+        if (!branch) {
+          throw new StaffCreationRefused('invalid_branch', 'That branch does not exist.', 'branchId')
+        }
+      }
+
+      const userId = ulid()
+      const insertTechnician = async (tx: Tx) => {
+        if (role !== 'technician') return
+        await tx.insert(technicians).values({
+          id: ulid(),
+          orgId: principal.orgId,
+          branchId: requestedBranchId,
+          name,
+          userId,
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+      }
+
+      if (input.mode === 'direct') {
+        const temporaryPassword = generateTemporaryPassword()
+        const passwordHash = await hashPassword(temporaryPassword, config)
+        const created = await withTenant(db, principal, async (tx) => {
+          const [row] = await tx
+            .insert(users)
+            .values({
+              id: userId,
+              orgId: principal.orgId,
+              branchId: requestedBranchId,
+              email,
+              name,
+              role,
+              passwordHash,
+              status: 'active',
+              createdBy: principal.userId,
+              updatedBy: principal.userId,
+            })
+            .returning()
+          await insertTechnician(tx)
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'create',
+            entity: 'user',
+            entityId: userId,
+            after: { event: 'staff_created', email, role, mode: 'direct' },
+            ...facts,
+          })
+          return toUser(row as UserRow)
+        })
+        return { mode: 'direct', user: created, temporaryPassword }
+      }
+
+      const created = await withTenant(db, principal, async (tx) => {
+        const [row] = await tx
+          .insert(users)
+          .values({
+            id: userId,
+            orgId: principal.orgId,
+            branchId: requestedBranchId,
+            email,
+            name,
+            role,
+            /* Not `active` — `login` refuses anything else, the same
+             * invariant `registerCustomer` relies on for its own pending
+             * accounts. */
+            status: 'pending',
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          })
+          .returning()
+        await insertTechnician(tx)
+        return toUser(row as UserRow)
+      })
+
+      /* Inside no single transaction with the insert above by necessity —
+       * `otp_challenges` has no tenant column and can only be reached from
+       * `withAuthPlane` — but issued only once the user row exists, so a
+       * challenge is never issued for an account that was not actually
+       * created. */
+      const issued = await withAuthPlane(db, (tx) =>
+        issueChallenge(tx, { channel: 'invite', destination: userId }, config),
+      )
+      await transport.send({ channel: 'invite', destination: email, code: recoveryToken(issued) })
+
+      await withTenant(db, principal, async (tx) => {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: 'user',
+          entityId: userId,
+          after: { event: 'staff_invited', email, role },
+          ...facts,
+        })
+      })
+
+      return { mode: 'invite', user: created, expiresAt: issued.expiresAt }
+    },
+
+    /** `GET /auth/invite/:token` — a read-only look, so the acceptance screen
+     *  can show who the invite is for before anyone commits to a password.
+     *  Consumes nothing; only `acceptInvite` does that. */
+    async previewInvite(token: string): Promise<{ name: string; email: string } | null> {
+      const preview = await withAuthPlane(db, (tx) => peekRecoveryToken(tx, token, config, 'invite'))
+      if (!preview) return null
+      const [row] = await withAuthPlane(db, async (tx) =>
+        tx
+          .select({ name: users.name, email: users.email })
+          .from(users)
+          .where(and(eq(users.id, preview.destination), eq(users.status, 'pending')))
+          .limit(1),
+      )
+      return row ?? null
+    },
+
+    /** `POST /auth/invite/:token/accept` — sets the first password on a
+     *  staff account `createStaffUser` created `pending`, and activates it.
+     *  Mirrors `resetPassword` below, with `channel: 'invite'` where that one
+     *  reads `'reset'` so the two token kinds can never be swapped. */
+    async acceptInvite(
+      input: { token: string; password: string },
+      facts: RequestFacts,
+    ): Promise<{ ok: true } | { ok: false; reason: string }> {
+      const policy = checkPasswordPolicy(input.password)
+      if (policy) return { ok: false, reason: policy.message }
+
+      const verdict = await withAuthPlane(db, (tx) =>
+        verifyRecoveryToken(tx, input.token, config, 'invite'),
+      )
+      if (verdict.kind !== 'verified') {
+        return { ok: false, reason: 'That invite link is invalid or has expired.' }
+      }
+
+      const [row] = await withAuthPlane(db, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, verdict.destination), eq(users.status, 'pending')))
+          .limit(1),
+      )
+      if (!row) return { ok: false, reason: 'That invite link is invalid or has expired.' }
+
+      const user = toUser(row as UserRow)
+      const principal = principalOf(user)
+      const hashed = await hashPassword(input.password, config)
+      await withTenant(db, principal, async (tx) => {
+        await tx
+          .update(users)
+          .set({ passwordHash: hashed, status: 'active', updatedBy: user.id })
+          .where(eq(users.id, user.id))
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'update',
+          entity: 'user',
+          entityId: user.id,
+          before: { status: 'pending' },
+          after: { event: 'invite_accepted', status: 'active' },
+          ...facts,
+        })
+      })
+      return { ok: true }
+    },
+
+    /** `POST /customers/:id/portal-access` — the second way a customer gets
+     *  an account (Phase B), beside the public phone-OTP self-signup
+     *  (`registerCustomer` above, untouched by this method entirely). A
+     *  garage's own staff, adding or already holding a customer record, can
+     *  grant that customer a login instead of waiting for them to sign up on
+     *  their own.
+     *
+     *  Deliberately not folded into the generic `customers` collection
+     *  writer (`registry.ts`): creating a `users` row is not a field update
+     *  on the customer, it is provisioning a credential, and credential
+     *  provisioning belongs in `src/auth/**` — the same reasoning that keeps
+     *  `registerCustomer` here rather than in `routes/public.ts`.
+     *
+     *  Requires an email on file: the invite is a `channel: 'invite'` link,
+     *  the same mechanism `createStaffUser`'s invite mode uses, and that
+     *  mechanism has nowhere to send a link without an address. A customer
+     *  with no email keeps the phone-OTP self-signup path open to them
+     *  instead — this method does not touch it. */
+    async grantCustomerPortalAccess(
+      principal: Principal,
+      customerId: string,
+      facts: RequestFacts,
+    ): Promise<{ user: AuthenticatedUser; expiresAt: Date }> {
+      const [customer] = await withTenant(db, principal, async (tx) =>
+        tx
+          .select()
+          .from(customers)
+          .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+          .limit(1),
+      )
+      if (!customer) {
+        throw new CustomerPortalAccessRefused('not_found', 'That customer does not exist.')
+      }
+
+      const email = customer.email?.trim().toLowerCase()
+      if (!email) {
+        throw new CustomerPortalAccessRefused(
+          'no_email',
+          'Add an email address for this customer before granting portal access.',
+        )
+      }
+
+      const existingLink = await withTenant(db, principal, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.customerId, customerId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (existingLink.length > 0) {
+        throw new CustomerPortalAccessRefused('already_linked', 'This customer already has portal access.')
+      }
+
+      const taken = await withTenant(db, principal, async (tx) =>
+        tx
+          .select({ id: users.id })
+          .from(users)
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (taken.length > 0) {
+        throw new CustomerPortalAccessRefused(
+          'email_taken',
+          'That email address already has an account.',
+        )
+      }
+
+      const userId = ulid()
+      await withTenant(db, principal, async (tx) => {
+        await tx.insert(users).values({
+          id: userId,
+          orgId: principal.orgId,
+          branchId: customer.branchId,
+          email,
+          name: customer.name,
+          role: 'customer',
+          customerId,
+          /* Not `active` — the invite is what gives this row a password. */
+          status: 'pending',
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+      })
+
+      /* `otp_challenges` has no tenant column; see `createStaffUser`. */
+      const issued = await withAuthPlane(db, (tx) =>
+        issueChallenge(tx, { channel: 'invite', destination: userId }, config),
+      )
+      await transport.send({ channel: 'invite', destination: email, code: recoveryToken(issued) })
+
+      const created = await withTenant(db, principal, async (tx) => {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: 'user',
+          entityId: userId,
+          after: { event: 'customer_portal_access_granted', customerId, email },
+          ...facts,
+        })
+        const [row] = await tx.select().from(users).where(eq(users.id, userId)).limit(1)
+        return toUser(row as UserRow)
+      })
+
+      return { user: created, expiresAt: issued.expiresAt }
+    },
+
+    /** `POST /auth/switch-role` — the `test` account acts as another role.
+     *
+     *  Two things make this a feature rather than a privilege-escalation hole:
+     *  the caller must already hold `test`, which no business account does and
+     *  which is granted only by provisioning; and switching *narrows* as often
+     *  as it widens — acting as a technician gives the `own` data scope and a
+     *  zero approval ceiling, enforced by row-level security exactly as it is
+     *  for a real technician.
+     *
+     *  The acting role is written to the user row rather than minted into a
+     *  token, so every later request re-reads it: the switch survives a refresh
+     *  and is revoked by one, and the audit log records who switched, from what
+     *  to what, and when. */
+    async switchRole(
+      principal: Principal,
+      role: string,
+      facts: RequestFacts,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const target = roleId.safeParse(role)
+      if (!target.success) {
+        throw new RoleSwitchRefused(`"${role}" is not a role this system defines.`)
+      }
+
+      const [row] = await withTenant(db, { ...principal, scope: 'own' }, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) throw new AuthFailure('session_invalid', 'That session no longer exists.')
+
+      const current = toUser(row)
+      if (current.baseRole !== SWITCHABLE_BASE_ROLE) {
+        /* Refused on the account's *own* role, never on the acting one: an
+         * account that switched into `owner` must not be able to keep switching
+         * because `owner` looks powerful, and one that is not the test account
+         * must not be able to switch at all. */
+        throw new RoleSwitchRefused('This account may not act as another role.')
+      }
+
+      /* Acting as `test` is how the account returns to itself, so it clears the
+       * column rather than storing the base role back into it. */
+      const acting = target.data === SWITCHABLE_BASE_ROLE ? null : target.data
+      const updated = await withTenant(db, { ...principal, scope: 'own' }, async (tx) => {
+        const [next] = await tx
+          .update(users)
+          .set({ actingRole: acting, updatedAt: new Date(), updatedBy: current.id })
+          .where(eq(users.id, current.id))
+          .returning()
+        const user = toUser(next as UserRow)
+        await writeAudit(tx, {
+          actor: principalOf(current),
+          action: 'update',
+          entity: 'user',
+          entityId: current.id,
+          before: { actingRole: current.role },
+          after: { event: 'role_switched', actingRole: user.role },
+          ...facts,
+        })
+        return user
+      })
+
+      /* A fresh pair so the caller is not carrying an access token that still
+       * claims the old role for up to its full lifetime. The previous session's
+       * refresh token stays valid and picks the new role up on its next
+       * rotation — the role is read from the row, never from the token. */
+      const tokens = await openSession(updated, facts)
+      return { tokens, user: updated }
     },
 
     /** `POST /auth/refresh` — rotating, with reuse detection. */
@@ -389,6 +1265,7 @@ export function createAuthService(deps: AuthDeps) {
         role: user.role,
         orgId: user.orgId,
         branchId: user.branchId,
+        customerId: user.customerId,
         name: user.name,
       })
       return {
@@ -627,6 +1504,90 @@ export function createAuthService(deps: AuthDeps) {
           .limit(1),
       )
       return row ? toUser(row) : null
+    },
+
+    /** `PATCH /auth/me`. The only self-editable field is `name` — email is the
+     *  sign-in identity and changing it is a separate, verification-gated flow
+     *  no screen calls yet; `nameAr` has no reader anywhere in `/auth/me`'s own
+     *  response or `SessionUser`, so adding it here would write a column
+     *  nothing downstream reads, which is its own kind of fake completion. */
+    async updateProfile(
+      principal: Principal,
+      input: { name: string },
+      facts: RequestFacts,
+    ): Promise<AuthenticatedUser> {
+      const name = input.name.trim()
+      if (!name) throw new AuthFailure('invalid_credentials', 'Please enter your name.')
+      const [row] = await withTenant(db, principal, async (tx) => {
+        const [updated] = await tx
+          .update(users)
+          .set({ name, updatedBy: principal.userId })
+          .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+          .returning()
+        if (updated) {
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'update',
+            entity: 'user',
+            entityId: principal.userId,
+            after: { event: 'profile_updated' },
+            ...facts,
+          })
+        }
+        return updated ? [updated] : []
+      })
+      if (!row) throw new AuthFailure('account_disabled', 'This account no longer exists.')
+      return toUser(row)
+    },
+
+    /** `POST /auth/change-password`. Verifies the caller's current password —
+     *  the one property `setPassword` (administrative provisioning) doesn't
+     *  need and can't check, since nothing there proves the caller ever knew
+     *  the old one. Every session is revoked on success, the same reasoning
+     *  `resetPassword` already uses: a session opened with the old credential
+     *  is worthless to keep alive at the exact moment that credential stops
+     *  being the account's password. The caller is responsible for signing
+     *  itself out client-side; this only guarantees the old credential and
+     *  every refresh token issued under it are dead. */
+    async changePassword(
+      principal: Principal,
+      input: { currentPassword: string; newPassword: string },
+      facts: RequestFacts,
+    ): Promise<{ ok: true } | { ok: false; reason: string; field: 'current' | 'next' }> {
+      const [row] = await withTenant(db, principal, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) return { ok: false, reason: 'This account no longer exists.', field: 'current' }
+
+      const verified = await verifyPassword(input.currentPassword, row.passwordHash, config)
+      if (!verified) {
+        return { ok: false, reason: 'That current password is incorrect.', field: 'current' }
+      }
+
+      const policy = checkPasswordPolicy(input.newPassword)
+      if (policy) return { ok: false, reason: policy.message, field: 'next' }
+
+      const hashed = await hashPassword(input.newPassword, config)
+      await withTenant(db, principal, async (tx) => {
+        await tx
+          .update(users)
+          .set({ passwordHash: hashed, updatedBy: principal.userId })
+          .where(eq(users.id, principal.userId))
+        const revoked = await revokeAllSessions(tx, principal)
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'update',
+          entity: 'user',
+          entityId: principal.userId,
+          after: { event: 'password_changed', sessionsRevoked: revoked },
+          ...facts,
+        })
+      })
+      return { ok: true }
     },
   }
 }

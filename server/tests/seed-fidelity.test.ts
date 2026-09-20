@@ -8,6 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as T from '../../app/src/data/generated/tables'
+import { TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { COLLECTIONS } from '../src/registry'
 import { startHarness, type Harness } from './harness'
@@ -27,6 +28,21 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   customers: T.CUSTOMERS,
   fleets: T.FLEETS,
   parts: T.PARTS,
+  /** Warehouse zones (BLK-004) are the one new table with a real app-side
+   *  fixture rather than an empty one: Golden Path 7 asserts a numeric
+   *  per-zone utilisation in a build with no API, so the app ships the same six
+   *  zones the seed inserts. Comparing against that fixture here is what keeps
+   *  the two copies from drifting. */
+  warehouseZones: WAREHOUSE_ZONE_FIXTURE,
+  /** Training courses (BLK-004), the other table with a real app-side fixture:
+   *  Golden Path 14 asserts a course title in a build with no API, so the app
+   *  ships the same eight courses the seed inserts. Comparing against that
+   *  fixture here is what keeps the two copies from drifting. */
+  trainingCourses: TRAINING_COURSE_FIXTURE,
+  /** No enrolment fixture: an enrolment names an employee, and the app's
+   *  `employees` fixture is empty by design, so every seeded enrolment is a
+   *  declared coherence extra. */
+  trainingEnrolments: [],
   technicians: T.TECHS,
   services: T.SERVICES,
   leads: T.LEADS,
@@ -82,6 +98,39 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   diagParts: T.DIAG_PARTS,
   diagLabour: T.DIAG_LABOUR,
   diagCopies: T.DIAG_COPIES,
+  /** No design fixture — declined job tracking is new (Sprint 1, P0). Nothing
+   *  is seeded into it; every row is born from `POST /estimates/:id/lines/
+   *  :lineId/decline` or a whole-estimate `/reject`, so the collection serves
+   *  an empty set until a test or a user declines something. */
+  declinedJobs: [],
+  /** No design fixture — DVHC inspection findings/media are new (Sprint 2,
+   *  P0). Nothing is seeded into either; every row is born from
+   *  `POST /job-cards/:id/inspection-findings` or the multipart upload route,
+   *  so both collections serve an empty set until a test or a technician
+   *  records one. */
+  inspectionFindings: [],
+  inspectionMedia: [],
+  /** No design fixture — delivery sign-offs are new (Sprint 2, P0). Nothing
+   *  is seeded; every row is born from the multipart
+   *  `POST /job-cards/:id/delivery-signoff`, so the collection serves an
+   *  empty set until a test or an advisor captures one. */
+  deliverySignoffs: [],
+  /** No design fixture — canned jobs are new (build-order item 5). Nothing is
+   *  seeded; every row is born from `POST /canned-jobs`, so the collection
+   *  serves an empty set until a test or an advisor creates a package. */
+  cannedJobs: [],
+  /** No design fixture — equipment warranties are new (BLK-004). The
+   *  collection serves the seeded coherence rows (SEED_COHERENCE_EXTRAS). */
+  equipmentWarranties: [],
+  /** No design fixture — notifications are new (BLK-004). The collection
+   *  serves the seeded coherence rows (SEED_COHERENCE_EXTRAS). */
+  notifications: [],
+  /** No design fixture — the parts network is new (BLK-004). Each collection
+   *  serves the seeded coherence rows (SEED_COHERENCE_EXTRAS). */
+  partsNetworkMembers: [],
+  partsNetworkRequests: [],
+  partsNetworkQuotations: [],
+  partsNetworkOrders: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -143,6 +192,24 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
     const token = await harness.token('owner')
     for (const def of COLLECTIONS) {
       if (def.key === 'services') continue
+      /* declinedJobs starts genuinely empty: unlike every other no-fixture
+       * collection, it gets no seeded coherence rows, because a coherent one
+       * would need a real estimate line to decline and the seed carries no
+       * estimateLines fixture to decline from (Sprint 1, P0). It is exercised
+       * end to end, with a row present, in tests/declined-jobs.test.ts. */
+      if (def.key === 'declinedJobs') continue
+      /* Same reasoning: inspectionFindings/inspectionMedia start genuinely
+       * empty, and every row is born from the bespoke DVHC routes, never the
+       * seed. Exercised end to end in tests/inspection-findings.test.ts. */
+      if (def.key === 'inspectionFindings' || def.key === 'inspectionMedia') continue
+      /* Same reasoning: deliverySignoffs starts genuinely empty, and every
+       * row is born from the bespoke multipart route, never the seed.
+       * Exercised end to end in tests/delivery-signoff.test.ts. */
+      if (def.key === 'deliverySignoffs') continue
+      /* Same reasoning: cannedJobs starts genuinely empty, and every row is
+       * born from the bespoke create route, never the seed. Exercised end to
+       * end in tests/canned-jobs.test.ts. */
+      if (def.key === 'cannedJobs') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

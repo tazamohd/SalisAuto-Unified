@@ -1,119 +1,136 @@
-import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { StatusBadge } from '@/components/ui/Badge'
-import { ScreenFrame } from '@/components/shell/ScreenFrame'
-import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
-import { railIndexFor, railLabelFor, type JobRow } from '@/screens/workshop/stages'
+import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
+import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { isDone } from '../portal-data'
 
-/** Every job of the customer's still in the workshop, each on the six-step
- *  rail the job's stage puts it on. The design's percentages and promised
- *  times were constants; the rail is the record's own stage, and a promised
- *  time shows only when the server has set one. */
-type TrackedJob = JobRow & { eta?: string | null; estimatedCompletion?: string | null }
+const STEPS = ['Check-In', 'Inspection', 'Estimate', 'Repair', 'QC', 'Pickup'] as const
 
+/* This screen was MOCK_ONLY (BLK-004): both "in progress" jobs (a fictional
+ * Honda Accord brake service at 60%, a fictional Camry tune-up at 25%) were
+ * hardcoded fixtures.
+ *
+ * Reads the real `jobs` collection CustomerPortal.tsx's own `ActiveServiceCard`
+ * already reads for the same concept — a job's real position on the six-step
+ * stage rail via `railIndexFor`, the same way `TechnicianMobile.tsx` derives
+ * its own progress percentage. There is no per-job technician-name or ETA
+ * field on this collection, so those are dropped rather than invented. */
 export function ClientPortalLiveTracking() {
   const { t } = usePreferences()
-  const jobs = useCollection('jobs')
-  const rows = ((jobs.data ?? []) as readonly TrackedJob[]).filter((job) => !isDone(job))
+  const isMobile = useIsMobile()
+  const { data, isLoading, isError, error, refetch } = useCollection('jobs')
+  const rows = (data ?? []) as readonly JobRow[]
+  const active = rows.filter((j) => !isDone(j))
 
-  return (
-    <ScreenFrame
-      icon="Radio"
-      title="Live Tracking"
-      subtitle={t('Real-time service progress')}
-      query={jobs}
-      skeleton="cards"
-      empty={
-        rows.length === 0 && {
-          icon: 'Car',
-          title: 'No active service',
-          description: 'When your vehicle is in the workshop, its progress appears here.',
-        }
-      }
-    >
-      {rows.map((job) => {
-        const reached = railIndexFor(job.stage)
-        const eta = job.eta ?? job.estimatedCompletion ?? null
-        return (
-          <Card key={job._id ?? job.id} className="rounded-2xl p-5 shadow-sm sm:p-6">
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden>
-                  <Icon name="Car" size={18} />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="truncate text-sm font-semibold text-heading">{job.veh}</h2>
-                  <p className="mt-0.5 truncate text-xs text-muted">
-                    <span className="font-mono" dir="ltr">{job.id}</span> · {t(job.svc.replace(/_/g, ' '))}
-                  </p>
+  const progressOf = (job: JobRow) => {
+    const reached = railIndexFor(job.stage)
+    return Math.round(((reached + 1) / WORKSHOP_STAGES.length) * 100)
+  }
+
+  if (isLoading) return <Loading label={t('Loading your service...')} />
+  if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+
+  if (active.length === 0) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+        <Card className="p-5">
+          <EmptyState icon="Car" title={t('No active service')} description={t('When your vehicle is in the workshop, its progress appears here.')} />
+        </Card>
+      </div>
+    )
+  }
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service status')} />
+        {active.map((job) => {
+          const reached = railIndexFor(job.stage)
+          return (
+            <MobileCard key={job.id}>
+              <MobileCardHeader
+                leading={
+                  <div className="flex items-center gap-2">
+                    <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Radio" size={14} /></span>
+                    <div>
+                      <p className="text-[13px] font-semibold text-heading">{t((job.svc ?? '').replace(/_/g, ' '))}</p>
+                      <p className="text-xs text-muted">{job.veh}</p>
+                    </div>
+                  </div>
+                }
+                trailing={<StatusBadge value={job.st} label={t(STEPS[reached] ?? '')} />}
+              />
+              <MobileCardRow label={t('Job Card')} value={job.id} />
+              <MobileCardRow label={t('Progress')} value={`${progressOf(job)}%`} />
+              <div className="px-4 pb-3">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-tint-blue">
+                  <div className="h-full rounded-full bg-salis-blue transition-all" style={{ width: `${progressOf(job)}%` }} />
                 </div>
               </div>
-              <StatusBadge value={job.st} label={t(job.st.replace(/_/g, ' '))} />
+            </MobileCard>
+          )
+        })}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="Radio" title={t('Live Tracking')} subtitle={t('Real-time service progress')} />
+
+      {active.map((job) => {
+        const reached = railIndexFor(job.stage)
+        return (
+          <Card key={job.id} className="rounded-2xl p-6 shadow-sm">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <span className="flex rounded-lg bg-tint-blue p-2 text-salis-blue" aria-hidden><Icon name="Car" size={18} /></span>
+                <div>
+                  <h2 className="text-sm font-semibold text-heading">{job.veh}</h2>
+                  <p className="text-xs text-muted">{job.id} - {t((job.svc ?? '').replace(/_/g, ' '))}</p>
+                </div>
+              </div>
+              <StatusBadge value={job.st} label={t(STEPS[reached] ?? '')} />
             </div>
 
-            <ol aria-label={t('Stage')} className="mb-4 flex list-none items-start gap-2 p-0">
-              {WORKSHOP_STAGES.map((stage, index) => {
-                const done = index < reached
-                const current = index === reached
+            <div className="mb-4 flex items-center gap-2">
+              {STEPS.map((stage, idx) => {
+                const isActive = idx <= reached
                 return (
-                  <li
-                    key={stage}
-                    aria-current={current ? 'step' : undefined}
-                    className="flex flex-1 flex-col items-center gap-1"
-                  >
-                    <span
-                      className={cn(
-                        'flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold',
-                        done
-                          ? 'bg-salis-gradient text-white'
-                          : current
-                            ? 'border-2 border-salis-blue bg-card text-salis-blue'
-                            : 'border border-border bg-card text-muted'
-                      )}
+                  <div key={stage} className="flex flex-1 flex-col items-center gap-1">
+                    <div
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold"
+                      style={{
+                        background: isActive ? 'var(--salis-blue)' : 'var(--tint-blue)',
+                        color: isActive ? 'white' : 'var(--salis-blue)',
+                      }}
                     >
-                      {done ? <Icon name="Check" size={14} /> : index + 1}
-                    </span>
-                    <span className={cn('text-center text-[11px]', current ? 'font-semibold text-heading' : 'text-muted')}>
-                      {t(stage)}
-                    </span>
-                  </li>
+                      {idx + 1}
+                    </div>
+                    <span className="text-[10px] text-muted">{t(stage)}</span>
+                  </div>
                 )
               })}
-            </ol>
-
-            <div
-              role="progressbar"
-              aria-valuenow={Math.round(((reached + 1) / WORKSHOP_STAGES.length) * 100)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={t('Stage')}
-              className="mb-3 h-2 w-full overflow-hidden rounded-full bg-tint-blue"
-            >
-              <div
-                className="h-full rounded-full bg-salis-blue"
-                style={{ width: `${((reached + 1) / WORKSHOP_STAGES.length) * 100}%` }}
-              />
             </div>
 
-            <div className="flex items-center justify-between gap-3 text-xs text-muted">
-              <span>
-                {t('Stage')}: {t(railLabelFor(job.stage))}
-              </span>
-              {eta ? (
-                <span>
-                  {t('ETA')}: <span dir="ltr">{eta}</span>
-                </span>
-              ) : (
-                <span>{t("We'll call you")}</span>
-              )}
+            <div className="mb-3 h-2 w-full overflow-hidden rounded-full bg-tint-blue">
+              <div className="h-full rounded-full bg-salis-blue transition-all" style={{ width: `${progressOf(job)}%` }} />
+            </div>
+
+            <div className="flex items-center justify-end text-xs text-muted">
+              <span>{t('Progress')}: {progressOf(job)}%</span>
             </div>
           </Card>
         )
       })}
-    </ScreenFrame>
+    </div>
   )
 }

@@ -22,7 +22,6 @@ import { relations, sql } from 'drizzle-orm'
 import {
   bigint,
   boolean,
-  check,
   date,
   doublePrecision,
   index,
@@ -96,14 +95,31 @@ export const users = pgTable(
     email: varchar('email', { length: 254 }).notNull(),
     name: varchar('name', { length: 200 }).notNull(),
     nameAr: varchar('name_ar', { length: 200 }),
-    /** One of the 14 `RBAC.md` roles. */
+    /** One of the `RBAC.md` roles. */
     role: varchar('role', { length: 32 }).notNull(),
+    /** The role this account is *currently acting as*, or null for its own.
+     *
+     *  Only the all-access `test` account may set it (`POST /auth/switch-role`),
+     *  and the effective role every check reads is `actingRole ?? role`. It is a
+     *  column rather than a token claim on purpose: the role is re-read from
+     *  this row on every refresh and on `/auth/me`, so a switch takes effect —
+     *  and can be taken away — within the access token's lifetime rather than
+     *  the refresh token's. */
+    actingRole: varchar('acting_role', { length: 32 }),
+    /** The `customers` row this account *is*, for portal logins.
+     *
+     *  An account and a person the workshop bills were never joined, so the
+     *  `self` scope had no identity to narrow by and `drizzle/0014` had nothing
+     *  to write a policy against. Null for staff, whose scope is decided by
+     *  branch or by assignment instead. */
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
   },
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
+    byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
   }),
 )
 
@@ -219,11 +235,16 @@ export const jobCards = pgTable(
     assignedTechId: varchar('assigned_tech_id', { length: ULID_LENGTH }),
     complaint: text('complaint'),
     qcPassedBy: varchar('qc_passed_by', { length: ULID_LENGTH }),
+    /** The appointment this job card was opened from, when it came from one
+     *  (DF-007). A partial unique index makes one appointment produce at most
+     *  one live job card. Null for a car that arrived at the counter. */
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
     byOrg: index('job_cards_org_idx').on(t.orgId, t.branchId, t.status),
     byTech: index('job_cards_tech_idx').on(t.orgId, t.assignedTechId),
+    byAppointment: index('job_cards_appointment_idx').on(t.orgId, t.appointmentId),
   }),
 )
 
@@ -273,6 +294,15 @@ export const estimates = pgTable(
     submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
+    /** The customer's OTP e-signature, persisted on the record rather than only
+     *  in the audit trail (DF-007). This is the customer saying yes; the shop's
+     *  own authorisation against the approval ceiling stays in `status` /
+     *  `approvedBy`, so a code from a phone can never stand in for it. */
+    customerSignedAt: timestamp('customer_signed_at', { withTimezone: true }),
+    customerSignatureChannel: varchar('customer_signature_channel', { length: 16 }),
+    customerSignatureChallengeId: varchar('customer_signature_challenge_id', {
+      length: ULID_LENGTH,
+    }),
     notes: text('notes'),
   },
   (t) => ({
@@ -294,9 +324,174 @@ export const estimateLines = pgTable(
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId),
-    estimateLinesQtyPositive: check('estimate_lines_qty_positive', sql`qty > 0`),
-    estimateLinesUnitPriceNonNegative: check('estimate_lines_unit_price_non_negative', sql`unit_price_halalas >= 0`),
+  (t) => ({ byEstimate: index('estimate_lines_estimate_idx').on(t.orgId, t.estimateId) }),
+)
+
+/** Declined Job Tracking & Follow-Up (Sprint 1, P0). A row per estimate line —
+ *  or per whole estimate when the customer declines the job outright — a
+ *  customer said no to. Deliberately its own table rather than a status on
+ *  `estimate_lines`: a decline starts a sales follow-up lifecycle (contacted,
+ *  reconsidering, expired…) that has nothing to do with the estimate's own
+ *  document lifecycle, and recording it separately means an estimate's money
+ *  totals are never at risk of a follow-up-workflow bug. `estimateLineId` is
+ *  null when the whole estimate was declined rather than one line of it. */
+export const declinedJobs = pgTable(
+  'declined_jobs',
+  {
+    ...tenant,
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    advisorId: varchar('advisor_id', { length: ULID_LENGTH }),
+    description: varchar('description', { length: 300 }).notNull(),
+    reasonCategory: varchar('reason_category', { length: 32 }).notNull().default('other'),
+    reasonNotes: text('reason_notes'),
+    /** OK is never stored here — a declined job is by definition not OK; the
+     *  scale mirrors the DVHC severity ladder so a report can line the two up. */
+    safetySeverity: varchar('safety_severity', { length: 16 }).notNull().default('monitor'),
+    valueHalalas: money('value_halalas').notNull().default(0),
+    status: varchar('status', { length: 24 }).notNull().default('declined'),
+    followUpDate: date('follow_up_date'),
+    followUpNotes: text('follow_up_notes'),
+    declinedAt: timestamp('declined_at', { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byOrg: index('declined_jobs_org_idx').on(t.orgId, t.branchId, t.status),
+    byEstimate: index('declined_jobs_estimate_idx').on(t.orgId, t.estimateId),
+    /* One active tracking row per line — re-declining an already-tracked line
+     * is a follow-up update, not a second record. Partial so a resolved line
+     * can be declined again on a future visit, and a whole-estimate decline
+     * (`estimate_line_id` null) is never constrained by this index. */
+    oncePerLine: uniqueIndex('declined_jobs_line_once_idx')
+      .on(t.orgId, t.estimateLineId)
+      .where(sql`${t.estimateLineId} is not null and ${t.status} = 'declined' and ${t.deletedAt} is null`),
+  }),
+)
+
+/** Digital Vehicle Health Check — inspection findings (Sprint 2, P0). One row
+ *  per checklist point on one job card; see `packages/contract/src/entities/inspection.ts`
+ *  for why `internalNote` and `customerNote` are kept apart. */
+export const inspectionFindings = pgTable(
+  'inspection_findings',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    category: varchar('category', { length: 64 }).notNull(),
+    categoryAr: varchar('category_ar', { length: 64 }),
+    item: varchar('item', { length: 120 }).notNull(),
+    itemAr: varchar('item_ar', { length: 120 }),
+    /** The DVHC ladder: ok, monitor, attention, urgent, unsafe. */
+    severity: varchar('severity', { length: 16 }).notNull().default('ok'),
+    internalNote: text('internal_note'),
+    customerNote: text('customer_note'),
+    /** The estimate line this finding was priced onto, once one exists. */
+    estimateLineId: varchar('estimate_line_id', { length: ULID_LENGTH }),
+    recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byJob: index('inspection_findings_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** Photo/video evidence attached to an inspection finding. The bytes live on
+ *  disk (`server/src/storage/media.ts`); `storageKey` is the only pointer to
+ *  them a row carries — it is never returned to a client, which instead reads
+ *  `GET /inspection-media/:id/file`. */
+export const inspectionMedia = pgTable(
+  'inspection_media',
+  {
+    ...tenant,
+    findingId: varchar('finding_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised from the finding so RLS and queries never need the join
+     *  just to know which job card a piece of evidence belongs to. */
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 8 }).notNull(),
+    stage: varchar('stage', { length: 8 }).notNull().default('before'),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    /** Arrow/box/text overlays, in the media's own 0–1 fractional coordinates. */
+    annotations: jsonb('annotations').notNull().default(sql`'[]'::jsonb`),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byFinding: index('inspection_media_finding_idx').on(t.orgId, t.findingId),
+    byJob: index('inspection_media_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** Customer sign-off at delivery (Sprint 2, P0). One row per job card — the
+ *  signature image lives on disk (`server/src/storage/media.ts`), `storageKey`
+ *  is the only pointer to it a row carries, and it is served only through
+ *  `GET /delivery-signoffs/:id/signature`. */
+export const deliverySignoffs = pgTable(
+  'delivery_signoffs',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** Denormalised from the job card at creation time, not trusted from the
+     *  request — the person signing on the shared device is a customer, not
+     *  the staff principal making the call. */
+    signedByName: varchar('signed_by_name', { length: 200 }).notNull(),
+    agreedAt: timestamp('agreed_at', { withTimezone: true }).notNull(),
+    /** `customerNotified`/`keysReturned`/`documentsReady`/`invoiceAttached`/
+     *  `cleaned`/`qualityCheck` — filled in once the advisor has walked it. */
+    checklist: jsonb('checklist').notNull().default(sql`'{}'::jsonb`),
+    odometerOut: integer('odometer_out'),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+  },
+  (t) => ({
+    byJob: index('delivery_signoffs_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** Canned Jobs — predefined, priced service packages (build-order item 5).
+ *  `priceHalalas`/`lineCount` are stored, computed at write time from `lines`
+ *  the same way `estimates.subtotalHalalas` is computed from `estimate_lines`
+ *  — never derived from a join at read time. */
+export const cannedJobs = pgTable(
+  'canned_jobs',
+  {
+    ...tenant,
+    name: varchar('name', { length: 160 }).notNull(),
+    nameAr: varchar('name_ar', { length: 160 }),
+    category: varchar('category', { length: 64 }),
+    description: text('description'),
+    active: boolean('active').notNull().default(true),
+    priceHalalas: money('price_halalas').notNull().default(0),
+    lineCount: integer('line_count').notNull().default(0),
+  },
+  (t) => ({
+    byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
+  }),
+)
+
+/** One line of a canned job's bundle — the same shape `estimate_lines`
+ *  carries, copied verbatim into an estimate when the package is applied
+ *  (never referenced live, so a later catalog price change cannot silently
+ *  move an estimate someone already priced from it). */
+export const cannedJobLines = pgTable(
+  'canned_job_lines',
+  {
+    ...tenant,
+    cannedJobId: varchar('canned_job_id', { length: ULID_LENGTH }).notNull(),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: doublePrecision('qty').notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    partSku: varchar('part_sku', { length: 64 }),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    byCannedJob: index('canned_job_lines_job_idx').on(t.orgId, t.cannedJobId),
   }),
 )
 
@@ -308,6 +503,10 @@ export const invoices = pgTable(
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    /** The approved estimate this invoice was raised from (DF-007). A partial
+     *  unique index makes one estimate produce at most one live invoice. Null
+     *  for an invoice with no estimate behind it — a parts sale, a fee. */
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
@@ -330,6 +529,7 @@ export const invoices = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
+    byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
   }),
 )
 
@@ -347,10 +547,7 @@ export const invoiceLines = pgTable(
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId),
-    invoiceLinesQtyPositive: check('invoice_lines_qty_positive', sql`qty > 0`),
-    invoiceLinesUnitPriceNonNegative: check('invoice_lines_unit_price_non_negative', sql`unit_price_halalas >= 0`),
-  }),
+  (t) => ({ byInvoice: index('invoice_lines_invoice_idx').on(t.orgId, t.invoiceId) }),
 )
 
 export const payments = pgTable(
@@ -365,9 +562,7 @@ export const payments = pgTable(
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId),
-    paymentsAmountPositive: check('payments_amount_positive', sql`amount_halalas > 0`),
-  }),
+  (t) => ({ byInvoice: index('payments_invoice_idx').on(t.orgId, t.invoiceId) }),
 )
 
 export const receipts = pgTable(
@@ -382,9 +577,7 @@ export const receipts = pgTable(
     amountHalalas: money('amount_halalas').notNull(),
     status: varchar('status', { length: 16 }).notNull().default('pending'),
   },
-  (t) => ({ codePerOrg: uniqueIndex('receipts_org_code_idx').on(t.orgId, t.code),
-    receiptsAmountNonNegative: check('receipts_amount_non_negative', sql`amount_halalas >= 0`),
-  }),
+  (t) => ({ codePerOrg: uniqueIndex('receipts_org_code_idx').on(t.orgId, t.code) }),
 )
 
 /* --------------------------------------------------------- parts & purchase */
@@ -396,39 +589,27 @@ export const parts = pgTable(
     name: varchar('name', { length: 200 }).notNull(),
     sku: varchar('sku', { length: 64 }).notNull(),
     priceHalalas: money('price_halalas').notNull().default(0),
-    /** Cost price. **Nullable on purpose: NULL means "no cost recorded", not
-     *  zero.** `partCreate.costHalalas` is `.optional()`, so a part may be
-     *  entered before its cost is known, and the client renders that as
-     *  `Unknown` rather than a number — margin and margin% are withheld for
-     *  that row instead of being computed against a cost nobody supplied.
-     *
-     *  A `NOT NULL DEFAULT 0` would erase that distinction and read as a part
-     *  costing nothing, i.e. 100% margin, which is worse than the gap it
-     *  closes. The invariant that *is* enforced is the range: see
-     *  `parts_cost_non_negative`, which admits NULL and rejects a negative.
-     *
-     *  No server-side aggregate reads this column today, so the SUM()-skips-
-     *  NULL hazard is latent rather than live; any future valuation query must
-     *  decide explicitly whether an unknown cost excludes a part from the
-     *  total or is treated as zero, and say so at the call site.
-     *
-     *  Separately redacted from roles that may not see margin (`FIELD_RULES`),
-     *  which is why a null on the wire is ambiguous between "not recorded" and
-     *  "not yours to see". */
+    /** Redacted from roles that may not see margin (`FIELD_RULES`). */
     costHalalas: money('cost_halalas'),
     onHand: integer('on_hand').notNull().default(0),
     reserved: integer('reserved').notNull().default(0),
     reorderLevel: integer('reorder_level').notNull().default(0),
     backorderable: boolean('backorderable').notNull().default(false),
+    /** Which `warehouse_zones` bay this part is put away in (BLK-004), by
+     *  zone code rather than id — the code is what is painted on the floor and
+     *  what a screen joins on, and a composite FK `(org_id, zone_code)` →
+     *  `warehouse_zones (org_id, code)` keeps the reference honest without a
+     *  join through a surrogate key (`drizzle/0025_warehouse_zones.sql`).
+     *  Null means "not put away yet", which `InternalWarehouse.tsx` reports as
+     *  unassigned stock rather than hiding it. This column is what makes a
+     *  zone's item count and utilisation *derived* rather than a number
+     *  someone typed onto the zone. */
+    zoneCode: varchar('zone_code', { length: 16 }),
   },
   (t) => ({
     skuPerOrg: uniqueIndex('parts_org_sku_idx').on(t.orgId, t.sku),
     byOrg: index('parts_org_idx').on(t.orgId, t.branchId),
-    partsPriceNonNegative: check('parts_price_non_negative', sql`price_halalas >= 0`),
-    partsCostNonNegative: check('parts_cost_non_negative', sql`cost_halalas IS NULL OR cost_halalas >= 0`),
-    partsOnHandNonNegative: check('parts_on_hand_non_negative', sql`on_hand >= 0`),
-    partsReservedNonNegative: check('parts_reserved_non_negative', sql`reserved >= 0`),
-    partsReorderLevelNonNegative: check('parts_reorder_level_non_negative', sql`reorder_level >= 0`),
+    byZone: index('parts_org_zone_idx').on(t.orgId, t.zoneCode),
   }),
 )
 
@@ -448,9 +629,7 @@ export const inventoryMovements = pgTable(
      *  provable from the ledger (F-017). Null on every other movement. */
     transferId: varchar('transfer_id', { length: ULID_LENGTH }),
   },
-  (t) => ({ byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId),
-    inventoryMovementsQtyPositive: check('inventory_movements_qty_positive', sql`qty >= 1`),
-  }),
+  (t) => ({ byPart: index('inventory_movements_part_idx').on(t.orgId, t.partId) }),
 )
 
 /** A tenant-owned vendor directory. The parts network carried only free-text
@@ -511,10 +690,7 @@ export const requisitionLines = pgTable(
     estUnitPriceHalalas: money('est_unit_price_halalas').notNull(),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byReq: index('requisition_lines_req_idx').on(t.orgId, t.requisitionId),
-    requisitionLinesQtyPositive: check('requisition_lines_qty_positive', sql`qty >= 1`),
-    requisitionLinesEstUnitPriceNonNegative: check('requisition_lines_est_unit_price_non_negative', sql`est_unit_price_halalas >= 0`),
-  }),
+  (t) => ({ byReq: index('requisition_lines_req_idx').on(t.orgId, t.requisitionId) }),
 )
 
 export const purchaseOrders = pgTable(
@@ -555,24 +731,12 @@ export const purchaseOrderLines = pgTable(
     descriptionAr: varchar('description_ar', { length: 300 }),
     qty: integer('qty').notNull(),
     /** Running total of quantity received, updated by the receiving route under
-     *  the invariant `received ≤ ordered` (§5b).
-     *
-     *  That invariant is **not** a database CHECK, deliberately. The route
-     *  supports an authorised exception: a caller holding `procurement:a` may
-     *  post `overReceiptApproved: true` with a reason and book more than was
-     *  ordered — a supplier shipping a bonus carton is a real event, and
-     *  refusing to record it would push the truth out of the ledger. A
-     *  `CHECK (received_qty <= qty)` rejects that approved receipt at the
-     *  storage layer, where the approval is not visible. Enforcement therefore
-     *  stays in the route, which can see who is asking and why. */
+     *  the invariant `received ≤ ordered` (§5b). */
     receivedQty: integer('received_qty').notNull().default(0),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId),
-    poLinesQtyPositive: check('po_lines_qty_positive', sql`qty >= 1`),
-    poLinesReceivedQtyNonNegative: check('po_lines_received_qty_non_negative', sql`received_qty >= 0`),
-  }),
+  (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId) }),
 )
 
 /* ------------------------------------------------------------------- people */
@@ -637,12 +801,21 @@ export const campaigns = pgTable('campaigns', {
   name: varchar('name', { length: 200 }).notNull(),
   type: varchar('type', { length: 24 }).notNull(),
   status: varchar('status', { length: 24 }).notNull(),
+  startDate: date('start_date'),
+  endDate: date('end_date'),
   reach: integer('reach').notNull().default(0),
   opens: integer('opens').notNull().default(0),
   clicks: integer('clicks').notNull().default(0),
   conversions: integer('conversions').notNull().default(0),
   budgetHalalas: money('budget_halalas').notNull().default(0),
   spentHalalas: money('spent_halalas').notNull().default(0),
+  /** When `POST /crm/campaigns/:id/send` last dispatched this campaign to its
+   *  provider, and whether that dispatch came from the mock transport. Neither
+   *  column claims a recipient was reached — this deployment resolves no
+   *  audience for a campaign, so a dispatch confirms the provider accepted the
+   *  request, nothing about delivery. */
+  lastDispatchedAt: timestamp('last_dispatched_at', { withTimezone: true }),
+  lastDispatchMock: boolean('last_dispatch_mock'),
 })
 
 export const segments = pgTable('segments', {
@@ -697,9 +870,7 @@ export const customerFeedback = pgTable(
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }),
   },
-  (t) => ({ byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId),
-    customerFeedbackRatingRange: check('customer_feedback_rating_range', sql`rating BETWEEN 1 AND 5`),
-  }),
+  (t) => ({ byOrg: index('customer_feedback_org_idx').on(t.orgId, t.branchId) }),
 )
 
 /* --------------------------------------------------------------- accounting */
@@ -729,8 +900,46 @@ export const journalEntries = pgTable(
     debitHalalas: money('debit_halalas').notNull().default(0),
     creditHalalas: money('credit_halalas').notNull().default(0),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** What produced this entry — `invoice`, `payment`, `goods_receipt` — and
+     *  the id of that document. Together they make a posting traceable back to
+     *  the business event, and make a double-post detectable. */
+    source: varchar('source', { length: 32 }),
+    sourceId: varchar('source_id', { length: ULID_LENGTH }),
   },
-  (t) => ({ codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code) }),
+  (t) => ({
+    codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
+    bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
+  }),
+)
+
+/** The lines that make a journal entry double-entry (DF-001, DF-003).
+ *
+ *  `journal_entries` carries only a header total, so before this table an
+ *  "entry" could not name the accounts it moved and `checkJournalBalanced` —
+ *  which takes lines and requires at least two — had nothing to be called
+ *  with. Every posting route writes a header and its lines together, in one
+ *  transaction, after the rule has passed.
+ *
+ *  `accountCode` sits beside `accountId` on purpose: the code is what a person
+ *  reads on a trial balance and what the posting rules are written against, and
+ *  it stays legible on the row if the account is later renamed.
+ */
+export const journalLines = pgTable(
+  'journal_lines',
+  {
+    ...tenant,
+    journalEntryId: varchar('journal_entry_id', { length: ULID_LENGTH }).notNull(),
+    accountId: varchar('account_id', { length: ULID_LENGTH }).notNull(),
+    accountCode: varchar('account_code', { length: 24 }).notNull(),
+    debitHalalas: money('debit_halalas').notNull().default(0),
+    creditHalalas: money('credit_halalas').notNull().default(0),
+    narration: text('narration'),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    byEntry: index('journal_lines_entry_idx').on(t.orgId, t.journalEntryId),
+    byAccount: index('journal_lines_account_idx').on(t.orgId, t.accountId),
+  }),
 )
 
 export const expenses = pgTable(
@@ -905,6 +1114,288 @@ export const loanRepayments = pgTable(
   }),
 )
 
+/** Equipment warranties — cover on the shop's own tools and fixed assets
+ *  (a lift, a scanner, a paint booth), not a customer's vehicle. Writable
+ *  through the generic router — `accounting:c/e/d` — same as `suppliers`:
+ *  a flat directory with one lifecycle move (`active` → `claimed`), not a
+ *  document with lines. `claimedAt` is server-derived from the status
+ *  transition (`writers.ts`), the same discipline `declined_jobs.resolvedAt`
+ *  uses, so a claim date can never be typed in rather than recorded when it
+ *  actually happened. */
+export const equipmentWarranties = pgTable(
+  'equipment_warranties',
+  {
+    ...tenant,
+    warrantyNumber: varchar('warranty_number', { length: 32 }).notNull(),
+    itemName: varchar('item_name', { length: 200 }).notNull(),
+    provider: varchar('provider', { length: 200 }).notNull(),
+    /** `full` · `limited` · `extended`. */
+    coverage: varchar('coverage', { length: 24 }).notNull().default('full'),
+    startDate: date('start_date').notNull(),
+    endDate: date('end_date').notNull(),
+    /** `active` · `claimed` · `expired`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }),
+    claimNotes: text('claim_notes'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    numberPerOrg: uniqueIndex('equipment_warranties_org_number_idx').on(t.orgId, t.warrantyNumber),
+    byOrg: index('equipment_warranties_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Warehouse zones (BLK-004) — the physical bays stock is put away in, and
+ *  the collection `InternalWarehouse.tsx` reads instead of the hardcoded
+ *  `ZONES` array whose capacity, utilisation and item counts were all
+ *  invented.
+ *
+ *  What this table records is only what is a property of the *zone*: its
+ *  code, name, what it is for and how much it can hold. It deliberately
+ *  carries **no** item count and **no** utilisation percentage — those are
+ *  facts about stock, derived by counting the `parts` rows whose `zone_code`
+ *  points here, so they cannot drift from the inventory they describe.
+ *  `capacity_units` is the one recorded number, and correctly so: nothing in
+ *  the stock ledger knows how big a bay is.
+ *
+ *  Writable through the generic router — `inventory:c/e/d`, the same module
+ *  the parts it holds are under. `maintenance_since` is server-derived from
+ *  the status transition (`writers.ts`), the discipline
+ *  `equipment_warranties.claimed_at` uses, so it records when a bay actually
+ *  went out of service rather than a date someone typed. */
+export const warehouseZones = pgTable(
+  'warehouse_zones',
+  {
+    ...tenant,
+    /** `A1` — the code painted on the floor, and what `parts.zone_code`
+     *  references. */
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    nameAr: varchar('name_ar', { length: 120 }),
+    /** `storage` · `receiving` · `shipping` · `cold` · `hazmat`. */
+    kind: varchar('kind', { length: 16 }).notNull().default('storage'),
+    /** How many stock units the bay holds. Recorded, not derived — and zero
+     *  means "not measured", which the screen renders as no percentage rather
+     *  than dividing by it. */
+    capacityUnits: integer('capacity_units').notNull().default(0),
+    /** `active` · `maintenance` · `closed`. Never `full`: fullness is derived
+     *  from the stock actually in the zone against `capacity_units`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    maintenanceSince: timestamp('maintenance_since', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('warehouse_zones_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('warehouse_zones_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice
+ *  and stock alerts a staff member can view, mark read and dismiss.
+ *  `NotificationCenter.tsx` rendered an honest GAP state because this
+ *  collection did not exist; this is it. Writable through the generic
+ *  router — same shape as `equipment_warranties`: a flat directory with no
+ *  lines, no derived money and one lifecycle move (unread -> read).
+ *  `readAt` is never accepted as raw input, only derived server-side from a
+ *  `read` boolean on the write (`writers.ts`), the same discipline
+ *  `equipment_warranties.claimedAt` uses — so a read timestamp always
+ *  reflects when the row was actually marked read, and clears if it is ever
+ *  marked unread again. */
+export const notifications = pgTable(
+  'notifications',
+  {
+    ...tenant,
+    /** `job` · `appointment` · `invoice` · `stock` · `system`. */
+    category: varchar('category', { length: 16 }).notNull().default('system'),
+    /** `info` · `warning` · `critical`. */
+    severity: varchar('severity', { length: 16 }).notNull().default('info'),
+    title: varchar('title', { length: 200 }).notNull(),
+    message: text('message').notNull(),
+    /** A loose reference to the source record (a job code, an invoice
+     *  number, a part SKU) — not a foreign key, since a notification can
+     *  point at any table in the system. Null when there is nothing to
+     *  link to. */
+    link: varchar('link', { length: 300 }),
+    readAt: timestamp('read_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byOrg: index('notifications_org_idx').on(t.orgId, t.branchId, t.readAt),
+    byCreated: index('notifications_org_created_idx').on(t.orgId, t.createdAt),
+  }),
+)
+
+/* ---------------------------------------------------- parts supply network */
+
+/** Parts Network (BLK-004) — a garage-to-garage / garage-to-dealer parts
+ *  supply network: who this workshop trades parts with, what it asked the
+ *  network for, what came back, and what an accepted quotation became.
+ *
+ *  **Nothing here crosses the tenant boundary.** Every row below carries
+ *  `org_id` and is visible only to that organization, under the same policy
+ *  set `declined_jobs` / `equipment_warranties` / `notifications` carry. What
+ *  is modelled is each tenant's *own record of its network activity* — the
+ *  counterparty is a row in this tenant's own member directory, never a
+ *  foreign `org_id`. `drizzle/0024_parts_network.sql` states at length why
+ *  real cross-org sharing is out of scope rather than faked by widening
+ *  `p_tenant`.
+ *
+ *  Gated on the `network` module, which already expresses parts-network
+ *  authority: `procurement`/`owner` hold the full set, `parts` holds `vced`,
+ *  `supplier` holds `vce`, and `technician` holds nothing — so a technician
+ *  can neither request nor order through the network. No grant was widened
+ *  for this feature. */
+export const partsNetworkMembers = pgTable(
+  'parts_network_members',
+  {
+    ...tenant,
+    /** `NWM-0001`, assigned sequentially per tenant by `writers.ts`. */
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    nameAr: varchar('name_ar', { length: 200 }),
+    /** `garage` · `dealer` · `store` · `supplier`. */
+    kind: varchar('kind', { length: 16 }).notNull().default('garage'),
+    city: varchar('city', { length: 120 }),
+    contactName: varchar('contact_name', { length: 200 }),
+    contactPhone: varchar('contact_phone', { length: 32 }),
+    contactEmail: varchar('contact_email', { length: 254 }),
+    /** Reuse over invention: when a network member is also one of this
+     *  workshop's own vendors it points at that `suppliers` row rather than
+     *  duplicating the vendor concept. Null for a member that is only a
+     *  trading peer (another garage) and not a vendor of record. */
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }).references(() => suppliers.id, {
+      onDelete: 'set null',
+    }),
+    /** `active` · `pending` · `suspended`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** Tenths, so a 4.6 rating is 46 — integer arithmetic, the same reason
+     *  money is halalas. Null when this workshop has not rated the member. */
+    ratingTenths: integer('rating_tenths'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('parts_network_members_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('parts_network_members_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** A part request. `direction` is what makes the single-tenant model honest:
+ *  `outgoing` is one this workshop broadcast to the network, `incoming` is one
+ *  it recorded as having been sent to it by a member. Both are this tenant's
+ *  own rows. */
+export const partsNetworkRequests = pgTable(
+  'parts_network_requests',
+  {
+    ...tenant,
+    /** `NRQ-0001`, assigned sequentially per tenant by `writers.ts`. */
+    code: varchar('code', { length: 32 }).notNull(),
+    /** `outgoing` (we asked the network) · `incoming` (a member asked us). */
+    direction: varchar('direction', { length: 16 }).notNull().default('outgoing'),
+    /** The counterparty, when there is one: who sent an `incoming` request, or
+     *  the single member an `outgoing` one was aimed at. Null for a broadcast. */
+    memberId: varchar('member_id', { length: ULID_LENGTH }),
+    /** Carried for display alongside `memberId`, denormalised the same way
+     *  `purchase_orders.supplier_name` is. */
+    memberName: varchar('member_name', { length: 200 }),
+    /** This workshop's own `parts.sku` when the request is sourcing a part it
+     *  stocks — a loose reference, not an FK, because the network trades parts
+     *  this workshop may never have carried. */
+    partSku: varchar('part_sku', { length: 64 }),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    /** The manufacturer's part number, which is what the network matches on. */
+    partNumber: varchar('part_number', { length: 64 }),
+    qty: integer('qty').notNull().default(1),
+    /** `low` · `normal` · `high` · `urgent`. */
+    urgency: varchar('urgency', { length: 16 }).notNull().default('normal'),
+    /** The vehicle the part is for, as the request form shows it. */
+    vehicleInfo: varchar('vehicle_info', { length: 200 }),
+    /** The job card this request is sourcing for, by its code. */
+    jobCode: varchar('job_code', { length: 32 }),
+    neededBy: date('needed_by'),
+    /** `open` → `quoted` → `ordered` → `closed`, or `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    /** Maintained by the server as quotations arrive, never posted. */
+    quotationCount: integer('quotation_count').notNull().default(0),
+    quotedAt: timestamp('quoted_at', { withTimezone: true }),
+    orderedAt: timestamp('ordered_at', { withTimezone: true }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('parts_network_requests_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('parts_network_requests_org_idx').on(t.orgId, t.branchId, t.direction, t.status),
+  }),
+)
+
+/** An offer against a request. Accepting one is the domain's single real
+ *  invariant — the accepted quotation's siblings must be rejected, the request
+ *  must move to `ordered`, and the order must be created, all atomically — so
+ *  that transition has a bespoke router
+ *  (`POST /parts-network/quotations/:id/accept`) rather than riding a generic
+ *  `PATCH`. Everything else here is an ordinary column write. */
+export const partsNetworkQuotations = pgTable(
+  'parts_network_quotations',
+  {
+    ...tenant,
+    /** `NQT-0001`, assigned sequentially per tenant by `writers.ts`. */
+    code: varchar('code', { length: 32 }).notNull(),
+    requestId: varchar('request_id', { length: ULID_LENGTH }).notNull(),
+    memberId: varchar('member_id', { length: ULID_LENGTH }),
+    memberName: varchar('member_name', { length: 200 }).notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull().default(0),
+    qtyAvailable: integer('qty_available').notNull().default(0),
+    leadTimeDays: integer('lead_time_days'),
+    /** `new` · `used` · `oem` · `aftermarket`. */
+    condition: varchar('condition', { length: 16 }).notNull().default('new'),
+    warrantyMonths: integer('warranty_months'),
+    /** `pending` → `accepted` | `rejected` | `withdrawn`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    rejectedAt: timestamp('rejected_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('parts_network_quotations_org_code_idx').on(t.orgId, t.code),
+    byRequest: index('parts_network_quotations_request_idx').on(t.orgId, t.requestId, t.status),
+  }),
+)
+
+/** An accepted quotation, become an order. `direction` mirrors the request's:
+ *  `outbound` is one this workshop placed with a member, `inbound` is one it is
+ *  fulfilling for a member. "Incoming" on the screen is a *filtered read* over
+ *  this table (outbound and in transit), not a table of its own — there is no
+ *  fact an extra table would carry that `direction` plus `status` does not. */
+export const partsNetworkOrders = pgTable(
+  'parts_network_orders',
+  {
+    ...tenant,
+    /** `NOR-0001`, assigned sequentially per tenant by `writers.ts`. */
+    code: varchar('code', { length: 32 }).notNull(),
+    requestId: varchar('request_id', { length: ULID_LENGTH }),
+    quotationId: varchar('quotation_id', { length: ULID_LENGTH }),
+    memberId: varchar('member_id', { length: ULID_LENGTH }),
+    memberName: varchar('member_name', { length: 200 }).notNull(),
+    /** `outbound` (we buy) · `inbound` (we fulfil). */
+    direction: varchar('direction', { length: 16 }).notNull().default('outbound'),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    qty: integer('qty').notNull().default(1),
+    unitPriceHalalas: money('unit_price_halalas').notNull().default(0),
+    /** `qty × unitPriceHalalas`, computed by the server, never posted. */
+    totalHalalas: money('total_halalas').notNull().default(0),
+    /** `placed` → `shipped` → `received`, or `cancelled`. */
+    status: varchar('status', { length: 24 }).notNull().default('placed'),
+    trackingRef: varchar('tracking_ref', { length: 64 }),
+    expectedAt: date('expected_at'),
+    shippedAt: timestamp('shipped_at', { withTimezone: true }),
+    receivedAt: timestamp('received_at', { withTimezone: true }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('parts_network_orders_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('parts_network_orders_org_idx').on(t.orgId, t.branchId, t.direction, t.status),
+  }),
+)
+
 /* ------------------------------------------------------------------- HR */
 
 /** Employees — a member of staff who belongs to a department (the existing
@@ -927,6 +1418,15 @@ export const employees = pgTable(
   },
   (t) => ({
     numberPerOrg: uniqueIndex('employees_org_number_idx').on(t.orgId, t.employeeNumber),
+    /* `id` is already the primary key, so this adds no uniqueness. It exists to
+     * be a legal foreign-key *target*: `training_enrolments` references
+     * `(org_id, id)` rather than `(id)` alone (BLK-004,
+     * `drizzle/0026_training_lms.sql`), which makes that reference same-tenant
+     * by construction — `org_id` is part of the key, so no row can point at
+     * another organization's employee whatever a writer does. Postgres accepts
+     * only a constraint as an FK target, which is why this is declared here and
+     * created as `ALTER TABLE ... ADD CONSTRAINT` in the migration. */
+    orgScopedId: uniqueIndex('employees_org_id_key').on(t.orgId, t.id),
     byOrg: index('employees_org_idx').on(t.orgId, t.branchId, t.status),
   }),
 )
@@ -1016,6 +1516,88 @@ export const leaveRequests = pgTable(
   },
   (t) => ({
     byEmployee: index('leave_requests_employee_idx').on(t.orgId, t.employeeId, t.status),
+  }),
+)
+
+/** Training courses (BLK-004) — the staff course catalogue `TrainingLMS.tsx`
+ *  rendered as a hardcoded eight-row array in which every `enrolled` head count
+ *  and every `completion` percentage was invented, and from which it then
+ *  computed its KPIs.
+ *
+ *  This table records only what is a property of the *course*: code, title,
+ *  subject, how long it takes to sit, and where it is in its publish/archive
+ *  lifecycle. It carries **no head count and no completion percentage** — both
+ *  are aggregates over `training_enrolments`, so a column here would be a
+ *  second, drifting answer to a question the roster already answers, and would
+ *  be wrong the moment anyone enrolled or finished.
+ *
+ *  `duration_minutes` is the one recorded number, and correctly so: nothing in
+ *  the roster knows how long a course takes. Zero means "not stated", which the
+ *  screen renders as a dash rather than `0 hrs`. `published_at`/`archived_at`
+ *  are derived from the status transition in `writers.ts`, never posted.
+ *  Gated on `hr`. */
+export const trainingCourses = pgTable(
+  'training_courses',
+  {
+    ...tenant,
+    /** `TRN-0001` — the catalogue code, and what `training_enrolments`
+     *  references. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    titleAr: varchar('title_ar', { length: 200 }),
+    /** `safety` · `technical` · `customer_service` · `compliance`. */
+    category: varchar('category', { length: 24 }).notNull().default('safety'),
+    durationMinutes: integer('duration_minutes').notNull().default(0),
+    /** `draft` · `active` · `archived` — the course's own lifecycle, and
+     *  nothing about how full or how complete it is. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('training_courses_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('training_courses_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Training enrolments (BLK-004) — one row per (employee, course). This is the
+ *  table that makes a course's head count and completion rate *derived*: the
+ *  count is the enrolments naming a course, and the completion is how many of
+ *  them reached `completed`. Neither number is stored anywhere, so neither can
+ *  drift from the roster it describes.
+ *
+ *  Both references are composite in `drizzle/0026_training_lms.sql` —
+ *  `(org_id, course_code)` → `training_courses (org_id, code)` and
+ *  `(org_id, employee_id)` → `employees (org_id, id)` — so each is same-tenant
+ *  by construction rather than by a writer remembering to check.
+ *  `employee_name` is read from the referenced employee at enrolment, the
+ *  denormalised shape `timesheets`/`leave_requests` already carry.
+ *  `completed_at` is derived from the status transition and cleared when the
+ *  enrolment moves back out of `completed`. `withdrawn` is a state rather than
+ *  a deletion, and is excluded from both the head count and the completion
+ *  denominator. Gated on `hr`. */
+export const trainingEnrolments = pgTable(
+  'training_enrolments',
+  {
+    ...tenant,
+    courseCode: varchar('course_code', { length: 16 }).notNull(),
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    /** `enrolled` · `in_progress` · `completed` · `withdrawn`. */
+    status: varchar('status', { length: 16 }).notNull().default('enrolled'),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    /* One live enrolment per employee per course: a head count derived from the
+     * roster is only trustworthy if the roster cannot hold the same person
+     * twice. Partial, so a soft-deleted enrolment does not block a new one. */
+    oncePerEmployee: uniqueIndex('training_enrolments_org_course_employee_idx')
+      .on(t.orgId, t.courseCode, t.employeeId)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('training_enrolments_org_idx').on(t.orgId, t.branchId, t.status),
+    byEmployee: index('training_enrolments_employee_idx').on(t.orgId, t.employeeId),
   }),
 )
 
