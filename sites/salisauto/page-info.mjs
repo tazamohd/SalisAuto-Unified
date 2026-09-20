@@ -157,7 +157,7 @@ export const about = fieldHero({
 </section>
 <section class="wrap" aria-labelledby="mark-h">
   ${head2('mark-h', 'The mark', 'العلامة', 'The Arabic wordmark is a draft.', 'الشعار العربي مسودة.', 'The Latin wordmark is custom lettering. The Arabic form below is typeset in Noto Sans Arabic and fitted to the same box. It is shown as a draft and is not used on this site until a type designer has redrawn it.', 'الشعار اللاتيني حروف مرسومة خصيصاً. والصيغة العربية أدناه مصفوفة بخط Noto Sans Arabic ومضبوطة على الإطار نفسه. تُعرض كمسودة ولا تُستخدم في هذا الموقع حتى يعيد مصمم خطوط رسمها.')}
-  <div class="arabic-drafts"><div style="background:#FFFFFF"><img src="assets/logo-arabic-full-colour.svg" alt="Arabic wordmark draft, full colour on white" loading="lazy"></div><div style="background:#0B1F3B"><img src="assets/logo-arabic-reversed-white.svg" alt="Arabic wordmark draft, reversed on navy" loading="lazy"></div></div>
+  <div class="arabic-drafts"><div style="background:#FFFFFF"><img src="assets/logo-arabic-full-colour.svg" width="500" height="500" alt="Arabic wordmark draft, full colour on white" loading="lazy"></div><div style="background:#0B1F3B"><img src="assets/logo-arabic-reversed-white.svg" width="500" height="500" alt="Arabic wordmark draft, reversed on navy" loading="lazy"></div></div>
 </section>
 ${ctaEnd('See it on your own workshop’s numbers.', 'شاهده على أرقام ورشتك.', 'A 20-minute demo, in Arabic or English, on a job card from your floor.', 'عرض توضيحي لعشرين دقيقة، بالعربية أو الإنجليزية، على بطاقة عمل من ورشتك.')}`;
 

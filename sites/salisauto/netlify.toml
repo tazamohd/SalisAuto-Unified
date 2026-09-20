@@ -1,0 +1,27 @@
+# SALIS AUTO marketing site (salisauto.app).
+# Deploy as its own Netlify site with "Base directory" = sites/salisauto; Netlify then
+# reads this file instead of the app's /netlify.toml. The committed HTML is the artifact;
+# the build only re-generates it so a stale page can never ship. No publish directory is
+# set, so the base directory itself is published. 404.html is picked up automatically.
+
+[build]
+  base = "sites/salisauto"
+  command = "node build.mjs && node build-resources.mjs"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# The bootstrap <script> that adds the .js class is the only inline script; its hash is
+# in script-src. Style attributes on a few mocks need 'unsafe-inline' for styles; fonts
+# come from Google Fonts. Everything else is same-origin, including Three.js in
+# assets/vendor. Keep in step with vercel.json and SITE_PLAN.md §5.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-5JWz2pFlxEjBn60lOlhminb3At6YloWzeus5DqPU7W8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    Permissions-Policy = "accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+    Cross-Origin-Opener-Policy = "same-origin"

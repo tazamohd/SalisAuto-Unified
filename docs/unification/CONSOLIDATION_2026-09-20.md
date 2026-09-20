@@ -18,7 +18,7 @@ repository, and a listing of the Replit account (5 apps) and the Vercel team `sa
 |---|---|---|---|
 | **SlClNe `main`** | merged at `b7375f65` | `70c922a4` (PR #170), **324 commits ahead** | Merged. 97 files conflicted; every conflict was resolved in favour of SlClNe `main` (see §2). `app/` and `packages/` are now byte-identical to SlClNe `main`. |
 | **SlClNe `ux/page-upgrade`** | merged (17 commits) | unchanged, never merged into SlClNe `main` | Its non-conflicting output (`sites/salisauto`, `sites/salisco`, brand and enablement docs) stays. Its `app/` snapshot is superseded (see §2). Archived as `archive/slclne-ux-page-upgrade`. |
-| **sicine** | seed | PR #2 `site/salisauto-resources-scenes` (2026-09-06) | Delta merged: `sites/salisco/robots.txt`, three variant pages, `.github/workflows/site.yml`. Its `main` is archived as `archive/sicine-main`; its 8 unmerged provenance branches were pushed here under their own names (§3). |
+| **sicine** | seed | PR #2 `site/salisauto-resources-scenes` (2026-09-06) | Delta merged: `sites/salisco/robots.txt`, three variant pages, `.github/workflows/site.yml`, and `sites/salisauto`'s `check.mjs`, `netlify.toml` and `vercel.json`. Its `sites/salisauto` build line predates the seven-page site on `ux/page-upgrade` (the branch was a worktree of the same clone, per `SOURCE_INVENTORY.md` §2), so the seven-page line stays and was made to pass `check.mjs`. Its `main` is archived as `archive/sicine-main`; its 8 unmerged provenance branches were pushed here under their own names (§3). |
 | **SALIS-GMS** | `clean-source` `e3a60a40` imported | `clean-source` unchanged and **identical** to `legacy/salis-gms/`; three newer branches | Five branches pushed here as `import/salis-gms/*` (§3). Nothing to merge into the tree. |
 | **salisco-site** | static corporate site at `site/` | rebuilt as a Next.js app, deployed on Vercel (`eb6d31e`, 2026-09-13) | Imported whole at `sites/salisco-next/` (`site/` = the Next app, `design/` = its handoff). The old `site/` is now SlClNe's saleisco.com marketing site. |
 | **sitestest** (new) | — | "SALIS AUTO — The Floor in 2030" design study, deployed on Vercel (`b915e32`) | Imported whole at `sites/design-studies/`. |
@@ -102,11 +102,11 @@ Each row is a recommendation for the owner to act on at
 |---|---|---|
 | `SalisAuto-Unified` | **keep** — the destination | — |
 | `sicine` | delete | `main` archived, all 8 unmerged branches ported, 2026-09-06 delta merged |
-| `SlClNe` | **archive first, delete after** | `main` merged and archived; 55 agent branches not ported (§3) |
+| `SlClNe` | **repoint the three Vercel projects (§6) first, then archive, then delete** | `main` merged and archived; 55 agent branches not ported (§3); `salisauto.app` deploys from it today |
 | `SALIS-GMS` | **archive first, delete after** | `clean-source` identical to `legacy/salis-gms/`; 5 newer branches ported; 74 agent branches not ported. **Rotate the credentials in its tracked `.env` before or when deleting.** |
-| `salisco-site` | delete **after repointing Vercel** | imported at `sites/salisco-next/`. Vercel `saleisco-company-site` / `salisco-site-replacement-*` build from this repo today; change their Git source to this repo with root directory `sites/salisco-next/site` first, or the live site goes down. |
-| `sitestest` | delete **after repointing Vercel** | imported at `sites/design-studies/`. Vercel project `sites` (live at `sites-git-main-salis4.vercel.app`) builds from it; repoint to `sites/design-studies` first. |
-| `GOO` | delete (repoint Vercel `agent-company-map` first if it should stay live) | imported at `tools/agent-company-map/` |
+| `salisco-site` | delete | imported at `sites/salisco-next/`. No Vercel project builds from it (verified 2026-09-20). |
+| `sitestest` | delete | imported at `sites/design-studies/`. No Vercel project builds from it. |
+| `GOO` | delete | imported at `tools/agent-company-map/`. The `agent-company-map` Vercel project was a CLI upload, not linked to the repo. |
 | `mnus` | delete | imported at `audits/` in the seed |
 | `GMS` | delete | imported at `legacy/gms-design-system/` and `import/gms/ecc-tools`. **Rotate the credentials in its tracked `.env` and `user_credentials.csv`.** |
 | `platform` | delete | imported at `legacy/erp-scaffold/` |
@@ -130,9 +130,22 @@ The account holds five apps. Only one is a SALIS source:
 
 This session cannot delete Replit apps. Delete from the app's menu on replit.com.
 
-## 6. Vercel (team `salis4`)
+## 6. Vercel (team `salis4`) — corrected after inspecting each project's Git link
 
-Five projects: `saleisco-company-site`, `salisco-site-replacement-*`, `salis-auto-2030-landing-*`,
-`public-portal-landing-*`, `agent-company-map`. Three of them build from repositories this pass
-recommends deleting (`salisco-site`, `sitestest`, `GOO`). Repoint them to this repository, with
-the root directories named in §4, before deleting those repositories.
+| Project | Git source today | Domains | What to do |
+|---|---|---|---|
+| `salis-auto-2030-landing-*` | **SlClNe `main`** (root `vercel.json`: builds `app/`, serves `/2030`) | `salisauto.app`, `www.salisauto.app` | Repoint to `SalisAuto-Unified` after PR #1 merges. This is the live product domain. |
+| `saleisco-company-site` | **SlClNe `main`** (Vite) | `saleisco-company-site.vercel.app` | Repoint to `SalisAuto-Unified` after PR #1 merges. Latest deployment is BLOCKED. |
+| `salisco-site-replacement-*` | **SlClNe `main`** | `salisco-site-replacement-*.vercel.app` | Repoint to `SalisAuto-Unified` after PR #1 merges. Latest deployment is BLOCKED. |
+| `agent-company-map` | none (CLI upload) | `agent-company-map.vercel.app` | Optional: connect to `SalisAuto-Unified`, root `tools/agent-company-map`. |
+| `public-portal-landing-*` | none (CLI upload) | `public-portal-landing-*.vercel.app` | Nothing required. |
+
+No Vercel project builds from `salisco-site`, `sitestest` or `GOO` (the `sites` project the sitestest
+README names no longer exists), so those three repositories can be deleted without any Vercel work.
+`SlClNe`, on the other hand, must **not** be deleted until the three projects above are repointed,
+or `salisauto.app` stops deploying.
+
+Repointing cannot be done through the Vercel API available to this session (changing a project's Git
+connection is a dashboard action). For each of the three projects: Vercel → project → Settings → Git
+→ Disconnect → Connect Git Repository → `tazamohd/SalisAuto-Unified`, keep the existing root directory,
+production branch `main`.

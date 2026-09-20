@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-19
+**Sources as of:** 2026-09-20
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 35 present of 35 |
 | Documents generated from source | 124 |
-| Documents authored by hand | 290 |
+| Documents authored by hand | 389 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 84 of 84 |
 | Relationships documented | 212 (78 FK-backed, 134 convention only) |
@@ -28,7 +28,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
 | Screens wired to the live API | 177 of 436 |
-| Test suites catalogued | 233 containing 2546 cases |
+| Test suites catalogued | 235 containing 2566 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 2 of 9 |
 | Direct contradictions between registers | 0 |

@@ -8,7 +8,7 @@
 
 # Archive
 
-**Status:** GENERATED · **Sources as of:** 2026-09-19
+**Status:** GENERATED · **Sources as of:** 2026-09-20
 
 Superseded material, retained for history. Never current truth.
 

@@ -8,7 +8,7 @@
 
 # ITIL service management
 
-**Status:** GENERATED · **Sources as of:** 2026-09-19
+**Status:** GENERATED · **Sources as of:** 2026-09-20
 
 Service catalogue, SLAs, incident, problem, change, release.
 
