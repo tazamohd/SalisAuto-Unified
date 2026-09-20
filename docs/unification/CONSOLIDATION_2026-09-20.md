@@ -149,3 +149,49 @@ Repointing cannot be done through the Vercel API available to this session (chan
 connection is a dashboard action). For each of the three projects: Vercel → project → Settings → Git
 → Disconnect → Connect Git Repository → `tazamohd/SalisAuto-Unified`, keep the existing root directory,
 production branch `main`.
+
+---
+
+## 7. Outcome, end of day 2026-09-20
+
+What actually happened after the sections above were written, so the record matches reality.
+
+| Item | Outcome |
+|---|---|
+| PR #1 (this consolidation) | Merged to `main` by the owner. CI was red on merge. |
+| PR #2 | Merged. Fixed every red check: the token baseline, the orphaned invariants migration (now `0027`), the OTP cleanup role in the registration test, docs and site regeneration, the secrets job's PR permission, and the marketing site's own `check.mjs` (single bootstrap script, one `<h1>` per resource page, sized logos, matching CSP hash). `main` is green on all nine checks. |
+| `SlClNe` | **Deleted by the owner** before the Vercel projects were repointed. Nothing of `main` or `ux/page-upgrade` was lost: both are on `archive/slclne-main-2026-09-20` and `archive/slclne-ux-page-upgrade` here. Its 55 agent branches are gone unless the owner's local clone holds them; GitHub can restore a deleted repository for 90 days. |
+| `sicine` | Deleted by the owner. `archive/sicine-main` and its 8 provenance branches live here. |
+| `platformgf` | Re-verified: `main` is byte-identical to `platform/super-app/` (254 files). Its `gms` branch is a committed `node_modules` folder, nothing else. Both extra branches preserved as `import/platformgf/*`. Safe to delete. |
+| `user_credentials.csv` | Removed from the tip of `import/mnus/ruflo-install`. Still in that branch's history and in the public `mnus`/`CDX`/`gpt` repositories until those are deleted. The 7 demo accounts must be re-passworded wherever they still exist. |
+| `GMS/.env` | Holds a `localhost` database URL and a `SESSION_SECRET`. Rotate the secret only if GMS was ever deployed. |
+
+### Hosting, corrected a second time
+
+Section 6 said three Vercel projects served `salisauto.app`. They were *linked* to it, but the
+domain's DNS pointed at **Netlify**, so the live site was a Netlify deploy of SlClNe that could
+never update again once SlClNe was deleted. The cutover done today:
+
+1. New Vercel project **`salisauto-unified`**, linked to `tazamohd/SalisAuto-Unified`,
+   production branch `main`, root `vercel.json` (builds `app/`). Production deployments of
+   `main` are READY.
+2. `www.salisauto.app` (primary) and `salisauto.app` (308 → `www`) attached to it, after the
+   owner detached them from the old project.
+3. The owner switched the registrar's nameservers from Netlify's (`*.nsone.net`) to
+   `ns1.vercel-dns.com` / `ns2.vercel-dns.com`. Verified live at 20:59 UTC: both hosts resolve
+   to Vercel and answer with `server: Vercel`; the apex redirects to `www`.
+
+Every push to `main` now deploys `salisauto.app`.
+
+### Left for the owner
+
+- Delete on GitHub: `mnus`, `CDX`, `gpt`, `GMS`, `platform`, `platformgf`, `opncode`,
+  `salisco-site`, `sitestest`, `GOO`, `aistudio`, `ss`, `platform-`, `slisco-cd`, `design`.
+  Archive or delete `SALIS-GMS` (its 74 agent branches are the only thing not ported).
+- Delete the Replit app "Garage Management System (LoginDashboard)"; decide on the four
+  non-SALIS apps.
+- Delete the Netlify site and DNS zone for `salisauto.app`, and the three idle Vercel projects
+  (`salis-auto-2030-landing-*`, `saleisco-company-site`, `salisco-site-replacement-*`).
+- Known, pre-existing: `server` typecheck fails locally in `src/routes/canned-jobs.ts`,
+  `src/routes/workshop.ts` and `scripts/rbac-lab.ts` exactly as on SlClNe's last commit. CI's
+  server typecheck job passes with its own settings. Small type annotations, not logic.
