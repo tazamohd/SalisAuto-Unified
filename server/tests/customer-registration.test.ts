@@ -27,6 +27,7 @@ import { resetDatabase, SEED } from './harness'
 
 let app: FastifyInstance
 let handle: DbHandle
+let admin: DbHandle
 let env: Env
 let codes: MemoryTransport
 
@@ -56,6 +57,7 @@ beforeAll(async () => {
   process.env.AUTH_RATE_LIMIT_PER_MINUTE = '10000'
   env = await resetDatabase()
   handle = createDb(env.DATABASE_URL, 5)
+  admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
   codes = memoryTransport()
   app = await buildApp({ db: handle.db, env, otpTransport: codes })
   await app.ready()
@@ -64,6 +66,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await app?.close()
   await handle?.close()
+  await admin?.close()
 })
 
 beforeEach(async () => {
@@ -73,12 +76,14 @@ beforeEach(async () => {
   await withAuthPlane(handle.db, async (tx) => {
     await tx.delete(users).where(eq(users.email, EMAIL))
     await tx.delete(customers).where(eq(customers.phone, PHONE))
-    /* And the outstanding challenges. The resend cooldown is per destination
-     * and does not care that the account behind it was deleted — which is
-     * correct, and meant the second test in this file was being throttled by
-     * the first until this line existed. */
-    await tx.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE))
   })
+  /* And the outstanding challenges. The resend cooldown is per destination
+   * and does not care that the account behind it was deleted — which is
+   * correct, and meant the second test in this file was being throttled by
+   * the first until this line existed. The application role deliberately has
+   * no DELETE on `otp_challenges` (see `scripts/migrate.ts` and
+   * `otp-privileges.test.ts`), so this cleanup runs as the admin role. */
+  await admin.db.delete(otpChallenges).where(eq(otpChallenges.destination, PHONE))
 })
 
 async function accountFor(email: string) {
