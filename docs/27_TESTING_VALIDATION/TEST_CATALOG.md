@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-20
+**Status:** GENERATED · **Sources as of:** 2026-09-21
 
-235 spec files containing 2566 test cases.
+236 spec files containing 2571 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 158 | 1443 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 159 | 1448 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 226 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 51 | 657 |
+| server | 52 | 662 |
 | app | 141 | 1532 |
 | browser | 43 | 377 |
 
@@ -245,6 +245,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/delivery-signoff.test.ts` | UNIT_OR_API | 10 | advisor, frontdesk, technician, customer |
 | `server/tests/departments-write.test.ts` | UNIT_OR_API | 4 | hr, owner, manager, accountant |
 | `server/tests/document-chain.test.ts` | UNIT_OR_API | 13 | advisor, owner, accountant, parts, frontdesk, manager, callcenter |
+| `server/tests/env.test.ts` | UNIT_OR_API | 5 | — |
 | `server/tests/equipment-warranties.test.ts` | UNIT_OR_API | 10 | accountant, technician |
 | `server/tests/errors.test.ts` | UNIT_OR_API | 8 | owner, parts |
 | `server/tests/estimate-money.test.ts` | FINANCIAL_INTEGRITY | 5 | manager, advisor |

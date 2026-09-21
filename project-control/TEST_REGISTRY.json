@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-20",
+  "generatedAt": "2026-09-21",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 235,
-    "cases": 2566,
+    "suites": 236,
+    "cases": 2571,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 226,
-      "UNIT_OR_API": 1443,
+      "UNIT_OR_API": 1448,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -6428,6 +6428,25 @@
         "manager",
         "callcenter"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ENV-TEST-TS",
+      "file": "server/tests/env.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "environment validation at boot"
+      ],
+      "cases": [
+        "refuses to start in production without JWT_SECRET",
+        "refuses a missing DATABASE_URL",
+        "refuses an out-of-range value instead of silently defaulting it",
+        "has no AUTH_BYPASS knob: the variable is dropped, not honoured",
+        "will not build the app without a JWT secret, whatever NODE_ENV says"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-EQUIPMENT-WARRANTIES-TEST-TS",
