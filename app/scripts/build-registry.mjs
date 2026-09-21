@@ -1911,7 +1911,7 @@ const MODULES = [...new Set(Object.keys(PERMS))].sort()
 outputs.push(write(path.join(DOCS, 'MASTER_RBAC_MATRIX.md'),
   genHeader('SALIS AUTO — RBAC Matrix (live)',
     `${ROLES.length} roles × ${MODULES.length} modules, read from \`PERMS\` in the generated data layer. ` +
-    'Actions: v=view, c=create, e=edit, x=delete, a=approve. This is the matrix the app enforces — ' +
+    'Actions: v=view, c=create, e=edit, d=delete, a=approve, x=export (x is export, never delete: reading it as delete once granted delete to ~20 role/module cells — see project/handoff/RBAC.md). This is the matrix the app enforces — ' +
     'the server must be asserted equal to it, not written from this page.') +
   `\n| Module | ${ROLES.map((r) => r.id).join(' | ')} |\n|---|${ROLES.map(() => '---').join('|')}|\n` +
   MODULES.map((m) => `| ${m} | ${ROLES.map((r) => PERMS[m]?.[r.id] || '·').join(' | ')} |`).join('\n') +
