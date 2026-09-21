@@ -178,8 +178,11 @@ selected by that predicate.
 
 - `cd server && npm run typecheck` — clean (tests are in the `include` list of
   `server/tsconfig.json:25`, so the new test file is type-checked).
-- Server suite: `server/tests/env.test.ts` is the only addition. See the change's commit
-  message for the run result.
+- Server suite: `server/tests/env.test.ts` is the only addition. The suite needs a reachable
+  PostgreSQL (`server/tests/global-setup.ts` refuses to run without one), and none was
+  reachable from the sandbox this reconciliation was written in, so the run result is
+  recorded by the branch's CI (`.github/workflows/ci.yml`, server job) rather than here. The
+  new file is pure unit tests over `loadEnv` and `buildApp` and touches no table.
 - `node tools/docs/generate.mjs && node tools/docs/check.mjs` — PASSED.
 
 ## Method
