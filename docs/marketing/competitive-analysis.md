@@ -142,11 +142,11 @@ The Saudi automotive aftermarket presents a unique competitive environment shape
 | S3 | SAR halala-precision arithmetic eliminating floating-point currency errors  |
 | S4 | Integrated AI Platform (Assistant, Knowledge Base, Agents, Smart Scheduling)|
 | S5 | Customer e-signature workflow with SMS OTP verification                    |
-| S6 | 191+ screens covering 13 domains -- most comprehensive coverage available  |
+| S6 | every registered screen covering 13 domains -- most comprehensive coverage available  |
 | S7 | Multi-tenant SaaS with PostgreSQL RLS data isolation                       |
 | S8 | Modern tech stack (React 18 + TypeScript + Vite) enabling rapid iteration  |
 | S9 | Mobile-optimized Customer App with bottom tab bar                          |
-| S10| 14 role-based demo accounts enabling rapid prospect qualification          |
+| S10| 15 role-based demo accounts enabling rapid prospect qualification          |
 
 ### 4.2 Weaknesses
 

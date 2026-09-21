@@ -82,7 +82,7 @@ Three enforcement points, each independent:
 | Database             | RLS policies on `app.org_id`     | No rows returned          |
 | Response             | `redact()` nullifies fields      | Sensitive data not sent   |
 
-The RBAC matrix (28 modules x 14 roles) uses six grant letters: `v` (view), `c` (create), `e` (edit), `d` (delete), `a` (approve), `x` (export).
+The RBAC matrix (32 modules x 15 roles) uses six grant letters: `v` (view), `c` (create), `e` (edit), `d` (delete), `a` (approve), `x` (export).
 
 ### 3.4 Layer 4: Tenant Isolation
 

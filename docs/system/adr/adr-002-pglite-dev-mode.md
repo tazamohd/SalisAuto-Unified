@@ -15,7 +15,7 @@ Accepted
 
 ## Context
 
-SALIS AUTO development involves two distinct workstreams: frontend developers building 191+ screens across 13 business domains, and backend developers working on the Fastify API server with Drizzle ORM 0.36 over PostgreSQL. These workstreams have different database dependencies:
+SALIS AUTO development involves two distinct workstreams: frontend developers building the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), and backend developers working on the Fastify API server with Drizzle ORM 0.45 over PostgreSQL. These workstreams have different database dependencies:
 
 1. **Frontend developers** need realistic data to build and test screens — customer lists, job card Kanban boards, invoice tables, appointment calendars — but they should not need to install, configure, or maintain a PostgreSQL instance. Their workflow is `cd app && npm install && npm run dev`.
 
@@ -53,11 +53,11 @@ The backend server uses `DATABASE_URL` to select the database engine:
 | Unset           | PGlite (in-process PostgreSQL WASM) |
 | Set             | PostgreSQL via connection string     |
 
-When `DATABASE_URL` is not set, the server instantiates a PGlite database in-process. This provides a real PostgreSQL query engine — parsing SQL, enforcing constraints, executing transactions — without any external process. Drizzle ORM 0.36 connects to PGlite through its PostgreSQL-compatible driver interface, so the same schema definitions, migration scripts, and query builders work against both PGlite and production PostgreSQL.
+When `DATABASE_URL` is not set, the server instantiates a PGlite database in-process. This provides a real PostgreSQL query engine — parsing SQL, enforcing constraints, executing transactions — without any external process. Drizzle ORM 0.45 connects to PGlite through its PostgreSQL-compatible driver interface, so the same schema definitions, migration scripts, and query builders work against both PGlite and production PostgreSQL.
 
 ### Authentication in Development
 
-The mock mode frontend bypasses real authentication. The login screen reads the role from localStorage key `salis-role`, enabling role switching across all 14 RBAC roles without a backend. Demo accounts for all roles use the password `salis1234` (configurable via `DEMO_PASSWORD`).
+The mock mode frontend bypasses real authentication. The login screen reads the role from localStorage key `salis-role`, enabling role switching across all 15 RBAC roles without a backend. Demo accounts for all roles use the password `salis1234` (configurable via `DEMO_PASSWORD`).
 
 When the frontend connects to the backend (`VITE_API_BASE_URL=http://localhost:4000`), the full JWT authentication flow activates:
 

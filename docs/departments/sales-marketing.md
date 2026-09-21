@@ -135,7 +135,7 @@ The department is responsible for the full revenue pipeline from lead generation
 
 ### 5.1 Demo Configuration
 
-SALIS AUTO provides 14 role-based demo accounts that mirror the platform's complete RBAC structure:
+SALIS AUTO provides 15 role-based demo accounts that mirror the platform's complete RBAC structure:
 
 | Demo Account                     | Password    | Role Demonstrated           |
 |----------------------------------|-------------|-----------------------------|

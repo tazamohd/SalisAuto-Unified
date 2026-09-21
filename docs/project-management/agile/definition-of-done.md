@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document defines the Definition of Done (DoD) for the SALIS AUTO project. A user story, feature, or sprint increment is considered "Done" only when it satisfies every applicable criterion in this checklist. The DoD ensures consistent quality across all 13 domains and 191+ screens.
+This document defines the Definition of Done (DoD) for the SALIS AUTO project. A user story, feature, or sprint increment is considered "Done" only when it satisfies every applicable criterion in this checklist. The DoD ensures consistent quality across all 13 domains and the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 ---
 
@@ -95,7 +95,7 @@ Every user story must pass all applicable items before being marked complete.
 - [ ] No secrets, API keys, or credentials in source code (use environment variables).
 - [ ] API endpoints enforce authentication (JWT verification middleware).
 - [ ] API endpoints enforce authorization (role + scope check via RBAC middleware).
-- [ ] User input is validated on both client (React form) and server (Express middleware).
+- [ ] User input is validated on both client (React form) and server (Fastify hooks).
 - [ ] SQL injection prevented (Drizzle ORM parameterized queries -- no raw SQL unless reviewed).
 - [ ] XSS prevention (React's default escaping; no dangerouslySetInnerHTML without sanitization).
 - [ ] CSRF protection on state-changing endpoints.
@@ -138,7 +138,7 @@ A release is Done when:
 
 - [ ] All sprint increments in the release meet the sprint-level DoD.
 - [ ] Full regression test suite passes (Vitest + Supertest + Playwright).
-- [ ] RTL visual regression suite passes across all 191+ screens.
+- [ ] RTL visual regression suite passes across all registered screens.
 - [ ] Performance benchmarks met (Lighthouse >= 80; API P95 < 500ms).
 - [ ] Security scan passes (OWASP ZAP -- zero critical/high findings).
 - [ ] ZATCA compliance verified (sandbox or production as applicable).

@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document defines the regression test catalog for the SALIS AUTO platform, covering smoke tests, critical path tests per domain, cross-browser compatibility, RTL/bilingual validation, RBAC enforcement across 14 roles, and responsive layout tests. It establishes test naming conventions, priority levels, and automation status to ensure that new changes do not break existing functionality across the platform's 13 domains and 191+ screens.
+This document defines the regression test catalog for the SALIS AUTO platform, covering smoke tests, critical path tests per domain, cross-browser compatibility, RTL/bilingual validation, RBAC enforcement across 15 roles, and responsive layout tests. It establishes test naming conventions, priority levels, and automation status to ensure that new changes do not break existing functionality across the platform's 13 domains and the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 **Related documents:**
 - [Test Plan](../project-management/planning/test-plan.md)
@@ -277,7 +277,7 @@ projects: [
 
 ---
 
-## 7. RBAC Enforcement Tests (14 Roles)
+## 7. RBAC Enforcement Tests (15 Roles)
 
 ### 7.1 Navigation Layer (Frontend Sidebar)
 
@@ -302,7 +302,7 @@ Verify that each role's sidebar shows only permitted modules.
 
 ### 7.2 API Layer (Server Middleware)
 
-Automated test generation from `rbac.ts` matrix -- every endpoint tested against all 14 roles.
+Automated test generation from `rbac.ts` matrix -- every endpoint tested against all 15 roles.
 
 | Test ID | Test Description | Method | Priority | Automated |
 |---------|-----------------|--------|----------|-----------|

@@ -13,7 +13,7 @@
 
 ## 1. Department Overview
 
-The IT & Technology department owns the development, deployment, and operational support of the SALIS AUTO platform. The platform is a multi-tenant automotive workshop management SaaS serving the Saudi Arabian market, built with React 18 + Express + Drizzle ORM. The department manages 191+ screens across 13 domains, 28 RBAC modules supporting 14 roles, and bilingual EN/AR with full RTL support.
+The IT & Technology department owns the development, deployment, and operational support of the SALIS AUTO platform. The platform is a multi-tenant automotive workshop management SaaS serving the Saudi Arabian market, built with React 18 + Fastify + Drizzle ORM. The department manages the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), 32 RBAC modules supporting 15 roles, and bilingual EN/AR with full RTL support.
 
 The department is responsible for the entire technology lifecycle: product development, infrastructure management, quality assurance, security operations, and tiered technical support for all platform tenants.
 
@@ -161,7 +161,7 @@ DAILY (Sunday - Thursday)
 | State Mgmt     | TanStack Query (React Query)                        | Server state caching       |
 | Styling        | Tailwind CSS                                        | RTL-aware utility classes  |
 | Routing        | React Router                                        | Nested route structure     |
-| Backend        | Express.js + TypeScript                             | REST API                   |
+| Backend        | Fastify + TypeScript                             | REST API                   |
 | ORM            | Drizzle ORM                                         | Type-safe SQL              |
 | Database       | PostgreSQL (production)                             | Multi-tenant schema        |
 | Dev Database   | PGlite                                              | Local development          |
@@ -171,7 +171,7 @@ DAILY (Sunday - Thursday)
 
 ### 5.2 Domain Coverage
 
-The platform spans 13 domains with 191+ screens:
+The platform spans 13 domains; the live screen count is in `project-control/MASTER_REGISTRY.json`:
 
 | Domain                | Screens | Key Modules                                |
 |-----------------------|---------|--------------------------------------------|
@@ -375,7 +375,7 @@ Feature Branch
 | DAST (Dynamic Testing)      | OWASP ZAP                | Weekly         |
 | Penetration testing         | Third-party vendor       | Annual         |
 | Security training           | OWASP Top 10 workshop    | Semi-annual    |
-| Access review               | RBAC audit (28 modules)  | Quarterly      |
+| Access review               | RBAC audit (32 modules)  | Quarterly      |
 | Secret scanning             | Git secret detection     | Every commit   |
 | SSL/TLS certificate         | Auto-renewal             | Monthly check  |
 

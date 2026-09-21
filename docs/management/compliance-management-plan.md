@@ -15,11 +15,11 @@
 
 This plan defines the compliance framework for the SALIS AUTO multi-tenant automotive
 workshop management platform operating in Saudi Arabia. It covers all regulatory
-obligations applicable to the platform's 13 domains, 191+ screens, and the workshops
+obligations applicable to the platform's 18 capability domains, every registered screen, and the workshops
 using the service, with primary focus on ZATCA Phase 2 e-invoicing, Saudi PDPL data
 protection, Saudi Labor Law, and AML/CFT regulations.
 
-**Applicability:** All platform operations, all tenant organizations, all 14 RBAC roles,
+**Applicability:** All platform operations, all tenant organizations, all 15 RBAC roles,
 and all third-party integrations processing Saudi-regulated data.
 
 ---
@@ -270,7 +270,7 @@ and all third-party integrations processing Saudi-regulated data.
 
 ## 7. Segregation of Duties (SOD) Compliance
 
-The following SOD pairs are enforced across the 14 RBAC roles and 28 modules to
+The following SOD pairs are enforced across the 15 RBAC roles and 32 modules to
 prevent fraud and ensure compliance with financial controls:
 
 | SOD Pair                                 | Segregated Roles                        | System Enforcement                      |

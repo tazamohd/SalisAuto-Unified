@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document defines the deployment procedures for the SALIS AUTO platform across all target environments: GitHub Pages and Vercel for the frontend SPA, and cloud infrastructure for the backend API and PostgreSQL database.
+This document defines the deployment procedures for the SALIS AUTO platform across all target environments: Vercel for the frontend SPA (with a GitHub Pages mirror), and — not yet provisioned — cloud infrastructure for the backend API and PostgreSQL database. No production API or database environment is provisioned yet (`docs/29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md`).
 
 ---
 
@@ -22,8 +22,8 @@ This document defines the deployment procedures for the SALIS AUTO platform acro
 ```
                  +--------------------+
                  |   Static Hosting   |
-                 | (GitHub Pages /    |
-                 |      Vercel)       |
+                 | (Vercel; GitHub    |
+                 |  Pages mirror)     |
                  +--------+---------+
                           |
                     React SPA
@@ -33,7 +33,7 @@ This document defines the deployment procedures for the SALIS AUTO platform acro
                           |
                  +--------+---------+
                  |   Backend API     |
-                 |   (Express 4.21)  |
+                 |   (Fastify 5)  |
                  +--------+---------+
                           |
                  +--------+---------+
@@ -43,8 +43,8 @@ This document defines the deployment procedures for the SALIS AUTO platform acro
 ```
 
 - **Frontend:** Static SPA (React 18.3 + TypeScript 5.7 + Vite 5.4 build), deployed to static hosting.
-- **Backend:** Express 4.21 API with Drizzle ORM 0.36, deployed to cloud compute (e.g., Railway, Render, or VPS).
-- **Database:** PostgreSQL managed service (e.g., Neon, Supabase, or self-hosted).
+- **Backend:** Fastify 5 API with Drizzle ORM 0.45. No production compute target is provisioned yet; the choice of host is open.
+- **Database:** PostgreSQL managed service (Neon intended per the vendor management plan; not yet provisioned).
 
 ---
 
@@ -57,7 +57,7 @@ This document defines the deployment procedures for the SALIS AUTO platform acro
 | Local       | Developer workstation | `localhost:5173`   | `localhost:3000`    | PGlite (local)    |
 | Development | Integration testing  | Vercel (preview)    | Cloud (dev instance)| PostgreSQL (dev)   |
 | Staging     | UAT, demos           | Vercel (staging)    | Cloud (staging)     | PostgreSQL (staging)|
-| Production  | Live system          | GitHub Pages / Vercel       | Cloud (prod) | PostgreSQL (prod)  |
+| Production  | Live system          | Vercel              | not provisioned     | not provisioned    |
 
 ### 3.2 Environment Variables
 
@@ -112,7 +112,9 @@ stages:
 
 ## 5. Frontend Deployment Procedures
 
-### 5.1 GitHub Pages
+### 5.1 GitHub Pages (mirror)
+
+GitHub Pages receives the same build as a static mirror; Vercel (§5.2) is the production host.
 
 ```bash
 # Build

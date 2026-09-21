@@ -225,7 +225,7 @@ Deploy build artifacts to the staging environment. Run smoke tests against stagi
 
 ### Step 7: Deploy to Production
 
-Follow the deployment plan. The frontend deploys to GitHub Pages via `.github/workflows/deploy-pages.yml` (triggered on push to `main`). The backend deploys as a Node.js process with:
+Follow the deployment plan. The frontend deploys to Vercel automatically on push to `main` (`vercel.json`); `.github/workflows/deploy-pages.yml` also publishes a GitHub Pages mirror. The backend has no production environment yet; when one exists it deploys as a Node.js process with:
 
 1. Database migrations applied first (using `DATABASE_ADMIN_URL` if available)
 2. Compiled TypeScript output deployed
@@ -308,7 +308,7 @@ A release is rolled back if any of the following occur within 4 hours of deploym
 
 ### 6.2 Frontend Rollback
 
-The frontend is a static SPA deployed to GitHub Pages. Rollback by reverting the deployment:
+The frontend is a static SPA on Vercel: promote the previous deployment in the Vercel dashboard or run `vercel rollback`. The GitHub Pages mirror follows `main`, so reverting also refreshes it:
 
 ```bash
 # Revert to previous commit on main

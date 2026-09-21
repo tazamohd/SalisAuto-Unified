@@ -6,7 +6,7 @@ Complete reference for all configuration settings in SALIS AUTO: server environm
 
 ## Server Environment Variables
 
-These variables configure the Express/Fastify backend server.
+These variables configure the Fastify backend server.
 
 | Variable | Required | Type | Default | Description |
 |----------|----------|------|---------|-------------|

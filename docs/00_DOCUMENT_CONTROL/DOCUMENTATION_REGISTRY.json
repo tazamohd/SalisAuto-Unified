@@ -2034,8 +2034,8 @@
     {
       "path": "DEPLOYMENT.md",
       "section": "(root)",
-      "bytes": 5514,
-      "lines": 156,
+      "bytes": 5867,
+      "lines": 160,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2254,7 +2254,7 @@
     {
       "path": "OPERATIONS.md",
       "section": "(root)",
-      "bytes": 5960,
+      "bytes": 5941,
       "lines": 153,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2298,7 +2298,7 @@
     {
       "path": "brand-guidelines.md",
       "section": "(root)",
-      "bytes": 18512,
+      "bytes": 18572,
       "lines": 377,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2342,7 +2342,7 @@
     {
       "path": "customer/release-notes.md",
       "section": "customer",
-      "bytes": 11286,
+      "bytes": 11292,
       "lines": 264,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2364,7 +2364,7 @@
     {
       "path": "departments/customer-service.md",
       "section": "departments",
-      "bytes": 24160,
+      "bytes": 24182,
       "lines": 447,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2397,7 +2397,7 @@
     {
       "path": "departments/it-technology.md",
       "section": "departments",
-      "bytes": 21675,
+      "bytes": 21839,
       "lines": 450,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2430,7 +2430,7 @@
     {
       "path": "developer/codebase-tour.md",
       "section": "developer",
-      "bytes": 17036,
+      "bytes": 17096,
       "lines": 348,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2441,7 +2441,7 @@
     {
       "path": "developer/contributing-guide.md",
       "section": "developer",
-      "bytes": 13181,
+      "bytes": 13262,
       "lines": 350,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2474,7 +2474,7 @@
     {
       "path": "developer/onboarding-guide.md",
       "section": "developer",
-      "bytes": 11892,
+      "bytes": 12089,
       "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2485,7 +2485,7 @@
     {
       "path": "developer/release-process.md",
       "section": "developer",
-      "bytes": 15297,
+      "bytes": 15498,
       "lines": 461,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2507,7 +2507,7 @@
     {
       "path": "domains.md",
       "section": "(root)",
-      "bytes": 13999,
+      "bytes": 14005,
       "lines": 355,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2705,7 +2705,7 @@
     {
       "path": "enablement/how-to/16-add-a-user-and-role.md",
       "section": "enablement",
-      "bytes": 3462,
+      "bytes": 3460,
       "lines": 42,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3123,7 +3123,7 @@
     {
       "path": "knowledge-base/reference/configuration-reference.md",
       "section": "knowledge-base",
-      "bytes": 7927,
+      "bytes": 7919,
       "lines": 219,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3145,7 +3145,7 @@
     {
       "path": "knowledge-base/reference/faq.md",
       "section": "knowledge-base",
-      "bytes": 11104,
+      "bytes": 11221,
       "lines": 277,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3156,7 +3156,7 @@
     {
       "path": "knowledge-base/reference/glossary.md",
       "section": "knowledge-base",
-      "bytes": 11751,
+      "bytes": 11785,
       "lines": 131,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3178,8 +3178,8 @@
     {
       "path": "knowledge-base/reference/rbac-matrix.md",
       "section": "knowledge-base",
-      "bytes": 9772,
-      "lines": 197,
+      "bytes": 7735,
+      "lines": 165,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3299,7 +3299,7 @@
     {
       "path": "management/business-plan.md",
       "section": "management",
-      "bytes": 20430,
+      "bytes": 20490,
       "lines": 395,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3310,7 +3310,7 @@
     {
       "path": "management/compliance-management-plan.md",
       "section": "management",
-      "bytes": 24707,
+      "bytes": 24729,
       "lines": 332,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3321,7 +3321,7 @@
     {
       "path": "management/data-governance-plan.md",
       "section": "management",
-      "bytes": 27943,
+      "bytes": 27998,
       "lines": 375,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3343,7 +3343,7 @@
     {
       "path": "management/integration-management-plan.md",
       "section": "management",
-      "bytes": 18579,
+      "bytes": 18634,
       "lines": 401,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3354,7 +3354,7 @@
     {
       "path": "management/marketing-management-plan.md",
       "section": "management",
-      "bytes": 18903,
+      "bytes": 18974,
       "lines": 354,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3365,7 +3365,7 @@
     {
       "path": "management/operations-management-plan.md",
       "section": "management",
-      "bytes": 20203,
+      "bytes": 20263,
       "lines": 400,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3376,7 +3376,7 @@
     {
       "path": "management/pre-launch-plan.md",
       "section": "management",
-      "bytes": 20108,
+      "bytes": 20136,
       "lines": 392,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3387,7 +3387,7 @@
     {
       "path": "management/quality-management-plan.md",
       "section": "management",
-      "bytes": 20618,
+      "bytes": 20646,
       "lines": 318,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3398,7 +3398,7 @@
     {
       "path": "management/risk-management-plan.md",
       "section": "management",
-      "bytes": 24330,
+      "bytes": 24401,
       "lines": 373,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3409,7 +3409,7 @@
     {
       "path": "management/sales-management-plan.md",
       "section": "management",
-      "bytes": 20011,
+      "bytes": 20071,
       "lines": 394,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3420,7 +3420,7 @@
     {
       "path": "management/strategic-plan.md",
       "section": "management",
-      "bytes": 17853,
+      "bytes": 17913,
       "lines": 323,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3431,8 +3431,8 @@
     {
       "path": "management/vendor-management-plan.md",
       "section": "management",
-      "bytes": 31506,
-      "lines": 527,
+      "bytes": 31750,
+      "lines": 530,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3453,7 +3453,7 @@
     {
       "path": "marketing/competitive-analysis.md",
       "section": "marketing",
-      "bytes": 16325,
+      "bytes": 16336,
       "lines": 273,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3486,7 +3486,7 @@
     {
       "path": "marketing/market-analysis.md",
       "section": "marketing",
-      "bytes": 17289,
+      "bytes": 17300,
       "lines": 278,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3893,7 +3893,7 @@
     {
       "path": "marketing/press-kit.md",
       "section": "marketing",
-      "bytes": 19993,
+      "bytes": 20252,
       "lines": 396,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3904,8 +3904,8 @@
     {
       "path": "marketing/pricing-guide.md",
       "section": "marketing",
-      "bytes": 19337,
-      "lines": 322,
+      "bytes": 19582,
+      "lines": 324,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -3915,7 +3915,7 @@
     {
       "path": "marketing/product-overview.md",
       "section": "marketing",
-      "bytes": 12348,
+      "bytes": 12456,
       "lines": 230,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4003,7 +4003,7 @@
     {
       "path": "mermaid/project/deployment-architecture.md",
       "section": "mermaid",
-      "bytes": 3260,
+      "bytes": 3264,
       "lines": 82,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4069,8 +4069,8 @@
     {
       "path": "mermaid/project/rbac-overview.md",
       "section": "mermaid",
-      "bytes": 5868,
-      "lines": 106,
+      "bytes": 3547,
+      "lines": 75,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4091,7 +4091,7 @@
     {
       "path": "mermaid/project/system-architecture.md",
       "section": "mermaid",
-      "bytes": 3422,
+      "bytes": 3328,
       "lines": 62,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4454,7 +4454,7 @@
     {
       "path": "project-management/agile/definition-of-done.md",
       "section": "project-management",
-      "bytes": 9763,
+      "bytes": 9824,
       "lines": 212,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4509,7 +4509,7 @@
     {
       "path": "project-management/change-management.md",
       "section": "project-management",
-      "bytes": 12075,
+      "bytes": 12082,
       "lines": 254,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4520,7 +4520,7 @@
     {
       "path": "project-management/closure-report.md",
       "section": "project-management",
-      "bytes": 16551,
+      "bytes": 16558,
       "lines": 276,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4531,7 +4531,7 @@
     {
       "path": "project-management/governance-framework.md",
       "section": "project-management",
-      "bytes": 16778,
+      "bytes": 16800,
       "lines": 306,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4553,8 +4553,8 @@
     {
       "path": "project-management/planning/capacity-rollback-plan.md",
       "section": "project-management",
-      "bytes": 15948,
-      "lines": 330,
+      "bytes": 15968,
+      "lines": 329,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4575,8 +4575,8 @@
     {
       "path": "project-management/planning/deployment-plan.md",
       "section": "project-management",
-      "bytes": 12231,
-      "lines": 291,
+      "bytes": 12535,
+      "lines": 293,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -4586,7 +4586,7 @@
     {
       "path": "project-management/planning/go-to-market-plan.md",
       "section": "project-management",
-      "bytes": 17689,
+      "bytes": 17700,
       "lines": 338,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4619,7 +4619,7 @@
     {
       "path": "project-management/planning/test-plan.md",
       "section": "project-management",
-      "bytes": 16031,
+      "bytes": 16091,
       "lines": 333,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4630,7 +4630,7 @@
     {
       "path": "project-management/planning/training-rollout-plan.md",
       "section": "project-management",
-      "bytes": 17939,
+      "bytes": 17999,
       "lines": 322,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4652,7 +4652,7 @@
     {
       "path": "project-management/pmp/project-charter.md",
       "section": "project-management",
-      "bytes": 12438,
+      "bytes": 12519,
       "lines": 213,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4663,7 +4663,7 @@
     {
       "path": "project-management/pmp/risk-register.md",
       "section": "project-management",
-      "bytes": 15705,
+      "bytes": 15714,
       "lines": 222,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4685,7 +4685,7 @@
     {
       "path": "project-management/pmp/scope-statement.md",
       "section": "project-management",
-      "bytes": 12294,
+      "bytes": 12378,
       "lines": 257,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4696,7 +4696,7 @@
     {
       "path": "project-management/pmp/stakeholder-register.md",
       "section": "project-management",
-      "bytes": 15529,
+      "bytes": 15536,
       "lines": 243,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4718,7 +4718,7 @@
     {
       "path": "project-management/prince2/business-case.md",
       "section": "project-management",
-      "bytes": 11985,
+      "bytes": 12051,
       "lines": 222,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4729,7 +4729,7 @@
     {
       "path": "project-management/prince2/product-descriptions.md",
       "section": "project-management",
-      "bytes": 19895,
+      "bytes": 19896,
       "lines": 279,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4740,7 +4740,7 @@
     {
       "path": "project-management/prince2/project-initiation-document.md",
       "section": "project-management",
-      "bytes": 13802,
+      "bytes": 13872,
       "lines": 283,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4784,7 +4784,7 @@
     {
       "path": "project-management/resource-management.md",
       "section": "project-management",
-      "bytes": 14319,
+      "bytes": 14339,
       "lines": 236,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4883,7 +4883,7 @@
     {
       "path": "requirements/non-functional/accessibility.md",
       "section": "requirements",
-      "bytes": 8996,
+      "bytes": 9002,
       "lines": 218,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4971,7 +4971,7 @@
     {
       "path": "requirements/prd.md",
       "section": "requirements",
-      "bytes": 51403,
+      "bytes": 51642,
       "lines": 872,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4982,7 +4982,7 @@
     {
       "path": "requirements/srs.md",
       "section": "requirements",
-      "bytes": 67749,
+      "bytes": 68074,
       "lines": 709,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5026,8 +5026,8 @@
     {
       "path": "system/adr/adr-001-react-spa.md",
       "section": "system",
-      "bytes": 13963,
-      "lines": 155,
+      "bytes": 14476,
+      "lines": 159,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5037,7 +5037,7 @@
     {
       "path": "system/adr/adr-002-pglite-dev-mode.md",
       "section": "system",
-      "bytes": 14591,
+      "bytes": 14699,
       "lines": 165,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5048,7 +5048,7 @@
     {
       "path": "system/adr/adr-003-repository-seam.md",
       "section": "system",
-      "bytes": 14690,
+      "bytes": 14702,
       "lines": 157,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5070,7 +5070,7 @@
     {
       "path": "system/adr/adr-005-jwt-httponly.md",
       "section": "system",
-      "bytes": 12124,
+      "bytes": 12176,
       "lines": 235,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5092,7 +5092,7 @@
     {
       "path": "system/adr/adr-007-multi-tenant-orgid.md",
       "section": "system",
-      "bytes": 12520,
+      "bytes": 12560,
       "lines": 257,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5169,7 +5169,7 @@
     {
       "path": "system/architecture/frontend-architecture.md",
       "section": "system",
-      "bytes": 9916,
+      "bytes": 10070,
       "lines": 232,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5191,7 +5191,7 @@
     {
       "path": "system/business-continuity.md",
       "section": "system",
-      "bytes": 17203,
+      "bytes": 17237,
       "lines": 294,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5202,7 +5202,7 @@
     {
       "path": "system/coding-standards.md",
       "section": "system",
-      "bytes": 13956,
+      "bytes": 13948,
       "lines": 407,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5268,7 +5268,7 @@
     {
       "path": "system/operations/devops-guide.md",
       "section": "system",
-      "bytes": 8466,
+      "bytes": 8987,
       "lines": 226,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5334,7 +5334,7 @@
     {
       "path": "system/runbooks/deployment-rollback.md",
       "section": "system",
-      "bytes": 15071,
+      "bytes": 15157,
       "lines": 393,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5422,7 +5422,7 @@
     {
       "path": "system/testing-strategy.md",
       "section": "system",
-      "bytes": 16086,
+      "bytes": 16108,
       "lines": 426,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5433,7 +5433,7 @@
     {
       "path": "testing/load-testing-plan.md",
       "section": "testing",
-      "bytes": 17602,
+      "bytes": 17594,
       "lines": 509,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5444,7 +5444,7 @@
     {
       "path": "testing/regression-test-suite.md",
       "section": "testing",
-      "bytes": 23920,
+      "bytes": 23980,
       "lines": 427,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5455,7 +5455,7 @@
     {
       "path": "testing/security-testing-plan.md",
       "section": "testing",
-      "bytes": 24238,
+      "bytes": 24230,
       "lines": 433,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5488,7 +5488,7 @@
     {
       "path": "training/assessment-bank.md",
       "section": "training",
-      "bytes": 26267,
+      "bytes": 26355,
       "lines": 920,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

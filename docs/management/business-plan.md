@@ -19,7 +19,7 @@ automotive aftermarket where 70% of workshops still operate on paper,
 spreadsheets, or fragmented tools. With ZATCA Phase 2 e-invoicing mandates
 creating a regulatory forcing function, SALIS AUTO offers the only
 Arabic-first, ZATCA-native workshop management solution covering all 13
-operational domains across 191+ screens.
+operational domains across the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 **Key value propositions:**
 
@@ -104,7 +104,7 @@ architecture:
 
 ### 3.2 Role-Based Access Control
 
-The platform supports 14 distinct roles with SAR-denominated approval limits:
+The platform supports 15 distinct roles with SAR-denominated approval limits:
 
 | Role                | Approval Limit (SAR) | Primary Domain Access               |
 |---------------------|----------------------|--------------------------------------|

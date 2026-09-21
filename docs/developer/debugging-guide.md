@@ -149,7 +149,7 @@ The backend enforces RBAC through `requirePermission(principal, module, action)`
 
 **Check role permissions:**
 
-- The PERMS matrix covers 28 modules x 14 roles with actions: `v` (view), `c` (create), `e` (edit), `d` (delete), `x` (export).
+- The PERMS matrix covers 32 modules x 15 roles with actions: `v` (view), `c` (create), `e` (edit), `d` (delete), `x` (export).
 - Use the `SCREEN_MODULE` mapping to find which module a screen requires.
 - SOD (Separation of Duties) is enforced on `estimates`, `requisitions`, `purchase_orders`, and `insurance_claims` -- the submitter cannot also approve.
 

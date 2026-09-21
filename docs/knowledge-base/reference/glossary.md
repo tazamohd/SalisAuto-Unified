@@ -51,9 +51,9 @@ Extended glossary of 80+ terms used in SALIS AUTO, organized by category. Use th
 |------|-----------|
 | **ULID** | Universally Unique Lexicographically Sortable Identifier. A 26-character string used as the primary key (`id`) for all records. ULIDs are time-ordered, making them suitable for both uniqueness and chronological sorting. |
 | **JWT** | JSON Web Token. Used for authentication. Access tokens carry claims: `sub` (user ID), `role`, `org_id`, `branch_id`, `scope`. Signed with HMAC-SHA256 (HS256). |
-| **RBAC** | Role-Based Access Control. The permission system using 14 roles, 28 modules, and 5 action codes (v/c/e/x/a). |
+| **RBAC** | Role-Based Access Control. The permission system using 15 roles, 32 modules, and 6 grant letters (v/c/e/d/a/x — `d` is delete, `x` is export). |
 | **RLS** | Row-Level Security. A PostgreSQL feature that restricts which rows a database user can access. Enforced via `SET LOCAL app.org_id` per request. |
-| **ORM** | Object-Relational Mapping. SALIS AUTO uses Drizzle ORM 0.36 for type-safe database access. |
+| **ORM** | Object-Relational Mapping. SALIS AUTO uses Drizzle ORM 0.45 for type-safe database access. |
 | **SPA** | Single Page Application. The frontend is a React SPA that handles routing client-side via React Router. |
 | **HMR** | Hot Module Replacement. Vite's development feature that updates modules in the browser without a full page reload. |
 | **SSR** | Server-Side Rendering. Not currently used; the app is a client-rendered SPA. |

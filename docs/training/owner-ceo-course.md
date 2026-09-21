@@ -51,7 +51,7 @@ Upon completing this course, the Owner/CEO will be able to:
 
 ### 2.2 Key Concepts
 
-- **Dashboard Modules**: The owner role has access to all 28 RBAC modules (dashboard, jobcards, appointments, estimates, checkin, inspection, qc, delivery, customers, vehicles, feedback, invoices, payments, accounting, leads, opportunities, campaigns, admin, settings, auth, reports, analytics, parts, suppliers, hr, staff, fleet, ai)
+- **Dashboard Modules**: The owner role has access to all 32 RBAC modules (dashboard, jobcards, appointments, estimates, checkin, inspection, qc, delivery, customers, vehicles, feedback, invoices, payments, accounting, leads, opportunities, campaigns, admin, settings, auth, reports, analytics, parts, suppliers, hr, staff, fleet, ai)
 - **KPI Categories**: Revenue, job throughput, customer satisfaction, technician utilization, parts turnover
 - **Branch Comparison**: Side-by-side metrics across all branches with drill-down capability
 - **Currency Display**: All monetary values stored as integer halalas, displayed as SAR with two decimal places
@@ -96,10 +96,10 @@ Upon completing this course, the Owner/CEO will be able to:
 
 - A) 14
 - B) 21
-- C) 28
+- C) 32
 - D) 35
 
-**Correct Answer**: C -- The owner role has access to all 28 RBAC modules.
+**Correct Answer**: C -- The owner role has access to all 32 RBAC modules.
 
 **Q3.** Which of the following is NOT a standard KPI on the executive dashboard?
 

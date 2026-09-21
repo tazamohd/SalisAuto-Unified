@@ -58,7 +58,7 @@ SA-<Phase>.<Domain>.<Feature>.<Work Package>
 
 | WP ID        | Work Package                                      | Effort (SP) |
 |--------------|---------------------------------------------------|-------------|
-| SA-1.06.01   | Role schema: 14 roles, 28 modules                 | 8           |
+| SA-1.06.01   | Role schema: 15 roles, 32 modules                 | 8           |
 | SA-1.06.02   | Permission seed data and migration                 | 5           |
 | SA-1.06.03   | JWT claims embedding (role, branch, org, scope)    | 5           |
 | SA-1.06.04   | UI `can()` hook and route guards                   | 8           |
@@ -77,7 +77,7 @@ SA-<Phase>.<Domain>.<Feature>.<Work Package>
 | SA-1.14.02   | TailwindCSS + RTL plugin setup                     | 3           |
 | SA-1.14.03   | React Router 7 routing skeleton                    | 5           |
 | SA-1.14.04   | TanStack React Query provider + defaults           | 3           |
-| SA-1.14.05   | Express API scaffold + middleware stack             | 5           |
+| SA-1.14.05   | Fastify API scaffold + middleware stack             | 5           |
 | SA-1.14.06   | Drizzle ORM setup + PostgreSQL connection           | 5           |
 | SA-1.14.07   | PGlite local dev environment                       | 3           |
 | SA-1.14.08   | i18n framework (EN/AR) with namespace loading      | 8           |

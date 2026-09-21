@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document defines the testing strategy for the SALIS AUTO platform, covering test types, tools, coverage targets, environments, and the test execution schedule. It ensures that all 13 domains, 14 roles, and 191+ screens are validated for correctness, performance, security, accessibility, and regulatory compliance.
+This document defines the testing strategy for the SALIS AUTO platform, covering test types, tools, coverage targets, environments, and the test execution schedule. It ensures that all 13 domains, 15 roles, and the registered screens (count in `project-control/MASTER_REGISTRY.json`) are validated for correctness, performance, security, accessibility, and regulatory compliance.
 
 ---
 
@@ -117,7 +117,7 @@ Integration tests validate API endpoints with the full middleware stack (auth, R
 |------------------------------------|---------------------------------------------------------|
 | Auth endpoints                     | Login, token refresh, MFA, password reset               |
 | CRUD endpoints (all domains)       | Create, read, update, delete with valid/invalid payloads|
-| RBAC enforcement                   | Each of 14 roles: authorized access + unauthorized rejection |
+| RBAC enforcement                   | Each of 15 roles: authorized access + unauthorized rejection |
 | Tenant isolation                   | Cross-org and cross-branch data access prevention       |
 | Separation of duties               | 6 SoD pairs: conflicting actions by same user blocked   |
 | Field-level redaction              | 7 rules: sensitive fields masked for unauthorized roles |
@@ -274,7 +274,7 @@ Testing frequency: Nightly automated run against ZATCA sandbox.
 | Component          | Test Environment                              |
 |--------------------|-----------------------------------------------|
 | Frontend           | Vite dev server or preview build              |
-| Backend            | Express with test config                      |
+| Backend            | Fastify with test config                      |
 | Database           | PGlite (CI) / PostgreSQL (staging)            |
 | External services  | Mock adapters (SMS, WhatsApp, ZATCA in CI)    |
 | Browsers           | Chromium, Safari, Mobile Chrome, Mobile Safari |

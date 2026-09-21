@@ -63,7 +63,7 @@ Lighthouse CI runs automated audits against staging to measure Core Web Vitals (
 | Component | Staging Configuration |
 |-----------|----------------------|
 | Frontend | Vite production build served via CDN |
-| Backend | Express/Fastify on 2 instances (2 vCPU, 4GB RAM each) |
+| Backend | Fastify on 2 instances (2 vCPU, 4GB RAM each) |
 | Database | PostgreSQL 16 (4 vCPU, 16GB RAM, 100GB SSD) |
 | Connection pool | 20 connections per instance |
 | External services | ZATCA sandbox, SMS mock, payment gateway mock |
@@ -267,7 +267,7 @@ export function seedOrganization(orgIndex) {
     name: `Branch ${orgIndex}-${i}`,
     city: ['Riyadh', 'Jeddah', 'Dammam'][i],
   }));
-  // Generate users (14 roles per branch), customers, vehicles, job cards...
+  // Generate users (15 roles per branch), customers, vehicles, job cards...
   return { orgId, branches, users: [], customers: [], vehicles: [] };
 }
 ```

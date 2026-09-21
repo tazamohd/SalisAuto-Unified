@@ -214,7 +214,7 @@ Sprint 0 is a special sprint focused on infrastructure setup, not feature delive
 | React Router 7 routing skeleton               | Frontend    | 5      |
 | TanStack React Query setup                    | Frontend    | 3      |
 | i18n framework (EN/AR) scaffold               | Frontend    | 8      |
-| Express API scaffold + middleware              | Backend     | 5      |
+| Fastify API scaffold + middleware              | Backend     | 5      |
 | Drizzle ORM + PostgreSQL connection            | Backend     | 5      |
 | PGlite local dev environment                  | Backend     | 3      |
 | CI/CD pipeline (lint, test, build, deploy)     | DevOps      | 8      |

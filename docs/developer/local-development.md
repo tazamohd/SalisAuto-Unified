@@ -65,7 +65,7 @@ The project structure:
 ```
 /
   app/                  -- Frontend (React 18 + Vite 5.4 + TailwindCSS 3.4)
-  server/               -- Backend (Fastify + Drizzle ORM 0.36)
+  server/               -- Backend (Fastify + Drizzle ORM 0.45)
   packages/contract/    -- Shared types, RBAC matrix, validation schemas
   docs/                 -- Documentation
   project/              -- Design bundle (source of truth for generated data)
@@ -245,7 +245,7 @@ curl http://localhost:3001/ready    # Readiness probe (tests DB)
 > (`MIN_PASSWORD_LENGTH = 12`) — a real account could never register with it,
 > but it is what every doc here documents, so the script still sets it.
 
-The seed database includes accounts for all 14 roles. Default password: `salis1234`
+The seed database includes accounts for all 15 roles. Default password: `salis1234`
 
 | Role            | Email                        |
 |-----------------|------------------------------|

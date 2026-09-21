@@ -57,10 +57,10 @@ SALIS AUTO Platform
 
 | Attribute           | Description                                                           |
 |---------------------|-----------------------------------------------------------------------|
-| **Purpose**         | Secure user authentication and session management for all 14 roles    |
+| **Purpose**         | Secure user authentication and session management for all 15 roles    |
 | **Composition**     | Login form (EN/AR), JWT issuance, refresh token rotation, MFA, password reset, session management UI |
 | **Derivation**      | Epic E-01 (7 stories, 44 SP)                                         |
-| **Format**          | React components + Express API endpoints + PostgreSQL tables          |
+| **Format**          | React components + Fastify API endpoints + PostgreSQL tables          |
 | **Quality Criteria**| JWT follows RFC 7519; refresh rotation prevents replay; MFA via SMS OTP; +966 phone validation |
 | **Quality Method**  | Vitest unit tests (>= 80%); Supertest integration tests; Playwright E2E (login, token refresh, MFA) |
 | **Quality Tolerance**| Zero tolerance on auth bypass vulnerabilities                        |
@@ -70,9 +70,9 @@ SALIS AUTO Platform
 | Attribute           | Description                                                           |
 |---------------------|-----------------------------------------------------------------------|
 | **Purpose**         | Enforce role-based access control across all platform features        |
-| **Composition**     | 14 role definitions, 28 module mappings, JWT claim embedding, `can()` UI hook, API middleware, PostgreSQL RLS, 6 SoD pairs, 7 redaction rules, 8 data scopes |
+| **Composition**     | 15 role definitions, 28 module mappings, JWT claim embedding, `can()` UI hook, API middleware, PostgreSQL RLS, 6 SoD pairs, 7 redaction rules, 8 data scopes |
 | **Derivation**      | Epic E-02 (10 stories, 73 SP)                                        |
-| **Format**          | TypeScript role config, React hook, Express middleware, SQL RLS policies |
+| **Format**          | TypeScript role config, React hook, Fastify hooks, SQL RLS policies |
 | **Quality Criteria**| Triple-layer enforcement verified at each layer independently; tenant isolation confirmed by cross-tenant access test |
 | **Quality Method**  | Penetration test (manual); integration tests per role/scope combo; automated SoD verification |
 | **Quality Tolerance**| Zero tolerance on tenant data leaks; zero tolerance on SoD violations |
@@ -82,10 +82,10 @@ SALIS AUTO Platform
 | Attribute           | Description                                                           |
 |---------------------|-----------------------------------------------------------------------|
 | **Purpose**         | Development environment, build tooling, and deployment pipeline       |
-| **Composition**     | Vite 5.4 + React 18.3 scaffold, Express 4.21 API scaffold, Drizzle ORM 0.36 + PGlite local dev, GitHub Actions CI/CD, multi-tenant DB schema |
+| **Composition**     | Vite 5.4 + React 18.3 scaffold, Fastify 5 API scaffold, Drizzle ORM 0.45 + PGlite local dev, GitHub Actions CI/CD, multi-tenant DB schema |
 | **Derivation**      | Epic E-09 (10 stories, 61 SP)                                        |
 | **Format**          | Config files, pipeline YAML, TypeScript scaffolds                    |
-| **Quality Criteria**| CI runs in < 10 min; deploys to GitHub Pages/Vercel succeed; PGlite parity with PostgreSQL for schema |
+| **Quality Criteria**| CI runs in < 10 min; deploys to Vercel (GitHub Pages mirror) succeed; PGlite parity with PostgreSQL for schema |
 | **Quality Method**  | Pipeline execution audit; deployment smoke tests                      |
 | **Quality Tolerance**| +10% on CI time; zero tolerance on deployment failures               |
 
@@ -112,7 +112,7 @@ SALIS AUTO Platform
 | **Purpose**         | Manage the full workshop repair lifecycle from check-in to delivery   |
 | **Composition**     | Job card CRUD, 6-state lifecycle state machine (Check-In -> Inspection -> Estimate -> Repair -> QC -> Delivery), bay management dashboard, technician assignment, service type catalog, real-time job status board |
 | **Derivation**      | Epic E-03 (12 stories, 102 SP)                                       |
-| **Format**          | React screens (12+), Express APIs, PostgreSQL tables (jobs, bays, service_types) |
+| **Format**          | React screens (12+), Fastify APIs, PostgreSQL tables (jobs, bays, service_types) |
 | **Quality Criteria**| State machine enforces valid transitions only; audit log captures every transition; technician time logging accurate to the minute |
 | **Quality Method**  | Vitest for state machine logic; Playwright E2E for full lifecycle; manual testing with Service Advisor and Technician roles |
 | **Quality Tolerance**| Zero tolerance on invalid state transitions; <= 2s page load on job status board |
@@ -124,7 +124,7 @@ SALIS AUTO Platform
 | **Purpose**         | Maintain customer and vehicle records with Saudi-specific validations |
 | **Composition**     | Customer CRUD, vehicle CRUD, Saudi plate format validation, +966 phone validation, VIN decoder, service history timeline, customer-vehicle M:N linking, merge/dedup utility |
 | **Derivation**      | Epic E-04 (7 stories, 44 SP)                                         |
-| **Format**          | React screens (8+), Express APIs, PostgreSQL tables (customers, vehicles, customer_vehicles) |
+| **Format**          | React screens (8+), Fastify APIs, PostgreSQL tables (customers, vehicles, customer_vehicles) |
 | **Quality Criteria**| Saudi plate regex matches all valid formats; +966 validation rejects invalid numbers; service history correctly aggregates across vehicles |
 | **Quality Method**  | Unit tests for validation regex; integration tests for CRUD + search; UAT with Receptionist role |
 | **Quality Tolerance**| Zero false negatives on valid Saudi plates                           |
@@ -136,7 +136,7 @@ SALIS AUTO Platform
 | **Purpose**         | Invoice management with ZATCA Phase 2 e-invoicing compliance         |
 | **Composition**     | Invoice schema (halala integer storage), invoice generation from estimates, ZATCA XML builder (UBL 2.1), QR code generator (TLV encoding), hash chain for invoice sequence, ZATCA API integration (clearance + reporting), payment recording (4 methods), receipt printing (bilingual), credit note workflow, VAT 15% engine |
 | **Derivation**      | Epic E-05 (10 stories, 81 SP)                                        |
-| **Format**          | React screens (15+), Express APIs, PostgreSQL tables, XML templates  |
+| **Format**          | React screens (15+), Fastify APIs, PostgreSQL tables, XML templates  |
 | **Quality Criteria**| All monetary arithmetic uses integer halalas with zero floating-point operations; ZATCA XML validates against official schema; QR code TLV matches ZATCA specification; hash chain is tamper-evident |
 | **Quality Method**  | ZATCA sandbox API validation (nightly); Vitest for halala arithmetic edge cases; manual audit of XML against ZATCA spec; Playwright E2E for invoice-to-payment flow |
 | **Quality Tolerance**| Zero tolerance on ZATCA validation errors; zero tolerance on rounding errors |

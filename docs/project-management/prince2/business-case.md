@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary
 
-SALIS AUTO addresses a critical gap in Saudi Arabia's automotive aftermarket: the absence of a unified, ZATCA-compliant, bilingual workshop management platform. The project delivers a multi-tenant SaaS solution covering 13 operational domains, serving 14 user roles through 191+ screens, with full Arabic RTL support. This business case demonstrates that the investment is justified by regulatory compliance necessity, operational efficiency gains, and a growing addressable market.
+SALIS AUTO addresses a critical gap in Saudi Arabia's automotive aftermarket: the absence of a unified, ZATCA-compliant, bilingual workshop management platform. The project delivers a multi-tenant SaaS solution covering 13 operational domains, serving 15 user roles through the registered screens (count in `project-control/MASTER_REGISTRY.json`), with full Arabic RTL support. This business case demonstrates that the investment is justified by regulatory compliance necessity, operational efficiency gains, and a growing addressable market.
 
 ---
 
@@ -38,7 +38,7 @@ ZATCA Phase 2 e-invoicing is mandatory for businesses above the revenue threshol
 
 - **First-mover:** No competitor offers integrated ZATCA Phase 2 + workshop lifecycle + customer e-signature in a single platform.
 - **Localization depth:** Full Arabic RTL (not just translated labels), Saudi license plates, +966 phone validation, SAR halala-precision arithmetic.
-- **Role coverage:** 14 roles from Owner/CEO down to Customer, each with tailored screens and data scopes.
+- **Role coverage:** 15 roles from Owner/CEO down to Customer, each with tailored screens and data scopes.
 
 ---
 
@@ -111,7 +111,7 @@ ZATCA Phase 2 e-invoicing is mandatory for businesses above the revenue threshol
 |-----------------------------|--------------------|--------------------------------------------|
 | Development team (52 weeks) | 1,200,000          | 6 devs + 1 QA + 1 SM + 1 PM (avg rates)   |
 | ZATCA specialist            | 120,000            | Part-time consultant for 6 months          |
-| Arabic translation/review   | 45,000             | Native speaker review of all 191+ screens  |
+| Arabic translation/review   | 45,000             | Native speaker review of all registered screens  |
 | UX/UI design                | 150,000            | Design system, prototypes, RTL adaptation  |
 | Security audit              | 60,000             | Penetration test + OWASP assessment        |
 | ZATCA certification         | 30,000             | Sandbox + production certification fees    |

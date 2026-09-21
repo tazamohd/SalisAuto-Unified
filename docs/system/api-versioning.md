@@ -250,7 +250,7 @@ Each API version maintains a changelog following Keep a Changelog format:
 - Initial release of 21 collection endpoints
 - ZATCA Phase 2 e-invoice generation
 - Multi-tenant org_id isolation
-- 14-role RBAC enforcement
+- 15-role RBAC enforcement
 
 ### Endpoints
 - GET/POST /api/v1/vehicles

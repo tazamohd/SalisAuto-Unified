@@ -26,8 +26,10 @@ question below is tracked here instead.
    whether one is required and, if so, name and contact details to publish.
 3. **Hosting region and sub-processors.** The Privacy Policy's "International data
    transfers" clause is written generically because no confirmed hosting region or
-   sub-processor list exists in this repository. `vercel.json`/`netlify.toml` show Vercel
-   and Netlify as build targets, but neither confirms a specific data-residency region.
+   sub-processor list exists in this repository. `vercel.json` shows Vercel as the
+   frontend build target (Netlify was retired; `netlify.toml` no longer exists), and
+   the API and database have no production environment yet, so no data-residency
+   region is confirmed for any tier.
    Needed: confirmed hosting region(s) for production data, and the list of
    sub-processors (payment gateways, SMS/WhatsApp provider, email provider, cloud
    storage) so the transfer clause can name them and describe the actual safeguards in

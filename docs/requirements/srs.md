@@ -31,7 +31,7 @@ This Software Requirements Specification defines the functional and non-function
 
 ### 1.2 Scope
 
-SALIS AUTO manages the full lifecycle of automotive workshop operations: vehicle check-in, multi-point inspection, estimate approval, repair execution, quality control, delivery, invoicing, and payment collection. Beyond workshop operations, the platform provides CRM and marketing, inventory and procurement, HR and payroll, AI-assisted diagnostics, a call center module, self-service portals for customers, technicians, and suppliers, and comprehensive reporting. The system supports 191+ screens across 13 functional domains, 14 user roles, and bilingual EN/AR operation with full RTL layout.
+SALIS AUTO manages the full lifecycle of automotive workshop operations: vehicle check-in, multi-point inspection, estimate approval, repair execution, quality control, delivery, invoicing, and payment collection. Beyond workshop operations, the platform provides CRM and marketing, inventory and procurement, HR and payroll, AI-assisted diagnostics, a call center module, self-service portals for customers, technicians, and suppliers, and comprehensive reporting. The system supports the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), 15 user roles, and bilingual EN/AR operation with full RTL layout.
 
 ### 1.3 Definitions, Acronyms, and Abbreviations
 
@@ -115,7 +115,7 @@ SALIS AUTO is a self-contained, multi-tenant SaaS platform. It is not a replacem
 ┌──────┴──────────────────────────────────────────────────┐
 │                  SALIS AUTO Frontend                     │
 │  React 18 SPA | TypeScript | Vite | TailwindCSS         │
-│  191+ screens | EN/AR RTL | 14-role RBAC                │
+│  Screens per MASTER_REGISTRY | EN/AR RTL | 15-role RBAC │
 │  Shells: AppShell | CustomerAppShell (430px) | AuthLayout│
 └─────────────────────────────────────────────────────────┘
 ```
@@ -124,7 +124,7 @@ SALIS AUTO is a self-contained, multi-tenant SaaS platform. It is not a replacem
 
 ### 2.2 Product Functions
 
-The platform is organized into 13 functional domains:
+The platform is organized into 13 functional domains in this requirements view (the implementation's capability map has 18 domains; see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md`):
 
 | #  | Domain                 | Custom Screens | Feature Screens | Total  |
 |----|------------------------|----------------|-----------------|--------|
@@ -145,7 +145,7 @@ The platform is organized into 13 functional domains:
 
 ### 2.3 User Classes and Characteristics
 
-The system defines 14 roles. Each role has a defined scope, approval ceiling in SAR, and characteristic usage pattern.
+The system defines 15 roles (14 business roles plus the `test` QA role; generated matrix in `docs/19_SECURITY/RBAC_MATRIX.md`). Each role has a defined scope, approval ceiling in SAR, and characteristic usage pattern.
 
 | Role ID      | Label               | Scope     | SAR Ceiling | Usage Frequency | Primary Activities                                    |
 |--------------|---------------------|-----------|-------------|-----------------|-------------------------------------------------------|
@@ -182,7 +182,7 @@ The system defines 14 roles. Each role has a defined scope, approval ceiling in 
 | Frontend Framework | React 18.3.1 SPA, TypeScript 5.7, Vite 5.4, TailwindCSS 3.4 |
 | API Style          | REST under `/api/v1`, JSON request/response bodies            |
 | Authentication     | JWT (HS256), 15-min access tokens, 30-day refresh tokens      |
-| ORM                | Drizzle ORM 0.36 — parameterized queries only, no raw SQL     |
+| ORM                | Drizzle ORM 0.45 — parameterized queries only, no raw SQL     |
 | Currency           | All monetary values as integer halalas (bigint); 1 SAR = 100 halalas |
 | IDs                | ULID (varchar(26)) for all primary keys                       |
 | Hosting Region     | Kingdom of Saudi Arabia — data residency required             |
@@ -309,14 +309,14 @@ The system defines 14 roles. Each role has a defined scope, approval ceiling in 
 | ID          | Requirement                    | Priority | Acceptance Criteria                                                                                    |
 |-------------|--------------------------------|----------|--------------------------------------------------------------------------------------------------------|
 | FR-SYS-062 | User CRUD                      | Must     | Users with email (unique per org), name (EN/AR), role (one of 14), password_hash (Argon2id), status (active/inactive/locked). `users_org_email_idx` enforces per-org uniqueness. |
-| FR-SYS-063 | Role Management                | Must     | 28 RBAC modules, 6 actions (v/c/e/d/a/x). Permission matrix in `@salis/contract` shared by frontend and backend. Roles are system-defined (not user-customizable in v1). |
+| FR-SYS-063 | Role Management                | Must     | 32 RBAC modules, 6 actions (v/c/e/d/a/x). Permission matrix in `@salis/contract` shared by frontend and backend. Roles are system-defined (not user-customizable in v1). |
 | FR-SYS-064 | Branch Management              | Must     | Branches with name (EN/AR), city, is_main flag. Branch scoping: users with `branch` scope see only their branch's data. |
 | FR-SYS-065 | Organization Settings          | Must     | Organization profile (name, VAT number, CR number), notification preferences, default formatting, integration configuration. |
 | FR-SYS-066 | Audit Log                      | Must     | Append-only audit trail. Database trigger refuses UPDATE/DELETE. Fields: actor_id, actor_role, action (18 types), entity, entity_id, before/after JSON, reason, source, request_id, ip, user_agent, timestamp. Same-transaction writes. Credential scrubbing via `scrub()`. |
 | FR-SYS-067 | Feature Flags                  | Should   | Feature-level configuration for progressive rollout. OEM integrations, system integrations gated on settings module. |
 | FR-SYS-068 | Approval Inbox                 | Must     | Centralized approval queue (gated on `approvals` module). Roles with `a` grant can view and act on pending approvals. Amount-based routing with ceiling checks. |
 | FR-SYS-069 | Backup and Recovery            | Should   | Backup management screen (gated on `settings`). Database backup scheduling and restore capabilities. |
-| FR-SYS-070 | Subscription Management        | Should   | Organization plan management: starter, business, enterprise tiers. Concurrent user limits per tier (25/100/500). |
+| FR-SYS-070 | Subscription Management        | Should   | Organization plan management: starter, business, enterprise tiers. Concurrent user limits per tier (25/100/500). The `business` tier is the one marketed as "Professional" in `docs/marketing/pricing-guide.md`. |
 
 ### 3.10 Authentication
 
@@ -483,7 +483,7 @@ The system defines 14 roles. Each role has a defined scope, approval ceiling in 
 
 | ID        | Requirement                                    | Detail                                                    |
 |-----------|------------------------------------------------|-----------------------------------------------------------|
-| NFR-044   | WCAG 2.1 AA conformance                        | All 191+ screens. Level AAA stretch goal for critical workflows. |
+| NFR-044   | WCAG 2.1 AA conformance                        | all registered screens. Level AAA stretch goal for critical workflows. |
 | NFR-045   | ARIA patterns                                  | Implemented: tablist/tab/tabpanel, aria-current="step", radiogroup, table roles, dialog, alert, status, searchbox, pagination. |
 | NFR-046   | Keyboard navigation                            | All interactive elements focusable. Focus order follows visual order in both LTR/RTL. Modal/drawer focus trapping. Skip links. |
 | NFR-047   | Screen reader support                          | Proper heading hierarchy. Landmark regions (main, nav, aside). Form labels via htmlFor. aria-sort on tables. aria-invalid on errors. `lang` attribute for bilingual content. |
@@ -590,7 +590,7 @@ The database contains 50+ tables organized across domains. All tables use ULID p
 
 ### Appendix A — RBAC Permission Matrix
 
-The complete 14-role x 28-module permission matrix is maintained in `app/src/data/generated/rbac.ts` and documented in the [RBAC Matrix Reference](./rbac-matrix.md).
+The complete 15-role x 32-module permission matrix is maintained in `app/src/data/generated/rbac.ts` and documented in the [RBAC Matrix Reference](./rbac-matrix.md).
 
 **Grant Alphabet:**
 
@@ -603,7 +603,7 @@ The complete 14-role x 28-module permission matrix is maintained in `app/src/dat
 | a    | approve | Approve/reject with ceiling check              |
 | x    | export  | Export data to CSV                             |
 
-**28 Modules:** dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, ai, admin, settings, audit, network.
+**32 Modules:** listed, with every grant cell, in `docs/19_SECURITY/RBAC_MATRIX.md`, generated from `packages/contract/src/rbac.ts`.
 
 **Approval Ceilings:**
 
@@ -701,7 +701,7 @@ Key domain terms:
 
 **RBAC Source of Truth:**
 
-- `app/src/data/generated/rbac.ts` — 14 roles, 28 modules, 6 actions, 6 SOD pairs, 7 field-redaction rules
+- `packages/contract/src/rbac.ts` (source) and `docs/19_SECURITY/RBAC_MATRIX.md` (generated view) — 15 roles, 32 modules, 6 actions, 6 SOD pairs, 7 field-redaction rules
 
 ---
 

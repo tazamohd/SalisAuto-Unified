@@ -1,8 +1,12 @@
 # RBAC Matrix
 
-Complete Role-Based Access Control reference for SALIS AUTO. 14 roles, 28 modules, 5 permission actions, 8 data scopes.
+Role-Based Access Control reference for SALIS AUTO: 15 roles (14 business roles plus the `test` QA role), 32 modules, 6 grant letters, 8 data scopes.
 
 ---
+
+## The permission matrix lives in one place
+
+The grant table that used to be copied into this page is **generated** from `packages/contract/src/rbac.ts` into [`docs/19_SECURITY/RBAC_MATRIX.md`](../../19_SECURITY/RBAC_MATRIX.md) and diffed against the code in CI. This page no longer carries a second copy: the hand-maintained copy had drifted (it listed five grant letters, called `x` delete, and disagreed with the code on the `dashboard` row). Read the generated matrix for who may do what.
 
 ## Permission Action Codes
 
@@ -11,45 +15,9 @@ Complete Role-Based Access Control reference for SALIS AUTO. 14 roles, 28 module
 | `v` | View | Read access to list and detail screens |
 | `c` | Create | Create new records |
 | `e` | Edit | Modify existing records |
-| `x` | Delete | Soft-delete records (set `deleted_at`) |
+| `d` | Delete | Soft-delete records (set `deleted_at`) |
 | `a` | Approve | Approve items (estimates, POs, expenses, leave requests) |
-
-A dot (.) in the matrix means no access to that module.
-
----
-
-## Full Permission Matrix
-
-| Module | owner | superadmin | manager | advisor | technician | qc | parts | accountant | hr | frontdesk | callcenter | procurement | supplier | customer |
-|--------|-------|------------|---------|---------|------------|-----|-------|------------|-----|-----------|------------|-------------|----------|----------|
-| accounting | vax | v | vx | . | . | . | . | vcedax | . | . | . | . | . | . |
-| admin | vcedax | vcedax | v | . | . | . | . | . | . | . | . | . | . | . |
-| ai | vcedax | vcedax | vce | v | . | . | . | v | . | . | . | . | . | . |
-| appointments | vcedax | v | vcedax | vced | v | . | . | . | . | vced | vced | . | . | . |
-| approvals | vax | vx | vax | va | . | . | va | vax | va | . | . | vax | . | . |
-| audit | vx | vx | vx | . | . | . | . | vx | . | . | . | . | . | . |
-| callcenter | vx | v | vx | v | . | . | . | . | . | v | vcedx | . | . | . |
-| crm | vcedax | v | vcedx | vce | . | . | . | . | . | . | vced | . | . | . |
-| customers | vcedax | v | vcedx | vce | v | . | . | vx | . | vce | vce | . | . | . |
-| dashboard | vx | vx | vx | v | v | v | v | vx | v | v | v | v | . | . |
-| estimates | vcedax | v | vceax | vce | v | . | v | vx | . | v | v | . | . | . |
-| execreports | vx | vx | vx | . | . | . | . | vx | . | . | . | . | . | . |
-| hr | vcedax | v | vx | . | . | . | . | vx | vcedax | . | . | . | . | . |
-| inventory | vcedax | v | vcedax | v | v | . | vcedax | vx | . | . | . | vcex | . | . |
-| invoices | vcedax | v | vceax | vc | . | . | . | vcedax | . | vc | v | . | . | . |
-| jobcards | vcedax | v | vcedax | vcea | ve | va | v | vx | . | vc | v | . | . | . |
-| kiosk | v | v | v | v | . | . | . | . | . | vcex | v | . | . | . |
-| network | vcedax | v | vcedx | . | . | . | vced | . | . | . | . | vcedax | vce | . |
-| payments | vcedax | v | vcax | vc | . | . | . | vcedax | . | vc | . | . | . | . |
-| portalcustomer | v | v | v | v | . | . | . | . | . | v | v | . | . | vx |
-| portalprocure | v | v | v | . | . | . | v | v | . | . | . | vx | . | . |
-| portalsupplier | v | v | v | . | . | . | v | . | . | . | . | v | vx | . |
-| portaltech | v | v | v | v | vx | vx | . | . | . | . | . | . | . | . |
-| procurement | vcedax | v | vcax | . | . | . | vc | vax | . | . | . | vcedax | v | . |
-| reports | vx | vx | vx | v | . | v | vx | vx | vx | . | . | vx | . | . |
-| settings | vcedax | vcedax | ve | . | . | . | . | . | . | . | . | . | . | . |
-| technicians | vcedax | v | vcedax | v | v | v | . | . | vcedx | v | . | . | . | . |
-| vehicles | vcedax | v | vcedx | vce | v | v | . | v | . | vce | v | . | . | . |
+| `x` | Export | Export data (CSV, reports). **`x` is export, not delete.** |
 
 ---
 

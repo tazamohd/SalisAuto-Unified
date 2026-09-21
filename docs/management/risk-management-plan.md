@@ -15,7 +15,7 @@
 
 This plan establishes the risk governance framework for the SALIS AUTO multi-tenant
 automotive workshop management platform. It covers all risks across the 13 operational
-domains, 191+ screens, 14 RBAC roles, and 28 permission modules, with particular focus
+domains, the registered screens (count in `project-control/MASTER_REGISTRY.json`), 15 RBAC roles, and 32 permission modules, with particular focus
 on ZATCA Phase 2 compliance obligations and PDPL data protection requirements in Saudi
 Arabia. The plan applies from project inception through ongoing operations.
 
@@ -100,7 +100,7 @@ risks (customer responsibility).
 - Service disruption during deployment or migration
 - Third-party vendor failure or discontinuation
 - Inadequate Arabic/RTL localization causing user errors
-- Training gaps across 14 user roles
+- Training gaps across 15 user roles
 
 ### 4.5 Market Risks
 - Competitor entry by international workshop management platforms
@@ -237,7 +237,7 @@ risks (customer responsibility).
 | Action                                          | Timeline     | Owner          |
 |-------------------------------------------------|--------------|----------------|
 | Monthly NPS and CSAT tracking per tenant         | Monthly      | Product Owner  |
-| Implement in-app onboarding for all 14 roles     | Sprint 6     | UX Lead        |
+| Implement in-app onboarding for all 15 roles     | Sprint 6     | UX Lead        |
 | Churn risk scoring based on usage analytics      | Sprint 8     | CTO            |
 | Customer success check-ins at 30/60/90 days      | Operational  | Account Manager|
 
@@ -247,7 +247,7 @@ risks (customer responsibility).
 |-------------------------------------------------|--------------|----------------|
 | Automated Playwright visual regression for RTL   | Sprint 2     | QA Lead        |
 | Native Arabic reviewer for all UI strings        | Continuous   | UX Lead        |
-| RTL-specific test suite covering 191+ screens    | Sprint 3     | QA Lead        |
+| RTL-specific test suite covering every registered screen    | Sprint 3     | QA Lead        |
 | Bidirectional text handling in financial documents| Sprint 2     | Lead Developer |
 
 ### 6.10 RSK-020: Micro-workshop Digital Adoption Resistance (Score: 9)
@@ -337,7 +337,7 @@ and crisis management procedures documented in the
 ## 11. Segregation of Duties (SOD) Risk Controls
 
 To prevent collusion and fraud, the following SOD pairs are enforced in the RBAC
-matrix across the 14 roles and 28 modules:
+matrix across the 15 roles and 32 modules:
 
 | SOD Pair                                 | Role A             | Role B               | Enforcement                  |
 |------------------------------------------|--------------------|-----------------------|------------------------------|

@@ -15,7 +15,7 @@
 
 The Customer Service department manages all post-sale support, customer success, and retention activities for SALIS AUTO platform tenants. The department ensures that every tenant achieves full value from the platform through proactive onboarding, responsive support, and continuous engagement.
 
-Operating across the platform's 13 domains, 191+ screens, and 28 RBAC modules, the CS team supports all 14 user roles with tiered service levels aligned to each customer's subscription plan. The department serves as the primary feedback channel between customers and the IT/Product teams, driving platform improvements based on real usage data.
+Operating across the platform's 18 capability domains, every registered screen, and 32 RBAC modules, the CS team supports all 15 user roles with tiered service levels aligned to each customer's subscription plan. The department serves as the primary feedback channel between customers and the IT/Product teams, driving platform improvements based on real usage data.
 
 **Primary Responsibilities:**
 - Technical support across all subscription tiers

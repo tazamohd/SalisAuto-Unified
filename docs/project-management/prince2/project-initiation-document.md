@@ -19,11 +19,11 @@ SALIS AUTO -- Multi-Tenant Automotive Workshop Management Platform
 
 ### 1.2 Project Objectives
 
-Deliver a bilingual (EN/AR), ZATCA Phase 2 compliant, multi-tenant SaaS platform that manages the full automotive workshop lifecycle across 13 domains, serving 14 roles through 191+ screens, targeting Saudi Arabian workshops.
+Deliver a bilingual (EN/AR), ZATCA Phase 2 compliant, multi-tenant SaaS platform that manages the full automotive workshop lifecycle across 13 domains, serving 15 roles through the registered screens (count in `project-control/MASTER_REGISTRY.json`), targeting Saudi Arabian workshops.
 
 ### 1.3 Project Scope
 
-**In scope:** 13 domains (Workshop, Registry, Finance, Accounting, CRM & Marketing, Administration, Authentication, AI Platform, Parts & Inventory, Call Center, Reports & Analytics, Team & HR, Portals), ZATCA Phase 2 e-invoicing, customer e-signature approval, multi-tenant architecture, RBAC with 28 modules, notification fan-out (5 channels).
+**In scope:** 13 domains (Workshop, Registry, Finance, Accounting, CRM & Marketing, Administration, Authentication, AI Platform, Parts & Inventory, Call Center, Reports & Analytics, Team & HR, Portals), ZATCA Phase 2 e-invoicing, customer e-signature approval, multi-tenant architecture, RBAC with 32 modules, notification fan-out (5 channels).
 
 **Out of scope:** Native mobile apps, OEM DMS integration, payroll bank disbursement, multi-currency, offline/PWA mode.
 
@@ -55,14 +55,14 @@ Hybrid approach combining PRINCE2 stage-gate governance with Agile/Scrum executi
 | Frontend   | React 18.3 + TypeScript 5.7 + Vite 5.4 + TailwindCSS 3.4 |
 | Routing    | React Router 7                                        |
 | State      | TanStack React Query (server state), React Context (UI state) |
-| Backend    | Express 4.21 + TypeScript                             |
-| ORM        | Drizzle ORM 0.36                                      |
+| Backend    | Fastify 5 + TypeScript                             |
+| ORM        | Drizzle ORM 0.45                                      |
 | Database   | PostgreSQL (production), PGlite (local development)   |
 | Auth       | JWT with refresh token rotation                       |
 | i18n       | EN/AR with RTL support (TailwindCSS RTL plugin)       |
 | Testing    | Vitest (unit), Supertest (integration), Playwright (E2E) |
 | CI/CD      | GitHub Actions                                        |
-| Hosting    | GitHub Pages / Vercel (frontend SPA)                 |
+| Hosting    | Vercel (GitHub Pages mirror) (frontend SPA)                 |
 
 ### 2.3 Multi-Tenancy Architecture
 
@@ -93,7 +93,7 @@ Responsible for day-to-day management, progress reporting, risk management, and 
 | Team                 | Members | Focus                                    |
 |----------------------|---------|------------------------------------------|
 | Frontend             | 3 devs  | React, TypeScript, RTL, i18n, a11y       |
-| Backend              | 3 devs  | Express, Drizzle, PostgreSQL, ZATCA      |
+| Backend              | 3 devs  | Fastify, Drizzle, PostgreSQL, ZATCA      |
 | QA                   | 1       | Test strategy, automation, UAT coord     |
 | UX/UI Design         | 1       | Design system, prototypes, RTL audit     |
 | Scrum Master         | 1       | Ceremony facilitation, impediment removal|
@@ -152,7 +152,7 @@ Each stage boundary requires a formal gate review before proceeding:
 | Performance             | P95 API < 500ms; Lighthouse >= 80                    |
 | Accessibility           | WCAG 2.1 AA                                         |
 | i18n completeness       | 100% EN/AR key coverage                             |
-| RTL correctness         | Visual regression pass for all 191+ screens          |
+| RTL correctness         | Visual regression pass for all registered screens          |
 | Test coverage           | >= 80% unit, >= 70% integration, 100% critical E2E  |
 
 ### 5.2 Quality Methods

@@ -16,7 +16,7 @@
 This plan governs all system-to-system integrations for the SALIS AUTO
 platform. It defines the architecture, protocols, testing strategy, and
 operational monitoring for every external system that connects to the
-platform's 13 operational domains, 191+ screens, and 28 RBAC modules.
+platform's 13 operational domains, the registered screens (count in `project-control/MASTER_REGISTRY.json`), and 32 RBAC modules.
 
 ### 1.1 Objectives
 
@@ -52,7 +52,7 @@ circuit breaking, and tenant-scoped configuration.
 
 | Component            | Technology          | Purpose                        |
 |----------------------|---------------------|--------------------------------|
-| API Gateway          | Express middleware  | Rate limiting, auth, routing   |
+| API Gateway          | Fastify hooks  | Rate limiting, auth, routing   |
 | Message Queue        | Redis / Bull        | Async processing, retry logic  |
 | Circuit Breaker      | Custom middleware   | Failure isolation              |
 | Event Bus            | Internal pub/sub    | Decoupled integration events   |
@@ -372,7 +372,7 @@ queue depth, circuit breaker state history, certificate expiry countdown.
 - All API keys and secrets stored in environment variables, never in code;
   production credentials rotated quarterly
 - Separate credentials per environment (dev, staging, production)
-- Access to credentials restricted to DevOps role (1 of 14 RBAC roles)
+- Access to credentials restricted to DevOps role (1 of 15 RBAC roles)
 - All integration traffic over TLS 1.3; certificate pinning for ZATCA
 - Webhook payloads validated against provider signatures
 - Each tenant's integration credentials stored in tenant-scoped config;
