@@ -42,8 +42,8 @@ This document defines the go-to-market (GTM) strategy for SALIS AUTO, a multi-te
 | Differentiator                        | Detail                                      |
 |---------------------------------------|----------------------------------------------|
 | ZATCA Phase 2 native compliance       | Built-in e-invoicing with VAT 15%            |
-| Full bilingual EN/AR with RTL         | 191+ screens, all 13 domains                 |
-| 14-role RBAC with SAR limits          | Granular financial controls per role          |
+| Full bilingual EN/AR with RTL         | every registered screen, all 13 domains                 |
+| 15-role RBAC with SAR limits          | Granular financial controls per role          |
 | Complete workshop lifecycle           | Check-In through Delivery, single platform   |
 | Multi-tenant architecture             | Isolated data, shared infrastructure savings |
 

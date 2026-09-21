@@ -8,7 +8,7 @@ Organized by audience: General, Workshop Staff, Finance, Admin, Technical, and C
 
 ### What is SALIS AUTO?
 
-SALIS AUTO is a multi-tenant automotive workshop management platform built for Saudi Arabia. It covers the full lifecycle of vehicle service — from appointment booking through check-in, inspection, estimation, repair, quality control, delivery, invoicing, and payment collection. It supports 14 user roles, 28 RBAC modules, and 191+ screens across 13 domains, with bilingual English/Arabic support, RTL layout, and ZATCA e-invoicing compliance.
+SALIS AUTO is a multi-tenant automotive workshop management platform built for Saudi Arabia. It covers the full lifecycle of vehicle service — from appointment booking through check-in, inspection, estimation, repair, quality control, delivery, invoicing, and payment collection. It supports 15 user roles, 32 RBAC modules, and the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), with bilingual English/Arabic support, RTL layout, and ZATCA e-invoicing compliance.
 
 ### How do I log in?
 

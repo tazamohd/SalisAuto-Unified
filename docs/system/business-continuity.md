@@ -188,9 +188,9 @@ Saudi regulations may require certain data categories to remain within the Kingd
 | Component          | Primary Location       | Secondary Location     |
 |--------------------|------------------------|------------------------|
 | Frontend (SPA)     | Vercel Edge (global CDN)| GitHub Pages (global CDN) |
-| Backend API        | AWS ME (Bahrain)       | Future: STC Cloud (KSA)|
-| PostgreSQL         | AWS RDS (Bahrain)      | Read replica (same region) |
-| Backups            | AWS S3 (Bahrain)       | Cross-region copy (future) |
+| Backend API        | Not yet provisioned (target: GCC region) | Not yet provisioned |
+| PostgreSQL         | Not yet provisioned (Neon intended, see vendor plan) | Not yet provisioned |
+| Backups            | Not yet provisioned    | Not yet provisioned    |
 | Monitoring         | Sentry (US/EU)         | --                     |
 
 ---

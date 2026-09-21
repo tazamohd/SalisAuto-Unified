@@ -71,7 +71,7 @@ This document provides a domain-by-domain feature overview of the SALIS AUTO pla
 | Feature                    | Description                                                          |
 |----------------------------|----------------------------------------------------------------------|
 | Multi-Tenant Configuration | Organization → Branch → User hierarchy with tenant-specific branding, settings, and data isolation via PostgreSQL RLS. |
-| Role & Permission Mgmt    | 14 pre-built roles across 28 RBAC modules. Custom role creation with granular permission assignment per module and action. |
+| Role & Permission Mgmt    | 14 pre-built roles across 32 RBAC modules. Custom role creation with granular permission assignment per module and action. |
 | System Settings            | Branch-level configuration for working hours, bay count, labor rates, tax settings, and notification preferences. |
 | Audit Logging              | Comprehensive audit trail of all data changes with user, timestamp, before/after values, and IP address. |
 

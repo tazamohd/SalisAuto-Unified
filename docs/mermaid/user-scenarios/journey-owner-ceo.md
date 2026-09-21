@@ -1,6 +1,6 @@
 # Owner / CEO Journey
 
-The Owner (or Super Admin) sits at the top of SALIS AUTO's 14-role hierarchy: unlimited approval ceiling, cross-branch visibility, and the only role that can touch tenant-wide configuration (pricing, feature flags, role definitions). Their primary scenario is daily strategic oversight -- scanning organization-wide KPIs, clearing the highest-value approvals, and comparing branch performance -- rather than hands-on workshop operations.
+The Owner (or Super Admin) sits at the top of SALIS AUTO's 15-role hierarchy: unlimited approval ceiling, cross-branch visibility, and the only role that can touch tenant-wide configuration (pricing, feature flags, role definitions). Their primary scenario is daily strategic oversight -- scanning organization-wide KPIs, clearing the highest-value approvals, and comparing branch performance -- rather than hands-on workshop operations.
 
 ## Primary Scenario: Daily Strategic Oversight
 
@@ -17,7 +17,7 @@ flowchart TD
     Decision -->|"Always yes -- unlimited SAR"| Approve["Approve / Reject"]
     Approve --> AuditLog["Audit Trail updated"]
 
-    Strategic --> Roles["Role Management\nCreate / modify all 14 roles"]
+    Strategic --> Roles["Role Management\nCreate / modify all 15 roles"]
     Strategic --> Branches["Branch Management\nAdd branch, assign manager"]
 
     BI --> Reports["Executive / Operational / Workshop Reports"]
@@ -40,4 +40,4 @@ flowchart TD
     OwnerApprove --> Proceed["Job / PO proceeds"]
 ```
 
-**Owner-exclusive capabilities** (unavailable to any other role, including Super Admin for tenant config): unlimited approvals, cross-branch aggregated view, tenant configuration (feature flags, pricing, branding), full role management across all 14 roles, and full audit-trail/compliance access.
+**Owner-exclusive capabilities** (unavailable to any other role, including Super Admin for tenant config): unlimited approvals, cross-branch aggregated view, tenant configuration (feature flags, pricing, branding), full role management across all 15 roles, and full audit-trail/compliance access.

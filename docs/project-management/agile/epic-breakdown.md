@@ -66,7 +66,7 @@ This document decomposes each of the 13 domain epics (plus infrastructure) into 
 ### Feature F-02.1: Role & Permission Schema
 | Story ID | Title                                   | Points | Priority |
 |----------|-----------------------------------------|--------|----------|
-| RBAC-001 | 14-role schema with 28 module mappings  | 8      | Must     |
+| RBAC-001 | 15-role schema with 28 module mappings  | 8      | Must     |
 | RBAC-002 | Permission seed data and migration      | 5      | Must     |
 | RBAC-010 | Role management UI                      | 5      | Should   |
 
@@ -240,7 +240,7 @@ This document decomposes each of the 13 domain epics (plus infrastructure) into 
 ### Feature F-09.2: Backend Foundation
 | Story ID | Title                                   | Points | Priority |
 |----------|-----------------------------------------|--------|----------|
-| INF-005  | Express API scaffold + middleware       | 5      | Must     |
+| INF-005  | Fastify API scaffold + middleware       | 5      | Must     |
 | INF-006  | Drizzle ORM + PostgreSQL connection     | 5      | Must     |
 | INF-007  | PGlite local dev environment            | 3      | Must     |
 | INF-010  | Multi-tenant schema design              | 8      | Must     |

@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-The SALIS AUTO backend is a Fastify application written in TypeScript, using Drizzle ORM 0.36 over PostgreSQL. It serves a multi-tenant REST API under the `/api/v1` prefix, enforcing tenant isolation through PostgreSQL row-level security (RLS), RBAC permission checks, and an append-only audit trail on every mutation.
+The SALIS AUTO backend is a Fastify application written in TypeScript, using Drizzle ORM 0.45 over PostgreSQL. It serves a multi-tenant REST API under the `/api/v1` prefix, enforcing tenant isolation through PostgreSQL row-level security (RLS), RBAC permission checks, and an append-only audit trail on every mutation.
 
 ## 2. Server Structure
 

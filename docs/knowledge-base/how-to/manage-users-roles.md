@@ -50,7 +50,7 @@ Step-by-step guide for creating, editing, and managing user accounts and their r
 
 ---
 
-## Understanding the 14 Roles
+## Understanding the 15 Roles
 
 Each role has a default data scope that determines what data the user can see:
 

@@ -37,7 +37,7 @@ Key requirements driving the multi-tenancy design:
 4. **Branch sub-scoping**: Within an organization, certain roles (branch manager,
    service advisor, technician, receptionist) should see only data from their
    assigned branch, not all branches in the organization.
-5. **14-role RBAC with data scopes**: Roles define 6 distinct data scopes (`all`,
+5. **15-role RBAC with data scopes**: Roles define 6 distinct data scopes (`all`,
    `platform`, `branch`, `own`, `external`, `self`) that layer on top of tenant
    isolation (see [RBAC Definition](../../../app/src/data/generated/rbac.ts)).
 
@@ -122,9 +122,9 @@ Tables in the `OWNED_TABLES` set apply additional RLS narrowing under
 | `crm_tasks`    | `created_by`        | Agent sees own CRM tasks             |
 | `user_sessions`| `user_id`           | User sees only own sessions          |
 
-### 14 Roles with Data Scopes
+### 15 Roles with Data Scopes
 
-The RBAC system defines 14 roles, each assigned a default data scope that
+The RBAC system defines 15 roles (see `docs/19_SECURITY/RBAC_MATRIX.md`), each assigned a default data scope that
 determines row visibility within the tenant:
 
 | Scope      | Roles                                        | Visibility               |
@@ -250,7 +250,7 @@ database-level RLS.
 - [Database Design](../architecture/database-design.md) -- SYS-ARCH-003, Sections 2, 7
 - [Auth Architecture](../architecture/auth-architecture.md) -- SYS-ARCH-005, Sections 4, 6
 - [Data Protection](../security/data-protection.md) -- SYS-SEC-004, Section 7
-- [RBAC Definition](../../../app/src/data/generated/rbac.ts) -- 14 roles, scopes, field rules
+- [RBAC Definition](../../../app/src/data/generated/rbac.ts) -- 15 roles, scopes, field rules
 - PostgreSQL Row-Level Security documentation
 - Saudi Personal Data Protection Law (PDPL)
 - ZATCA Phase 2 E-Invoicing Technical Requirements

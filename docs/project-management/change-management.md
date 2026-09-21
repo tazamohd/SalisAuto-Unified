@@ -121,14 +121,14 @@ For each change request, the Tech Lead completes:
 ### 5.2 Ripple Effect Checklist
 
 - [ ] Does the change affect the design-data pipeline (`gms-data.js` -> `port-design-data.mjs` -> `data/generated/`)?
-- [ ] Does it alter the RBAC matrix for any of the 14 roles across 28 modules?
+- [ ] Does it alter the RBAC matrix for any of the 15 roles across 32 modules?
 - [ ] Does it impact ZATCA compliance (e-invoice XML, hash chain, QR code, VAT calculation)?
 - [ ] Does it affect tenant isolation (`org_id` filtering, RLS policies)?
 - [ ] Does it require a database migration (Drizzle schema push)?
 - [ ] Does it modify the workshop lifecycle (Check-In -> Inspection -> Estimate -> Repair -> QC -> Delivery)?
 - [ ] Does it change the approval chain (owner -> superadmin -> manager -> advisor)?
 - [ ] Does it affect RTL layout or require new Arabic translation keys?
-- [ ] Does it impact either deployment target (GitHub Pages, Vercel)?
+- [ ] Does it impact either deployment target (Vercel; GitHub Pages mirror)?
 
 ---
 

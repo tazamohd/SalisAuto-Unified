@@ -5,9 +5,9 @@
 | Document ID | SA-ENG-DEP-001 |
 | Type | Normative |
 | Owner | 03 Integration & Release (facts) / 24 Documentation (structure) |
-| Source of truth | `Dockerfile`, `docker-compose.yml`, `netlify.toml`, `vercel.json`, `nginx.conf`, `app/scripts/gen-headers.mjs` |
+| Source of truth | `Dockerfile`, `docker-compose.yml`, `vercel.json`, `.github/workflows/deploy-pages.yml`, `nginx.conf`, `app/scripts/gen-headers.mjs` |
 | Generated | Partly — security headers are generated |
-| Last verified | 2026-09-05 against `7d83317a` |
+| Last verified | 2026-09-05 against `7d83317a`; hosting facts re-verified 2026-09-21 |
 
 Related: [Operations](OPERATIONS.md) · [Database](DATABASE.md) · [Backup and Restore](BACKUP_RESTORE.md) · [Disaster Recovery](DISASTER_RECOVERY.md)
 
@@ -22,7 +22,7 @@ Related: [Operations](OPERATIONS.md) · [Database](DATABASE.md) · [Backup and R
 
 | Unit | Path | Committed deployment artifact |
 |------|------|-------------------------------|
-| Web app (SPA) | `app/` | Yes — Docker, Netlify, Vercel |
+| Web app (SPA) | `app/` | Yes — Vercel (production), GitHub Pages mirror, Docker image |
 | API server | `server/` | **No** |
 | Shared contract | `packages/contract/` | Library, not deployed |
 | Marketing site | `sites/` | Not covered here |
@@ -54,22 +54,26 @@ docker compose up --build      # published on :3000 -> container :80
 `docker-compose.yml` defines one service (`salisauto`) with
 `restart: unless-stopped`. It does **not** define a database or an API.
 
-### Netlify
+### Vercel (production)
 
-`netlify.toml`: base `app`, command `npm run build`, publish `dist`, with an
-SPA fallback rewrite of `/*` to `/index.html` (200).
+`vercel.json`: builds from `app`, output `app/dist`, framework `vite`, SPA
+rewrite of `/(.*)` to `/index.html`. Vercel deploys automatically on every push
+to `main`; this is the production frontend host.
 
-### Vercel
+### GitHub Pages (mirror)
 
-`vercel.json`: builds from `app`, output `app/dist`, framework `vite`, same SPA
-rewrite.
+`.github/workflows/deploy-pages.yml` publishes the same build to GitHub Pages on
+every push to `main`. It is a static mirror, not the production host.
+
+Netlify was an earlier target and has been retired; `netlify.toml` no longer
+exists in the repository.
 
 ---
 
 ## 3. Security headers
 
 Headers are **generated**, not hand-written, by `app/scripts/gen-headers.mjs`
-and written into both `netlify.toml` and `vercel.json` between marker comments.
+and written into `vercel.json` (the `headers` key is rewritten wholesale).
 
 ```bash
 cd app

@@ -15,7 +15,7 @@
 
 The Finance & Accounting department is responsible for all financial management, regulatory compliance, and fiscal reporting across the SALIS AUTO platform. The department ensures accurate revenue recognition, tax compliance with ZATCA (Zakat, Tax and Customs Authority) Phase 2 e-invoicing requirements, and provides financial visibility to all stakeholders through the platform's reporting modules.
 
-Operating within Saudi Arabia's regulatory framework, the department handles VAT at 15%, zakat calculations, and full electronic invoicing integration. All financial data flows through the platform's 28 RBAC modules, with strict segregation of duties enforced at the system level.
+Operating within Saudi Arabia's regulatory framework, the department handles VAT at 15%, zakat calculations, and full electronic invoicing integration. All financial data flows through the platform's 32 RBAC modules, with strict segregation of duties enforced at the system level.
 
 **Primary Responsibilities:**
 - General ledger management and journal entries
@@ -223,7 +223,7 @@ Invoice Issued (Day 0)
 | 6 | VAT compliance                | Input/output VAT accuracy, filing timeliness | Internal      |
 | 7 | Fixed assets                  | Physical verification, depreciation accuracy | Internal      |
 | 8 | Segregation of duties         | SOD violation log review                     | Internal      |
-| 9 | Access controls               | User access review across 28 RBAC modules   | Internal + IT |
+| 9 | Access controls               | User access review across 32 RBAC modules   | Internal + IT |
 | 10| Expense authorization         | Sample testing of expense approvals          | Internal      |
 
 ### 7.2 Annual External Audit Support

@@ -17,12 +17,12 @@ SALIS AUTO is committed to delivering a reliable, secure, and user-friendly auto
 workshop management platform that meets or exceeds the expectations of workshop operators,
 technicians, and administrators across Saudi Arabia. Our quality management system is
 aligned with ISO 9001:2015 principles and tailored for a multi-tenant SaaS environment
-spanning 13 domains, 191+ screens, 14 roles, and 28 RBAC modules.
+spanning 18 capability domains, every registered screen, 15 roles, and 32 RBAC modules.
 
 **Quality principles:**
 
 1. **Customer focus** -- Every quality decision prioritizes the workshop operator experience
-   across all 14 roles and bilingual (EN/AR) interfaces.
+   across all 15 roles and bilingual (EN/AR) interfaces.
 2. **Evidence-based decisions** -- Quality metrics are measured, tracked, and acted upon
    through automated dashboards and structured reviews.
 3. **Continuous improvement** -- Retrospectives, kaizen events, and trend analysis drive
@@ -91,7 +91,7 @@ All code changes to the SALIS AUTO platform require review before merge:
 |---------------------------------|------------------------------------------------------|
 | Minimum reviewers               | 2 approved reviews required                          |
 | Review scope                    | Logic, security, performance, i18n, accessibility    |
-| RBAC changes                    | Additional review by CTO (touches 14 roles x 28 modules) |
+| RBAC changes                    | Additional review by CTO (touches 15 roles x 32 modules) |
 | Database migrations             | DBA review required; rollback script mandatory       |
 | ZATCA-related changes           | Compliance lead must approve                         |
 | Review SLA                      | First review within 24 hours; final approval within 48 hours |
@@ -195,7 +195,7 @@ New -> Triaged -> Assigned -> In Progress -> In Review -> Testing -> Verified ->
 |--------------------|-------------|-------------------------------------------|-------------------------------------------|
 | UAT Planning       | 2 days      | Product Owner, QA Lead                    | Test case selection, environment setup    |
 | UAT Preparation    | 1 day       | QA Lead, DevOps                           | Staging deploy, test data seeding         |
-| UAT Execution      | 3-5 days    | Business users (all 14 roles)             | Execute test cases, log findings          |
+| UAT Execution      | 3-5 days    | Business users (all 15 roles)             | Execute test cases, log findings          |
 | UAT Review         | 1 day       | Product Owner, QA Lead, Development       | Triage findings, fix critical items       |
 | UAT Sign-off       | 1 day       | Product Owner, Branch Manager             | Formal acceptance or rejection            |
 
@@ -208,7 +208,7 @@ New -> Triaged -> Assigned -> In Progress -> In Review -> Testing -> Verified ->
 | P2 defects found                             | <= 2 (tracked)  |
 | ZATCA invoice flow pass rate                 | 100%            |
 | Bilingual (EN/AR) coverage verified          | 100% of tested screens |
-| Role-based access verified                   | All 14 roles tested    |
+| Role-based access verified                   | All 15 roles tested    |
 
 ### 6.3 UAT Participants by Role
 
@@ -277,7 +277,7 @@ Quarterly kaizen events target specific quality improvement areas:
 | Quarter   | Focus Area                        | Expected Outcome                           |
 |-----------|-----------------------------------|--------------------------------------------|
 | Q4 2026   | ZATCA validation automation       | 100% automated pre-submission validation   |
-| Q1 2027   | RTL visual regression coverage    | Playwright RTL suite for all 191+ screens  |
+| Q1 2027   | RTL visual regression coverage    | Playwright RTL suite for all registered screens  |
 | Q2 2027   | API performance optimization      | p95 latency < 150ms                        |
 | Q3 2027   | Test automation for 13 domains    | 90%+ E2E coverage for critical paths       |
 

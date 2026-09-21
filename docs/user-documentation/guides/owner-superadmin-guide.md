@@ -83,7 +83,7 @@ Navigate to **Admin > Users & Teams** (`/users-teams`).
 
 Navigate to **Admin > Roles & Permissions** (`/roles-permissions`).
 
-The permission matrix editor shows **28 modules** across **14 roles**. Each cell displays the granted actions:
+The permission matrix editor shows **32 modules** across **15 roles**. Each cell displays the granted actions:
 
 | Code | Meaning |
 |---|---|

@@ -20,7 +20,7 @@ segments. With ZATCA Phase 2 e-invoicing compliance creating a regulatory
 forcing function, our sales motion leverages urgency-driven messaging and
 a consultative enterprise approach to drive adoption of the only
 Arabic-first, ZATCA-native workshop management solution covering all 13
-operational domains across 191+ screens.
+operational domains across the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 Year 1 revenue target: SAR 1.2M ARR from 50 customers.
 Year 3 revenue target: SAR 12M ARR from 200+ customers across three cities.
@@ -284,7 +284,7 @@ All sales roles use a **Base + Variable** model with a 60/40 split
 |---------------------|----------------------------------|------------------------------------|
 | CRM                 | SALIS AUTO CRM Module            | Pipeline, contacts, activity log   |
 | Communication       | WhatsApp Business API            | Prospect engagement (Arabic-first) |
-| Demo Environment    | demo.salisauto.sa                | 14 role-based demo accounts        |
+| Demo Environment    | demo.salisauto.sa                | 15 role-based demo accounts        |
 | Proposal Generation | SALIS AUTO proposal templates    | Branded SAR-denominated proposals  |
 | E-signature         | Integrated digital signatures    | Arabic/English contract signing    |
 | Analytics           | Built-in sales dashboards        | Pipeline, forecast, activity KPIs  |

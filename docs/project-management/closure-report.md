@@ -36,13 +36,13 @@ This template defines the structure and criteria for formally closing the SALIS 
 | 11 | Reports & Analytics  | [n]             | [n]               | [n]           | [ ] Accepted    |
 | 12 | Team & HR            | [n]             | [n]               | [n]           | [ ] Accepted    |
 | 13 | Portals              | [n]             | [n]               | [n]           | [ ] Accepted    |
-|    | **Totals**           | **191+**        | **[n]**           | **21+**       |                 |
+|    | **Totals**           | **see registry** | **[n]**           | **21+**       |                 |
 
 ### 2.2 Cross-Cutting Deliverables
 
 | Deliverable                          | Acceptance Criteria                                   | Status          |
 |--------------------------------------|-------------------------------------------------------|-----------------|
-| 14-role RBAC configuration           | All roles enforce correct permissions (JWT + UI + API)| [ ] Accepted    |
+| 15-role RBAC configuration           | All roles enforce correct permissions (JWT + UI + API)| [ ] Accepted    |
 | Bilingual EN/AR with RTL             | 100% i18n key coverage, RTL visual audit passed       | [ ] Accepted    |
 | ZATCA Phase 2 e-invoicing            | Sandbox certification passed, production credentials  | [ ] Accepted    |
 | Multi-tenant data isolation          | Penetration test confirms `org_id` isolation          | [ ] Accepted    |
@@ -70,9 +70,9 @@ This template defines the structure and criteria for formally closing the SALIS 
 
 | Criterion                                               | Test Method        | Result   | Sign-off     |
 |---------------------------------------------------------|--------------------|----------|--------------|
-| All 191+ screens render correctly in EN and AR          | Playwright E2E     | [P/F]    | [Name, Date] |
+| all registered screens render correctly in EN and AR          | Playwright E2E     | [P/F]    | [Name, Date] |
 | ZATCA Phase 2 compliant invoices generated              | Sandbox validation | [P/F]    | [Name, Date] |
-| 14 roles enforce correct access across 28 modules       | RBAC test suite    | [P/F]    | [Name, Date] |
+| 15 roles enforce correct access across 32 modules       | RBAC test suite    | [P/F]    | [Name, Date] |
 | Workshop lifecycle completes end-to-end                  | E2E scenario test  | [P/F]    | [Name, Date] |
 | SAR amounts handled as integer halalas without rounding  | Unit tests         | [P/F]    | [Name, Date] |
 | Customer portal self-service (OTP + e-signature)         | E2E scenario test  | [P/F]    | [Name, Date] |
@@ -121,10 +121,10 @@ This template defines the structure and criteria for formally closing the SALIS 
 
 | Metric                               | Planned    | Actual     | Variance      |
 |---------------------------------------|------------|------------|---------------|
-| Total screens                         | 191+       | [n]        | [+/- n]       |
+| Total screens                         | registry   | [n]        | [+/- n]       |
 | Total API endpoints                   | 21+        | [n]        | [+/- n]       |
 | Total domains                         | 13         | [n]        | [+/- n]       |
-| Total RBAC roles                      | 14         | [n]        | [+/- n]       |
+| Total RBAC roles                      | 15         | [n]        | [+/- n]       |
 | Change requests submitted             | --         | [n]        | --            |
 | Change requests approved              | --         | [n]        | --            |
 | Scope creep index                     | < 10%      | [n]%       | [P/F]         |

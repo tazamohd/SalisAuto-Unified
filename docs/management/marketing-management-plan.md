@@ -35,7 +35,7 @@ Year 1 pipeline contribution target: 60% of total pipeline from marketing-source
 > complete workshop management platform that eliminates paperwork, automates
 > compliance, and increases throughput -- unlike fragmented tools and generic
 > ERPs, SALIS AUTO is purpose-built for Saudi workshops with Arabic-first
-> design, 14 specialized roles, and end-to-end coverage across 191+ screens.
+> design, 15 specialized roles, and end-to-end coverage across the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 ### 2.2 Brand Pillars
 
@@ -44,7 +44,7 @@ Year 1 pipeline contribution target: 60% of total pipeline from marketing-source
 | ZATCA-Native    | Built-in Phase 2 compliance; no plugins, no workarounds   |
 | Arabic-First    | Full RTL interface; designed in Arabic, translated to EN   |
 | AI-Powered      | Smart diagnostics, predictive inventory, automated routing |
-| All-in-One      | 13 domains, 28 RBAC modules, 191+ screens in one platform |
+| All-in-One      | 13 domains, 32 RBAC modules, every registered screen in one platform |
 
 ### 2.3 Brand Voice Guidelines
 
@@ -225,7 +225,7 @@ Chief Marketing Officer (CMO)
 
 ### 7.3 Event Booth Requirements
 
-- Live SALIS AUTO demo station with all 14 role-based accounts
+- Live SALIS AUTO demo station with all 15 role-based accounts
 - Arabic and English collateral (brochures, one-pagers, business cards)
 - ZATCA compliance scanning station (bring-your-invoice audit)
 - Workshop showcase video wall (customer testimonials)

@@ -340,7 +340,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
    - Show multi-tenant organization structure
    - Demonstrate branch configuration (working hours, bay count, labor rates)
    - Show user management with role assignment
-   - Display the RBAC permission matrix (28 modules x actions)
+   - Display the RBAC permission matrix (32 modules x actions)
 4. Switch back to English for Q&A
 5. Briefly show the 14 demo accounts available for the prospect to explore independently
 

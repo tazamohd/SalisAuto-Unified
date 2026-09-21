@@ -15,7 +15,7 @@ Accepted
 
 ## Context
 
-SALIS AUTO is a multi-tenant automotive workshop management SaaS platform targeting the Saudi Arabian market. The frontend must render 191+ screens across 13 business domains (workshop, CRM, accounting, HR, inventory, procurement, insurance, fleet, diagnostics, and more), support 14 RBAC roles with fine-grained permission matrices spanning 28 modules, and provide bilingual EN/AR interfaces with full RTL layout support.
+SALIS AUTO is a multi-tenant automotive workshop management SaaS platform targeting the Saudi Arabian market. The frontend must render the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`) (workshop, CRM, accounting, HR, inventory, procurement, insurance, fleet, diagnostics, and more), support 15 RBAC roles with fine-grained permission matrices spanning 32 modules, and provide bilingual EN/AR interfaces with full RTL layout support.
 
 The application is authentication-gated — every screen except login, error pages, and public legal pages requires a valid session. There is no public-facing content that benefits from search engine indexing. The platform serves B2B workshop operators, not end consumers discovering the product through organic search.
 
@@ -27,7 +27,7 @@ Several architectural forces shaped this decision:
 
 3. **Repository seam pattern**: The data layer uses a repository abstraction that switches between `mockRepository` (in-memory fixtures or PGlite) and `httpRepository` (REST API) based on the `VITE_API_URL` environment variable. This seam operates entirely on the client side.
 
-4. **Deployment simplicity**: The platform targets multiple deployment targets — GitHub Pages, Vercel, Netlify — all of which serve static files. A static SPA build (`vite build` producing hashed chunks) deploys identically across all targets with no server runtime dependency.
+4. **Deployment simplicity**: The platform targets static hosting — Vercel in production, with a GitHub Pages mirror; Netlify was an early target, since retired — all of which serve static files. A static SPA build (`vite build` producing hashed chunks) deploys identically across all targets with no server runtime dependency.
 
 5. **Team composition**: The development team has deep React and TypeScript expertise. The component library (35+ UI primitives, 8+ shell components) is built on React patterns — hooks, context providers, lazy loading, and Suspense boundaries.
 
@@ -68,7 +68,7 @@ Three distinct route maps serve different user contexts:
 | `PUBLIC_SCREENS`       | Auth, errors, legal  | None             |
 | `CUSTOMER_APP_SCREENS` | Customer portal      | `RequireAccess`  |
 
-The `RequireAccess` guard checks the user's role against the `SCREEN_MODULE` mapping (95+ screen-to-module mappings) and the `PERMS` matrix (28 modules x 14 roles). Screens listed in `RBAC_UNGATED` (16 screens including Login, Error404, PrivacyPolicy) bypass the guard. Every screen is loaded via `React.lazy()` with dynamic imports, and the `RouteLoader` component wraps each with a `Suspense` boundary rendering skeleton shimmers during chunk loading.
+The `RequireAccess` guard checks the user's role against the `SCREEN_MODULE` mapping (95+ screen-to-module mappings) and the `PERMS` matrix (32 modules x 15 roles). Screens listed in `RBAC_UNGATED` (16 screens including Login, Error404, PrivacyPolicy) bypass the guard. Every screen is loaded via `React.lazy()` with dynamic imports, and the `RouteLoader` component wraps each with a `Suspense` boundary rendering skeleton shimmers during chunk loading.
 
 ### Data Access
 
@@ -91,9 +91,9 @@ Screens consume the repository through these hooks — never by importing HTTP c
 ### Positive
 
 - **PGlite runs natively**: The SPA architecture allows PGlite (PostgreSQL WASM) to run in the browser process, enabling a zero-install development experience where frontend developers need only Node.js and npm.
-- **Static deployment**: The production build produces hashed static files deployable to any CDN or static hosting service (GitHub Pages, Vercel, Netlify) without a server runtime. The `VITE_BASE_PATH` environment variable adapts the base URL per target.
+- **Static deployment**: The production build produces hashed static files deployable to any CDN or static hosting service (Vercel, GitHub Pages) without a server runtime. The `VITE_BASE_PATH` environment variable adapts the base URL per target.
 - **Full client-side control**: Complex interactions — Kanban drag-and-drop on job cards, calendar views for appointments, multi-step workflow steppers, optimistic CRUD with rollback — are implemented without SSR hydration mismatches or serialization boundaries.
-- **Code splitting at route level**: Each of the 191+ screens loads on demand via `React.lazy()`, keeping the initial bundle size manageable. The `RouteLoader` component wraps each lazy import with a Suspense boundary displaying skeleton shimmers during chunk loading.
+- **Code splitting at route level**: Each of the registered screens loads on demand via `React.lazy()`, keeping the initial bundle size manageable. The `RouteLoader` component wraps each lazy import with a Suspense boundary displaying skeleton shimmers during chunk loading.
 - **Simplified error handling**: The `ErrorBoundary` component catches render errors at the route level. `RepositoryError` with typed codes (`version_conflict`, `approval_required`, `forbidden`, `network`, `not_found`) enables precise error recovery in each screen.
 - **Mature ecosystem**: React 18's concurrent features, the TanStack Query caching layer, and the TailwindCSS utility framework have broad community support, extensive documentation, and proven production stability.
 
@@ -102,7 +102,7 @@ Screens consume the repository through these hooks — never by importing HTTP c
 - **No server-side rendering for SEO**: Search engines cannot index the application content. This is acceptable because the entire application is behind authentication — there is no public content to index. The public marketing site, if needed, would be a separate static site.
 - **Larger initial JavaScript payload**: The client must download React, the routing library, TanStack Query, and the base application shell before rendering the first screen. This is mitigated by Vite's code splitting (route-level chunks) and hashed asset caching.
 - **Client bears rendering cost**: All HTML generation happens in the browser. On low-powered devices, initial render may be slower than a pre-rendered SSR response. TanStack Query's 60-second stale time and disabled `refetchOnWindowFocus` reduce unnecessary re-renders.
-- **Deep linking requires SPA fallback**: All deployment targets must configure URL rewriting (e.g., `/* -> /index.html` on Netlify, `rewrites` in `vercel.json`) so that direct navigation to nested routes works correctly.
+- **Deep linking requires SPA fallback**: All deployment targets must configure URL rewriting (`rewrites` in `vercel.json`; a `404.html` fallback on GitHub Pages) so that direct navigation to nested routes works correctly.
 
 ### Neutral
 
@@ -117,8 +117,8 @@ Next.js was evaluated as the most mature React-based SSR framework. It was rejec
 
 - **SSR adds no value**: Every screen requires authentication. There is no public content benefiting from server-side pre-rendering or static generation. The SSR overhead (server runtime, hydration, serialization boundaries) adds complexity without corresponding benefit.
 - **PGlite incompatibility**: PGlite runs as a WASM module in the browser. Next.js server components execute on the Node.js server, where PGlite's browser-based development mode cannot function. The repository seam pattern — switching between `mockRepository` and `httpRepository` based on `VITE_API_URL` — operates at the client level and does not map to the Next.js server/client component boundary.
-- **Deployment complexity**: Next.js requires a Node.js runtime for SSR or edge functions for streaming. SALIS AUTO's deployment targets (GitHub Pages, Vercel static, Netlify static) favor a pure static build. While Vercel supports Next.js natively, tying the platform to a single hosting provider was undesirable.
-- **Hydration complexity**: With 191+ screens, 35+ UI primitives, and complex state management (TanStack Query cache, context-based session/preferences/repository providers), SSR hydration mismatches would be a persistent debugging burden.
+- **Deployment complexity**: Next.js requires a Node.js runtime for SSR or edge functions for streaming. SALIS AUTO's deployment targets (Vercel static, GitHub Pages) favor a pure static build. While Vercel supports Next.js natively, tying the platform to a single hosting provider was undesirable.
+- **Hydration complexity**: With the registered screens (count in `project-control/MASTER_REGISTRY.json`), 35+ UI primitives, and complex state management (TanStack Query cache, context-based session/preferences/repository providers), SSR hydration mismatches would be a persistent debugging burden.
 
 ### Vue.js 3 (Composition API)
 
@@ -133,7 +133,7 @@ Vue 3 with the Composition API and Vite was considered. It was rejected because:
 Angular was considered briefly and rejected:
 
 - **Heavier framework overhead**: Angular's module system, dependency injection, and decorator-based patterns add boilerplate that is disproportionate for a team building a greenfield SPA with a clear component architecture. The provider chain pattern used in SALIS AUTO (seven nested context providers) is more naturally expressed in React's compositional model than in Angular's hierarchical injector.
-- **Slower build iteration**: Angular's compilation and ahead-of-time (AOT) pipeline is slower than Vite's esbuild-powered HMR, which provides sub-second hot module replacement during development. For a codebase with 191+ screens under active development, fast feedback loops are critical.
+- **Slower build iteration**: Angular's compilation and ahead-of-time (AOT) pipeline is slower than Vite's esbuild-powered HMR, which provides sub-second hot module replacement during development. For a codebase with the registered screens (count in `project-control/MASTER_REGISTRY.json`) under active development, fast feedback loops are critical.
 - **Smaller pool of Saudi-market Angular developers**: React has broader adoption in the region's developer community, easing future hiring and onboarding.
 
 ### Remix
@@ -141,7 +141,7 @@ Angular was considered briefly and rejected:
 Remix was briefly considered as a React-based framework with nested routing and data loading patterns:
 
 - **Server-side data loading**: Remix's loader/action pattern assumes server-side data fetching. SALIS AUTO's repository seam pattern — switching between mock and HTTP repositories based on a client-side environment variable — does not align with Remix's server-first model.
-- **Deployment requirements**: Remix requires a Node.js server runtime for its data loading layer, conflicting with the static deployment target (GitHub Pages, Vercel static, Netlify static).
+- **Deployment requirements**: Remix requires a Node.js server runtime for its data loading layer, conflicting with the static deployment target (Vercel static, GitHub Pages).
 - **Less mature than Next.js**: If an SSR framework were needed, Next.js would be the more established choice. Since SSR is not needed, neither is Remix.
 
 ## References
@@ -152,3 +152,7 @@ Remix was briefly considered as a React-based framework with nested routing and 
 - [React 18 Documentation](https://react.dev)
 - [Vite Documentation](https://vitejs.dev)
 - [TanStack Query Documentation](https://tanstack.com/query)
+
+## Amendments
+
+- 2026-09-21 — hosting targets updated to what the repository deploys: Vercel (`vercel.json`) in production with a GitHub Pages mirror (`.github/workflows/deploy-pages.yml`); Netlify retired and `netlify.toml` removed. The decision itself is unchanged.
