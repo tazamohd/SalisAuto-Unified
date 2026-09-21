@@ -57,7 +57,7 @@ When `DATABASE_URL` is not set, the server instantiates a PGlite database in-pro
 
 ### Authentication in Development
 
-The mock mode frontend bypasses real authentication. The login screen reads the role from localStorage key `salis-role`, enabling role switching across all 14 RBAC roles without a backend. Demo accounts for all roles use the password `salis1234` (configurable via `DEMO_PASSWORD`).
+The mock mode frontend bypasses real authentication. The login screen reads the role from localStorage key `salis-role`, enabling role switching across all 14 RBAC roles without a backend. Demo accounts for all roles use the password `Salis-Demo-2026` (configurable via `DEMO_PASSWORD`).
 
 When the frontend connects to the backend (`VITE_API_BASE_URL=http://localhost:4000`), the full JWT authentication flow activates:
 

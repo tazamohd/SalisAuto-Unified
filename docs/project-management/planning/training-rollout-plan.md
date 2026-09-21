@@ -45,7 +45,7 @@ This document defines the training deployment strategy for SALIS AUTO, covering 
 | Customer            | External    | ahmed@example.sa           | 0           |
 | Supplier            | External    | supplier@aljazira.sa       | 0           |
 
-All demo accounts use the standard password: `Demo@1234`.
+All demo accounts use the standard password: `Salis-Demo-2026`.
 
 ---
 

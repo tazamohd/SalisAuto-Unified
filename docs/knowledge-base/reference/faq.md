@@ -14,7 +14,7 @@ SALIS AUTO is a multi-tenant automotive workshop management platform built for S
 
 1. Navigate to `/login`.
 2. Enter your email address and password.
-3. For demo accounts, the default password is `salis1234` (configurable via the `DEMO_PASSWORD` environment variable).
+3. For demo accounts, the default password is `Salis-Demo-2026` (configurable via the `DEMO_PASSWORD` environment variable).
 4. After login, you are redirected to the default route for your role (e.g., `/dashboard` for a Branch Manager).
 
 ### How do I switch between English and Arabic?

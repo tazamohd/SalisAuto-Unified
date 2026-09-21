@@ -15,7 +15,7 @@ These variables configure the Express/Fastify backend server.
 | `JWT_SECRET` | **Yes** (prod) | string | `dev-only-change-me` | HMAC secret for signing JWT access tokens with HS256. Must be changed in production. |
 | `ACCESS_TOKEN_TTL` | No | integer (seconds) | `900` | Access token lifetime. 900 seconds = 15 minutes. |
 | `REFRESH_TOKEN_TTL` | No | integer (seconds) | `1209600` | Refresh token lifetime. 1,209,600 seconds = 14 days. |
-| `DEMO_PASSWORD` | No | string | `salis1234` | Shared password for all demo/seed accounts. Only for development. |
+| `DEMO_PASSWORD` | No | string | `Salis-Demo-2026` | Shared password for all demo/seed accounts. Only for development. |
 | `DATABASE_URL` | No | string | — | PostgreSQL connection string (e.g., `postgresql://user:pass@host:5432/salis`). Omit for PGlite (zero-setup local development). |
 
 ### JWT_SECRET Security
