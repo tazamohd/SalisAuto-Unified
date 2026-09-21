@@ -306,7 +306,7 @@ Quarterly kaizen events target specific quality improvement areas:
 | [Security Architecture](../system/security/security-architecture.md) | Security quality controls  |
 | [Risk Management Plan](risk-management-plan.md)  | Quality-related risk items                  |
 | [Compliance Management Plan](compliance-management-plan.md) | Regulatory quality requirements |
-| [Accessibility Audit](../A11Y_AUDIT.md)          | WCAG compliance status                      |
+| [Accessibility Audit (archived, 2026-08)](../99_ARCHIVE/A11Y_AUDIT.md)          | WCAG compliance status                      |
 
 ---
 

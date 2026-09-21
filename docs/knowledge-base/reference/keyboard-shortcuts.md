@@ -236,5 +236,5 @@ Focus indicators are visible in both light and dark modes.
 ## See Also
 
 - [Design System](./design-system.md) — Component visual reference
-- [Screen Catalog](./screen-catalog.md) — Screen listing
+- [Screen Catalog](../../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) — Screen listing
 - [FAQ](./faq.md) — Common interaction questions

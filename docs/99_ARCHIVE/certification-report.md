@@ -10,7 +10,7 @@
 
 SALIS AUTO is a multi-tenant automotive workshop management system covering the full vehicle service lifecycle — from customer intake and diagnostics through job execution, invoicing, and delivery — plus CRM, accounting, inventory, a B2B parts network, AI capabilities, and multiple external portals.
 
-The project has completed four development waves (W0–W3) plus an integration phase (W4), producing **435 registered screens** across **13 domains**, supported by **14 RBAC roles**, **28 permission modules**, and a comprehensive backend API. All unit tests pass (1,563 total), TypeScript compiles cleanly, and the codebase has been hardened for security, accessibility, and internationalization.
+The project has completed four development waves (W0–W3) plus an integration phase (W4), producing **435 screens registered at the time of this report** (the live count is in `project-control/MASTER_REGISTRY.json`) across **13 domains**, supported by **14 RBAC roles**, **28 permission modules**, and a comprehensive backend API. All unit tests pass (1,563 total), TypeScript compiles cleanly, and the codebase has been hardened for security, accessibility, and internationalization.
 
 **Certification result:** The project meets the criteria for W5 certification with two recommended follow-up items before production deployment.
 
@@ -197,7 +197,7 @@ Focused on cross-cutting concerns:
 **W5 CERTIFICATION: APPROVED**
 
 The SALIS AUTO project has successfully completed waves W0–W4, delivering a comprehensive automotive workshop management system with:
-- 435 registered screens across 13 domains
+- 435 screens registered at the time of this report across 13 domains
 - Full RBAC with 14 roles and 28 permission modules
 - 1,563 passing unit tests and zero TypeScript errors
 - Security hardening, accessibility audit, and full Arabic/RTL support

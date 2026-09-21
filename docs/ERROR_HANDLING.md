@@ -9,7 +9,7 @@
 | Generated | No |
 | Last verified | 2026-09-05 against `7d83317a` |
 
-Related: [API](api.md) · [Observability](OBSERVABILITY.md) · [State Machines](STATE_MACHINES.md) · [Security](system/security/security-architecture.md)
+Related: [API](17_API_INTEGRATION/API_OVERVIEW.md) · [Observability](OBSERVABILITY.md) · [State Machines](STATE_MACHINES.md) · [Security](system/security/security-architecture.md)
 
 ---
 

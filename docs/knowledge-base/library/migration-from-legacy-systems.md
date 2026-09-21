@@ -340,7 +340,7 @@ If rollback is triggered: (1) Owner approves decision, (2) announce to all staff
 ## 11. Document References
 
 - [Getting Started Guide](../../user-documentation/guides/getting-started.md) -- Post-migration system setup and orientation
-- [Data Dictionary](../reference/data-dictionary.md) -- Complete field definitions for all importable entities
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) -- Complete field definitions for all importable entities
 - [Security Architecture](../../system/security/security-architecture.md) -- Security considerations during data migration
 - [Data Protection](../../system/security/data-protection.md) -- Data handling requirements during migration
 - [Compliance Requirements](../../requirements/non-functional/compliance.md) -- ZATCA and regulatory data retention requirements

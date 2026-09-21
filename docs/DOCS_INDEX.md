@@ -11,7 +11,7 @@
 > **Scope.** This indexes the **engineering** documentation set required for
 > release. The full 208-document library — project management, training,
 > marketing, management plans — is indexed separately in
-> [documentation-index.md](documentation-index.md). The two do not overlap and
+> [documentation-index.md](99_ARCHIVE/documentation-index.md) (archived; the live index is [00_DOCUMENT_CONTROL/DOCS_INDEX.md](00_DOCUMENT_CONTROL/DOCS_INDEX.md)). The two do not overlap and
 > neither supersedes the other.
 
 ---
@@ -38,7 +38,7 @@ names its source of truth, and was checked.
 | 1 | `README.md` | Present | [`../README.md`](../README.md) | Repository root |
 | 2 | `docs/DOCS_INDEX.md` | Present | this document | |
 | 3 | `docs/MASTER_ARCHITECTURE.md` | Present | [MASTER_ARCHITECTURE.md](MASTER_ARCHITECTURE.md) | |
-| 4 | `docs/API.md` | Elsewhere | [api.md](api.md) | Lowercase path |
+| 4 | `docs/API.md` | Elsewhere | [17_API_INTEGRATION/API_OVERVIEW.md](17_API_INTEGRATION/API_OVERVIEW.md) | Generated from the routers; the hand-written `api.md` is archived |
 | 4b | OpenAPI specification | **Missing** | — | No spec is generated from the contract |
 | 5 | `docs/DATABASE.md` | Present | [DATABASE.md](DATABASE.md) | RLS, invariants, migrations |
 | 6 | `docs/DATA_MODEL.md` | Present | [DATA_MODEL.md](DATA_MODEL.md) | 68 tables; hand-maintained, will drift |
@@ -84,7 +84,7 @@ Never mix live state into a normative document unless it is generated.
 | Dependencies | Yes | `project-control/DEPENDENCIES.json` |
 | Ownership | Yes | `project-control/OWNERSHIP.json` |
 | Test status | Yes | `project-control/TEST_STATUS.json` |
-| Security headers | Yes | `app/scripts/gen-headers.mjs` → `netlify.toml`, `vercel.json` |
+| Security headers | Yes | `app/scripts/gen-headers.mjs` → `vercel.json` |
 | [MASTER_GAP_REPORT.md](MASTER_GAP_REPORT.md) | No | Hand-maintained |
 | [MASTER_SCOPE_REGISTRY.md](MASTER_SCOPE_REGISTRY.md) | No | Hand-maintained — a hand-written count that disagrees with the generated registry is wrong by definition |
 

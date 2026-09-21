@@ -155,7 +155,7 @@ When multiple domains compete for the same developer:
 | Day  | Activity                                                                     |
 |------|------------------------------------------------------------------------------|
 | 1    | Dev environment setup: clone repo, `pnpm install`, PGlite dev database      |
-| 1    | Read [Architecture](../architecture.md) and [Frontend Architecture](../system/architecture/frontend-architecture.md) |
+| 1    | Read [Architecture](../14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md) and [Frontend Architecture](../system/architecture/frontend-architecture.md) |
 | 2    | Walk through design-data pipeline: `gms-data.js` -> `port-design-data.mjs` -> `data/generated/` |
 | 2    | Run existing test suite: `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright) |
 | 3    | Shadow a senior dev on a small feature (observe PR process, code review)     |

@@ -101,6 +101,8 @@ Each step is its own commit, reviewable on its own.
 7. **Move the diagram sources** into the diagram library.
 8. **Review `MASTER_SRS.md`** last — the largest and the one most likely to contain something the generators cannot see.
 
+**Progress.** Steps 2 and 3 were executed on 2026-09-21 for the point-in-time reports and for `api.md`, `architecture.md`, `documentation-index.md` and the knowledge-base data dictionary and screen catalogue; the record, with what was deliberately left in place, is [`99_ARCHIVE/ARCHIVE_LOG.md`](../99_ARCHIVE/ARCHIVE_LOG.md). `knowledge-base/reference/rbac-matrix.md` was reduced to a pointer rather than moved.
+
 ## What must not happen
 
 - **Nothing is deleted outright.** Superseded material goes to `99_ARCHIVE/` and stays reachable.

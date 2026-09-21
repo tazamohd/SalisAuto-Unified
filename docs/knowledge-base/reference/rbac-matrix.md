@@ -191,6 +191,6 @@ The `SCREEN_MODULE` mapping determines which RBAC module gates each screen:
 
 ## See Also
 
-- [Screen Catalog](./screen-catalog.md) — Full screen listing with routes
+- [Screen Catalog](../../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) — Full screen listing with routes
 - [Manage Users & Roles](../how-to/manage-users-roles.md) — Role assignment guide
 - [Glossary](./glossary.md) — Term definitions

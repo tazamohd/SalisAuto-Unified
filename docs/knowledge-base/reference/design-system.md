@@ -327,6 +327,6 @@ All mobile cards support keyboard interaction: `role="button"`, `tabIndex={0}`, 
 
 ## See Also
 
-- [Screen Catalog](./screen-catalog.md) — Where components are used
+- [Screen Catalog](../../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md) — Where components are used
 - [Keyboard Shortcuts](./keyboard-shortcuts.md) — Interaction patterns
 - [Glossary](./glossary.md) — Term definitions

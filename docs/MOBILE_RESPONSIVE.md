@@ -9,7 +9,7 @@
 | Generated | No |
 | Last verified | 2026-09-05 against `7d83317a` |
 
-Related: [I18N and RTL](I18N_RTL.md) · [Design system](components.md) · [Accessibility audit](A11Y_AUDIT.md) · [Deployment](DEPLOYMENT.md)
+Related: [I18N and RTL](I18N_RTL.md) · [Design system](components.md) · [Accessibility audit (archived)](99_ARCHIVE/A11Y_AUDIT.md) · [Deployment](DEPLOYMENT.md)
 
 ---
 

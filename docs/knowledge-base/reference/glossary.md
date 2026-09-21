@@ -125,6 +125,6 @@ Extended glossary of 80+ terms used in SALIS AUTO, organized by category. Use th
 
 ## See Also
 
-- [Data Dictionary](./data-dictionary.md) — Database table and column definitions
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Database table and column definitions
 - [RBAC Matrix](./rbac-matrix.md) — Role and permission reference
 - [FAQ](./faq.md) — Frequently asked questions

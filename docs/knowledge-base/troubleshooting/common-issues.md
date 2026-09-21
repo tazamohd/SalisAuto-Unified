@@ -54,7 +54,7 @@ This document covers the top 20 user-reported issues in SALIS AUTO with step-by-
 **Root Cause:** The sidebar is role-filtered. The `SCREEN_MODULE` mapping determines which RBAC module each screen belongs to, and `PERMS` determines which roles have `v` (View) access.
 
 **Resolution:**
-1. Identify the screen's RBAC module from the [Screen Catalog](../reference/screen-catalog.md).
+1. Identify the screen's RBAC module from the [Screen Catalog](../../20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md).
 2. Check the [RBAC Matrix](../reference/rbac-matrix.md) to confirm the user's role has `v` access to that module.
 3. If the role lacks access, an admin must either:
    - Change the user's role to one that has access, or

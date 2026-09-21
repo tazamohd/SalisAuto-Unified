@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-20 · 514 documents, 143 in the numbered architecture
+**Sources as of:** 2026-09-20 · 515 documents, 156 in the numbered architecture
 
 ## Start here
 
@@ -64,20 +64,20 @@ An executive or an agent should be able to understand the state of this project 
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 1 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |
-| `99_ARCHIVE/` | Superseded material, retained for history. Never current truth. | 1 |
+| `99_ARCHIVE/` | Superseded material, retained for history. Never current truth. | 14 |
 
 ## Documents outside the numbered architecture
 
-371 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
+359 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
 
 | Folder | Documents |
 | --- | --- |
 | `docs/marketing/` | 46 |
 | `docs/mermaid/` | 46 |
-| `docs/(root)/` | 43 |
 | `docs/system/` | 37 |
-| `docs/knowledge-base/` | 34 |
+| `docs/(root)/` | 33 |
 | `docs/enablement/` | 33 |
+| `docs/knowledge-base/` | 32 |
 | `docs/project-management/` | 31 |
 | `docs/requirements/` | 19 |
 | `docs/training/` | 14 |
