@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-20",
+  "generatedAt": "2026-09-21",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -2034,7 +2034,7 @@
     {
       "path": "MASTER_RBAC_MATRIX.md",
       "section": "(root)",
-      "bytes": 3980,
+      "bytes": 4115,
       "lines": 61,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

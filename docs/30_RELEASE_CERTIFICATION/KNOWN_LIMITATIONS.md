@@ -8,7 +8,7 @@
 
 # Known limitations
 
-**Sources as of:** 2026-09-20
+**Sources as of:** 2026-09-21
 
 Properties of the system as it stands. Each is a deliberate position or a known gap — none is a defect report, and none is speculation.
 
