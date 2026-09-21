@@ -139,20 +139,20 @@ SALIS AUTO provides 14 role-based demo accounts that mirror the platform's compl
 
 | Demo Account                     | Password    | Role Demonstrated           |
 |----------------------------------|-------------|-----------------------------|
-| owner@salisauto.sa               | Demo@1234   | Owner (full access)         |
-| manager@salisauto.sa             | Demo@1234   | Workshop Manager            |
-| advisor@salisauto.sa             | Demo@1234   | Service Advisor             |
-| technician@salisauto.sa          | Demo@1234   | Technician                  |
-| qcinspector@salisauto.sa         | Demo@1234   | QC Inspector                |
-| finance@salisauto.sa             | Demo@1234   | Finance Manager             |
-| accountant@salisauto.sa          | Demo@1234   | Accountant                  |
-| billing@salisauto.sa             | Demo@1234   | Billing Clerk               |
-| hr@salisauto.sa                  | Demo@1234   | HR Manager                  |
-| inventory@salisauto.sa           | Demo@1234   | Parts Coordinator           |
-| sales@salisauto.sa               | Demo@1234   | Sales Manager               |
-| support@salisauto.sa             | Demo@1234   | Support Agent               |
-| fleet@salisauto.sa               | Demo@1234   | Fleet Manager               |
-| customer@salisauto.sa            | Demo@1234   | Customer (portal)           |
+| owner@salisauto.sa               | Salis-Demo-2026   | Owner (full access)         |
+| manager@salisauto.sa             | Salis-Demo-2026   | Workshop Manager            |
+| advisor@salisauto.sa             | Salis-Demo-2026   | Service Advisor             |
+| technician@salisauto.sa          | Salis-Demo-2026   | Technician                  |
+| qcinspector@salisauto.sa         | Salis-Demo-2026   | QC Inspector                |
+| finance@salisauto.sa             | Salis-Demo-2026   | Finance Manager             |
+| accountant@salisauto.sa          | Salis-Demo-2026   | Accountant                  |
+| billing@salisauto.sa             | Salis-Demo-2026   | Billing Clerk               |
+| hr@salisauto.sa                  | Salis-Demo-2026   | HR Manager                  |
+| inventory@salisauto.sa           | Salis-Demo-2026   | Parts Coordinator           |
+| sales@salisauto.sa               | Salis-Demo-2026   | Sales Manager               |
+| support@salisauto.sa             | Salis-Demo-2026   | Support Agent               |
+| fleet@salisauto.sa               | Salis-Demo-2026   | Fleet Manager               |
+| customer@salisauto.sa            | Salis-Demo-2026   | Customer (portal)           |
 
 ### 5.2 Standard Demo Agenda (45 minutes)
 

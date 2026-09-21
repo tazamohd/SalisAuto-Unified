@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | Supplier                                  |
 | Demo Account     | Al-Jazira Parts Co. (supplier@aljazira.sa)|
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | External                                  |
 | SAR Limit        | 0 SAR (no system approval authority)      |
 | Duration         | 3 hours (3 modules)                       |
@@ -61,7 +61,7 @@ Upon completing this course, the Supplier will be able to:
 **Lab 1.1: Accessing the Supplier Portal**
 
 1. Navigate to the SALIS AUTO Supplier Portal
-2. Log in with the demo account (`supplier@aljazira.sa` / `Demo@1234`)
+2. Log in with the demo account (`supplier@aljazira.sa` / `Salis-Demo-2026`)
 3. Review the supplier dashboard: open orders, pending invoices, recent activity
 4. Switch between English and Arabic to verify bilingual support
 

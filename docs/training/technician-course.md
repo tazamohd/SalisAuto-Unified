@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | Technician                                |
 | Demo Account     | Saeed Al-Zahrani (tech@salisauto.sa)      |
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | Own                                       |
 | SAR Limit        | 0 SAR (no financial approval)             |
 | Duration         | 6 hours (4 modules)                       |
@@ -60,7 +60,7 @@ Upon completing this course, the Technician will be able to:
 
 **Lab 1.1: Navigating the Technician Dashboard**
 
-1. Log in as technician (`tech@salisauto.sa` / `Demo@1234`)
+1. Log in as technician (`tech@salisauto.sa` / `Salis-Demo-2026`)
 2. Review the dashboard -- note the "My Jobs" widget showing assigned jobs
 3. Check the notification bell for new assignments
 4. Switch language to Arabic and verify RTL layout

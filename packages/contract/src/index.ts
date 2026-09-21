@@ -7,5 +7,6 @@
 export * from './primitives'
 export * from './envelope'
 export * from './rbac'
+export * from './demo'
 export * from './entities'
 export * as rules from './rules'
