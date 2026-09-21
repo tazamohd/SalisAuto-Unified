@@ -1,3 +1,5 @@
+> **2026-09-20:** the `design/` folder that shipped with this bundle was a byte-identical copy of the prototypes at `project/*.dc.html` (which the screen registry reads) and was removed. Read `design/X.dc.html` below as `../X.dc.html`. The one prototype that existed only here, `PublicPortal.Marketplace.dc.html`, sits beside this README.
+
 # SALIS AUTO — Claude Code Handoff
 
 Complete UI/UX design ready to be turned into a production app. **304 screens** (191 desktop + 113 mobile), 14 roles, 28 permission modules, Arabic/English bilingual with full RTL, dark/light themes.
