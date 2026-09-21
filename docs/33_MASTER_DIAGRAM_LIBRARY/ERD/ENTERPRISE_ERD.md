@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-20 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-21 · 8 tables
 
 ### ENTERPRISE
 

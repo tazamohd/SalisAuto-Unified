@@ -10,7 +10,7 @@
 
 # API — dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-09-20 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-21 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
