@@ -175,7 +175,7 @@ This template defines the structure and criteria for formally closing the SALIS 
 | Governance Framework                        | `docs/project-management/`                | [ ]      |
 | Frontend Architecture                       | `docs/system/architecture/`               | [ ]      |
 | Backend Architecture                        | `docs/system/architecture/`               | [ ]      |
-| API Documentation                           | `docs/api.md`                             | [ ]      |
+| API Documentation                           | `docs/17_API_INTEGRATION/API_OVERVIEW.md` | [ ]      |
 | Coding Standards                            | `docs/system/`                            | [ ]      |
 | Testing Strategy                            | `docs/system/`                            | [ ]      |
 | API Versioning Strategy                     | `docs/system/`                            | [ ]      |

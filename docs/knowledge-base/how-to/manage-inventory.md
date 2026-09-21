@@ -312,5 +312,5 @@ This can be verified by summing all `delta` values in `inventory_movements` for 
 
 - [Setup Integrations](./setup-integrations.md) — Supplier network configuration
 - [Customize Workflows](./customize-workflows.md) — Approval thresholds
-- [Data Dictionary](../reference/data-dictionary.md) — Parts and inventory table schemas
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Parts and inventory table schemas
 - [RBAC Matrix](../reference/rbac-matrix.md) — Inventory module permissions

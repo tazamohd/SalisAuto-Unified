@@ -14,7 +14,21 @@ Superseded material, retained for history. Never current truth.
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+| Document | Kind |
+| --- | --- |
+| [`A11Y_AUDIT.md`](A11Y_AUDIT.md) | authored |
+| [`api.md`](api.md) | authored |
+| [`architecture.md`](architecture.md) | authored |
+| [`ARCHIVE_LOG.md`](ARCHIVE_LOG.md) | authored |
+| [`certification-report.md`](certification-report.md) | authored |
+| [`documentation-index.md`](documentation-index.md) | authored |
+| [`knowledge-base/reference/data-dictionary.md`](knowledge-base/reference/data-dictionary.md) | authored |
+| [`knowledge-base/reference/screen-catalog.md`](knowledge-base/reference/screen-catalog.md) | authored |
+| [`performance-report.md`](performance-report.md) | authored |
+| [`pr48-reconciliation.md`](pr48-reconciliation.md) | authored |
+| [`registry-audit.md`](registry-audit.md) | authored |
+| [`release-blockers.md`](release-blockers.md) | authored |
+| [`security-report.md`](security-report.md) | authored |
 
 
 [← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)

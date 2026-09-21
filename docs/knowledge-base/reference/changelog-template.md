@@ -250,5 +250,5 @@ For releases with database changes:
 ## See Also
 
 - [Configuration Reference](./configuration-reference.md) — Deployment settings
-- [Data Dictionary](./data-dictionary.md) — Database schema for migration reference
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Database schema for migration reference
 - [FAQ](./faq.md) — Common release questions

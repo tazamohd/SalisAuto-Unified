@@ -1,6 +1,6 @@
 # Project Charts (Mermaid)
 
-Project-level architecture and planning diagrams for SALIS AUTO, redrawn in Mermaid from the real content documented across `docs/architecture.md`, `docs/domains.md`, `docs/system/`, `docs/project-management/`, `docs/user-documentation/`, and `docs/knowledge-base/`.
+Project-level architecture and planning diagrams for SALIS AUTO, redrawn in Mermaid from the real content documented across `docs/14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md`, `docs/domains.md`, `docs/system/`, `docs/project-management/`, `docs/user-documentation/`, and `docs/knowledge-base/`.
 
 | Diagram | Description |
 |---|---|
