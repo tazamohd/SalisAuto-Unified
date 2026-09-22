@@ -17,8 +17,7 @@ import { CustomerAppShell } from '@/components/shell/CustomerAppShell'
 import { PortalShell } from '@/components/shell/PortalShell'
 import { PublicShell } from '@/components/shell/PublicShell'
 import { RouteLoader } from '@/components/shell/RouteLoader'
-import { FeatureScreenView } from '@/screens/feature/FeatureScreenView'
-import { FEATURE_DEF_BY_ROUTE } from '@/screens/feature/definitions'
+import { FeatureScreenRoute } from './FeatureScreenRoute'
 
 /** Everything below reaches its screen through `React.lazy(() => import(...))`
  *  rather than a static import. The routes, guards, shells and screen-name
@@ -578,7 +577,6 @@ export function AppRoutes() {
             entry exist and PendingScreen names what to build from. Screens that
             do have a design are already routed above. */}
         {SPEC_SCREENS.filter((spec) => !spec.designScreen).map((spec) => {
-          const def = FEATURE_DEF_BY_ROUTE.get(spec.route)
           // A domain that has built the real screen outranks both the kit and the
           // placeholder — that is how a feature-map route graduates.
           const owned = SCREEN_ENTRIES[spec.name]
@@ -589,21 +587,7 @@ export function AppRoutes() {
               path={spec.route}
               element={
                 <RequireAccess screen={spec.name} shell={owned?.shell}>
-                  {Owned ? (
-                    <Owned />
-                  ) : def ? (
-                    <FeatureScreenView def={def} />
-                  ) : (
-                    <PendingScreen
-                      screen={{
-                        name: spec.title,
-                        route: spec.route,
-                        hasMobile: false,
-                        purpose: spec.purpose,
-                      }}
-                      specId={spec.id}
-                    />
-                  )}
+                  {Owned ? <Owned /> : <FeatureScreenRoute spec={spec} />}
                 </RequireAccess>
               }
             />

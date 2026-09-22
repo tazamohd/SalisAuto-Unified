@@ -51,6 +51,13 @@ jobs:
       - name: Build
         run: npm run build
 
+      # The entry chunk is what every first paint downloads. This gate existed
+      # since W3 but was never run here, and the entry quietly drifted 331.9 kB
+      # -> 378.1 kB past its budget behind that gap (F-047). A gate outside CI
+      # is a script, not a gate.
+      - name: Bundle budgets
+        run: npm run check-bundle
+
       # The worker's generated values, and the bypasses that keep tenant-scoped
       # API responses out of a per-origin cache. Every failure it catches is one
       # that leaves the build green and the app working.
