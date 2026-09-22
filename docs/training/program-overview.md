@@ -115,20 +115,20 @@ All training uses a dedicated demo environment with pre-configured accounts.
 
 | Role         | Name                | Email                   | Password    |
 |--------------|---------------------|-------------------------|-------------|
-| Owner/CEO    | Abdullah Al-Salis   | owner@salisauto.sa      | Demo@1234   |
-| Super Admin  | Platform Admin      | admin@salisauto.com     | Demo@1234   |
-| Branch Manager| Faisal Al-Harbi    | manager@salisauto.sa    | Demo@1234   |
-| Service Advisor| Noura Al-Qahtani  | advisor@salisauto.sa    | Demo@1234   |
-| Technician   | Saeed Al-Zahrani    | tech@salisauto.sa       | Demo@1234   |
-| QC Inspector | Majed Al-Otaibi     | qc@salisauto.sa         | Demo@1234   |
-| Storekeeper  | Yousef Al-Ghamdi    | parts@salisauto.sa      | Demo@1234   |
-| Accountant   | Hessa Al-Mutairi    | finance@salisauto.sa    | Demo@1234   |
-| HR Manager   | Reem Al-Dossari     | hr@salisauto.sa         | Demo@1234   |
-| Receptionist | Lama Al-Shehri      | frontdesk@salisauto.sa  | Demo@1234   |
-| Call Center  | Turki Al-Anazi      | calls@salisauto.sa      | Demo@1234   |
-| Procurement  | Bandar Al-Subaie    | procurement@salisauto.sa| Demo@1234   |
-| Supplier     | Al-Jazira Parts Co. | supplier@aljazira.sa    | Demo@1234   |
-| Customer     | Ahmed Al-Rashid     | ahmed@example.sa        | Demo@1234   |
+| Owner/CEO    | Abdullah Al-Salis   | owner@salisauto.sa      | Salis-Demo-2026   |
+| Super Admin  | Platform Admin      | admin@salisauto.com     | Salis-Demo-2026   |
+| Branch Manager| Faisal Al-Harbi    | manager@salisauto.sa    | Salis-Demo-2026   |
+| Service Advisor| Noura Al-Qahtani  | advisor@salisauto.sa    | Salis-Demo-2026   |
+| Technician   | Saeed Al-Zahrani    | tech@salisauto.sa       | Salis-Demo-2026   |
+| QC Inspector | Majed Al-Otaibi     | qc@salisauto.sa         | Salis-Demo-2026   |
+| Storekeeper  | Yousef Al-Ghamdi    | parts@salisauto.sa      | Salis-Demo-2026   |
+| Accountant   | Hessa Al-Mutairi    | finance@salisauto.sa    | Salis-Demo-2026   |
+| HR Manager   | Reem Al-Dossari     | hr@salisauto.sa         | Salis-Demo-2026   |
+| Receptionist | Lama Al-Shehri      | frontdesk@salisauto.sa  | Salis-Demo-2026   |
+| Call Center  | Turki Al-Anazi      | calls@salisauto.sa      | Salis-Demo-2026   |
+| Procurement  | Bandar Al-Subaie    | procurement@salisauto.sa| Salis-Demo-2026   |
+| Supplier     | Al-Jazira Parts Co. | supplier@aljazira.sa    | Salis-Demo-2026   |
+| Customer     | Ahmed Al-Rashid     | ahmed@example.sa        | Salis-Demo-2026   |
 
 Demo environment is reset nightly at 02:00 AST. Trainers may request ad-hoc resets via the admin portal.
 

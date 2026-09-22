@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | Owner/CEO                                 |
 | Demo Account     | Abdullah Al-Salis (owner@salisauto.sa)    |
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | All                                       |
 | SAR Limit        | Unlimited                                 |
 | Duration         | 4 hours (3 modules)                       |
@@ -61,7 +61,7 @@ Upon completing this course, the Owner/CEO will be able to:
 
 **Lab 1.1: Navigating the Executive Dashboard**
 
-1. Log in with `owner@salisauto.sa` / `Demo@1234`
+1. Log in with `owner@salisauto.sa` / `Salis-Demo-2026`
 2. Verify the dashboard loads with the full widget set
 3. Switch language from English to Arabic -- confirm RTL layout renders correctly
 4. Identify the following KPIs on the main dashboard:
@@ -141,7 +141,7 @@ Upon completing this course, the Owner/CEO will be able to:
 
 **Lab 2.1: Approving a High-Value Estimate**
 
-1. Log in as owner (`owner@salisauto.sa` / `Demo@1234`)
+1. Log in as owner (`owner@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to Approvals > Pending
 3. Locate an estimate exceeding 50,000 SAR (beyond manager ceiling)
 4. Review the estimate line items and attached inspection report

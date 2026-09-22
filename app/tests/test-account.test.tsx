@@ -238,7 +238,7 @@ describe('registration, from scratch', () => {
       { route: '/login' }
     )
     await user.type(screen.getByLabelText('Email'), 'returning@example.sa')
-    await user.type(screen.getByLabelText('Password'), 'Demo@1234')
+    await user.type(screen.getByLabelText('Password'), 'Salis-Demo-2026')
     await user.click(screen.getByRole('button', { name: 'Sign In' }))
 
     await waitFor(() =>

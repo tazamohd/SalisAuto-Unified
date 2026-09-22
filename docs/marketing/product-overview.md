@@ -116,7 +116,7 @@ The 13 integrated domains provide end-to-end workshop management:
 
 ### 3.3 Role-Based Access
 
-The platform supports 15 distinct roles with granular RBAC permissions across 32 modules. Demo accounts are available for all roles with password `Demo@1234`:
+The platform supports 15 distinct roles with granular RBAC permissions across 32 modules. Demo accounts are available for all roles with password `Salis-Demo-2026`:
 
 | Role               | Demo Account                  | Primary Access                  |
 |--------------------|-------------------------------|---------------------------------|

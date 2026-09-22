@@ -201,7 +201,7 @@ cd server && npm run db:seed:passwords
 # Login
 curl -X POST http://localhost:3001/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email": "owner@salisauto.sa", "password": "salis1234"}'
+  -d '{"email": "owner@salisauto.sa", "password": "Salis-Demo-2026"}'
 
 # List customers (with token from login response)
 curl http://localhost:3001/api/v1/customers \
@@ -231,21 +231,21 @@ curl http://localhost:3001/ready    # Readiness probe (tests DB)
 > More importantly: **the seed script deliberately does not set a password
 > hash for any account** — "a seeded password hash in a repository is a
 > credential in a repository" (`seed.ts`, `DEMO_USERS` comment). The
-> `salis1234` password documented here does **not** work against a freshly
+> `Salis-Demo-2026` password documented here does **not** work against a freshly
 > seeded database until you run the dev-only script that sets it:
 >
 > ```bash
-> npm run db:seed:passwords          # sets `salis1234` on every demo account
+> npm run db:seed:passwords          # sets `Salis-Demo-2026` on every demo account
 > npm run db:seed:passwords -- 'a-longer-password'   # or your own
 > ```
 >
 > `server/scripts/set-demo-passwords.ts` refuses to run with
-> `NODE_ENV=production`, and warns (rather than failing) that `salis1234`
+> `NODE_ENV=production`, and warns (rather than failing) that `Salis-Demo-2026`
 > itself is two characters short of this app's own password policy
 > (`MIN_PASSWORD_LENGTH = 12`) — a real account could never register with it,
 > but it is what every doc here documents, so the script still sets it.
 
-The seed database includes accounts for all 15 roles. Default password: `salis1234`
+The seed database includes accounts for all 15 roles. Default password: `Salis-Demo-2026`
 
 | Role            | Email                        |
 |-----------------|------------------------------|

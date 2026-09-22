@@ -84,7 +84,7 @@ Authentication failed during login.
 
 | Cause | Resolution |
 |-------|------------|
-| Wrong password | Verify the password. For demo accounts, the default is `salis1234`. |
+| Wrong password | Verify the password. For demo accounts, the default is `Salis-Demo-2026`. |
 | Unknown email | Verify the email address exists in the system. |
 | Account inactive | Contact an admin to check the user's `status` in `/admin/users`. |
 

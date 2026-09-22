@@ -832,11 +832,11 @@ This document contains the assessment question bank for SALIS AUTO training cert
 **FN03.** What is the default password for all demo training accounts?
 
 - A) Password123
-- B) Demo@1234
+- B) Salis-Demo-2026
 - C) Admin@2026
 - D) SalisAuto1
 
-**Correct**: B | All demo accounts use the password Demo@1234.
+**Correct**: B | All demo accounts use the password Salis-Demo-2026.
 
 **FN04.** How many training tracks are defined in the program?
 

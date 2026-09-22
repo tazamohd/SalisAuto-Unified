@@ -13,7 +13,7 @@ This document covers the top 20 user-reported issues in SALIS AUTO with step-by-
 **Resolution:**
 1. Verify the email address is correct and matches the account exactly.
 2. Check that Caps Lock is not enabled — passwords are case-sensitive.
-3. For demo accounts, the default password is the value of the `DEMO_PASSWORD` environment variable (default: `salis1234`).
+3. For demo accounts, the default password is the value of the `DEMO_PASSWORD` environment variable (default: `Salis-Demo-2026`).
 4. If the user has forgotten their password, navigate to `/forgot-password` to initiate a reset.
 5. Confirm the user exists in the organization by asking an admin to check `/admin/users`.
 
