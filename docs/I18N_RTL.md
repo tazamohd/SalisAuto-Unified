@@ -9,7 +9,7 @@
 | Generated | No |
 | Last verified | 2026-09-05 against `7d83317a` |
 
-Related: [Design System](components.md) · [Accessibility audit](A11Y_AUDIT.md) · [Handoff I18N spec](../project/handoff/I18N.md)
+Related: [Design System](components.md) · [Accessibility audit (archived)](99_ARCHIVE/A11Y_AUDIT.md) · [Handoff I18N spec](../project/handoff/I18N.md)
 
 ---
 

@@ -15,7 +15,7 @@
 
 SALIS AUTO is a comprehensive, multi-tenant automotive workshop management SaaS platform purpose-built for the Kingdom of Saudi Arabia. The platform addresses the unique requirements of the Saudi automotive aftermarket, including full ZATCA Phase 2 e-invoicing compliance, bilingual Arabic/English operation with complete RTL support, and SAR-native financial processing with halala-precision arithmetic.
 
-The platform spans 191+ screens across 13 integrated domains, supporting 14 distinct organizational roles through a granular 28-module RBAC framework. From single-bay independent workshops to multi-branch enterprise operations, SALIS AUTO delivers a unified digital backbone that replaces fragmented paper processes, disconnected spreadsheets, and legacy desktop software with a modern, cloud-native solution.
+The platform spans the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), supporting 15 distinct organizational roles through a granular 32-module RBAC framework. From single-bay independent workshops to multi-branch enterprise operations, SALIS AUTO delivers a unified digital backbone that replaces fragmented paper processes, disconnected spreadsheets, and legacy desktop software with a modern, cloud-native solution.
 
 Key outcomes demonstrated across deployments include:
 
@@ -87,10 +87,10 @@ The Customer App provides a mobile-optimized (430px frame) self-service experien
 
 | Metric              | Value                                        |
 |----------------------|----------------------------------------------|
-| Total Screens        | 191+                                         |
-| Functional Domains   | 13                                           |
-| Supported Roles      | 14                                           |
-| RBAC Modules         | 28                                           |
+| Total Screens        | per `project-control/MASTER_REGISTRY.json`   |
+| Functional Domains   | 18 (`docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md`) |
+| Supported Roles      | 15 (`docs/19_SECURITY/RBAC_MATRIX.md`)      |
+| RBAC Modules         | 32 (`docs/19_SECURITY/RBAC_MATRIX.md`)      |
 | Languages            | English, Arabic (full RTL)                   |
 | Currency Precision   | Integer halalas (displayed as SAR)           |
 
@@ -116,7 +116,7 @@ The 13 integrated domains provide end-to-end workshop management:
 
 ### 3.3 Role-Based Access
 
-The platform supports 14 distinct roles with granular RBAC permissions across 28 modules. Demo accounts are available for all roles with password `Salis-Demo-2026`:
+The platform supports 15 distinct roles with granular RBAC permissions across 32 modules. Demo accounts are available for all roles with password `Salis-Demo-2026`:
 
 | Role               | Demo Account                  | Primary Access                  |
 |--------------------|-------------------------------|---------------------------------|
@@ -176,7 +176,7 @@ For the complete RBAC matrix, see `../knowledge-base/reference/rbac-matrix.md`.
 | Layer       | Technology                                            |
 |-------------|-------------------------------------------------------|
 | Frontend    | React 18, TypeScript, Vite                            |
-| Backend     | Express.js, Drizzle ORM                               |
+| Backend     | Fastify, Drizzle ORM                               |
 | Database    | PostgreSQL with Row-Level Security (RLS)              |
 | Tenancy     | Organization → Branch → User hierarchy with RLS       |
 | API         | RESTful with JWT authentication                       |

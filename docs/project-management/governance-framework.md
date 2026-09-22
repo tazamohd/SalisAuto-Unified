@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document defines the decision-making structure, authority levels, escalation paths, and reporting framework for the SALIS AUTO project. It ensures that decisions regarding 13 domains, 191+ screens, 14 RBAC roles, ZATCA compliance, and multi-tenant architecture follow clear ownership and accountability lines. This framework is referenced by the [Change Management Plan](change-management.md) and [Closure Report](closure-report.md).
+This document defines the decision-making structure, authority levels, escalation paths, and reporting framework for the SALIS AUTO project. It ensures that decisions regarding 18 capability domains, every registered screen, 15 RBAC roles, ZATCA compliance, and multi-tenant architecture follow clear ownership and accountability lines. This framework is referenced by the [Change Management Plan](change-management.md) and [Closure Report](closure-report.md).
 
 ---
 

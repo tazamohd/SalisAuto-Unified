@@ -40,7 +40,7 @@ requirements:
    authentication providers whose data residency guarantees may not align with Saudi
    requirements.
 
-The platform defines 14 roles across 28 permission modules, with 6 grant types
+The platform defines 15 roles across 32 permission modules (generated view: `docs/19_SECURITY/RBAC_MATRIX.md`), with 6 grant types
 (`v`iew, `c`reate, `e`dit, `d`elete, `a`pprove, e`x`port) and role-specific approval
 ceilings ranging from 0 SAR (technician, QC inspector) to unlimited (owner,
 superadmin). The authentication token must carry enough context for the three-layer
@@ -70,7 +70,7 @@ Access token claims:
 | Claim      | Source            | Purpose                                   |
 |------------|-------------------|-------------------------------------------|
 | `sub`      | `userId`          | Subject identifier (ULID)                 |
-| `role`     | User's role       | One of 14 role identifiers                |
+| `role`     | User's role       | One of 15 role identifiers                |
 | `org_id`   | User's org        | Tenant identifier for RLS                 |
 | `branch_id`| User's branch     | Branch within tenant (nullable)           |
 | `scope`    | Derived from role | Data scope (`all`/`platform`/`branch`/`own`/`external`/`self`) |
@@ -199,13 +199,13 @@ Delegating authentication to a third-party OAuth 2.0 provider (Auth0, Keycloak,
 or a Saudi-hosted identity service).
 
 **Rejected because:**
-- SALIS AUTO is a B2B platform with its own user management across 14 roles.
+- SALIS AUTO is a B2B platform with its own user management across 15 roles.
   Workshop employees are managed by the organization owner, not by an external
   identity provider.
 - Saudi data residency concerns under PDPL: external OAuth providers may process
   authentication data outside approved jurisdictions.
 - Additional external dependency for a critical path (every API call).
-- Custom RBAC requirements (28 modules, 6 grant types, approval ceilings) do not
+- Custom RBAC requirements (32 modules, 6 grant types, approval ceilings) do not
   map cleanly to standard OAuth scopes or OIDC claims.
 - Not ruled out for future phases: OAuth 2.0 could be added as an optional SSO
   layer for enterprise customers without replacing the core JWT system.
@@ -228,7 +228,7 @@ with a separate CSRF token for state-changing requests.
 - [Auth Architecture](../architecture/auth-architecture.md) -- SYS-ARCH-005
 - [Data Protection](../security/data-protection.md) -- SYS-SEC-004
 - [Database Design](../architecture/database-design.md) -- SYS-ARCH-003
-- [RBAC Definition](../../../app/src/data/generated/rbac.ts) -- 14 roles, 28 modules
+- [RBAC Definition](../../../app/src/data/generated/rbac.ts) -- 15 roles, 32 modules
 - [jose Library](https://github.com/panva/jose) -- JWT implementation
 - OWASP Session Management Cheat Sheet
 - Saudi Personal Data Protection Law (PDPL)

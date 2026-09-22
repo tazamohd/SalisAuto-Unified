@@ -31,7 +31,7 @@ The SALIS AUTO backend requires a type-safe database access layer for PostgreSQL
 
 ## Decision
 
-Adopt Drizzle ORM 0.36 with drizzle-kit as the database access and migration layer for the SALIS AUTO backend.
+Adopt Drizzle ORM 0.45 with drizzle-kit as the database access and migration layer for the SALIS AUTO backend.
 
 ### Schema Definition
 
@@ -98,7 +98,7 @@ Migration files are SQL, checked into version control, and reviewable in pull re
 
 ### PGlite Compatibility
 
-Drizzle ORM 0.36 connects to PGlite through its PostgreSQL-compatible driver interface. When `DATABASE_URL` is not set, the server instantiates PGlite and passes the connection to Drizzle. The same schema definitions, query builders, and migration logic work against both PGlite (local development) and production PostgreSQL.
+Drizzle ORM 0.45 connects to PGlite through its PostgreSQL-compatible driver interface. When `DATABASE_URL` is not set, the server instantiates PGlite and passes the connection to Drizzle. The same schema definitions, query builders, and migration logic work against both PGlite (local development) and production PostgreSQL.
 
 ## Consequences
 
@@ -123,7 +123,7 @@ Drizzle ORM 0.36 connects to PGlite through its PostgreSQL-compatible driver int
 ### Neutral
 
 - **Drizzle Studio**: Drizzle provides a database GUI (Drizzle Studio) for browsing data during development. It is available but not required — developers can use any PostgreSQL client (`psql`, pgAdmin, DataGrip). Its availability does not influence the architectural decision.
-- **Version pinning**: Drizzle ORM 0.36 is pinned in `package.json`. The ORM is under active development with frequent minor releases. Upgrades should be tested against the full test suite before deployment, as with any actively developed dependency.
+- **Version pinning**: Drizzle ORM 0.45 is pinned in `package.json`. The ORM is under active development with frequent minor releases. Upgrades should be tested against the full test suite before deployment, as with any actively developed dependency.
 
 ## Alternatives Considered
 

@@ -461,5 +461,5 @@ If the same `Idempotency-Key` is sent again with the same request body, the serv
 ## See Also
 
 - [Error Codes](../troubleshooting/error-codes.md) — Complete error reference
-- [Data Dictionary](./data-dictionary.md) — Table schemas
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Table schemas
 - [Configuration Reference](./configuration-reference.md) — Environment variables

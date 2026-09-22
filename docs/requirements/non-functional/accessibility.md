@@ -20,7 +20,7 @@ WCAG 2.1 Level AA across all user-facing screens, with Level AAA as a stretch go
 
 ### 2.2 Scope
 
-All 191+ screens including:
+all registered screens including:
 
 - Workshop operations (job cards, inspections, estimates, QC, delivery)
 - Administrative interfaces (user management, settings, audit)

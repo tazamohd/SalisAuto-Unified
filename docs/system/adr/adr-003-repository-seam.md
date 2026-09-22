@@ -23,7 +23,7 @@ The SALIS AUTO frontend operates in two distinct runtime modes:
 
 Both modes must present identical behavior to screen components. A `JobCards` screen rendering a Kanban board must call the same hooks, receive the same data shape, handle the same error types, and trigger the same cache invalidation — regardless of whether the data comes from an in-memory fixture array or a PostgreSQL database behind a REST API.
 
-The challenge is architectural: how to swap the entire data layer without changing any of the 191+ screen components, without conditional imports scattered through the codebase, and without breaking TanStack Query's caching and invalidation semantics.
+The challenge is architectural: how to swap the entire data layer without changing any of the registered screen components, without conditional imports scattered through the codebase, and without breaking TanStack Query's caching and invalidation semantics.
 
 Additional forces:
 
@@ -90,7 +90,7 @@ Mutation hooks implement optimistic updates: the TanStack Query cache is patched
 
 ### Positive
 
-- **Zero component coupling to data source**: None of the 191+ screen components know whether they are reading from fixture arrays or a REST API. Adding a new screen requires only choosing the correct collection key — the data source is resolved by the provider chain.
+- **Zero component coupling to data source**: None of the registered screen components know whether they are reading from fixture arrays or a REST API. Adding a new screen requires only choosing the correct collection key — the data source is resolved by the provider chain.
 - **Independent frontend development**: Frontend developers build and test screens using mock mode without waiting for backend API endpoints to be implemented. The fixture data in `tables.ts` serves as both a development aid and a data contract.
 - **Testable in isolation**: Unit tests can instantiate `mockRepository` directly, inject it into the provider chain, and test screen rendering and mutation logic without HTTP mocking libraries or network stubs.
 - **Consistent error taxonomy**: Both implementations produce the same `RepositoryError` types. A screen that handles `version_conflict` by prompting a reload works identically in both modes — the mock repository synthesizes the same error shape that the HTTP repository parses from a 409 response.

@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-The SALIS AUTO frontend is a single-page React 18.3.1 application built with TypeScript 5.7, bundled by Vite 5.4, and styled with TailwindCSS 3.4. It renders 191+ screens across 13 business domains, supports bilingual EN/AR with full RTL layout, and enforces 14-role RBAC entirely on the client with server-verified parity.
+The SALIS AUTO frontend is a single-page React 18.3.1 application built with TypeScript 5.7, bundled by Vite 5.4, and styled with TailwindCSS 3.4. It renders the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), supports bilingual EN/AR with full RTL layout, and enforces 15-role RBAC entirely on the client with server-verified parity.
 
 ## 2. Provider Chain
 
@@ -87,7 +87,7 @@ The `RouteLoader` component wraps each lazy import with a `Suspense` boundary th
 
 ### 3.3 RequireAccess Guard
 
-The `RequireAccess` component checks the user's role against the `SCREEN_MODULE` mapping (95+ screen-to-module mappings) and the `PERMS` matrix (28 modules x 14 roles). If the user's role lacks `v` (view) permission on the screen's module, they are redirected to `/unauthorized`.
+The `RequireAccess` component checks the user's role against the `SCREEN_MODULE` mapping (95+ screen-to-module mappings) and the `PERMS` matrix (32 modules x 15 roles). If the user's role lacks `v` (view) permission on the screen's module, they are redirected to `/unauthorized`.
 
 Screens listed in `RBAC_UNGATED` (16 screens including Login, Error404, PrivacyPolicy) bypass the guard entirely.
 
@@ -181,7 +181,7 @@ cd app && npm run dev    # Vite dev server with HMR
 cd app && npm run build  # tsc -b && vite build
 ```
 
-Vite produces hashed chunks with code splitting at the route level. The `VITE_BASE_PATH` env var sets the base URL for GitHub Pages deployment.
+Vite produces hashed chunks with code splitting at the route level. The `VITE_BASE_PATH` env var sets the base URL for the GitHub Pages mirror; Vercel, the production host, serves from `/`.
 
 ### 6.3 Key Dependencies
 

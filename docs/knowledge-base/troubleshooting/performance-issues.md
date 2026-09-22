@@ -216,7 +216,7 @@ Soft-deleted rows (`deleted_at IS NOT NULL`) accumulate over time. PostgreSQL's 
 **Root Cause:** `ILIKE %term%` cannot use standard B-tree indexes. It performs a sequential scan.
 
 **Resolution:**
-1. Only the designated searchable columns per collection are searched (see [API Reference](../../api.md) for the list).
+1. Only the designated searchable columns per collection are searched (see [API Reference](../../17_API_INTEGRATION/API_OVERVIEW.md) for the list).
 2. For high-volume tables (customers, vehicles, parts), consider adding a `pg_trgm` GIN index:
    ```sql
    CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -245,4 +245,4 @@ Soft-deleted rows (`deleted_at IS NOT NULL`) accumulate over time. PostgreSQL's 
 
 - [Common Issues](./common-issues.md) — General troubleshooting
 - [Configuration Reference](../reference/configuration-reference.md) — Environment and build settings
-- [Data Dictionary](../reference/data-dictionary.md) — Table indexes
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Table indexes

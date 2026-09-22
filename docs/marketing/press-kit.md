@@ -141,17 +141,17 @@ This press kit provides approved brand assets, boilerplate text, messaging guide
 
 ### 5.1 30-Word Boilerplate
 
-SALIS AUTO is a multi-tenant automotive workshop management SaaS platform purpose-built for Saudi Arabia, delivering ZATCA-compliant invoicing, AI-powered operations, and bilingual Arabic/English support across 191+ screens.
+SALIS AUTO is a multi-tenant automotive workshop management SaaS platform purpose-built for Saudi Arabia, delivering ZATCA-compliant invoicing, AI-powered operations, and bilingual Arabic/English support across the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 ### 5.2 50-Word Boilerplate
 
-SALIS AUTO is a comprehensive automotive workshop management SaaS platform designed for the Saudi Arabian market. Spanning 191+ screens across 13 integrated domains, the platform delivers native ZATCA Phase 2 e-invoicing compliance, AI-powered scheduling and analytics, full Arabic RTL support, and a mobile customer portal -- transforming workshop operations from paper-based processes to digital excellence.
+SALIS AUTO is a comprehensive automotive workshop management SaaS platform designed for the Saudi Arabian market. Spanning the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), the platform delivers native ZATCA Phase 2 e-invoicing compliance, AI-powered scheduling and analytics, full Arabic RTL support, and a mobile customer portal -- transforming workshop operations from paper-based processes to digital excellence.
 
 ### 5.3 100-Word Boilerplate
 
-SALIS AUTO is a multi-tenant automotive workshop management SaaS platform purpose-built for Saudi Arabia. The platform covers the complete workshop lifecycle -- from vehicle check-in through inspection, estimate, repair, quality control, and delivery -- across 191+ screens organized into 13 integrated domains including Workshop, Finance, CRM, AI Platform, and Parts & Inventory.
+SALIS AUTO is a multi-tenant automotive workshop management SaaS platform purpose-built for Saudi Arabia. The platform covers the complete workshop lifecycle -- from vehicle check-in through inspection, estimate, repair, quality control, and delivery -- across the registered screens (count in `project-control/MASTER_REGISTRY.json`) organized into 13 integrated domains including Workshop, Finance, CRM, AI Platform, and Parts & Inventory.
 
-Key capabilities include native ZATCA Phase 2 e-invoicing with QR codes and hash chain integrity, AI-powered scheduling and analytics, full bilingual Arabic/English operation with RTL support, and a mobile-optimized customer portal with SMS-verified e-signatures. SALIS AUTO supports 14 organizational roles through a granular 28-module RBAC framework, serving independent workshops through enterprise fleet operations.
+Key capabilities include native ZATCA Phase 2 e-invoicing with QR codes and hash chain integrity, AI-powered scheduling and analytics, full bilingual Arabic/English operation with RTL support, and a mobile-optimized customer portal with SMS-verified e-signatures. SALIS AUTO supports 14 organizational roles through a granular 32-module RBAC framework, serving independent workshops through enterprise fleet operations.
 
 ### 5.4 Tagline Options
 
@@ -172,7 +172,7 @@ Key capabilities include native ZATCA Phase 2 e-invoicing with QR codes and hash
 | Pillar                | Key Message                                                   |
 |-----------------------|---------------------------------------------------------------|
 | Saudi-Built           | SALIS AUTO is the only automotive DMS purpose-built for the Saudi market, with native Arabic, ZATCA, and SAR support. |
-| Complete Platform     | A single platform covering 13 domains and 191+ screens eliminates the need for multiple disconnected tools. |
+| Complete Platform     | A single platform covering 13 domains and every registered screen eliminates the need for multiple disconnected tools. |
 | AI-Powered            | Integrated AI delivers smart scheduling, natural language analytics, and automated administrative tasks. |
 | Compliance-Ready      | Turnkey ZATCA Phase 2 e-invoicing with QR codes, hash chains, and Fatoora portal integration. |
 | Customer-Centric      | Mobile customer portal with real-time tracking, digital estimates, and SMS-verified e-signatures. |
@@ -186,8 +186,8 @@ Key capabilities include native ZATCA Phase 2 e-invoicing with QR codes and hash
 | Workshop throughput +25%               | Measured across deployments                        |
 | Procurement cycle -40%                 | Automated reorder and supplier management          |
 | Fleet utilization +30%                 | Smart scheduling and predictive maintenance        |
-| 191+ screens                           | Verified platform screen count                     |
-| 13 domains, 14 roles, 28 RBAC modules | Verified platform architecture                     |
+| every registered screen                           | Verified platform screen count                     |
+| 13 domains, 15 roles, 32 RBAC modules | Verified platform architecture                     |
 
 ---
 
@@ -308,13 +308,13 @@ SALIS AUTO: [Name], [Email], [Phone]
 | Company Name                 | SALIS AUTO                                         |
 | Product Category             | Automotive Workshop Management SaaS                |
 | Primary Market               | Kingdom of Saudi Arabia                            |
-| Platform Scale               | 191+ screens, 13 domains, 14 roles                 |
-| RBAC Framework               | 28 modules with granular permissions               |
+| Platform Scale               | every registered screen, 13 domains, 15 roles                 |
+| RBAC Framework               | 32 modules with granular permissions               |
 | Languages                    | English, Arabic (full RTL)                         |
 | Currency                     | SAR (stored as integer halalas)                    |
 | Compliance                   | ZATCA Phase 2 e-invoicing (native)                 |
 | AI Capabilities              | AI Assistant, Knowledge Base, Agents, Smart Scheduling |
-| Technology Stack             | React 18 + TypeScript + Vite (frontend), Express + Drizzle ORM (backend) |
+| Technology Stack             | React 18 + TypeScript + Vite (frontend), Fastify + Drizzle ORM (backend) |
 | Data Isolation               | Multi-tenant with PostgreSQL Row-Level Security    |
 | Tenant Hierarchy             | Organization → Branch → User                       |
 

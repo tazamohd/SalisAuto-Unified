@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-This document covers the build, deployment, and operations practices for SALIS AUTO. The frontend is a Vite-built React SPA deployed to GitHub Pages. The backend is a Fastify/TypeScript server running on Node.js 20, backed by PostgreSQL.
+This document covers the build, deployment, and operations practices for SALIS AUTO. The frontend is a Vite-built React SPA deployed to Vercel (`vercel.json`, production) with a GitHub Pages mirror published by `.github/workflows/deploy-pages.yml`. The backend is a Fastify 5/TypeScript server running on Node.js 20, backed by PostgreSQL. No production API or database environment is provisioned yet (`docs/29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md`).
 
 ## 2. Repository Structure
 
@@ -96,9 +96,9 @@ See [Environment Setup](./environment-setup.md) for the complete variable refere
 
 ## 5. CI/CD Pipeline
 
-### 5.1 GitHub Pages Deployment (Frontend)
+### 5.1 Frontend Deployment (Vercel, with a GitHub Pages mirror)
 
-The `.github/workflows/deploy-pages.yml` workflow automates frontend deployment:
+Production frontend hosting is Vercel, which builds from `vercel.json` on every push to `main`. The `.github/workflows/deploy-pages.yml` workflow additionally publishes the same build to GitHub Pages as a static mirror:
 
 **Trigger**: Push to `main` branch or manual `workflow_dispatch`
 
@@ -117,7 +117,7 @@ The `.github/workflows/deploy-pages.yml` workflow automates frontend deployment:
 
 ### 5.2 Backend Deployment
 
-The backend deploys as a Node.js process. Deployment targets receive:
+No production API or database environment is provisioned yet (`docs/29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md`). When one exists, the backend deploys as a Node.js process and the target receives:
 
 1. Compiled TypeScript output
 2. `node_modules` from `npm ci --production`

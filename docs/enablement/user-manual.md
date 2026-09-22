@@ -4,7 +4,7 @@
 |---|---|
 | Document ID | SA-ENB-002 |
 | Order | The sidebar journey in `app/src/data/nav-journey.ts` |
-| Companion | `docs/knowledge-base/reference/screen-catalog.md` (every screen), `docs/knowledge-base/troubleshooting/` (deeper fixes) |
+| Companion | `docs/20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md` (every registered screen), `docs/knowledge-base/troubleshooting/` (deeper fixes) |
 | Rule | Only screens whose registry state is rendering without the `MOCK_ONLY` flag are documented as working. The rest are listed in the appendix of the relevant part as preview. |
 
 Per screen: purpose in one sentence, who uses it, the fields that matter, actions with their exact labels, what the system does after, and the errors you may see with the exact message and the fix. English then Arabic, under 150 words per language.

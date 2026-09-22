@@ -53,7 +53,7 @@ All demo accounts use the standard password: `Salis-Demo-2026`.
 
 ### 3.1 Objectives
 
-- Certify internal trainers on all 13 SALIS AUTO domains (191+ screens)
+- Certify internal trainers on all 13 SALIS AUTO domains (the registered screens (count in `project-control/MASTER_REGISTRY.json`))
 - Provision and validate training lab environments
 - Complete bilingual (EN/AR) material localization
 - Configure the Learning Management System (LMS)
@@ -77,7 +77,7 @@ Workshop lifecycle covered: Check-In, Inspection, Estimate, Repair, QC, Delivery
 |-------------------------------------|--------------------|-----------|
 | Provision 3 sandbox tenants         | DevOps             | Week 48   |
 | Load sample data (50 vehicles, 200 parts, 30 customers) | QA | Week 48 |
-| Configure demo accounts (14 roles)  | Platform Admin     | Week 49   |
+| Configure demo accounts (15 roles)  | Platform Admin     | Week 49   |
 | Validate ZATCA sandbox integration  | Finance + DevOps   | Week 49   |
 | RTL layout verification             | QA + L10n          | Week 49   |
 | Network/VPN access for trainers     | IT Infrastructure  | Week 50   |
@@ -129,7 +129,7 @@ All training materials are produced in English first, then localized to Arabic w
 | Financial Dashboards          | Revenue, costs, SAR limits, approval workflows             |
 | Branch Management             | Multi-branch ops, staff allocation, performance KPIs       |
 | ZATCA Compliance              | Phase 2 e-invoicing overview, VAT 15%, audit readiness     |
-| User & Role Administration    | 14 roles, permission matrix, SAR limit configuration       |
+| User & Role Administration    | 15 roles, permission matrix, SAR limit configuration       |
 | Reporting & Analytics         | Custom reports, export, scheduled reports                  |
 
 ---

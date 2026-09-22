@@ -16,8 +16,8 @@
 This plan defines the criteria, procedures, and runbook for launching
 SALIS AUTO into production. It covers the complete path from launch
 readiness assessment through pilot customer onboarding to general
-availability, ensuring the platform's 13 domains, 191+ screens, 14 roles,
-and 28 RBAC modules are production-ready with full ZATCA Phase 2
+availability, ensuring the platform's 18 capability domains, every registered screen, 15 roles,
+and 32 RBAC modules are production-ready with full ZATCA Phase 2
 e-invoicing compliance.
 
 ### 1.1 Launch Definition
@@ -46,7 +46,7 @@ gate. The CTO and Product Owner jointly sign off.
 | TC-06 | API response time p95                        | <500ms             | Load test report|
 | TC-07 | Page load time (LCP)                         | <3 seconds         | Lighthouse     |
 | TC-08 | Zero critical security vulnerabilities       | 0 critical/high    | Security audit |
-| TC-09 | RTL/bilingual rendering verified             | All 191+ screens   | QA Lead        |
+| TC-09 | RTL/bilingual rendering verified             | all registered screens   | QA Lead        |
 | TC-10 | Database migration scripts tested            | Pass on clean DB   | DBA            |
 
 ### 2.2 ZATCA Compliance Criteria
@@ -67,7 +67,7 @@ gate. The CTO and Product Owner jointly sign off.
 | SC-01 | Penetration test completed                   | 0 critical/high findings | Security firm|
 | SC-02 | OWASP ZAP automated scan                     | Clean (0 high alerts)    | DevOps       |
 | SC-03 | SSL/TLS configured                           | A+ rating (SSL Labs)     | DevOps       |
-| SC-04 | RBAC verified (14 roles, 28 modules)         | No privilege escalation  | QA Lead      |
+| SC-04 | RBAC verified (15 roles, 32 modules)         | No privilege escalation  | QA Lead      |
 | SC-05 | Rate limiting active                         | Configured per endpoint  | DevOps       |
 | SC-06 | Secrets audit                                | No hardcoded secrets     | Code scan    |
 
@@ -172,7 +172,7 @@ Target: 2-3 workshops in Riyadh for the initial pilot.
 
 | Day   | Activity                                              |
 |-------|-------------------------------------------------------|
-| Day 1 | Workshop setup: tenant creation, user accounts (all 14 roles as applicable), branding |
+| Day 1 | Workshop setup: tenant creation, user accounts (all 15 roles as applicable), branding |
 | Day 1 | Data entry: parts catalog, service types, pricing     |
 | Day 2 | Training: Check-In and Inspection modules             |
 | Day 2 | Live Check-In of 2-3 vehicles with SALIS engineer     |

@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-The SALIS AUTO database runs on PostgreSQL with Drizzle ORM 0.36 as the schema definition and query layer. The schema defines 50+ tables across 13 business domains, enforcing multi-tenant isolation through row-level security (RLS). All monetary values are stored as integer halalas (bigint), identifiers are ULIDs (26-character varchar), and every tenant-owned table shares a universal column set.
+The SALIS AUTO database runs on PostgreSQL with Drizzle ORM 0.45 as the schema definition and query layer. The schema defines 50+ tables across 13 business domains, enforcing multi-tenant isolation through row-level security (RLS). All monetary values are stored as integer halalas (bigint), identifiers are ULIDs (26-character varchar), and every tenant-owned table shares a universal column set.
 
 ## 2. Universal Column Pattern
 

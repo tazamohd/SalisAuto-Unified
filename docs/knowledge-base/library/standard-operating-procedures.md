@@ -308,7 +308,7 @@ Before closing, verify:
 - [Getting Started Guide](../../user-documentation/guides/getting-started.md) -- Initial system setup and navigation
 - [Security Architecture](../../system/security/security-architecture.md) -- Security controls referenced in emergency procedures
 - [Data Protection](../../system/security/data-protection.md) -- Data handling procedures during incidents
-- [Data Dictionary](../reference/data-dictionary.md) -- Field definitions for SOP-related system entries
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) -- Field definitions for SOP-related system entries
 - [Compliance Requirements](../../requirements/non-functional/compliance.md) -- Regulatory compliance procedures
 
 ---

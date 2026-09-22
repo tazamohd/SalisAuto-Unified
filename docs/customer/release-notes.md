@@ -25,9 +25,9 @@ We are excited to announce the general availability of SALIS AUTO, the automotiv
 
 1. **Complete Workshop Lifecycle** -- Manage every job from check-in through inspection, estimate, repair, quality check, and delivery with a visual 6-stage workflow tracker.
 2. **ZATCA Phase 2 E-Invoicing** -- Generate fully compliant electronic invoices with QR codes, hash chains, and direct ZATCA API integration. No manual filing required.
-3. **Bilingual English/Arabic Interface** -- Switch between English and Arabic with one click. Full right-to-left (RTL) layout support across all 191+ screens.
+3. **Bilingual English/Arabic Interface** -- Switch between English and Arabic with one click. Full right-to-left (RTL) layout support across all registered screens.
 4. **Customer Mobile App** -- Your customers can book appointments, track repairs in real time, view invoices, and manage their vehicles from their phones.
-5. **Role-Based Access for 14 Roles** -- From Owner to Technician to Customer, every team member sees exactly the screens and data relevant to their job.
+5. **Role-Based Access for 15 Roles** -- From Owner to Technician to Customer, every team member sees exactly the screens and data relevant to their job.
 
 ---
 
@@ -128,8 +128,8 @@ We are excited to announce the general availability of SALIS AUTO, the automotiv
 ### 13. Administration
 
 - Organization settings: name, logo, branches, contact details
-- User management: create, edit, deactivate users across 14 roles
-- Role and permission matrix with 28 modules
+- User management: create, edit, deactivate users across 15 roles
+- Role and permission matrix with 32 modules
 - Branch management with capacity configuration
 - Audit log for compliance and accountability
 

@@ -22,7 +22,7 @@ flowchart TB
 
     P1 --> P1PM["SA-1.00 Project Management\ncharter, WBS, risk register, comms plan"]
     P1 --> P1AUTH["SA-1.07 Authentication\nJWT, refresh rotation, login, MFA, OTP"]
-    P1 --> P1RBAC["SA-1.06 Admin / RBAC\n14 roles, 28 modules, RLS, SOD, redaction"]
+    P1 --> P1RBAC["SA-1.06 Admin / RBAC\n14 roles, 32 modules, RLS, SOD, redaction"]
     P1 --> P1INFRA["SA-1.14 Infrastructure\nVite, Tailwind, Router, Drizzle, PGlite, CI/CD"]
 
     P2 --> P2WS["SA-2.01 Workshop\njob card schema, 6-state lifecycle,\ncheck-in/inspection/estimate/repair/QC/delivery"]

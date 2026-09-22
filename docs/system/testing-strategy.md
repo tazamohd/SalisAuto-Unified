@@ -11,7 +11,7 @@
 
 ## 1. Purpose
 
-This document defines the testing approach for the SALIS AUTO platform, covering unit, integration, and end-to-end testing across 13 domains, 191+ screens, and 14 RBAC roles. It specifies tool choices, organization conventions, coverage targets, and Saudi-specific test data requirements. Coding conventions are in [Coding Standards](coding-standards.md); architecture context is in [Frontend Architecture](architecture/frontend-architecture.md) and [Backend Architecture](architecture/backend-architecture.md).
+This document defines the testing approach for the SALIS AUTO platform, covering unit, integration, and end-to-end testing across 18 capability domains, every registered screen, and 15 RBAC roles. It specifies tool choices, organization conventions, coverage targets, and Saudi-specific test data requirements. Coding conventions are in [Coding Standards](coding-standards.md); architecture context is in [Frontend Architecture](architecture/frontend-architecture.md) and [Backend Architecture](architecture/backend-architecture.md).
 
 ---
 
@@ -23,7 +23,7 @@ This document defines the testing approach for the SALIS AUTO platform, covering
          /    Bilingual + RTL      \
         /__________________________ \
        /  Integration (supertest)    \    ~25% of tests
-      /  API endpoints + DB + RBAC    \   Express app + PGlite
+      /  API endpoints + DB + RBAC    \   Fastify app + PGlite
      /________________________________ \
     /     Unit (Vitest)                  \  ~65% of tests
    /  Components, hooks, utils, routes    \ Fast, isolated
@@ -259,8 +259,8 @@ The `RepositoryProvider` switches between `mockRepository` (generated fixtures) 
 |------------------|----------------|--------------------------------|
 | Unit tests       | `mockRepository` | `data/generated/tables.ts`   |
 | Dev mode (local) | `mockRepository` | `data/generated/tables.ts`   |
-| Integration tests| `httpRepository` | PGlite via Express app        |
-| E2E tests        | `httpRepository` | PGlite via Express app        |
+| Integration tests| `httpRepository` | PGlite via Fastify app        |
+| E2E tests        | `httpRepository` | PGlite via Fastify app        |
 | Production       | `httpRepository` | PostgreSQL                     |
 
 ### 6.2 Backend: PGlite
@@ -316,7 +316,7 @@ export const testWorkOrder = workOrders[0];
 
 ### 8.1 Role Test Matrix
 
-Each API endpoint is tested against all 14 roles to verify correct access:
+Each API endpoint is tested against all 15 roles to verify correct access:
 
 | Endpoint                  | Owner | SuperAdmin | Manager | Advisor | Tech | QC  | Store | Acct | HR  | Recep | Call | Proc | Supplier | Customer |
 |---------------------------|-------|------------|---------|---------|------|-----|-------|------|-----|-------|------|------|----------|----------|
@@ -380,7 +380,7 @@ test('sidebar renders correctly in RTL', async ({ page }) => {
 | Unit tests       | >= 80%    | Line coverage via `vitest --coverage`  |
 | Integration tests| >= 90%    | API endpoint coverage (routes hit)     |
 | E2E tests        | 100%      | Critical path coverage (Section 5.2)   |
-| RBAC tests       | 100%      | All 14 roles x all protected endpoints |
+| RBAC tests       | 100%      | All 15 roles x all protected endpoints |
 | RTL tests        | >= 80%    | Screens with RTL screenshot tests      |
 
 ---
@@ -412,7 +412,7 @@ test:
 | Unit tests pass       | All tests green                  | PR merge      |
 | Coverage threshold    | >= 80% line coverage             | PR merge      |
 | E2E tests pass        | All critical paths green         | Deploy to staging |
-| RBAC matrix pass      | 14 roles x all endpoints         | Deploy to production |
+| RBAC matrix pass      | 15 roles x all endpoints         | Deploy to production |
 
 ---
 

@@ -15,7 +15,7 @@
 
 This plan defines the operational procedures, service level agreements,
 and support processes for SALIS AUTO once the platform is live. It covers
-all 13 operational domains, 191+ screens, and 28 RBAC modules across the
+all 13 operational domains, the registered screens (count in `project-control/MASTER_REGISTRY.json`), and 32 RBAC modules across the
 multi-tenant environment, ensuring reliable service for workshops
 operating the full lifecycle: Check-In, Inspection, Estimate, Repair, QC,
 and Delivery.

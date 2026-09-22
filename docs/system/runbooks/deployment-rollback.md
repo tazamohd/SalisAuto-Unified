@@ -98,7 +98,7 @@ git log --oneline --tags --decorate -10
 git log --format='%H %s' origin/main -10
 ```
 
-**Step 2.** Rollback via the hosting provider.
+**Step 2.** Rollback via the hosting provider. Vercel is the production frontend host; GitHub Pages is a mirror that follows `main`.
 
 **GitHub Pages:**
 

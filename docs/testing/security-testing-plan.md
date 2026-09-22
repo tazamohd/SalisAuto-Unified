@@ -30,7 +30,7 @@ This document defines the penetration testing and security validation plan for S
 | Component | Technology | Testing Focus |
 |-----------|------------|---------------|
 | Frontend SPA | React 18 + TypeScript + Vite | XSS, CSP, client-side storage, DOM manipulation |
-| Backend API | Express/Fastify + Drizzle ORM | Injection, authn/authz, IDOR, business logic |
+| Backend API | Fastify + Drizzle ORM | Injection, authn/authz, IDOR, business logic |
 | Database | PostgreSQL | SQL injection, RLS bypass, tenant isolation |
 | External integrations | ZATCA API, HyperPay, Unifonic SMS | Certificate handling, callback validation |
 | Customer App | React (430px mobile frame) | Mobile-specific attack surface |
@@ -200,7 +200,7 @@ This document defines the penetration testing and security validation plan for S
 
 ### 5.1 Role-Based Access Control Bypass
 
-Test every protected endpoint against all 14 roles:
+Test every protected endpoint against all 15 roles:
 
 | Role | Expected Access Level | Test Focus |
 |------|-----------------------|------------|

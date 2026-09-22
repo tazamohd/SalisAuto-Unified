@@ -123,7 +123,7 @@ thousands, in `font-mono` so columns align. Times are workshop times ("Bay 3,
 | Emoji in product UI | Not in the icon system, does not survive RTL or print, and reads as informal on a fiscal document. |
 | Raw error codes shown to users | `23505`, `ZodError`, stack frames. Codes belong in logs and in the request id. |
 | Untranslated English marketing terms inside Arabic UI | Product names, plates and SKUs stay Latin; explanatory prose does not. |
-| Feature counts as a headline benefit | "191+ screens" is a proof point in a body paragraph, never the promise. |
+| Feature counts as a headline benefit | "the registered screens (count in `project-control/MASTER_REGISTRY.json`)" is a proof point in a body paragraph, never the promise. |
 
 ### Microcopy Patterns
 

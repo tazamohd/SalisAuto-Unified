@@ -13,7 +13,7 @@
 
 ## 1. Purpose
 
-This document defines the team structure, skill requirements, resource allocation, and capacity planning for the SALIS AUTO project. It covers staffing across 13 domains, 191+ screens, and a bilingual (EN/AR) tech stack spanning React 18, TypeScript, Express/Fastify, Drizzle ORM, and PostgreSQL. Related scheduling is detailed in the [Schedule Management Plan](pmp/schedule-management.md).
+This document defines the team structure, skill requirements, resource allocation, and capacity planning for the SALIS AUTO project. It covers staffing across 18 capability domains, every registered screen, and a bilingual (EN/AR) tech stack spanning React 18, TypeScript, Fastify, Drizzle ORM, and PostgreSQL. Related scheduling is detailed in the [Schedule Management Plan](pmp/schedule-management.md).
 
 ---
 
@@ -28,7 +28,7 @@ This document defines the team structure, skill requirements, resource allocatio
 | Tech Lead           | 1     | Architecture decisions, code review authority, technical risk          |
 | Senior Frontend Dev | 2     | React 18, TypeScript, RTL layout, design-data pipeline, i18n          |
 | Mid Frontend Dev    | 2     | Screen implementation, component library, Playwright E2E              |
-| Senior Backend Dev  | 2     | Fastify/Express, Drizzle ORM, RBAC middleware, ZATCA integration      |
+| Senior Backend Dev  | 2     | Fastify, Drizzle ORM, RBAC middleware, ZATCA integration      |
 | Mid Backend Dev     | 1     | API endpoints, PGlite test harness, data migration scripts            |
 | Full-Stack Dev      | 2     | Cross-cutting features (auth, notifications, portals)                  |
 | DevOps Engineer     | 1     | CI/CD (GitHub Actions), Vercel config, monitoring                      |
@@ -65,7 +65,7 @@ Project Manager
 
 ### 3.1 Technology Competencies
 
-| Team Member Role     | React 18 | TypeScript | Express/Fastify | PostgreSQL | Drizzle ORM | Arabic/RTL | ZATCA | Playwright | Tailwind |
+| Team Member Role     | React 18 | TypeScript | Fastify | PostgreSQL | Drizzle ORM | Arabic/RTL | ZATCA | Playwright | Tailwind |
 |----------------------|----------|------------|-----------------|------------|-------------|------------|-------|------------|----------|
 | Tech Lead            | Expert   | Expert     | Expert          | Expert     | Expert      | Working    | Lead  | Working    | Expert   |
 | Sr. Frontend Dev     | Expert   | Expert     | Basic           | Basic      | Basic       | Expert     | --    | Working    | Expert   |
@@ -142,7 +142,7 @@ When multiple domains compete for the same developer:
 | Bottleneck                     | Risk                                          | Mitigation                                          |
 |--------------------------------|-----------------------------------------------|-----------------------------------------------------|
 | ZATCA expertise (1 expert)     | Single point of failure for e-invoicing       | Cross-train Full-Stack Dev 2 on ZATCA SDK           |
-| Arabic/RTL skills (2 people)   | Blocks UI validation across 191+ screens      | Hire Arabic linguist part-time, automate RTL tests  |
+| Arabic/RTL skills (2 people)   | Blocks UI validation across every registered screen      | Hire Arabic linguist part-time, automate RTL tests  |
 | Drizzle ORM (2 experts)        | Schema changes bottleneck on Sr. Backend Devs | Pair programming sessions for mid devs              |
 | Playwright E2E (1 expert)      | QA automation depends on single person         | Mid Frontend Dev 1 to shadow QA on test authoring   |
 
@@ -155,7 +155,7 @@ When multiple domains compete for the same developer:
 | Day  | Activity                                                                     |
 |------|------------------------------------------------------------------------------|
 | 1    | Dev environment setup: clone repo, `pnpm install`, PGlite dev database      |
-| 1    | Read [Architecture](../architecture.md) and [Frontend Architecture](../system/architecture/frontend-architecture.md) |
+| 1    | Read [Architecture](../14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md) and [Frontend Architecture](../system/architecture/frontend-architecture.md) |
 | 2    | Walk through design-data pipeline: `gms-data.js` -> `port-design-data.mjs` -> `data/generated/` |
 | 2    | Run existing test suite: `pnpm test` (Vitest) and `pnpm test:e2e` (Playwright) |
 | 3    | Shadow a senior dev on a small feature (observe PR process, code review)     |
@@ -167,7 +167,7 @@ When multiple domains compete for the same developer:
 All team members must complete before sprint assignment:
 
 - [ ] SALIS AUTO architecture walkthrough (2 hours, recorded)
-- [ ] RBAC model briefing -- 14 roles, 28 modules, triple-layer enforcement
+- [ ] RBAC model briefing -- 15 roles, 32 modules, triple-layer enforcement
 - [ ] ZATCA Phase 2 overview -- QR codes, hash chains, VAT 15% (backend devs only)
 - [ ] RTL layout guidelines -- `dir="rtl"`, logical properties, mirroring rules
 - [ ] Saudi business context -- workshop lifecycle, SAR currency, Saudi phone formats
@@ -207,7 +207,7 @@ All team members must complete before sprint assignment:
 | Backend/Drizzle ORM    | Full-time      | Schema ownership requires continuity across sprints              |
 | ZATCA compliance       | Contractor     | Specialized regulatory knowledge, peak demand in Sprints 6-7     |
 | Arabic linguist        | Part-time      | Translation review is periodic, not full-sprint                  |
-| Playwright automation  | Full-time      | Ongoing test maintenance across 191+ screens                     |
+| Playwright automation  | Full-time      | Ongoing test maintenance across every registered screen                     |
 | DevOps                 | Full-time      | CI/CD pipeline requires continuous iteration                     |
 | UI/UX Designer         | Full-time (80%)| Design workload is front-loaded but ongoing for RTL audits       |
 | Security auditor       | Contractor     | Penetration testing and RBAC audit are milestone-gated           |

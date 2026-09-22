@@ -103,7 +103,7 @@ Each backlog item is scored against:
 
 | Story ID   | Title                                         | Points | Priority  |
 |------------|-----------------------------------------------|--------|-----------|
-| RBAC-001   | 14-role schema with 28 module mappings        | 8      | Must      |
+| RBAC-001   | 15-role schema with 28 module mappings        | 8      | Must      |
 | RBAC-002   | Permission seed and migration                 | 5      | Must      |
 | RBAC-003   | JWT claims: role, branch, org, scope           | 5      | Must      |
 | RBAC-004   | UI `can()` hook and route guards              | 8      | Must      |

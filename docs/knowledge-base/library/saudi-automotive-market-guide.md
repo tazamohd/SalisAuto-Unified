@@ -249,7 +249,7 @@ The platform supports multiple pricing models:
 ## 8. Document References
 
 - [Getting Started Guide](../../user-documentation/guides/getting-started.md) -- Platform configuration for regional settings
-- [Data Dictionary](../reference/data-dictionary.md) -- Market-specific field definitions
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) -- Market-specific field definitions
 - [Compliance Requirements](../../requirements/non-functional/compliance.md) -- ZATCA and regulatory compliance details
 
 ---

@@ -184,7 +184,7 @@ CREATE TABLE schema_version (
 | `organizations`         | 1 record (org_id, name, ZATCA config)             |
 | `branches`              | 1 default branch                                  |
 | `users`                 | 1 Owner/CEO user (initial admin)                  |
-| `roles`                 | 14 role definitions (copied from template)        |
+| `roles`                 | 15 role definitions (copied from template)        |
 | `permissions`           | 28 module permission mappings                     |
 | `chart_of_accounts`     | Saudi-standard CoA (pre-configured)               |
 | `system_settings`       | Business hours, VAT rate (15%), currency (SAR)    |
@@ -251,7 +251,7 @@ CREATE TABLE schema_version (
 |-----------------------------------------|---------------------------------------|----------|
 | Row counts match pre-migration counts   | Within expected delta                 | DBA      |
 | ZATCA invoice hash chain intact          | Chain validates from first to last    | Finance  |
-| All 14 role logins succeed               | Dashboard loads per role              | QA       |
+| All 15 role logins succeed               | Dashboard loads per role              | QA       |
 | Cross-tenant access blocked              | 403 on cross-org/branch queries       | Security |
 | Financial data checksums match           | Zero discrepancy                      | DBA      |
 

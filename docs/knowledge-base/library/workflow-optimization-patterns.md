@@ -326,7 +326,7 @@ For workshops servicing corporate fleets, a specialized workflow is available:
 ## 9. Document References
 
 - [Getting Started Guide](../../user-documentation/guides/getting-started.md) -- Basic workflow setup
-- [Data Dictionary](../reference/data-dictionary.md) -- Workflow entity field definitions
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) -- Workflow entity field definitions
 - [Security Architecture](../../system/security/security-architecture.md) -- Approval chain security model
 - [Compliance Requirements](../../requirements/non-functional/compliance.md) -- Workflow compliance requirements
 

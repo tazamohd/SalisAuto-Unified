@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary
 
-SALIS AUTO is a cloud-native, multi-tenant SaaS platform purpose-built for the Saudi Arabian automotive aftermarket. The platform delivers end-to-end workshop management across 13 functional domains, serving 14 distinct user roles through 191+ screens with full bilingual (English/Arabic) support and native RTL layout.
+SALIS AUTO is a cloud-native, multi-tenant SaaS platform purpose-built for the Saudi Arabian automotive aftermarket. The platform delivers end-to-end workshop management across its business domains (18 capability domains, `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md`), serving 15 user roles (`docs/19_SECURITY/RBAC_MATRIX.md`) through the registered screens (`project-control/MASTER_REGISTRY.json`) with full bilingual (English/Arabic) support and native RTL layout.
 
 **Product Name:** SALIS AUTO
 
@@ -28,7 +28,7 @@ SALIS AUTO is a cloud-native, multi-tenant SaaS platform purpose-built for the S
 - **ZATCA-native:** Built-in Phase 2 e-invoicing with UBL 2.1 XML generation, TLV-encoded QR codes, hash chain integrity, and Fatoora API integration -- not a third-party add-on.
 - **Arabic-first:** Full RTL layout designed from the ground up, not retrofitted. Saudi license plate validation, +966 phone formatting, and SAR halala-precision currency arithmetic.
 - **AI-powered:** Integrated AI Platform with diagnostic chains, predictive maintenance scoring, smart scheduling, damage assessment, and fraud detection.
-- **All-in-one multi-tenant:** 13 domains, 191+ screens, and 14 RBAC roles in a single SaaS subscription with PostgreSQL row-level security for tenant isolation.
+- **All-in-one multi-tenant:** 18 capability domains, every registered screen, and 15 RBAC roles in a single SaaS subscription with PostgreSQL row-level security for tenant isolation.
 
 ---
 
@@ -68,7 +68,7 @@ Deliver a ZATCA-compliant, bilingual workshop management platform that increases
 
 ## 3. Target Users & Personas
 
-SALIS AUTO serves 14 roles organized into four persona categories.
+SALIS AUTO serves 15 roles organized into four persona categories.
 
 ### 3.1 Workshop Owner / Manager (Decision-Makers)
 
@@ -118,7 +118,7 @@ External users access purpose-built portals. Customers use the mobile-optimized 
 
 ### 4.1 Domains In Scope
 
-SALIS AUTO is organized into 13 functional domains.
+SALIS AUTO is organized into 13 functional domains in this product view. The implementation's capability map has 18 domains; `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` is the authoritative list, and the two views are reconciled there.
 
 **1. Workshop (Operations)** -- The core domain covering the complete vehicle service lifecycle through six stages: Check-In, Inspection, Estimate, Repair, Quality Check, and Delivery. Includes job card management, bay assignment, technician scheduling, and workflow automation with approval gates.
 
@@ -263,7 +263,7 @@ SALIS AUTO is organized into 13 functional domains.
 **Key Features:**
 - Organization and branch management
 - User and team administration with role assignment
-- Role definition with 28-module permission matrix editor
+- Role definition with 32-module permission matrix editor
 - System settings and advanced configuration
 - Integration management (ZATCA, Stripe, SMS, WhatsApp)
 - Audit log with searchable activity trail
@@ -499,7 +499,7 @@ Non-compliance with ZATCA Phase 2 carries penalties starting at SAR 5,000 per no
 
 ### 8.1 Bilingual Support (EN/AR with RTL)
 
-- Full Arabic (AR) and English (EN) language support across all 191+ screens.
+- Full Arabic (AR) and English (EN) language support across all registered screens.
 - RTL layout designed from the ground up, not retrofitted. Every UI component renders correctly in both directions.
 - Language toggle accessible from any screen without page reload.
 - Arabic translations reviewed by native speakers for automotive domain accuracy.
@@ -532,7 +532,7 @@ Non-compliance with ZATCA Phase 2 carries penalties starting at SAR 5,000 per no
 - Sub-2-second page load on 4G connections.
 - Lighthouse performance score >= 80.
 - P95 API response time < 500ms.
-- Static SPA deployment (GitHub Pages, Vercel compatible).
+- Static SPA deployment (Vercel is the production host; the same build is mirrored to GitHub Pages).
 
 ---
 
@@ -547,7 +547,7 @@ SALIS AUTO enforces triple-layer authorization:
 3. **API middleware:** Server-side permission checks on every endpoint.
 4. **Database RLS:** PostgreSQL row-level security policies enforce tenant and branch isolation.
 
-### 9.2 Roles Table (14 Roles)
+### 9.2 Roles Table (15 Roles)
 
 | Role ID      | Label              | Scope    | SAR Ceiling | Category       |
 |--------------|--------------------|----------|-------------|----------------|
@@ -566,9 +566,9 @@ SALIS AUTO enforces triple-layer authorization:
 | customer     | Customer           | self     | 0           | External       |
 | supplier     | Supplier           | external | 0           | External       |
 
-### 9.3 RBAC Modules (28)
+### 9.3 RBAC Modules (32)
 
-The permission matrix covers 28 modules: `dashboard`, `jobcards`, `appointments`, `estimates`, `customers`, `vehicles`, `inventory`, `procurement`, `invoices`, `payments`, `accounting`, `hr`, `technicians`, `crm`, `callcenter`, `reports`, `approvals`, `kiosk`, `execreports`, `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `ai`, `admin`, `settings`, `audit`, `network`.
+The permission matrix covers 32 modules. The authoritative module list and every grant cell are generated from `packages/contract/src/rbac.ts` into `docs/19_SECURITY/RBAC_MATRIX.md`; this document does not repeat them.
 
 ### 9.4 Permission Actions (6)
 
@@ -740,11 +740,11 @@ See [Release Plan](../project-management/planning/release-plan.md) for full vers
 
 | Constraint                                       | Impact                                               |
 |--------------------------------------------------|------------------------------------------------------|
-| Tech stack: React 18, TypeScript 5.7, Vite 5.4, TailwindCSS 3.4, Express 4.21, Drizzle ORM 0.36, PostgreSQL | All development must use approved stack |
+| Tech stack: React 18, TypeScript 5.7, Vite 5.4, TailwindCSS 3.4, Fastify 5, Drizzle ORM 0.45, PostgreSQL | All development must use approved stack |
 | SAR stored as integer halalas                    | All monetary arithmetic avoids floating point; 1 SAR = 100 halalas |
 | VAT fixed at 15%                                 | Tax engine hardcoded to current Saudi VAT rate       |
 | JWT: 15-minute access, 14-day refresh            | Token refresh rotation required for session continuity |
-| Static SPA hosting (GitHub Pages, Vercel)       | Frontend must be fully static; no server-side rendering |
+| Static SPA hosting (Vercel; GitHub Pages mirror)       | Frontend must be fully static; no server-side rendering |
 | PostgreSQL for production; PGlite for local dev  | ORM queries must be compatible with both             |
 
 ### 13.2 Regulatory Constraints

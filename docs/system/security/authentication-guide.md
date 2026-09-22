@@ -255,7 +255,7 @@ Logout sets `revoked_at` on the user's active session. This prevents the refresh
 When `VITE_API_URL` is unset, the frontend operates in mock mode:
 
 - Authentication is simulated through `salis-role` in localStorage
-- All 14 roles have demo credentials defined in `ROLES` data
+- All 15 roles have demo credentials defined in `ROLES` data
 - No JWT is issued or verified
 - The `SessionProvider` reads the role directly from localStorage
 - This mode is for development and demonstration only

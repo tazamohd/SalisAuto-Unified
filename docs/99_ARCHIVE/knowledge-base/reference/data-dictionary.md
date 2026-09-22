@@ -415,6 +415,6 @@ These tables narrow further under `own`/`assigned`/`self` scopes:
 
 ## See Also
 
-- [Glossary](./glossary.md) — Term definitions
-- [API Cookbook](./api-cookbook.md) — How to query these tables via the API
-- [Configuration Reference](./configuration-reference.md) — Database connection settings
+- [Glossary](../../../knowledge-base/reference/glossary.md) — Term definitions
+- [API Cookbook](../../../knowledge-base/reference/api-cookbook.md) — How to query these tables via the API
+- [Configuration Reference](../../../knowledge-base/reference/configuration-reference.md) — Database connection settings

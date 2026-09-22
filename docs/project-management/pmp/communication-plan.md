@@ -78,7 +78,7 @@ This document defines the communication framework for the SALIS AUTO project, in
 | `#salis-general`            | All team members             | General announcements            |
 | `#salis-dev`                | Development team             | Technical discussions             |
 | `#salis-frontend`           | Frontend engineers           | React, TypeScript, RTL, i18n     |
-| `#salis-backend`            | Backend engineers            | Express, Drizzle, PostgreSQL     |
+| `#salis-backend`            | Backend engineers            | Fastify, Drizzle, PostgreSQL     |
 | `#salis-qa`                 | QA team                      | Testing, bugs, coverage          |
 | `#salis-zatca`              | Finance lead, TL, PM         | ZATCA integration updates        |
 | `#salis-incidents`          | TL, PM, DevOps               | Production incidents              |

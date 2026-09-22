@@ -1,6 +1,6 @@
 # Project Charts (Mermaid)
 
-Project-level architecture and planning diagrams for SALIS AUTO, redrawn in Mermaid from the real content documented across `docs/architecture.md`, `docs/domains.md`, `docs/system/`, `docs/project-management/`, `docs/user-documentation/`, and `docs/knowledge-base/`.
+Project-level architecture and planning diagrams for SALIS AUTO, redrawn in Mermaid from the real content documented across `docs/14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md`, `docs/domains.md`, `docs/system/`, `docs/project-management/`, `docs/user-documentation/`, and `docs/knowledge-base/`.
 
 | Diagram | Description |
 |---|---|
@@ -9,8 +9,8 @@ Project-level architecture and planning diagrams for SALIS AUTO, redrawn in Merm
 | [Database ER Diagram](./database-er-diagram.md) | Key entities and relationships from the 50+ table schema, including the multi-tenant `org_id` / RLS pattern |
 | [Deployment Architecture](./deployment-architecture.md) | Security zones (DMZ, app tier, DB tier), external services, and observability stack |
 | [CI/CD Pipeline](./ci-cd-pipeline.md) | The real GitHub Actions workflows: `ci.yml`, `deploy-pages.yml`, `pr-report.yml` |
-| [Org Chart](./org-chart.md) | 14 RBAC roles grouped into 8 departments, reporting to the Owner/CEO, with SAR approval ceilings |
-| [RBAC Overview](./rbac-overview.md) | Data scopes, approval ceiling ladder, 3-layer enforcement, plus the full 28-module x 14-role permission matrix |
+| [Org Chart](./org-chart.md) | 15 RBAC roles grouped into 8 departments, reporting to the Owner/CEO, with SAR approval ceilings |
+| [RBAC Overview](./rbac-overview.md) | Data scopes, approval ceiling ladder, 3-layer enforcement, plus the full 32-module x 15-role permission matrix |
 | [Job Card State Machine](./job-card-state-machine.md) | The 8-stage job lifecycle (Check-In → Inspection → Estimate → Repair → QC → Delivery → Invoiced → Closed), QC-fail loop, and segregation of duties |
 | [Purchase Order State Machine](./purchase-order-state-machine.md) | The 9-state PO lifecycle from requisition through closure, with SAR ceiling and three-way match guards |
 | [Approval Escalation Ladder](./approval-escalation-ladder.md) | The SAR approval chain: Advisor 5K → Storekeeper 10K → HR Mgr 15K → Procurement 20K → Accountant 25K → Branch Mgr 50K → Owner unlimited |
