@@ -2166,7 +2166,7 @@
     {
       "path": "api.md",
       "section": "(root)",
-      "bytes": 14171,
+      "bytes": 14177,
       "lines": 370,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2309,7 +2309,7 @@
     {
       "path": "departments/sales-marketing.md",
       "section": "departments",
-      "bytes": 20853,
+      "bytes": 20937,
       "lines": 375,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2364,7 +2364,7 @@
     {
       "path": "developer/local-development.md",
       "section": "developer",
-      "bytes": 14422,
+      "bytes": 14452,
       "lines": 451,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2375,7 +2375,7 @@
     {
       "path": "developer/onboarding-guide.md",
       "section": "developer",
-      "bytes": 11892,
+      "bytes": 11904,
       "lines": 287,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -2397,7 +2397,7 @@
     {
       "path": "development.md",
       "section": "(root)",
-      "bytes": 9757,
+      "bytes": 9763,
       "lines": 302,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3013,7 +3013,7 @@
     {
       "path": "knowledge-base/reference/api-cookbook.md",
       "section": "knowledge-base",
-      "bytes": 10218,
+      "bytes": 10224,
       "lines": 466,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3035,7 +3035,7 @@
     {
       "path": "knowledge-base/reference/configuration-reference.md",
       "section": "knowledge-base",
-      "bytes": 7927,
+      "bytes": 7933,
       "lines": 219,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3068,7 +3068,7 @@
     {
       "path": "knowledge-base/reference/faq.md",
       "section": "knowledge-base",
-      "bytes": 11104,
+      "bytes": 11110,
       "lines": 277,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3123,7 +3123,7 @@
     {
       "path": "knowledge-base/troubleshooting/common-issues.md",
       "section": "knowledge-base",
-      "bytes": 13973,
+      "bytes": 13979,
       "lines": 324,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3134,7 +3134,7 @@
     {
       "path": "knowledge-base/troubleshooting/error-codes.md",
       "section": "knowledge-base",
-      "bytes": 10937,
+      "bytes": 10943,
       "lines": 316,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3343,7 +3343,7 @@
     {
       "path": "management/sales-management-plan.md",
       "section": "management",
-      "bytes": 20011,
+      "bytes": 20095,
       "lines": 394,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3398,7 +3398,7 @@
     {
       "path": "marketing/demo-script.md",
       "section": "marketing",
-      "bytes": 18320,
+      "bytes": 18368,
       "lines": 395,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -3849,7 +3849,7 @@
     {
       "path": "marketing/product-overview.md",
       "section": "marketing",
-      "bytes": 12348,
+      "bytes": 12354,
       "lines": 230,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -4586,7 +4586,7 @@
     {
       "path": "project-management/planning/training-rollout-plan.md",
       "section": "project-management",
-      "bytes": 17939,
+      "bytes": 17945,
       "lines": 322,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5026,7 +5026,7 @@
     {
       "path": "system/adr/adr-002-pglite-dev-mode.md",
       "section": "system",
-      "bytes": 14591,
+      "bytes": 14597,
       "lines": 165,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5466,7 +5466,7 @@
     {
       "path": "training/admin-course.md",
       "section": "training",
-      "bytes": 14920,
+      "bytes": 14932,
       "lines": 408,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5477,7 +5477,7 @@
     {
       "path": "training/assessment-bank.md",
       "section": "training",
-      "bytes": 26267,
+      "bytes": 26279,
       "lines": 920,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5499,7 +5499,7 @@
     {
       "path": "training/customer-course.md",
       "section": "training",
-      "bytes": 12716,
+      "bytes": 12734,
       "lines": 347,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5510,7 +5510,7 @@
     {
       "path": "training/finance-course.md",
       "section": "training",
-      "bytes": 15999,
+      "bytes": 16023,
       "lines": 428,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5521,7 +5521,7 @@
     {
       "path": "training/manager-course.md",
       "section": "training",
-      "bytes": 12902,
+      "bytes": 12914,
       "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5532,7 +5532,7 @@
     {
       "path": "training/owner-ceo-course.md",
       "section": "training",
-      "bytes": 11556,
+      "bytes": 11574,
       "lines": 309,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5543,7 +5543,7 @@
     {
       "path": "training/program-overview.md",
       "section": "training",
-      "bytes": 11118,
+      "bytes": 11202,
       "lines": 233,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5554,7 +5554,7 @@
     {
       "path": "training/qc-inspector-course.md",
       "section": "training",
-      "bytes": 12817,
+      "bytes": 12835,
       "lines": 329,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5565,7 +5565,7 @@
     {
       "path": "training/service-advisor-course.md",
       "section": "training",
-      "bytes": 13532,
+      "bytes": 13550,
       "lines": 362,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5576,7 +5576,7 @@
     {
       "path": "training/supplier-course.md",
       "section": "training",
-      "bytes": 13773,
+      "bytes": 13785,
       "lines": 363,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5587,7 +5587,7 @@
     {
       "path": "training/support-staff-course.md",
       "section": "training",
-      "bytes": 13695,
+      "bytes": 13719,
       "lines": 373,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5598,7 +5598,7 @@
     {
       "path": "training/technician-course.md",
       "section": "training",
-      "bytes": 12939,
+      "bytes": 12951,
       "lines": 347,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5609,7 +5609,7 @@
     {
       "path": "training/train-the-trainer.md",
       "section": "training",
-      "bytes": 15929,
+      "bytes": 15935,
       "lines": 306,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5642,7 +5642,7 @@
     {
       "path": "unification/DOCUMENTATION_REVIEW_2026-09-20.md",
       "section": "unification",
-      "bytes": 16965,
+      "bytes": 16960,
       "lines": 185,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5785,7 +5785,7 @@
     {
       "path": "user-documentation/guides/getting-started.md",
       "section": "user-documentation",
-      "bytes": 8640,
+      "bytes": 8646,
       "lines": 210,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,

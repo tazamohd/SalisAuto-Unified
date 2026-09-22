@@ -365,5 +365,5 @@ The server uses Drizzle ORM with PostgreSQL (or PGlite for local development). A
 | `JWT_SECRET` | **Yes** (in production) | `dev-only-change-me` | HMAC secret for JWT signing |
 | `ACCESS_TOKEN_TTL` | No | `900` (15 min) | Access token lifetime in seconds |
 | `REFRESH_TOKEN_TTL` | No | `1209600` (14 days) | Refresh token lifetime in seconds |
-| `DEMO_PASSWORD` | No | `salis1234` | Shared password for demo/seed accounts |
+| `DEMO_PASSWORD` | No | `Salis-Demo-2026` | Shared password for demo/seed accounts |
 | `DATABASE_URL` | No | — | PostgreSQL connection string. Omit for PGlite (zero-setup local dev) |

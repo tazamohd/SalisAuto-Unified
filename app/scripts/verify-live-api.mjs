@@ -12,7 +12,7 @@
 
 const BASE = process.argv[2] ?? 'http://localhost:4000'
 const EMAIL = 'owner@salisauto.sa'
-const PASSWORD = 'salis1234'
+const PASSWORD = 'Salis-Demo-2026'
 
 let failures = 0
 function check(label, ok, detail = '') {

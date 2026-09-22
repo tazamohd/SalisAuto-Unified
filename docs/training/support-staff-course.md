@@ -29,7 +29,7 @@
 | Call Center  | Turki Al-Anazi (calls@salisauto.sa)       | All    | 0 SAR      |
 | HR Manager   | Reem Al-Dossari (hr@salisauto.sa)         | All    | 15,000 SAR |
 
-All demo accounts use password: `Demo@1234`
+All demo accounts use password: `Salis-Demo-2026`
 
 ### 1.2 Learning Objectives
 
@@ -68,7 +68,7 @@ Upon completing this course, participants will be able to:
 
 **Lab 1.1: Handling a Walk-In Customer**
 
-1. Log in as receptionist (`frontdesk@salisauto.sa` / `Demo@1234`)
+1. Log in as receptionist (`frontdesk@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to the Front Desk dashboard
 3. A walk-in customer arrives -- search by phone number or name
 4. If new customer: create a quick registration (name, phone, preferred language)
@@ -140,7 +140,7 @@ Upon completing this course, participants will be able to:
 
 **Lab 2.1: Handling an Inbound Call**
 
-1. Log in as call center agent (`calls@salisauto.sa` / `Demo@1234`)
+1. Log in as call center agent (`calls@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to the Call Center dashboard
 3. Simulate an inbound call -- search for the customer
 4. Review the customer's service history and open job cards
@@ -206,7 +206,7 @@ Upon completing this course, participants will be able to:
 
 **Lab 3.1: Onboarding a New Employee**
 
-1. Log in as HR Manager (`hr@salisauto.sa` / `Demo@1234`)
+1. Log in as HR Manager (`hr@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to HR > Staff > New Employee
 3. Enter employee details: name, role, branch assignment, start date
 4. Assign the appropriate RBAC role from the available roles
