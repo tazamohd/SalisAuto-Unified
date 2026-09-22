@@ -293,20 +293,20 @@ All sales roles use a **Base + Variable** model with a 60/40 split
 
 | Role                  | Login                            | Password    |
 |-----------------------|----------------------------------|-------------|
-| Workshop Owner        | owner@salisauto.sa               | Demo@1234   |
-| Service Advisor       | advisor@salisauto.sa             | Demo@1234   |
-| Technician            | technician@salisauto.sa          | Demo@1234   |
-| Parts Manager         | parts@salisauto.sa               | Demo@1234   |
-| Inventory Manager     | inventory@salisauto.sa           | Demo@1234   |
-| Cashier               | cashier@salisauto.sa             | Demo@1234   |
-| Accountant            | accountant@salisauto.sa          | Demo@1234   |
-| HR Manager            | hr@salisauto.sa                  | Demo@1234   |
-| Branch Manager        | branch@salisauto.sa              | Demo@1234   |
-| Fleet Manager         | fleet@salisauto.sa               | Demo@1234   |
-| Insurance Coordinator | insurance@salisauto.sa           | Demo@1234   |
-| Procurement Officer   | procurement@salisauto.sa         | Demo@1234   |
-| System Admin          | admin@salisauto.sa               | Demo@1234   |
-| Super Admin           | superadmin@salisauto.sa          | Demo@1234   |
+| Workshop Owner        | owner@salisauto.sa               | Salis-Demo-2026   |
+| Service Advisor       | advisor@salisauto.sa             | Salis-Demo-2026   |
+| Technician            | technician@salisauto.sa          | Salis-Demo-2026   |
+| Parts Manager         | parts@salisauto.sa               | Salis-Demo-2026   |
+| Inventory Manager     | inventory@salisauto.sa           | Salis-Demo-2026   |
+| Cashier               | cashier@salisauto.sa             | Salis-Demo-2026   |
+| Accountant            | accountant@salisauto.sa          | Salis-Demo-2026   |
+| HR Manager            | hr@salisauto.sa                  | Salis-Demo-2026   |
+| Branch Manager        | branch@salisauto.sa              | Salis-Demo-2026   |
+| Fleet Manager         | fleet@salisauto.sa               | Salis-Demo-2026   |
+| Insurance Coordinator | insurance@salisauto.sa           | Salis-Demo-2026   |
+| Procurement Officer   | procurement@salisauto.sa         | Salis-Demo-2026   |
+| System Admin          | admin@salisauto.sa               | Salis-Demo-2026   |
+| Super Admin           | superadmin@salisauto.sa          | Salis-Demo-2026   |
 
 ### 9.3 Enablement Assets
 

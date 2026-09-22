@@ -106,7 +106,7 @@ DATABASE_URL=postgresql://user:password@localhost:5432/salis_auto
 JWT_SECRET=your-dev-secret-here
 CORS_ORIGINS=http://localhost:5173
 RATE_LIMIT_MAX=200
-DEMO_PASSWORD=salis1234
+DEMO_PASSWORD=Salis-Demo-2026
 ```
 
 ### 4.4 Start Development Servers
@@ -122,7 +122,7 @@ cd server && npm run dev
 ### 4.5 Verify Setup
 
 1. Open `http://localhost:5173` in your browser
-2. Log in with any of the 14 demo roles (password: `salis1234`)
+2. Log in with any of the 14 demo roles (password: `Salis-Demo-2026`)
 3. Navigate through the sidebar -- you should see screens filtered by your selected role
 4. Toggle language to Arabic and verify RTL layout switches correctly
 

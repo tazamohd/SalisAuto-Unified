@@ -116,7 +116,7 @@ Where the code settles it, the code's answer is given first.
 | **Market size** | — | SAR 45B+ aftermarket, TAM SAR 311M (`project/b/…/01_business_plan_2026.md`); SAR 25–30B, 25,000 garages (strategic plan); SAR 18.5B (`project/a/01_Strategy/02_…md:18`); "85,000 garages" in older briefs |
 | **Company name** | — | `SALISCO` (marketing), `Salisco` (inventory), **`saleisco.com`** (the deployed corporate domain and Vercel project); marketing copy says `salisco.com` |
 | **Arabic brand name** | — | سالس أوتو only in `docs/brand-board.html:1062`; marketing Arabic copy leaves "SALISCO" in Latin script; the site line uses ساليسكو (`3a538f91`) |
-| **Demo password** | `salis1234` (`server/scripts/set-demo-passwords.ts:17`, noted as failing the app's own policy) | `Demo@1234` in 20+ documents including every `docs/training/*-course.md` and `assessment-bank.md:839`, which quizzes trainees on it |
+| **Demo password** | `Salis-Demo-2026`, defined once in `packages/contract/src/demo.ts` (resolved 2026-09-21; before that the seeder used `salis1234` and the app and 20+ documents used `Demo@1234`, both shorter than the 12-character policy) | — |
 | **Demo account domain** | `@salisauto.sa` | `admin@salisauto.com` in `training-rollout-plan.md:34` |
 | **Product boundary** | root README: SALIS AUTO is the product line | `platform/super-app/README.md`: SALIS AUTO is the garage/supply backbone of a separate super app |
 | **Completeness claims** | `STATUS.json` `productionReady: 0` | "Production Ready / 93.75 % complete / 104 modules / 8 phases" in `legacy/gms-design-system/README.md` and `audits/README.md`; "156+ modules / 14 phases" and "175+ modules / 320+ tables" in the same folders' `replit.md` |

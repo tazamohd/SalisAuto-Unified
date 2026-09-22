@@ -29,7 +29,7 @@
 | Storekeeper | Yousef Al-Ghamdi (parts@salisauto.sa)     | Branch | 10,000 SAR |
 | Procurement | Bandar Al-Subaie (procurement@salisauto.sa)| All   | 20,000 SAR |
 
-All demo accounts use password: `Demo@1234`
+All demo accounts use password: `Salis-Demo-2026`
 
 ### 1.2 Learning Objectives
 
@@ -69,7 +69,7 @@ Upon completing this course, participants will be able to:
 
 **Lab 1.1: Navigating the Chart of Accounts**
 
-1. Log in as accountant (`finance@salisauto.sa` / `Demo@1234`)
+1. Log in as accountant (`finance@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to Accounting > Chart of Accounts
 3. Review the account hierarchy: Assets, Liabilities, Equity, Revenue, Expenses
 4. Drill down into sub-accounts (e.g., Cash, Accounts Receivable, Parts Inventory)
@@ -259,7 +259,7 @@ Upon completing this course, participants will be able to:
 
 **Lab 4.1: Managing Inventory (Storekeeper)**
 
-1. Log in as storekeeper (`parts@salisauto.sa` / `Demo@1234`)
+1. Log in as storekeeper (`parts@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to Parts > Inventory Dashboard
 3. Review current stock levels and identify items below minimum threshold
 4. Process a technician's parts request: allocate and issue the requested parts
@@ -314,7 +314,7 @@ Upon completing this course, participants will be able to:
 
 **Lab 5.1: Creating a Purchase Order (Procurement)**
 
-1. Log in as procurement (`procurement@salisauto.sa` / `Demo@1234`)
+1. Log in as procurement (`procurement@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to Parts > Suppliers > Select a supplier
 3. Create a new purchase order with line items and quantities
 4. Submit the PO for approval

@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | QC Inspector                              |
 | Demo Account     | Majed Al-Otaibi (qc@salisauto.sa)        |
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | Branch                                    |
 | SAR Limit        | 0 SAR (no financial approval)             |
 | Duration         | 4 hours (3 modules)                       |
@@ -61,7 +61,7 @@ Upon completing this course, the QC Inspector will be able to:
 
 **Lab 1.1: Navigating the QC Dashboard**
 
-1. Log in as QC Inspector (`qc@salisauto.sa` / `Demo@1234`)
+1. Log in as QC Inspector (`qc@salisauto.sa` / `Salis-Demo-2026`)
 2. Review the QC dashboard -- note the "Pending QC" queue
 3. See the count of jobs awaiting QC review
 4. Sort the queue by priority (urgent first)
@@ -165,7 +165,7 @@ Upon completing this course, the QC Inspector will be able to:
 
 **Lab 2.3: SOD Enforcement Demonstration**
 
-1. In a second browser tab, log in as technician (`tech@salisauto.sa` / `Demo@1234`)
+1. In a second browser tab, log in as technician (`tech@salisauto.sa` / `Salis-Demo-2026`)
 2. Identify a job card where Saeed Al-Zahrani performed the repair
 3. Return to the QC tab (`qc@salisauto.sa`)
 4. Attempt to pass QC on a job where the QC inspector is also listed as the repairer

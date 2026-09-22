@@ -164,7 +164,7 @@ Fixture data in `app/src/data/generated/tables.ts` uses Saudi-specific context: 
 
 ### Demo Login
 
-The seed database includes demo accounts for all 15 roles. Each uses the `DEMO_PASSWORD` (default: `salis1234`).
+The seed database includes demo accounts for all 15 roles. Each uses the `DEMO_PASSWORD` (default: `Salis-Demo-2026`).
 
 ### Mock Mode (Frontend Only)
 

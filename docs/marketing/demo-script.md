@@ -25,7 +25,7 @@ This document provides a structured 45-minute demonstration script for the SALIS
 | Format                 | Live platform walkthrough                          |
 | Environment            | Demo tenant with pre-loaded data                   |
 | Audience               | Workshop owners, operations managers, finance leads |
-| Password (all accounts)| Demo@1234                                          |
+| Password (all accounts)| Salis-Demo-2026                                          |
 
 ### 1.3 Pre-Demo Checklist
 
@@ -54,7 +54,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | owner@salisauto.sa / Demo@1234                         |
+| Login           | owner@salisauto.sa / Salis-Demo-2026                         |
 | Route           | /dashboard                                             |
 | Role            | Abdullah Al-Salis (Owner)                              |
 | Duration        | 5 minutes                                              |
@@ -90,7 +90,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | advisor@salisauto.sa / Demo@1234                       |
+| Login           | advisor@salisauto.sa / Salis-Demo-2026                       |
 | Route           | /checkin                                               |
 | Role            | Noura Al-Qahtani (Service Advisor)                     |
 | Duration        | 5 minutes                                              |
@@ -127,7 +127,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | advisor@salisauto.sa / Demo@1234                       |
+| Login           | advisor@salisauto.sa / Salis-Demo-2026                       |
 | Route           | /estimates                                             |
 | Role            | Noura Al-Qahtani (Service Advisor)                     |
 | Duration        | 5 minutes                                              |
@@ -163,7 +163,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | manager@salisauto.sa / Demo@1234                       |
+| Login           | manager@salisauto.sa / Salis-Demo-2026                       |
 | Route           | /jobcards/:id                                          |
 | Role            | Faisal Al-Harbi (Branch Manager)                       |
 | Duration        | 5 minutes                                              |
@@ -238,7 +238,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | finance@salisauto.sa / Demo@1234                       |
+| Login           | finance@salisauto.sa / Salis-Demo-2026                       |
 | Route           | /invoices/create                                       |
 | Role            | Hessa Al-Mutairi (Finance Officer)                     |
 | Duration        | 5 minutes                                              |
@@ -278,7 +278,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | owner@salisauto.sa / Demo@1234                         |
+| Login           | owner@salisauto.sa / Salis-Demo-2026                         |
 | Route           | /reports                                               |
 | Role            | Abdullah Al-Salis (Owner)                              |
 | Duration        | 5 minutes                                              |
@@ -319,7 +319,7 @@ Before each demo: verify demo environment and logins, prepare two browser profil
 
 | Item            | Value                                                 |
 |-----------------|-------------------------------------------------------|
-| Login           | owner@salisauto.sa / Demo@1234                         |
+| Login           | owner@salisauto.sa / Salis-Demo-2026                         |
 | Route           | /admin (or language toggle)                            |
 | Role            | Abdullah Al-Salis (Owner)                              |
 | Duration        | 5 minutes                                              |
