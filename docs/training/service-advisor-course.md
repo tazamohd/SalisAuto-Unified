@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | Service Advisor                           |
 | Demo Account     | Noura Al-Qahtani (advisor@salisauto.sa)   |
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | Branch                                    |
 | SAR Limit        | 5,000 SAR                                 |
 | Duration         | 8 hours (5 modules)                       |
@@ -61,7 +61,7 @@ Upon completing this course, the Service Advisor will be able to:
 
 **Lab 1.1: Registering a New Customer and Vehicle**
 
-1. Log in as advisor (`advisor@salisauto.sa` / `Demo@1234`)
+1. Log in as advisor (`advisor@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to Customers > New Customer
 3. Fill in the customer details (name, phone, email, preferred language)
 4. Navigate to Vehicles > New Vehicle
@@ -199,7 +199,7 @@ Upon completing this course, the Service Advisor will be able to:
 
 **Lab 3.2: Handling Customer Acceptance**
 
-1. Open the customer portal in a second tab (`ahmed@example.sa` / `Demo@1234`)
+1. Open the customer portal in a second tab (`ahmed@example.sa` / `Salis-Demo-2026`)
 2. As the customer, review the estimate received
 3. Accept the estimate
 4. Return to the advisor view and confirm the acceptance notification

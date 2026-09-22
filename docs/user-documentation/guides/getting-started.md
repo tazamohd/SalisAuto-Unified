@@ -33,7 +33,7 @@ After successful authentication you are redirected to the default landing page f
 
 ### Demo Accounts
 
-For evaluation or training, demo accounts are available. On the login screen, click any **role card** to prefill the email and password fields, then press **Sign In**. The default demo password for all accounts is `Demo@1234`.
+For evaluation or training, demo accounts are available. On the login screen, click any **role card** to prefill the email and password fields, then press **Sign In**. The default demo password for all accounts is `Salis-Demo-2026`.
 
 | Role | Demo Email |
 |---|---|

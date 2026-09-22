@@ -398,6 +398,11 @@ const running = RING.filter(g => stateOf(g.id) === 'running')
 const staleAgents = RING.filter(g => stateOf(g.id) === 'stale')
 const doneAgents = RING.filter(g => stateOf(g.id) === 'done')
 const STATE_COL = { running: C.prog, done: C.done, stale: '#6b5a33', queued: '#556' }
+const STATE_MARK = { running: '◷', done: '✓', stale: '⧗', queued: '·' }
+/* Which wave each ledger team belongs to, so a wave card can show its own
+ * agents. `cmd` maps to no wave on purpose — 01/02/03 span all of them, and
+ * 03 integrates whichever wave is current, so it chips onto the active one. */
+const TEAM_WAVE = { fnd: 'W1', prd: 'W2', hardening: 'W3' }
 
 function domStat(d) {
   let done = 0, prog = 0, blocked = 0
@@ -636,14 +641,43 @@ function renderPanel() {
       const state = i < cur ? 'done' : i === cur ? 'active' : 'queued'
       const col = state === 'done' ? C.done : state === 'active' ? C.prog : '#445'
       const open = expWave === i
-      const chips = state === 'active' ? (LIVE.agents || []).map(a =>
-        `<span class="chip" style="border-color:${a.state === 'running' ? C.prog : C.done}44;color:${a.state === 'running' ? C.prog : C.done}">
-         ${a.state === 'running' ? '◷' : '✓'} ${esc(a.id)} ${esc(a.name)}</span>`).join('') : ''
+      /* The wave's own agents, not every agent in the ledger. This card used to
+       * chip every entry in LIVE.agents onto whichever wave was active, so W3
+       * — a five-agent hardening sweep — listed the four W1 foundation agents
+       * and the ten W2 product agents as if they were its own, and the wave
+       * read as though it had been running since the first of them started.
+       *
+       * And it drew each chip from `a.state` raw, which is the one thing the
+       * rest of the page is careful never to do: `stateOf` is the single
+       * reader, and it expires a `running` claim after a day. Bypassing it
+       * left agent 03 pulsing ◷ RUNNING on this tab while the stage header
+       * above it said LAST SEEN 36d AGO · 1 UNCONFIRMED. A deck that
+       * contradicts itself has already stopped being evidence. */
+      const roster = new Set((w.agents || '').match(/\d{2}/g) || [])
+      const mine = (LIVE.agents || []).filter(a =>
+        roster.has(a.id) || TEAM_WAVE[a.team] === w.id || (a.team === 'cmd' && state === 'active'))
+      const chips = state === 'active' ? mine.map(a => { const st = stateOf(a.id), c = STATE_COL[st] || '#556'
+        return `<span class="chip" style="border-color:${c}44;color:${c}">
+         ${STATE_MARK[st] || '·'} ${esc(a.id)} ${esc(a.name)}</span>` }).join('') : ''
+      /* How long this wave has been open, and how long since anything said so
+       * — the two facts a reader wanting "why is it still going" needs, and
+       * which nothing on this tab used to show. */
+      const startMs = mine.map(a => Date.parse(a.startedAt || '')).filter(Number.isFinite)
+      /* The wave's own opening date when the ledger records one; otherwise the
+       * earliest of its agents, which is the best this file can know. */
+      const wStart = Number.isFinite(Date.parse(LIVE.waveStartedAt || '')) ? Date.parse(LIVE.waveStartedAt)
+        : startMs.length ? Math.min(...startMs) : NaN
+      const age = state === 'active' && Number.isFinite(wStart)
+        ? `<div class="hint" style="margin:4px 0 0;${isStale ? 'border-color:' + STATE_COL.stale + '44;color:' + STATE_COL.stale : ''}">
+           Open <b>${ago(Date.now() - wStart)}</b>, since ${esc(new Date(wStart).toISOString().slice(0, 10))}.
+           ${isStale ? `The ledger has not been written for <b>${ago(staleAge)}</b>, so that is the age of the record, not measured work:
+             anything above reading STALE started and never said it finished.` : ''}</div>`
+        : ''
       return `<div class="wavecard"><div class="wavehead" data-wave="${i}" style="${open ? 'border-color:' + col + '44' : ''}">
         <div><div style="font-size:11px;font-weight:700;color:${col}">${esc(w.id)} — ${esc(w.name)}</div>
         <div style="font-size:8px;color:#444">${esc(w.agents)}</div></div>
         <span class="pill" style="background:${col}22;color:${col}">${state.toUpperCase()}</span></div>
-        ${open ? `<div class="agchips">${chips}<div class="hint" style="margin:4px 0 0">${esc(w.exit)}</div></div>` : ''}</div>` }).join('') +
+        ${open ? `<div class="agchips">${chips}${age}<div class="hint" style="margin:4px 0 0">${esc(w.exit)}</div></div>` : ''}</div>` }).join('') +
       `<div class="hint" style="margin-top:6px">${esc(LIVE.waveNote || '')}</div>`
   }
 

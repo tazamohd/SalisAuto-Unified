@@ -19,7 +19,7 @@ test.describe('Login flow', () => {
     const emailValue = await page.locator('#email').inputValue()
     expect(emailValue).toContain('@')
     const pwValue = await page.locator('#pw').inputValue()
-    expect(pwValue).toBe('Demo@1234')
+    expect(pwValue).toBe('Salis-Demo-2026')
   })
 
   test('signing in as owner navigates to dashboard', async ({ page }) => {

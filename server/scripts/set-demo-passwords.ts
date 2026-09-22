@@ -14,7 +14,7 @@
  *  `NODE_ENV=production` — because a dev convenience password is not a
  *  password anyone should be able to set on a real tenant's accounts.
  *
- *      tsx scripts/set-demo-passwords.ts                    # salis1234, every demo account
+ *      tsx scripts/set-demo-passwords.ts                    # DEMO_PASSWORD from @salis/contract, every demo account
  *      tsx scripts/set-demo-passwords.ts 'a-longer-password'
  */
 import { eq } from 'drizzle-orm'
@@ -25,12 +25,11 @@ import { createDb } from '../src/db/client'
 import { users } from '../src/db/schema'
 import { loadEnv } from '../src/env'
 import { DEMO_USERS } from './seed'
+import { DEMO_PASSWORD } from '@salis/contract'
 
-/** What every onboarding doc in this repo has long documented as "the" demo
- *  password. Kept as the default so this script matches that convention
- *  rather than adding a second one — see the policy warning below for why
- *  that convention is itself worth questioning. */
-const DEFAULT_PASSWORD = 'salis1234'
+/** The shared demo password, defined once in `@salis/contract` so the login
+ *  screen's role cards, this script and the docs cannot drift apart again. */
+const DEFAULT_PASSWORD = DEMO_PASSWORD
 
 async function main(): Promise<void> {
   const config = loadEnv()
@@ -47,16 +46,17 @@ async function main(): Promise<void> {
   const failure = checkPasswordPolicy(password)
   if (failure) {
     /* Loud, not silent (§ the same principle golden-paths.mjs and the OTP
-     * transport both follow): `salis1234` is 10 characters, two short of
-     * this app's own MIN_PASSWORD_LENGTH (12). Refusing here would make the
-     * password every doc names unusable through this script; setting it
-     * silently would hide that a real account could never register with it
-     * through `POST /auth/register`, which does enforce the policy. Both
-     * facts are true at once, so both are said. */
+     * transport both follow). The default clears the policy; this branch is
+     * for an operator-supplied password that does not. Refusing would make the
+     * chosen password unusable through this script; setting it silently would
+     * hide that a real account could never register with it through
+     * `POST /auth/register`, which does enforce the policy. Both facts are
+     * true at once, so both are said. */
     process.stderr.write(
       `set-demo-passwords: warning — "${password}" fails this app's own password policy ` +
-        `(${failure.message}). Setting it anyway, since it's the password this repo's own ` +
-        'onboarding docs document; a real account could never register with it.\n\n',
+        `(${failure.message}). Setting it anyway; a real account could never register with it.
+
+`,
     )
   }
 

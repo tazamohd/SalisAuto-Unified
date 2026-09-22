@@ -1,17 +1,17 @@
 {
-  "note": "Wave status the deck reads. Written by the orchestrator when an agent is launched and when it reports. The deck shows the `asOf` stamp rather than implying live polling — a published page cannot see this session, and pretending otherwise is the same failure as a screen rendering a total it did not compute.",
-  "asOf": "2026-08-17T10:45:00Z",
-  "wave": "W3",
-  "waveName": "Hardening",
-  "waveNote": "W3 hardening complete: performance, RBAC lab, Arabic, a11y, and the gated CSV export that closes the export(x) gap all landed and integrated. RBAC lab now sweeps 2394 cells (incl. 728 export cells), 0 UNEXPECTED, gate re-verified independently. Remaining candidates: per-screen a11y backlog and dynamic-t() coverage (both quantified in their audits), and runtime axe/Playwright once CI has a browser.",
+  "note": "Wave status the deck reads. Written by the orchestrator when an agent is launched and when it reports. The deck shows the `asOf` stamp rather than implying live polling — a published page cannot see this session, and pretending otherwise is the same failure as a screen rendering a total it did not compute. The other half of that rule is this file's own discipline: an agent that lands must be written down as landed. A record nobody closes does not read as 'finished and unrecorded', it reads as still running, and it goes on reading that way for as long as nobody looks.",
+  "asOf": "2026-09-22T20:30:00Z",
+  "wave": "W4",
+  "waveName": "System integration",
+  "waveNote": "W3 hardening is closed: performance, RBAC lab, Arabic, a11y and the gated CSV export all landed and were integrated on 2026-08-17. It did not take five weeks — this file simply was not written again after that date, so agent 03 sat at state:running and the deck went on showing W3 in progress for 36 days. Everything between 2026-08-18 and 2026-09-21 (per-endpoint route policy, the BLK-004 buckets, the golden-path and tablet suites, the 2026-09-20 unification of every source into this root) is recorded in git and in the generated registries, not here. W4 is where the work is. Verified on this tree: app typecheck, build, 4226 tests in 136 files, the nine-gate static chain and server typecheck all green, and the registry regenerates to byte-identical output. F-047 is closed: check-bundle now runs in CI, judges the entry chunk rather than the largest, and the entry came back under budget on its merits — 378.1 kB to 247.8 kB raw (93.9 to 65.2 kB gzip) by moving the 161 kB feature-map definitions behind React.lazy. W4's exit is still not met: release gates stand at 11 PASS / 0 FAIL / 3 UNCHECKABLE, certifiable false, with BLK-004 (10 mock-only) and BLK-013 (123 without a backend collection) open, and the golden-path and server suites last ran 2026-09-19 rather than on this tree.",
   "agents": [
     {
       "id": "03",
       "name": "Integration & Release",
       "team": "cmd",
-      "state": "running",
-      "startedAt": "2026-08-11T16:10:00Z",
-      "scope": "CI pipeline, shared-file arbitration, re-verifying each agent's Definition of Done before anything merges",
+      "state": "done",
+      "startedAt": "2026-09-22T19:36:00Z",
+      "scope": "Integration pass on the unified root: re-verify the gates end to end after the 2026-09-20 consolidation, close the wave record this file had left open since 2026-08-17, and clear F-047",
       "owns": [
         ".github/workflows/**",
         "project-control/**"
@@ -19,7 +19,8 @@
       "blocks": [
         "every merge to main — no agent merges its own branch"
       ],
-      "notes": "Integration pass after tranche 3, on a quiet tree (all four agents committed cleanly, 0 uncommitted): app 697 tests, typecheck and build green, gates at the new baseline (207 placeholder, 112 inline). Server untouched this tranche (274 still holds). F-023 resolved; F-027–F-030 opened as the backend-tranche work orders. Confirmed the agents faked nothing — every capability the server cannot yet serve renders a tested GAP: state."
+      "notes": "Ran the full chain on this tree rather than trusting the stamp: app typecheck 0, build 0, vitest 4226/4226 in 136 files, gates chain 0, server typecheck 0 once packages/contract is installed first — as CI does. Server tests and the golden-path suite need PostgreSQL and a browser respectively and did not run here; their last recorded runs are 2026-09-19 (23/23 golden paths passing). F-047 found and closed: check-bundle was failing and nobody could see it, because it was the one gate absent from ci.yml. It is now a CI step; it judges the entry chunk read from dist/index.html rather than the largest chunk, which had stopped meaning the entry the moment a large lazy chunk existed; and the entry is back under budget on its merits — the 161 kB of feature-map definitions moved behind React.lazy, taking 130 kB raw off every first paint. Both of the gate's failure paths were exercised before shipping. The refactor turned out to break the registry's kit detection (BLK-004 would have read 38 instead of 10); fixed at the detector, and the registry now regenerates unchanged, which is what proves no capability moved. PRIOR PASS (2026-08-11 -> 2026-08-17, W3): integration after tranche 3 on a quiet tree — app 697 tests, typecheck and build green, gates at the then-baseline, server untouched (274 tests), F-023 resolved, F-027-F-030 opened. That pass finished; nothing wrote it down, which is the whole reason the deck read W3 for another five weeks.",
+      "finishedAt": "2026-09-22T20:30:00Z"
     },
     {
       "id": "04",
@@ -276,5 +277,6 @@
   "shared": {
     "arbiter": "01",
     "note": "package.json was updated by the orchestrator before launch — vitest, testing-library, jsdom, msw and zod are installed, and the test scripts added — so no agent needs to touch it. That file is the top contention point in the plan. As of W2, screen registration is no longer shared at all: each domain declares its screens in its own barrel under app/src/screens/domains/, and app/src/screens/registry.ts refuses to let two domains claim one name."
-  }
+  },
+  "waveStartedAt": "2026-09-19T15:35:59Z"
 }
