@@ -127,6 +127,10 @@ const ungatedStart = rbacSrc.indexOf('[', rbacSrc.indexOf('=', rbacSrc.indexOf('
 const UNGATED = JSON.parse(rbacSrc.slice(ungatedStart, rbacSrc.indexOf(']', ungatedStart) + 1))
 
 const routesSrc = readApp('src/routes/index.tsx')
+/** The route table renders a feature-map screen through a lazy boundary, so the
+ *  element that reads a `def` lives one file over. Both are the route table as
+ *  far as this script is concerned — see KIT_COMPONENT. */
+const featureRouteSrc = readApp('src/routes/FeatureScreenRoute.tsx')
 /** The chrome the router actually gives each screen, read from the route table
  *  rather than guessed from the screen's name. See `lib/route-shells.mjs`. */
 const ROUTED_SHELLS = routedShells(routesSrc)
@@ -1070,8 +1074,17 @@ const arabicFacts = (() => {
 /** Every spec screen with no component of its own is rendered by the feature
  *  kit's single view, so that file is what a visitor to one of those routes
  *  actually sees, and it is what these three facts are true or false of. The
- *  component's name is read from the route table rather than written here. */
-const KIT_COMPONENT = routesSrc.match(/<(\w+)\s+def=\{/)?.[1] ?? null
+ *  component's name is read from the route table rather than written here.
+ *
+ *  Read from both halves of that table. When the feature definitions moved
+ *  behind React.lazy to get them out of the entry chunk (F-047), the `def={...}`
+ *  element left routes/index.tsx for routes/FeatureScreenRoute.tsx, this match
+ *  went null, and 28 feature-map screens silently reclassified from NO_BACKEND
+ *  to MOCK_ONLY — BLK-004 went from 10 to 38 with nothing about the product
+ *  having changed. Detection that reads one hardcoded file is detection that
+ *  breaks when the file is refactored; the fix is to read where it renders. */
+const KIT_COMPONENT =
+  (routesSrc + featureRouteSrc).match(/<(\w+)\s+def=\{/)?.[1] ?? null
 
 /** The source a screen's facts come from: its own component, or the kit view
  *  where the kit is what renders the route. `undefined` means neither — the
