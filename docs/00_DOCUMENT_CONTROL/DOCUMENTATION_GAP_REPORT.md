@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 35 present of 35 |
 | Documents generated from source | 124 |
-| Documents authored by hand | 390 |
+| Documents authored by hand | 391 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 84 of 84 |
 | Relationships documented | 212 (78 FK-backed, 134 convention only) |
@@ -28,9 +28,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
 | Screens wired to the live API | 177 of 436 |
-| Test suites catalogued | 235 containing 2566 cases |
+| Test suites catalogued | 236 containing 2571 cases |
 | Capabilities with no linked test suite | 5 |
-| Canonical registers at least 3 days behind the newest | 2 of 9 |
+| Canonical registers at least 3 days behind the newest | 3 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -126,12 +126,13 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-20; 2 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `FINDINGS.json` at 2026-09-22; 3 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 40 |
-| `project-control/BASELINE.json` | 2026-09-03 | 17 |
+| `project-control/DEPENDENCIES.json` | 2026-08-11 | 42 |
+| `project-control/BASELINE.json` | 2026-09-03 | 19 |
+| `project-control/RISK_REGISTER.json` | 2026-09-18 | 4 |
 
 _No cross-register contradictions detected._
 
