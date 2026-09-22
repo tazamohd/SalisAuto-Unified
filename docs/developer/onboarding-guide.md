@@ -15,7 +15,7 @@
 
 Welcome to the SALIS AUTO engineering team. SALIS AUTO is a multi-tenant automotive workshop management SaaS platform built for the Saudi Arabian market. The system manages the full vehicle service lifecycle -- from check-in through inspection, estimation, repair, quality control, and delivery -- alongside CRM, finance, accounting, HR, inventory, and AI-assisted operations.
 
-The platform serves 220+ screens across 13 business domains, supports bilingual English/Arabic with full RTL layout, and enforces role-based access control with 14 distinct roles and 28 permission modules.
+The platform serves the registered screens across 18 capability domains (see `docs/21_DOMAIN_DOCUMENTATION/DOMAIN_INDEX.md` and `project-control/MASTER_REGISTRY.json`), supports bilingual English/Arabic with full RTL layout, and enforces role-based access control with 15 distinct roles and 32 permission modules.
 
 ### 1.1 Team Structure
 
@@ -23,7 +23,7 @@ The platform serves 220+ screens across 13 business domains, supports bilingual 
 - **Backend Team** -- Fastify REST API, Drizzle ORM, PostgreSQL, authentication, RBAC enforcement
 - **Design Team** -- UI/UX prototypes (`.dc.html` files), design data pipeline
 - **QA Team** -- Vitest unit tests, Playwright E2E tests, accessibility and RTL validation
-- **DevOps** -- CI/CD pipelines, GitHub Pages / Vercel deployment
+- **DevOps** -- CI/CD pipelines, Vercel deployment (GitHub Pages mirror)
 
 ---
 
@@ -145,7 +145,7 @@ Complete these tasks during your first week:
 - [ ] Run the frontend in mock mode and navigate all 13 domains
 - [ ] Run the backend with PGlite and hit an API endpoint with `curl`
 - [ ] Connect frontend to backend (`VITE_API_BASE_URL`) and verify the full stack
-- [ ] Switch between the 14 roles and observe how RBAC filters the sidebar and screens
+- [ ] Switch between the 15 roles and observe how RBAC filters the sidebar and screens
 - [ ] Toggle EN/AR and inspect how RTL affects layout
 - [ ] Run `npm run port-design` in `app/` and examine the generated files in `app/src/data/generated/`
 
@@ -202,7 +202,7 @@ Read these documents in this order for the most effective onboarding:
 | 4 | [Frontend Architecture](../system/architecture/frontend-architecture.md) | Provider chain, routing, state management |
 | 5 | [Backend Architecture](../system/architecture/backend-architecture.md) | Middleware pipeline, CRUD engine, tenant isolation |
 | 6 | [Data Flow](../system/architecture/data-flow.md) | Repository seam, read/write paths, cache strategy |
-| 7 | [Domain Reference](../domains.md) | All 13 domains, 220+ screens, RBAC module mapping |
+| 7 | [Domain Reference](../domains.md) | All 18 capability domains, every registered screen, RBAC module mapping |
 
 ---
 
@@ -283,4 +283,4 @@ RBAC is enforced on both client and server. Adding a new screen requires mapping
 - [Contributing Guide](./contributing-guide.md) -- PR process and code review guidelines
 - [Coding Standards](../system/coding-standards.md) -- TypeScript conventions and review criteria
 - [Development Guide](../development.md) -- Full development setup reference
-- [Domain Reference](../domains.md) -- All 13 domains and 220+ screens
+- [Domain Reference](../domains.md) -- All 13 domains and the registered screens (count in `project-control/MASTER_REGISTRY.json`)

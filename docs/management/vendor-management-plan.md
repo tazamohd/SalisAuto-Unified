@@ -87,8 +87,11 @@ Active vendor relationships: 12-15 vendors across 6 categories.
 >   it is recorded on the maintainer's word.
 > - **Database — confirmed by the maintainer, 2026-09-16.** Neon.
 >   `SALIS_AUTO_EXECUTION_PLAN.md` had listed "Neon/RDS" as undecided
->   candidates; Neon is the one in use. The connection string is an environment
->   variable, so the repository itself reveals nothing about the host.
+>   candidates; Neon is the one chosen. The connection string is an environment
+>   variable, so the repository itself reveals nothing about the host — and as
+>   of 2026-09-21 no production API or database environment is defined in the
+>   repository at all (`docs/29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md`),
+>   so Neon is an intended provider, not a running production dependency.
 > - **Object storage — still `NOT RECORDED`.** No S3, MinIO or other storage
 >   client appears in `server/package.json`, and no vendor has been named. It
 >   may simply not be in use yet; the row stays honest rather than being quietly

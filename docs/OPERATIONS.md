@@ -102,8 +102,8 @@ Do not point liveness at `/ready`. See [Observability](OBSERVABILITY.md).
 1. **`npm run db:reset` drops data.** It is a development command. Confirm
    `DATABASE_URL` points at a local database before running it.
 2. **Never hand-edit an applied migration.** Forward-only, always.
-3. **Never edit generated blocks.** Security headers in `netlify.toml` and
-   `vercel.json` are generated; `check-headers` fails on manual edits.
+3. **Never edit generated blocks.** Security headers in `vercel.json`
+   are generated; `check-headers` fails on manual edits.
 4. **Never commit a `.env`.** Only `.env.example`, values omitted.
 5. **Rotate any exposed secret immediately**, then look for the same class of
    exposure elsewhere.

@@ -134,7 +134,7 @@ All vendors are evaluated against the following weighted criteria:
 | Payment processing       | --    | Yes           | **Buy**   | PCI-DSS compliance is prohibitively expensive to build        |
 | SMS/WhatsApp delivery    | --    | Yes           | **Buy**   | Carrier relationships and CITC registration required          |
 | Email delivery           | --    | Yes           | **Buy**   | Deliverability reputation takes years to establish            |
-| RBAC engine              | Yes   | --            | **Build** | 14-role, 28-module model is too specific for generic solutions|
+| RBAC engine              | Yes   | --            | **Build** | 15-role, 32-module model is too specific for generic solutions|
 | Bilingual i18n           | Yes   | --            | **Build** | RTL + Arabic key generation is tightly coupled to UI          |
 | PDF invoice generation   | Yes   | --            | **Build** | ZATCA-mandated QR codes and format require custom layout      |
 | Reporting dashboards     | Yes   | --            | **Build** | Deep integration with 30+ tables and domain-specific KPIs    |
@@ -144,7 +144,7 @@ All vendors are evaluated against the following weighted criteria:
 
 **ZATCA e-invoicing (Build):** The government-provided ZATCA SDK handles XML generation and cryptographic signing. Our build responsibility is the integration layer: hash chain maintenance across invoices, QR code generation per ZATCA Phase 2 spec, and the clearance/reporting API calls. No commercial SaaS product integrates with our Drizzle ORM schema or supports our multi-tenant `org_id` isolation model.
 
-**RBAC engine (Build):** SALIS AUTO's 14-role hierarchy with 28 modules, triple-layer enforcement (JWT claims + UI `can()` + API middleware), and the approval chain (owner -> superadmin -> manager -> advisor -> parts/accountant/procurement) is too specific for Casbin or similar libraries. The RBAC matrix is generated from the design-data pipeline (`rbac.ts`), making it a first-class part of the build.
+**RBAC engine (Build):** SALIS AUTO's 15-role hierarchy with 32 modules, triple-layer enforcement (JWT claims + UI `can()` + API middleware), and the approval chain (owner -> superadmin -> manager -> advisor -> parts/accountant/procurement) is too specific for Casbin or similar libraries. The RBAC matrix is generated from the design-data pipeline (`rbac.ts`), making it a first-class part of the build.
 
 ---
 

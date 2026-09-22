@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-The Express server starts at `http://localhost:4000` using `tsx watch` for auto-reload on changes.
+The Fastify server starts at `http://localhost:4000` using `tsx watch` for auto-reload on changes.
 
 ### Connecting Frontend to Backend
 
@@ -122,7 +122,7 @@ Without this variable, the frontend uses the `mockRepository` (in-memory fixture
 ### Adding a New Role
 
 1. Add the role definition in `project/gms-data.js` with id, label, Arabic name, icon, scope, and financial limit.
-2. Add permission entries for the new role across all 28 modules in the permission matrix.
+2. Add permission entries for the new role across all 32 modules in the permission matrix.
 3. Run `npm run port-design` to regenerate RBAC data.
 4. Add seed user credentials in the server's seed data.
 
@@ -144,7 +144,7 @@ Screen component
     → RepositoryProvider
       → Repository.collection.list()
         ├── mockRepository (fixture data from generated tables)
-        └── httpRepository (ApiClient → Express server → Drizzle → PostgreSQL)
+        └── httpRepository (ApiClient → Fastify server → Drizzle → PostgreSQL)
 ```
 
 Screens never know which data source is active. The seam switches automatically based on `VITE_API_BASE_URL`.
@@ -164,7 +164,7 @@ Fixture data in `app/src/data/generated/tables.ts` uses Saudi-specific context: 
 
 ### Demo Login
 
-The seed database includes demo accounts for all 14 roles. Each uses the `DEMO_PASSWORD` (default: `Salis-Demo-2026`).
+The seed database includes demo accounts for all 15 roles. Each uses the `DEMO_PASSWORD` (default: `Salis-Demo-2026`).
 
 ### Mock Mode (Frontend Only)
 
@@ -193,7 +193,7 @@ cd app && npm test
 cd server && npm test
 ```
 
-Backend tests use `supertest` for HTTP assertions against the Express app.
+Backend tests use `supertest` for HTTP assertions against the Fastify app.
 
 ### E2E Tests (Playwright)
 

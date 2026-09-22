@@ -62,7 +62,7 @@ Load Balancer
      |
   +--+--+--+
   |  |  |  |
- API API API API    <-- Stateless Express instances
+ API API API API    <-- Stateless Fastify instances
   |  |  |  |
   +--+--+--+
      |
@@ -81,7 +81,7 @@ Load Balancer
 
 **Requirements for horizontal scaling:**
 
-- Express API is stateless (JWT auth, no server-side sessions).
+- Fastify API is stateless (JWT auth, no server-side sessions).
 - Database connections managed through PgBouncer connection pooler.
 - File uploads go to object storage (S3-compatible), not local disk.
 - Rate limiting uses Redis (shared across instances).
@@ -196,9 +196,8 @@ vercel rollback [deployment-url]
 **Time to rollback:** < 10 minutes.
 
 ```bash
-# Option 1: Redeploy previous container/build
-# (Cloud provider specific -- Railway, Render, etc.)
-railway deploy --rollback
+# Option 1: Redeploy previous container/build on the API host
+# (no production API host is provisioned yet; provider-specific command goes here)
 
 # Option 2: Docker-based rollback
 docker pull salisauto/api:v1.0.0-previous

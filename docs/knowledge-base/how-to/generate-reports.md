@@ -229,5 +229,5 @@ The `ReadField` component renders hidden values as an em-dash with "Hidden for y
 ## See Also
 
 - [RBAC Matrix](../reference/rbac-matrix.md) — Report access by role
-- [Data Dictionary](../reference/data-dictionary.md) — Source table definitions
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Source table definitions
 - [Performance Issues](../troubleshooting/performance-issues.md) — Export timeout troubleshooting

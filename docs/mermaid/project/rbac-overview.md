@@ -1,6 +1,6 @@
 # RBAC Overview
 
-14 roles, 28 permission modules, 5 grant letters (`v`/`c`/`e`/`x`/`a`), 8 data scopes, and role-based SAR approval ceilings enforced identically on the client (`can()`) and the server (`requirePermission()` + PostgreSQL RLS). Source: `docs/knowledge-base/reference/rbac-matrix.md`, `docs/system/architecture/auth-architecture.md`.
+15 roles, 32 permission modules, 6 grant letters (`v`/`c`/`e`/`d`/`a`/`x` — `d` is delete, `x` is export), 8 data scopes, and role-based SAR approval ceilings enforced identically on the client (`can()`) and the server (`requirePermission()` + PostgreSQL RLS). Source: `docs/19_SECURITY/RBAC_MATRIX.md` (generated from `packages/contract/src/rbac.ts`), `docs/system/architecture/auth-architecture.md`.
 
 ```mermaid
 flowchart TB
@@ -37,40 +37,9 @@ flowchart TB
     CEILINGS -.gates the a grant.-> L1
 ```
 
-## Full permission matrix (28 modules x 14 roles)
+## Full permission matrix
 
-`v`=view, `c`=create, `e`=edit, `x`=delete, `a`=approve. `.` = no access.
-
-| Module | owner | superadmin | manager | advisor | technician | qc | parts | accountant | hr | frontdesk | callcenter | procurement | supplier | customer |
-|--------|-------|------------|---------|---------|------------|-----|-------|------------|-----|-----------|------------|-------------|----------|----------|
-| accounting | vax | v | vx | . | . | . | . | vcedax | . | . | . | . | . | . |
-| admin | vcedax | vcedax | v | . | . | . | . | . | . | . | . | . | . | . |
-| ai | vcedax | vcedax | vce | v | . | . | . | v | . | . | . | . | . | . |
-| appointments | vcedax | v | vcedax | vced | v | . | . | . | . | vced | vced | . | . | . |
-| approvals | vax | vx | vax | va | . | . | va | vax | va | . | . | vax | . | . |
-| audit | vx | vx | vx | . | . | . | . | vx | . | . | . | . | . | . |
-| callcenter | vx | v | vx | v | . | . | . | . | . | v | vcedx | . | . | . |
-| crm | vcedax | v | vcedx | vce | . | . | . | . | . | . | vced | . | . | . |
-| customers | vcedax | v | vcedx | vce | v | . | . | vx | . | vce | vce | . | . | . |
-| dashboard | vx | vx | vx | v | v | v | v | vx | v | v | v | v | . | . |
-| estimates | vcedax | v | vceax | vce | v | . | v | vx | . | v | v | . | . | . |
-| execreports | vx | vx | vx | . | . | . | . | vx | . | . | . | . | . | . |
-| hr | vcedax | v | vx | . | . | . | . | vx | vcedax | . | . | . | . | . |
-| inventory | vcedax | v | vcedax | v | v | . | vcedax | vx | . | . | . | vcex | . | . |
-| invoices | vcedax | v | vceax | vc | . | . | . | vcedax | . | vc | v | . | . | . |
-| jobcards | vcedax | v | vcedax | vcea | ve | va | v | vx | . | vc | v | . | . | . |
-| kiosk | v | v | v | v | . | . | . | . | . | vcex | v | . | . | . |
-| network | vcedax | v | vcedx | . | . | . | vced | . | . | . | . | vcedax | vce | . |
-| payments | vcedax | v | vcax | vc | . | . | . | vcedax | . | vc | . | . | . | . |
-| portalcustomer | v | v | v | v | . | . | . | . | . | v | v | . | . | vx |
-| portalprocure | v | v | v | . | . | . | v | v | . | . | . | vx | . | . |
-| portalsupplier | v | v | v | . | . | . | v | . | . | . | . | v | vx | . |
-| portaltech | v | v | v | v | vx | vx | . | . | . | . | . | . | . | . |
-| procurement | vcedax | v | vcax | . | . | . | vc | vax | . | . | . | vcedax | v | . |
-| reports | vx | vx | vx | v | . | v | vx | vx | vx | . | . | vx | . | . |
-| settings | vcedax | vcedax | ve | . | . | . | . | . | . | . | . | . | . | . |
-| technicians | vcedax | v | vcedax | v | v | v | . | . | vcedx | v | . | . | . | . |
-| vehicles | vcedax | v | vcedx | vce | v | v | . | v | . | vce | v | . | . | . |
+The 32 × 15 grant table is generated from `packages/contract/src/rbac.ts` into [`docs/19_SECURITY/RBAC_MATRIX.md`](../../19_SECURITY/RBAC_MATRIX.md) and is not copied here; the copy this page used to carry listed five grant letters and read `x` as delete.
 
 ## Approval ceilings
 

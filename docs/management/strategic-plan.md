@@ -34,8 +34,8 @@ purpose-built SaaS platform that delivers:
   and automated workflow routing that reduce cycle times by 40%+
 - **Exceptional bilingual UX** -- Arabic-first, RTL-native design with full
   English support, ensuring adoption across all staff literacy levels
-- **Multi-tenant scalability** -- A single codebase serving 14 distinct roles
-  across 13 operational domains and 191+ screens
+- **Multi-tenant scalability** -- A single codebase serving 15 distinct roles
+  across 13 operational domains and the registered screens (count in `project-control/MASTER_REGISTRY.json`)
 
 ---
 

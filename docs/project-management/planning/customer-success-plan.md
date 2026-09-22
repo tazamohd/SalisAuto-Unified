@@ -59,7 +59,7 @@ This document defines the customer success strategy for SALIS AUTO, covering the
 
 | Day  | Activity                                    | Owner                | Success Criteria           |
 |------|---------------------------------------------|----------------------|----------------------------|
-| 2    | User account creation (14 roles)            | Customer Admin       | All active roles created   |
+| 2    | User account creation (15 roles)            | Customer Admin       | All active roles created   |
 | 2    | SAR limit configuration per role            | Customer Admin       | Limits match org policy    |
 | 3    | Parts catalog initial import                | Onboarding Specialist| Min. 100 SKUs loaded       |
 | 3    | Customer database import                    | Onboarding Specialist| Existing customers loaded  |

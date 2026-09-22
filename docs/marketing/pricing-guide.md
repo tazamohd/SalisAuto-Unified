@@ -31,6 +31,8 @@ This guide is for internal sales use. Do not share this document directly with p
 | Users                          | Up to 10              | Up to 50              | Unlimited             |
 | Storage                        | 10 GB                 | 50 GB                 | Custom                |
 
+Naming note: in the application's data model the subscription tiers are `starter`, `business` and `enterprise`; the tier marketed here as **Professional** is the `business` tier. These are commercial names, and the prices above are unaffected.
+
 ### 2.2 Module Access by Tier
 
 | Module                         | Starter | Professional | Enterprise |

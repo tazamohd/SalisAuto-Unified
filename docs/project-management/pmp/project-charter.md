@@ -19,7 +19,7 @@ SALIS AUTO -- Multi-Tenant Automotive Workshop Management Platform
 
 ### 1.2 Project Vision
 
-Deliver a cloud-native, bilingual (EN/AR with full RTL support) workshop management platform purpose-built for the Saudi Arabian automotive aftermarket. SALIS AUTO will unify every operational domain -- from vehicle check-in through quality-controlled delivery -- into a single SaaS product that enforces ZATCA Phase 2 e-invoicing compliance, scales across branches, and serves 14 distinct user roles through 191+ screens.
+Deliver a cloud-native, bilingual (EN/AR with full RTL support) workshop management platform purpose-built for the Saudi Arabian automotive aftermarket. SALIS AUTO will unify every operational domain -- from vehicle check-in through quality-controlled delivery -- into a single SaaS product that enforces ZATCA Phase 2 e-invoicing compliance, scales across branches, and serves 15 distinct user roles through the registered screens (count in `project-control/MASTER_REGISTRY.json`).
 
 ### 1.3 Business Need
 
@@ -36,9 +36,9 @@ Saudi Arabia's automotive workshop sector is fragmented across paper-based proce
 
 | ID    | Objective                                                         | Measure                                     |
 |-------|-------------------------------------------------------------------|---------------------------------------------|
-| OBJ-1 | Deliver 13 fully integrated domains                              | All 191+ screens functional and tested      |
+| OBJ-1 | Deliver 13 fully integrated domains                              | all registered screens functional and tested      |
 | OBJ-2 | Achieve ZATCA Phase 2 e-invoicing compliance                     | Successful ZATCA sandbox + production cert  |
-| OBJ-3 | Support 14 RBAC roles with triple-layer enforcement              | JWT + UI can() + API middleware + DB RLS    |
+| OBJ-3 | Support 15 RBAC roles with triple-layer enforcement              | JWT + UI can() + API middleware + DB RLS    |
 | OBJ-4 | Full bilingual EN/AR with RTL layout                             | 100% i18n key coverage, RTL visual audit    |
 | OBJ-5 | Sub-2-second page load on 4G connections                         | Lighthouse performance score >= 80          |
 | OBJ-6 | Multi-tenant architecture with branch-level data isolation       | Penetration test confirms tenant isolation  |
@@ -110,7 +110,7 @@ See [Stakeholder Register](stakeholder-register.md) for full engagement strategi
 | RTL/LTR dual-direction layout                    | Every UI component must render correctly in both     |
 | VAT fixed at 15%                                 | Tax engine hardcoded to current Saudi VAT rate       |
 | Approval limit hierarchy                         | Owner unlimited; cascading limits down to SAR 5,000  |
-| Static hosting targets (GitHub Pages, Vercel)          | Frontend must be fully static SPA               |
+| Static hosting targets (Vercel; GitHub Pages mirror)          | Frontend must be fully static SPA               |
 
 ---
 
@@ -130,7 +130,7 @@ See [Stakeholder Register](stakeholder-register.md) for full engagement strategi
 
 | Criteria                                      | Target                                            |
 |-----------------------------------------------|---------------------------------------------------|
-| Feature completeness                          | 100% of 191+ screens delivered and functional     |
+| Feature completeness                          | 100% of every registered screen delivered and functional     |
 | ZATCA certification                           | Pass ZATCA Phase 2 compliance audit               |
 | Test coverage                                 | >= 80% unit (Vitest), >= 70% integration          |
 | Performance                                   | P95 API response < 500ms                          |
@@ -185,7 +185,7 @@ The Project Manager has authority to:
 - Allocate resources within approved sprint capacity.
 - Approve scope changes under SAR 10,000 impact; larger changes follow the scope change control process in the [Scope Statement](scope-statement.md).
 - Escalate risks rated High or Critical per the [Risk Register](risk-register.md).
-- Approve technical design decisions that do not alter the approved tech stack (React 18, TypeScript 5.7, Vite 5.4, TailwindCSS 3.4, Express 4.21, Drizzle ORM 0.36, PostgreSQL).
+- Approve technical design decisions that do not alter the approved tech stack (React 18, TypeScript 5.7, Vite 5.4, TailwindCSS 3.4, Fastify 5, Drizzle ORM 0.45, PostgreSQL).
 
 ---
 

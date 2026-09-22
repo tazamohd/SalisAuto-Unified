@@ -77,7 +77,7 @@ app/src/
 server/src/
   routes/                   # API route handlers
   db/                       # Drizzle ORM schema and migrations
-  middleware/               # Express/Fastify middleware
+  middleware/               # Fastify middleware
   services/                 # Business logic layer
   utils/                    # Shared utilities
 ```
@@ -317,7 +317,7 @@ Follow Conventional Commits:
 feat(workshop): add QC inspection checklist screen
 fix(finance): correct ZATCA hash chain sequence order
 refactor(auth): extract JWT verification to middleware
-test(rbac): add permission tests for all 14 roles
+test(rbac): add permission tests for all 15 roles
 ```
 
 ### 8.3 PR Requirements

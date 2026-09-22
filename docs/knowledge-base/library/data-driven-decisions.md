@@ -273,7 +273,7 @@ SALIS AUTO provides read-only dashboard views optimized for display on workshop 
 ## 8. Document References
 
 - [Getting Started Guide](../../user-documentation/guides/getting-started.md) -- Dashboard navigation and basic reporting
-- [Data Dictionary](../reference/data-dictionary.md) -- Complete field definitions for all analytics entities
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) -- Complete field definitions for all analytics entities
 - [Security Architecture](../../system/security/security-architecture.md) -- Data access controls for analytics
 - [Data Protection](../../system/security/data-protection.md) -- Data handling policies for reporting
 

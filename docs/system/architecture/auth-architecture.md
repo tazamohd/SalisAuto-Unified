@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-SALIS AUTO uses a dual-token JWT authentication system with HS256 signing, backed by a session table for refresh token revocation and reuse detection. The system enforces 14-role RBAC at three layers: server middleware, route handlers, and field-level redaction on response payloads.
+SALIS AUTO uses a dual-token JWT authentication system with HS256 signing, backed by a session table for refresh token revocation and reuse detection. The system enforces 15-role RBAC at three layers: server middleware, route handlers, and field-level redaction on response payloads.
 
 ## 2. Token Design
 
@@ -29,7 +29,7 @@ Claims carried:
 | Claim       | Source           | Purpose                              |
 |-------------|------------------|--------------------------------------|
 | `sub`       | `userId`         | Subject identifier                    |
-| `role`      | User's role      | One of 14 role identifiers            |
+| `role`      | User's role      | One of 15 role identifiers            |
 | `org_id`    | User's org       | Tenant identifier                     |
 | `branch_id` | User's branch    | Branch within tenant (nullable)       |
 | `scope`     | Derived from role| Data scope (all/platform/branch/own/etc.) |
@@ -144,7 +144,7 @@ interface Principal {
   userId: string
   orgId: string
   branchId: string | null
-  role: RoleId       // one of 14 roles
+  role: RoleId       // one of 15 roles
   scope: DataScope   // all | platform | branch | own | external | self
   name?: string
 }
@@ -178,7 +178,7 @@ Authorization is enforced at three distinct layers:
 requirePermission(principal, module, action)
 ```
 
-Every route handler calls this first. The PERMS matrix (28 modules x 14 roles) determines whether the role holds the required grant letter (`v`, `c`, `e`, `d`, `a`, `x`).
+Every route handler calls this first. The PERMS matrix (32 modules x 15 roles) determines whether the role holds the required grant letter (`v`, `c`, `e`, `d`, `a`, `x`).
 
 ### 6.2 Layer 2: Row-Level Security (Database)
 
@@ -235,7 +235,7 @@ Above the ceiling, the response is "escalate" (422 `approval_required`), not "de
 
 ### 8.1 Mock Mode
 
-When `VITE_API_URL` is unset, the `SessionProvider` reads `salis-token` and `salis-role` from `localStorage`. Demo accounts for all 14 roles are available for development.
+When `VITE_API_URL` is unset, the `SessionProvider` reads `salis-token` and `salis-role` from `localStorage`. Demo accounts for all 15 roles are available for development.
 
 ### 8.2 Live Mode
 

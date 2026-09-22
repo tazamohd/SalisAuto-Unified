@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-21 · 171 requirements
+**Status:** GENERATED · **Sources as of:** 2026-09-22 · 171 requirements
 
 ## What these requirements are, and what they are not
 

@@ -19,7 +19,7 @@ This document defines the detailed scope for the SALIS AUTO platform, including 
 
 ## 2. Product Scope Description
 
-SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing automotive workshops in Saudi Arabia. The platform covers the full workshop lifecycle (Check-In -> Inspection -> Estimate -> Repair -> QC -> Delivery) and extends into finance, HR, CRM, inventory, and customer-facing portals. It enforces ZATCA Phase 2 e-invoicing, supports 14 RBAC roles across 28 modules, and delivers 191+ screens organized into 13 domains.
+SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing automotive workshops in Saudi Arabia. The platform covers the full workshop lifecycle (Check-In -> Inspection -> Estimate -> Repair -> QC -> Delivery) and extends into finance, HR, CRM, inventory, and customer-facing portals. It enforces ZATCA Phase 2 e-invoicing, supports 15 RBAC roles across 32 modules, and delivers the registered screens (count in `project-control/MASTER_REGISTRY.json`) organized into 13 domains.
 
 ---
 
@@ -30,7 +30,7 @@ SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing aut
 | Deliverable                          | Description                                                              |
 |--------------------------------------|--------------------------------------------------------------------------|
 | Frontend SPA                         | React 18.3 + TypeScript 5.7 + Vite 5.4 + TailwindCSS 3.4 application   |
-| Backend API                          | Express 4.21 REST API with Drizzle ORM 0.36 on PostgreSQL               |
+| Backend API                          | Fastify 5 REST API with Drizzle ORM 0.45 on PostgreSQL               |
 | Authentication Module                | JWT with refresh token rotation, MFA support, session management         |
 | RBAC Engine                          | Triple-layer: JWT claims, UI `can()` guards, API middleware, DB RLS      |
 | ZATCA Integration                    | Phase 2 e-invoicing with XML generation, QR codes, hash chains           |
@@ -38,7 +38,7 @@ SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing aut
 | Supplier Portal                      | PO acknowledgment, invoice submission, catalog management                |
 | Notification System                  | Fan-out: in-app, SMS, WhatsApp, email, push notifications                |
 | AI/OBD Module                        | 5-desk diagnostic handoff chain, predictive maintenance scoring          |
-| CI/CD Pipeline                       | Automated build, test, deploy to GitHub Pages / Vercel                   |
+| CI/CD Pipeline                       | Automated build, test, deploy to Vercel (GitHub Pages mirror)                   |
 
 ### 3.2 Documentation Deliverables
 
@@ -48,7 +48,7 @@ SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing aut
 | User Guides                   | Per-role guides in English and Arabic                    |
 | Admin Guide                   | Tenant onboarding (3 paths), configuration, RBAC setup   |
 | Database Schema Docs          | Drizzle schema documentation with ER diagrams            |
-| Deployment Runbook            | Step-by-step for each target (GitHub Pages, Vercel, etc) |
+| Deployment Runbook            | Step-by-step for each target (Vercel, GitHub Pages mirror, etc) |
 
 ### 3.3 Testing Deliverables
 
@@ -187,7 +187,7 @@ SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing aut
 
 | Criterion                                              | Threshold                             |
 |--------------------------------------------------------|---------------------------------------|
-| All 191+ screens render correctly in EN and AR (RTL)   | 100% visual audit pass               |
+| all registered screens render correctly in EN and AR (RTL)   | 100% visual audit pass               |
 | ZATCA Phase 2 e-invoicing certified                    | ZATCA sandbox + production approval   |
 | RBAC triple-layer enforcement verified                 | Penetration test confirms isolation   |
 | Separation-of-duties (6 pairs) enforced                | Audit log shows enforcement           |
@@ -230,7 +230,7 @@ SALIS AUTO is a multi-tenant, bilingual (EN/AR) web application for managing aut
 
 ### 8.1 Technical Constraints
 
-- Frontend must be deployable as static assets (GitHub Pages, Vercel).
+- Frontend must be deployable as static assets (Vercel; GitHub Pages mirror).
 - All monetary values stored as integer halalas (1 SAR = 100 halalas).
 - React Router 7 for client-side routing; no server-side rendering.
 - TanStack React Query for server state management.

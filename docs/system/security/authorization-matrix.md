@@ -9,7 +9,7 @@
 
 ## 1. Overview
 
-SALIS AUTO enforces role-based access control (RBAC) through a matrix of 14 roles, 28 modules, and 6 grant actions. This matrix is the single source of truth shared between the frontend (`app/src/data/rbac.ts`) and the backend (`@salis/contract`), with a test (`tests/authz-matrix.test.ts`) asserting they are identical.
+SALIS AUTO enforces role-based access control (RBAC) through a matrix of 15 roles, 32 modules, and 6 grant actions. This matrix is the single source of truth shared between the frontend (`app/src/data/rbac.ts`) and the backend (`@salis/contract`), with a test (`tests/authz-matrix.test.ts`) asserting they are identical.
 
 ## 2. Roles
 
@@ -67,7 +67,7 @@ Note: `x` is **export**, not delete. This corrects the handoff documentation whi
 
 ## 4. Permission Matrix
 
-The full PERMS matrix (28 modules x 14 roles). Each cell contains the grant letters the role holds on that module. Empty cells mean no access.
+The full PERMS matrix (32 modules x 15 roles). Each cell contains the grant letters the role holds on that module. Empty cells mean no access.
 
 ### 4.1 Core Operations
 

@@ -215,7 +215,7 @@ The following areas are specific to SALIS AUTO and should be actively monitored 
 
 | Aspect                  | Questions to Ask                                                  |
 |-------------------------|-------------------------------------------------------------------|
-| 14-role testing         | Are all role combinations tested for each screen?                |
+| 15-role testing         | Are all role combinations tested for each screen?                |
 | Permission drift        | Do UI `can()` checks stay in sync with API middleware?           |
 | Approval chain          | Is the owner -> superadmin -> manager -> advisor chain tested E2E?|
 | New role addition       | How hard is it to add role 15? What breaks?                     |

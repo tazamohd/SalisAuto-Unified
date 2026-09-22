@@ -65,7 +65,7 @@ This document defines the quality expectations, acceptance criteria, quality rev
 
 | Criterion                                           | Method              | Frequency    | Owner     |
 |-----------------------------------------------------|---------------------|-------------|-----------|
-| Each of 14 roles accesses only permitted modules     | Integration test    | Every PR    | Backend   |
+| Each of 15 roles accesses only permitted modules     | Integration test    | Every PR    | Backend   |
 | Tenant isolation: cross-org data access blocked      | Penetration test    | Per release | Security  |
 | 6 SoD pairs: conflicting actions prevented           | Integration test    | Every PR    | Backend   |
 | 7 redaction rules: fields return null/masked         | Integration test    | Every PR    | Backend   |

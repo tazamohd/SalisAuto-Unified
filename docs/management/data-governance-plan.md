@@ -16,11 +16,11 @@
 This plan establishes the data governance framework for the SALIS AUTO multi-tenant
 automotive workshop management platform. It covers data classification, ownership,
 quality, lifecycle management, PII handling, multi-tenant isolation, and PDPL compliance
-across all 13 operational domains, 191+ screens, and the PostgreSQL database layer
+across all 13 operational domains, the registered screens (count in `project-control/MASTER_REGISTRY.json`), and the PostgreSQL database layer
 secured by Row-Level Security (RLS) and Drizzle ORM.
 
 **Scope:** All data created, stored, processed, or transmitted by the SALIS AUTO
-platform, including data from all 14 RBAC roles across tenant organizations, branches,
+platform, including data from all 15 RBAC roles across tenant organizations, branches,
 and external portals (customer, supplier, technician).
 
 ---
@@ -36,7 +36,7 @@ and external portals (customer, supplier, technician).
 | Domain Data Stewards    | Domain leads (x13)   | Data quality within their domain, schema change approval  |
 | Data Custodians         | DevOps Lead + team   | Infrastructure, backup, encryption, access provisioning   |
 | Data Architects         | Lead Developer       | Schema design, migration strategy, RLS policy design      |
-| Data Users              | All 14 RBAC roles    | Comply with classification, report quality issues         |
+| Data Users              | All 15 RBAC roles    | Comply with classification, report quality issues         |
 
 ### 2.2 Decision Authority Matrix
 
@@ -243,7 +243,7 @@ Row-Level Security (RLS) enforced at the database level via Drizzle ORM.
 | Organization isolation   | `organization_id` column on all 53 tenant tables | PostgreSQL RLS policy   |
 | Branch isolation         | `branch_id` column for branch-scoped data        | RLS + application logic |
 | User isolation           | `user_id` for user-scoped data (e.g., own tasks) | RLS + RBAC role scope   |
-| API isolation            | JWT claims carry org_id; middleware injects scope | Express middleware      |
+| API isolation            | JWT claims carry org_id; middleware injects scope | Fastify hooks      |
 | Query isolation          | Drizzle ORM wraps all queries with org_id filter | ORM query builder       |
 
 ### 8.2 RLS Policy Design

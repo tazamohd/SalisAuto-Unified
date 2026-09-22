@@ -299,7 +299,7 @@ QC data is reviewed monthly by branch management and quarterly at the organizati
 
 ## 11. Document References
 
-- [Data Dictionary](../reference/data-dictionary.md) -- Field definitions for QC-related data entities
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) -- Field definitions for QC-related data entities
 - [Security Architecture](../../system/security/security-architecture.md) -- Access control for QC functions
 - [Getting Started Guide](../../user-documentation/guides/getting-started.md) -- Platform navigation basics
 - [Compliance Requirements](../../requirements/non-functional/compliance.md) -- Regulatory requirements for QC records

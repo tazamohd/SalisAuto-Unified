@@ -59,7 +59,7 @@ erDiagram
         varchar id PK
         varchar org_id FK
         varchar email
-        varchar role "1 of 14 roles"
+        varchar role "1 of 15 roles"
         varchar password_hash
     }
     customers {

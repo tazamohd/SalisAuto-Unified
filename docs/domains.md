@@ -311,7 +311,7 @@ Internal UI pattern galleries and spec viewers for development reference. These 
 
 | Screen | Route | Description |
 |--------|-------|-------------|
-| Screen Index | `/spec-index` | Searchable index of all 191+ screens with routes and status |
+| Screen Index | `/spec-index` | Searchable index of all registered screens with routes and status |
 | Flow Spec | `/flow-spec` | Feature flow specifications |
 | UI Galleries | Various | Pattern reference for buttons, forms, tables, cards, badges, etc. |
 | Native Shell | `/native-shell-*` | Mobile app shell mockups (iOS, Android frames) |

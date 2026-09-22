@@ -1,6 +1,6 @@
 # Organization Chart
 
-The 14 RBAC roles grouped into 8 departments, all reporting to the Owner/CEO. SAR figures are each role's approval ceiling. Source: `docs/visualizations/department-org-chart.html`, `docs/knowledge-base/reference/rbac-matrix.md`, `docs/project-management/pmp/stakeholder-register.md`.
+The 15 RBAC roles grouped into 8 departments, all reporting to the Owner/CEO. SAR figures are each role's approval ceiling. Source: `docs/visualizations/department-org-chart.html`, `docs/knowledge-base/reference/rbac-matrix.md`, `docs/project-management/pmp/stakeholder-register.md`.
 
 ```mermaid
 flowchart TB

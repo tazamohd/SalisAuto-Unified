@@ -91,7 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Public lead intake form for unauthenticated website submissions
 
 ### Changed
-- Upgrade Drizzle ORM to 0.36 with improved migration support
+- Upgrade Drizzle ORM to 0.45 with improved migration support
 - DataTable skeleton loading now shows 5 rows instead of 3
 - Toast auto-dismiss extended from 2800ms to 3200ms
 - Money component now uses JetBrains Mono exclusively (was mixed font stack)
@@ -119,7 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Supplier directory with code uniqueness per organization
 
 ### Changed
-- Expand RBAC matrix from 24 to 28 modules
+- Expand RBAC matrix from 24 to 32 modules
 - Update approval ceiling display to show ceiling in advance on estimate screen
 - Improve search to support up to 200-character queries
 
@@ -181,7 +181,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Estimate creation with line items, approval workflow, and segregation of duties
 - Customer and vehicle registry with search and pagination
 - Invoice creation with ZATCA placeholder fields
-- 14-role RBAC system with 28 modules and 5 permission actions
+- 15-role RBAC system with 32 modules and 6 permission actions
 
 ### Changed
 - Authentication upgraded to rotating refresh tokens with reuse detection
@@ -250,5 +250,5 @@ For releases with database changes:
 ## See Also
 
 - [Configuration Reference](./configuration-reference.md) — Deployment settings
-- [Data Dictionary](./data-dictionary.md) — Database schema for migration reference
+- [Data Dictionary](../../13_DATA_MODELING/DATA_DICTIONARY.md) — Database schema for migration reference
 - [FAQ](./faq.md) — Common release questions

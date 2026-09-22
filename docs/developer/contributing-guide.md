@@ -59,7 +59,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 feat(workshop): add QC inspection checklist screen
 fix(finance): correct ZATCA hash chain sequence order
 refactor(auth): extract JWT verification to middleware
-test(rbac): add permission tests for all 14 roles
+test(rbac): add permission tests for all 15 roles
 chore(deps): update TanStack Query to v5.62
 docs(developer): add codebase tour guide
 perf(data): memoize collection filter computation
@@ -277,7 +277,7 @@ We use **squash and merge** for all PRs. The PR title becomes the squash commit 
 
 ### 8.3 Deployment
 
-Automatic on push to `main`: GitHub Pages (`.github/workflows/deploy-pages.yml`) and Vercel (`vercel.json`) -- both build from `app/`.
+Automatic on push to `main`: Vercel (`vercel.json`, production) and a GitHub Pages mirror (`.github/workflows/deploy-pages.yml`) -- both build from `app/`.
 
 ---
 
@@ -346,4 +346,4 @@ For the complete set of conventions, see [Coding Standards](../system/coding-sta
 - [Frontend Architecture](../system/architecture/frontend-architecture.md) -- Provider chain, routing, state
 - [Backend Architecture](../system/architecture/backend-architecture.md) -- Middleware, CRUD engine, tenant isolation
 - [Data Flow](../system/architecture/data-flow.md) -- Repository seam, read/write paths
-- [Domain Reference](../domains.md) -- All 13 domains and 220+ screens
+- [Domain Reference](../domains.md) -- All 13 domains and the registered screens (count in `project-control/MASTER_REGISTRY.json`)

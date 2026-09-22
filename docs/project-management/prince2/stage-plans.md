@@ -47,7 +47,7 @@ This document defines the stage boundaries, entry/exit criteria, and stage-level
 | Project Charter                | PM       | Approved by Executive Sponsor                 |
 | Project Initiation Document    | PM       | Approved by Project Board                     |
 | Business Case                  | PM       | Investment appraisal validated                |
-| Stakeholder Register           | PM       | All 14 roles + external stakeholders listed   |
+| Stakeholder Register           | PM       | All 15 roles + external stakeholders listed   |
 
 ### 3.3 Entry Criteria
 
@@ -87,7 +87,7 @@ This document defines the stage boundaries, entry/exit criteria, and stage-level
 | Risk Register                  | PM       | All identified risks assessed and planned     |
 | Product Backlog                | PO       | Epics and stories defined per MoSCoW          |
 | Communication Plan             | PM       | Approved by Project Board                     |
-| Dev Environment (Sprint 0)     | TL       | Vite, Express, Drizzle, CI/CD operational     |
+| Dev Environment (Sprint 0)     | TL       | Vite, Fastify, Drizzle, CI/CD operational     |
 
 ### 4.3 Sprint 0 Deliverables
 
@@ -95,7 +95,7 @@ This document defines the stage boundaries, entry/exit criteria, and stage-level
 |-------------------------------------|--------------------------------------------|
 | Vite + TypeScript + TailwindCSS     | `npm run dev` serves empty shell           |
 | React Router 7 skeleton             | Route config for all 13 domains            |
-| Express API scaffold                | Health endpoint returns 200                |
+| Fastify API scaffold                | Health endpoint returns 200                |
 | Drizzle ORM + PGlite dev setup      | Migration runs locally                     |
 | CI/CD pipeline                      | PR triggers lint + test + build            |
 | i18n namespace structure             | EN/AR files load correctly                 |
@@ -131,14 +131,14 @@ This document defines the stage boundaries, entry/exit criteria, and stage-level
 |--------|----------------------------------------------------|-----------|
 | S1     | DB schema, Drizzle migrations, user model           | 40        |
 | S2     | JWT auth, refresh rotation, login UI (EN/AR)        | 40        |
-| S3     | RBAC: 14 roles, can() hook, API middleware, RLS     | 40        |
+| S3     | RBAC: 15 roles, can() hook, API middleware, RLS     | 40        |
 
 ### 5.3 Key Products
 
 | Product                           | Quality Criteria                                   |
 |-----------------------------------|----------------------------------------------------|
 | Authentication Module             | Login, logout, MFA, refresh rotation tested        |
-| RBAC Engine                       | 14 roles, 28 modules, 8 data scopes enforced       |
+| RBAC Engine                       | 15 roles, 32 modules, 8 data scopes enforced       |
 | Separation-of-Duties              | 6 pairs enforced at API layer                      |
 | Field-Level Redaction             | 7 rules active; unauthorized fields return null     |
 | i18n Framework                    | EN/AR keys load; language switch works             |

@@ -8,7 +8,7 @@
 
 # Business operations
 
-**Status:** GENERATED · **Sources as of:** 2026-09-21
+**Status:** GENERATED · **Sources as of:** 2026-09-22
 
 Operating model, SOPs, support and escalation.
 

@@ -218,7 +218,7 @@ The SOM represents the realistic market capture target over a 3-5 year horizon g
 
 | Force                        | Strategic Response                                   |
 |------------------------------|------------------------------------------------------|
-| New Entrants                 | Maintain feature breadth (191+ screens, 13 domains)  |
+| New Entrants                 | Maintain feature breadth (every registered screen, 13 domains)  |
 | Buyer Power                  | Demonstrate clear ROI, lower switching cost anxiety  |
 | Supplier Power               | Multi-cloud architecture for leverage                |
 | Substitutes                  | ZATCA compliance as forcing function for adoption    |

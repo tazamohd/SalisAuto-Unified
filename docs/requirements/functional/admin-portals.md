@@ -26,7 +26,7 @@ The `users` table:
 | email          | varchar(254)  | Email (required); unique per org        |
 | name           | varchar(200)  | Full name (required)                    |
 | name_ar        | varchar(200)  | Arabic name                             |
-| role           | varchar(32)   | One of the 14 defined roles             |
+| role           | varchar(32)   | One of the 15 defined roles             |
 | password_hash  | text          | Argon2id hashed password                |
 | status         | varchar(20)   | active (default), inactive, locked      |
 | last_login_at  | timestamptz   | Last successful login timestamp         |
@@ -89,7 +89,7 @@ Permissions are enforced at three layers:
 
 ### 3.3 Module Count
 
-The platform has 28 RBAC modules: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, ai, admin, settings, audit, network.
+The platform has 32 RBAC modules: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, ai, admin, settings, audit, network.
 
 ## 4. Branch Management
 

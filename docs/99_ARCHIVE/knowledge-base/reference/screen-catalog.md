@@ -317,6 +317,6 @@ Unmatched screen entries render `PendingScreen` as a placeholder.
 
 ## See Also
 
-- [RBAC Matrix](./rbac-matrix.md) — Permission lookup per module and role
-- [Design System](./design-system.md) — Component and layout reference
-- [Glossary](./glossary.md) — Term definitions
+- [RBAC Matrix](../../../knowledge-base/reference/rbac-matrix.md) — Permission lookup per module and role
+- [Design System](../../../knowledge-base/reference/design-system.md) — Component and layout reference
+- [Glossary](../../../knowledge-base/reference/glossary.md) — Term definitions

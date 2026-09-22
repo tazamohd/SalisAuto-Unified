@@ -8,7 +8,7 @@
 
 # HR ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-21 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-22 · 5 tables
 
 ### HR
 
