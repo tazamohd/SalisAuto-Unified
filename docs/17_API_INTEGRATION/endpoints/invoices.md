@@ -10,7 +10,7 @@
 
 # API — invoices
 
-**Status:** GENERATED · **Sources as of:** 2026-09-23 · 14 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-22 · 14 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

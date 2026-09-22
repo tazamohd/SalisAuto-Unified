@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-23
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-22
 
 ## Purpose and scope
 
