@@ -12,7 +12,7 @@
 
 # Domain — CRM and sales
 
-**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-09-20
+**Status:** GENERATED · **Capability:** CAP-CRM · **Sources as of:** 2026-09-23
 
 ## Purpose and scope
 

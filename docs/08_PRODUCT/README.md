@@ -8,7 +8,7 @@
 
 # Product
 
-**Status:** GENERATED · **Sources as of:** 2026-09-20
+**Status:** GENERATED · **Sources as of:** 2026-09-23
 
 Product requirements, personas, journeys, product capability model.
 

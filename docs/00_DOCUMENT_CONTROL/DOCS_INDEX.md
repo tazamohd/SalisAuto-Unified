@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-20 · 515 documents, 156 in the numbered architecture
+**Sources as of:** 2026-09-23 · 515 documents, 156 in the numbered architecture
 
 ## Start here
 

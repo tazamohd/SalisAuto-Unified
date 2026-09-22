@@ -8,7 +8,7 @@
 
 # Commercial and financial
 
-**Status:** GENERATED · **Sources as of:** 2026-09-20
+**Status:** GENERATED · **Sources as of:** 2026-09-23
 
 Pricing, revenue and cost model — projections labelled as projections.
 
