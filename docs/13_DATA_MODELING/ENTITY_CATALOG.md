@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-20
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-23
 
 84 tables. 79 are tenant-scoped (carry `org_id`) and 80 have row-level security enabled and forced.
 

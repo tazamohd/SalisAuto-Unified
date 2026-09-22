@@ -8,7 +8,7 @@
 
 # ACCOUNTING ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-20 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-23 · 5 tables
 
 ### ACCOUNTING
 
