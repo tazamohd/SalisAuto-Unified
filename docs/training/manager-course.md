@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | Branch Manager                            |
 | Demo Account     | Faisal Al-Harbi (manager@salisauto.sa)    |
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | Branch                                    |
 | SAR Limit        | 50,000 SAR                                |
 | Duration         | 8 hours (5 modules)                       |
@@ -60,7 +60,7 @@ Upon completing this course, the Branch Manager will be able to:
 
 **Lab 1.1: Configuring Branch Settings**
 
-1. Log in as manager (`manager@salisauto.sa` / `Demo@1234`)
+1. Log in as manager (`manager@salisauto.sa` / `Salis-Demo-2026`)
 2. Navigate to Admin > Branch Settings
 3. Update the branch operating hours (e.g., Sun-Thu 08:00-18:00)
 4. Set the branch capacity (number of bays, daily job limit)
