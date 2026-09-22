@@ -17,7 +17,7 @@
 |------------------|-------------------------------------------|
 | Target Role      | Super Admin                               |
 | Demo Account     | Platform Admin (admin@salisauto.com)      |
-| Password         | Demo@1234                                 |
+| Password         | Salis-Demo-2026                                 |
 | Approval Scope   | Platform                                  |
 | SAR Limit        | Unlimited                                 |
 | Duration         | 6 hours (4 modules)                       |
@@ -60,7 +60,7 @@ Upon completing this course, the Super Admin will be able to:
 
 **Lab 1.1: Navigating the Admin Dashboard**
 
-1. Log in as Super Admin (`admin@salisauto.com` / `Demo@1234`)
+1. Log in as Super Admin (`admin@salisauto.com` / `Salis-Demo-2026`)
 2. Navigate to Admin > Dashboard
 3. Review system health indicators: uptime, active users, pending actions
 4. View the branch list and their current operational status

@@ -13,7 +13,7 @@ curl -X POST http://localhost:4000/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "manager@salis.demo",
-    "password": "salis1234"
+    "password": "Salis-Demo-2026"
   }'
 ```
 

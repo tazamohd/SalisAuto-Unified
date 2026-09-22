@@ -39,7 +39,7 @@ describe('security headers', () => {
 
 describe('rate limiting on auth endpoints', () => {
   it('returns RateLimit headers on login', async () => {
-    const res = await api.post('/api/v1/auth/login').send({ email: EMAILS.owner, password: 'salis1234' })
+    const res = await api.post('/api/v1/auth/login').send({ email: EMAILS.owner, password: 'Salis-Demo-2026' })
     expect(res.headers['ratelimit-limit']).toBeDefined()
     expect(res.headers['ratelimit-remaining']).toBeDefined()
   })

@@ -1,3 +1,4 @@
+import { DEMO_PASSWORD } from '@contract'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/cn'
@@ -28,8 +29,8 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *    than side-stepping it.
  *
  *  The demo password is a fixture, not a credential: no server accepts it, and
- *  the seed deliberately ships no password hashes at all. */
-const DEMO_PASSWORD = 'Demo@1234'
+ *  the seed deliberately ships no password hashes at all. It is defined once in
+ *  `packages/contract/src/demo.ts` (imported here via the `@contract` alias) so the seeder, the docs and this screen agree. */
 
 export function Login() {
   const { t, rtl } = usePreferences()

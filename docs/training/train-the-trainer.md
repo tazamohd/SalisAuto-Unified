@@ -48,7 +48,7 @@ The training demo environment is a sandboxed copy of the production system with 
 
 ### 3.2 Demo Accounts
 
-All demo accounts use password: `Demo@1234`
+All demo accounts use password: `Salis-Demo-2026`
 
 | Role         | Name                | Email                   | Scope    | SAR Limit  |
 |--------------|---------------------|-------------------------|----------|------------|
