@@ -236,7 +236,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-221 | `/data-import-export` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-222 | `/data-backup` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-224 | `/user-profile` | app | yes | — | — | — | verified | yes |
-| F-225 | `/system-settings` | app | **mock** | — | — | — | PARTIAL | yes |
+| F-225 | `/system-settings` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-229 | `/role-management` | app | yes | — | — | yes | verified | yes |
@@ -248,8 +248,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **152 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **132 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **151 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **131 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
