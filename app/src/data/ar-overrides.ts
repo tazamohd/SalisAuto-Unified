@@ -5300,6 +5300,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Automated workflows, their steps and run history have no collection this API serves. Nothing is shown here rather than invented workflows.": "سير العمل الآلي وخطواته وسجل تشغيله ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق مسارات عمل.",
   "Automation Rules has no data source yet": "لا يوجد مصدر بيانات لقواعد الأتمتة بعد",
   "Trigger-based automation rules have no collection this API serves. Nothing is shown here rather than invented rules.": "قواعد الأتمتة المُشغَّلة بأحداث ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق قواعد.",
+  // The two voice surfaces (BLK-004): both needed an external
+  // speech-recognition provider that is not wired here, so neither the
+  // command vocabulary nor any interaction history had a source.
+  "Voice command settings have no data source yet": "لا يوجد مصدر بيانات لإعدادات الأوامر الصوتية بعد",
+  "Voice input needs an external speech-recognition provider, and none is configured. The command vocabulary, wake-word sensitivity and per-language support have no collection this API serves, so nothing is shown here rather than invented settings.": "يحتاج الإدخال الصوتي إلى خدمة تعرُّف على الكلام خارجية، ولم يُضبط أي منها. قائمة الأوامر وحساسية كلمة التنبيه ودعم كل لغة ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه، فلا يُعرض شيء هنا بدلاً من اختلاق إعدادات.",
+  "Voice interaction history has no data source yet": "لا يوجد مصدر بيانات لسجل التفاعلات الصوتية بعد",
+  "Nothing in this application records spoken commands, the intent they resolved to or how confidently they were recognised. No transcripts are shown here rather than invented ones attributed to named staff.": "لا يوجد في هذا التطبيق ما يسجل الأوامر المنطوقة ولا المقصد الذي فُهمت إليه ولا مدى الثقة في التعرف عليها. لا تُعرض أي نصوص هنا بدلاً من اختلاق نصوص تُنسب إلى موظفين بأسمائهم.",
 
   // Wave 7 — honest-gap and real-lead-submission fixes for the website domain.
   "No posts published yet": "لا توجد مقالات منشورة بعد",

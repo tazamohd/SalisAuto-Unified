@@ -11,15 +11,15 @@
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 4,
-    "noBackend": 125,
+    "mockOnly": 2,
+    "noBackend": 127,
     "dataBacked": 181,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 209,
     "hasErrorState": 169,
-    "hasEmptyState": 273,
+    "hasEmptyState": 275,
     "tabletVerified": 4,
     "arabicVerified": 122,
     "rtlHazards": 0,
@@ -15327,13 +15327,13 @@
       "mobileType": "B-responsive",
       "purpose": "Voice recognition configuration and training",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "tablet": "MISSING",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -15366,8 +15366,9 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
+        "TABLET_MISSING",
         "ARABIC_MISSING",
-        "MOCK_ONLY"
+        "NO_BACKEND"
       ]
     },
     {
@@ -15398,13 +15399,13 @@
       "mobileType": "B-responsive",
       "purpose": "Voice-activated hands-free workshop controls",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
+      "tablet": "MISSING",
+      "mobile": "DONE",
+      "responsive": "DONE",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -15437,8 +15438,9 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
+        "TABLET_MISSING",
         "ARABIC_MISSING",
-        "MOCK_ONLY"
+        "NO_BACKEND"
       ]
     },
     {
