@@ -9,6 +9,7 @@
     "build": "tsc -b",
     "start": "node dist/index.js",
     "typecheck": "tsc -b --noEmit false --emitDeclarationOnly false && tsc -p tsconfig.json --noEmit",
+    "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy && node --import tsx src/db/applyRls.ts",
