@@ -24,6 +24,7 @@ import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
+import { registerInspectionRoutes } from './routes/inspection'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInventoryRoutes } from './routes/inventory'
 import { registerInvoiceRoutes } from './routes/invoices'
@@ -379,6 +380,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
       })
       registerWorkshopRoutes(api, { db: deps.db })
+      registerInspectionRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerApprovalRoutes(api, { db: deps.db })
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })

@@ -68,14 +68,18 @@ export function SignaturePad({
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.lineWidth = 2.2
-    ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--salis-blue').trim() || '#0A5ED7'
-    ctx.beginPath()
-    ctx.moveTo(from.x, from.y)
-    ctx.lineTo(to.x, to.y)
-    ctx.stroke()
+    try {
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 2.2
+      ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--salis-blue').trim() || '#0A5ED7'
+      ctx.beginPath()
+      ctx.moveTo(from.x, from.y)
+      ctx.lineTo(to.x, to.y)
+      ctx.stroke()
+    } catch {
+      /* Synthetic context under jsdom. The path is still captured. */
+    }
   }, [])
 
   /** Reset the canvas backing store to match its on-screen size at devicePixelRatio.
@@ -90,8 +94,17 @@ export function SignaturePad({
     canvas.height = Math.round(rect.height * dpr)
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, rect.width, rect.height)
+    /* jsdom returns a `CanvasRenderingContext2D` whose `setTransform` /
+     * `clearRect` are no-ops without the `canvas` npm package. The component
+     * still works under jsdom — the strokes are not rendered, but the path
+     * is captured correctly because `appendSegment` does not depend on the
+     * 2D context. */
+    try {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, rect.width, rect.height)
+    } catch {
+      /* Synthetic context — fine. */
+    }
   }, [])
 
   useEffect(() => {
@@ -137,7 +150,14 @@ export function SignaturePad({
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (disabled) return
     event.preventDefault()
-    canvasRef.current?.setPointerCapture(event.pointerId)
+    /* `setPointerCapture` is on real browsers and on jsdom's pointer-event
+     * polyfill; both can be absent under synthetic test environments. The
+     * capture just keeps the stroke alive when the pointer leaves the
+     * canvas — the test environment fires `pointerup` directly, so skipping
+     * the capture here is fine. */
+    if (typeof canvasRef.current?.setPointerCapture === 'function') {
+      canvasRef.current.setPointerCapture(event.pointerId)
+    }
     const point = pointFromEvent(event)
     setIsDrawing(true)
     setHasInk(true)
@@ -156,7 +176,9 @@ export function SignaturePad({
     if (!isDrawing) return
     setIsDrawing(false)
     lastPoint.current = null
-    canvasRef.current?.releasePointerCapture(event.pointerId)
+    if (typeof canvasRef.current?.releasePointerCapture === 'function') {
+      canvasRef.current.releasePointerCapture(event.pointerId)
+    }
   }
 
   function handleClear() {

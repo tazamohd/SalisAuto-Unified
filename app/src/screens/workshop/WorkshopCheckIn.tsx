@@ -231,7 +231,9 @@ export function DraftSaved() {
   const { t } = usePreferences()
   return (
     <p role="status" className="flex items-center gap-1.5 text-[12px] text-muted">
-      <Icon name="CloudCheck" size={13} className="text-salis-blue" />
+      {/* lucide 0.462 has no cloud-check glyph; CheckCheck is the saved/synced
+          affordance the caption means. */}
+      <Icon name="CheckCheck" size={13} className="text-salis-blue" />
       {t('Draft saved')}
     </p>
   )

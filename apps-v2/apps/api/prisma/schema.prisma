@@ -588,6 +588,7 @@ enum InvoiceStatus {
   issued
   partially_paid
   paid
+  overdue
   void
 }
 

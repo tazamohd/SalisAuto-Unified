@@ -8,7 +8,7 @@ import type { FastifyInstance } from 'fastify'
 import { jobAssignBody, jobTransitionBody, type JobStage } from '@salis/contract'
 import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { jobCards, technicians } from '../db/schema'
+import { estimates, jobCards, technicians } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -61,6 +61,36 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       const before = await loadJob(tx, id, { forUpdate: true })
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
+
+      /* Work is locked until the approval exists. Starting repair — the one
+       * move out of the estimate stage — requires an approved estimate for
+       * this job card, so the pricing, the ceiling and the segregation of
+       * duties the approval route runs cannot be walked around by simply
+       * moving the card. The approval may be an advisor's, a manager's or the
+       * customer's e-signature; whatever approved it, the record says so.
+       *
+       * Only the *start* is gated: a card sent back from QC (qc → repair) is
+       * rework of work that was already approved, and re-approval would ask
+       * the same people the same question twice. */
+      if (parsed.data.to === 'repair' && before.stage === 'estimate') {
+        const [approved] = await tx
+          .select({ id: estimates.id })
+          .from(estimates)
+          .where(
+            and(
+              eq(estimates.jobCardId, before.id),
+              eq(estimates.status, 'approved'),
+              isNull(estimates.deletedAt),
+            ),
+          )
+          .limit(1)
+        if (!approved) {
+          throw ruleViolated(
+            'Work cannot start until this job card has an approved estimate.',
+            'to',
+          )
+        }
+      }
 
       /* Passing QC is an approval action, and the technician who did the work
        * may not be the one who passes it. Two checks, because they catch
@@ -187,3 +217,5 @@ async function loadJob(
   if (!row) throw notFound('Job card')
   return row
 }
+
+export { loadJob }

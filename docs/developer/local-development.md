@@ -81,18 +81,18 @@ The frontend requires no `.env` file by default. The single controlling variable
 
 | Variable           | Effect When Set                        | Effect When Unset                     |
 |--------------------|----------------------------------------|---------------------------------------|
-| `VITE_API_BASE_URL`| Frontend uses `httpRepository` (REST API with Bearer auth) | Frontend uses `mockRepository` (in-memory fixture data) |
+| `VITE_API_URL`| Frontend uses `httpRepository` (REST API with Bearer auth) | Frontend uses `mockRepository` (in-memory fixture data) |
 
 Set it inline when starting the dev server:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:3001 npm run dev
+VITE_API_URL=http://localhost:3001/api/v1 npm run dev
 ```
 
 Or create `app/.env.local` (git-ignored):
 
 ```bash
-VITE_API_BASE_URL=http://localhost:3001
+VITE_API_URL=http://localhost:3001/api/v1
 ```
 
 ### 3.2 Backend Environment
@@ -176,10 +176,10 @@ npm run dev                   # Fastify on port 3001 (tsx watch)
 
 ```bash
 cd app
-VITE_API_BASE_URL=http://localhost:3001 npm run dev
+VITE_API_URL=http://localhost:3001/api/v1 npm run dev
 ```
 
-The frontend detects `VITE_API_BASE_URL` and dynamically imports the HTTP client, switching to `httpRepository` with Bearer token authentication.
+The frontend detects `VITE_API_URL` and dynamically imports the HTTP client, switching to `httpRepository` with Bearer token authentication.
 
 ### 4.3 Backend-Only
 
@@ -231,7 +231,7 @@ The seed database includes accounts for all 14 roles. Default password: `salis12
 | CRM Agent       | crm@salisauto.sa             |
 | Cashier         | cashier@salisauto.sa         |
 
-In mock mode (no `VITE_API_BASE_URL`), all roles are accessible through the login screen's role switcher without credentials.
+In mock mode (no `VITE_API_URL`), all roles are accessible through the login screen's role switcher without credentials.
 
 ### 5.2 Fixture Data
 

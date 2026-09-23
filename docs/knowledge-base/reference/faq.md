@@ -187,8 +187,8 @@ The application has a "repository seam" that abstracts data access:
 
 | Mode | Condition | Data Source | Persistence |
 |------|-----------|-------------|-------------|
-| Mock | `VITE_API_BASE_URL` not set | `fixtureRepository` (generated/tables.ts) | No |
-| HTTP | `VITE_API_BASE_URL` set | `httpRepository` (real API) | Yes |
+| Mock | `VITE_API_URL` not set | `fixtureRepository` (generated/tables.ts) | No |
+| HTTP | `VITE_API_URL` set | `httpRepository` (real API) | Yes |
 
 Both implementations satisfy the same `Collection<T>` interface, so screens work identically in both modes. Mock mode is useful for UI development without a running server.
 

@@ -300,6 +300,30 @@ export const estimateLines = pgTable(
   }),
 )
 
+/** The verdicts of a job card's multi-point inspection, one row per checklist
+ *  item. Linked to the job card rather than free-standing so the estimate can
+ *  be priced from exactly what this job recorded (`POST /jobs/:id/estimate`),
+ *  and reached only through the job's routes — its visibility follows the
+ *  job card's, including the own-scope narrowing `job_cards` carries. */
+export const inspectionFindings = pgTable(
+  'inspection_findings',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }).notNull(),
+    /** The vehicle system the checklist groups the item under. */
+    system: varchar('system', { length: 120 }).notNull(),
+    /** The checklist item itself, e.g. `Brake Pads`. */
+    item: varchar('item', { length: 120 }).notNull(),
+    /** `pass` · `fail` · `na` — the range check below is the rule. */
+    verdict: varchar('verdict', { length: 8 }).notNull(),
+    note: text('note'),
+  },
+  (t) => ({
+    byJob: index('inspection_findings_job_idx').on(t.orgId, t.jobCardId),
+    verdictRange: check('inspection_findings_verdict', sql`verdict in ('pass', 'fail', 'na')`),
+  }),
+)
+
 export const invoices = pgTable(
   'invoices',
   {
@@ -1480,6 +1504,7 @@ export const TENANT_TABLES = [
   'vehicles',
   'services',
   'job_cards',
+  'inspection_findings',
   'appointments',
   'estimates',
   'estimate_lines',

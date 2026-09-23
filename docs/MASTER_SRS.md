@@ -83,7 +83,7 @@ contract   imported by BOTH sides so one definition is the API type,
 
 The client reaches data through a repository seam (`app/src/data/repository.ts`).
 `Collection<T>` has one shape; a fixture implementation and an HTTP
-implementation both satisfy it, selected by `VITE_API_BASE_URL`. Screens do not
+implementation both satisfy it, selected by `VITE_API_URL`. Screens do not
 change when the data source does. This seam is the single most important
 architectural property of the system and every requirement about swapping data
 sources depends on it holding.
@@ -352,7 +352,7 @@ build when they drift.
 | SRS-SEC-13 | `frame-ancestors 'none'` and `object-src 'none'`. | Met |
 | SRS-SEC-14 | `font-src 'self'` — no external font host. | Met — Inter and Poppins self-hosted under `/fonts` |
 | SRS-SEC-15 | `style-src` may use `'unsafe-inline'` only for as long as inline style attributes exist. | **Partial, with a deadline** — 95 source files use React's `style={{…}}`, which emits a style attribute and cannot carry a nonce. Narrow to `style-src-elem 'self'` once those are gone |
-| SRS-SEC-16 | `connect-src` names every origin the application calls. | **Deployment-dependent** — `'self'` today. When `VITE_API_BASE_URL` points off-origin, that origin must be added or every request is blocked. The one directive a deployer must edit |
+| SRS-SEC-16 | `connect-src` names every origin the application calls. | **Deployment-dependent** — `'self'` today. When `VITE_API_URL` points off-origin, that origin must be added or every request is blocked. The one directive a deployer must edit |
 | SRS-SEC-17 | `Permissions-Policy` denies camera, microphone, geolocation and the rest of the hardware this application never requests. | Met |
 | SRS-SEC-18 | HSTS for two years, subdomains included, preload-eligible. | Met |
 | SRS-SEC-19 | The policy is exercised against the real build, not asserted. | Met — `e2e/security-headers.spec.ts` runs six specs against `vite preview`, which serves the production headers; it loads six real screens and the Arabic switch and fails on any CSP violation or page error |
@@ -427,7 +427,7 @@ credentials.
 
 BLK-004 is the remaining half of a wall whose other half just fell: the server exists,
 is migrated, seeded and tested, and the repository seam is built — but
-`VITE_API_BASE_URL` is unset, so every screen still reads fixtures. Closing them
+`VITE_API_URL` is unset, so every screen still reads fixtures. Closing them
 is a per-domain migration, not a rewrite.
 
 ---

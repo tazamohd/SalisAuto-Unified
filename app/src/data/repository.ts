@@ -13,6 +13,7 @@
  *  back.
  */
 import * as T from './generated/tables'
+import { viteEnv } from './env'
 import { FEATURE_ROWS_SEED, type FeatureRow } from './feature-rows'
 import { NOTIFICATIONS_SEED, type NotificationRow } from './notifications-seed'
 
@@ -1739,11 +1740,10 @@ export function createProductReports(baseUrl: string): ProductReportsApi {
  *  API is deployed — keeps the fixtures, so the app runs with no server at
  *  all and every screen renders the same rows either way.
  *
- *  Read through a widened `import.meta` so this module also imports cleanly
- *  outside Vite: the server's contract tests drive `createHttpRepository` in
- *  Node, and a bare `import.meta.env` would not type-check there. */
-const viteEnv = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env
-
+ *  The env read lives in `./env.ts` so a test can substitute the whole env
+ *  module — `vi.stubEnv` cannot reach an import-time read in this setup, which
+ *  is how this seam went unverified while a stubbed-but-wrong variable
+ *  (`VITE_API_BASE_URL`) passed for months. */
 export const API_URL: string = viteEnv?.VITE_API_URL ?? ''
 
 export const httpRepository: Repository | null = API_URL

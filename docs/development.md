@@ -30,17 +30,17 @@ npm install
 npm run dev
 ```
 
-The Express server starts at `http://localhost:4000` using `tsx watch` for auto-reload on changes.
+The Fastify server starts at `http://localhost:3001` using `tsx watch` for auto-reload on changes.
 
 ### Connecting Frontend to Backend
 
 Set the environment variable before starting the frontend:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:4000 npm run dev
+VITE_API_URL=http://localhost:3001/api/v1 npm run dev
 ```
 
-Without this variable, the frontend uses the `mockRepository` (in-memory fixture data from the design bundle). With it, the `RepositoryProvider` dynamically imports the HTTP client and switches to `httpRepository`.
+Without this variable, the app runs on the `mockRepository` (in-memory fixture data from the design bundle). With it, the repository seam (`src/data/repository.ts`) builds the `httpRepository` at module load and every screen reads through it.
 
 ---
 
@@ -147,7 +147,7 @@ Screen component
         └── httpRepository (ApiClient → Express server → Drizzle → PostgreSQL)
 ```
 
-Screens never know which data source is active. The seam switches automatically based on `VITE_API_BASE_URL`.
+Screens never know which data source is active. The seam switches automatically based on `VITE_API_URL`.
 
 ### React Query Configuration
 
@@ -168,7 +168,7 @@ The seed database includes demo accounts for all 14 roles. Each uses the `DEMO_P
 
 ### Mock Mode (Frontend Only)
 
-When running without `VITE_API_BASE_URL`, the frontend reads the role from `localStorage` key `salis-role`. The login screen sets this value, enabling role switching without a backend.
+When running without `VITE_API_URL`, the frontend reads the role from `localStorage` key `salis-role`. The login screen sets this value, enabling role switching without a backend.
 
 ### Full Auth Flow
 

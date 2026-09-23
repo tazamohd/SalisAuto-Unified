@@ -105,7 +105,7 @@ Extended glossary of 80+ terms used in SALIS AUTO, organized by category. Use th
 | **Data Scope** | The visibility level assigned to a role. One of: `platform`, `all`, `org`, `branch`, `assigned`, `own`, `external`, `self`. Determines which rows a user can access. |
 | **Permission Module** | One of 28 functional areas in the RBAC system (e.g., `jobcards`, `invoices`, `inventory`). Each module has up to 5 actions. |
 | **Separation of Duties** | A control requiring two different users for complementary actions. Six pairs are enforced (e.g., Raise PO / Approve PO). |
-| **Repository Seam** | The interface boundary between screens and data access. `fixtureRepository` serves mock data; `httpRepository` makes real API calls. Selected by the presence of `VITE_API_BASE_URL`. |
+| **Repository Seam** | The interface boundary between screens and data access. `fixtureRepository` serves mock data; `httpRepository` makes real API calls. Selected by the presence of `VITE_API_URL`. |
 | **Collection Engine** | The `useCollection` hook backed by TanStack Query that fetches, caches, and paginates data from the repository seam. |
 | **Feature Screen** | A data-driven screen rendered by the `FeatureScreen` component using definitions that declare KPI stats, tabs, and table sections. Approximately 157 screens use this pattern. |
 | **Design Bundle** | The original Claude Design `.dc.html` prototypes from `project/` that define the visual look and behavior of each screen. |
@@ -117,7 +117,7 @@ Extended glossary of 80+ terms used in SALIS AUTO, organized by category. Use th
 | **CustomerAppShell** | The mobile-optimized shell for customer-facing screens, with a 430px frame and bottom tab bar. |
 | **PendingScreen** | A placeholder component displayed for screens not yet implemented. Shows the screen's name and purpose. |
 | **Field Redaction** | Hiding sensitive field values (salary, cost price, profit margin) from roles that should not see them. Implemented via `FIELD_RULES` and `ReadField.redacted`. |
-| **Mock Mode** | The default data mode when `VITE_API_BASE_URL` is not set. Serves fixture data from `generated/tables.ts`. Data does not persist. |
+| **Mock Mode** | The default data mode when `VITE_API_URL` is not set. Serves fixture data from `generated/tables.ts`. Data does not persist. |
 | **Idempotency Key** | A client-provided unique key sent with write requests. If the same key is replayed, the server returns the stored response instead of creating a duplicate effect. Stored in `idempotency_keys`. |
 | **Audit Log** | An append-only record of all data changes. The `audit_log` table has database triggers preventing UPDATE and DELETE. |
 

@@ -6,11 +6,14 @@
 //   POST /auth/refresh →  rotated token pair
 //
 // Usage: node scripts/verify-live-api.mjs [baseUrl]
-//   baseUrl defaults to http://localhost:4000 (the server's default port).
+//   baseUrl defaults to http://localhost:3001/api/v1 — the server's default
+//   port plus the /api/v1 prefix every route is mounted under (the health
+//   endpoints alone sit at the root).
 //
-// Requires the backend running:  cd ../server && npm install && npm run dev
+// Requires the backend running and seeded:  cd ../server && npm install &&
+//   npm run db:migrate && npm run db:seed && npm run dev
 
-const BASE = process.argv[2] ?? 'http://localhost:4000'
+const BASE = process.argv[2] ?? 'http://localhost:3001/api/v1'
 const EMAIL = 'owner@salisauto.sa'
 const PASSWORD = 'salis1234'
 

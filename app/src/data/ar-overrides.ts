@@ -2834,7 +2834,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "External Dependency": "تبعية خارجية",
   "Extract text and data from scanned documents": "استخراج النصوص والبيانات من المستندات الممسوحة ضوئيًا",
   "Extranet for suppliers to manage orders and quotes": "شبكة خارجية للموردين لإدارة الطلبات وعروض الأسعار",
-  "Failed to process payment. Please check card details and try again.": "فشلت معالجة الدفع. يُرجى التحقق من بيانات البطاقة والمحاولة مرة أخرى.",
   "Field": "الحقل",
   "Fields": "الحقول",
   "Filter Builder": "مُنشئ المرشحات",

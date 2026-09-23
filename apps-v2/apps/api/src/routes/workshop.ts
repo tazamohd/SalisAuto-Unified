@@ -12,6 +12,139 @@ import { env } from "../env.js";
 import type { PrismaTx } from "../db/prisma.js";
 
 /* ------------------------------------------------------------------ *
+ * Standard account codes (from chart of accounts seed)
+ * ------------------------------------------------------------------ */
+
+const ACCOUNTS = {
+  CASH_BANK: "1000",
+  ACCOUNTS_RECEIVABLE: "1100",
+  INVENTORY: "1200",
+  FIXED_ASSETS: "1300",
+  ACCOUNTS_PAYABLE: "2000",
+  VAT_PAYABLE: "2100",
+  OWNERS_EQUITY: "3000",
+  SERVICE_REVENUE: "4000",
+  COST_OF_SERVICES: "5000",
+  OPERATING_EXPENSES: "6000",
+} as const;
+
+async function getAccountId(db: PrismaTx, orgId: string, code: string): Promise<string> {
+  const account = await db.account.findFirst({
+    where: { orgId, code, deletedAt: null },
+    select: { id: true },
+  });
+  if (!account) throw new Error(`Account ${code} not found for org ${orgId}`);
+  return account.id;
+}
+
+async function nextJournalReference(db: PrismaTx, prefix: string): Promise<string> {
+  const year = new Date().getFullYear();
+  const like = `${prefix}-${year}-`;
+  const last = await db.journalEntry.findFirst({
+    where: { reference: { startsWith: like } },
+    orderBy: { reference: "desc" },
+    select: { reference: true },
+  });
+  const seq = last ? Number(String(last.reference).slice(like.length)) + 1 : 1;
+  return `${like}${String(seq).padStart(4, "0")}`;
+}
+
+/**
+ * Creates a journal entry to record an issued invoice.
+ * Debit: Accounts Receivable (asset, increases with debit)
+ * Credit: Service Revenue (revenue, increases with credit)
+ * Credit: VAT Payable (liability, increases with credit)
+ */
+async function createInvoiceJournalEntry(
+  db: PrismaTx,
+  req: Request,
+  invoice: { id: string; reference: string; orgId: string; customerId: string; netTotal: bigint; vatTotal: bigint; grossTotal: bigint }
+): Promise<void> {
+  const arAccountId = await getAccountId(db, invoice.orgId, ACCOUNTS.ACCOUNTS_RECEIVABLE);
+  const revenueAccountId = await getAccountId(db, invoice.orgId, ACCOUNTS.SERVICE_REVENUE);
+  const vatAccountId = await getAccountId(db, invoice.orgId, ACCOUNTS.VAT_PAYABLE);
+
+  const reference = await nextJournalReference(db, "JE");
+
+  const entry = await db.journalEntry.create({
+    data: {
+      id: ulid(),
+      orgId: invoice.orgId,
+      reference,
+      narration: `Invoice ${invoice.reference}`,
+      entryDate: new Date(),
+      status: "posted",
+      postedAt: new Date(),
+      postedBy: req.principal!.sub,
+      sourceRef: invoice.id,
+      lines: {
+        create: [
+          // Debit Accounts Receivable (debit increases assets)
+          { id: ulid(), accountId: arAccountId, debit: invoice.grossTotal, credit: 0n },
+          // Credit Service Revenue (credit increases revenue)
+          { id: ulid(), accountId: revenueAccountId, debit: 0n, credit: invoice.netTotal },
+          // Credit VAT Payable (credit increases liabilities)
+          { id: ulid(), accountId: vatAccountId, debit: 0n, credit: invoice.vatTotal },
+        ],
+      },
+    },
+  });
+
+  await audit(db, req, {
+    action: "journal_entry_posted",
+    entity: "journalEntry",
+    entityId: entry.id,
+    after: { sourceRef: invoice.id, sourceType: "invoice", amount: invoice.grossTotal.toString() },
+  });
+}
+
+/**
+ * Creates a journal entry to record a payment received against an invoice.
+ * Debit: Cash/Bank (asset, increases with debit)
+ * Credit: Accounts Receivable (asset, decreases with credit)
+ */
+async function createPaymentJournalEntry(
+  db: PrismaTx,
+  req: Request,
+  payment: { id: string; invoiceId: string; orgId: string; amount: bigint; method: string },
+  invoiceRef: string
+): Promise<void> {
+  const cashAccountId = await getAccountId(db, payment.orgId, ACCOUNTS.CASH_BANK);
+  const arAccountId = await getAccountId(db, payment.orgId, ACCOUNTS.ACCOUNTS_RECEIVABLE);
+
+  const reference = await nextJournalReference(db, "JE");
+
+  const entry = await db.journalEntry.create({
+    data: {
+      id: ulid(),
+      orgId: payment.orgId,
+      reference,
+      narration: `Payment received for invoice ${invoiceRef} via ${payment.method}`,
+      entryDate: new Date(),
+      status: "posted",
+      postedAt: new Date(),
+      postedBy: req.principal!.sub,
+      sourceRef: payment.id,
+      lines: {
+        create: [
+          // Debit Cash/Bank (debit increases assets)
+          { id: ulid(), accountId: cashAccountId, debit: payment.amount, credit: 0n },
+          // Credit Accounts Receivable (credit decreases assets)
+          { id: ulid(), accountId: arAccountId, debit: 0n, credit: payment.amount },
+        ],
+      },
+    },
+  });
+
+  await audit(db, req, {
+    action: "journal_entry_posted",
+    entity: "journalEntry",
+    entityId: entry.id,
+    after: { sourceRef: payment.id, sourceType: "payment", amount: payment.amount.toString() },
+  });
+}
+
+/* ------------------------------------------------------------------ *
  * Reference numbers
  * ------------------------------------------------------------------ */
 
@@ -447,6 +580,17 @@ estimatesRouter.post(
  * Invoices
  * ------------------------------------------------------------------ */
 
+const invoiceLineInput = z.object({
+  kind: z.enum(["part", "labour", "fee"]),
+  partSku: z.string().optional(),
+  description: z.string().min(1),
+  descriptionAr: z.string().optional(),
+  /** Quantity may be fractional — 1.5 hours of labour is a line. */
+  qty: z.number().positive(),
+  /** Net unit price in halalas. VAT is never sent by the client. */
+  unitPriceHalalas: z.number().int().nonnegative(),
+});
+
 export const invoicesRouter = crudRouter({
   model: "invoice",
   module: "invoices",
@@ -456,26 +600,93 @@ export const invoicesRouter = crudRouter({
   filterable: ["status", "customerId", "jobId"],
   include: { lines: { orderBy: { sortOrder: "asc" } }, payments: true, customer: true },
   createSchema: z.object({
-    customerId: z.string(),
+    customerId: z.string().optional(),
+    customerName: z.string().optional(),
     jobId: z.string().optional(),
-    dueAt: z.coerce.date().optional(),
+    vehicleId: z.string().optional(),
+    dueDate: z.string().optional(),
     buyerVatNumber: z.string().optional(),
+    notes: z.string().optional(),
+    lines: z.array(invoiceLineInput).min(1).max(500).optional(),
+    discountHalalas: z.number().int().nonnegative().default(0),
   }),
   updateSchema: z.object({
-    dueAt: z.coerce.date().optional(),
+    dueDate: z.string().optional(),
     buyerVatNumber: z.string().optional(),
+    notes: z.string().optional(),
+    discountHalalas: z.number().int().nonnegative().optional(),
   }),
-  onCreate: async (req, data) => ({
-    ...data,
-    reference: await nextReference(req.db, "invoice", "INV"),
-  }),
+  onCreate: async (req, data) => {
+    const reference = await nextReference(req.db, "invoice", "INV");
+    const lines = (data.lines as z.infer<typeof invoiceLineInput>[] | undefined) ?? [];
+    const discountHalalas = (data.discountHalalas as number) ?? 0;
+
+    let customerId = data.customerId as string | undefined;
+    if (!customerId && data.customerName) {
+      const customer = await req.db.customer.findFirst({
+        where: { orgId: req.principal!.orgId, name: data.customerName as string, deletedAt: null },
+        select: { id: true },
+      });
+      if (customer) customerId = customer.id;
+    }
+    if (!customerId) throw badRequest("Customer is required. Provide customerId or a matching customerName.");
+
+    const dueAt = data.dueDate
+      ? new Date(data.dueDate as string)
+      : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+
+    if (lines.length === 0) {
+      return { ...data, reference, customerId, dueAt };
+    }
+
+    // Compute subtotal from lines
+    const subtotal = lines.reduce(
+      (sum, l) => sum + BigInt(l.qty) * BigInt(l.unitPriceHalalas),
+      0n
+    );
+    // Discount is capped at subtotal
+    const discount = BigInt(Math.min(Math.max(discountHalalas, 0), Number(subtotal)));
+    // Net after discount is the taxable amount
+    const netAfterDiscount = subtotal - discount;
+    // VAT computed on discounted net (ZATCA requirement)
+    const vat = (netAfterDiscount * BigInt(VAT_RATE_BP) + 5000n) / 10000n;
+
+    return {
+      ...data,
+      reference,
+      customerId,
+      dueAt,
+      netTotal: netAfterDiscount,
+      vatTotal: vat,
+      grossTotal: netAfterDiscount + vat,
+      lines: {
+        create: lines.map((l, i) => ({
+          id: ulid(),
+          kind: l.kind,
+          partNumber: l.partSku ?? null,
+          description: l.description,
+          descriptionAr: l.descriptionAr ?? null,
+          qty: l.qty,
+          unitNet: BigInt(l.unitPriceHalalas),
+          sortOrder: i,
+        })),
+      },
+    };
+  },
+  onUpdate: async (req, _id, data) => {
+    const { dueDate, ...rest } = data as { dueDate?: string; [key: string]: unknown };
+    return {
+      ...rest,
+      ...(dueDate ? { dueAt: new Date(dueDate) } : {}),
+    };
+  },
 });
 
 invoicesRouter.put(
   "/:id/lines",
   requirePerm("invoices", "e"),
   handler(async (req, res) => {
-    const lines = z.array(lineInput.omit({ urgency: true, note: true })).parse(
+    const lines = z.array(invoiceLineInput.omit({ descriptionAr: true })).parse(
       req.body?.lines ?? req.body
     );
 
@@ -486,7 +697,7 @@ invoicesRouter.put(
     // An issued invoice is immutable — that is the whole point of clearance.
     if (invoice.status !== "draft") throw conflict("An issued invoice cannot be edited");
 
-    const t = totals(lines);
+    const t = totals(lines.map((l) => ({ qty: l.qty, unitNet: BigInt(l.unitPriceHalalas) })));
     const updated = await req.db.invoice.update({
       where: { id: invoice.id },
       data: {
@@ -499,11 +710,10 @@ invoicesRouter.put(
           create: lines.map((l, i) => ({
             id: ulid(),
             kind: l.kind,
-            partNumber: l.partNumber,
+            partNumber: l.partSku ?? null,
             description: l.description,
-            descriptionAr: l.descriptionAr,
             qty: l.qty,
-            unitNet: BigInt(l.unitNet),
+            unitNet: BigInt(l.unitPriceHalalas),
             sortOrder: i,
           })),
         },
@@ -511,6 +721,79 @@ invoicesRouter.put(
       include: { lines: { orderBy: { sortOrder: "asc" } } },
     });
     res.json(serialiseMoney(updated));
+  })
+);
+
+/**
+ * Generate an invoice draft from an approved job.
+ * S4-T02: Draft lines match approved work.
+ */
+invoicesRouter.post(
+  "/from-job/:jobId",
+  requirePerm("invoices", "c"),
+  handler(async (req, res) => {
+    const job = await req.db.job.findFirst({
+      where: { id: req.params.jobId, deletedAt: null },
+      include: {
+        customer: true,
+        vehicle: true,
+        lines: {
+          where: { deletedAt: null },
+          orderBy: { sortOrder: "asc" },
+        },
+      },
+    });
+    if (!job) throw notFound("Job card");
+    if (job.status !== "approved") throw conflict("Only approved jobs can be invoiced");
+
+    const reference = await nextReference(req.db, "invoice", "INV");
+    const dueAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+
+    // Build invoice lines from job lines
+    const invoiceLines = job.lines.map((jl, i) => ({
+      id: ulid(),
+      kind: jl.kind,
+      partNumber: jl.partNumber,
+      description: jl.description,
+      descriptionAr: jl.descriptionAr,
+      qty: jl.qty,
+      unitNet: jl.unitNet,
+      sortOrder: i,
+    }));
+
+    // Compute totals from lines
+    const netTotal = invoiceLines.reduce((sum, l) => sum + BigInt(l.qty) * l.unitNet, 0n);
+    const vatTotal = (netTotal * BigInt(VAT_RATE_BP) + 5000n) / 10000n;
+    const grossTotal = netTotal + vatTotal;
+
+    const invoice = await req.db.invoice.create({
+      data: {
+        id: ulid(),
+        orgId: req.principal!.orgId,
+        reference,
+        jobId: job.id,
+        customerId: job.customerId,
+        status: "draft",
+        dueAt,
+        netTotal,
+        vatTotal,
+        grossTotal,
+        paidTotal: 0n,
+        buyerVatNumber: job.customer.vatNumber ?? undefined,
+        createdBy: req.principal!.sub,
+        lines: { create: invoiceLines },
+      },
+      include: { lines: { orderBy: { sortOrder: "asc" } }, customer: true },
+    });
+
+    await audit(req.db, req, {
+      action: "create_from_job",
+      entity: "invoice",
+      entityId: invoice.id,
+      after: { jobId: job.id, lineCount: invoiceLines.length },
+    });
+
+    res.status(201).json(serialiseMoney(invoice));
   })
 );
 
@@ -568,8 +851,111 @@ invoicesRouter.post(
       include: { lines: true },
     });
 
+    // S4-T12: Create journal entries for posted invoice
+    await createInvoiceJournalEntry(req.db, req, {
+      id: invoice.id,
+      reference: invoice.reference,
+      orgId: invoice.orgId,
+      customerId: invoice.customerId,
+      netTotal: invoice.netTotal,
+      vatTotal: invoice.vatTotal,
+      grossTotal: invoice.grossTotal,
+    });
+
     await audit(req.db, req, { action: "issue", entity: "invoice", entityId: invoice.id });
     res.json(serialiseMoney(updated));
+  })
+);
+
+/**
+ * Invoice summary for dashboard - server-calculated totals.
+ * S4-T14: Reconcile finance dashboard/report totals from API.
+ */
+invoicesRouter.get(
+  "/summary",
+  requirePerm("invoices", "v"),
+  handler(async (req, res) => {
+    const { from, to, status } = req.query as { from?: string; to?: string; status?: string };
+
+    const where: Record<string, unknown> = { deletedAt: null };
+    if (status) where.status = status;
+    if (from || to) {
+      where.issuedAt = {};
+      if (from) (where.issuedAt as Record<string, unknown>).gte = new Date(from);
+      if (to) (where.issuedAt as Record<string, unknown>).lte = new Date(to + "T23:59:59.999Z");
+    }
+
+    const [invoices, receipts] = await Promise.all([
+      req.db.invoice.findMany({
+        where,
+        select: { grossTotal: true, vatTotal: true, paidTotal: true, status: true },
+      }),
+      req.db.receipt.findMany({
+        where: { deletedAt: null },
+        select: { amount: true, status: true },
+      }),
+    ]);
+
+    const totalInvoiced = invoices.reduce((sum, i) => sum + i.grossTotal, 0n);
+    const totalVat = invoices.reduce((sum, i) => sum + i.vatTotal, 0n);
+    const totalPaid = invoices.reduce((sum, i) => sum + i.paidTotal, 0n);
+    const totalOutstanding = totalInvoiced - totalPaid;
+    const clearedReceipts = receipts.filter((r) => r.status === "cleared").reduce((sum, r) => sum + r.amount, 0n);
+
+    res.json({
+      totalInvoiced: totalInvoiced.toString(),
+      totalVat: totalVat.toString(),
+      totalPaid: totalPaid.toString(),
+      totalOutstanding: totalOutstanding.toString(),
+      clearedReceipts: clearedReceipts.toString(),
+      invoiceCount: invoices.length,
+      paidCount: invoices.filter((i) => i.status === "paid").length,
+      overdueCount: invoices.filter((i) => i.status === "overdue").length,
+    });
+  })
+);
+
+/**
+ * Mark overdue invoices - called by a scheduled job daily.
+ * S4-T11: Invoice status rules - overdue detection.
+ */
+invoicesRouter.post(
+  "/mark-overdue",
+  requirePerm("invoices", "a"),
+  handler(async (req, res) => {
+    const now = new Date();
+    // Find issued invoices past their due date that aren't already paid or void
+    const overdueInvoices = await req.db.invoice.findMany({
+      where: {
+        status: "issued",
+        dueAt: { lt: now },
+        deletedAt: null,
+      },
+      select: { id: true, reference: true },
+    });
+
+    if (overdueInvoices.length === 0) {
+      res.json({ updated: 0 });
+      return;
+    }
+
+    // Update all overdue invoices to 'overdue' status
+    await req.db.invoice.updateMany({
+      where: { id: { in: overdueInvoices.map((i) => i.id) } },
+      data: { status: "overdue", version: { increment: 1 } },
+    });
+
+    // Audit each update
+    for (const invoice of overdueInvoices) {
+      await audit(req.db, req, {
+        action: "mark_overdue",
+        entity: "invoice",
+        entityId: invoice.id,
+        after: { status: "overdue" },
+      });
+    }
+
+    res.json({ updated: overdueInvoices.length });
   })
 );
 
@@ -629,6 +1015,15 @@ invoicesRouter.post(
       data: { totalSpent: { increment: amount } },
     });
 
+    // S4-T12: Create journal entry for payment received
+    await createPaymentJournalEntry(req.db, req, {
+      id: payment.id,
+      invoiceId: invoice.id,
+      orgId: invoice.orgId,
+      amount,
+      method: body.method,
+    }, invoice.reference);
+
     await audit(req.db, req, {
       action: "payment",
       entity: "invoice",
@@ -660,6 +1055,92 @@ export const receiptsRouter = crudRouter({
     reference: await nextReference(req.db, "receipt", "RCP"),
   }),
 });
+
+const receiptCreateSchema = z.object({
+  invoiceId: z.string().optional(),
+  customerId: z.string().optional(),
+  method: z.string(),
+  amount: z.number().int().positive(),
+});
+
+/** Override POST /receipts to atomically update invoice balance when receipt is linked. */
+receiptsRouter.post(
+  "/",
+  requirePerm("payments", "c"),
+  handler(async (req, res) => {
+    const parsed = receiptCreateSchema.parse(req.body);
+    const invoiceId = parsed.invoiceId;
+    const amount = BigInt(parsed.amount);
+    const method = parsed.method;
+    const customerId = parsed.customerId;
+
+    const receiptData = {
+      id: ulid(),
+      orgId: req.principal!.orgId,
+      createdBy: req.principal!.sub,
+      reference: await nextReference(req.db, "receipt", "RCP"),
+      invoiceId: invoiceId ?? null,
+      customerId: customerId ?? null,
+      method,
+      amount,
+      status: "cleared",
+    };
+
+    // If linked to an invoice, update the invoice's paidTotal and status
+    if (invoiceId) {
+      const invoice = await req.db.invoice.findFirst({
+        where: { id: invoiceId, deletedAt: null },
+      });
+      if (!invoice) throw notFound("Invoice");
+      if (invoice.status === "draft") throw conflict("Cannot apply a receipt to a draft invoice");
+      if (invoice.status === "void") throw conflict("Invoice is void");
+
+      const newPaidTotal = invoice.paidTotal + amount;
+      const newStatus = newPaidTotal >= invoice.grossTotal ? "paid" : "partially_paid";
+
+      const [receipt, updatedInvoice] = await req.db.$transaction([
+        req.db.receipt.create({ data: receiptData }),
+        req.db.invoice.update({
+          where: { id: invoiceId },
+          data: {
+            paidTotal: newPaidTotal,
+            status: newStatus,
+            version: { increment: 1 },
+          },
+        }),
+      ]);
+
+      await audit(req.db, req, {
+        action: "create",
+        entity: "receipt",
+        entityId: receipt.id,
+        after: receipt,
+      });
+      await audit(req.db, req, {
+        action: "receipt_applied",
+        entity: "invoice",
+        entityId: invoiceId,
+        after: { amount: amount.toString(), newStatus, newPaidTotal: newPaidTotal.toString() },
+      });
+
+      res.status(201).json(
+        serialiseMoney(
+          redact({ receipt, invoice: updatedInvoice }, req.principal!.role)
+        )
+      );
+    } else {
+      // Receipt without invoice link - just create it
+      const receipt = await req.db.receipt.create({ data: receiptData });
+      await audit(req.db, req, {
+        action: "create",
+        entity: "receipt",
+        entityId: receipt.id,
+        after: receipt,
+      });
+      res.status(201).json(serialiseMoney(redact({ receipt }, req.principal!.role)));
+    }
+  })
+);
 
 /**
  * Printable receipt.

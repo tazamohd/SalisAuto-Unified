@@ -95,7 +95,7 @@ npm install
 
 ```bash
 # Create app/.env.local
-VITE_API_BASE_URL=http://localhost:4000
+VITE_API_URL=http://localhost:3001/api/v1
 ```
 
 **Backend** -- No `.env` file is required for PGlite mode. For PostgreSQL:
@@ -115,7 +115,7 @@ DEMO_PASSWORD=salis1234
 # Terminal 1: Frontend (starts at http://localhost:5173)
 cd app && npm run dev
 
-# Terminal 2: Backend (starts at http://localhost:4000)
+# Terminal 2: Backend (starts at http://localhost:3001)
 cd server && npm run dev
 ```
 
@@ -144,7 +144,7 @@ Complete these tasks during your first week:
 
 - [ ] Run the frontend in mock mode and navigate all 13 domains
 - [ ] Run the backend with PGlite and hit an API endpoint with `curl`
-- [ ] Connect frontend to backend (`VITE_API_BASE_URL`) and verify the full stack
+- [ ] Connect frontend to backend (`VITE_API_URL`) and verify the full stack
 - [ ] Switch between the 14 roles and observe how RBAC filters the sidebar and screens
 - [ ] Toggle EN/AR and inspect how RTL affects layout
 - [ ] Run `npm run port-design` in `app/` and examine the generated files in `app/src/data/generated/`
@@ -220,8 +220,8 @@ PGlite is the default local database. It runs in-process with no external depend
 
 The frontend has two data backends that swap transparently:
 
-- **Without `VITE_API_BASE_URL`**: Uses `mockRepository` with in-memory fixture data. Great for UI development.
-- **With `VITE_API_BASE_URL`**: Uses `httpRepository` with real API calls. Required for testing auth flows, backend logic, and end-to-end behavior.
+- **Without `VITE_API_URL`**: Uses `mockRepository` with in-memory fixture data. Great for UI development.
+- **With `VITE_API_URL`**: Uses `httpRepository` with real API calls. Required for testing auth flows, backend logic, and end-to-end behavior.
 
 Screens must never import mock tables or HTTP clients directly. Always use `useCollection`, `useEntity`, and the mutation hooks from the repository layer.
 

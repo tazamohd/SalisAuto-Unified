@@ -8,10 +8,15 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
+import {
+  estimateApproveBody,
+  estimateCreate,
+  estimateFromFindingsBody,
+  estimateUpdate,
+} from '@salis/contract'
 import { checkEstimateFresh, computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
-import { estimateLines, estimates } from '../db/schema'
+import { estimateLines, estimates, inspectionFindings } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -21,6 +26,7 @@ import {
   requireDifferentApprover,
   requirePermission,
 } from '../security/permissions'
+import { loadJob } from './workshop'
 import { presentRow, type RouteDeps } from './collections'
 
 function def() {
@@ -95,6 +101,135 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         entity: 'estimate',
         entityId: id,
         after: row,
+        ...metaOf(request),
+      })
+      return presentRow(def(), principal, row as Record<string, unknown>)
+    })
+
+    reply.code(201)
+    return created
+  })
+
+  /* ------------------------------------------------------- from findings */
+  app.post('/jobs/:id/estimate', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'estimates', 'c')
+    const parsed = estimateFromFindingsBody.safeParse(request.body)
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid estimate.', issue?.path.join('.'))
+    }
+    const input = parsed.data
+    const { id } = request.params as { id: string }
+
+    const created = await withTenant(deps.db, principal, async (tx) => {
+      /* The job card is the source of record for who and what the estimate
+       * prices: the customer and the vehicle come from it, never from the
+       * caller, and the stage gate holds the estimate where the workflow
+       * puts it. The `for update` lock is what keeps two advisors from
+       * raising two estimates for the one card in the same breath. */
+      const job = await loadJob(tx, id, { forUpdate: true })
+      if (job.stage !== 'estimate') {
+        throw ruleViolated('Estimates are priced at the estimate stage.')
+      }
+
+      const [existing] = await tx
+        .select({ status: estimates.status })
+        .from(estimates)
+        .where(and(eq(estimates.jobCardId, job.id), isNull(estimates.deletedAt)))
+        .limit(1)
+      if (existing && existing.status !== 'rejected') {
+        throw conflict(
+          'This job card already has an estimate. Edit it rather than raising a second.',
+        )
+      }
+
+      /* No findings, nothing to price: the inspection must be recorded first,
+       * because every line below names a finding. */
+      const findings = await tx
+        .select()
+        .from(inspectionFindings)
+        .where(
+          and(eq(inspectionFindings.jobCardId, job.id), isNull(inspectionFindings.deletedAt)),
+        )
+      if (findings.length === 0) {
+        throw ruleViolated('Record the inspection findings before pricing the work.')
+      }
+      const findingById = new Map(findings.map((finding) => [finding.id, finding]))
+
+      for (const line of input.lines) {
+        if (!findingById.has(line.findingId)) {
+          throw badRequest(
+            'Each line must price a finding this job card recorded.',
+            'lines.findingId',
+          )
+        }
+      }
+
+      const totals = computeInvoiceTotals(
+        input.lines.map((line) => ({
+          qty: line.qty,
+          unitPriceHalalas: line.unitPriceHalalas,
+        })),
+      )
+      const estimateId = ulid()
+      const [row] = await tx
+        .insert(estimates)
+        .values({
+          id: estimateId,
+          orgId: principal.orgId,
+          branchId: principal.branchId,
+          code: await nextEstimateCode(tx),
+          jobCardId: job.id,
+          customerId: job.customerId,
+          customerName: job.customerName,
+          vehicleId: job.vehicleId,
+          vehicleLabel: job.vehicleLabel,
+          subtotalHalalas: totals.subtotalHalalas,
+          taxHalalas: totals.taxHalalas,
+          discountHalalas: totals.discountHalalas,
+          totalHalalas: totals.totalHalalas,
+          status: 'draft',
+          validUntil: input.validUntil ? new Date(input.validUntil) : null,
+          submittedBy: principal.userId,
+          notes: input.notes ?? null,
+          createdBy: principal.userId,
+          updatedBy: principal.userId,
+        })
+        .returning()
+      if (!row) throw notFound('Estimate')
+
+      /* The descriptions are derived from the findings, so the estimate can
+       * only ever bill work the inspection actually recorded — a line whose
+       * wording came from the caller could claim anything. */
+      await tx.insert(estimateLines).values(
+        input.lines.map((line, index) => {
+          const finding = findingById.get(line.findingId)
+          return {
+            id: ulid(),
+            orgId: principal.orgId,
+            branchId: principal.branchId,
+            estimateId,
+            description: `${finding?.system} — ${finding?.item}`,
+            descriptionAr: null,
+            kind: line.kind,
+            qty: line.qty,
+            unitPriceHalalas: line.unitPriceHalalas,
+            partSku: line.partSku ?? null,
+            sort: index,
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          }
+        }),
+      )
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'create',
+        entity: 'estimate',
+        entityId: estimateId,
+        after: row,
+        reason: `priced from ${input.lines.length} findings on job card ${job.code}`,
         ...metaOf(request),
       })
       return presentRow(def(), principal, row as Record<string, unknown>)

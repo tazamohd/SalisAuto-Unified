@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ApprovalInbox } from '@/screens/workshop/ApprovalInbox'
 import { EstimateDetail } from '@/screens/workshop/EstimateDetail'
@@ -31,6 +31,11 @@ const wire = vi.hoisted(() => ({
   diagReadings: null as null | ((deviceId: string) => Promise<unknown>),
   otpRequest: null as null | ((id: string) => Promise<unknown>),
   otpVerify: null as null | ((id: string, code: string) => Promise<unknown>),
+  publicLoad: null as null | ((token: string) => Promise<unknown>),
+  publicOtpRequest: null as null | ((token: string) => Promise<unknown>),
+  publicOtpVerify: null as null | ((token: string, code: string) => Promise<unknown>),
+  publicSign: null as null | ((token: string, body: unknown) => Promise<unknown>),
+  approvalLinkIssue: null as null | ((estimateId: string) => Promise<unknown>),
   estimateRows: null as null | Record<string, unknown>[],
 }))
 
@@ -53,6 +58,16 @@ vi.mock('@/data/repository', async (importOriginal) => {
     estimateOtp: {
       request: (id: string) => wire.otpRequest!(id),
       verify: (id: string, code: string) => wire.otpVerify!(id, code),
+    },
+    publicEstimateApi: {
+      load: (token: string) => wire.publicLoad!(token),
+      requestOtp: (token: string) => wire.publicOtpRequest!(token),
+      verifyOtp: (token: string, code: string) => wire.publicOtpVerify!(token, code),
+      sign: (token: string, body: unknown) => wire.publicSign!(token, body),
+    },
+    approvalLinks: {
+      issue: (id: string) => wire.approvalLinkIssue!(id),
+      revoke: () => Promise.resolve({ id: null, revoked: false }),
     },
     repository: {
       ...mod.repository,
@@ -360,38 +375,115 @@ describe('OBDDiagnostics — live commands and integration status', () => {
 
 /* ----------------------------------------------------------- CustomerApproval */
 
-describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
+describe('CustomerApproval — public approval flow (publicEstimateApi)', () => {
   it('handles the SMS 503 as the honest not-connected state', async () => {
     const user = userEvent.setup()
-    wire.otpRequest = () => Promise.reject(dep503('SMS provider is not configured.'))
+    wire.publicLoad = () =>
+      Promise.resolve({
+        estimate: {
+          id: 'est-1',
+          code: 'EST-9001',
+          version: 1,
+          status: 'sent',
+          subtotalHalalas: 0,
+          taxHalalas: 0,
+          discountHalalas: 0,
+          totalHalalas: 0,
+          notes: null,
+          validUntil: null,
+        },
+        customer: { name: 'Test', phone: '+966 55 000 0000' },
+        vehicle: { label: 'Test car', plate: null },
+        advisor: { name: 'Advisor' },
+        lines: [
+          {
+            id: 'l1',
+            description: 'Brake pads',
+            kind: 'part',
+            qty: 1,
+            unitPriceHalalas: 10000,
+            lineTotalHalalas: 10000,
+            sort: 0,
+          },
+        ],
+        hoursLeft: 24,
+        expiresAt: '2026-08-17T00:00:00Z',
+      })
+    wire.publicOtpRequest = () => Promise.reject(dep503('SMS provider is not configured.'))
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
-      route: '/customer-approval?estimate=EST-9001',
+      route: '/customer-approval?token=test-token',
     })
     await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
     expect(await screen.findByText('SMS not connected')).toBeInTheDocument()
   })
 
-  it('completes the sign-off when the code verifies', async () => {
+  it('completes the sign-off when the code verifies and the customer signs', async () => {
     const user = userEvent.setup()
-    wire.otpRequest = () =>
+    wire.publicLoad = () =>
+      Promise.resolve({
+        estimate: {
+          id: 'est-1',
+          code: 'EST-9001',
+          version: 1,
+          status: 'sent',
+          subtotalHalalas: 0,
+          taxHalalas: 0,
+          discountHalalas: 0,
+          totalHalalas: 0,
+          notes: null,
+          validUntil: null,
+        },
+        customer: { name: 'Test', phone: '+966 55 000 0000' },
+        vehicle: { label: 'Test car', plate: null },
+        advisor: { name: 'Advisor' },
+        lines: [
+          {
+            id: 'l1',
+            description: 'Brake pads',
+            kind: 'part',
+            qty: 1,
+            unitPriceHalalas: 10000,
+            lineTotalHalalas: 10000,
+            sort: 0,
+          },
+        ],
+        hoursLeft: 24,
+        expiresAt: '2026-08-17T00:00:00Z',
+      })
+    wire.publicOtpRequest = () =>
       Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
-    wire.otpVerify = () => Promise.resolve({ verified: true })
+    wire.publicOtpVerify = () => Promise.resolve({ verified: true, challengeId: 'c1' })
+    wire.publicSign = () =>
+      Promise.resolve({ action: 'approve', estimateStatus: 'approved', evidenceId: 'ev1' })
+
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
-      route: '/customer-approval?estimate=EST-9001',
+      route: '/customer-approval?token=test-token',
     })
+
+    /* Draw a signature on the canvas — pointer events fire at the canvas
+     * element. This test asserts the OTP verify path runs; the signature
+     * artifact is captured by the SignaturePad component, separately. */
     await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
     const input = await screen.findByPlaceholderText('One-time code')
     await user.type(input, '123456')
     await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
-    expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+
+    /* Once verified, the page exposes the approve button. The signature pad
+     * needs an interaction to enable the button — simulate a pointer down. */
+    const canvas = await screen.findByRole('img', { name: 'Signature pad' })
+    fireEvent.pointerDown(canvas, { clientX: 10, clientY: 10, pointerId: 1 })
+    fireEvent.pointerUp(canvas, { pointerId: 1 })
+
+    const approveButton = await screen.findByRole('button', { name: /Approve/ })
+    await user.click(approveButton)
+
+    expect(await screen.findByText('Work approved')).toBeInTheDocument()
   })
 
-  it('keeps the Not connected gap when no estimate is linked', async () => {
-    wire.otpRequest = () => Promise.resolve({ challengeId: '', expiresAt: '', destination: '' })
+  it('renders the not-connected empty state when no token is in the URL', async () => {
     renderWithProviders(<CustomerApproval />, { role: 'customer' })
-    expect(await screen.findByText('Authorise the work')).toBeInTheDocument()
-    expect(screen.getAllByText('Not connected').length).toBeGreaterThanOrEqual(3)
+    expect(await screen.findByText(/No approval link/)).toBeInTheDocument()
   })
 })

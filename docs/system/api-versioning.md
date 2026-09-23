@@ -285,7 +285,7 @@ Each API version maintains a changelog following Keep a Changelog format:
 
 The frontend's `data/http/` directory contains the API client. It is versioned alongside the API:
 
-- Base URL configured via `VITE_API_BASE_URL` (includes version prefix)
+- Base URL configured via `VITE_API_URL` (includes version prefix)
 - Zod schemas in the client match the API response shapes
 - Type safety enforced at compile time via TypeScript strict mode
 

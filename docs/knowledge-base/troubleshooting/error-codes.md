@@ -269,7 +269,7 @@ These errors are not returned by the server but occur at the network level.
 **Resolution:**
 1. Verify `CORS_ORIGIN` on the server includes the frontend's origin.
 2. For local development, ensure the origins match exactly (including port).
-3. A comma-separated list is supported (e.g., `http://localhost:5173,http://localhost:3000`).
+3. A comma-separated list is supported (e.g., `http://localhost:5173,http://localhost:3001/api/v1`).
 4. Using `*` allows all origins but is not recommended for production.
 
 ### Timeout Errors
@@ -288,7 +288,7 @@ These errors are not returned by the server but occur at the network level.
 
 **Resolution:**
 1. Verify the server is running on the expected port.
-2. Check `VITE_API_BASE_URL` in the frontend configuration.
+2. Check `VITE_API_URL` in the frontend configuration.
 3. For containerized deployments, ensure the port is correctly mapped.
 
 ---

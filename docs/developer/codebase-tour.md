@@ -139,9 +139,9 @@ Screen Component
         +-- httpRepository (ApiClient -> Fastify server -> Drizzle -> PostgreSQL)
 ```
 
-The active implementation is selected by the `VITE_API_BASE_URL` environment variable:
+The active implementation is selected by the `VITE_API_URL` environment variable:
 
-| `VITE_API_BASE_URL` | Repository | Backing Store |
+| `VITE_API_URL` | Repository | Backing Store |
 |----------------------|------------|---------------|
 | Unset | `mockRepository` | In-memory fixture tables |
 | Set | `httpRepository` | REST API with Bearer token auth |

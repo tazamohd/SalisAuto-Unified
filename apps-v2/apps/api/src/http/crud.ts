@@ -65,6 +65,8 @@ export interface CrudConfig<TCreate extends z.ZodTypeAny, TUpdate extends z.ZodT
   defaultSort?: string;
   /** Extra defaults applied on create (org id, generated reference, …). */
   onCreate?: (req: Request, data: Record<string, unknown>) => Promise<Record<string, unknown>>;
+  /** Extra transforms applied on update before writing to DB. */
+  onUpdate?: (req: Request, id: string, data: Record<string, unknown>) => Promise<Record<string, unknown>>;
 }
 
 /**
@@ -154,9 +156,12 @@ export function crudRouter<TCreate extends z.ZodTypeAny, TUpdate extends z.ZodTy
       const before = await delegate(req).findFirst({ where: { id: req.params.id, deletedAt: null } });
       if (!before) throw notFound(cfg.label);
 
+      let data = { ...parsed, updatedBy: req.principal!.sub, version: { increment: 1 } };
+      if (cfg.onUpdate) data = await cfg.onUpdate(req, req.params.id, data);
+
       const row = await delegate(req).update({
         where: { id: req.params.id },
-        data: { ...parsed, updatedBy: req.principal!.sub, version: { increment: 1 } },
+        data,
       });
       await audit(req.db, req, {
         action: "update",

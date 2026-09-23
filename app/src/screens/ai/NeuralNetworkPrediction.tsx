@@ -52,7 +52,7 @@ export function NeuralNetworkPrediction() {
   const columns: Column<PredictionRow>[] = [
     { header: 'Vehicle', cell: (p) => p.vehicle },
     { header: 'Component', cell: (p) => t(p.component) },
-    { header: 'Failure %', cell: (p) => `${p.failureProbability}%` },
+    { header: t('Failure %'), cell: (p) => `${p.failureProbability}%` },
     { header: 'Predicted Date', cell: (p) => p.predictedDate },
     { header: 'Mileage', cell: (p) => p.mileage },
     { header: 'Confidence', cell: (p) => `${p.confidence}%` },

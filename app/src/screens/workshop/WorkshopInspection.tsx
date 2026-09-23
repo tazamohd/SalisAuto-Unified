@@ -151,7 +151,7 @@ export function WorkshopInspection() {
         },
         {
           icon: 'AlertTriangle',
-          label: 'Failed checks',
+          label: t('Failed checks'),
           value: (
             <span dir="ltr" className="font-mono">
               {failures}

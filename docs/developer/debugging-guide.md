@@ -56,7 +56,7 @@ Query key: ["customers", "entity", "01HX..."]  -- Single customer
 
 - Filter by `Fetch/XHR` to see API calls.
 - Check request headers for `Authorization: Bearer <token>`.
-- Verify the base URL matches `VITE_API_BASE_URL` (or confirm no network calls in mock mode).
+- Verify the base URL matches `VITE_API_URL` (or confirm no network calls in mock mode).
 - Look for 401/403/404/500 status codes -- see Section 4 for error pattern details.
 
 **Console:**

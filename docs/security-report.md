@@ -47,7 +47,7 @@
 - No hardcoded API keys (`sk-`, `AIza`, `AKIA`, `ghp_`, `xox`)
 - No hardcoded Bearer tokens or JWTs (`eyJ`)
 - No `.env` files committed (`.gitignore` covers them)
-- Frontend uses `VITE_API_BASE_URL` and `VITE_BASE_PATH` — both read from env, never hardcoded
+- Frontend uses `VITE_API_URL` and `VITE_BASE_PATH` — both read from env, never hardcoded
 
 **Verdict: No hardcoded secrets detected.**
 

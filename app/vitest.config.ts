@@ -30,7 +30,10 @@ export default defineConfig({
     pool: 'forks',
     globals: false,
     setupFiles: ['./src/test-setup.ts'],
-    include: ['tests/**/*.test.{ts,tsx}'],
+    // `src/**` colocated tests are part of the suite too: the repository seam
+    // test lived outside this include for months, which is how it came to
+    // stub an environment variable the runtime never reads and still pass.
+    include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
     // 77 files of jsdom component rendering across forked workers oversubscribe
     // a developer machine, and the 5 s default was expiring on tests that pass

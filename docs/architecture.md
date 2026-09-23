@@ -127,7 +127,7 @@ Currently reads the role from `localStorage` (demo login). In production, reads 
 The seam between screens and data. Screens call `useCollection('jobs')` and never know whether data comes from in-memory fixtures or an HTTP API.
 
 - **Default**: `mockRepository` — static fixture data from the design bundle
-- **HTTP mode**: Set `VITE_API_BASE_URL` to point at the server; the provider dynamically imports `ApiClient` and `createHttpRepository`
+- **HTTP mode**: Set `VITE_API_URL` to point at the server; the provider dynamically imports `ApiClient` and `createHttpRepository`
 
 ## Data Layer
 

@@ -103,8 +103,8 @@ export function JobCardDetail() {
         title: job.stage === 'qc' ? 'Pass quality control?' : 'Confirm delivery?',
         description:
           job.stage === 'qc'
-            ? 'This records that the work passed its quality check and moves the card to delivery.'
-            : 'This records the vehicle as handed back to the customer.',
+            ? t('This records that the work passed its quality check and moves the card to delivery.')
+            : t('This records the vehicle as handed back to the customer.'),
         icon: 'ShieldCheck',
         confirmLabel: 'Advance',
       })

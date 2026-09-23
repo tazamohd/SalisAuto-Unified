@@ -10,7 +10,7 @@ These variables configure the Express/Fastify backend server.
 
 | Variable | Required | Type | Default | Description |
 |----------|----------|------|---------|-------------|
-| `PORT` | No | integer | `4000` | Server listen port. The server binds to this port. |
+| `PORT` | No | integer | `3001` | Server listen port. The server binds to this port. |
 | `CORS_ORIGIN` | No | string | `http://localhost:5173` | Allowed CORS origins. Comma-separated list or `*` for open access. |
 | `JWT_SECRET` | **Yes** (prod) | string | `dev-only-change-me` | HMAC secret for signing JWT access tokens with HS256. Must be changed in production. |
 | `ACCESS_TOKEN_TTL` | No | integer (seconds) | `900` | Access token lifetime. 900 seconds = 15 minutes. |
@@ -54,14 +54,14 @@ These variables are set at build time via Vite's `import.meta.env` and must be p
 
 | Variable | Required | Type | Default | Description |
 |----------|----------|------|---------|-------------|
-| `VITE_API_BASE_URL` | No | string | — | API server URL (e.g., `http://localhost:4000`). When omitted, the app uses mock mode (fixture data from `generated/tables.ts`). |
+| `VITE_API_URL` | No | string | — | API server URL (e.g., `http://localhost:3001/api/v1`). When omitted, the app uses mock mode (fixture data from `generated/tables.ts`). |
 | `VITE_BASE_PATH` | No | string | `/` | Base path for the SPA. Set when deploying under a subpath (e.g., `/app/`). |
 
 ### Mock vs HTTP Mode
 
-The `repository.ts` seam selects the data source based on `VITE_API_BASE_URL`:
+The `repository.ts` seam selects the data source based on `VITE_API_URL`:
 
-| `VITE_API_BASE_URL` | Mode | Data Source | Data Persistence |
+| `VITE_API_URL` | Mode | Data Source | Data Persistence |
 |---------------------|------|-------------|-----------------|
 | Not set | Mock | `fixtureRepository` (generated/tables.ts) | No — resets on page reload |
 | Set | HTTP | `httpRepository` (real API calls) | Yes — persisted in PostgreSQL |
@@ -181,7 +181,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
 COPY package*.json ./
 RUN npm ci --production
-EXPOSE 4000
+EXPOSE 3001
 CMD ["node", "server/dist/index.js"]
 ```
 
@@ -193,7 +193,7 @@ CMD ["node", "server/dist/index.js"]
 
 | Variable | Validation | Error on Failure |
 |----------|-----------|-----------------|
-| `PORT` | Must be integer 1-65535 | Falls back to 4000 |
+| `PORT` | Must be integer 1-65535 | Falls back to 3001 |
 | `JWT_SECRET` | Must be at least 1 character | Fatal error on startup |
 | `ACCESS_TOKEN_TTL` | Must be positive integer | Falls back to 900 |
 | `REFRESH_TOKEN_TTL` | Must be positive integer | Falls back to 1209600 |

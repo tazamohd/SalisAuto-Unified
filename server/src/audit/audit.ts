@@ -19,6 +19,7 @@ export type AuditAction =
   | 'bulk_delete'
   | 'transition'
   | 'assign'
+  | 'record'
   | 'approve'
   | 'reject'
   | 'post'

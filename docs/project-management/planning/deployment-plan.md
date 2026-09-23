@@ -63,7 +63,7 @@ This document defines the deployment procedures for the SALIS AUTO platform acro
 
 | Variable                  | Local           | Development       | Staging           | Production        |
 |---------------------------|-----------------|-------------------|-------------------|-------------------|
-| `VITE_API_BASE_URL`       | `http://localhost:3000` | `https://dev-api.salisauto.com` | `https://staging-api.salisauto.com` | `https://api.salisauto.com` |
+| `VITE_API_URL`       | `http://localhost:3001/api/v1` | `https://dev-api.salisauto.com` | `https://staging-api.salisauto.com` | `https://api.salisauto.com` |
 | `DATABASE_URL`            | PGlite path     | Dev PG connection  | Staging PG conn   | Prod PG conn      |
 | `JWT_SECRET`              | dev-secret      | Generated          | Generated          | Generated (rotated)|
 | `JWT_REFRESH_SECRET`      | dev-refresh     | Generated          | Generated          | Generated (rotated)|

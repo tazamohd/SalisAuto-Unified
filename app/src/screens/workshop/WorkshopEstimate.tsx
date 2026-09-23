@@ -326,7 +326,7 @@ export function WorkshopEstimate() {
       ) : failed.length === 0 ? (
         <EmptyState
           icon="SearchCheck"
-          title={t(findings.data?.rows.length ? 'Nothing failed inspection' : 'No findings recorded for this job card yet.')}
+          title={findings.data?.rows.length ? t('Nothing failed inspection') : t('No findings recorded for this job card yet.')}
           description={
             findings.data?.rows.length
               ? t('There is no work to price from the findings. Raise any remaining work from Estimates.')

@@ -2,9 +2,9 @@
 
 ## Base URL
 
-The server listens on `PORT` (default `4000`). The frontend connects via `VITE_API_BASE_URL` (e.g. `http://localhost:4000`).
+The server (Fastify) listens on `PORT` (default `3001`) and serves every API route under the `/api/v1` prefix — the health endpoints (`/health`, `/ready`) sit at the root. The frontend connects via `VITE_API_URL`, which must include the prefix (e.g. `http://localhost:3001/api/v1`); unset, the app runs on its design fixtures.
 
-CORS is configured via the `CORS_ORIGIN` environment variable. A comma-separated list of origins or `*` for open access.
+CORS is configured via the `CORS_ORIGINS` environment variable: a comma-separated list of allowed origins. When unset, CORS is disabled entirely (same-origin only) — there is no `*` option, by design.
 
 ## Health Check
 
@@ -376,10 +376,10 @@ The server uses Drizzle ORM with PostgreSQL (or PGlite for local development). A
 
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
-| `PORT` | No | `4000` | Server listen port |
-| `CORS_ORIGIN` | No | `http://localhost:5173` | Allowed origins (comma-separated or `*`) |
-| `JWT_SECRET` | **Yes** (in production) | `dev-only-change-me` | HMAC secret for JWT signing |
-| `ACCESS_TOKEN_TTL` | No | `900` (15 min) | Access token lifetime in seconds |
-| `REFRESH_TOKEN_TTL` | No | `1209600` (14 days) | Refresh token lifetime in seconds |
+| `PORT` | No | `3001` | Server listen port |
+| `CORS_ORIGINS` | No | unset (CORS disabled) | Allowed origins (comma-separated) |
+| `JWT_SECRET` | **Yes** (in production) | none — the process refuses to boot without it | HMAC secret for JWT signing |
+| `ACCESS_TOKEN_TTL_MINUTES` | No | `15` | Access token lifetime |
+| `REFRESH_TOKEN_TTL_DAYS` | No | `30` | Refresh token lifetime |
 | `DEMO_PASSWORD` | No | `salis1234` | Shared password for demo/seed accounts |
 | `DATABASE_URL` | No | — | PostgreSQL connection string. Omit for PGlite (zero-setup local dev) |

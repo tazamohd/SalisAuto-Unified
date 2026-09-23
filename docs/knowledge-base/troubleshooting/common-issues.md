@@ -70,10 +70,10 @@ This document covers the top 20 user-reported issues in SALIS AUTO with step-by-
 **Root Cause:** The frontend cannot reach the API server.
 
 **Resolution:**
-1. Verify `VITE_API_BASE_URL` is set correctly in the frontend environment (e.g., `http://localhost:4000`).
-2. Check that the server is running on the expected `PORT` (default: 4000).
+1. Verify `VITE_API_URL` is set correctly in the frontend environment (e.g., `http://localhost:3001/api/v1`).
+2. Check that the server is running on the expected `PORT` (default: 3001).
 3. Verify CORS configuration: `CORS_ORIGIN` must include the frontend's origin.
-4. If `VITE_API_BASE_URL` is not set, the app may fall back to mock mode (local fixtures from `generated/tables.ts`). This is a valid development mode but will not persist data.
+4. If `VITE_API_URL` is not set, the app may fall back to mock mode (local fixtures from `generated/tables.ts`). This is a valid development mode but will not persist data.
 5. Check browser DevTools Network tab for specific error codes.
 
 ---
@@ -85,7 +85,7 @@ This document covers the top 20 user-reported issues in SALIS AUTO with step-by-
 **Root Cause:** The repository seam is using `fixtureRepository` (mock data from `generated/tables.ts`) instead of `httpRepository`.
 
 **Resolution:**
-1. Set `VITE_API_BASE_URL` to your server URL (e.g., `http://localhost:4000`).
+1. Set `VITE_API_URL` to your server URL (e.g., `http://localhost:3001/api/v1`).
 2. Rebuild the frontend: `npm run build` or restart the dev server.
 3. Verify the environment variable is loaded (check browser console for the value).
 4. When the variable is set, the repository seam selects `httpRepository`, which makes real API calls.

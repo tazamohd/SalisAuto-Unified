@@ -17,7 +17,7 @@ import {
   invoiceUpdate,
   paymentCreate,
 } from '@salis/contract'
-import { checkPayment, computeInvoiceTotals } from '@salis/contract/rules'
+import { checkInvoiceable, checkPayment, computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { invoiceLines, invoices, payments, receipts } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
@@ -26,6 +26,7 @@ import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { requireApproval, requirePermission } from '../security/permissions'
+import { loadJob } from './workshop'
 import { presentRow, type RouteDeps } from './collections'
 
 const INVOICES = () => must('invoices')
@@ -90,6 +91,17 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
 
     const result = await withTenant(deps.db, principal, async (tx) =>
       once(tx, request, { principal, endpoint: 'POST /invoices', status: 201 }, async () => {
+        /* A job card is invoiced once its work is delivered, not before. The
+         *  rule has lived in the contract (`checkInvoiceable`) since the first
+         *  migration; this is the route finally running it. A job id the
+         *  caller cannot see resolves to a 404 here under their own RLS
+         *  context, before any money is computed. */
+        if (input.jobCardId) {
+          const job = await loadJob(tx, input.jobCardId)
+          const billable = checkInvoiceable({ stage: job.stage, status: job.status })
+          if (billable) throw ruleViolated(billable.message)
+        }
+
         const totals = computeInvoiceTotals(
           input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
           input.discountHalalas,

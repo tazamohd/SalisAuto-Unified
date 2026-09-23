@@ -1,6 +1,6 @@
 # API Cookbook
 
-Common API usage patterns for SALIS AUTO with curl examples. All examples assume the server is running at `http://localhost:4000` and use JSON format.
+Common API usage patterns for SALIS AUTO with curl examples. All examples assume the server is running at `http://localhost:3001/api/v1` and use JSON format.
 
 ---
 
@@ -9,7 +9,7 @@ Common API usage patterns for SALIS AUTO with curl examples. All examples assume
 ### Login
 
 ```bash
-curl -X POST http://localhost:4000/auth/login \
+curl -X POST http://localhost:3001/api/v1/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "manager@salis.demo",
@@ -42,7 +42,7 @@ curl -X POST http://localhost:4000/auth/login \
 ### Refresh Token
 
 ```bash
-curl -X POST http://localhost:4000/auth/refresh \
+curl -X POST http://localhost:3001/api/v1/auth/refresh \
   -H "Content-Type: application/json" \
   -d '{
     "refreshToken": "a1b2c3d4e5f6..."
@@ -54,7 +54,7 @@ Returns the same shape as login. The used refresh token is revoked and a new pai
 ### Logout
 
 ```bash
-curl -X POST http://localhost:4000/auth/logout \
+curl -X POST http://localhost:3001/api/v1/auth/logout \
   -H "Content-Type: application/json" \
   -d '{
     "refreshToken": "a1b2c3d4e5f6..."
@@ -66,7 +66,7 @@ curl -X POST http://localhost:4000/auth/logout \
 ### Get Current User
 
 ```bash
-curl http://localhost:4000/auth/me \
+curl http://localhost:3001/api/v1/auth/me \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIs..."
 ```
 
@@ -87,7 +87,7 @@ All collection endpoints support pagination via `page` and `pageSize` query para
 ### Basic List
 
 ```bash
-curl http://localhost:4000/jobs \
+curl http://localhost:3001/api/v1/jobs \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -96,7 +96,7 @@ Returns a bare JSON array of the first 50 rows (default `pageSize`).
 ### Paginated List
 
 ```bash
-curl "http://localhost:4000/jobs?page=2&pageSize=20" \
+curl "http://localhost:3001/api/v1/jobs?page=2&pageSize=20" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -118,14 +118,14 @@ Use the `sort` parameter with the format `field:direction`.
 ### Sort by Amount Descending
 
 ```bash
-curl "http://localhost:4000/invoices?sort=totalHalalas:desc" \
+curl "http://localhost:3001/api/v1/invoices?sort=totalHalalas:desc" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Sort by Date Ascending
 
 ```bash
-curl "http://localhost:4000/appointments?sort=scheduledDate:asc" \
+curl "http://localhost:3001/api/v1/appointments?sort=scheduledDate:asc" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -143,7 +143,7 @@ Use the `q` parameter for free-text search. The server performs case-insensitive
 ### Search Customers by Name
 
 ```bash
-curl "http://localhost:4000/customers?q=toyota" \
+curl "http://localhost:3001/api/v1/customers?q=toyota" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -152,7 +152,7 @@ Searches across the `name` and `phone` columns for customers.
 ### Search Parts by SKU
 
 ```bash
-curl "http://localhost:4000/inventory?q=BRK-PAD" \
+curl "http://localhost:3001/api/v1/inventory?q=BRK-PAD" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -188,21 +188,21 @@ Use `filter[field]` for exact-match filtering on any returned column.
 ### Filter by Status
 
 ```bash
-curl "http://localhost:4000/jobs?filter[status]=in_progress" \
+curl "http://localhost:3001/api/v1/jobs?filter[status]=in_progress" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Filter by Branch
 
 ```bash
-curl "http://localhost:4000/jobs?filter[branchId]=01HYX3N2K5P8M7Q4R6T9W0V3" \
+curl "http://localhost:3001/api/v1/jobs?filter[branchId]=01HYX3N2K5P8M7Q4R6T9W0V3" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ### Filter by Priority
 
 ```bash
-curl "http://localhost:4000/jobs?filter[priority]=urgent" \
+curl "http://localhost:3001/api/v1/jobs?filter[priority]=urgent" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -215,7 +215,7 @@ Query parameters can be combined freely.
 ### Search, Filter, Sort, and Paginate
 
 ```bash
-curl "http://localhost:4000/invoices?q=ahmed&filter[status]=paid&sort=totalHalalas:desc&page=1&pageSize=20" \
+curl "http://localhost:3001/api/v1/invoices?q=ahmed&filter[status]=paid&sort=totalHalalas:desc&page=1&pageSize=20" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -230,7 +230,7 @@ Detail endpoints return a single JSON object (not an array).
 ### Get Job Card by ID
 
 ```bash
-curl http://localhost:4000/jobs/01HYX3N2K5P8M7Q4R6T9W0V1 \
+curl http://localhost:3001/api/v1/jobs/01HYX3N2K5P8M7Q4R6T9W0V1 \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -317,14 +317,14 @@ All errors follow the same format:
 
 ```bash
 # This will fail if the token is expired
-curl http://localhost:4000/jobs \
+curl http://localhost:3001/api/v1/jobs \
   -H "Authorization: Bearer expired-token"
 
 # Response: 401
 # { "error": { "code": "unauthorized", "message": "Token expired" } }
 
 # Fix: refresh the token
-curl -X POST http://localhost:4000/auth/refresh \
+curl -X POST http://localhost:3001/api/v1/auth/refresh \
   -H "Content-Type: application/json" \
   -d '{ "refreshToken": "valid-refresh-token" }'
 ```
@@ -333,7 +333,7 @@ curl -X POST http://localhost:4000/auth/refresh \
 
 ```bash
 # Attempt to transfer stock to another org's branch
-curl -X POST http://localhost:4000/parts/01HYX.../movements \
+curl -X POST http://localhost:3001/api/v1/parts/01HYX.../movements \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -385,7 +385,7 @@ When sending money values, convert SAR to halalas:
 
 ```bash
 # Create a part priced at SAR 150.00
-curl -X POST http://localhost:4000/inventory \
+curl -X POST http://localhost:3001/api/v1/inventory \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -404,7 +404,7 @@ curl -X POST http://localhost:4000/inventory \
 Request data in CSV format by setting the `Accept` header:
 
 ```bash
-curl "http://localhost:4000/invoices?filter[status]=paid&sort=issuedAt:desc" \
+curl "http://localhost:3001/api/v1/invoices?filter[status]=paid&sort=issuedAt:desc" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: text/csv" \
   -o invoices.csv
@@ -424,7 +424,7 @@ curl "http://localhost:4000/invoices?filter[status]=paid&sort=issuedAt:desc" \
 No authentication required:
 
 ```bash
-curl http://localhost:4000/health
+curl http://localhost:3001/health
 ```
 
 **Response (200):**
@@ -442,7 +442,7 @@ Use this to verify the server is running and reachable.
 For write operations, include an `Idempotency-Key` header to prevent duplicate effects:
 
 ```bash
-curl -X POST http://localhost:4000/payments \
+curl -X POST http://localhost:3001/api/v1/payments \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: pay-inv-001-2026-08-30" \
