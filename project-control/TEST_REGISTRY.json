@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 248,
-    "cases": 2625,
+    "suites": 247,
+    "cases": 2623,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1501,
+      "UNIT_OR_API": 1499,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2772,27 +2772,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
-      "file": "app/tests/component/technician-management.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "TechnicianManagement (fixture build)"
-      ],
-      "cases": [
-        "lists a real technician with its real specialty and job count",
-        "opens the real edit form on row click and saves a change for real",
-        "creates a new technician for real through the Add Technician button"
-      ],
-      "caseCount": 3,
-      "touchesPaths": [
-        "/technicians"
-      ],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-MY-JOBS-TEST-TSX",
       "file": "app/tests/component/technician-my-jobs.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4990,10 +4969,11 @@
         "fixture: reads nothing at all rather than showing hand-picked values",
         "live: shows the real organization name and language, not the old fixed values",
         "live: shows the real enforced security fields, not the fabricated 2FA/policy trio",
+        "live: reflects the real single notifications opt-in, not a fabricated channel",
         "live: a failed organization read is an error state, never a substituted name",
         "live: a failed security read is an error state, never a substituted policy"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
