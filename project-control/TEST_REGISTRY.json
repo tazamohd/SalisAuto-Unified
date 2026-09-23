@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 241,
-    "cases": 2603,
+    "suites": 240,
+    "cases": 2602,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1479,
+      "UNIT_OR_API": 1478,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1659,25 +1659,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-ADMIN-DATA-BACKUP-IMPORT-EXPORT-TEST-TSX",
-      "file": "app/tests/admin-data-backup-import-export.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "DataBackup",
-        "DataImportExport"
-      ],
-      "cases": [
-        "shows an honest gap rather than a fabricated backup history",
-        "shows an honest gap rather than a fabricated operations log"
-      ],
-      "caseCount": 2,
-      "touchesPaths": [],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-ADMIN-PROFILE-DEMO-TEST-TSX",
       "file": "app/tests/admin-profile-demo.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2669,10 +2650,11 @@
         "derives each KPI from the rows, not from a literal",
         "offers no \"Completed Today\" count, because nothing records a completion time",
         "does not call an unreadable or missing due date overdue",
-        "reads the fixture field spelling too, so a no-API build still shows assignee and due date",
+        "reads `assigned` and `due`, the names the API and the fixture both use",
+        "labels an unset assignee and due date rather than leaving the cell blank",
         "shows an empty state rather than invented rows when there are no tasks"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touchesPaths": [],
       "touchesRoles": []
     },
