@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 247,
-    "cases": 2622,
+    "suites": 248,
+    "cases": 2625,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1498,
+      "UNIT_OR_API": 1501,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2767,6 +2767,27 @@
       ],
       "caseCount": 6,
       "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/technician-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianManagement (fixture build)"
+      ],
+      "cases": [
+        "lists a real technician with its real specialty and job count",
+        "opens the real edit form on row click and saves a change for real",
+        "creates a new technician for real through the Add Technician button"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/technicians"
+      ],
       "touchesRoles": [
         "owner"
       ]
