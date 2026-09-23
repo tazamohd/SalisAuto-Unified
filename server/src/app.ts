@@ -23,6 +23,7 @@ import { registerEstimateRoutes } from './routes/estimates'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
 import { registerCrmReportRoutes } from './routes/crm-reports'
+import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
@@ -388,6 +389,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerInvoiceRoutes(api, { db: deps.db })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerCrmReportRoutes(api, { db: deps.db })
+      registerHrReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerEstimateRoutes(api, { db: deps.db })
