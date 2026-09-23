@@ -20,15 +20,15 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents generated from source | 124 |
 | Documents authored by hand | 379 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 85 of 85 |
-| Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 535 of 535 |
-| Endpoints with a linked test | 145 of 535 |
+| Entities documented | 84 of 84 |
+| Relationships documented | 212 (78 FK-backed, 134 convention only) |
+| Endpoints documented | 530 of 530 |
+| Endpoints with a linked test | 144 of 530 |
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 181 of 436 |
-| Test suites catalogued | 242 containing 2609 cases |
+| Screens wired to the live API | 180 of 436 |
+| Test suites catalogued | 240 containing 2602 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
@@ -45,7 +45,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-135 of 214 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+134 of 212 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. One lifecycle in eighteen declares its legal transitions
 
@@ -85,13 +85,13 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 390 endpoints have no test matched to them by path
+### 4. 386 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
-### 5. 6 screens read design fixtures rather than the API
+### 5. 7 screens read design fixtures rather than the API
 
-Measured in `project-control/STATUS.json`, not asserted here. Every screen renders and every screen has a content assertion — and 6 of 436 are not yet connected to live data.
+Measured in `project-control/STATUS.json`, not asserted here. Every screen renders and every screen has a content assertion — and 7 of 436 are not yet connected to live data.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -202,7 +202,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 27 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 390 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 386 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 6 screens to the API**, which is the bulk of the product work still outstanding.
+6. **Connect the remaining 7 screens to the API**, which is the bulk of the product work still outstanding.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.
