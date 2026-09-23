@@ -4795,7 +4795,7 @@
     {
       "path": "requirements/functional/admin-portals.md",
       "section": "requirements",
-      "bytes": 15349,
+      "bytes": 15394,
       "lines": 325,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5477,7 +5477,7 @@
     {
       "path": "training/admin-course.md",
       "section": "training",
-      "bytes": 14932,
+      "bytes": 15328,
       "lines": 408,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5532,7 +5532,7 @@
     {
       "path": "training/manager-course.md",
       "section": "training",
-      "bytes": 12914,
+      "bytes": 13277,
       "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -5543,7 +5543,7 @@
     {
       "path": "training/owner-ceo-course.md",
       "section": "training",
-      "bytes": 11574,
+      "bytes": 11652,
       "lines": 309,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
