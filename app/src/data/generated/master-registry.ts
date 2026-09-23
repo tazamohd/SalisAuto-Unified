@@ -7760,7 +7760,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/productivity-tracker",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "hr",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -7768,8 +7768,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
