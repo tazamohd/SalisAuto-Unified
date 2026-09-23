@@ -48,7 +48,7 @@ function post(url: string, body: unknown, bearer?: string) {
   return app.inject({
     method: 'POST',
     url: `/api/v1${url}`,
-    payload: body,
+    payload: body as object,
     headers: bearer ? { authorization: `Bearer ${bearer}` } : {},
   })
 }
