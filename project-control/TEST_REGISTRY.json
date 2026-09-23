@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 247,
-    "cases": 2623,
+    "suites": 248,
+    "cases": 2626,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1499,
+      "UNIT_OR_API": 1502,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2785,6 +2785,27 @@
       ],
       "caseCount": 2,
       "touchesPaths": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-GUIDES-TEST-TSX",
+      "file": "app/tests/component/technician-portal-guides.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortalGuides"
+      ],
+      "cases": [
+        "renders the seeded procedures",
+        "filters by search term",
+        "opens a procedure in a modal with its torque spec"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/technician-kb"
+      ],
       "touchesRoles": [
         "technician"
       ]
