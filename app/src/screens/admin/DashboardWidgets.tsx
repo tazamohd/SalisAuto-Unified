@@ -1,31 +1,58 @@
+import { useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
+import { Toggle } from '@/components/ui/Toggle'
+import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { queryKeys, RepositoryError, useCollection } from '@/data/useCollection'
+import { dashboardWidgetsApi } from '@/data/repository'
 
-interface DashboardWidget {
+/** Dashboard Widgets (BLK-004). Previously nine hand-picked widgets with a
+ *  hardcoded `enabled` flag and `position`, identical for every org and with
+ *  no interaction wired at all — the toggle looked real but did nothing.
+ *
+ *  The catalog below (name, description, icon, size, category) stays static
+ *  product content, the same way the workshop service picker's categories
+ *  are — there is no per-org invention to make there. What real state
+ *  existed to wire up was which widgets *this* org has turned off and in
+ *  what order: `dashboardWidgets` (`GET /dashboard-widgets`), one row per
+ *  (org, widget) an org has customized. A widget with no row shows the
+ *  catalog's own default (enabled, catalog order) rather than a fabricated
+ *  stored value.
+ *
+ *  Toggling is a real write (`PUT /dashboard-widgets/:widgetKey`,
+ *  `dashboardWidgetsApi.setPref`) — a create-or-update, since the first
+ *  toggle of a widget an org has never touched has no row yet. That api is
+ *  `null` on the fixture build, the same way `partsNetwork` is for accepting
+ *  a quotation: no server to upsert against, so the toggle is disabled
+ *  there rather than faking persistence. */
+
+interface WidgetCatalogEntry {
+  key: string
   name: string
   description: string
   icon: string
   size: 'Small' | 'Medium' | 'Large'
-  enabled: boolean
   category: 'KPI' | 'Chart' | 'List' | 'Status'
-  position: number
+  defaultEnabled: boolean
+  defaultPosition: number
 }
 
-const WIDGETS: DashboardWidget[] = [
-  { name: 'Revenue Overview', description: 'Daily and monthly revenue summary', icon: 'Wallet', size: 'Large', enabled: true, category: 'Chart', position: 1 },
-  { name: 'Active Jobs', description: 'Current jobs in progress', icon: 'Wrench', size: 'Small', enabled: true, category: 'KPI', position: 2 },
-  { name: 'Appointments Today', description: 'Upcoming service appointments', icon: 'Calendar', size: 'Medium', enabled: true, category: 'List', position: 3 },
-  { name: 'Technician Utilization', description: 'Staff workload and efficiency', icon: 'Users', size: 'Medium', enabled: true, category: 'Chart', position: 4 },
-  { name: 'Parts Low Stock', description: 'Inventory items below threshold', icon: 'Package', size: 'Small', enabled: true, category: 'Status', position: 5 },
-  { name: 'Customer Satisfaction', description: 'Average rating from surveys', icon: 'Star', size: 'Small', enabled: false, category: 'KPI', position: 6 },
-  { name: 'Invoice Aging', description: 'Outstanding invoice breakdown', icon: 'Receipt', size: 'Large', enabled: false, category: 'Chart', position: 7 },
-  { name: 'Service Reminders', description: 'Pending follow-up reminders', icon: 'Bell', size: 'Medium', enabled: true, category: 'List', position: 8 },
-  { name: 'System Status', description: 'Server and integration health', icon: 'Activity', size: 'Small', enabled: true, category: 'Status', position: 9 },
+const CATALOG: WidgetCatalogEntry[] = [
+  { key: 'revenue-overview', name: 'Revenue Overview', description: 'Daily and monthly revenue summary', icon: 'Wallet', size: 'Large', category: 'Chart', defaultEnabled: true, defaultPosition: 1 },
+  { key: 'active-jobs', name: 'Active Jobs', description: 'Current jobs in progress', icon: 'Wrench', size: 'Small', category: 'KPI', defaultEnabled: true, defaultPosition: 2 },
+  { key: 'appointments-today', name: 'Appointments Today', description: 'Upcoming service appointments', icon: 'Calendar', size: 'Medium', category: 'List', defaultEnabled: true, defaultPosition: 3 },
+  { key: 'technician-utilization', name: 'Technician Utilization', description: 'Staff workload and efficiency', icon: 'Users', size: 'Medium', category: 'Chart', defaultEnabled: true, defaultPosition: 4 },
+  { key: 'parts-low-stock', name: 'Parts Low Stock', description: 'Inventory items below threshold', icon: 'Package', size: 'Small', category: 'Status', defaultEnabled: true, defaultPosition: 5 },
+  { key: 'customer-satisfaction', name: 'Customer Satisfaction', description: 'Average rating from surveys', icon: 'Star', size: 'Small', category: 'KPI', defaultEnabled: false, defaultPosition: 6 },
+  { key: 'invoice-aging', name: 'Invoice Aging', description: 'Outstanding invoice breakdown', icon: 'Receipt', size: 'Large', category: 'Chart', defaultEnabled: false, defaultPosition: 7 },
+  { key: 'service-reminders', name: 'Service Reminders', description: 'Pending follow-up reminders', icon: 'Bell', size: 'Medium', category: 'List', defaultEnabled: true, defaultPosition: 8 },
+  { key: 'system-status', name: 'System Status', description: 'Server and integration health', icon: 'Activity', size: 'Small', category: 'Status', defaultEnabled: true, defaultPosition: 9 },
 ]
 
 const SIZE_STYLES: Record<string, { bg: string; fg: string }> = {
@@ -34,11 +61,51 @@ const SIZE_STYLES: Record<string, { bg: string; fg: string }> = {
   Large: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
 }
 
+interface ResolvedWidget extends WidgetCatalogEntry {
+  enabled: boolean
+  position: number
+}
+
 export function DashboardWidgets() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const toast = useToast()
+  const client = useQueryClient()
+  const { data: prefs = [], isLoading } = useCollection('dashboardWidgets')
+  const [busyKey, setBusyKey] = useState<string | null>(null)
 
-  const enabledCount = WIDGETS.filter((w) => w.enabled).length
+  const canWriteLive = dashboardWidgetsApi !== null
+
+  const widgets = useMemo<ResolvedWidget[]>(() => {
+    const byKey = new Map(prefs.map((p) => [p.widgetKey, p]))
+    return CATALOG.map((entry) => {
+      const pref = byKey.get(entry.key)
+      return {
+        ...entry,
+        enabled: pref ? pref.enabled : entry.defaultEnabled,
+        position: pref ? pref.position : entry.defaultPosition,
+      }
+    }).sort((a, b) => a.position - b.position)
+  }, [prefs])
+
+  const enabledCount = widgets.filter((w) => w.enabled).length
+
+  const handleToggle = async (widget: ResolvedWidget) => {
+    if (!dashboardWidgetsApi) return
+    setBusyKey(widget.key)
+    try {
+      await dashboardWidgetsApi.setPref(widget.key, { enabled: !widget.enabled, position: widget.position })
+      void client.invalidateQueries({ queryKey: queryKeys.all('dashboardWidgets') })
+    } catch (cause) {
+      toast.show({
+        title: t('Could not update widget'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    } finally {
+      setBusyKey(null)
+    }
+  }
 
   if (isMobile) {
     return (
@@ -46,35 +113,40 @@ export function DashboardWidgets() {
         <MobilePageHeader icon="LayoutGrid" title={t('Widgets')} subtitle={t('Dashboard configuration')} />
         <div className="flex items-center gap-2">
           <Badge background="var(--tint-blue)" color="var(--salis-blue)">{enabledCount} {t('active')}</Badge>
-          <Badge background="var(--tint-neutral)" color="var(--text-muted)">{WIDGETS.length - enabledCount} {t('hidden')}</Badge>
+          <Badge background="var(--tint-neutral)" color="var(--text-muted)">{widgets.length - enabledCount} {t('hidden')}</Badge>
         </div>
-        {WIDGETS.map((widget) => (
-          <MobileCard key={widget.name}>
-            <MobileCardHeader
-              leading={
-                <div className="flex items-center gap-2">
-                  <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden>
-                    <Icon name={widget.icon} size={14} />
-                  </span>
-                  <div>
-                    <p className="text-[13px] font-semibold text-heading">{t(widget.name)}</p>
-                    <p className="text-xs text-muted">{t(widget.description)}</p>
-                  </div>
-                </div>
-              }
-              trailing={
-                <Badge
-                  background={widget.enabled ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
-                  color={widget.enabled ? 'var(--salis-blue)' : 'var(--text-muted)'}
-                >
-                  {widget.enabled ? t('Enabled') : t('Disabled')}
-                </Badge>
-              }
-            />
-            <MobileCardRow label={t('Size')} value={t(widget.size)} />
-            <MobileCardRow label={t('Category')} value={t(widget.category)} />
-          </MobileCard>
-        ))}
+        {!canWriteLive ? (
+          <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
+        ) : null}
+        {isLoading
+          ? null
+          : widgets.map((widget) => (
+              <MobileCard key={widget.key}>
+                <MobileCardHeader
+                  leading={
+                    <div className="flex items-center gap-2">
+                      <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden>
+                        <Icon name={widget.icon} size={14} />
+                      </span>
+                      <div>
+                        <p className="text-[13px] font-semibold text-heading">{t(widget.name)}</p>
+                        <p className="text-xs text-muted">{t(widget.description)}</p>
+                      </div>
+                    </div>
+                  }
+                  trailing={
+                    <Toggle
+                      on={widget.enabled}
+                      onToggle={() => void handleToggle(widget)}
+                      disabled={!canWriteLive || busyKey === widget.key}
+                      label={t(widget.enabled ? 'Disable widget' : 'Enable widget')}
+                    />
+                  }
+                />
+                <MobileCardRow label={t('Size')} value={t(widget.size)} />
+                <MobileCardRow label={t('Category')} value={t(widget.category)} />
+              </MobileCard>
+            ))}
       </div>
     )
   }
@@ -83,30 +155,36 @@ export function DashboardWidgets() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="LayoutGrid" title={t('Dashboard Widgets')} subtitle={t('Configure and arrange dashboard components')} />
 
+      {!canWriteLive ? (
+        <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
+      ) : null}
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        {WIDGETS.map((widget) => (
-          <Card key={widget.name} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
-            <div className="flex items-start justify-between">
-              <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
-                <Icon name={widget.icon} size={20} />
-              </span>
-              <div className="flex items-center gap-2">
-                <Badge background={SIZE_STYLES[widget.size].bg} color={SIZE_STYLES[widget.size].fg}>{t(widget.size)}</Badge>
-              </div>
-            </div>
-            <p className="mt-3 text-sm font-semibold text-heading">{t(widget.name)}</p>
-            <p className="mt-1 text-xs text-muted">{t(widget.description)}</p>
-            <div className="mt-3 flex items-center justify-between">
-              <Badge background="rgba(107,114,128,.08)" color="var(--text-muted)">{t(widget.category)}</Badge>
-              <Badge
-                background={widget.enabled ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
-                color={widget.enabled ? 'var(--salis-blue)' : 'var(--text-muted)'}
-              >
-                {widget.enabled ? t('Enabled') : t('Disabled')}
-              </Badge>
-            </div>
-          </Card>
-        ))}
+        {isLoading
+          ? null
+          : widgets.map((widget) => (
+              <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
+                <div className="flex items-start justify-between">
+                  <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
+                    <Icon name={widget.icon} size={20} />
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Badge background={SIZE_STYLES[widget.size].bg} color={SIZE_STYLES[widget.size].fg}>{t(widget.size)}</Badge>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm font-semibold text-heading">{t(widget.name)}</p>
+                <p className="mt-1 text-xs text-muted">{t(widget.description)}</p>
+                <div className="mt-3 flex items-center justify-between">
+                  <Badge background="rgba(107,114,128,.08)" color="var(--text-muted)">{t(widget.category)}</Badge>
+                  <Toggle
+                    on={widget.enabled}
+                    onToggle={() => void handleToggle(widget)}
+                    disabled={!canWriteLive || busyKey === widget.key}
+                    label={t(widget.enabled ? 'Disable widget' : 'Enable widget')}
+                  />
+                </div>
+              </Card>
+            ))}
       </div>
     </div>
   )

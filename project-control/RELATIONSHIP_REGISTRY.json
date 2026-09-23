@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 212,
-    "declared": 78,
-    "inferred": 134,
+    "relationships": 214,
+    "declared": 79,
+    "inferred": 135,
     "orphanReferenceColumns": 20
   },
   "orphanReferences": [
@@ -2314,6 +2314,36 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DASHBOARD-WIDGET-PREFS-ORG-ID",
+      "from": "dashboard_widget_prefs",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DASHBOARD-WIDGET-PREFS-BRANCH-ID",
+      "from": "dashboard_widget_prefs",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     },
     {

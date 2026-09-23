@@ -131,6 +131,11 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   partsNetworkRequests: [],
   partsNetworkQuotations: [],
   partsNetworkOrders: [],
+  /** No design fixture — dashboard widget preferences are new (BLK-004) and
+   *  not seeded: every row is born from `PUT /dashboard-widgets/:widgetKey`,
+   *  so the collection serves an empty set until an org customizes a
+   *  widget. */
+  dashboardWidgets: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -210,6 +215,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * born from the bespoke create route, never the seed. Exercised end to
        * end in tests/canned-jobs.test.ts. */
       if (def.key === 'cannedJobs') continue
+      /* Same reasoning: dashboardWidgets starts genuinely empty, and every
+       * row is born from the bespoke upsert route, never the seed.
+       * Exercised end to end in tests/dashboard-widgets.test.ts. */
+      if (def.key === 'dashboardWidgets') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

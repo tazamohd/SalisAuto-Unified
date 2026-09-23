@@ -323,6 +323,19 @@ export interface NotificationRow extends EntityMeta {
   readAt: string | null
 }
 
+/** Which of an org's dashboard widgets it has customized (BLK-004), as
+ *  `GET /dashboard-widgets` presents it. A widget with no row here shows the
+ *  catalog's own default — see `screens/admin/DashboardWidgets.tsx`. Not
+ *  writable through the generic collection (`dashboardWidgetsApi` below
+ *  does the one write this needs), so there is no design fixture: reading
+ *  this collection in demo mode is honestly empty, the same way
+ *  `notifications`/`equipmentWarranties` are. */
+export interface DashboardWidgetPrefRow extends EntityMeta {
+  widgetKey: string
+  enabled: boolean
+  position: number
+}
+
 /* ------------------------------------------- parts supply network (BLK-004)
  *
  * The four collections behind the eight parts-network screens, which all
@@ -900,6 +913,7 @@ export interface Repository {
   purchaseOrders: Collection<PurchaseOrderRow>
   equipmentWarranties: Collection<EquipmentWarrantyRow>
   notifications: Collection<NotificationRow>
+  dashboardWidgets: Collection<DashboardWidgetPrefRow>
   partsNetworkMembers: Collection<PartsNetworkMemberRow>
   partsNetworkRequests: Collection<PartsNetworkRequestRow>
   partsNetworkQuotations: Collection<PartsNetworkQuotationRow>
@@ -976,6 +990,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   purchaseOrders: 'procurement/purchase-orders',
   equipmentWarranties: 'equipment-warranties',
   notifications: 'notifications',
+  dashboardWidgets: 'dashboard-widgets',
   partsNetworkMembers: 'parts-network/members',
   partsNetworkRequests: 'parts-network/requests',
   partsNetworkQuotations: 'parts-network/quotations',
@@ -1389,6 +1404,13 @@ export const mockRepository: Repository = {
    * rendering, the same generic write path the real API's `test` role
    * uses. */
   notifications: fixture<NotificationRow>([]),
+  /* No design fixture — dashboard widget preferences are new (BLK-004), for
+   * the same reason `notifications` above has none: a literal seed here
+   * would have to match the server's own rows verbatim or break
+   * `tests/repository-swap.test.ts`'s seed-coherence check. Empty, so a demo
+   * build shows every widget at the catalog's own default rather than a
+   * fabricated per-org layout. */
+  dashboardWidgets: fixture<DashboardWidgetPrefRow>([]),
   /* No design fixture — the parts network is new (BLK-004). Empty, for the
    * same reason `notifications` is: `tests/repository-swap.test.ts` asserts
    * every collection's live rows are exactly this fixture's rows plus
@@ -2574,6 +2596,36 @@ export function createPartsNetworkApi(baseUrl: string): PartsNetworkApi {
 }
 
 export const partsNetwork: PartsNetworkApi | null = API_URL ? createPartsNetworkApi(API_URL) : null
+
+/** Setting a dashboard widget's `enabled`/`position` (BLK-004). Not a plain
+ *  field write on an existing row: the first toggle of a widget an org has
+ *  never touched has no row yet, so this is a create-or-update
+ *  (`PUT /dashboard-widgets/:widgetKey`, `server/src/routes/dashboard-widgets.ts`),
+ *  gated on `dashboard:e` rather than the generic collection's `c`/`e` pair.
+ *
+ *  Live only, and `null` on the fixtures for the same reason `partsNetwork`
+ *  is: there is no server here to upsert against, and faking the write would
+ *  make the toggle look like it persisted when it did not. The Dashboard
+ *  Widgets screen disables the toggle and says so, the same way `PartsNetwork.tsx`
+ *  disables Accept when this is null rather than offering a button that
+ *  cannot work. */
+export interface DashboardWidgetsApi {
+  setPref(widgetKey: string, body: { enabled: boolean; position: number }): Promise<DashboardWidgetPrefRow>
+}
+
+export function createDashboardWidgetsApi(baseUrl: string): DashboardWidgetsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async setPref(widgetKey, body) {
+      return request(`${root}/dashboard-widgets/${encodeURIComponent(widgetKey)}`, {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      })
+    },
+  }
+}
+
+export const dashboardWidgetsApi: DashboardWidgetsApi | null = API_URL ? createDashboardWidgetsApi(API_URL) : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
