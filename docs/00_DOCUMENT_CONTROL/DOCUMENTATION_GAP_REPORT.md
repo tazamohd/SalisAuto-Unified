@@ -22,13 +22,13 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 85 of 85 |
 | Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 535 of 535 |
-| Endpoints with a linked test | 145 of 535 |
+| Endpoints documented | 537 of 537 |
+| Endpoints with a linked test | 147 of 537 |
 | Business rules documented | 30, each naming its enforcing function |
-| Lifecycles with a declared transition table | 1 of 28 |
+| Lifecycles with a declared transition table | 1 of 29 |
 | Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 183 of 436 |
-| Test suites catalogued | 248 containing 2627 cases |
+| Screens wired to the live API | 184 of 436 |
+| Test suites catalogued | 250 containing 2639 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -49,7 +49,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 2. One lifecycle in eighteen declares its legal transitions
 
-`jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 27 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
+`jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 28 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
 ### 3. 27 authenticated endpoints state no permission guard in the handler
 
@@ -199,7 +199,7 @@ _None — every required document is present._
 ## Recommended next actions, in order
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
-2. **Declare transition tables for the remaining 27 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
+2. **Declare transition tables for the remaining 28 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 390 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.

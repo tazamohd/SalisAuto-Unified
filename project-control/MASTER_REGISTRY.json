@@ -12,13 +12,13 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 127,
-    "dataBacked": 183,
+    "noBackend": 126,
+    "dataBacked": 184,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 211,
-    "hasErrorState": 171,
+    "hasLoadingState": 212,
+    "hasErrorState": 172,
     "hasEmptyState": 275,
     "tabletVerified": 4,
     "arabicVerified": 121,
@@ -12455,13 +12455,16 @@
       "responsive": "DONE",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "subscription",
+        "subscription/requests"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12490,8 +12493,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "ARABIC_MISSING",
-        "NO_BACKEND"
+        "ARABIC_MISSING"
       ]
     },
     {

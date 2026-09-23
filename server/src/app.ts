@@ -25,6 +25,7 @@ import { registerObdRoutes } from './routes/obd'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
+import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
@@ -388,6 +389,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
+      registerSubscriptionRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerWorkshopRoutes(api, { db: deps.db })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })

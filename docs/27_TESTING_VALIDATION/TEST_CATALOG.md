@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-23
 
-248 spec files containing 2627 test cases.
+250 spec files containing 2639 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 171 | 1503 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 173 | 1515 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 227 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 54 | 677 |
-| app | 151 | 1573 |
+| server | 55 | 684 |
+| app | 152 | 1578 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -133,6 +133,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/retained-earnings.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/Select.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/States.test.tsx` | UNIT_OR_API | 13 | — |
+| `app/tests/component/subscription.test.tsx` | UNIT_OR_API | 5 | owner, manager |
 | `app/tests/component/Tabs.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/task-management.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/tasks-list.test.tsx` | UNIT_OR_API | 8 | — |
@@ -285,6 +286,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/security.test.ts` | SECURITY | 13 | — |
 | `server/tests/seed-coherence.test.ts` | DATA_FIDELITY | 12 | — |
 | `server/tests/seed-fidelity.test.ts` | DATA_FIDELITY | 3 | owner |
+| `server/tests/subscription.test.ts` | UNIT_OR_API | 7 | owner, manager, technician |
 | `server/tests/technician-leaderboard.test.ts` | UNIT_OR_API | 8 | manager, owner, advisor, technician, qc, frontdesk, supplier, hr, accountant |
 | `server/tests/training-lms.test.ts` | UNIT_OR_API | 21 | hr, technician, customer |
 | `server/tests/warehouse-zones.test.ts` | UNIT_OR_API | 16 | parts, technician, customer |

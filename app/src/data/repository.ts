@@ -2627,6 +2627,68 @@ export function createDashboardWidgetsApi(baseUrl: string): DashboardWidgetsApi 
 
 export const dashboardWidgetsApi: DashboardWidgetsApi | null = API_URL ? createDashboardWidgetsApi(API_URL) : null
 
+/* -------------------------------------------------------------- subscription */
+
+/** The organization's current plan and its own subscription-change request
+ *  history (BLK-013), live only. `Subscription.tsx` used to show a fabricated
+ *  plan name, a fabricated billing amount and fabricated usage stats
+ *  disclosed as "simulated demo data" but rendered either way (BLK-004), then
+ *  — once nothing in this repository backed any of it — was converted to an
+ *  honest gap state naming `subscription_requests` as its missing source.
+ *
+ *  There is no plan catalogue anywhere in the schema this reads from: no
+ *  price list, no per-plan seat or storage limit, no billing-amount column.
+ *  `plan` is the one real fact — `organizations.plan` — and `requests` is
+ *  this org's own upgrade/downgrade filings against it, each with the
+ *  `direction` the requester themselves characterized it as (there is no
+ *  plan ranking to derive that from). No billing figure is invented to fill
+ *  the gap the old fixture left. */
+export interface SubscriptionRequestRow {
+  id: string
+  fromPlan: string
+  toPlan: string
+  direction: 'upgrade' | 'downgrade'
+  reason: string | null
+  status: 'pending' | 'approved' | 'rejected'
+  reviewedAt: string | null
+  effectiveAt: string | null
+  createdAt: string
+}
+
+export interface SubscriptionOverview {
+  plan: string
+  requests: SubscriptionRequestRow[]
+}
+
+export interface SubscriptionApi {
+  overview(): Promise<SubscriptionOverview>
+  requestChange(input: {
+    toPlan: string
+    direction: 'upgrade' | 'downgrade'
+    reason?: string
+  }): Promise<SubscriptionRequestRow>
+}
+
+export function createSubscriptionApi(baseUrl: string): SubscriptionApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<SubscriptionOverview>(`${root}/subscription`)
+    },
+    async requestChange(input) {
+      return request<SubscriptionRequestRow>(`${root}/subscription/requests`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+/** Null on the fixtures, and deliberately with no mock: an invented plan name
+ *  or billing figure with nothing behind it is exactly what this screen used
+ *  to show. */
+export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscriptionApi(API_URL) : null
+
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
 export const isLive: boolean = httpRepository !== null

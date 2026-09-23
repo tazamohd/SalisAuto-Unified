@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 535,
-    "endpointsTotal": 535
+    "endpointsMapped": 537,
+    "endpointsTotal": 537
   },
   "capabilities": [
     {
@@ -1142,7 +1142,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 79,
+      "endpointCount": 81,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1221,6 +1221,8 @@
         "API-PARTSNETWORKREQUESTS-GETEXPORT",
         "API-POST-PUBLIC-LEADS",
         "API-GET-SECURITY-SUMMARY",
+        "API-GET-SUBSCRIPTION",
+        "API-POST-SUBSCRIPTION-REQUESTS",
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
@@ -1262,7 +1264,7 @@
         "D-UsersTeams",
         "D-Welcome"
       ],
-      "dataBackedScreens": 11,
+      "dataBackedScreens": 12,
       "entities": [
         "departments",
         "branches",
