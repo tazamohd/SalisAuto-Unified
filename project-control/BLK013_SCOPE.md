@@ -12,6 +12,14 @@ a real answer instead of a guess. Investigated 2026-09-23 against the live
 registry (`project-control/MASTER_REGISTRY.json`, `flags` contains
 `NO_BACKEND`) and `server/src/db/schema.ts` (85 tables).
 
+**Update, same day:** `Subscription` (below) has been wired —
+`GET /subscription` / `POST /subscription/requests`
+(`server/src/routes/subscription.ts`), tracked in
+tazamohd/SalisAuto-Unified#36. The counts and sections below are left as
+originally investigated; once that PR merges the registry will read 127,
+not 128, and `Subscription` drops out of the `admin` domain's `NO_BACKEND`
+dozen. The **Recommendation** section at the bottom names what's next.
+
 ## By domain
 
 | Domain | Count | Shape |
@@ -34,7 +42,7 @@ table exist, and does any route already read it).
   workflow, `server/src/db/schema.ts:1850`). `grep -rl subscriptionRequests
   server/src/routes/` returns nothing. This is the one item in the whole
   128 that matches the `BLK-004` shape exactly: real schema, no endpoint,
-  no screen wiring. **Recommended next target.**
+  no screen wiring. **Wired same day — see the update note above.**
 
 ### Real backing exists, but the fit is a summary/roster table, not full functionality
 
@@ -142,14 +150,31 @@ the 28 above were — this is a read of the names/purposes only):
 
 ## Recommendation
 
-`Subscription` is the only item across all 128 with the exact `BLK-004`
-shape (real schema, zero routes, zero UI wiring) — the clean next pick if
-continuing this style of same-day fix. `AIAnalytics` and the
-`Organizations`/`SuperAdmin` pair are the next tier down: real backing,
-but need a new endpoint rather than just a query against one that exists.
+`Subscription` was the only item across all 128 with the exact `BLK-004`
+shape (real schema, zero routes, zero UI wiring), and it's wired now
+(tazamohd/SalisAuto-Unified#36). `AIAnalytics` and the
+`Organizations`/`SuperAdmin` pair are the next tier down — the two items
+left with real backing, just needing a new endpoint rather than a query
+against one that already exists:
+
+- **`AIAnalytics`** — `ai_agents`/`conversations` (`schema.ts:1794`,
+  `:1805`) are real, unwired, and read as a summary/roster + usage-log
+  shape that fits an analytics view: agent name/role/status/task count,
+  conversation title/message-count/tokens-label. Not a chatbot backend —
+  the other nine `ai` domain screens need an actual LLM integration layer
+  this schema doesn't cover, so this is one screen out of ten, not the
+  whole domain.
+- **`Organizations`/`SuperAdmin`** — `organizations` exists and is
+  already read by the single-tenant `GET /organization`. The cross-tenant
+  list these two screens need is a genuinely new endpoint
+  (`GET /admin/organizations` or similar) with its own platform-scope RBAC
+  gate — real, scoped work on an existing table, not a new one.
+
 Everything else — the accounting/technician/vehicle-ops clusters
 especially — deserves a closer table-by-table check before being written
 off as greenfield, given how often that assumption has been wrong this
 session (`Tasks`, `Retained-Earnings`, `System-Settings`' notifications
-opt-in all turned out to have real backing hiding in plain sight). The 100
-`featuremap` items are a product roadmap, not a wiring backlog.
+opt-in, and now `Subscription`, all turned out to have real backing
+hiding in plain sight, or — `Subscription`'s case — no backing anywhere
+until this pass gave it one). The 100 `featuremap` items are a product
+roadmap, not a wiring backlog.
