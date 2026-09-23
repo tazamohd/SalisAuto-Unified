@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 238,
-    "cases": 2588,
+    "suites": 240,
+    "cases": 2601,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 226,
-      "UNIT_OR_API": 1465,
+      "SECURITY": 227,
+      "UNIT_OR_API": 1477,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2637,6 +2637,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TASKS-LIST-TEST-TSX",
+      "file": "app/tests/component/tasks-list.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tasks list"
+      ],
+      "cases": [
+        "renders the rows the collection returned",
+        "never renders any of the fabricated tasks or staff names",
+        "derives each KPI from the rows, not from a literal",
+        "offers no \"Completed Today\" count, because nothing records a completion time",
+        "does not call an unreadable or missing due date overdue",
+        "reads the fixture field spelling too, so a no-API build still shows assignee and due date",
+        "shows an empty state rather than invented rows when there are no tasks"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
       "file": "app/tests/component/technician-leaderboards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4541,6 +4562,7 @@
         "permission strings contain only valid action characters (v, c, e, d, x, a)",
         "every role mentioned in PERMS is a valid role id",
         "every module in SCREEN_MODULE values is a valid module",
+        "gates Tasks on crm, matching the collection its read is gated on",
         "${roleId} CAN ${action} on ${mod}",
         "${roleId} CANNOT ${action} on ${mod}",
         "returns false for an unknown module",
@@ -4596,7 +4618,7 @@
         "customer holds exactly the modules its portal reads, and nothing more",
         "audit module is limited to owner, manager, accountant, superadmin — and the test account"
       ],
-      "caseCount": 62,
+      "caseCount": 63,
       "touchesPaths": [
         "/dashboard",
         "/super-admin",
@@ -4817,6 +4839,27 @@
         "live: a failed read is an error state, never a substituted figure"
       ],
       "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+      "file": "app/tests/settings-system-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SystemSettings"
+      ],
+      "cases": [
+        "fixture: reads nothing at all rather than showing hand-picked values",
+        "live: shows the real organization name and language, not the old fixed values",
+        "live: shows the real enforced security fields, not the fabricated 2FA/policy trio",
+        "live: a failed organization read is an error state, never a substituted name",
+        "live: a failed security read is an error state, never a substituted policy"
+      ],
+      "caseCount": 5,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"

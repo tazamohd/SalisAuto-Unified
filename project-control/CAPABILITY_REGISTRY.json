@@ -888,7 +888,7 @@
         "API-FEEDBACK-POSTBULK-UPDATE",
         "API-FEEDBACK-GETEXPORT"
       ],
-      "screenCount": 13,
+      "screenCount": 14,
       "screens": [
         "D-CallCenter",
         "D-CallCenter.Logs",
@@ -902,9 +902,10 @@
         "D-Opportunities",
         "D-SMSCampaigns",
         "D-WhatsAppCampaigns",
-        "F-174"
+        "F-174",
+        "F-230"
       ],
-      "dataBackedScreens": 11,
+      "dataBackedScreens": 12,
       "entities": [
         "campaigns",
         "leads",
@@ -1459,7 +1460,7 @@
       "objectiveName": "Give owners operational visibility",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 198,
+      "screenCount": 197,
       "screens": [
         "D-UI.ActivityFeed",
         "D-UI.AdvancedFilters",
@@ -1653,14 +1654,13 @@
         "F-226",
         "F-228",
         "F-229",
-        "F-230",
         "F-231",
         "F-232",
         "F-233",
         "F-234",
         "F-235"
       ],
-      "dataBackedScreens": 45,
+      "dataBackedScreens": 46,
       "entities": [],
       "rules": [],
       "roles": [],
