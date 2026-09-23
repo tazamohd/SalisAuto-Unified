@@ -1224,6 +1224,33 @@ export const notifications = pgTable(
   }),
 )
 
+/** Dashboard Widgets (BLK-004). `DashboardWidgets.tsx` showed nine
+ *  hand-picked widgets with a hardcoded `enabled` flag and `position` —
+ *  neither read from anywhere, so every org saw the same fabricated layout.
+ *  The widget catalog itself (name, description, icon, size, category) is
+ *  static product content, the same way the workshop service picker's
+ *  categories are — there is no per-org invention to make there. What was
+ *  actually missing was a place to record which widgets *this* org has
+ *  turned off and in what order, so this is that: one row per
+ *  (org, widget key) an org has customized, `enabled`/`position` writable
+ *  through the generic router. A widget with no row here shows the
+ *  catalog's own default (enabled, catalog order) — an honest "not
+ *  customized yet" default, not a fabricated stored value. */
+export const dashboardWidgetPrefs = pgTable(
+  'dashboard_widget_prefs',
+  {
+    ...tenant,
+    /** The catalog key (`revenue-overview`, `active-jobs`, …), not a
+     *  foreign key — the catalog itself lives in the app, not the database. */
+    widgetKey: varchar('widget_key', { length: 64 }).notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+    position: integer('position').notNull().default(0),
+  },
+  (t) => ({
+    orgWidgetUnique: uniqueIndex('dashboard_widget_prefs_org_widget_idx').on(t.orgId, t.widgetKey),
+  }),
+)
+
 /* ---------------------------------------------------- parts supply network */
 
 /** Parts Network (BLK-004) — a garage-to-garage / garage-to-dealer parts

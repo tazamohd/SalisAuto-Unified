@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**80 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 79 tenant-scoped tables, **0 lack a policy**.
+**81 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 80 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -135,6 +135,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `training_enrolments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `training_enrolments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `training_enrolments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `dashboard_widget_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -180,6 +183,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `warehouse_zones_bump_version` | `warehouse_zones` | `bump_version` | `server/drizzle/0025_warehouse_zones.sql` |
 | `training_courses_bump_version` | `training_courses` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `training_enrolments_bump_version` | `training_enrolments` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
+| `dashboard_widget_prefs_bump_version` | `dashboard_widget_prefs` | `bump_version` | `server/drizzle/0028_dashboard_widget_prefs.sql` |
 
 ## Sequence: a request that reads tenant data
 

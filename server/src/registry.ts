@@ -1156,6 +1156,37 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
+  /* Dashboard widget preferences (BLK-004) — which widgets an org has turned
+   * off and in what order. The widget catalog itself (name, description,
+   * icon, size, category) is static product content that lives in the app,
+   * the same way the workshop service picker's categories do; a widget with
+   * no row here shows the catalog's own default (enabled, catalog order).
+   *
+   * Not `writable` here: toggling a widget an org has never touched is a
+   * create-or-update, and the generic router's `POST` needs `dashboard:c`, a
+   * grant deliberately withheld from every operating role but `test` so
+   * `notifications` above can only be filed by the system. Widening it would
+   * reopen that door. `routes/dashboard-widgets.ts` does the upsert itself,
+   * gated on `dashboard:e` alone. `GET` still comes from here, same `v` gate
+   * as every other collection. */
+  define({
+    key: 'dashboardWidgets',
+    path: 'dashboard-widgets',
+    table: s.dashboardWidgetPrefs,
+    module: 'dashboard',
+    entity: 'dashboard_widget_pref',
+    search: ['widgetKey'],
+    sortable: ['position', 'widgetKey'],
+    filterable: ['enabled'],
+    defaultSort: { column: 'position', dir: 'asc' },
+    present: (row) => ({
+      ...meta(row),
+      widgetKey: row.widgetKey,
+      enabled: row.enabled,
+      position: row.position,
+    }),
+  }),
+
   /* ------------------------------------------- parts supply network (BLK-004)
    *
    * Four collections behind the eight parts-network screens that all rendered

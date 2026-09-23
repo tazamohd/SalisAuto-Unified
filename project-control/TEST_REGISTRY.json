@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 240,
-    "cases": 2602,
+    "suites": 242,
+    "cases": 2610,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1478,
+      "UNIT_OR_API": 1486,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2218,6 +2218,24 @@
         "frontdesk",
         "callcenter",
         "procurement"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-WIDGETS-TEST-TSX",
+      "file": "app/tests/component/dashboard-widgets.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DashboardWidgets"
+      ],
+      "cases": [
+        "fixture: shows the catalog defaults and disables the toggle rather than faking a write",
+        "live: toggling a widget calls the real upsert endpoint"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -6330,6 +6348,37 @@
         "customer",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DASHBOARD-WIDGETS-TEST-TS",
+      "file": "server/tests/dashboard-widgets.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "dashboard widget preferences"
+      ],
+      "cases": [
+        "starts with no rows — a widget with none shows the catalog default, not a fabricated one",
+        "creates a row the first time a widget is toggled, with no prior row to update",
+        "updates the same row on a second toggle rather than creating a duplicate",
+        "an owner may customize the layout too — dashboard:e is broad, not accounting-gated",
+        "refuses a role with no dashboard grant at all",
+        "refuses a malformed body — position must be a non-negative integer"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/dashboard-widgets",
+        "/dashboard-widgets/customer-satisfaction",
+        "/dashboard-widgets/invoice-aging",
+        "/dashboard-widgets/active-jobs",
+        "/dashboard-widgets/system-status",
+        "/dashboard-widgets/parts-low-stock"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner",
+        "customer"
       ]
     },
     {
