@@ -56,7 +56,7 @@ jobs:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}
           username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
           password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'ftps' }}
+          protocol: ${{ vars.HOSTINGER_FTP_PROTOCOL || 'sftp' }}
           local-dir: site/
           server-dir: ${{ vars.HOSTINGER_SITE_SERVER_DIR || '/public_html/company/' }}
           dangerous-clean-slate: false

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 529,
-    "endpointsTotal": 529
+    "endpointsMapped": 530,
+    "endpointsTotal": 530
   },
   "capabilities": [
     {
@@ -593,7 +593,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 59,
+      "endpointCount": 60,
       "endpoints": [
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-GETID",
@@ -607,6 +607,7 @@
         "API-JOURNALENTRIES-GETID",
         "API-GET-ACCOUNTING-JOURNAL-ENTRIES-ID-HISTORY",
         "API-JOURNALENTRIES-GETEXPORT",
+        "API-GET-ACCOUNTING-REPORTS-NET-INCOME-BY-YEAR",
         "API-GET-ACCOUNTING-REPORTS-TRIAL-BALANCE",
         "API-GET-ACCOUNTING-TAX-RETURN",
         "API-BANKSTATEMENTS-GET-LIST",
@@ -887,7 +888,7 @@
         "API-FEEDBACK-POSTBULK-UPDATE",
         "API-FEEDBACK-GETEXPORT"
       ],
-      "screenCount": 13,
+      "screenCount": 14,
       "screens": [
         "D-CallCenter",
         "D-CallCenter.Logs",
@@ -901,9 +902,10 @@
         "D-Opportunities",
         "D-SMSCampaigns",
         "D-WhatsAppCampaigns",
-        "F-174"
+        "F-174",
+        "F-230"
       ],
-      "dataBackedScreens": 11,
+      "dataBackedScreens": 12,
       "entities": [
         "campaigns",
         "leads",
@@ -1458,7 +1460,7 @@
       "objectiveName": "Give owners operational visibility",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 198,
+      "screenCount": 197,
       "screens": [
         "D-UI.ActivityFeed",
         "D-UI.AdvancedFilters",
@@ -1652,7 +1654,6 @@
         "F-226",
         "F-228",
         "F-229",
-        "F-230",
         "F-231",
         "F-232",
         "F-233",
