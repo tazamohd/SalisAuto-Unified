@@ -104,7 +104,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/technicians` | technicians:v | generated | — | 3 |
+| GET | `/api/v1/technicians` | technicians:v | generated | — | 4 |
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | **0** |
