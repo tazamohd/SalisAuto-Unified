@@ -66,7 +66,12 @@ const Landing = lazy(() => import("@/pages/Landing"));
 const WelcomePage = lazy(() => import("@/pages/WelcomePage"));
 const ForgotPassword = lazy(() => import("@/pages/ForgotPassword"));
 const OTPVerification = lazy(() => import("@/pages/OTPVerification"));
-const PublicTracking = lazy(() => import("@/pages/PublicTracking"));
+/* Tracking-token links are retired: /track/:token now renders a notice pointing at the
+   OTP portal instead of serving job data to whoever holds the URL. */
+const TrackingLinkRetired = lazy(() => import("@/pages/TrackingLinkRetired"));
+const PublicPortalLanding = lazy(() => import("@/pages/PublicPortalLanding"));
+const PublicPortalVerify = lazy(() => import("@/pages/PublicPortalVerify"));
+const PublicPortalJob = lazy(() => import("@/pages/PublicPortalJob"));
 const Calendar = lazy(() => import("@/pages/Calendar"));
 const FinancialSettings = lazy(() => import("@/pages/FinancialSettings"));
 const CurrencySettings = lazy(() => import("@/pages/CurrencySettings"));
@@ -320,7 +325,10 @@ function Router() {
         <Route path="/join" component={ProviderSignup} />
         <Route path="/customer-signup" component={CustomerSignup} />
         <Route path="/marketplace" component={Marketplace} />
-        <Route path="/track/:token" component={PublicTracking} />
+        <Route path="/track/:token" component={TrackingLinkRetired} />
+        <Route path="/public-portal/landing" component={PublicPortalLanding} />
+        <Route path="/public-portal/verify" component={PublicPortalVerify} />
+        <Route path="/public-portal/job" component={PublicPortalJob} />
         <Route path="/customer-portal" component={CustomerPortal} />
         {/* First-run: unrecognized paths show language selection until the
             visitor has been through it once, then default to Login. */}
@@ -1877,6 +1885,14 @@ function Router() {
           </Suspense>
         </Layout>
       </Route>
+
+      {/* Also reachable while signed in. A workshop user who follows a customer's portal
+          link should see the portal, not a 404 from the catch-all below. These render
+          their own chrome, so they are deliberately outside <Layout>. */}
+      <Route path="/track/:token" component={TrackingLinkRetired} />
+      <Route path="/public-portal/landing" component={PublicPortalLanding} />
+      <Route path="/public-portal/verify" component={PublicPortalVerify} />
+      <Route path="/public-portal/job" component={PublicPortalJob} />
 
       <Route component={NotFound} />
     </Switch>
