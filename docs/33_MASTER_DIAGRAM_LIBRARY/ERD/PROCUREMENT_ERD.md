@@ -8,7 +8,7 @@
 
 # PROCUREMENT ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-22 · 6 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-23 · 6 tables
 
 ### PROCUREMENT
 

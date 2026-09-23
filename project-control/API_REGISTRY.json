@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22",
+  "generatedAt": "2026-09-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -9,13 +9,13 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 529,
+    "endpoints": 530,
     "generated": 358,
-    "explicit": 171,
+    "explicit": 172,
     "unauthenticated": 6,
-    "withPermissionGuard": 496,
+    "withPermissionGuard": 497,
     "idempotent": 2,
-    "withTests": 143
+    "withTests": 144
   },
   "collections": [
     {
@@ -2235,6 +2235,29 @@
       "tests": []
     },
     {
+      "id": "API-GET-ACCOUNTING-REPORTS-NET-INCOME-BY-YEAR",
+      "method": "GET",
+      "path": "/api/v1/accounting/reports/net-income-by-year",
+      "source": "server/src/routes/finance-reports.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ACCOUNTING-REPORTS-TRIAL-BALANCE",
       "method": "GET",
       "path": "/api/v1/accounting/reports/trial-balance",
@@ -2254,7 +2277,8 @@
       "validates": false,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
       ]
     },
     {

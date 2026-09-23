@@ -5,6 +5,7 @@ import {
   type InsuranceClaimsSummary,
   type InvoiceSummary,
   type LoansSummary,
+  type NetIncomeByYear,
   type ReportRange,
   type TaxReturn,
   type TrialBalance,
@@ -47,6 +48,21 @@ export function useTrialBalance() {
   return useQuery<TrialBalance>({
     queryKey: ['finance-report', 'trial-balance'],
     queryFn: () => financeReports!.trialBalance(),
+    enabled: financeReports !== null,
+  })
+}
+
+/** `GET /accounting/reports/net-income-by-year` — net income per fiscal year
+ *  from the posted ledger (F-160). Feeds Retained Earnings, which used to
+ *  render four invented years; this is the one column of those four the ledger
+ *  can actually answer for. The response's `retainedEarningsTracked`,
+ *  `dividendsTracked` and `periodClosesTracked` flags carry the reason the
+ *  other three are absent, so the screen states the gap rather than showing a
+ *  zero as a balance. */
+export function useNetIncomeByYear(range: ReportRange = {}) {
+  return useQuery<NetIncomeByYear>({
+    queryKey: ['finance-report', 'net-income-by-year', range.from ?? null, range.to ?? null],
+    queryFn: () => financeReports!.netIncomeByYear(range),
     enabled: financeReports !== null,
   })
 }
