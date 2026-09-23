@@ -29175,7 +29175,7 @@
       "tablet": "PARTIAL",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "MISSING",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "DONE",
       "emptyState": "MISSING",
