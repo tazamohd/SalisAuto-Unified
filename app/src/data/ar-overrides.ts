@@ -5618,6 +5618,12 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تُقدَّم المطالبات من قبل الورشة أو شركة التأمين، وليس من هذا التطبيق. ولا تُحفظ مستندات الوثيقة هنا.",
   "Finance is arranged with the workshop or a lender. Applications are not taken in this app.":
     "يُرتَّب التمويل مع الورشة أو جهة التمويل. ولا تُستقبل الطلبات في هذا التطبيق.",
+  // Tasks (F-230, BLK-004) — the eight invented tasks are gone; the list reads
+  // the real `crmTasks` collection. "Unassigned" and "No tasks yet" already had
+  // Arabic; these two are new.
+  "No due date": "بدون تاريخ استحقاق",
+  "Tasks raised against customers and jobs appear here.":
+    "تظهر هنا المهام المسجَّلة على العملاء وأوامر العمل.",
   // Retained Earnings (F-160, BLK-004) — the four invented fiscal years are
   // gone. What is left is net income per year from the posted ledger, the
   // cumulative undated figure from the chart of accounts, and a plain statement
