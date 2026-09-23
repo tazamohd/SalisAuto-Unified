@@ -21,10 +21,12 @@ import { renderWithProviders } from '../helpers/render'
  *     no server-computed total, and Part 5b forbids a client VAT/grand total, so
  *     DiagnosticReport shows lines and defers the total to the estimate.
  *
- *  3. Customer approval capabilities — an approval-OTP endpoint, e-signature
- *     persistence, and a link from `approvalLines` to the estimate the
- *     `POST /estimates/:id/approve` action needs. None exist; CustomerApproval
- *     marks each "Not connected".
+ *  3. Customer approval capabilities — the OTP, e-signature capture, and the
+ *     link-by-token read all live behind `VITE_API_URL`. Without the URL set,
+ *     `publicEstimateApi` is null and CustomerApproval renders the honest
+ *     "not connected" state. With the URL set but no token, it asks for the
+ *     token. A full end-to-end test lives at the route level
+ *     (`tests/component/customer-approval-flow.test.tsx`).
  *
  *  4. OBD device commands — re-scan / clear-codes / add-to-job, and a per-device
  *     DTC readings endpoint. None exist; OBDDiagnostics shows last-reading
@@ -55,10 +57,13 @@ describe('GAP: workshop server capabilities rendered honestly', () => {
     expect(await screen.findByText(/Totals live on the estimate, not this report/)).toBeInTheDocument()
   })
 
-  it('GAP approval OTP / e-signature / estimate link — CustomerApproval marks them not connected', async () => {
+  it('GAP public-estimate API — CustomerApproval renders the not-connected state without VITE_API_URL', async () => {
+    /* No `VITE_API_URL` → `publicEstimateApi` is null → the page renders the
+     * honest "not connected" empty state, never a fake success. The screen
+     * is filled in by the server-side routes (`routes/public-approval.ts`) the
+     * day `VITE_API_URL` is set. */
     renderWithProviders(<CustomerApproval />, { role: 'customer' })
-    expect(await screen.findByText('Authorise the work')).toBeInTheDocument()
-    expect(screen.getAllByText('Not connected').length).toBeGreaterThanOrEqual(3)
+    expect(await screen.findByText(/Customer approval not connected/)).toBeInTheDocument()
   })
 
   it('GAP OBD device commands — OBDDiagnostics states re-scan/clear/add-to-job are absent', async () => {

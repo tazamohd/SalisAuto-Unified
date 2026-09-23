@@ -110,8 +110,10 @@ test.describe('Workshop golden path', () => {
     await gotoReady(page, '/workshop-estimate')
     const estimateText = await bodyText(page)
     expect(estimateText).toContain('Cost Estimate')
-    // Estimate should show computed totals
-    expect(estimateText).toContain('SAR')
+    // This build has no API behind it, so there are no recorded findings to
+    // price from — the honest empty state, never the prototype's fixed
+    // parts/labour tables.
+    expect(estimateText).toContain('No findings recorded for this job card yet.')
 
     // QC
     await gotoReady(page, '/workshop-qc')
@@ -136,12 +138,16 @@ test.describe('Workshop golden path', () => {
     await ctx.close()
   })
 
-  test('estimate totals are computed from line items', async ({ page }) => {
+  test('estimate screen prices from recorded findings, not constants', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
-    // The design fixtures compute these totals from line items
-    expect(text).toContain('SAR 1,345.00')
-    expect(text).toContain('SAR 201.75')
-    expect(text).toContain('SAR 1,546.75')
+    // The prototype showed SAR 1,345 / 201.75 / 1,546.75 for every job card in
+    // the database. The real screen prices what the inspection recorded, so
+    // a build with no API — and therefore no findings — shows the honest
+    // empty state and invents no figures.
+    expect(text).toContain('No findings recorded for this job card yet.')
+    expect(text).not.toContain('SAR 1,345.00')
+    expect(text).not.toContain('SAR 201.75')
+    expect(text).not.toContain('SAR 1,546.75')
   })
 })

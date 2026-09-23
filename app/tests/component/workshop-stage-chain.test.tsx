@@ -21,7 +21,9 @@ const FIRST = JOBS[0]
 const STAGES = [
   { name: 'Check-In', Screen: WorkshopCheckIn, action: /Complete Check-In/ },
   { name: 'Inspection', Screen: WorkshopInspection, action: /Submit Inspection/ },
-  { name: 'Estimate', Screen: WorkshopEstimate, action: /Approve Estimate/ },
+  // The estimate stage's primary action is raising the estimate from the
+  // recorded findings; approval appears once one exists.
+  { name: 'Estimate', Screen: WorkshopEstimate, action: /Create Estimate/ },
 ] as const
 
 describe.each(STAGES)('$name', ({ Screen, action }) => {

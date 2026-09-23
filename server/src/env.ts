@@ -63,6 +63,15 @@ const schema = z.object({
    *  the rate it was computed under. Defaults to the contract's standard rate
    *  (1500 bps = 15%), the same constant `computeInvoiceTotals` charges at. */
   VAT_RATE_BPS: z.coerce.number().int().min(0).max(10_000).default(1500),
+
+  /** Where approval links point. The route appends `?token=…` to this base so
+   *  a deployment behind a different origin (or a feature-flagged rewrite)
+   *  does not have to recompile. Defaults to a sensible dev-time target on the
+   *  customer-portal route. */
+  APPROVAL_LINK_URL_BASE: z
+    .string()
+    .url()
+    .default('http://localhost:5173/estimate-approval'),
 })
 
 export type Env = z.infer<typeof schema> & { corsOrigins: string[] }

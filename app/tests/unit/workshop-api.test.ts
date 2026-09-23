@@ -18,6 +18,9 @@ const {
   transitionFailureMessage,
   isRefusal,
   RepositoryError,
+  fetchFindings,
+  submitFindings,
+  createEstimateFromFindings,
 } = await import('@/screens/workshop/api')
 
 function respond(status: number, body: unknown) {
@@ -116,5 +119,88 @@ describe('assignJob', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(url).toBe('https://api.test/api/v1/jobs/A3F8B2C1/assign')
     expect(JSON.parse(String(init.body))).toEqual({ techId: '01JTECH' })
+  })
+})
+
+describe('fetchFindings', () => {
+  it('reads the job’s recorded findings from the sub-resource route', async () => {
+    const fetchMock = vi.fn(() =>
+      respond(200, { rows: [{ id: '01JF1', system: 'Brakes & Suspension', item: 'Brake Pads', verdict: 'fail', note: null }] }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const found = await fetchFindings('A3F8B2C1')
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/jobs/A3F8B2C1/findings')
+    expect(init.method).toBe('GET')
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer token-abc')
+    expect(found.rows[0]?.verdict).toBe('fail')
+  })
+})
+
+describe('submitFindings', () => {
+  it('posts the whole checklist as one request, authenticated', async () => {
+    const fetchMock = vi.fn(() => respond(200, { rows: [] }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await submitFindings('A3F8B2C1', [
+      { system: 'Engine & Transmission', item: 'Oil Level', verdict: 'pass' },
+      { system: 'Brakes & Suspension', item: 'Brake Pads', verdict: 'fail', note: 'Below 3mm' },
+    ])
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/jobs/A3F8B2C1/findings')
+    expect(init.method).toBe('POST')
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer token-abc')
+    expect(JSON.parse(String(init.body))).toEqual({
+      findings: [
+        { system: 'Engine & Transmission', item: 'Oil Level', verdict: 'pass' },
+        { system: 'Brakes & Suspension', item: 'Brake Pads', verdict: 'fail', note: 'Below 3mm' },
+      ],
+    })
+  })
+
+  it('escapes the reference so a crafted id cannot reshape the path', async () => {
+    const fetchMock = vi.fn(() => respond(200, { rows: [] }))
+    vi.stubGlobal('fetch', fetchMock)
+    await submitFindings('../estimates/EST-1', [])
+    const [url] = fetchMock.mock.calls[0] as [string]
+    expect(url).toBe('https://api.test/api/v1/jobs/..%2Festimates%2FEST-1/findings')
+  })
+})
+
+describe('createEstimateFromFindings', () => {
+  it('prices the job’s findings through the job’s own estimate route', async () => {
+    const fetchMock = vi.fn(() => respond(201, { id: 'EST-0001', totalHalalas: 45000 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const created = await createEstimateFromFindings('A3F8B2C1', {
+      lines: [{ findingId: '01JF1', qty: 1, unitPriceHalalas: 45000 }],
+    })
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('https://api.test/api/v1/jobs/A3F8B2C1/estimate')
+    expect(init.method).toBe('POST')
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer token-abc')
+    expect(JSON.parse(String(init.body))).toEqual({
+      lines: [{ findingId: '01JF1', qty: 1, unitPriceHalalas: 45000 }],
+    })
+    expect((created as Record<string, unknown>).id).toBe('EST-0001')
+  })
+
+  it('carries a rule refusal in the server’s own words, not a generic failure', async () => {
+    const message = 'Record the inspection findings before pricing the work.'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => respond(422, { error: { code: 'rule_violated', message } })),
+    )
+    const failure = await createEstimateFromFindings('A3F8B2C1', {
+      lines: [{ findingId: '01JF1', qty: 1, unitPriceHalalas: 0 }],
+    }).catch((error: unknown) => error)
+    expect(failure).toBeInstanceOf(RepositoryError)
+    expect(isRefusal(failure)).toBe(true)
+    expect(transitionFailureMessage(failure, 'fallback')).toBe(message)
   })
 })

@@ -92,14 +92,14 @@ async function post<TResult>(path: string, body: unknown): Promise<TResult> {
   return parsed as TResult
 }
 
-/** A read that is a sub-resource action, not a registered collection. The
- *  estimate lines live under `GET /estimates/:id/lines`, which the repository
- *  seam does not model — only whole collections. */
+/** A read that is a sub-resource action, not a registered collection — the
+ *  estimate lines, the inspection findings. The repository seam models only
+ *  whole collections, so these make the request themselves. */
 async function get<TResult>(path: string): Promise<TResult> {
   if (!isLive) {
     throw new RepositoryError(
       'unsupported',
-      'The fixture repository does not serve estimate line items. Set VITE_API_URL to run against the API.'
+      'The fixture repository serves no sub-resource reads. Set VITE_API_URL to run against the API.'
     )
   }
   let response: Response
@@ -135,6 +135,71 @@ export function transitionJob(
  *  technician exists inside the caller's own tenant before it writes. */
 export function assignJob(ref: string, techId: string): Promise<Record<string, unknown>> {
   return post(`jobs/${encodeURIComponent(ref)}/assign`, { techId })
+}
+
+/** One persisted inspection finding, as `GET /jobs/:id/findings` returns it.
+ *  The verdict is the three the inspection screen records: pass, fail or N/A. */
+export interface FindingRow {
+  id: string
+  system: string
+  item: string
+  verdict: 'pass' | 'fail' | 'na'
+  note: string | null
+}
+
+/** What the inspection screen sends for one checklist item. */
+export interface FindingInput {
+  system: string
+  item: string
+  verdict: FindingRow['verdict']
+  note?: string
+}
+
+/** The findings recorded for a job card, from `GET /jobs/:id/findings`.
+ *
+ *  Live only, like the other sub-resource reads: the fixtures have no findings
+ *  table, and a mock that invented verdicts would price estimates on evidence
+ *  nobody recorded. */
+export function fetchFindings(ref: string): Promise<{ rows: FindingRow[] }> {
+  return get(`jobs/${encodeURIComponent(ref)}/findings`)
+}
+
+/** Records the inspection's verdicts — the whole checklist in one request,
+ *  replacing anything recorded earlier for this job card.
+ *
+ *  `POST /jobs/:id/findings` validates the checklist, refuses once work has
+ *  started, and writes the audit row that says who recorded what. `ref` is the
+ *  ULID or the business code. */
+export function submitFindings(
+  ref: string,
+  findings: readonly FindingInput[],
+): Promise<{ rows: FindingRow[] }> {
+  return post(`jobs/${encodeURIComponent(ref)}/findings`, { findings })
+}
+
+/** One line of the estimate the advisor prices from a finding. `findingId`
+ *  names the recorded finding the line prices; the server derives the
+ *  description from it, so a line cannot claim work the inspection never
+ *  found. Money is integer halalas, as everywhere on the wire. */
+export interface EstimateFromFindingsLine {
+  findingId: string
+  kind?: 'part' | 'labour'
+  qty: number
+  unitPriceHalalas: number
+  partSku?: string
+}
+
+/** Raises the job card's estimate from its recorded findings.
+ *
+ *  `POST /jobs/:id/estimate` — the totals are summed server-side from the
+ *  lines, the customer and vehicle come from the job card, and the lines must
+ *  reference findings this job actually recorded. Returns the presented
+ *  estimate row, whose totals are the only figures worth displaying. */
+export function createEstimateFromFindings(
+  ref: string,
+  body: { lines: readonly EstimateFromFindingsLine[] },
+): Promise<Record<string, unknown>> {
+  return post(`jobs/${encodeURIComponent(ref)}/estimate`, body)
 }
 
 /** Approves an estimate.

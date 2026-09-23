@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { DetailPage, type DetailSection } from '@/components/shell/DetailPage'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Button } from '@/components/ui/Button'
@@ -16,7 +16,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
 import { canApprove } from '@/data/rbac'
-import { history, type EntityHistory } from '@/data/repository'
+import { approvalLinks, history, type EntityHistory } from '@/data/repository'
 import {
   approveEstimate,
   rejectEstimate,
@@ -100,6 +100,26 @@ export function EstimateDetail() {
     if (!estimate) return 0
     return estimate.totalHalalas != null ? estimate.totalHalalas / 100 : parseSar(estimate.amount)
   }, [estimate])
+
+  const [issuedLink, setIssuedLink] = useState<string | null>(null)
+  const [issueBusy, setIssueBusy] = useState(false)
+
+  const issueLink = useMutation({
+    mutationFn: () => approvalLinks!.issue(ref as string),
+    onMutate: () => setIssueBusy(true),
+    onSuccess: (result) => {
+      setIssuedLink(result.url)
+      void client.invalidateQueries({ queryKey: queryKeys.all('estimates') })
+    },
+    onError: (error) => {
+      toast.show({
+        title: t('Could not issue link'),
+        description: transitionFailureMessage(error, t('Something went wrong.')),
+        error: true,
+      })
+    },
+    onSettled: () => setIssueBusy(false),
+  })
 
   async function decide(action: 'approve' | 'reject') {
     if (!estimate || !ref) return
@@ -391,6 +411,32 @@ export function EstimateDetail() {
       summary={[{ label: 'Amount', value: <Money sar={amount} />, icon: 'Banknote' }]}
       actions={
         <>
+          {!decided && approvalLinks ? (
+            <>
+              <Button
+                variant="outline"
+                size="md"
+                onClick={() => issueLink.mutate()}
+                disabled={issueBusy}
+              >
+                <Icon name={issueBusy ? 'Loader' : 'Send'} size={15} />
+                {issueBusy ? t('Issuing...') : t('Send approval link')}
+              </Button>
+              {issuedLink ? (
+                <Button
+                  variant="ghost"
+                  size="md"
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(issuedLink)
+                    toast.show({ title: t('Link copied'), description: t('The customer can paste it into their browser.') })
+                  }}
+                >
+                  <Icon name="Copy" size={15} />
+                  {t('Copy link')}
+                </Button>
+              ) : null}
+            </>
+          ) : null}
           {mayApprove ? (
             <>
               <Button size="md" onClick={() => void decide('approve')} disabled={busy}>

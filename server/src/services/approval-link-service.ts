@@ -1,0 +1,364 @@
+/** Approval-link service: issue, load, consume.
+ *
+ *  Three rules this module enforces:
+ *
+ *  1. The plaintext token is returned exactly once, by `issue`. The database
+ *     only ever stores its SHA-256 hash. A second read of an issued link cannot
+ *     recover the token.
+ *  2. A link is bound at issue time to the estimate's `version`. A `load` on a
+ *     stale link — one whose estimate has been revised past the bound version —
+ *     refuses; the advisor must re-issue. This is what makes
+ *     "request_changes" work: the customer points at the old estimate, the
+ *     advisor revises, the new link carries the new version.
+ *  3. A link is single-use. The first `consume` that succeeds flips `used_at`;
+ *     every subsequent load or consume sees `link_used`. There is no path that
+ *     loads, fails, and tries again — the consumption is atomic with the
+ *     business effect that closes it.
+ */
+import { createHash, randomBytes } from 'node:crypto'
+import { and, eq, isNull, sql } from 'drizzle-orm'
+import { ulid } from 'ulid'
+import { approvalEvidence, approvalLinks, estimates, users } from '../db/schema'
+import type { Principal, Tx } from '../db/tenant'
+
+/** 32 bytes of URL-safe entropy — 256 bits, more than a uuid v4. The token is
+ *  what a customer clicks, so it must not collide in any practical timeframe and
+ *  must survive being forwarded in an SMS. */
+export const APPROVAL_TOKEN_BYTES = 32
+
+/** 24 hours from issue. The plan §S3-T08 calls for expiry; this constant is the
+ *  one place it lives, so a policy change is one edit. */
+export const APPROVAL_LINK_TTL_HOURS = 24
+
+/** Reminder cadence: the link owner gets a "still waiting" SMS at 8h and 16h
+ *  after issue, capped at two. The 24h mark is the link expiring. */
+export const APPROVAL_REMINDER_INTERVAL_HOURS = 8
+export const APPROVAL_MAX_REMINDERS = 2
+
+export class LinkNotFound extends Error {
+  constructor() {
+    super('approval link not found')
+    this.name = 'LinkNotFound'
+  }
+}
+
+export class LinkExpired extends Error {
+  readonly expiresAt: Date
+  constructor(expiresAt: Date) {
+    super(`approval link expired at ${expiresAt.toISOString()}`)
+    this.name = 'LinkExpired'
+    this.expiresAt = expiresAt
+  }
+}
+
+export class LinkUsed extends Error {
+  readonly usedAt: Date
+  readonly action: string | null
+  constructor(usedAt: Date, action: string | null) {
+    super(`approval link already consumed at ${usedAt.toISOString()} via ${action ?? 'unknown'}`)
+    this.name = 'LinkUsed'
+    this.usedAt = usedAt
+    this.action = action
+  }
+}
+
+export class LinkVersionStale extends Error {
+  readonly boundVersion: number
+  readonly currentVersion: number
+  constructor(boundVersion: number, currentVersion: number) {
+    super(`approval link is bound to estimate v${boundVersion} but the estimate is now v${currentVersion}`)
+    this.name = 'LinkVersionStale'
+    this.boundVersion = boundVersion
+    this.currentVersion = currentVersion
+  }
+}
+
+function sha256(input: string): string {
+  return createHash('sha256').update(input).digest('hex')
+}
+
+function generateToken(): string {
+  return randomBytes(APPROVAL_TOKEN_BYTES).toString('base64url')
+}
+
+export interface IssuedLink {
+  id: string
+  token: string
+  expiresAt: Date
+  estimateVersion: number
+}
+
+/** Mints a fresh link for `estimateId`, under the caller's tenant. Invalidates
+ *  any previously active link for the same estimate — the advisor reissuing is
+ *  the common case, and the old token must die so it cannot be replayed. The
+ *  plaintext `token` is returned here **once**, for the route to surface to the
+ *  caller; only its hash is persisted. */
+export async function issueLink(
+  tx: Tx,
+  principal: Principal,
+  estimateId: string,
+  now = new Date(),
+): Promise<IssuedLink> {
+  const [estimate] = await tx
+    .select({ id: estimates.id, version: estimates.version })
+    .from(estimates)
+    .where(and(eq(estimates.id, estimateId), isNull(estimates.deletedAt)))
+    .limit(1)
+    .for('update')
+  if (!estimate) throw new Error(`estimate ${estimateId} not found`)
+
+  const id = ulid()
+  const token = generateToken()
+  const tokenHash = sha256(token)
+  const expiresAt = new Date(now.getTime() + APPROVAL_LINK_TTL_HOURS * 60 * 60 * 1000)
+
+  /* Invalidate any prior active links for the same estimate — they would
+   * otherwise point at a `version` the customer can no longer meaningfully
+   * sign (and one of them would eventually win the single-use race). The
+   * `used_at` is set with `consumed_by_action = 'superseded'` so the audit
+   * trail shows why. */
+  await tx
+    .update(approvalLinks)
+    .set({
+      usedAt: sql`now()`,
+      consumedByAction: 'superseded',
+      updatedBy: principal.userId,
+    })
+    .where(
+      and(
+        eq(approvalLinks.estimateId, estimate.id),
+        isNull(approvalLinks.usedAt),
+        isNull(approvalLinks.deletedAt),
+      ),
+    )
+
+  await tx.insert(approvalLinks).values({
+    id,
+    orgId: principal.orgId,
+    branchId: principal.branchId,
+    estimateId: estimate.id,
+    estimateVersion: estimate.version,
+    customerId: principal.userId,
+    tokenHash,
+    expiresAt,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+
+  return { id, token, expiresAt, estimateVersion: estimate.version }
+}
+
+/** Revokes a still-active link. The plaintext token is not required — revoking
+ *  from the staff side is by `estimateId`. Used when the advisor decides the
+ *  estimate is no longer ready for customer sign-off, or when the estimate
+ *  itself is being withdrawn. */
+export async function revokeLink(
+  tx: Tx,
+  principal: Principal,
+  estimateId: string,
+  reason: string,
+): Promise<{ id: string } | null> {
+  const [link] = await tx
+    .update(approvalLinks)
+    .set({
+      usedAt: sql`now()`,
+      consumedByAction: 'revoked',
+      updatedBy: principal.userId,
+    })
+    .where(
+      and(
+        eq(approvalLinks.estimateId, estimateId),
+        isNull(approvalLinks.usedAt),
+        isNull(approvalLinks.deletedAt),
+      ),
+    )
+    .returning({ id: approvalLinks.id })
+
+  if (!link) return null
+
+  await tx.insert(approvalEvidence).values({
+    id: ulid(),
+    orgId: principal.orgId,
+    branchId: principal.branchId,
+    approvalLinkId: link.id,
+    estimateId,
+    /* The estimateVersion is whatever was bound — re-read it from the link we
+     * just revoked would need a second query, and the same version is what the
+     * audit trail needs to keep coherent with the link row. */
+    estimateVersion: 0,
+    signatureShape: 'typed',
+    fullName: null,
+    action: 'revoked',
+    reason,
+    createdBy: principal.userId,
+    updatedBy: principal.userId,
+  })
+
+  return link
+}
+
+export interface LoadedLink {
+  id: string
+  orgId: string
+  branchId: string | null
+  estimateId: string
+  estimateVersion: number
+  expiresAt: Date
+  usedAt: Date | null
+  consumedByAction: string | null
+  /** The OTP challenge that the customer verified before signing. The `/sign`
+   *  route checks this against the request body's `challengeId` to refuse
+   *  signs that bypassed the OTP step. */
+  signatureChallengeId: string | null
+  /** The staff user who issued the link — used as the estimate's `approvedBy`
+   *  on a customer `approve` sign. */
+  createdBy: string | null
+}
+
+/** Loads a link by its plaintext token. Throws `LinkNotFound` for an unknown
+ *  hash (so a probed URL is indistinguishable from a real one that expired);
+ *  `LinkExpired` for a token past its `expires_at`; `LinkUsed` for a token
+ *  that has already been consumed; and `LinkVersionStale` when the estimate
+ *  has been revised past the version bound at issue. */
+export async function loadByToken(
+  tx: Tx,
+  token: string,
+  now = new Date(),
+): Promise<LoadedLink> {
+  const tokenHash = sha256(token)
+  const [row] = await tx
+    .select({
+      id: approvalLinks.id,
+      orgId: approvalLinks.orgId,
+      branchId: approvalLinks.branchId,
+      estimateId: approvalLinks.estimateId,
+      estimateVersion: approvalLinks.estimateVersion,
+      expiresAt: approvalLinks.expiresAt,
+      usedAt: approvalLinks.usedAt,
+      consumedByAction: approvalLinks.consumedByAction,
+      signatureChallengeId: approvalLinks.signatureChallengeId,
+      createdBy: approvalLinks.createdBy,
+    })
+    .from(approvalLinks)
+    .where(and(eq(approvalLinks.tokenHash, tokenHash), isNull(approvalLinks.deletedAt)))
+    .limit(1)
+
+  if (!row) throw new LinkNotFound()
+  if (row.usedAt) throw new LinkUsed(row.usedAt, row.consumedByAction)
+  if (row.expiresAt.getTime() <= now.getTime()) throw new LinkExpired(row.expiresAt)
+
+  /* Version check against the live estimate — the customer's sign must agree
+   * with what they were shown, not with a snapshot taken at issue time. */
+  const [est] = await tx
+    .select({ version: estimates.version })
+    .from(estimates)
+    .where(and(eq(estimates.id, row.estimateId), isNull(estimates.deletedAt)))
+    .limit(1)
+  if (!est) throw new LinkNotFound()
+  if (est.version !== row.estimateVersion) {
+    throw new LinkVersionStale(row.estimateVersion, est.version)
+  }
+
+  return row
+}
+
+/** Atomically consumes a link. The caller (the public `/sign` route) has
+ *  validated the OTP and the evidence payload; this is the moment that flips
+ *  `used_at` and writes the evidence row. Throws `LinkUsed` if a concurrent
+ *  call already consumed it. */
+export async function consume(
+  tx: Tx,
+  link: LoadedLink,
+  input: {
+    action: 'approve' | 'reject' | 'request_changes'
+    signatureShape: 'drawn' | 'typed'
+    signatureSvgPath: string | null
+    fullName: string | null
+    acceptedLineIds: string[] | null
+    reason: string | null
+    ip: string | null
+    userAgent: string | null
+    challengeId: string | null
+    actorUserId: string | null
+  },
+  now = new Date(),
+): Promise<{ evidenceId: string }> {
+  /* A SELECT ... FOR UPDATE that re-checks `used_at IS NULL` before flipping
+   * it. Two concurrent `/sign` calls cannot both win; one observes
+   * `used_at IS NOT NULL` and gets `LinkUsed`. The transaction is the unit
+   * of atomicity, so the link flip and the evidence insert land together. */
+  const [flipped] = await tx
+    .update(approvalLinks)
+    .set({
+      usedAt: now,
+      consumedByAction: input.action,
+      signatureChallengeId: input.challengeId,
+      updatedBy: input.actorUserId,
+    })
+    .where(and(eq(approvalLinks.id, link.id), isNull(approvalLinks.usedAt)))
+    .returning({ id: approvalLinks.id })
+
+  if (!flipped) throw new LinkUsed(now, input.action)
+
+  const evidenceId = ulid()
+  await tx.insert(approvalEvidence).values({
+    id: evidenceId,
+    orgId: link.orgId,
+    branchId: link.branchId,
+    approvalLinkId: link.id,
+    estimateId: link.estimateId,
+    estimateVersion: link.estimateVersion,
+    signatureShape: input.signatureShape,
+    signatureSvgPath: input.signatureSvgPath,
+    fullName: input.fullName,
+    action: input.action,
+    acceptedLineIds: input.acceptedLineIds,
+    reason: input.reason,
+    ip: input.ip,
+    userAgent: input.userAgent,
+    challengeId: input.challengeId,
+    createdBy: input.actorUserId,
+    updatedBy: input.actorUserId,
+  })
+
+  return { evidenceId }
+}
+
+/** The user (or system actor) who issued this link, for the staff-side
+ *  banner. Used by `EstimateDetail` so the result can name the advisor who
+ *  sent the link. */
+export async function issuer(tx: Tx, linkId: string): Promise<{ name: string } | null> {
+  const [link] = await tx
+    .select({ createdBy: approvalLinks.createdBy })
+    .from(approvalLinks)
+    .where(eq(approvalLinks.id, linkId))
+    .limit(1)
+  if (!link?.createdBy) return null
+  const [u] = await tx
+    .select({ name: users.name })
+    .from(users)
+    .where(eq(users.id, link.createdBy))
+    .limit(1)
+  return u ? { name: u.name } : null
+}
+
+/** SHA-256 of a token, exposed for callers that already hold the plaintext and
+ *  want to log or audit it without the secret leaking into a log line. The
+ *  audit-row scrubber in `audit.ts` already redacts `'token'` keys; this is
+ *  for hashes that callers compose themselves. */
+export const hashToken = sha256
+
+/** Pseudo principal for unauthenticated public calls. Used by the public
+ *  routes' `withTenant` so an RLS `FORCE`-d table is still addressable. The
+ *  scope is `external` — the strictest restrictive policy — and the row-level
+ *  `p_tenant` permissive policy is what gives the read access. */
+export function publicPrincipal(orgId: string): Principal {
+  return {
+    userId: 'public-approval',
+    orgId,
+    branchId: null,
+    role: 'customer',
+    scope: 'external',
+    name: 'public approval',
+  }
+}

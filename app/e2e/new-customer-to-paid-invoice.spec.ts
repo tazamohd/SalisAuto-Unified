@@ -60,13 +60,16 @@ test.describe('New Customer to Paid Invoice (Golden Path 1)', () => {
     await expect(page.getByRole('button', { name: /Complete Check-In/ })).toBeDisabled()
   })
 
-  test('estimate totals compute from real line items', async ({ page }) => {
+  test('estimate screen prices from recorded findings, not constants', async ({ page }) => {
     await gotoReady(page, '/workshop-estimate')
     const text = await bodyText(page)
     expect(text).toContain('Cost Estimate')
-    expect(text).toContain('SAR 1,345.00')
-    expect(text).toContain('SAR 201.75')
-    expect(text).toContain('SAR 1,546.75')
+    // No API is configured for this build, so no findings are recorded and
+    // no estimate exists — the screen says so rather than rendering the
+    // prototype's fixed SAR 1,345.00 / 201.75 / 1,546.75 tables.
+    expect(text).toContain('No findings recorded for this job card yet.')
+    expect(text).not.toContain('SAR 1,345.00')
+    expect(text).not.toContain('SAR 1,546.75')
   })
 
   test('invoice create recomputes the total when a line is removed', async ({ browser }) => {
@@ -114,9 +117,11 @@ test.describe('New customer to paid invoice lifecycle', () => {
     await page.getByRole('radio', { name: '1/2' }).click()
     expect(await bodyText(page)).toContain('Vehicle Check-In')
 
-    // 3. The estimate is priced from real line items.
+    // 3. The estimate stage prices what the inspection recorded; with no API
+    //    behind this build there are no findings, and the screen says so
+    //    rather than showing the prototype's fixed tables.
     await gotoReady(page, '/workshop-estimate')
-    expect(await bodyText(page)).toContain('SAR 1,546.75')
+    expect(await bodyText(page)).toContain('No findings recorded for this job card yet.')
 
     // 4. Billing turns the completed work into an invoice; removing a line
     //    recomputes the total live, in the browser, before any save.

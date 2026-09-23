@@ -71,53 +71,30 @@ function lineTotals(table: HTMLTableElement, column = -1): number[] {
   })
 }
 
-describe('estimate totals', () => {
-  it('derives the subtotal from the parts and labour lines it renders', () => {
+describe('estimate stage', () => {
+  it('prices nothing it was not given: no findings means no totals and no creation', async () => {
     const { container } = renderScreen(WorkshopEstimate, { role: 'owner' })
-    const tables = [...container.querySelectorAll('table')] as HTMLTableElement[]
-    expect(tables).toHaveLength(2)
-
-    const lines = tables.flatMap((table) => lineTotals(table))
-    expect(lines).toHaveLength(7)
-    expect(lines.every((amount) => amount > 0)).toBe(true)
-
-    const summed = lines.reduce((total, amount) => total + amount, 0)
-    expect(summaryAmount(container, 'Subtotal')).toBeCloseTo(summed, 2)
-  })
-
-  it('adds 15% ZATCA VAT and carries it into the grand total', () => {
-    const { container } = renderScreen(WorkshopEstimate, { role: 'owner' })
-    const subtotal = summaryAmount(container, 'Subtotal')
-    const vat = summaryAmount(container, 'VAT (15%)')
-    const grand = summaryAmount(container, 'Grand Total')
-
-    expect(vat).toBeCloseTo(subtotal * VAT_RATE, 2)
-    expect(grand).toBeCloseTo(subtotal + vat, 2)
-    expect(grand).toBeGreaterThan(subtotal)
-  })
-
-  it('multiplies each labour line by its own hours and rate', () => {
-    const { container } = renderScreen(WorkshopEstimate, { role: 'owner' })
-    const labour = ([...container.querySelectorAll('table')] as HTMLTableElement[])[1]
-    for (const row of labour.querySelectorAll('tbody tr')) {
-      const cells = [...row.children].map((cell) => cell.textContent ?? '')
-      const hours = Number.parseFloat(cells[1])
-      const rate = Number.parseFloat(cells[2].replace(/[^\d.]/g, ''))
-      expect(parseSar(cells[3])).toBeCloseTo(hours * rate, 2)
-    }
-  })
-
-  it('offers approval to a role within its ceiling and escalation to one below it', () => {
-    const { container, unmount } = renderScreen(WorkshopEstimate, { role: 'advisor' })
-    const grand = summaryAmount(container, 'Grand Total')
-    expect(grand).toBeLessThan(5_000)
-    expect(screen.queryByText(/Above your approval limit/)).not.toBeInTheDocument()
-    unmount()
-
-    renderScreen(WorkshopEstimate, { role: 'technician' })
     expect(
-      screen.getByText(/Your role cannot approve estimates/)
+      await screen.findByText('No findings recorded for this job card yet.')
     ).toBeInTheDocument()
+
+    // No server computed a figure, so none is rendered — the prototype summed
+    // its fixed tables in the browser, which this screen must not revive.
+    expect(screen.queryByText('Subtotal')).not.toBeInTheDocument()
+    expect(screen.queryByText('VAT (15%)')).not.toBeInTheDocument()
+    expect(screen.queryByText('Grand Total')).not.toBeInTheDocument()
+    expect(container.querySelector('table')).toBeNull()
+
+    // And there is nothing to price, so creation is not offered.
+    expect(screen.getByRole('button', { name: /Create Estimate/ })).toBeDisabled()
+  })
+
+  it('keeps the prototype’s fixed figures out — the design totals never return', async () => {
+    renderScreen(WorkshopEstimate, { role: 'owner' })
+    await screen.findByText('No findings recorded for this job card yet.')
+    expect(screen.queryByText(/1,345\.00/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/201\.75/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 })
 

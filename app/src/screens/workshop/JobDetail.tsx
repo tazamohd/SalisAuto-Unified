@@ -16,8 +16,10 @@ import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
+import { history } from '@/data/repository'
 import { useCollection, useUndoableDelete, type RowOf } from '@/data/useCollection'
 import { JobCardForm } from './JobCardForm'
+import { JobStageTimeline } from './JobStageTimeline'
 import { MenuAction, WORKSHOP_CRUMBS } from './StageFrame'
 import { railIndexFor, type JobRow } from './stages'
 
@@ -179,6 +181,16 @@ export function JobDetail() {
             <Card className="p-6">
               <h2 className="mb-5 text-[17px] font-bold text-heading">{t('Timeline')}</h2>
               <Timeline steps={timelineFor(job.stage)} />
+              {/* The recorded trail beneath the rail — actor, timestamp and the
+                   status the record carried afterwards, from the audit log the
+                   server maintains. Rendered only against the live API; a
+                   fixture row has no trail, and the steps above already say
+                   everything it can prove. */}
+              {history ? (
+                <div className="mt-5 border-0 border-t border-solid border-border pt-4">
+                  <JobStageTimeline jobRef={job._id ?? job.id} />
+                </div>
+              ) : null}
             </Card>
 
             <div className="flex flex-col gap-4">
@@ -271,8 +283,9 @@ function CostRow({ label, halalas }: { label: string; halalas?: number }) {
 /** The six workshop stages as a vertical rail, filled to wherever the record
  *  actually is.
  *
- *  No timestamps: the audit log holds when each transition happened and no
- *  endpoint exposes it to a client yet, so a stamp here would be invented. A
+ *  The steps carry no stamps of their own — the audit trail beneath them is
+ *  where the actor and the time of each move come from (`GET /jobs/:id/history`),
+ *  and duplicating either here would be a second copy waiting to disagree. A
  *  step is done, current or pending — which is what the record can prove. */
 const STAGE_ICONS = [
   'ClipboardCheck',

@@ -126,15 +126,32 @@ After internal approval, the customer must authorize the work. This is done thro
 
 ### Generating the Approval Link
 
-1. The system generates a **signed short URL** unique to this estimate.
-2. An SMS is sent to the customer's registered phone number containing the link.
-3. The link opens in any mobile browser -- no app installation required.
+The Service Advisor opens the estimate and clicks **Send approval link** on the action bar. The system:
+
+1. Mints a **single-use 24-hour link** bound to this estimate's current version.
+2. The plaintext token is shown to the advisor **once**; only its SHA-256 is stored.
+3. An SMS is sent to the customer's registered phone number containing the link.
+4. While the link is still active, the customer receives up to two reminder SMSes (at 8h and 16h after issue).
+
+If the advisor issues a fresh link (e.g. the estimate was revised), the prior active link is invalidated atomically (`used_at` set, `consumed_by_action = 'superseded'`).
+
+### Link States
+
+| State | Customer Sees |
+|---|---|
+| Active | The estimate page, with the approval flow |
+| Expired (>24h) | "This approval link has expired." — advisor must re-issue |
+| Used (signed) | "This approval link has already been used." |
+| Revoked | The same "expired/used" surface — the page renders an error, never a partial flow |
+| Stale (estimate was revised) | "Estimate was updated. Ask the advisor to issue a fresh link." |
 
 ### Customer's Experience
 
-#### Step 1: Review Line Items
+#### Step 1: Open the Link
 
-The customer opens the link and sees the **Customer Approval** screen (`/customer-approval`).
+The customer taps the SMS link and the **Customer Approval** screen (`/estimate-approval?token=…`) loads the estimate context: code, version, valid-until, vehicle, plate, advisor, and the line items.
+
+#### Step 2: Review Line Items
 
 Each line item is displayed as a card showing:
 
@@ -142,7 +159,8 @@ Each line item is displayed as a card showing:
 |---|---|
 | Item description | What part or service is included |
 | Quantity | Number of units |
-| Unit price (SAR) | Cost per unit, displayed in Money format |
+| Unit price (SAR) | Cost per unit |
+| Line total (SAR) | `qty × unit` — server-computed, never browser-summed |
 | Urgency badge | Color-coded priority |
 
 Urgency levels:
@@ -153,50 +171,65 @@ Urgency levels:
 | Due now | Blue | Recommended for this visit |
 | Advisory | Grey | Can be deferred to a future visit |
 
-#### Step 2: Select or Defer Items
+#### Step 3: Select or Defer Items
 
 Each line item has a **checkbox**. The customer can:
 
 - **Check** items they approve for this visit.
 - **Uncheck** items they want to defer to later.
-- Critical items are pre-checked and flagged with a warning if unchecked.
+- Critical items are pre-checked and flagged if unchecked.
 
-The **revised total** updates dynamically as items are selected or deselected.
+The **revised total** updates as items are selected or deselected, including a "Deferred" line and a clear "Approving SAR X of SAR Y" indicator on the approve button.
 
-#### Step 3: OTP Verification
+#### Step 4: Sign
 
-1. The customer taps **Proceed to Verify**.
-2. A 6-digit OTP is sent to their registered phone number.
-3. The customer enters the OTP in the **CodeInput** field (six individual digit boxes).
-4. The system verifies the code.
+The customer picks one of two surfaces — both are legally binding and recorded as evidence:
 
-OTP states:
+- **Draw**: a `<canvas>` with pointer/touch input. The capture is serialised as an SVG `d` path (text, replayable, capped at 8 KB).
+- **Type**: typed full name + a "I confirm my typed name is my legally binding signature" consent checkbox. A preview renders the name in the cursive typeface.
+
+Either path is sufficient. Whichever the customer used is recorded in `approval_evidence.signature_shape` for audit.
+
+#### Step 5: OTP Verification
+
+1. The customer taps **Send one-time code**.
+2. A 6-digit OTP is sent to the customer's registered phone number.
+3. The customer enters the OTP in the input field.
+4. The server verifies and returns a `challengeId` — the customer never sees this id, but the next step sends it back so `/sign` cannot be reached without verifying the OTP first.
+
+OTP states (identical to the staff-side OTP flow):
 
 | State | What the Customer Sees |
 |---|---|
 | Idle | "Send verification code" button |
-| Requesting | Loading spinner while code is being sent |
-| Sent | "Code sent to +966 XXXX XXX" message |
-| Verifying | Loading spinner while code is verified |
-| Verified | Green checkmark, proceed to signature |
+| Requesting | Loading spinner while the SMS is being sent |
+| Sent | "Code sent to +966 XXXX XXX" (last 3 digits only — the full number is not echoed) |
+| Verifying | Loading spinner while the code is verified |
+| Verified | Green checkmark, signature ready |
 | Rejected | "Invalid code, please try again" |
-| Unavailable | "SMS service not connected" (honest gap -- the system says so rather than pretending) |
+| Unavailable | "SMS service not connected" (honest gap — the system says so rather than pretending) |
 
-#### Step 4: Canvas Signature
+#### Step 6: Choose an Action
 
-After OTP verification:
+Three buttons, each with its own server-side effect:
 
-1. A **signature canvas** appears on screen.
-2. The customer signs with their finger (on phone) or stylus (on tablet).
-3. The signature is captured as a PNG image.
-4. Tap **Approve** to submit.
+| Action | Server effect | Required input |
+|---|---|---|
+| **Approve** | Estimate → `approved`. Job card unblocked to Repair. Signed PDF emailed. | Line selection (default: all) |
+| **Request changes** | Estimate stays `sent`. Advisor is notified, revises, re-issues. | A reason (free text) |
+| **Decline** | Estimate → `rejected`. Job card goes to delivery collection. | A reason (free text) |
 
-#### Step 5: Confirmation
+Each button is disabled until **all three** prerequisites are met: signed, OTP-verified, and (for `request_changes` / `decline`) a reason typed.
 
-- The signature is stored against the estimate record.
-- The estimate status changes to `customer_approved`.
-- The job card transitions to the **Repair** stage.
-- The workshop is notified to begin work.
+#### Step 7: Confirmation
+
+- The customer's sign + OTP challenge id + chosen action land in `approval_evidence` as one append-only row.
+- The link's `used_at` is set atomically with the evidence insert, in the same transaction as the estimate status flip.
+- The customer sees a confirmation screen ("Work approved" / "Estimate declined" / "Change requested") with the estimate code, vehicle, total and resulting status.
+
+### Advisor Side After Approval
+
+The estimate detail screen shows the new status (`approved` / `rejected`) and the audit trail records the customer's evidence row. A re-issued estimate (because the customer picked "Request changes") has a fresh link bound to its new `version` — the prior token is dead.
 
 ### What If the Customer Does Not Respond?
 

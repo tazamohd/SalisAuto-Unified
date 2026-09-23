@@ -64,6 +64,14 @@ export const errorCode = z.enum([
   // WebAuthn, social login and TOTP; without it in the enum, a client parsing
   // with `errorEnvelope` rejects a response the server legitimately sends.
   'external_dependency_unavailable',
+  // Customer-approval link has expired (24h). Distinct from `not_found` because
+  // a 410 tells the page to show "This approval link has expired" rather than
+  // the generic not-found state — and because a used-or-expired link is *not*
+  // a request that should be retried under the same URL.
+  'link_expired',
+  // Customer-approval link was already consumed by a previous `/sign` call.
+  // Same rationale as `link_expired`: the page renders a different state.
+  'link_used',
   'internal',
 ])
 
@@ -97,6 +105,10 @@ export const HTTP_STATUS_FOR_CODE: Record<ErrorCode, number> = {
   // client should tell the user the feature is unavailable, not that something
   // broke.
   external_dependency_unavailable: 503,
+  // 410 Gone: the resource is gone forever. A used or expired approval link
+  // never comes back; the customer should ask the advisor to issue a fresh one.
+  link_expired: 410,
+  link_used: 410,
   internal: 500,
 }
 

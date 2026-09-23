@@ -37,6 +37,11 @@ export interface OtpTransport {
   /** Delivers, or throws `TransportUnavailable`. Never returns quietly having
    *  done nothing. */
   send(message: { channel: OtpChannel; destination: string; code: string }): Promise<void>
+  /** An informational message — a link reminder, a job-done notification.
+   *  Throws `TransportUnavailable` when no provider is configured, exactly
+   *  like `send`: the worker refuses to claim "reminder sent" for a message
+   *  that was never delivered. */
+  notify?(message: { channel: OtpChannel; destination: string; body: string }): Promise<void>
 }
 
 export class TransportUnavailable extends Error {
@@ -71,6 +76,10 @@ export function logTransport(log: (line: string) => void): OtpTransport {
           `code ${code} for ${channel}:${destination} was written to this log and sent nowhere else`,
       )
     },
+    async notify({ channel, destination, body }) {
+      log(`[development OTP transport] no messaging provider is configured; ` +
+        `informational message for ${channel}:${destination} was written to this log and sent nowhere else — body: ${body}`)
+    },
   }
 }
 
@@ -78,11 +87,15 @@ export function logTransport(log: (line: string) => void): OtpTransport {
  *  the flow without reading a log. */
 export interface MemoryTransport extends OtpTransport {
   codeFor(destination: string): string | undefined
+  /** Last informational message body sent to a destination — useful in tests
+   *  that want to assert "the reminder reached the customer". */
+  notifyFor(destination: string): string | undefined
   clear(): void
 }
 
 export function memoryTransport(): MemoryTransport {
   const sent = new Map<string, string>()
+  const notified = new Map<string, string>()
   return {
     name: 'memory',
     configured: true,
@@ -90,7 +103,14 @@ export function memoryTransport(): MemoryTransport {
       sent.set(destination, code)
     },
     codeFor: (destination) => sent.get(destination),
-    clear: () => sent.clear(),
+    async notify({ destination, body }) {
+      notified.set(destination, body)
+    },
+    notifyFor: (destination) => notified.get(destination),
+    clear: () => {
+      sent.clear()
+      notified.clear()
+    },
   }
 }
 

@@ -66,3 +66,15 @@ export const approvalRequired = (message: string) => new ApiError('approval_requ
 
 export const validationFailed = (message: string, field?: string) =>
   new ApiError('validation_failed', message, { field })
+
+/** A customer-approval link that has aged past its `expiresAt`. 410 Gone, not
+ *  404: the link *was* real, and that distinction is what tells the customer
+ *  the workflow is closed, not that the URL was mistyped. */
+export const linkExpired = (message = 'This approval link has expired.') =>
+  new ApiError('link_expired', message)
+
+/** A customer-approval link that has already been consumed by a prior `/sign`.
+ *  Distinct from `link_expired` because the page renders a different state
+ *  ("Already approved" vs "Link expired, ask for a fresh one"). */
+export const linkUsed = (message = 'This approval link has already been used.') =>
+  new ApiError('link_used', message)

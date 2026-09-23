@@ -208,6 +208,22 @@ List endpoints return a bare JSON array of row objects. Detail endpoints return 
 | GET | `/jobs` | `jobcards` | id, cust, veh, svc, st, pr | id, cust, veh | `GET /jobs/:id` |
 | GET | `/appointments` | `appointments` | time, cust, veh, plate, svc, status, bay, tech, mins | cust, veh, plate, tech | — |
 | GET | `/estimates` | `estimates` | id, cust, veh, amount, status | id, cust, veh | `GET /estimates/:id` |
+| POST | `/estimates/:id/issue-approval-link` | `estimates` | — | — | mints a single-use 24h customer-approval link |
+| POST | `/estimates/:id/revoke-approval-link` | `estimates` | — | — | kills the active link, body `{ reason }` |
+
+#### Customer-approval (public)
+
+| Method | Path | Auth | Body | Result |
+|--------|------|------|------|--------|
+| GET | `/public/estimates/:token` | token in URL | — | `PublicEstimate` (estimate, lines, customer, vehicle, advisor, version, expiry) |
+| POST | `/public/estimates/:token/request-otp` | token in URL | — | `{ challengeId, expiresAt, destination }` — refuses 503 when SMS unconfigured |
+| POST | `/public/estimates/:token/verify-otp` | token in URL | `{ code }` | `{ verified: true, challengeId }` |
+| POST | `/public/estimates/:token/sign` | token in URL | `ApprovalLinkSign` | `PublicSignResult` (action + estimate status + evidence id) |
+
+The token in the URL is the entire authentication surface. The server hashes it
+(SHA-256) and looks the row up by hash; only the customer who received the SMS
+or email knows the plaintext. Outcomes are 410 Gone for expired or already-used
+links (`link_expired`, `link_used`) and 404 for an unknown token (`not_found`).
 
 #### Finance
 

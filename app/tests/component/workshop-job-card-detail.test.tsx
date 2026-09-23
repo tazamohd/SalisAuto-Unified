@@ -42,6 +42,14 @@ describe('JobCardDetail — desktop', () => {
     expect(screen.queryByText(/1,546\.75/)).not.toBeInTheDocument()
   })
 
+  it('shows no stage-timeline panel when the audit-trail API is not connected', async () => {
+    // The timeline reads `GET /jobs/:id/history`; the fixture build has no
+    // trail, so the panel is absent rather than invented from the row.
+    renderWithProviders(<JobCardDetail />, { route: '/job-card-detail' })
+    await screen.findByRole('heading', { level: 1, name: FIRST.id })
+    expect(screen.queryByText('Stage Timeline')).toBeNull()
+  })
+
   it('offers a route back when the id matches no record', async () => {
     renderWithProviders(<JobCardDetail />, { route: '/job-card-detail?id=NOPE-0000' })
     expect(await screen.findByText('Job card not found')).toBeInTheDocument()

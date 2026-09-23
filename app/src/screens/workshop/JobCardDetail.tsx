@@ -17,8 +17,10 @@ import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useUndoableDelete, type RowOf } from '@/data/useCollection'
+import { history } from '@/data/repository'
 import { MenuAction, StageActionBar, StageRail, WORKSHOP_CRUMBS } from './StageFrame'
 import { StageNotice, stageBusy } from './StageNotice'
+import { JobStageTimeline } from './JobStageTimeline'
 import { useJobStage } from './useJobStage'
 import { STAGE_LABELS, nextStageOf, railIndexFor, railLabelFor, type JobRow } from './stages'
 
@@ -249,8 +251,13 @@ export function JobCardDetail() {
               </div>
             </div>
 
-            <aside className="self-start lg:sticky lg:top-6">
+            <aside className="flex flex-col gap-6 self-start lg:sticky lg:top-6">
               <CostSummary invoice={invoice} />
+              {/* The stage timeline — actor, timestamp and the status the
+                  record carried afterwards — straight from the audit trail the
+                  server maintains. Live only: a fixture row has no trail, and
+                  the rail above already says everything it can prove. */}
+              <JobStageTimeline jobRef={job._id ?? job.id} />
             </aside>
           </div>
         )
@@ -325,6 +332,7 @@ function MobileLayout({
       <ServicesPanel job={job} />
       <PartsPanel lines={lines} loading={linesLoading} invoice={invoice} />
       <CostSummary invoice={invoice} />
+      <StageTimelinePanel jobRef={job._id ?? job.id} />
 
       {hideContact || !customer ? null : (
         <Card className="flex flex-col gap-1 rounded-xl p-3.5">
@@ -580,13 +588,26 @@ function PartsPanel({
   )
 }
 
+/** The stage timeline as a panel: who moved the card, when, and what the
+ *  record said afterwards — the audit trail the server maintains, read through
+ *  `GET /jobs/:id/history`. Absent entirely on the fixture build, where there
+ *  is no trail to show and the stage rail above says what the row can prove. */
+function StageTimelinePanel({ jobRef }: { jobRef: string | undefined }) {
+  const { t } = usePreferences()
+  if (!history) return null
+  return (
+    <Panel icon="History" title={t('Stage Timeline')}>
+      <JobStageTimeline jobRef={jobRef} />
+    </Panel>
+  )
+}
+
 /** The money, exactly as the server computed it.
  *
  *  The design splits the total into parts and labour. Deriving that split in
  *  the browser would be a frontend financial calculation, which Part 5b forbids
  *  — `invoices` exposes subtotal, tax and total, so those are the three rows. */
-function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?: string }) {
-  const { t } = usePreferences()
+function CostSummary({ invoice, className }: { invoice?: InvoiceRow; className?: string }) {  const { t } = usePreferences()
 
   if (!invoice) {
     return (

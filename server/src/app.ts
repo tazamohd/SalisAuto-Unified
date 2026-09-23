@@ -13,6 +13,7 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { ApiError } from './http/errors'
 import { loggerOptions } from './logger'
 import { registerApprovalRoutes } from './routes/approvals'
+import { registerApprovalLinkRoutes } from './routes/approval-links'
 import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
@@ -30,6 +31,7 @@ import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
+import { registerPublicApprovalRoutes } from './routes/public-approval'
 import { registerPublicRoutes } from './routes/public'
 import { registerWorkshopRoutes } from './routes/workshop'
 import { registerWorkshopReportRoutes } from './routes/workshop-reports'
@@ -38,6 +40,7 @@ import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './au
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
+import { startApprovalReminderScheduler, type ApprovalReminderScheduler } from './jobs/approval-link-reminders'
 import type { Database } from './db/client'
 import type { Env } from './env'
 
@@ -46,8 +49,24 @@ import type { Env } from './env'
  *  The authentication routes are the other entry: `isPublicAuthPath` keeps that
  *  list beside the handlers it describes rather than duplicating it here, where
  *  the two copies would drift. Everything else — including `/auth/me` and the
- *  device list — is authenticated by default. */
-const PUBLIC_PATHS = new Set(['/health', '/ready', '/api/v1/public/leads'])
+ *  device list — is authenticated by default.
+ *
+ *  Customer-approval links live under `/public/estimates/:token/*`. The token
+ *  itself is the authentication surface — a 256-bit bearer; RLS narrows the
+ *  link table to lookups by hash (`0014_approval_links.sql`). The auth hook
+ *  skips the entire prefix; the route validates the token. */
+const PUBLIC_PATHS = new Set([
+  '/health',
+  '/ready',
+  '/api/v1/public/leads',
+])
+
+/** Prefixes that are public regardless of the path that follows. Approval links
+ *  share this: `/public/estimates/:token/request-otp`, `/verify-otp`, `/sign`
+ *  all live under the same prefix and are matched here. The token route
+ *  validates the hash; the prefix being public only avoids an unauthenticated
+ *  401 before the route runs. */
+const PUBLIC_PREFIXES = ['/api/v1/public/estimates/']
 
 const API_PREFIX = '/api/v1'
 
@@ -233,6 +252,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
+    if (PUBLIC_PREFIXES.some((prefix) => path.startsWith(prefix))) return
     if (isPublicAuthPath(path, API_PREFIX)) return
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
   })
@@ -354,6 +374,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerInvoiceRoutes(api, { db: deps.db })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerEstimateRoutes(api, { db: deps.db })
+      registerApprovalLinkRoutes(api, {
+        db: deps.db,
+        publicUrlBase: deps.env.APPROVAL_LINK_URL_BASE,
+      })
       registerWorkshopRoutes(api, { db: deps.db })
       registerHistoryRoutes(api, { db: deps.db })
       registerApprovalRoutes(api, { db: deps.db })
@@ -370,9 +394,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerProcurementRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      registerPublicApprovalRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
+
+  /* Customer-approval link reminder worker. Started only when the transport
+   *  supports `notify`; the unconfigured default skips the schedule rather
+   *  than pretending reminders are going out (§40). The handle is closed on
+   *  app shutdown so a graceful exit does not leave the interval running. */
+  let reminderScheduler: ApprovalReminderScheduler | null = null
+  if (typeof auth.transport.notify === 'function') {
+    reminderScheduler = startApprovalReminderScheduler({
+      db: deps.db,
+      transport: auth.transport,
+      log: app.log,
+    })
+    app.addHook('onClose', async () => {
+      reminderScheduler?.stop()
+    })
+  }
 
   return app
 }
