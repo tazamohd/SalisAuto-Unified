@@ -48,6 +48,7 @@ import gmbRoutes from "./gmb";
 import trainingRoutes from "./training";
 import supportTicketRoutes from "./support-tickets";
 import vehicleTrackingRoutes from "./vehicle-tracking";
+import { publicPortalRoutes } from "./public-portal.routes";
 import lprRoutes from "./lpr";
 import serviceReminderRoutes from "./service-reminders";
 import serviceReminderTemplateRoutes from "./service-reminder-templates";
@@ -273,6 +274,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Job card read routes
   app.use("/api", jobCardRoutes);
   console.log("Job Card Routes Loaded");
+
+  /* Customer OTP portal. Mounted here, inside the security floor, rather than
+     immediately after setupAuth: the floor's default-deny lets it through via the
+     /api/public-portal/ entry in PUBLIC_ROUTES, so the portal stays subject to CSRF,
+     tenant scoping and the rest instead of side-stepping them. It still needs the
+     session middleware setupAuth installs — the OTP challenge and the verified job
+     both live in the session. */
+  app.use("/api", publicPortalRoutes);
+  console.log("Public Portal (OTP) Routes Loaded");
 
   // Estimates (reads, writes, stats, conversions) — extracted from the monolith
   app.use("/api", estimateRoutes);
