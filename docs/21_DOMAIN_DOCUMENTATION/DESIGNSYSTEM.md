@@ -144,7 +144,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-094 | `/technician-portal-documentation` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-095 | `/technician-portal-profile` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-096 | `/technician-portal-attendance` | app | **mock** | — | — | yes | PARTIAL | yes |
-| F-097 | `/technician-portal-guides` | app | **mock** | — | — | yes | PARTIAL | yes |
+| F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-098 | `/technician-portal-software` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-099 | `/technician-management` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-101 | `/technician-performance` | app | **mock** | — | — | yes | verified | yes |
@@ -247,8 +247,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **146 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **126 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **145 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **125 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

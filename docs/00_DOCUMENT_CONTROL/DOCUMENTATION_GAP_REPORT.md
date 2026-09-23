@@ -27,8 +27,8 @@ This report exists to be read before anything else in the set is relied on. It i
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 185 of 436 |
-| Test suites catalogued | 252 containing 2654 cases |
+| Screens wired to the live API | 186 of 436 |
+| Test suites catalogued | 253 containing 2657 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -126,13 +126,13 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-24; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-09-23; 4 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 44 |
-| `project-control/BASELINE.json` | 2026-09-03 | 21 |
-| `project-control/RISK_REGISTER.json` | 2026-09-18 | 6 |
+| `project-control/DEPENDENCIES.json` | 2026-08-11 | 43 |
+| `project-control/BASELINE.json` | 2026-09-03 | 20 |
+| `project-control/RISK_REGISTER.json` | 2026-09-18 | 5 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 4 |
 
 _No cross-register contradictions detected._
