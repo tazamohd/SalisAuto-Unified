@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22",
+  "generatedAt": "2026-09-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 236,
-    "cases": 2571,
+    "suites": 238,
+    "cases": 2588,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 226,
-      "UNIT_OR_API": 1448,
+      "UNIT_OR_API": 1465,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2531,6 +2531,28 @@
         "supports different side positions"
       ],
       "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
+      "file": "app/tests/component/retained-earnings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Retained Earnings"
+      ],
+      "cases": [
+        "renders the years the server returned, and no others",
+        "shows the server figures, not a client re-sum",
+        "never renders any of the fabricated balances, net income or dividends",
+        "offers no dividends column and no growth figure",
+        "states why no retained-earnings balance is shown",
+        "labels the cumulative figure as undated rather than as a fiscal year",
+        "renders an empty state, not a zero-filled history, when the ledger has no postings",
+        "keeps the honest aggregate gap on a build with no API"
+      ],
+      "caseCount": 8,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -6878,6 +6900,39 @@
       "touchesRoles": [
         "accountant",
         "procurement"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
+      "file": "server/tests/net-income-by-year.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /accounting/reports/net-income-by-year"
+      ],
+      "cases": [
+        "reports no years at all when the ledger has no postings",
+        "says retained earnings, dividends and period closes are not tracked",
+        "computes revenue less expense for the year an entry is dated in",
+        "nets a contra posting off rather than counting it as income",
+        "ignores a draft entry, so a draft-only year is not reported",
+        "narrows to a requested range",
+        "rejects a malformed date rather than ignoring the filter",
+        "never counts another organization's postings",
+        "refuses a role without accounting view, and an unauthenticated caller"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [
+        "/api/v1/accounting/reports/trial-balance",
+        "/api/v1/accounting/reports/net-income-by-year"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "test",
+        "technician",
+        "frontdesk",
+        "parts"
       ]
     },
     {

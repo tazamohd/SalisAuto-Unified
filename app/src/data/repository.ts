@@ -1818,6 +1818,41 @@ export interface TrialBalance {
   }
 }
 
+/** `GET /accounting/reports/net-income-by-year` — net income per fiscal year,
+ *  computed in SQL from the posted ledger (BLK-004, F-160).
+ *
+ *  One year, one row: revenue less expense over the journal entries *dated*
+ *  inside that year, counting only posted ones. Revenue is credit-less-debit
+ *  and expense is debit-less-credit on their own accounts, so a contra posting
+ *  nets off rather than reading as income.
+ *
+ *  The three `*Tracked` flags are the point of the shape. Retained earnings
+ *  itself, dividends, and period closes are **not** modelled anywhere in the
+ *  schema — there is no retained-earnings account in the chart of accounts, no
+ *  distributions table, and no period-close entries — so the server says so
+ *  explicitly rather than returning zeros a screen would render as facts. A
+ *  client must show the gap, not a balance. */
+export interface NetIncomeYear {
+  year: number
+  revenueHalalas: number
+  expenseHalalas: number
+  /** `revenueHalalas - expenseHalalas`, as the server computed it. */
+  netIncomeHalalas: number
+  /** Posted entries behind the figure, so a reader can see it is not empty. */
+  entryCount: number
+}
+
+export interface NetIncomeByYear {
+  range: { from: string | null; to: string | null }
+  years: NetIncomeYear[]
+  /** False because no retained-earnings account exists, not because it is zero. */
+  retainedEarningsTracked: boolean
+  /** False because no dividends or distributions table exists. */
+  dividendsTracked: boolean
+  /** False because the ledger has no period-close entries. */
+  periodClosesTracked: boolean
+}
+
 /** The financial aggregates the server computes and the client only displays
  *  (§A10). Not a `Collection` — an aggregate has no row identity and no writes —
  *  so it lives beside the repository rather than inside it, and there is no mock
@@ -1827,6 +1862,7 @@ export interface FinanceReportsApi {
   invoicesSummary(query?: ReportRange & { status?: string }): Promise<InvoiceSummary>
   taxReturn(query?: ReportRange): Promise<TaxReturn>
   trialBalance(): Promise<TrialBalance>
+  netIncomeByYear(query?: ReportRange): Promise<NetIncomeByYear>
 }
 
 function reportUrl(
@@ -1859,6 +1895,14 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
     },
     async trialBalance() {
       return request<TrialBalance>(reportUrl(baseUrl, 'accounting/reports/trial-balance'))
+    },
+    async netIncomeByYear(query = {}) {
+      return request<NetIncomeByYear>(
+        reportUrl(baseUrl, 'accounting/reports/net-income-by-year', {
+          from: query.from,
+          to: query.to,
+        }),
+      )
     },
   }
 }
