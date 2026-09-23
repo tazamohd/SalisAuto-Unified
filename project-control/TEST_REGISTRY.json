@@ -12,13 +12,13 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 252,
-    "cases": 2653,
+    "cases": 2654,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 227,
+      "SECURITY": 228,
       "UNIT_OR_API": 1529,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
@@ -5574,6 +5574,7 @@
         "confines grant letters to the declared Action union",
         "gates every mapped screen on its module and lets no role past the module check",
         "confines a self-scoped role to its portal, whatever the matrix grants it",
+        "gates Productivity on hr, and keeps it shut to the roles without that grant",
         "leaves the ungated screens open to all 14 roles, and none of them is module-mapped",
         "opens an unmapped screen rather than closing it",
         "denies the operational screens to the roles the matrix excludes",
@@ -5626,7 +5627,7 @@
         "preserves group ordering from the source nav",
         "never duplicates a nav item within a role"
       ],
-      "caseCount": 60,
+      "caseCount": 61,
       "touchesPaths": [
         "/super-admin",
         "/roles-permissions",
@@ -5639,12 +5640,12 @@
         "superadmin",
         "customer",
         "technician",
+        "hr",
         "accountant",
         "advisor",
         "test",
         "manager",
         "supplier",
-        "hr",
         "procurement",
         "qc",
         "frontdesk",
