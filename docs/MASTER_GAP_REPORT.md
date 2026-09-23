@@ -8,19 +8,19 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-004 | CRITICAL | 3 rendered capabilities are mock-only | 05 | W2 |
-| BLK-013 | HIGH | 127 rendered capabilities have no backend collection yet | 05 | W3 |
+| BLK-004 | CRITICAL | 6 rendered capabilities are mock-only | 05 | W2 |
+| BLK-013 | HIGH | 123 rendered capabilities have no backend collection yet | 05 | W3 |
 
 ## Flags across the inventory
 
 | Flag | Count | Meaning |
 |---|---|---|
-| ARABIC_MISSING | 310 | Arabic not certified: an untranslated key, or keys built dynamically |
-| TABLET_MISSING | 307 | no md:/lg: layout in the source — nothing written for 768–1024 |
+| ARABIC_MISSING | 314 | Arabic not certified: an untranslated key, or keys built dynamically |
+| TABLET_MISSING | 305 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | NO_RBAC_MODULE | 167 | no RBAC module maps to this screen |
-| NO_BACKEND | 127 | shows the honest gap state: no collection exists yet for it to read |
+| NO_BACKEND | 123 | shows the honest gap state: no collection exists yet for it to read |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
-| MOCK_ONLY | 3 | renders, but from fixtures rather than an API |
+| MOCK_ONLY | 6 | renders, but from fixtures rather than an API |
 | DUPLICATE | 2 | two entries claim one route |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |

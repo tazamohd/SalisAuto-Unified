@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 74 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 79 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -83,6 +83,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/branches/:id` | dashboard:v | generated | — | **0** |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | **0** |
 | GET | `/api/v1/branches/export` | dashboard:x | generated | — | **0** |
+| GET | `/api/v1/dashboard-widgets` | dashboard:v | generated | — | 1 |
+| GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | generated | — | **0** |
+| GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | **0** |
+| PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | **0** |
+| GET | `/api/v1/dashboard-widgets/export` | dashboard:x | generated | — | **0** |
 | GET | `/api/v1/integrations` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | **0** |
@@ -194,7 +199,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **24 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **54 of 74 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **58 of 79 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **20 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
@@ -204,7 +209,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/organization.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/dashboard-widgets.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

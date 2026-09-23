@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 84,
-    "tenantScoped": 79,
-    "branchScoped": 77,
-    "softDelete": 77,
-    "versioned": 77,
-    "audited": 76,
+    "entities": 85,
+    "tenantScoped": 80,
+    "branchScoped": 78,
+    "softDelete": 78,
+    "versioned": 78,
+    "audited": 77,
     "withMoneyColumns": 36,
-    "rlsEnabled": 80,
-    "columns": 1450
+    "rlsEnabled": 81,
+    "columns": 1462
   },
   "entities": [
     {
@@ -277,6 +277,7 @@
         "REL-EQUIPMENT-WARRANTIES-ORG-ID",
         "REL-WAREHOUSE-ZONES-ORG-ID",
         "REL-NOTIFICATIONS-ORG-ID",
+        "REL-DASHBOARD-WIDGET-PREFS-ORG-ID",
         "REL-PARTS-NETWORK-MEMBERS-ORG-ID",
         "REL-PARTS-NETWORK-REQUESTS-ORG-ID",
         "REL-PARTS-NETWORK-QUOTATIONS-ORG-ID",
@@ -606,6 +607,7 @@
         "REL-EQUIPMENT-WARRANTIES-BRANCH-ID",
         "REL-WAREHOUSE-ZONES-BRANCH-ID",
         "REL-NOTIFICATIONS-BRANCH-ID",
+        "REL-DASHBOARD-WIDGET-PREFS-BRANCH-ID",
         "REL-PARTS-NETWORK-MEMBERS-BRANCH-ID",
         "REL-PARTS-NETWORK-REQUESTS-BRANCH-ID",
         "REL-PARTS-NETWORK-QUOTATIONS-BRANCH-ID",
@@ -16991,6 +16993,235 @@
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS"
       ]
+    },
+    {
+      "id": "ENT-DASHBOARD-WIDGET-PREFS",
+      "property": "dashboardWidgetPrefs",
+      "table": "dashboard_widget_prefs",
+      "description": "Dashboard Widgets (BLK-004). `DashboardWidgets.tsx` showed nine hand-picked widgets with a hardcoded `enabled` flag and `position` — neither read from anywhere, so every org saw the same fabricated layout. The widget catalog itself (name, description, icon, size, category) is static product content, the same way the workshop service picker's categories are — there is no per-org invention to make there. What was actually missing was a place to record which widgets *this* org has turned off and in what order, so this is that: one row per (org, widget key) an org has customized, `enabled`/`position` writable through the generic router. A widget with no row here shows the catalog's own default (enabled, catalog order) — an honest \"not customized yet\" default, not a fabricated stored value.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "widgetKey",
+          "column": "widget_key",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "enabled",
+          "column": "enabled",
+          "type": "boolean",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "true",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "position",
+          "column": "position",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "dashboard_widget_prefs_org_widget_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "widgetKey"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": "dashboardWidgets",
+      "relationshipsOut": [
+        "REL-DASHBOARD-WIDGET-PREFS-ORG-ID",
+        "REL-DASHBOARD-WIDGET-PREFS-BRANCH-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
     },
     {
       "id": "ENT-PARTS-NETWORK-MEMBERS",
