@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 247,
-    "cases": 2622,
+    "cases": 2623,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1498,
+      "UNIT_OR_API": 1499,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -4969,10 +4969,11 @@
         "fixture: reads nothing at all rather than showing hand-picked values",
         "live: shows the real organization name and language, not the old fixed values",
         "live: shows the real enforced security fields, not the fabricated 2FA/policy trio",
+        "live: reflects the real single notifications opt-in, not a fabricated channel",
         "live: a failed organization read is an error state, never a substituted name",
         "live: a failed security read is an error state, never a substituted policy"
       ],
-      "caseCount": 5,
+      "caseCount": 6,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
