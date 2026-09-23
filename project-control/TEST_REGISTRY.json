@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 248,
-    "cases": 2627,
+    "suites": 249,
+    "cases": 2629,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1503,
+      "UNIT_OR_API": 1505,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2852,6 +2852,24 @@
       "touchesPaths": [],
       "touchesRoles": [
         "hr",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-INSPECTIONS-TEST-TSX",
+      "file": "app/tests/component/vehicle-inspections.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VehicleInspections (fixture build)"
+      ],
+      "cases": [
+        "lists a real finding against the real vehicle its job belongs to",
+        "counts failed and unsafe findings in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
         "technician"
       ]
     },
