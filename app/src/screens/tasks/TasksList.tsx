@@ -39,36 +39,25 @@ import { rowId } from '../registry/writes'
  *  with a status that is not done. It is computed here from real rows rather
  *  than stored, so it cannot drift from the dates beside it.
  *
- *  ### A field-name mismatch this screen has to survive
+ *  ### On `assigned` and `due`
  *
- *  `crm_tasks` stores `assigned_to` and `due_date`, so the API returns
- *  `assignedTo` and `dueDate`. The app's fixture for this collection
- *  (`generated/tables.ts`, ported from the design bundle) instead carries
- *  `assigned` and `due`, and the collection's *type* is derived from that
- *  fixture — so TypeScript describes the fixture's shape, not the server's.
+ *  `crm_tasks` stores `assigned_to` and `due_date`, but the API does not serve
+ *  those names: `registry.ts`'s `present()` for this collection projects them as
+ *  `assigned` and `due`, running the date through `dateUS` on the way out. The
+ *  design fixture uses the same two names, so the fixture and the API agree and
+ *  a screen reads one spelling either way.
  *
- *  `taskAssignee`/`taskDue` below read whichever spelling the build actually
- *  provides. That is not a fudge: on a fixture build the data really is
- *  `assigned`, and on a live build it really is `assignedTo`. **Two sibling
- *  screens — `crm/Crm.tsx` and `crm/CRMCalendar.tsx` — read only the fixture
- *  spelling, so both render an empty assignee and due date against a real
- *  server.** That is a pre-existing defect in code this change does not own;
- *  it is reported rather than fixed here, because the honest repair is to
- *  reconcile the fixture with the schema for every consumer at once. */
+ *  This screen briefly carried an `assignedTo ?? assigned` fallback, added on
+ *  the mistaken belief that the API sent the column names. It never fired, and
+ *  it is gone.
+ *
+ *  What does matter is that both fields arrive as the **empty string** rather
+ *  than null when unset — `assigned: row.assignedTo ?? ''` and `dateUS(null)`
+ *  returning `''`. So the fallbacks below test truthiness, not nullishness: `??`
+ *  would pass `''` straight through and print an empty cell where the reader
+ *  needs "Unassigned". */
 
 type CrmTask = RowOf<'crmTasks'>
-
-/** The server's `assignedTo`, or the fixture's `assigned`. See the note above. */
-function taskAssignee(task: CrmTask): string | null {
-  const row = task as unknown as { assignedTo?: string | null; assigned?: string | null }
-  return row.assignedTo ?? row.assigned ?? null
-}
-
-/** The server's `dueDate` (`YYYY-MM-DD`), or the fixture's `due` ("Jul 23, 2026"). */
-function taskDue(task: CrmTask): string | null {
-  const row = task as unknown as { dueDate?: string | null; due?: string | null }
-  return row.dueDate ?? row.due ?? null
-}
 
 /** `priority` and `status` are stored lowercase (`medium`, `in_progress`), and
  *  the fixture agrees. Labels live here; the values stay the server's. */
@@ -110,7 +99,7 @@ const neutral = { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' }
  *  a date nothing could read. */
 function isOverdue(task: CrmTask, today: number): boolean {
   if (task.status === 'done' || task.status === 'cancelled') return false
-  const raw = taskDue(task)
+  const raw = task.due
   if (!raw) return false
   const parsed = Date.parse(raw)
   return Number.isFinite(parsed) && parsed < today
@@ -126,7 +115,7 @@ export function TasksList() {
     const query = search.trim().toLowerCase()
     if (!query) return tasks
     return tasks.filter((task) => {
-      const assignee = taskAssignee(task) ?? ''
+      const assignee = task.assigned
       return (
         task.title.toLowerCase().includes(query) ||
         assignee.toLowerCase().includes(query) ||
@@ -162,7 +151,7 @@ export function TasksList() {
 
   const columns: Column<CrmTask>[] = [
     { header: 'Task', cell: (task) => <span className="font-medium text-heading">{task.title}</span> },
-    { header: 'Assignee', cell: (task) => taskAssignee(task) ?? <span className="text-muted">{t('Unassigned')}</span> },
+    { header: 'Assignee', cell: (task) => task.assigned || <span className="text-muted">{t('Unassigned')}</span> },
     {
       header: 'Priority',
       cell: (task) => {
@@ -174,7 +163,7 @@ export function TasksList() {
         )
       },
     },
-    { header: 'Due Date', cell: (task) => taskDue(task) ?? <span className="text-muted">{t('No due date')}</span> },
+    { header: 'Due Date', cell: (task) => task.due || <span className="text-muted">{t('No due date')}</span> },
     {
       header: 'Status',
       cell: (task) => {
@@ -240,7 +229,7 @@ export function TasksList() {
                     </span>
                     <div>
                       <p className="text-[13px] font-semibold text-heading">{task.title}</p>
-                      <p className="text-xs text-muted">{taskAssignee(task) ?? t('Unassigned')}</p>
+                      <p className="text-xs text-muted">{task.assigned || t('Unassigned')}</p>
                     </div>
                   </div>
                 }
@@ -250,7 +239,7 @@ export function TasksList() {
                   </Badge>
                 }
               />
-              <MobileCardRow label={t('Due')} value={taskDue(task) ?? t('No due date')} />
+              <MobileCardRow label={t('Due')} value={task.due || t('No due date')} />
               <MobileCardRow
                 label={t('Status')}
                 value={
