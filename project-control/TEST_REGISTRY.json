@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 245,
-    "cases": 2618,
+    "suites": 246,
+    "cases": 2619,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1494,
+      "UNIT_OR_API": 1495,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1720,14 +1720,12 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "Tools",
-        "BarcodeScanner"
+        "Tools"
       ],
       "cases": [
-        "shows an honest gap rather than fabricated tool status",
-        "shows an honest gap rather than a fabricated scan history"
+        "shows an honest gap rather than fabricated tool status"
       ],
-      "caseCount": 2,
+      "caseCount": 1,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"

@@ -241,7 +241,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-228 | `/security-settings` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-229 | `/role-management` | app | yes | — | — | yes | verified | yes |
 | F-231 | `/task-management` | app | **mock** | — | — | yes | verified | yes |
-| F-232 | `/tools` | app | **mock** | — | — | — | PARTIAL | yes |
+| F-232 | `/tools` | app | **mock** | — | — | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | yes | yes | — | — | PARTIAL | yes |
 | F-234 | `/sms-integration` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-235 | `/sales-guide` | app | **mock** | — | — | yes | verified | yes |
