@@ -99,6 +99,32 @@ describe('RBAC data integrity', () => {
       expect(validModules.has(mod), `SCREEN_MODULE["${screen}"] = "${mod}" is not a valid module`).toBe(true)
     }
   })
+
+  /** F-230 Tasks (BLK-004). The screen reads `crmTasks`, which the server gates
+   *  on `crm:v`, so the screen is mapped to `crm` — otherwise a role without
+   *  that grant opens it and gets an error state from a 403. This pins the
+   *  narrowing from both sides: every role that can see it, and every role that
+   *  now cannot. */
+  it('gates Tasks on crm, matching the collection its read is gated on', () => {
+    expect(SCREEN_MODULE['Tasks']).toBe('crm')
+
+    for (const role of ['owner', 'superadmin', 'manager', 'advisor', 'callcenter', 'test'] as const) {
+      expect(can('crm', 'v', role), `${role} should reach Tasks`).toBe(true)
+    }
+    for (const role of [
+      'technician',
+      'qc',
+      'parts',
+      'accountant',
+      'hr',
+      'frontdesk',
+      'procurement',
+      'supplier',
+      'customer',
+    ] as const) {
+      expect(can('crm', 'v', role), `${role} should not reach Tasks`).toBe(false)
+    }
+  })
 })
 
 // ---------------------------------------------------------------------------

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 236,
-    "cases": 2571,
+    "suites": 237,
+    "cases": 2579,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 226,
-      "UNIT_OR_API": 1448,
+      "SECURITY": 227,
+      "UNIT_OR_API": 1455,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2615,6 +2615,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TASKS-LIST-TEST-TSX",
+      "file": "app/tests/component/tasks-list.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tasks list"
+      ],
+      "cases": [
+        "renders the rows the collection returned",
+        "never renders any of the fabricated tasks or staff names",
+        "derives each KPI from the rows, not from a literal",
+        "offers no \"Completed Today\" count, because nothing records a completion time",
+        "does not call an unreadable or missing due date overdue",
+        "reads the fixture field spelling too, so a no-API build still shows assignee and due date",
+        "shows an empty state rather than invented rows when there are no tasks"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
       "file": "app/tests/component/technician-leaderboards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4519,6 +4540,7 @@
         "permission strings contain only valid action characters (v, c, e, d, x, a)",
         "every role mentioned in PERMS is a valid role id",
         "every module in SCREEN_MODULE values is a valid module",
+        "gates Tasks on crm, matching the collection its read is gated on",
         "${roleId} CAN ${action} on ${mod}",
         "${roleId} CANNOT ${action} on ${mod}",
         "returns false for an unknown module",
@@ -4574,7 +4596,7 @@
         "customer holds exactly the modules its portal reads, and nothing more",
         "audit module is limited to owner, manager, accountant, superadmin — and the test account"
       ],
-      "caseCount": 62,
+      "caseCount": 63,
       "touchesPaths": [
         "/dashboard",
         "/super-admin",

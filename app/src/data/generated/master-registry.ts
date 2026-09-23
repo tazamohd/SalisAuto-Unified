@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-19'
+export const REGISTRY_GENERATED_AT = '2026-09-23'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -9585,7 +9585,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/tasks",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "crm",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -9593,9 +9593,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,
