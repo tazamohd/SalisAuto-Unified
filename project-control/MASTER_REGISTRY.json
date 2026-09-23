@@ -21,7 +21,7 @@
     "hasErrorState": 169,
     "hasEmptyState": 275,
     "tabletVerified": 4,
-    "arabicVerified": 126,
+    "arabicVerified": 122,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -15328,9 +15328,9 @@
       "purpose": "Voice recognition configuration and training",
       "desktop": "DONE",
       "tablet": "MISSING",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
       "emptyState": "DONE",
@@ -15367,6 +15367,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
+        "ARABIC_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -15399,9 +15400,9 @@
       "purpose": "Voice-activated hands-free workshop controls",
       "desktop": "DONE",
       "tablet": "MISSING",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "mobile": "DONE",
+      "responsive": "DONE",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
       "emptyState": "DONE",
@@ -15438,6 +15439,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
+        "ARABIC_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -19736,10 +19738,10 @@
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
-      "emptyState": "DONE",
+      "emptyState": "MISSING",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -19773,7 +19775,8 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "NO_BACKEND",
+        "ARABIC_MISSING",
+        "MOCK_ONLY",
         "NO_RBAC_MODULE"
       ]
     },
@@ -28979,7 +28982,7 @@
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -29014,7 +29017,7 @@
       "flags": [
         "TABLET_MISSING",
         "ARABIC_MISSING",
-        "MOCK_ONLY",
+        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29045,7 +29048,7 @@
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
-      "emptyState": "MISSING",
+      "emptyState": "DONE",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -29080,7 +29083,7 @@
       "flags": [
         "TABLET_MISSING",
         "ARABIC_MISSING",
-        "MOCK_ONLY",
+        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29577,10 +29580,10 @@
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
-      "emptyState": "DONE",
+      "emptyState": "MISSING",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -29614,7 +29617,8 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "NO_BACKEND",
+        "ARABIC_MISSING",
+        "MOCK_ONLY",
         "NO_RBAC_MODULE"
       ]
     },
