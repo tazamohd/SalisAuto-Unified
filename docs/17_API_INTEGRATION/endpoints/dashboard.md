@@ -10,7 +10,7 @@
 
 # API — dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-09-23 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-23 · 18 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,11 @@
 | GET | `/api/v1/branches/:id` | dashboard:v | token | `branches` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/branches/export` | dashboard:x | token | `branches` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/dashboard-widgets` | dashboard:v | token | `dashboardWidgetPrefs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | token | `dashboardWidgetPrefs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | token | — | — | — | `server/src/routes/history.ts` |
+| PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | token | — | — | — | `server/src/routes/dashboard-widgets.ts` |
+| GET | `/api/v1/dashboard-widgets/export` | dashboard:x | token | `dashboardWidgetPrefs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/notifications` | dashboard:v | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/notifications` | dashboard:c | token | `notifications` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/notifications/:id` | dashboard:d | token | `notifications` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -34,5 +39,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | branches | `/branches` | `name`, `city` | `name`, `city`, `createdAt` | `isMain` | createdAt asc | read-only |
 | notifications | `/notifications` | `title`, `message` | `createdAt`, `severity`, `category`, `readAt` | `category`, `severity` | createdAt desc | yes |
+| dashboardWidgets | `/dashboard-widgets` | `widgetKey` | `position`, `widgetKey` | `enabled` | position asc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

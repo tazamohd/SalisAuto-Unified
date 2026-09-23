@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 212 relationships in the model, **78 are backed by a database foreign key** and **134 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 214 relationships in the model, **79 are backed by a database foreign key** and **135 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -168,6 +168,8 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-WAREHOUSE-ZONES-BRANCH-ID | `warehouse_zones` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-NOTIFICATIONS-ORG-ID | `notifications` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-NOTIFICATIONS-BRANCH-ID | `notifications` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-DASHBOARD-WIDGET-PREFS-ORG-ID | `dashboard_widget_prefs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DASHBOARD-WIDGET-PREFS-BRANCH-ID | `dashboard_widget_prefs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-PARTS-NETWORK-MEMBERS-ORG-ID | `parts_network_members` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-PARTS-NETWORK-MEMBERS-BRANCH-ID | `parts_network_members` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
 | REL-PARTS-NETWORK-MEMBERS-SUPPLIER-ID | `parts_network_members` | `supplier_id` | `suppliers` | many-to-one | optional | DECLARED (FK) | no |

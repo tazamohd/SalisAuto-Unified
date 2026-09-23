@@ -5363,6 +5363,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   // DataBackup.tsx and DataImportExport.tsx's honest GAP states (BLK-004).
   "Backup history has no data source yet": "لا يوجد مصدر بيانات لسجل النسخ الاحتياطي بعد",
   "Import / export history has no data source yet": "لا يوجد مصدر بيانات لسجل الاستيراد والتصدير بعد",
+  // DashboardWidgets.tsx's real per-org widget preferences (BLK-004).
+  "Could not update widget": "تعذر تحديث الأداة",
+  "Widget visibility can only be changed on a live deployment.": "لا يمكن تغيير ظهور الأداة إلا في نشر فعلي متصل بالخادم.",
   "Search notifications": "البحث في الإشعارات",
   "Info": "معلومة",
 

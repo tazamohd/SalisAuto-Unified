@@ -47,6 +47,7 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   expenses: '/accounting/expenses',
   equipmentWarranties: '/equipment-warranties',
   notifications: '/notifications',
+  dashboardWidgets: '/dashboard-widgets',
   partsNetworkMembers: '/parts-network/members',
   partsNetworkRequests: '/parts-network/requests',
   partsNetworkQuotations: '/parts-network/quotations',

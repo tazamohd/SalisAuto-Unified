@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 66 collections once. `server/src/routes/collections.ts` generates 358 endpoints from those descriptions — list, export, detail, and for the 32 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 67 collections once. `server/src/routes/collections.ts` generates 361 endpoints from those descriptions — list, export, detail, and for the 32 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 77 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 78 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -93,6 +93,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | loanRepayments | `/loan-repayments` | insurance | read-only | 1 | 5 | 2 |
 | equipmentWarranties | `/equipment-warranties` | accounting | yes | 3 | 5 | 2 |
 | notifications | `/notifications` | dashboard | yes | 2 | 4 | 2 |
+| dashboardWidgets | `/dashboard-widgets` | dashboard | read-only | 1 | 2 | 1 |
 | partsNetworkMembers | `/parts-network/members` | network | yes | 4 | 7 | 2 |
 | partsNetworkRequests | `/parts-network/requests` | network | yes | 5 | 7 | 4 |
 | partsNetworkQuotations | `/parts-network/quotations` | network | yes | 2 | 6 | 4 |

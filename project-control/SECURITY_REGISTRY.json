@@ -23,6 +23,7 @@
       "crm_tasks",
       "customer_feedback",
       "customers",
+      "dashboard_widget_prefs",
       "declined_jobs",
       "delivery_signoffs",
       "departments",
@@ -105,6 +106,7 @@
       "crm_tasks",
       "customer_feedback",
       "customers",
+      "dashboard_widget_prefs",
       "declined_jobs",
       "delivery_signoffs",
       "departments",
@@ -1072,6 +1074,33 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0026_training_lms.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "dashboard_widget_prefs",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "dashboard_widget_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "dashboard_widget_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
       }
     ],
     "triggers": [
@@ -1315,6 +1344,12 @@
         "table": "training_enrolments",
         "function": "bump_version",
         "file": "server/drizzle/0026_training_lms.sql"
+      },
+      {
+        "name": "dashboard_widget_prefs_bump_version",
+        "table": "dashboard_widget_prefs",
+        "function": "bump_version",
+        "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
       }
     ],
     "contextFunctions": [
@@ -1324,9 +1359,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 79,
-      "rlsEnabled": 80,
-      "forced": 80,
+      "tenantScopedTables": 80,
+      "rlsEnabled": 81,
+      "forced": 81,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1358,7 +1393,8 @@
       "server/drizzle/0024_parts_network.sql",
       "server/drizzle/0025_warehouse_zones.sql",
       "server/drizzle/0026_training_lms.sql",
-      "server/drizzle/0027_money_and_quantity_invariants.sql"
+      "server/drizzle/0027_money_and_quantity_invariants.sql",
+      "server/drizzle/0028_dashboard_widget_prefs.sql"
     ]
   },
   "authenticationSurface": [

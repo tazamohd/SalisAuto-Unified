@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-23
 
-Every column of every table, 1450 in total.
+Every column of every table, 1462 in total.
 
 ## `organizations`
 
@@ -1419,6 +1419,29 @@ Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice and s
 | --- | --- | --- |
 | `notifications_org_idx` | no | orgId, branchId, readAt |
 | `notifications_org_created_idx` | no | orgId, createdAt |
+
+## `dashboard_widget_prefs`
+
+Dashboard Widgets (BLK-004). `DashboardWidgets.tsx` showed nine hand-picked widgets with a hardcoded `enabled` flag and `position` — neither read from anywhere, so every org saw the same fabricated layout. The widget catalog itself (name, description, icon, size, category) is static product content, the same way the workshop service picker's categories are — there is no per-org invention to make there. What was actually missing was a place to record which widgets *this* org has turned off and in what order, so this is that: one row per (org, widget key) an org has customized, `enabled`/`position` writable through the generic router. A widget with no row here shows the catalog's own default (enabled, catalog order) — an honest "not customized yet" default, not a fabricated stored value.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `widget_key` | varchar(64) | NOT NULL | — | — | — |
+| `enabled` | boolean | NOT NULL | — | true | — |
+| `position` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
 
 ## `parts_network_members`
 
