@@ -21,7 +21,7 @@
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { chartOfAccounts, invoices, journalEntries } from '../db/schema'
+import { chartOfAccounts, invoices, journalEntries, journalLines } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -347,6 +347,108 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
           postedCount: num(journal?.posted_count),
           draftCount: num(journal?.draft_count),
         },
+      }
+    })
+  })
+
+  /* --------------------------- GET /accounting/reports/net-income-by-year
+   * Net income per fiscal year, from the posted ledger (BLK-004, F-160).
+   *
+   * This exists because `RetainedEarnings.tsx` rendered four invented fiscal
+   * years of opening balance, net income, dividends and closing balance. Of
+   * those four columns exactly one is computable from what this system
+   * records, and it is this one: revenue less expense over the entries dated
+   * inside each year.
+   *
+   * The arithmetic is deliberately the accounting definition rather than a
+   * stored figure. Each journal line is joined to its account's `type`, so a
+   * Revenue line's credit and an Expense line's debit are what drive the
+   * result; a contra posting on either side (a credit note landing as a debit
+   * to Revenue, a refunded expense as a credit) nets off correctly instead of
+   * being counted as income. Grouping is by the year of `entry_date`, the date
+   * the entry is *for*, not `created_at`, the date a row happened to be
+   * written.
+   *
+   * Only `status = 'posted'` counts, matching the trial balance's own roll-up:
+   * a draft entry has not hit the ledger, and treating one as income would
+   * report money the books have not recognised.
+   *
+   * **What this endpoint does not return, because nothing records it:**
+   * retained earnings itself. There is no retained-earnings account in the
+   * chart of accounts (the only Equity account is `3000 Owner's Equity`), no
+   * period-close table — the trial balance's own docstring notes its residual
+   * *is* the unclosed net income — and no dividends or distributions table
+   * anywhere in the schema. So an opening or closing retained-earnings balance
+   * per year cannot be derived, and this endpoint does not invent one. It
+   * reports the annual input to retained earnings and says so.
+   *
+   * Gated on `accounting:v`, like every other report here. */
+  app.get('/accounting/reports/net-income-by-year', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'accounting', 'v')
+    const range = parseRange(request)
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const parts: SQL[] = [
+        sql`${journalEntries.deletedAt} is null`,
+        sql`${journalLines.deletedAt} is null`,
+        sql`${journalEntries.status} = 'posted'`,
+        ...rangeOn(journalEntries.entryDate, range),
+      ]
+      const where = whereFrom(parts)
+
+      const yearRows = await rows<{
+        year: number
+        revenue: number
+        expense: number
+        entry_count: number
+      }>(tx, sql`
+        select
+          extract(year from ${journalEntries.entryDate})::int as year,
+          coalesce(sum(
+            case when ${chartOfAccounts.type} = 'Revenue'
+                 then ${journalLines.creditHalalas} - ${journalLines.debitHalalas}
+                 else 0 end
+          ), 0)::bigint as revenue,
+          coalesce(sum(
+            case when ${chartOfAccounts.type} = 'Expense'
+                 then ${journalLines.debitHalalas} - ${journalLines.creditHalalas}
+                 else 0 end
+          ), 0)::bigint as expense,
+          count(distinct ${journalEntries.id})::int as entry_count
+        from ${journalLines}
+        join ${journalEntries}
+          on ${journalEntries.id} = ${journalLines.journalEntryId}
+         and ${journalEntries.orgId} = ${journalLines.orgId}
+        join ${chartOfAccounts}
+          on ${chartOfAccounts.code} = ${journalLines.accountCode}
+         and ${chartOfAccounts.orgId} = ${journalLines.orgId}
+        where ${where}
+        group by 1
+        order by 1
+      `)
+
+      const years = yearRows.map((row) => {
+        const revenue = num(row.revenue)
+        const expense = num(row.expense)
+        return {
+          year: num(row.year),
+          revenueHalalas: revenue,
+          expenseHalalas: expense,
+          netIncomeHalalas: revenue - expense,
+          entryCount: num(row.entry_count),
+        }
+      })
+
+      return {
+        range,
+        years,
+        /* Said out loud so a client cannot read the absence of these columns as
+         * "they are zero". Each is false because the schema carries no place to
+         * record it, not because this tenant happens to have none. */
+        retainedEarningsTracked: false,
+        dividendsTracked: false,
+        periodClosesTracked: false,
       }
     })
   })

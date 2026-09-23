@@ -31,6 +31,12 @@ export const AGGREGATE_GAP = {
    *  no operating/investing/financing classification anywhere in the schema
    *  (`server/src/db/schema.ts`), so there is no cash-flow activity to sum. */
   cashFlow: 'GET /accounting/reports/cash-flow — no such endpoint exists, and no activity classification exists to compute it from',
+  /** Net income per fiscal year, from the posted ledger. Retained earnings
+   *  itself is deliberately not in this string: no retained-earnings account
+   *  exists in the chart of accounts, no dividends table exists, and the ledger
+   *  has no period closes, so no endpoint can return a retained-earnings
+   *  balance and this one does not pretend to (F-160). */
+  netIncome: 'GET /accounting/reports/net-income-by-year (revenue less expense per fiscal year, posted entries only)',
 } as const
 
 /* --------------------------------------------------------------- date range */
