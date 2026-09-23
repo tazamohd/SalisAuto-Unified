@@ -89,7 +89,7 @@ Permissions are enforced at three layers:
 
 ### 3.3 Module Count
 
-The platform has 32 RBAC modules: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, ai, admin, settings, audit, network.
+The platform has 32 RBAC modules: dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, aiadmin, admin, departments, settings, superadmin, audit, network.
 
 ## 4. Branch Management
 

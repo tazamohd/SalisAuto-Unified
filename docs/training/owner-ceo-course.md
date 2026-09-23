@@ -51,7 +51,7 @@ Upon completing this course, the Owner/CEO will be able to:
 
 ### 2.2 Key Concepts
 
-- **Dashboard Modules**: The owner role has access to all 32 RBAC modules (dashboard, jobcards, appointments, estimates, checkin, inspection, qc, delivery, customers, vehicles, feedback, invoices, payments, accounting, leads, opportunities, campaigns, admin, settings, auth, reports, analytics, parts, suppliers, hr, staff, fleet, ai)
+- **Dashboard Modules**: The owner role has access to all 32 RBAC modules (dashboard, jobcards, appointments, estimates, customers, vehicles, inventory, procurement, invoices, payments, accounting, hr, technicians, crm, callcenter, reports, approvals, kiosk, execreports, portaltech, portalcustomer, portalsupplier, portalprocure, insurance, ai, aiadmin, admin, departments, settings, superadmin, audit, network)
 - **KPI Categories**: Revenue, job throughput, customer satisfaction, technician utilization, parts turnover
 - **Branch Comparison**: Side-by-side metrics across all branches with drill-down capability
 - **Currency Display**: All monetary values stored as integer halalas, displayed as SAR with two decimal places
