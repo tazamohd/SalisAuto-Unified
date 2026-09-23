@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 245,
-    "cases": 2619,
+    "cases": 2618,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1495,
+      "UNIT_OR_API": 1494,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1832,6 +1832,24 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-BARCODE-SCANNER-TEST-TSX",
+      "file": "app/tests/component/barcode-scanner.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BarcodeScanner"
+      ],
+      "cases": [
+        "shows the honest gap naming the missing collection",
+        "no longer renders the invented scan log, KPIs or a scanner that does not exist"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CHARTS-TEST-TSX",
       "file": "app/tests/component/Charts.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2672,25 +2690,6 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-TASK-MANAGEMENT-TEST-TSX",
-      "file": "app/tests/component/task-management.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "TaskManagement (fixture build)"
-      ],
-      "cases": [
-        "places a real task in the column matching its real status",
-        "opens the real edit form on click and saves a status change for real",
-        "creates a new task for real through the New Task button"
-      ],
-      "caseCount": 3,
-      "touchesPaths": [],
-      "touchesRoles": [
-        "owner"
-      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-TASKS-LIST-TEST-TSX",
