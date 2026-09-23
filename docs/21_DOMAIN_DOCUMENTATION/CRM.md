@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 14 screens, 51 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 14 screens, 52 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -90,6 +90,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/crm/opportunities/export` | crm:x | generated | — | **0** |
+| GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:v | generated | — | 1 |
 | GET | `/api/v1/crm/segments/:id` | crm:v | generated | — | **0** |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | **0** |
@@ -103,8 +104,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/tasks/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/crm/tasks/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/crm/tasks/export` | crm:x | generated | — | **0** |
-| GET | `/api/v1/customer-feedback` | crm:v | generated | — | 5 |
-| POST | `/api/v1/customer-feedback` | crm:c | generated | — | 5 |
+| GET | `/api/v1/customer-feedback` | crm:v | generated | — | 6 |
+| POST | `/api/v1/customer-feedback` | crm:c | generated | — | 6 |
 | DELETE | `/api/v1/customer-feedback/:id` | crm:d | generated | — | **0** |
 | GET | `/api/v1/customer-feedback/:id` | crm:v | generated | — | **0** |
 | PATCH | `/api/v1/customer-feedback/:id` | crm:e | generated | — | **0** |
@@ -146,7 +147,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **2 of 14 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **40 of 51 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **40 of 52 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`crmTaskStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -157,7 +158,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts`, `server/src/routes/crm-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |
