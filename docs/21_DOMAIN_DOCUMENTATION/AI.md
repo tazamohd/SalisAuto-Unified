@@ -81,8 +81,8 @@ _No lifecycle in the contract belongs to this domain._
 | D-Neural-Network-Prediction | `/neural-network-prediction` | app | **mock** | — | — | yes | verified | yes |
 | D-PromptLibrary | `/prompt-library` | app | **mock** | — | — | yes | PARTIAL | yes |
 | D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | **mock** | — | — | yes | verified | yes |
-| D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | — | PARTIAL | yes |
-| D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | — | PARTIAL | yes |
+| D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | PARTIAL | yes |
+| D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | PARTIAL | yes |
 | D-WorkflowBuilder | `/workflow-builder` | app | **mock** | — | — | yes | PARTIAL | yes |
 
 ## Known gaps in this domain

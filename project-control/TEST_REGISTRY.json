@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 243,
-    "cases": 2612,
+    "suites": 244,
+    "cases": 2616,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1488,
+      "UNIT_OR_API": 1492,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2777,6 +2777,27 @@
       "touchesRoles": [
         "hr",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VOICE-SCREENS-TEST-TSX",
+      "file": "app/tests/component/voice-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VoiceCommands",
+        "VoiceCommandInterface"
+      ],
+      "cases": [
+        "shows the honest gap naming the missing collection",
+        "no longer renders the invented vocabulary, toggles or sensitivity slider",
+        "shows the honest gap naming the missing collection",
+        "no longer attributes invented transcripts to named staff"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
