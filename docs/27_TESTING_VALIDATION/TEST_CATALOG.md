@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-23
 
-245 spec files containing 2619 test cases.
+245 spec files containing 2618 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 168 | 1495 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 168 | 1494 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 227 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 54 | 677 |
-| app | 148 | 1565 |
+| app | 148 | 1564 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -101,6 +101,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 19 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/Badge.test.tsx` | UNIT_OR_API | 6 | — |
+| `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/Charts.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/Checklist.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/Chip.test.tsx` | UNIT_OR_API | 7 | — |
@@ -132,7 +133,6 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Select.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/States.test.tsx` | UNIT_OR_API | 13 | — |
 | `app/tests/component/Tabs.test.tsx` | UNIT_OR_API | 12 | — |
-| `app/tests/component/task-management.test.tsx` | UNIT_OR_API | 3 | owner |
 | `app/tests/component/tasks-list.test.tsx` | UNIT_OR_API | 8 | — |
 | `app/tests/component/technician-leaderboards.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/technician-my-jobs.test.tsx` | UNIT_OR_API | 2 | technician |
