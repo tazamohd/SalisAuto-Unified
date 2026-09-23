@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 242,
-    "cases": 2610,
+    "suites": 243,
+    "cases": 2612,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1486,
+      "UNIT_OR_API": 1488,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1657,6 +1657,25 @@
       "caseCount": 8,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-ADMIN-DATA-BACKUP-IMPORT-EXPORT-TEST-TSX",
+      "file": "app/tests/admin-data-backup-import-export.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DataBackup",
+        "DataImportExport"
+      ],
+      "cases": [
+        "shows an honest gap rather than a fabricated backup history",
+        "shows an honest gap rather than a fabricated operations log"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-ADMIN-PROFILE-DEMO-TEST-TSX",
