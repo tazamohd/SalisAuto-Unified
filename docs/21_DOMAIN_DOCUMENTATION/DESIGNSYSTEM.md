@@ -146,7 +146,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-096 | `/technician-portal-attendance` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-097 | `/technician-portal-guides` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-098 | `/technician-portal-software` | app | **mock** | — | — | yes | PARTIAL | yes |
-| F-099 | `/technician-management` | app | yes | yes | yes | — | MISSING | yes |
+| F-099 | `/technician-management` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-101 | `/technician-performance` | app | **mock** | — | — | yes | verified | yes |
 | F-103 | `/technician-app-home` | app | yes | yes | — | yes | verified | yes |
 | F-105 | `/technician-app-clock` | app | **mock** | — | — | yes | PARTIAL | yes |
