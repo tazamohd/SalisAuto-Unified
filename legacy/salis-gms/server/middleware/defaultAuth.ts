@@ -21,6 +21,15 @@ const PUBLIC_ROUTES: Array<string | RegExp> = [
   "/api/health/ready",
   "/api/ready",
   /^\/api\/public\/.*/,
+  // Customer OTP portal. Anonymous by design: the caller proves identity with a
+  // code texted to the mobile on the job card, not with a staff session. Note
+  // this does NOT fall under /api/public/ above — that pattern requires a slash
+  // after "public", which "public-portal" does not have.
+  //
+  // Deliberately not CSRF-exempt: the client's global fetch interceptor attaches
+  // X-CSRF-Token to every mutating /api call, so the portal is covered by the
+  // same protection as the rest of the app.
+  /^\/api\/public-portal\/.*/,
   /^\/api\/plans$/,
   // Demo access (role list + one-click demo login) is intentionally anonymous
   // and is itself gated by isDemoModeEnabled() inside the handlers.
