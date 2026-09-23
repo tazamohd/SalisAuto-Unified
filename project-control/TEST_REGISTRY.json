@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 246,
-    "cases": 2621,
+    "suites": 247,
+    "cases": 2622,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1497,
+      "UNIT_OR_API": 1498,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1709,6 +1709,23 @@
         "rejects a new password shorter than the server's own policy before ever calling it"
       ],
       "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-ADMIN-TOOLS-SCANNER-VOICE-GAP-TEST-TSX",
+      "file": "app/tests/admin-tools-scanner-voice-gap.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tools"
+      ],
+      "cases": [
+        "shows an honest gap rather than fabricated tool status"
+      ],
+      "caseCount": 1,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
