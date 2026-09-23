@@ -19,19 +19,19 @@
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 211,
     "hasErrorState": 171,
-    "hasEmptyState": 276,
+    "hasEmptyState": 275,
     "tabletVerified": 4,
-    "arabicVerified": 122,
+    "arabicVerified": 121,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 39,
+    "crudCreate": 40,
     "crudRead": 163,
-    "crudUpdate": 39,
-    "crudDelete": 31,
+    "crudUpdate": 40,
+    "crudDelete": 32,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 0
@@ -21787,18 +21787,16 @@
       "responsive": "PARTIAL",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "DONE",
+      "loadingState": "MISSING",
       "emptyState": "DONE",
-      "errorState": "DONE",
+      "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "kbProcedures"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -21825,6 +21823,7 @@
       "flags": [
         "TABLET_MISSING",
         "ARABIC_MISSING",
+        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21918,20 +21917,22 @@
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technicians"
+      ],
       "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
+        "create": true,
+        "read": true,
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -21955,7 +21956,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "NO_BACKEND",
+        "ARABIC_MISSING",
         "NO_RBAC_MODULE"
       ]
     },

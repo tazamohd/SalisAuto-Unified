@@ -5664,6 +5664,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Net income per fiscal year is summed by the server over the posted ledger. This build has no API configured, so there is nothing to sum and no figure is shown.":
     "يجمع الخادم صافي الربح لكل سنة مالية من دفتر اليومية المُرحَّل. ولا تتوفر واجهة برمجية في هذه النسخة، لذلك لا يوجد ما يُجمع ولا يُعرض أي رقم.",
 
+  // ── Technicians real wiring (BLK-013, 2026-09) ─────────────────────────────
+  "Avg Active Jobs": "متوسط المهام النشطة",
+  "With Specialty": "لديهم تخصص",
+
   // ── Technician Portal Guides real wiring (BLK-013, 2026-09) ────────────────
   "No repair guides match": "لا توجد أدلة إصلاح مطابقة",
   "Try a shorter term or a different vehicle.": "جرّب مصطلحًا أقصر أو مركبة مختلفة.",

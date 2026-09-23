@@ -24,19 +24,19 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | rendered without assertion | 0 |
 | has loading state | 211 |
 | has error state | 171 |
-| has empty state | 276 |
+| has empty state | 275 |
 | tablet verified | 4 |
-| arabic verified | 122 |
+| arabic verified | 121 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 39 |
+| crud create | 40 |
 | crud read | 163 |
-| crud update | 39 |
-| crud delete | 31 |
+| crud update | 40 |
+| crud delete | 32 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
 | production ready | 0 |
