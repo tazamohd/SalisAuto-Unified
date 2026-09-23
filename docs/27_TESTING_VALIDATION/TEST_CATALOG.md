@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-23
 
-240 spec files containing 2601 test cases.
+242 spec files containing 2609 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 163 | 1477 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 165 | 1485 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 227 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 53 | 671 |
-| app | 144 | 1553 |
+| server | 54 | 677 |
+| app | 145 | 1555 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -115,6 +115,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/customer-app-booking.test.tsx` | UNIT_OR_API | 3 | customer |
 | `app/tests/component/customer-health-check-report.test.tsx` | UNIT_OR_API | 2 | customer |
 | `app/tests/component/dashboard-role-adaptive.test.tsx` | UNIT_OR_API | 12 | owner, superadmin, test, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement |
+| `app/tests/component/dashboard-widgets.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/DataTable.test.tsx` | UNIT_OR_API | 15 | — |
 | `app/tests/component/detail-page.test.tsx` | UNIT_OR_API | 16 | — |
 | `app/tests/component/Drawer.test.tsx` | UNIT_OR_API | 12 | — |
@@ -243,6 +244,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/crm-fleet.test.ts` | UNIT_OR_API | 13 | advisor, technician, manager, owner |
 | `server/tests/customer-registration.test.ts` | UNIT_OR_API | 14 | customer, owner |
 | `server/tests/customer-self-scope.test.ts` | UNIT_OR_API | 11 | customer, manager, technician |
+| `server/tests/dashboard-widgets.test.ts` | UNIT_OR_API | 6 | advisor, owner, customer |
 | `server/tests/db-invariants.test.ts` | UNIT_OR_API | 13 | — |
 | `server/tests/declined-jobs.test.ts` | UNIT_OR_API | 10 | advisor, manager, customer |
 | `server/tests/delivery-signoff.test.ts` | UNIT_OR_API | 10 | advisor, frontdesk, technician, customer |

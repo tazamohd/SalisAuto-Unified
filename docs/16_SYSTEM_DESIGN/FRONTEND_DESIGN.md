@@ -22,8 +22,8 @@ Screens never call HTTP. They call `app/src/data/repository.ts`, which is backed
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Screens reading the live API | 180 | 436 |
-| Screens reading design fixtures | 7 | 436 |
+| Screens reading the live API | 181 | 436 |
+| Screens reading design fixtures | 6 | 436 |
 | Rendering | 436 | 436 |
 | Content-asserted end to end | 436 | 436 |
 
@@ -33,7 +33,7 @@ Four states a data-backed screen needs, and the counts that have them:
 
 | State | Screens with it | Why it matters |
 | --- | --- | --- |
-| Loading | 208 of 436 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
+| Loading | 209 of 436 | A screen that renders empty while fetching reads as "no data" and is indistinguishable from a real empty result |
 | Error | 169 of 436 | A failed fetch with no error state is a blank screen the user cannot act on |
 | Empty | 271 of 436 | Zero rows is a normal state and needs its own design, not a table with no rows |
 | Permission | enforced by `RequireAccess` | A screen a role may not see must not render and then fail; it must not be reachable |

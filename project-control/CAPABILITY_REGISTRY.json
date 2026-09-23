@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 530,
-    "endpointsTotal": 530
+    "endpointsMapped": 535,
+    "endpointsTotal": 535
   },
   "capabilities": [
     {
@@ -1142,7 +1142,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 74,
+      "endpointCount": 79,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1159,6 +1159,11 @@
         "API-BRANCHES-GETID",
         "API-GET-BRANCHES-ID-HISTORY",
         "API-BRANCHES-GETEXPORT",
+        "API-DASHBOARDWIDGETS-GET-LIST",
+        "API-DASHBOARDWIDGETS-GETID",
+        "API-GET-DASHBOARD-WIDGETS-ID-HISTORY",
+        "API-PUT-DASHBOARD-WIDGETS-WIDGETKEY",
+        "API-DASHBOARDWIDGETS-GETEXPORT",
         "API-INTEGRATIONS-GET-LIST",
         "API-INTEGRATIONS-GETID",
         "API-GET-INTEGRATIONS-ID-HISTORY",
@@ -1261,6 +1266,7 @@
       "entities": [
         "departments",
         "branches",
+        "dashboardWidgetPrefs",
         "integrations",
         "oemTools",
         "notifications",
@@ -1660,7 +1666,7 @@
         "F-234",
         "F-235"
       ],
-      "dataBackedScreens": 46,
+      "dataBackedScreens": 47,
       "entities": [],
       "rules": [],
       "roles": [],
