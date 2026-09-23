@@ -16,15 +16,15 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
-| mock only | 2 |
-| no backend | 127 |
+| mock only | 1 |
+| no backend | 128 |
 | data backed | 181 |
 | e2e covered | 436 |
 | content asserted | 436 |
 | rendered without assertion | 0 |
 | has loading state | 209 |
 | has error state | 169 |
-| has empty state | 275 |
+| has empty state | 276 |
 | tablet verified | 4 |
 | arabic verified | 122 |
 | rtl hazards | 0 |

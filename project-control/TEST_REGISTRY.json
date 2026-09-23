@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 244,
-    "cases": 2616,
+    "suites": 245,
+    "cases": 2618,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1492,
+      "UNIT_OR_API": 1494,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1830,6 +1830,24 @@
       "caseCount": 6,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BARCODE-SCANNER-TEST-TSX",
+      "file": "app/tests/component/barcode-scanner.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BarcodeScanner"
+      ],
+      "cases": [
+        "shows the honest gap naming the missing collection",
+        "no longer renders the invented scan log, KPIs or a scanner that does not exist"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CHARTS-TEST-TSX",
