@@ -292,6 +292,46 @@ jobs:
       - run: npx vitest run --reporter=verbose
         working-directory: server
 
+  apps-v2:
+    name: apps-v2 / Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps-v2
+
+    # apps-v2 was ungated until now, and that is exactly how it came to hold a
+    # build that could not succeed on any machine: `apps/web` ran
+    # `tsc -b --noEmit false` against a tsconfig setting `allowImportingTsExtensions`
+    # with `noEmit`, which is illegal together, so the build stopped at TS5096
+    # before vite ran (#17). Nothing reported it because nothing ran it.
+    #
+    # Typecheck and build only. This workspace has no test script — a job
+    # asserting otherwise would be the stubbed-green this pipeline's header
+    # already refuses.
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps-v2/package-lock.json
+
+      # `apps/api` has a `postinstall` running `prisma generate`, so the client
+      # exists by the time tsc reads it. Without it the typecheck fails with 44
+      # errors that are all one missing generated module rather than 44 defects.
+      # `prisma generate` reads the schema only — no DATABASE_URL, no database.
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Builds all three workspaces in dependency order: shared, api, web.
+      - name: Build
+        run: npm run build
+
   security:
     name: Secrets and dependencies
     runs-on: ubuntu-latest
