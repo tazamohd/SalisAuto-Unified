@@ -1851,6 +1851,24 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-BARCODE-SCANNER-TEST-TSX",
+      "file": "app/tests/component/barcode-scanner.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BarcodeScanner"
+      ],
+      "cases": [
+        "shows the honest gap naming the missing collection",
+        "no longer renders the invented scan log, KPIs or a scanner that does not exist"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CHARTS-TEST-TSX",
       "file": "app/tests/component/Charts.test.tsx",
       "kind": "UNIT_OR_API",

@@ -6325,6 +6325,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
+      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -9637,7 +9638,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_BACKEND",
+      "ARABIC_MISSING",
+      "MOCK_ONLY",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
