@@ -54,11 +54,11 @@ beforeEach(() => {
   /* Counts deliberately all different — 5 total, 2 in progress, 1 done,
    * 3 overdue — so a KPI wired to the wrong thing cannot coincidentally pass. */
   rows.crmTasks = [
-    { _id: 't1', title: 'Chase supplier invoice', assignedTo: 'Real Person A', dueDate: past, priority: 'high', status: 'todo', type: 'call' },
-    { _id: 't2', title: 'Draft service quote', assignedTo: 'Real Person B', dueDate: past, priority: 'medium', status: 'in_progress', type: 'document' },
-    { _id: 't3', title: 'Confirm parts delivery', assignedTo: null, dueDate: past, priority: 'urgent', status: 'in_progress', type: null },
-    { _id: 't4', title: 'Schedule annual audit', assignedTo: 'Real Person C', dueDate: future, priority: 'low', status: 'todo', type: 'meeting' },
-    { _id: 't5', title: 'Archive closed job', assignedTo: 'Real Person D', dueDate: past, priority: 'low', status: 'done', type: null },
+    { _id: 't1', title: 'Chase supplier invoice', assigned: 'Real Person A', due: past, priority: 'high', status: 'todo', type: 'call' },
+    { _id: 't2', title: 'Draft service quote', assigned: 'Real Person B', due: past, priority: 'medium', status: 'in_progress', type: 'document' },
+    { _id: 't3', title: 'Confirm parts delivery', assigned: '', due: past, priority: 'urgent', status: 'in_progress', type: null },
+    { _id: 't4', title: 'Schedule annual audit', assigned: 'Real Person C', due: future, priority: 'low', status: 'todo', type: 'meeting' },
+    { _id: 't5', title: 'Archive closed job', assigned: 'Real Person D', due: past, priority: 'low', status: 'done', type: null },
   ]
 })
 
@@ -117,8 +117,8 @@ describe('Tasks list', () => {
 
   it('does not call an unreadable or missing due date overdue', () => {
     rows.crmTasks = [
-      { _id: 'x1', title: 'No due date at all', assignedTo: 'A', dueDate: null, priority: 'high', status: 'todo', type: null },
-      { _id: 'x2', title: 'Unparseable due date', assignedTo: 'B', dueDate: 'sometime next week', priority: 'high', status: 'todo', type: null },
+      { _id: 'x1', title: 'No due date at all', assigned: 'A', due: '', priority: 'high', status: 'todo', type: null },
+      { _id: 'x2', title: 'Unparseable due date', assigned: 'B', due: 'sometime next week', priority: 'high', status: 'todo', type: null },
     ]
     renderScreen(TasksList)
     /* A task cannot be proven late by a date nothing could read. */
@@ -129,15 +129,39 @@ describe('Tasks list', () => {
     expect(screen.getAllByText('sometime next week').length).toBeGreaterThan(0)
   })
 
-  it('reads the fixture field spelling too, so a no-API build still shows assignee and due date', () => {
-    /* The fixture carries `assigned`/`due`; the server sends
-     * `assignedTo`/`dueDate`. Both are real data on their own build. */
+  it('reads `assigned` and `due`, the names the API and the fixture both use', () => {
+    /* `registry.ts`'s `present()` projects `assigned_to`/`due_date` as
+     * `assigned`/`due`, and the design fixture uses the same two names — so one
+     * spelling serves both builds. This pins that: the screen once carried an
+     * `assignedTo ?? assigned` fallback on the mistaken belief that the API sent
+     * the column names, and a row shaped that way must NOT render, because it is
+     * not a shape this app can receive. */
     rows.crmTasks = [
-      { _id: 'f1', title: 'Fixture-shaped row', assigned: 'Fixture Assignee', due: 'Jul 23, 2026', priority: 'medium', status: 'todo', type: 'call' },
+      { _id: 'f1', title: 'Api-shaped row', assigned: 'Real Assignee', due: 'Jul 23, 2026', priority: 'medium', status: 'todo', type: 'call' },
+      { _id: 'f2', title: 'Column-named row', assignedTo: 'Never Sent', dueDate: '2026-07-25', priority: 'medium', status: 'todo', type: 'call' },
     ]
     renderScreen(TasksList)
-    expect(screen.getAllByText('Fixture Assignee').length).toBeGreaterThan(0)
+
+    expect(screen.getAllByText('Real Assignee').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Jul 23, 2026').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Never Sent')).not.toBeInTheDocument()
+    expect(screen.queryByText('2026-07-25')).not.toBeInTheDocument()
+  })
+
+  it('labels an unset assignee and due date rather than leaving the cell blank', () => {
+    /* The API sends the empty string, never null: `assigned: row.assignedTo ?? ''`
+     * and `dateUS(null)` returns `''`. A `??` fallback passes `''` straight
+     * through and prints nothing, which is what this screen used to do — so the
+     * fallbacks test truthiness and this case is what holds them to it. */
+    rows.crmTasks = [
+      { _id: 'e1', title: 'Nobody owns this', assigned: '', due: '', priority: 'low', status: 'todo', type: '' },
+    ]
+    renderScreen(TasksList)
+
+    expect(screen.getAllByText('Unassigned').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/No due date/).length).toBeGreaterThan(0)
+    /* An empty due date is not a missed deadline. */
+    expect(kpi('Overdue')).toContain('0')
   })
 
   it('shows an empty state rather than invented rows when there are no tasks', () => {
