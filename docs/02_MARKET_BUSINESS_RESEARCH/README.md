@@ -8,7 +8,7 @@
 
 # Market and business research
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-23
 
 Market, segments, personas and competitors — with claims marked by evidence level.
 

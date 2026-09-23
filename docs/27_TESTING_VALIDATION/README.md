@@ -8,7 +8,7 @@
 
 # Testing and validation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-23
 
 Strategy, catalogue, coverage and the requirement-to-test trace.
 
