@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 250,
-    "cases": 2639,
+    "suites": 252,
+    "cases": 2651,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1515,
+      "UNIT_OR_API": 1527,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2232,6 +2232,27 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-REVIEWS-TEST-TSX",
+      "file": "app/tests/component/customer-reviews.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerReviews"
+      ],
+      "cases": [
+        "lists a real review from the collection",
+        "fixture build: explains the missing aggregate rather than summing the rows it holds",
+        "live build: shows the server average, not one computed from the visible rows",
+        "live build: says replies are not recorded rather than showing a zero response rate",
+        "live build: an unreviewed workshop shows an em dash, not an average of zero"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -6360,6 +6381,34 @@
       "touchesRoles": [
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CRM-FEEDBACK-SUMMARY-TEST-TS",
+      "file": "server/tests/crm-feedback-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "customer feedback summary"
+      ],
+      "cases": [
+        "always reports all five stars, so a star nobody gave reads zero rather than being absent",
+        "counts a filed review and places it on its own star",
+        "moves the average toward a filed rating, computed over every row and not a page",
+        "does not count a blank comment as a comment",
+        "states that replies are not tracked rather than reporting a response rate of zero",
+        "is readable by an advisor, who already lists the reviews",
+        "is refused to a customer, who holds no crm:v"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/crm/reports/feedback-summary",
+        "/customer-feedback"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "customer"
       ]
     },
     {

@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 537,
-    "endpointsTotal": 537
+    "endpointsMapped": 538,
+    "endpointsTotal": 538
   },
   "capabilities": [
     {
@@ -834,7 +834,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 51,
+      "endpointCount": 52,
       "endpoints": [
         "API-CAMPAIGNS-GET-LIST",
         "API-CAMPAIGNS-POST-LIST",
@@ -865,6 +865,7 @@
         "API-OPPORTUNITIES-POSTBULK-DELETE",
         "API-OPPORTUNITIES-POSTBULK-UPDATE",
         "API-OPPORTUNITIES-GETEXPORT",
+        "API-GET-CRM-REPORTS-FEEDBACK-SUMMARY",
         "API-SEGMENTS-GET-LIST",
         "API-SEGMENTS-GETID",
         "API-GET-CRM-SEGMENTS-ID-HISTORY",
@@ -1668,7 +1669,7 @@
         "F-234",
         "F-235"
       ],
-      "dataBackedScreens": 49,
+      "dataBackedScreens": 50,
       "entities": [],
       "rules": [],
       "roles": [],
