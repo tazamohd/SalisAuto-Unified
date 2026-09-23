@@ -5681,4 +5681,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   // ── Technicians real wiring (BLK-013, 2026-09) ─────────────────────────────
   "Avg Active Jobs": "متوسط المهام النشطة",
   "With Specialty": "لديهم تخصص",
+
+  // ── Cost Centers real wiring (BLK-013, 2026-09) ─────────────────────────────
+  "Departments and their cost centers": "الأقسام ومراكز تكلفتها",
+  "No cost centers yet": "لا توجد مراكز تكلفة بعد",
+  "Search cost centers...": "بحث في مراكز التكلفة...",
 }
