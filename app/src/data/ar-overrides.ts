@@ -5363,6 +5363,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   // DataBackup.tsx and DataImportExport.tsx's honest GAP states (BLK-004).
   "Backup history has no data source yet": "لا يوجد مصدر بيانات لسجل النسخ الاحتياطي بعد",
   "Import / export history has no data source yet": "لا يوجد مصدر بيانات لسجل الاستيراد والتصدير بعد",
+  // BarcodeScanner.tsx's honest GAP state (BLK-004): no scanner integration,
+  // no barcode column on parts, and no scan-log collection.
+  "Barcode scanning has no data source yet": "لا يوجد مصدر بيانات لمسح الباركود بعد",
+  "No scanner or camera is connected, parts carry an SKU rather than a barcode to match a scan against, and no collection records scan history. Nothing is shown here rather than an invented scan log.": "لا يوجد ماسح أو كاميرا متصلة، وتحمل قطع الغيار رمز SKU لا باركود تُطابَق به عملية المسح، ولا توجد مجموعة بيانات تسجل سجل المسح. لا يُعرض شيء هنا بدلاً من اختلاق سجل مسح.",
   // DashboardWidgets.tsx's real per-org widget preferences (BLK-004).
   "Could not update widget": "تعذر تحديث الأداة",
   "Widget visibility can only be changed on a live deployment.": "لا يمكن تغيير ظهور الأداة إلا في نشر فعلي متصل بالخادم.",
