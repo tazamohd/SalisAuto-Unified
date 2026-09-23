@@ -7,6 +7,7 @@
 // "Training-LMS": "hr"
 // "Technician-Leaderboards": "hr"
 // "VAT-Settings" / "ZATCA-Settings" / "Zakat-Settings": "accounting"
+// "Tasks": "crm"
 // entries in SCREEN_MODULE, were added by
 // hand alongside the matching FIELD_RULES entry in project/gms-data.js (DVHC,
 // Sprint 2, P0; Canned Jobs, build-order item 5; Warranty Management, BLK-004;
@@ -26,6 +27,12 @@
 // so no cell in PERMS moves — none of the five has a design
 // source, same reasoning as "DeclinedJobs"
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
+// Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
+// server gates on `crm:v`. Gating the screen on the same module means the nine
+// roles without that grant cannot open a screen whose only read would answer
+// 403; they used to reach it and see an error state. A narrowing, and it widens
+// nothing — `crm` and its grants already existed (owner/test `vcedax`, manager
+// `vcedx`, advisor `vce`, callcenter `vced`, superadmin `v`).
 // BLK-004 — the three tax-compliance screens read
 // `GET /accounting/tax/return`, which is gated server-side on `accounting:v`,
 // so gating the screens on the same module means no role can open a screen
@@ -705,6 +712,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "JournalEntries": "accounting",
   "Expenses": "accounting",
   "TaxManagement": "accounting",
+  "Tasks": "crm",
   "VAT-Settings": "accounting",
   "ZATCA-Settings": "accounting",
   "Zakat-Settings": "accounting",
