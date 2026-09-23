@@ -27,8 +27,8 @@ This report exists to be read before anything else in the set is relied on. It i
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 183 of 436 |
-| Test suites catalogued | 248 containing 2627 cases |
+| Screens wired to the live API | 184 of 436 |
+| Test suites catalogued | 249 containing 2629 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |

@@ -5667,4 +5667,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   // ── Technicians real wiring (BLK-013, 2026-09) ─────────────────────────────
   "Avg Active Jobs": "متوسط المهام النشطة",
   "With Specialty": "لديهم تخصص",
+
+  // ── Multi-Location Dashboard real wiring (BLK-013, 2026-09) ────────────────
+  "Cities": "المدن",
+  "Main Branch": "الفرع الرئيسي",
+  "No branches yet": "لا توجد فروع بعد",
 }
