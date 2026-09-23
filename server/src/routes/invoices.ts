@@ -16,6 +16,7 @@ import {
   invoiceCreate,
   invoiceUpdate,
   paymentCreate,
+  type JobStage,
 } from '@salis/contract'
 import { checkInvoiceable, checkPayment, computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
@@ -98,7 +99,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
          *  context, before any money is computed. */
         if (input.jobCardId) {
           const job = await loadJob(tx, input.jobCardId)
-          const billable = checkInvoiceable({ stage: job.stage, status: job.status })
+          const billable = checkInvoiceable({ stage: job.stage as JobStage, status: job.status })
           if (billable) throw ruleViolated(billable.message)
         }
 

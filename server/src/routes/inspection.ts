@@ -73,7 +73,7 @@ export function registerInspectionRoutes(app: FastifyInstance, deps: RouteDeps):
         )
       }
 
-      const [{ previous }] = await tx
+      const [{ value: previous }] = await tx
         .select({ value: count() })
         .from(inspectionFindings)
         .where(eq(inspectionFindings.jobCardId, job.id))
