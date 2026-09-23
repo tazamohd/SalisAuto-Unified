@@ -5618,4 +5618,18 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تُقدَّم المطالبات من قبل الورشة أو شركة التأمين، وليس من هذا التطبيق. ولا تُحفظ مستندات الوثيقة هنا.",
   "Finance is arranged with the workshop or a lender. Applications are not taken in this app.":
     "يُرتَّب التمويل مع الورشة أو جهة التمويل. ولا تُستقبل الطلبات في هذا التطبيق.",
+  // Retained Earnings (F-160, BLK-004) — the four invented fiscal years are
+  // gone. What is left is net income per year from the posted ledger, the
+  // cumulative undated figure from the chart of accounts, and a plain statement
+  // of why no retained-earnings balance can be shown at all.
+  "Net income by fiscal year, from the posted ledger":
+    "صافي الربح لكل سنة مالية، من دفتر اليومية المُرحَّل",
+  "Why no retained-earnings balance is shown": "لماذا لا يُعرض رصيد أرباح مُبقاة",
+  "The chart of accounts has no retained-earnings account, the ledger records no period closes, and no dividends or distributions are recorded anywhere. A retained-earnings balance cannot be derived from those, so none is shown and none is estimated. What is shown below is the annual net income that would feed one.":
+    "لا يوجد في دليل الحسابات حساب للأرباح المُبقاة، ولا يسجّل دفتر اليومية أي إقفالات فترات، ولا تُسجَّل أي توزيعات أرباح في أي مكان. ولا يمكن استخراج رصيد أرباح مُبقاة من ذلك، لذلك لا يُعرض أي رصيد ولا يُقدَّر. والمعروض أدناه هو صافي الربح السنوي الذي يغذّي هذا الرصيد.",
+  "No posted journal entries yet": "لا توجد قيود يومية مُرحَّلة بعد",
+  "Net income per year is computed from dated journal entries, and none have been posted yet. The cumulative figure above is from the chart of accounts, which carries no dates and cannot be split by year.":
+    "يُحسب صافي الربح السنوي من قيود اليومية المؤرَّخة، ولم يُرحَّل أي قيد بعد. والرقم التراكمي أعلاه مأخوذ من دليل الحسابات، وهو لا يحمل تواريخ ولا يمكن تقسيمه على السنوات.",
+  "Net income per fiscal year is summed by the server over the posted ledger. This build has no API configured, so there is nothing to sum and no figure is shown.":
+    "يجمع الخادم صافي الربح لكل سنة مالية من دفتر اليومية المُرحَّل. ولا تتوفر واجهة برمجية في هذه النسخة، لذلك لا يوجد ما يُجمع ولا يُعرض أي رقم.",
 }
