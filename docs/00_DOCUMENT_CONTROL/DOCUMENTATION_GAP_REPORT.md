@@ -22,13 +22,13 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 85 of 85 |
 | Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 535 of 535 |
-| Endpoints with a linked test | 145 of 535 |
+| Endpoints documented | 536 of 536 |
+| Endpoints with a linked test | 146 of 536 |
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 183 of 436 |
-| Test suites catalogued | 248 containing 2627 cases |
+| Screens wired to the live API | 184 of 436 |
+| Test suites catalogued | 250 containing 2639 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |

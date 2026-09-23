@@ -17,6 +17,7 @@ import { FleetContract } from '../registry/FleetContract'
 import { LeadDetail } from '../crm/LeadDetail'
 import { CRMCalendar } from '../crm/CRMCalendar'
 import { CustomersList } from '../crm/CustomersList'
+import { CustomerReviews } from '../crm/CustomerReviews'
 
 export const SCREENS: DomainScreens = {
   CustomerDetail,
@@ -26,4 +27,5 @@ export const SCREENS: DomainScreens = {
   LeadDetail,
   CRMCalendar,
   'Customers-List': CustomersList,
+  'Customer-Reviews-Ratings': CustomerReviews,
 }

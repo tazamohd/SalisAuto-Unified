@@ -1929,6 +1929,45 @@ export function createFinanceReports(baseUrl: string): FinanceReportsApi {
   }
 }
 
+/* ------------------------------------------------- customer feedback totals */
+
+/** One star and how many reviews gave it. Every star 1..5 is always present, so
+ *  a star nobody gave reads zero rather than being missing from the chart. */
+export interface FeedbackStar {
+  rating: number
+  count: number
+}
+
+/** `GET /crm/reports/feedback-summary` — the review totals (§A10).
+ *
+ *  The rows themselves come from the `feedback` collection; only the counts and
+ *  the mean live here, because the list caps `pageSize` at 200 and a mean taken
+ *  over the page a screen happens to hold is not the workshop's mean.
+ *
+ *  `avgRatingTenths` is integer tenths, never a float, and `null` rather than 0
+ *  when nothing has been reviewed — the same shape the technician leaderboard
+ *  uses. `repliesTracked` is false: no reply, responder or replied-at column
+ *  exists, so a response rate is not computable rather than zero. */
+export interface FeedbackSummary {
+  reviews: number
+  withComment: number
+  avgRatingTenths: number | null
+  distribution: readonly FeedbackStar[]
+  repliesTracked: boolean
+}
+
+export interface CrmReportsApi {
+  feedbackSummary(): Promise<FeedbackSummary>
+}
+
+export function createCrmReports(baseUrl: string): CrmReportsApi {
+  return {
+    async feedbackSummary() {
+      return request<FeedbackSummary>(reportUrl(baseUrl, 'crm/reports/feedback-summary'))
+    },
+  }
+}
+
 /* ------------------------------------------- organization tax identity */
 
 /** `GET /organization` — what the organization has *recorded* about
@@ -2447,6 +2486,14 @@ export const repository: Repository = httpRepository ?? mockRepository
 export const financeReports: FinanceReportsApi | null = API_URL
   ? createFinanceReports(API_URL)
   : null
+
+/** The customer-review totals (§A10), live only against the API. Null on the
+ *  fixtures for the same reason `financeReports` is: a review count and a mean
+ *  rating are computations over every row in the tenant, and a mock that
+ *  invented them would be the fake completion this seam refuses. The reviews
+ *  list itself is real on both builds — only these totals need the server, and
+ *  the screen says so rather than summing the page it holds. */
+export const crmReports: CrmReportsApi | null = API_URL ? createCrmReports(API_URL) : null
 
 /** The audit-trail reads (F-029), live only against the API. Null on the
  *  fixtures: a record's history is a server computation over the append-only

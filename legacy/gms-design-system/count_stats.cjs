@@ -7,10 +7,10 @@ function countStats(dirPath) {
     let totalLines = 0;
     
     function walk(dir) {
-        let files = [];
+        let files;
         try {
             files = fs.readdirSync(dir);
-        } catch (e) {
+        } catch {
             return;
         }
         

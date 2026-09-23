@@ -261,6 +261,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'LeadDetail',
     'CRMCalendar',
     'Customers-List',
+    'Customer-Reviews-Ratings',
   ]),
   parts: lazyBarrel(() => import('@/screens/domains/parts'), [
     'InventoryReports',
