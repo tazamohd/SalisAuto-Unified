@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 239,
-    "cases": 2596,
+    "suites": 237,
+    "cases": 2576,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 227,
-      "UNIT_OR_API": 1472,
+      "SECURITY": 226,
+      "UNIT_OR_API": 1453,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2535,28 +2535,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
-      "file": "app/tests/component/retained-earnings.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Retained Earnings"
-      ],
-      "cases": [
-        "renders the years the server returned, and no others",
-        "shows the server figures, not a client re-sum",
-        "never renders any of the fabricated balances, net income or dividends",
-        "offers no dividends column and no growth figure",
-        "states why no retained-earnings balance is shown",
-        "labels the cumulative figure as undated rather than as a fiscal year",
-        "renders an empty state, not a zero-filled history, when the ledger has no postings",
-        "keeps the honest aggregate gap on a build with no API"
-      ],
-      "caseCount": 8,
-      "touchesPaths": [],
-      "touchesRoles": []
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-SELECT-TEST-TSX",
       "file": "app/tests/component/Select.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2633,27 +2611,6 @@
         "respects a custom defaultTab"
       ],
       "caseCount": 12,
-      "touchesPaths": [],
-      "touchesRoles": []
-    },
-    {
-      "id": "TS-APP-TESTS-COMPONENT-TASKS-LIST-TEST-TSX",
-      "file": "app/tests/component/tasks-list.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Tasks list"
-      ],
-      "cases": [
-        "renders the rows the collection returned",
-        "never renders any of the fabricated tasks or staff names",
-        "derives each KPI from the rows, not from a literal",
-        "offers no \"Completed Today\" count, because nothing records a completion time",
-        "does not call an unreadable or missing due date overdue",
-        "reads the fixture field spelling too, so a no-API build still shows assignee and due date",
-        "shows an empty state rather than invented rows when there are no tasks"
-      ],
-      "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -4562,7 +4519,6 @@
         "permission strings contain only valid action characters (v, c, e, d, x, a)",
         "every role mentioned in PERMS is a valid role id",
         "every module in SCREEN_MODULE values is a valid module",
-        "gates Tasks on crm, matching the collection its read is gated on",
         "${roleId} CAN ${action} on ${mod}",
         "${roleId} CANNOT ${action} on ${mod}",
         "returns false for an unknown module",
@@ -4618,7 +4574,7 @@
         "customer holds exactly the modules its portal reads, and nothing more",
         "audit module is limited to owner, manager, accountant, superadmin — and the test account"
       ],
-      "caseCount": 63,
+      "caseCount": 62,
       "touchesPaths": [
         "/dashboard",
         "/super-admin",
@@ -4839,6 +4795,27 @@
         "live: a failed read is an error state, never a substituted figure"
       ],
       "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+      "file": "app/tests/settings-system-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SystemSettings"
+      ],
+      "cases": [
+        "fixture: reads nothing at all rather than showing hand-picked values",
+        "live: shows the real organization name and language, not the old fixed values",
+        "live: shows the real enforced security fields, not the fabricated 2FA/policy trio",
+        "live: a failed organization read is an error state, never a substituted name",
+        "live: a failed security read is an error state, never a substituted policy"
+      ],
+      "caseCount": 5,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
@@ -6922,39 +6899,6 @@
       "touchesRoles": [
         "accountant",
         "procurement"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
-      "file": "server/tests/net-income-by-year.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "GET /accounting/reports/net-income-by-year"
-      ],
-      "cases": [
-        "reports no years at all when the ledger has no postings",
-        "says retained earnings, dividends and period closes are not tracked",
-        "computes revenue less expense for the year an entry is dated in",
-        "nets a contra posting off rather than counting it as income",
-        "ignores a draft entry, so a draft-only year is not reported",
-        "narrows to a requested range",
-        "rejects a malformed date rather than ignoring the filter",
-        "never counts another organization's postings",
-        "refuses a role without accounting view, and an unauthenticated caller"
-      ],
-      "caseCount": 9,
-      "touchesPaths": [
-        "/api/v1/accounting/reports/trial-balance",
-        "/api/v1/accounting/reports/net-income-by-year"
-      ],
-      "touchesRoles": [
-        "owner",
-        "accountant",
-        "test",
-        "technician",
-        "frontdesk",
-        "parts"
       ]
     },
     {

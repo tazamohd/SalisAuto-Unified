@@ -236,7 +236,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-221 | `/data-import-export` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-222 | `/data-backup` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-224 | `/user-profile` | app | yes | — | — | — | verified | yes |
-| F-225 | `/system-settings` | app | **mock** | — | — | — | PARTIAL | yes |
+| F-225 | `/system-settings` | app | yes | yes | yes | — | MISSING | yes |
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-229 | `/role-management` | app | yes | — | — | yes | verified | yes |

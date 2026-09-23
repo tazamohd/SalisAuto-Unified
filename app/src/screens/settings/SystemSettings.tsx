@@ -1,33 +1,92 @@
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { organizationApi, securityApi, type OrgTaxProfile, type SecuritySummary } from '@/data/repository'
+import { HALALAS_PER_SAR } from '@/screens/finance/money'
 
-const GENERAL = [
-  { label: 'Company Name', value: 'SALIS Auto' },
-  { label: 'Timezone', value: 'Asia/Riyadh (UTC+3)' },
-  { label: 'Language', value: 'English' },
-  { label: 'Currency', value: 'SAR' },
-]
+const ORG_TAX_PROFILE_KEY = ['organization'] as const
+const SECURITY_SUMMARY_KEY = ['security-summary'] as const
 
-const NOTIFICATIONS = [
-  { label: 'Email Notifications', value: true },
-  { label: 'SMS Notifications', value: false },
-  { label: 'Push Notifications', value: true },
-]
-
-const SECURITY = [
-  { label: 'Session Timeout', value: '30 minutes' },
-  { label: '2FA Required', value: true },
-  { label: 'Password Policy', value: 'Strong' },
-]
-
+/** Eleven hand-picked values used to sit here across three sections. Checked
+ *  directly, the same way `SecuritySettings`/`FinancialSettings` (BLK-004
+ *  buckets I/J) were, rather than assumed to need a settings-table decision:
+ *
+ *  - **General**: `Company Name` is real — `organizationApi.taxProfile()`'s
+ *    own `name` field, the same accessor the tax-compliance screens use.
+ *    `Language` is real — `usePreferences()`'s live setting, the same fact
+ *    `UserSettings` shows. `Currency` is real too, the identical enforced
+ *    fact `FinancialSettings` shows, not a per-org setting. `Timezone`
+ *    ('Asia/Riyadh (UTC+3)') has no backing anywhere — no timezone column or
+ *    config exists on the organization row or anywhere else in the schema —
+ *    and is dropped rather than re-sourced.
+ *  - **Notifications**: `Email`/`SMS`/`Push Notifications` toggles have no
+ *    backing at all — no notification-preference table or column exists —
+ *    and are dropped outright, the same as `Fiscal Year Start`/`Payment
+ *    Terms` were in `FinancialSettings`.
+ *  - **Security**: duplicates three of `SecuritySettings`' own real fields
+ *    (`GET /security/summary`) rather than reinventing them — the enforced
+ *    password minimum, the lockout threshold and the session length. `2FA
+ *    Required` and `Password Policy: 'Strong'` are dropped: neither describes
+ *    anything this system enforces (`SecuritySettings`' own comment: 2FA does
+ *    not exist here).
+ */
 export function SystemSettings() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
+
+  const profile = useQuery<OrgTaxProfile>({
+    queryKey: ORG_TAX_PROFILE_KEY,
+    queryFn: () => organizationApi!.taxProfile(),
+    enabled: organizationApi !== null,
+  })
+  const security = useQuery<SecuritySummary>({
+    queryKey: SECURITY_SUMMARY_KEY,
+    queryFn: () => securityApi!.summary(),
+    enabled: securityApi !== null,
+  })
+
+  const general = profile.data
+    ? [
+        { label: t('Company Name'), value: profile.data.name },
+        { label: t('Language'), value: language === 'ar' ? 'العربية' : 'English' },
+        { label: t('Currency'), value: t(`SAR, tracked as halalas (${HALALAS_PER_SAR} to the riyal)`) },
+      ]
+    : []
+
+  const securityRows = security.data
+    ? [
+        { label: t('Password Minimum Length'), value: t(`${security.data.passwordMinLength} characters`) },
+        { label: t('Failed Attempts Before Lockout'), value: String(security.data.loginMaxAttempts) },
+        { label: t('Sign-in Session Length'), value: t(`${security.data.refreshTokenTtlDays} days`) },
+      ]
+    : []
+
+  const generalBody =
+    organizationApi === null ? (
+      <GapNotice text={t('The organization name can only be read from the API. This build has none, so nothing is shown in its place.')} />
+    ) : profile.isLoading ? (
+      <Loading label={t('Reading organization details…')} />
+    ) : profile.error || !profile.data ? (
+      <ErrorState title={t('Could not read organization details')} description={profile.error?.message} onRetry={() => void profile.refetch()} />
+    ) : (
+      <Rows rows={general} isMobile={isMobile} />
+    )
+
+  const securityBody =
+    securityApi === null ? (
+      <GapNotice text={t('The enforced security policy can only be read from the API. This build has none, so nothing is shown in its place.')} />
+    ) : security.isLoading ? (
+      <Loading label={t('Reading the enforced security policy…')} />
+    ) : security.error || !security.data ? (
+      <ErrorState title={t('Could not read the security policy')} description={security.error?.message} onRetry={() => void security.refetch()} />
+    ) : (
+      <Rows rows={securityRows} isMobile={isMobile} />
+    )
 
   if (isMobile) {
     return (
@@ -35,39 +94,11 @@ export function SystemSettings() {
         <MobilePageHeader icon="Settings" title={t('System Settings')} subtitle={t('System configuration')} />
         <MobileCard>
           <MobileCardHeader leading={<p className="text-[13px] font-semibold text-heading">{t('General')}</p>} />
-          {GENERAL.map((s) => (
-            <MobileCardRow key={s.label} label={t(s.label)} value={s.value} />
-          ))}
-        </MobileCard>
-        <MobileCard>
-          <MobileCardHeader leading={<p className="text-[13px] font-semibold text-heading">{t('Notifications')}</p>} />
-          {NOTIFICATIONS.map((s) => (
-            <MobileCardRow key={s.label} label={t(s.label)}>
-              <Badge
-                background={s.value ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
-                color={s.value ? 'var(--salis-blue)' : 'var(--text-muted)'}
-              >
-                {s.value ? t('On') : t('Off')}
-              </Badge>
-            </MobileCardRow>
-          ))}
+          {general.length > 0 ? generalBody : <div className="p-3">{generalBody}</div>}
         </MobileCard>
         <MobileCard>
           <MobileCardHeader leading={<p className="text-[13px] font-semibold text-heading">{t('Security')}</p>} />
-          {SECURITY.map((s) => (
-            <MobileCardRow key={s.label} label={t(s.label)}>
-              {typeof s.value === 'boolean' ? (
-                <Badge
-                  background={s.value ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
-                  color={s.value ? 'var(--salis-blue)' : 'var(--text-muted)'}
-                >
-                  {s.value ? t('On') : t('Off')}
-                </Badge>
-              ) : (
-                <span className="text-xs font-medium text-heading">{s.value}</span>
-              )}
-            </MobileCardRow>
-          ))}
+          {securityRows.length > 0 ? securityBody : <div className="p-3">{securityBody}</div>}
         </MobileCard>
       </div>
     )
@@ -77,40 +108,13 @@ export function SystemSettings() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Settings" title={t('System Settings')} subtitle={t('System configuration')} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card className="rounded-2xl p-6 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Building" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('General')}</h2>
           </div>
-          <div className="grid gap-4">
-            {GENERAL.map((s) => (
-              <div key={s.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
-                <span className="text-sm text-muted">{t(s.label)}</span>
-                <span className="text-sm font-medium text-heading">{s.value}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className="rounded-2xl p-6 shadow-sm">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Bell" size={16} /></span>
-            <h2 className="text-sm font-semibold text-heading">{t('Notifications')}</h2>
-          </div>
-          <div className="grid gap-4">
-            {NOTIFICATIONS.map((s) => (
-              <div key={s.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
-                <span className="text-sm text-muted">{t(s.label)}</span>
-                <Badge
-                  background={s.value ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
-                  color={s.value ? 'var(--salis-blue)' : 'var(--text-muted)'}
-                >
-                  {s.value ? t('On') : t('Off')}
-                </Badge>
-              </div>
-            ))}
-          </div>
+          {generalBody}
         </Card>
 
         <Card className="rounded-2xl p-6 shadow-sm">
@@ -118,25 +122,42 @@ export function SystemSettings() {
             <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden><Icon name="Lock" size={16} /></span>
             <h2 className="text-sm font-semibold text-heading">{t('Security')}</h2>
           </div>
-          <div className="grid gap-4">
-            {SECURITY.map((s) => (
-              <div key={s.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
-                <span className="text-sm text-muted">{t(s.label)}</span>
-                {typeof s.value === 'boolean' ? (
-                  <Badge
-                    background={s.value ? 'var(--tint-blue)' : 'var(--tint-neutral)'}
-                    color={s.value ? 'var(--salis-blue)' : 'var(--text-muted)'}
-                  >
-                    {s.value ? t('On') : t('Off')}
-                  </Badge>
-                ) : (
-                  <span className="text-sm font-medium text-heading">{s.value}</span>
-                )}
-              </div>
-            ))}
-          </div>
+          {securityBody}
         </Card>
       </div>
+    </div>
+  )
+}
+
+function GapNotice({ text }: { text: string }) {
+  return (
+    <p className="flex items-start gap-1.5 text-[11px] text-muted">
+      <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+      <span>{text}</span>
+    </p>
+  )
+}
+
+function Rows({ rows, isMobile }: { rows: { label: string; value: string }[]; isMobile: boolean }) {
+  if (isMobile) {
+    return (
+      <>
+        {rows.map((s) => (
+          <MobileCardRow key={s.label} label={s.label} value={<span dir="ltr">{s.value}</span>} />
+        ))}
+      </>
+    )
+  }
+  return (
+    <div className="grid gap-4">
+      {rows.map((s) => (
+        <div key={s.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
+          <span className="text-sm text-muted">{s.label}</span>
+          <span dir="ltr" className="font-mono text-sm font-medium text-heading">
+            {s.value}
+          </span>
+        </div>
+      ))}
     </div>
   )
 }

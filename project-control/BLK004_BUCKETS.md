@@ -978,6 +978,67 @@ unchanged: a new backend collection (`Retained-Earnings`, `Tasks`,
 control (`Dashboard-Widgets`, `Data-Backup`, `Data-Import-Export`,
 `Tools`, `Voice-Command-Interface`, `Voice-Commands`).
 
+## Bucket K: System-Settings, exactly the check bucket J left open (2026-09-23)
+
+Checked directly, per bucket J's own note, rather than assumed to need a
+settings-table decision — and it needed none.
+
+- **General**: `Company Name` ('SALIS Auto') is real —
+  `organizationApi.taxProfile()`'s own `name` field, the same accessor
+  `FinancialSettings`/the tax-compliance screens already use. `Language`
+  ('English') is real — `usePreferences()`'s live setting, the same fact
+  `UserSettings` shows. `Currency` ('SAR') is real too, the identical
+  enforced fact `FinancialSettings` shows — not a per-org setting.
+  `Timezone` ('Asia/Riyadh (UTC+3)') has no backing anywhere: no timezone
+  column or config exists on the organization row or anywhere else in the
+  schema. Dropped.
+- **Notifications**: `Email`/`SMS`/`Push Notifications` toggles have no
+  backing at all — no notification-preference table or column exists.
+  Dropped outright, the same as `Fiscal Year Start`/`Payment Terms` were
+  in bucket J.
+- **Security**: the old `Session Timeout: '30 minutes'`, `2FA Required`
+  and `Password Policy: 'Strong'` trio duplicated `SecuritySettings`' own
+  fabricated fields before bucket I's fix, and never got the same fix.
+  Now shows three of `SecuritySettings`' own real fields (`GET
+  /security/summary`): password minimum length, failed-attempts-before-
+  lockout, and sign-in session length. `2FA Required` and a `'Strong'`
+  password-policy label are dropped — neither describes anything this
+  system enforces (`SecuritySettings`' own comment: 2FA does not exist
+  here).
+
+One new test file (`settings-system-settings.test.tsx`, fixture + four
+live cases covering both accessors and both error paths).
+
+**BLK-004: 10 -> 9.** (`SlClNe` was deleted on 2026-09-20 as part of the
+19-repository consolidation into `SalisAuto-Unified`; this repository's
+`project-control/STATUS.json` recorded the count as 10 mock-only at that
+point, one more than bucket J's own "9" — bucket J's PR must not have
+been the very last one merged to `SlClNe main` before the consolidation
+snapshot. Either way, the count here is read directly off this
+repository's own registry regeneration, not assumed from an earlier
+session's notes.)
+
+### Remaining MOCK_ONLY after bucket K (9)
+
+| Screen | Route | Domain |
+|---|---|---|
+| Barcode-Scanner | `/barcode-scanner` | featuremap |
+| Dashboard-Widgets | `/dashboard-widgets` | featuremap |
+| Data-Backup | `/data-backup` | featuremap |
+| Data-Import-Export | `/data-import-export` | featuremap |
+| Retained-Earnings | `/retained-earnings` | featuremap |
+| Tasks | `/tasks` | featuremap |
+| Tools | `/tools` | featuremap |
+| Voice-Command-Interface | `/voice-command-interface` | admin |
+| Voice-Commands | `/voice-commands` | admin |
+
+Every one of these needs a new backend collection
+(`Retained-Earnings`, `Tasks`, `Barcode-Scanner`, `Dashboard-Widgets`,
+`Data-Backup`, `Data-Import-Export`) or a device/speech integration with
+nothing in the schema to hook into (`Tools`, `Voice-Command-Interface`,
+`Voice-Commands`). None of these should be forced through without that
+decision.
+
 ## Bucket C (original list): no entity, EmptyState or retire
 
 | Screen | Route | Domain | Module |

@@ -5608,6 +5608,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Reading the enforced tax rate…": "جارٍ قراءة نسبة الضريبة المطبَّقة…",
   "The enforced VAT rate can only be read from the API. This build has none, so nothing is shown in its place.":
     "لا يمكن قراءة نسبة ضريبة القيمة المضافة المطبَّقة إلا من الواجهة البرمجية. ولا تتوفر واجهة في هذه النسخة، لذلك لا يُعرض أي شيء بديلاً عنها.",
+  // System Settings (BLK-004 bucket K): checked directly like Security/Financial Settings.
+  "Could not read organization details": "تعذر قراءة بيانات المنشأة",
+  "Reading organization details…": "جارٍ قراءة بيانات المنشأة…",
+  "The enforced security policy can only be read from the API. This build has none, so nothing is shown in its place.":
+    "لا يمكن قراءة سياسة الأمان المطبَّقة إلا من الواجهة البرمجية. ولا تتوفر واجهة في هذه النسخة، لذلك لا يُعرض أي شيء بديلاً عنها.",
+  "The organization name can only be read from the API. This build has none, so nothing is shown in its place.":
+    "لا يمكن قراءة اسم المنشأة إلا من الواجهة البرمجية. ولا تتوفر واجهة في هذه النسخة، لذلك لا يُعرض أي شيء بديلاً عنها.",
   // Customer-app: the actions this surface does not perform, and who does them
   // instead. Four buttons used to navigate to the route they were already on;
   // none could be re-pointed, because a customer holds no grant that would let
