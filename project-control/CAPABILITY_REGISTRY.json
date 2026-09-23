@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-23",
+  "generatedAt": "2026-09-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 536,
-    "endpointsTotal": 536
+    "endpointsMapped": 537,
+    "endpointsTotal": 537
   },
   "capabilities": [
     {
@@ -706,7 +706,7 @@
       ],
       "objective": "OBJ-CAPACITY",
       "objectiveName": "Use technician capacity well",
-      "endpointCount": 71,
+      "endpointCount": 72,
       "endpoints": [
         "API-EMPLOYEES-GET-LIST",
         "API-EMPLOYEES-POST-LIST",
@@ -717,6 +717,7 @@
         "API-EMPLOYEES-POSTBULK-DELETE",
         "API-EMPLOYEES-POSTBULK-UPDATE",
         "API-EMPLOYEES-GETEXPORT",
+        "API-GET-HR-REPORTS-TIMESHEET-SUMMARY",
         "API-LEAVEREQUESTS-GET-LIST",
         "API-LEAVEREQUESTS-POST-LIST",
         "API-LEAVEREQUESTS-DELETEID",
@@ -780,7 +781,7 @@
         "API-TRAININGENROLMENTS-POSTBULK-UPDATE",
         "API-TRAININGENROLMENTS-GETEXPORT"
       ],
-      "screenCount": 13,
+      "screenCount": 14,
       "screens": [
         "D-Departments",
         "D-HRPayroll",
@@ -788,6 +789,7 @@
         "D-Technicians",
         "D-TechnicianSchedule",
         "F-100",
+        "F-134",
         "F-135",
         "F-136",
         "F-139",
@@ -796,7 +798,7 @@
         "F-142",
         "F-143"
       ],
-      "dataBackedScreens": 13,
+      "dataBackedScreens": 14,
       "entities": [
         "employees",
         "leaveRequests",
@@ -1467,7 +1469,7 @@
       "objectiveName": "Give owners operational visibility",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 197,
+      "screenCount": 196,
       "screens": [
         "D-UI.ActivityFeed",
         "D-UI.AdvancedFilters",
@@ -1593,7 +1595,6 @@
         "F-131",
         "F-132",
         "F-133",
-        "F-134",
         "F-137",
         "F-138",
         "F-144",

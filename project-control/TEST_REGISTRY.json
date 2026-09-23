@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-23",
+  "generatedAt": "2026-09-24",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 250,
-    "cases": 2639,
+    "suites": 252,
+    "cases": 2653,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1515,
+      "UNIT_OR_API": 1529,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2626,6 +2626,28 @@
       "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PRODUCTIVITY-TRACKER-TEST-TSX",
+      "file": "app/tests/component/productivity-tracker.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ProductivityTracker"
+      ],
+      "cases": [
+        "fixture build: names the missing aggregate rather than inventing totals",
+        "live build: shows the server hours, and derives them from minutes at the boundary",
+        "live build: an employee with no recorded time is listed at zero, not omitted",
+        "live build: says utilisation is not tracked rather than showing an efficiency of zero",
+        "live build: explains time recorded against staff who are no longer active",
+        "live build: a null job title renders an em dash, not a blank cell"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
@@ -6907,6 +6929,35 @@
         "owner",
         "supplier",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-HR-TIMESHEET-SUMMARY-TEST-TS",
+      "file": "server/tests/hr-timesheet-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "staff timesheet summary"
+      ],
+      "cases": [
+        "lists every active employee, so one with no recorded time reads zero rather than vanishing",
+        "adds a filed timesheet to that employee and to the totals",
+        "counts an approved day only when the status says so, never from the entry existing",
+        "orders by recorded minutes, the figure it says it ranks by",
+        "returns minutes only — no float, and no hours figure for the server to round",
+        "says utilisation is not tracked rather than reporting an efficiency of zero",
+        "is readable by hr, who owns this data",
+        "is refused to a technician, who holds no hr grant at all"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/hr/reports/timesheet-summary",
+        "/timesheets"
+      ],
+      "touchesRoles": [
+        "owner",
+        "hr",
+        "technician"
       ]
     },
     {

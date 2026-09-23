@@ -12,11 +12,11 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-23
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-24
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 13 screens, 71 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 14 screens, 72 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
 
 
 ## Actors
@@ -73,6 +73,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
+| GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/leave-requests` | hr:v | generated | — | 3 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
@@ -108,8 +109,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | **0** |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | **0** |
-| POST | `/api/v1/timesheets` | hr:c | generated | — | **0** |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 1 |
+| POST | `/api/v1/timesheets` | hr:c | generated | — | 1 |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/timesheets/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | **0** |
@@ -164,6 +165,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | D-Technicians | `/technicians` | app | yes | yes | yes | yes | PARTIAL | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | PARTIAL | yes |
+| F-134 | `/productivity-tracker` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-136 | `/staff-directory` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-139 | `/timesheet-management` | app | yes | yes | yes | yes | PARTIAL | yes |
@@ -174,7 +176,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Known gaps in this domain
 
-- **57 of 71 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **55 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`trainingCourseStatus`, `trainingEnrolmentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 9 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
@@ -183,7 +185,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/leave.ts`, `server/src/routes/payroll.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/hr-reports.ts`, `server/src/routes/leave.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/hr.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

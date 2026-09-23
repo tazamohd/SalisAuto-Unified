@@ -6,6 +6,7 @@
 // "Warranty-Management": "accounting" / "Internal-Warehouse": "inventory" /
 // "Training-LMS": "hr"
 // "Technician-Leaderboards": "hr"
+// "Productivity-Tracker": "hr"
 // "VAT-Settings" / "ZATCA-Settings" / "Zakat-Settings": "accounting"
 // "Tasks": "crm"
 // entries in SCREEN_MODULE, were added by
@@ -26,6 +27,18 @@
 // `test` account) and is what `GET /reports/technician-leaderboard` enforces,
 // so no cell in PERMS moves — none of the five has a design
 // source, same reasoning as "DeclinedJobs"
+// Productivity Tracker, BLK-013 — the screen reads
+// `GET /hr/reports/timesheet-summary`, which the server gates on `hr:v`.
+// Gating the screen on the same module means the roles without that grant
+// cannot open a screen whose only read would answer 403; until now it was
+// ungated, so they reached it and saw an error state. A narrowing, and it
+// widens nothing: `hr` and its grants already existed (owner/hr/test
+// `vcedax`, manager/accountant `vx`, superadmin `v`), and `timesheets` and
+// `employees` are that module's own collections. Note this is emphatically
+// NOT a grant of `hr` to `technician`, which holds none: the technician
+// portal's own Attendance and Time Clock screens read the same `timesheets`
+// table and therefore stay honest gap states, because wiring them would mean
+// widening `hr` to technicians and exposing payroll and leave with it.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -788,6 +801,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Internal-Warehouse": "inventory",
   "Training-LMS": "hr",
   "Technician-Leaderboards": "hr",
+  "Productivity-Tracker": "hr",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",

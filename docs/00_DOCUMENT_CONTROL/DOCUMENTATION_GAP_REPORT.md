@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-23
+**Sources as of:** 2026-09-24
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -22,13 +22,13 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 85 of 85 |
 | Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 536 of 536 |
-| Endpoints with a linked test | 146 of 536 |
+| Endpoints documented | 537 of 537 |
+| Endpoints with a linked test | 149 of 537 |
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 28 |
 | Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 184 of 436 |
-| Test suites catalogued | 250 containing 2639 cases |
+| Screens wired to the live API | 185 of 436 |
+| Test suites catalogued | 252 containing 2653 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -85,7 +85,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 390 endpoints have no test matched to them by path
+### 4. 388 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -126,13 +126,13 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-09-23; 4 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-24; 4 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 43 |
-| `project-control/BASELINE.json` | 2026-09-03 | 20 |
-| `project-control/RISK_REGISTER.json` | 2026-09-18 | 5 |
+| `project-control/DEPENDENCIES.json` | 2026-08-11 | 44 |
+| `project-control/BASELINE.json` | 2026-09-03 | 21 |
+| `project-control/RISK_REGISTER.json` | 2026-09-18 | 6 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 4 |
 
 _No cross-register contradictions detected._
@@ -201,7 +201,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 27 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 390 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 388 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 0 screens to the API**, which is the bulk of the product work still outstanding.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.
