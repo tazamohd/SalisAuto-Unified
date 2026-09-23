@@ -10,7 +10,7 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-09-23 · 67 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-23 · 68 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,6 +23,7 @@
 | POST | `/api/v1/employees/bulk-delete` | hr:d | token | `employees` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/employees/bulk-update` | hr:e | token | `employees` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/employees/export` | hr:x | token | `employees` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | token | — | — | 1 | `server/src/routes/hr-reports.ts` |
 | GET | `/api/v1/leave-requests` | hr:v | token | `leaveRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/leave-requests` | hr:c | token | `leaveRequests` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | token | `leaveRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -54,8 +55,8 @@
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | token | `payrollRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs/export` | hr:x | token | `payrollRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | token | — | — | 1 | `server/src/routes/technician-leaderboard.ts` |
-| GET | `/api/v1/timesheets` | hr:v | token | `timesheets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/timesheets` | hr:c | token | `timesheets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/timesheets` | hr:v | token | `timesheets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/timesheets` | hr:c | token | `timesheets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | token | `timesheets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/timesheets/:id` | hr:v | token | `timesheets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/timesheets/:id` | hr:e | token | `timesheets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

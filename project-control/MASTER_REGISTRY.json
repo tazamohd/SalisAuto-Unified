@@ -12,16 +12,16 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 126,
-    "dataBacked": 184,
+    "noBackend": 124,
+    "dataBacked": 186,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 212,
-    "hasErrorState": 172,
+    "hasLoadingState": 214,
+    "hasErrorState": 174,
     "hasEmptyState": 275,
     "tabletVerified": 4,
-    "arabicVerified": 121,
+    "arabicVerified": 120,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 164,
+    "crudRead": 165,
     "crudUpdate": 40,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -16624,22 +16624,25 @@
       "featureMapSource": "project/spec-shots/007-Customer-Reviews-Ratings.png",
       "mobileType": "B-responsive",
       "purpose": "Monitoring online reviews and internal ratings.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "crm/reports/feedback-summary",
+        "feedback"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -16666,7 +16669,6 @@
       "flags": [
         "TABLET_MISSING",
         "ARABIC_MISSING",
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24002,8 +24004,15 @@
       "route": "/productivity-tracker",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "hr",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vx",
+        "hr:vcedax",
+        "accountant:vx",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -24019,15 +24028,17 @@
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "hr/reports/timesheet-summary"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -24056,8 +24067,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
+        "ARABIC_MISSING"
       ]
     },
     {
