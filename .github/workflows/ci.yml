@@ -355,29 +355,25 @@ jobs:
         run: npm run lint
 
   legacy-gms-design-system:
-    name: legacy/gms-design-system / Typecheck and build
+    name: legacy/gms-design-system / Typecheck, lint and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
         working-directory: legacy/gms-design-system
 
-    # Two of this workspace's four candidate scripts are deliberately not run,
-    # because both are red today and gating them would land a check that is
-    # already failing — which is how a check becomes one everyone overrides.
+    # One of this workspace's four candidate scripts is deliberately not run:
+    # `test` finds no test files at all (`vitest run` exits 1 on an empty
+    # suite) — there are zero `*.test.ts` under this workspace. Gating it
+    # would land a check that is already failing, which is how a check becomes
+    # one everyone overrides. Nothing to gate until something is written.
     #
-    #   `test` finds no test files at all (`vitest run` exits 1 on an empty
-    #   suite) — there are zero `*.test.ts` under this workspace. Nothing to
-    #   gate until something is written.
-    #
-    #   `lint` fails on one error in `count_stats.cjs`, a 45-line orphan that
-    #   arrived with the imported scaffold and is referenced nowhere:
-    #   `no-useless-assignment`. One line fixes it, but fixing legacy source
-    #   belongs in its own change rather than riding a CI commit.
+    # `lint` was held back for the same reason until `count_stats.cjs` was
+    # fixed; it is clean now and gated below.
     #
     # This workspace also carries its own `.nvmrc` pinning 20, while the
-    # repository root pins 22. The root file wins here, and typecheck and build
-    # were both verified green on 22 before this job was added.
+    # repository root pins 22. The root file wins here, and every gated script
+    # was verified green on 22.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -389,6 +385,8 @@ jobs:
         run: npm ci
       - name: Typecheck
         run: npm run typecheck
+      - name: Lint
+        run: npm run lint
       - name: Build
         run: npm run build
 
