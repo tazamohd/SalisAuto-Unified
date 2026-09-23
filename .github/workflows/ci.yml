@@ -329,6 +329,153 @@ jobs:
       - name: Build
         run: npm run build
 
+  legacy-erp-scaffold:
+    name: legacy/erp-scaffold / Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: legacy/erp-scaffold
+
+    # Build and lint are the whole of it: this workspace declares no
+    # `typecheck` and no `test` script, and a step invented for either would
+    # report success without running anything.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: legacy/erp-scaffold/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Lint
+        run: npm run lint
+
+  legacy-gms-design-system:
+    name: legacy/gms-design-system / Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: legacy/gms-design-system
+
+    # Two of this workspace's four candidate scripts are deliberately not run,
+    # because both are red today and gating them would land a check that is
+    # already failing — which is how a check becomes one everyone overrides.
+    #
+    #   `test` finds no test files at all (`vitest run` exits 1 on an empty
+    #   suite) — there are zero `*.test.ts` under this workspace. Nothing to
+    #   gate until something is written.
+    #
+    #   `lint` fails on one error in `count_stats.cjs`, a 45-line orphan that
+    #   arrived with the imported scaffold and is referenced nowhere:
+    #   `no-useless-assignment`. One line fixes it, but fixing legacy source
+    #   belongs in its own change rather than riding a CI commit.
+    #
+    # This workspace also carries its own `.nvmrc` pinning 20, while the
+    # repository root pins 22. The root file wins here, and typecheck and build
+    # were both verified green on 22 before this job was added.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: legacy/gms-design-system/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build
+        run: npm run build
+
+  legacy-salis-gms:
+    name: legacy/salis-gms / Typecheck, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: legacy/salis-gms
+
+    # The only legacy workspace with a real suite: 249 files, 1615 tests.
+    #
+    # It needs a database. `server/__tests__/globalSetup.ts` resets the public
+    # schema and `drizzle-kit push`es into TEST_DATABASE_URL, so the service
+    # below is not optional scaffolding — without it every file errors before a
+    # test body runs.
+    #
+    # SESSION_SECRET is required too, and less obviously: `server/config.ts`
+    # validates it at module load and calls `process.exit(1)` when it is
+    # missing, so importing that module — as `security-config.test.ts` does —
+    # kills the run. With the database but no secret, 248 of 249 files pass and
+    # the 249th dies for a reason that looks nothing like its cause.
+    #
+    # This mirrors the workspace's own `.github/workflows/ci.yml`, which has
+    # never executed: GitHub only runs workflows from the repository root, so
+    # that file has been a dormant description of intent. It also sets only the
+    # two database variables, so it would have hit the SESSION_SECRET exit had
+    # it ever run.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: salis_gms_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/salis_gms_test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/salis_gms_test
+      # Presence is what `config.ts` checks. Long and obviously disposable so it
+      # reads as a CI fixture and never as a value anyone should reuse.
+      SESSION_SECRET: ci-only-not-a-real-secret-0000000000000000
+      # `tsc --noEmit` over this workspace exhausted the heap the runner gave
+      # Node by default. The first run of this job died at `Ineffective
+      # mark-compacts near heap limit`, exit 134, with the limit reported as
+      # 4133 MB after about 100 seconds.
+      #
+      # Stated plainly because it bears on how much this line is trusted: that
+      # failure does not reproduce locally. The same command passes on a
+      # machine with the same 16 GB of RAM at a 4096 MB cap, and still passes
+      # cold — with `node_modules/typescript/tsbuildinfo` removed, which is the
+      # incremental state `tsconfig.json` keeps and a fresh `npm ci` never has.
+      # Whatever makes the runner's peak exceed 4 GB is not established here.
+      #
+      # What is established: the runner sized the heap at 4133 MB and tsc
+      # needed more. Setting the ceiling explicitly stops that depending on a
+      # default nobody chose, at the figure Node picks unprompted on the
+      # machine this was verified on (8240 MB), rounded down. It is headroom,
+      # not a workaround — the typecheck still has to pass in full, and nothing
+      # is skipped or excluded to make it.
+      NODE_OPTIONS: --max-old-space-size=8192
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: legacy/salis-gms/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm run test
+      - name: Build
+        run: npm run build
+
   security:
     name: Secrets and dependencies
     runs-on: ubuntu-latest
