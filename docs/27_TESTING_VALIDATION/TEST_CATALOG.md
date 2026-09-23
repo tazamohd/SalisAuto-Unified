@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-23
 
-246 spec files containing 2621 test cases.
+247 spec files containing 2622 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 169 | 1497 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 170 | 1498 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 227 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 54 | 677 |
-| app | 149 | 1567 |
+| app | 150 | 1568 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -97,6 +97,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/admin-data-backup-import-export.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/admin-profile-demo.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/admin-profile.test.tsx` | UNIT_OR_API | 4 | owner |
+| `app/tests/admin-tools-scanner-voice-gap.test.tsx` | UNIT_OR_API | 1 | owner |
 | `app/tests/admin-users-teams.test.tsx` | UNIT_OR_API | 2 | owner, parts, technician |
 | `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 19 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
