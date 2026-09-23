@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 249,
-    "cases": 2629,
+    "suites": 253,
+    "cases": 2656,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 227,
-      "UNIT_OR_API": 1505,
+      "SECURITY": 228,
+      "UNIT_OR_API": 1531,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2235,6 +2235,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-REVIEWS-TEST-TSX",
+      "file": "app/tests/component/customer-reviews.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerReviews"
+      ],
+      "cases": [
+        "lists a real review from the collection",
+        "fixture build: explains the missing aggregate rather than summing the rows it holds",
+        "live build: shows the server average, not one computed from the visible rows",
+        "live build: says replies are not recorded rather than showing a zero response rate",
+        "live build: an unreviewed workshop shows an em dash, not an average of zero"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
       "file": "app/tests/component/dashboard-role-adaptive.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2605,6 +2626,28 @@
       "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PRODUCTIVITY-TRACKER-TEST-TSX",
+      "file": "app/tests/component/productivity-tracker.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ProductivityTracker"
+      ],
+      "cases": [
+        "fixture build: names the missing aggregate rather than inventing totals",
+        "live build: shows the server hours, and derives them from minutes at the boundary",
+        "live build: an employee with no recorded time is listed at zero, not omitted",
+        "live build: says utilisation is not tracked rather than showing an efficiency of zero",
+        "live build: explains time recorded against staff who are no longer active",
+        "live build: a null job title renders an em dash, not a blank cell"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
@@ -5549,6 +5592,7 @@
         "confines grant letters to the declared Action union",
         "gates every mapped screen on its module and lets no role past the module check",
         "confines a self-scoped role to its portal, whatever the matrix grants it",
+        "gates Productivity on hr, and keeps it shut to the roles without that grant",
         "leaves the ungated screens open to all 14 roles, and none of them is module-mapped",
         "opens an unmapped screen rather than closing it",
         "denies the operational screens to the roles the matrix excludes",
@@ -5601,7 +5645,7 @@
         "preserves group ordering from the source nav",
         "never duplicates a nav item within a role"
       ],
-      "caseCount": 60,
+      "caseCount": 61,
       "touchesPaths": [
         "/super-admin",
         "/roles-permissions",
@@ -5614,12 +5658,12 @@
         "superadmin",
         "customer",
         "technician",
+        "hr",
         "accountant",
         "advisor",
         "test",
         "manager",
         "supplier",
-        "hr",
         "procurement",
         "qc",
         "frontdesk",
@@ -6359,6 +6403,34 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CRM-FEEDBACK-SUMMARY-TEST-TS",
+      "file": "server/tests/crm-feedback-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "customer feedback summary"
+      ],
+      "cases": [
+        "always reports all five stars, so a star nobody gave reads zero rather than being absent",
+        "counts a filed review and places it on its own star",
+        "moves the average toward a filed rating, computed over every row and not a page",
+        "does not count a blank comment as a comment",
+        "states that replies are not tracked rather than reporting a response rate of zero",
+        "is readable by an advisor, who already lists the reviews",
+        "is refused to a customer, who holds no crm:v"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/crm/reports/feedback-summary",
+        "/customer-feedback"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CRM-FLEET-TEST-TS",
       "file": "server/tests/crm-fleet.test.ts",
       "kind": "UNIT_OR_API",
@@ -6876,6 +6948,35 @@
         "owner",
         "supplier",
         "qc"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-HR-TIMESHEET-SUMMARY-TEST-TS",
+      "file": "server/tests/hr-timesheet-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "staff timesheet summary"
+      ],
+      "cases": [
+        "lists every active employee, so one with no recorded time reads zero rather than vanishing",
+        "adds a filed timesheet to that employee and to the totals",
+        "counts an approved day only when the status says so, never from the entry existing",
+        "orders by recorded minutes, the figure it says it ranks by",
+        "returns minutes only — no float, and no hours figure for the server to round",
+        "says utilisation is not tracked rather than reporting an efficiency of zero",
+        "is readable by hr, who owns this data",
+        "is refused to a technician, who holds no hr grant at all"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/hr/reports/timesheet-summary",
+        "/timesheets"
+      ],
+      "touchesRoles": [
+        "owner",
+        "hr",
+        "technician"
       ]
     },
     {
