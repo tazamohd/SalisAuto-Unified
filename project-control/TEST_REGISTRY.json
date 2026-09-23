@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 239,
-    "cases": 2596,
+    "suites": 240,
+    "cases": 2601,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1472,
+      "UNIT_OR_API": 1477,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -4839,6 +4839,27 @@
         "live: a failed read is an error state, never a substituted figure"
       ],
       "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+      "file": "app/tests/settings-system-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SystemSettings"
+      ],
+      "cases": [
+        "fixture: reads nothing at all rather than showing hand-picked values",
+        "live: shows the real organization name and language, not the old fixed values",
+        "live: shows the real enforced security fields, not the fabricated 2FA/policy trio",
+        "live: a failed organization read is an error state, never a substituted name",
+        "live: a failed security read is an error state, never a substituted policy"
+      ],
+      "caseCount": 5,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
