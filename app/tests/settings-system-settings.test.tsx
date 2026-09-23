@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderScreen } from './helpers/render'
+import { STORAGE_KEYS } from '@/lib/storage'
 
 /** `SystemSettings` (BLK-004 bucket K).
  *
@@ -15,10 +16,15 @@ import { renderScreen } from './helpers/render'
  *  `Company Name` (`organizationApi.taxProfile()`), `Language`
  *  (`usePreferences()`) and `Currency` (the same enforced fact
  *  `FinancialSettings` shows) are real. `Timezone` has no backing anywhere
- *  in the schema and is dropped. The `Notifications` section has no backing
- *  at all and is dropped outright. `Security` now shows three of
+ *  in the schema and is dropped. `Security` now shows three of
  *  `SecuritySettings`' own real fields (`GET /security/summary`) rather
  *  than the fabricated 2FA toggle and "Strong" password-policy label.
+ *
+ *  The per-channel `Email`/`SMS`/`Push Notifications` toggles stay dropped
+ *  (no per-channel preference exists), but the single real, persisted
+ *  `usePreferences().notifications` opt-in — already set from
+ *  `LanguageSelection.tsx` during onboarding, previously not surfaced
+ *  anywhere in Settings — is now shown as one honest `Notifications` row.
  */
 
 const flags = vi.hoisted(() => ({ live: false }))
@@ -86,6 +92,7 @@ beforeEach(() => {
   org.fail = false
   security.summary = null
   security.fail = false
+  window.localStorage.clear()
 })
 
 describe('SystemSettings', () => {
@@ -116,6 +123,18 @@ describe('SystemSettings', () => {
     expect(await screen.findByText('12 characters')).toBeInTheDocument()
     expect(screen.getByText('8')).toBeInTheDocument()
     expect(screen.getByText('30 days')).toBeInTheDocument()
+    for (const fake of FABRICATED) expect(screen.queryByText(fake)).not.toBeInTheDocument()
+  })
+
+  it('live: reflects the real single notifications opt-in, not a fabricated channel', async () => {
+    flags.live = true
+    org.profile = PROFILE
+    security.summary = SUMMARY
+    window.localStorage.setItem(STORAGE_KEYS.notifications, 'off')
+    const { SystemSettings } = await import('@/screens/settings/SystemSettings')
+    renderScreen(SystemSettings, { role: 'owner' })
+    await screen.findByText('SALIS AUTO Riyadh')
+    expect(screen.getByText('Off')).toBeInTheDocument()
     for (const fake of FABRICATED) expect(screen.queryByText(fake)).not.toBeInTheDocument()
   })
 

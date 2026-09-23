@@ -16991,7 +16991,8 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
-        "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS"
+        "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
+        "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX"
       ]
     },
     {

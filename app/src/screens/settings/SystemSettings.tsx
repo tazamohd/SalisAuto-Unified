@@ -24,10 +24,14 @@ const SECURITY_SUMMARY_KEY = ['security-summary'] as const
  *    ('Asia/Riyadh (UTC+3)') has no backing anywhere — no timezone column or
  *    config exists on the organization row or anywhere else in the schema —
  *    and is dropped rather than re-sourced.
- *  - **Notifications**: `Email`/`SMS`/`Push Notifications` toggles have no
- *    backing at all — no notification-preference table or column exists —
- *    and are dropped outright, the same as `Fiscal Year Start`/`Payment
- *    Terms` were in `FinancialSettings`.
+ *  - **Notifications**: the `Email`/`SMS`/`Push Notifications` toggles had no
+ *    backing — no per-channel preference table or column exists — and stay
+ *    dropped, the same as `Fiscal Year Start`/`Payment Terms` were in
+ *    `FinancialSettings`. But dropping the whole section overshot: there is
+ *    one real, persisted opt-in, `usePreferences().notifications`
+ *    (`LanguageSelection.tsx` is where it's set, during onboarding), that
+ *    wasn't surfaced anywhere in Settings. Shown here as a single
+ *    `Notifications` row rather than reinstating the three fictions.
  *  - **Security**: duplicates three of `SecuritySettings`' own real fields
  *    (`GET /security/summary`) rather than reinventing them — the enforced
  *    password minimum, the lockout threshold and the session length. `2FA
@@ -36,7 +40,7 @@ const SECURITY_SUMMARY_KEY = ['security-summary'] as const
  *    not exist here).
  */
 export function SystemSettings() {
-  const { t, language } = usePreferences()
+  const { t, language, notifications } = usePreferences()
   const isMobile = useIsMobile()
 
   const profile = useQuery<OrgTaxProfile>({
@@ -55,6 +59,7 @@ export function SystemSettings() {
         { label: t('Company Name'), value: profile.data.name },
         { label: t('Language'), value: language === 'ar' ? 'العربية' : 'English' },
         { label: t('Currency'), value: t(`SAR, tracked as halalas (${HALALAS_PER_SAR} to the riyal)`) },
+        { label: t('Notifications'), value: notifications ? t('On') : t('Off') },
       ]
     : []
 
