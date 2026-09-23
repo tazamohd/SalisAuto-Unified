@@ -87,8 +87,14 @@ export function CrmTaskFormModal({
     schema: taskForm,
     initial: {
       title: existingRecord?.title ?? '',
-      assignedTo: existingRecord?.assigned ?? '',
-      dueDate: existingRecord?.due ?? defaultDueDate,
+      /* Read the same names the form writes. These used to be `?.assigned` and
+       * `?.due` — the design fixture's spelling, which the server never sends —
+       * so editing an existing task pre-filled an empty assignee and the default
+       * due date, and saving wrote those over whatever the task actually had.
+       * The collection's type now describes the server's shape, which is what
+       * turned this from silent data loss into a compile error. */
+      assignedTo: existingRecord?.assignedTo ?? '',
+      dueDate: existingRecord?.dueDate ?? defaultDueDate,
       priority: existingRecord?.priority ?? 'medium',
       status: existingRecord?.status ?? 'todo',
       type: existingRecord?.type ?? 'call',

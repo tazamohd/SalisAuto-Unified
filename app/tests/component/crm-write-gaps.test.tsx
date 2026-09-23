@@ -88,7 +88,7 @@ beforeEach(() => {
   h.state.customers = []
   h.state.vehicles = []
   h.state.crmTasks = [
-    { _id: 'T1', title: 'Call: Tariq', assigned: 'Khalid', due: 'Jul 23, 2026', priority: 'high', status: 'todo', type: 'call' },
+    { _id: 'T1', title: 'Call: Tariq', assignedTo: 'Khalid', dueDate: 'Jul 23, 2026', priority: 'high', status: 'todo', type: 'call' },
   ]
   h.state.jobs = [
     { id: 'A3F8B2C1', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'delivered', pr: 'medium' },

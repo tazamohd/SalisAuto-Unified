@@ -96,7 +96,7 @@ export function CRMCalendar() {
   const byDay = useMemo(() => {
     const map = new Map<string, Task[]>()
     for (const task of rows) {
-      const due = parseDue(task.due)
+      const due = parseDue(task.dueDate)
       if (!due) continue
       const key = `${due.y}-${due.m}-${due.d}`
       const bucket = map.get(key)
@@ -111,7 +111,7 @@ export function CRMCalendar() {
   const busiestMonth = useMemo(() => {
     const counts = new Map<string, { y: number; m: number; n: number }>()
     for (const task of rows) {
-      const due = parseDue(task.due)
+      const due = parseDue(task.dueDate)
       if (!due) continue
       const key = `${due.y}-${due.m}`
       const entry = counts.get(key) ?? { y: due.y, m: due.m, n: 0 }
@@ -219,7 +219,7 @@ export function CRMCalendar() {
                       <div className="min-w-0 flex-1">
                         <p className="m-0 truncate text-xs font-semibold text-heading">{task.title}</p>
                         <p className="m-0 mt-0.5 truncate text-[11px] text-muted">
-                          {[task.assigned, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
+                          {[task.assignedTo, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
                         </p>
                       </div>
                     </li>
@@ -377,7 +377,7 @@ export function CRMCalendar() {
                       <div className="min-w-0 flex-1">
                         <p className="m-0 truncate text-xs font-semibold text-heading">{task.title}</p>
                         <p className="m-0 mt-0.5 truncate text-[11px] text-muted">
-                          {[task.assigned, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
+                          {[task.assignedTo, task.type ? t(task.type) : null].filter(Boolean).join(' · ')}
                         </p>
                       </div>
                     </li>

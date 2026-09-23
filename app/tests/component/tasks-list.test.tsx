@@ -129,15 +129,24 @@ describe('Tasks list', () => {
     expect(screen.getAllByText('sometime next week').length).toBeGreaterThan(0)
   })
 
-  it('reads the fixture field spelling too, so a no-API build still shows assignee and due date', () => {
-    /* The fixture carries `assigned`/`due`; the server sends
-     * `assignedTo`/`dueDate`. Both are real data on their own build. */
+  it('reads only the canonical field names the collection now presents', () => {
+    /* This screen used to accept `assigned`/`due` as well, because the
+     * collection's type was derived from the design fixture rather than from the
+     * server. The fixture is adapted at the repository boundary now, so there is
+     * one spelling; a row still carrying the old keys is not data this app can
+     * receive, and must not render as though it were. */
     rows.crmTasks = [
-      { _id: 'f1', title: 'Fixture-shaped row', assigned: 'Fixture Assignee', due: 'Jul 23, 2026', priority: 'medium', status: 'todo', type: 'call' },
+      { _id: 'c1', title: 'Canonical row', assignedTo: 'Canonical Assignee', dueDate: 'Jul 23, 2026', priority: 'medium', status: 'todo', type: 'call' },
+      { _id: 'f1', title: 'Stale-shaped row', assigned: 'Fixture Assignee', due: 'Jul 25, 2026', priority: 'medium', status: 'todo', type: 'call' },
     ]
     renderScreen(TasksList)
-    expect(screen.getAllByText('Fixture Assignee').length).toBeGreaterThan(0)
+
+    expect(screen.getAllByText('Canonical Assignee').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Jul 23, 2026').length).toBeGreaterThan(0)
+    /* The stale row renders as unassigned rather than silently reaching for the
+     * old key — the fallback that used to hide this mismatch is gone. */
+    expect(screen.queryByText('Fixture Assignee')).not.toBeInTheDocument()
+    expect(screen.queryByText('Jul 25, 2026')).not.toBeInTheDocument()
   })
 
   it('shows an empty state rather than invented rows when there are no tasks', () => {

@@ -736,13 +736,13 @@ export function CRMTasks() {
       header: 'Task',
       cell: (task) => (
         <span className="flex items-center gap-2">
-          <Icon name={TASK_ICON[task.type] ?? 'CheckSquare'} size={15} className="text-salis-blue" />
+          <Icon name={(task.type ? TASK_ICON[task.type] : undefined) ?? 'CheckSquare'} size={15} className="text-salis-blue" />
           {t(task.title)}
         </span>
       ),
     },
-    { header: 'Assigned To', cell: (task) => task.assigned },
-    { header: 'Due', cell: (task) => task.due },
+    { header: 'Assigned To', cell: (task) => task.assignedTo },
+    { header: 'Due', cell: (task) => task.dueDate },
     { header: 'Priority', cell: (task) => <Tone value={task.priority} palette={PRIORITY_TONE} /> },
     { header: 'Status', cell: (task) => <Tone value={task.status} palette={STATUS_TONE} /> },
   ]
@@ -773,8 +773,8 @@ export function CRMTasks() {
           mobileCard={(task) => (
             <>
               <MobileCardHeader title={t(task.title)} trailing={<Tone value={task.status} palette={STATUS_TONE} />} />
-              <MobileCardRow label={t('Assigned To')}>{task.assigned}</MobileCardRow>
-              <MobileCardRow label={t('Due')}>{task.due}</MobileCardRow>
+              <MobileCardRow label={t('Assigned To')}>{task.assignedTo}</MobileCardRow>
+              <MobileCardRow label={t('Due')}>{task.dueDate}</MobileCardRow>
               <Tone value={task.priority} palette={PRIORITY_TONE} />
             </>
           )}
@@ -823,8 +823,8 @@ export function CRMTasks() {
         mobileCard={(task) => (
           <>
             <MobileCardHeader title={t(task.title)} trailing={<Tone value={task.status} palette={STATUS_TONE} />} />
-            <MobileCardRow label={t('Assigned To')}>{task.assigned}</MobileCardRow>
-            <MobileCardRow label={t('Due')}>{task.due}</MobileCardRow>
+            <MobileCardRow label={t('Assigned To')}>{task.assignedTo}</MobileCardRow>
+            <MobileCardRow label={t('Due')}>{task.dueDate}</MobileCardRow>
             <Tone value={task.priority} palette={PRIORITY_TONE} />
           </>
         )}

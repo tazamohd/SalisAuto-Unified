@@ -757,6 +757,55 @@ export interface RequisitionLineRow {
  *  `& { _id?: string }` themselves, one guess per file). */
 type WithMeta<TRow> = TRow & EntityMeta
 
+/** A CRM task, as `GET /crm/tasks` serves it.
+ *
+ *  Declared explicitly rather than derived from the design fixture, because on
+ *  this collection the two disagree about *names*, not just about which columns
+ *  exist. `crm_tasks` stores `assigned_to` and `due_date`, so the API returns
+ *  `assignedTo` and `dueDate`; the fixture ported from the design bundle calls
+ *  them `assigned` and `due`. Deriving the type from the fixture therefore
+ *  described a shape the server never sends — and TypeScript then *enforced*
+ *  the wrong spelling, so `crm/Crm.tsx` and `crm/CRMCalendar.tsx` read
+ *  `task.assigned` and `task.due`, compiled clean, and rendered an empty
+ *  assignee and due date against a real server.
+ *
+ *  The `VehicleRow`/`CustomerRow` widening pattern above does not fit this
+ *  case: those add columns the fixture never carried, which is a different
+ *  problem from a column the fixture carries under another name. Widening would
+ *  have left both spellings legal and the bug reachable. So this is the server's
+ *  shape, and the fixture is adapted into it at the boundary (`CRM_TASK_ROWS`
+ *  below) — one canonical shape for the type, the fixture and the API. */
+export interface CrmTaskRow extends EntityMeta {
+  title: string
+  /** Free text, not a user id — the column is `varchar(200)` and nullable. */
+  assignedTo: string | null
+  /** `YYYY-MM-DD` from the server. Null when the task carries no deadline. */
+  dueDate: string | null
+  /** `low` | `medium` | `high` | `urgent`, lowercase as stored. */
+  priority: string
+  /** `todo` | `in_progress` | `done` | `cancelled`, lowercase as stored. */
+  status: string
+  /** `call`, `document`, `meeting`, … or null. */
+  type: string | null
+}
+
+/** The design fixture's task rows, renamed into the shape the server sends.
+ *
+ *  The design bundle is the source of truth for its own field names and is not
+ *  edited to suit the API; the adaptation belongs here, at the seam where a
+ *  fixture stands in for an endpoint. Its `due` is a display string
+ *  ("Jul 23, 2026") rather than an ISO date, which is left as-is: it is what
+ *  that build genuinely has, and every consumer renders the value rather than
+ *  parsing it for arithmetic. */
+const CRM_TASK_ROWS: readonly CrmTaskRow[] = T.CRM_TASKS.map((task) => ({
+  title: task.title,
+  assignedTo: task.assigned ?? null,
+  dueDate: task.due ?? null,
+  priority: task.priority,
+  status: task.status,
+  type: task.type ?? null,
+})) as readonly CrmTaskRow[]
+
 /** Columns `GET /vehicles` serves that the design fixture never carried
  *  (F-020) — every screen reading vehicles used to widen `RowOf<'vehicles'>`
  *  with its own copy of this. */
@@ -877,7 +926,7 @@ export interface Repository {
   opportunities: Collection<WithMeta<(typeof T.OPPORTUNITIES)[number]>>
   campaigns: Collection<WithMeta<(typeof T.CAMPAIGNS)[number]>>
   segments: Collection<WithMeta<(typeof T.SEGMENTS)[number]>>
-  crmTasks: Collection<WithMeta<(typeof T.CRM_TASKS)[number]>>
+  crmTasks: Collection<CrmTaskRow>
   feedback: Collection<FeedbackRow>
   chartOfAccounts: Collection<WithMeta<(typeof T.ACCOUNTS_COA)[number]>>
   journalEntries: Collection<WithMeta<(typeof T.JOURNAL_ENTRIES)[number]>>
@@ -1328,7 +1377,7 @@ export const mockRepository: Repository = {
   opportunities: fixture(T.OPPORTUNITIES),
   campaigns: fixture(T.CAMPAIGNS),
   segments: fixture(T.SEGMENTS),
-  crmTasks: fixture(T.CRM_TASKS),
+  crmTasks: fixture<CrmTaskRow>(CRM_TASK_ROWS),
   /* The bundle carries no feedback fixture — the capture form was write-only in
    * the prototype. An empty read-only collection is the honest mock; the live
    * API serves the seeded feedback rows. */

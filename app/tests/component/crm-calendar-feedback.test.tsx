@@ -69,8 +69,8 @@ beforeEach(() => {
   h.state.created = []
   h.state.feedback = []
   h.state.crmTasks = [
-    { _id: 'T1', title: 'Call: Tariq Al-Dosari', assigned: 'Khalid Al-Amri', due: 'Jul 23, 2026', priority: 'high', status: 'todo', type: 'call' },
-    { _id: 'T2', title: 'Demo: Al-Mamlaka', assigned: 'Fatima Al-Zahrani', due: 'Jul 25, 2026', priority: 'medium', status: 'todo', type: 'meeting' },
+    { _id: 'T1', title: 'Call: Tariq Al-Dosari', assignedTo: 'Khalid Al-Amri', dueDate: 'Jul 23, 2026', priority: 'high', status: 'todo', type: 'call' },
+    { _id: 'T2', title: 'Demo: Al-Mamlaka', assignedTo: 'Fatima Al-Zahrani', dueDate: 'Jul 25, 2026', priority: 'medium', status: 'todo', type: 'meeting' },
   ]
   h.state.jobs = [
     { id: 'A3F8B2C1', _id: '01HJOBULID0000000000000000', cust: 'Ahmed Al-Rashid', veh: 'Toyota Camry 2022', svc: 'maintenance', st: 'delivered', pr: 'medium' },
