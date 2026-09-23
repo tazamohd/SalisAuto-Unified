@@ -1275,7 +1275,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/DESIGNSYSTEM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18703,
+      "bytes": 18707,
       "lines": 263,
       "type": "GENERATED",
       "archived": false,
@@ -1495,8 +1495,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 21118,
-      "lines": 286,
+      "bytes": 21201,
+      "lines": 287,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,

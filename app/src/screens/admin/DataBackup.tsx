@@ -1,100 +1,49 @@
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Badge } from '@/components/ui/Badge'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { EmptyState } from '@/components/ui/States'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
-import { PageHeader } from '@/components/ui/PageHeader'
 
-interface BackupRecord {
-  id: string
-  type: 'Full' | 'Incremental' | 'Differential'
-  size: string
-  duration: string
-  date: string
-  time: string
-  status: 'Completed' | 'In Progress' | 'Failed' | 'Scheduled'
-  destination: string
-}
-
-const BACKUPS: BackupRecord[] = [
-  { id: 'BK-0048', type: 'Full', size: '4.2 GB', duration: '18 min', date: 'Aug 18, 2026', time: '02:00 AM', status: 'Completed', destination: 'AWS S3' },
-  { id: 'BK-0047', type: 'Incremental', size: '320 MB', duration: '3 min', date: 'Aug 17, 2026', time: '02:00 AM', status: 'Completed', destination: 'AWS S3' },
-  { id: 'BK-0046', type: 'Incremental', size: '410 MB', duration: '4 min', date: 'Aug 16, 2026', time: '02:00 AM', status: 'Completed', destination: 'AWS S3' },
-  { id: 'BK-0045', type: 'Full', size: '4.1 GB', duration: '17 min', date: 'Aug 15, 2026', time: '02:00 AM', status: 'Completed', destination: 'AWS S3' },
-  { id: 'BK-0044', type: 'Incremental', size: '280 MB', duration: '2 min', date: 'Aug 14, 2026', time: '02:00 AM', status: 'Failed', destination: 'AWS S3' },
-  { id: 'BK-NEXT', type: 'Full', size: '-', duration: '-', date: 'Aug 22, 2026', time: '02:00 AM', status: 'Scheduled', destination: 'AWS S3' },
-]
-
-const STATUS_STYLES: Record<string, { bg: string; fg: string }> = {
-  Completed: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  'In Progress': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  Failed: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  Scheduled: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
-}
-
-const STATS = [
-  { label: 'Last Backup', value: 'Today 02:00', icon: 'Clock' },
-  { label: 'Total Storage', value: '28.6 GB', icon: 'Database' },
-  { label: 'Success Rate', value: '96%', icon: 'ShieldCheck' },
-  { label: 'Next Backup', value: 'Aug 22', icon: 'CalendarClock' },
-]
-
+/** Data Backup (BLK-004) — a separate screen from `Backup.tsx` (same
+ *  registry entry it once was, `Data-Backup`), but the same underlying gap:
+ *  the backup history (`BK-0048`, `4.2 GB`, `AWS S3`, "18 min", ...) was
+ *  hardcoded fixture data with no collection behind it anywhere.
+ *
+ *  Unlike a workshop record, a real answer here is not a data-modeling
+ *  decision this codebase can make on its own: it needs an actual backup
+ *  subsystem — a schedule, a storage destination and credentials, a
+ *  retention policy — that exists outside the application database and
+ *  hasn't been built. Rather than invent a plausible-looking backup log,
+ *  this is an honest GAP state, the same pattern `Backup.tsx` already
+ *  uses. */
 export function DataBackup() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
 
-  const columns: Column<BackupRecord>[] = [
-    { header: 'ID', cell: (b) => b.id, code: true },
-    { header: 'Type', cell: (b) => <Badge background="rgba(107,114,128,.08)" color="var(--text-muted)">{t(b.type)}</Badge> },
-    { header: 'Size', cell: (b) => b.size },
-    { header: 'Duration', cell: (b) => b.duration },
-    { header: 'Date', cell: (b) => <span className="text-muted">{b.date} {b.time}</span> },
-    { header: 'Destination', cell: (b) => b.destination },
-    { header: 'Status', cell: (b) => <Badge background={STATUS_STYLES[b.status].bg} color={STATUS_STYLES[b.status].fg}>{t(b.status)}</Badge> },
-  ]
-
-  const table = (
-    <DataTable
-      caption="Backup History"
-      columns={columns}
-      rows={BACKUPS}
-      rowKey={(b) => b.id}
-      mobileCard={(backup) => (
-        <>
-          <MobileCardHeader
-            title={backup.id}
-            code
-            trailing={<Badge background={STATUS_STYLES[backup.status].bg} color={STATUS_STYLES[backup.status].fg}>{t(backup.status)}</Badge>}
-          />
-          <MobileCardRow label={t('Type')} value={t(backup.type)} />
-          <MobileCardRow label={t('Size')} value={backup.size} />
-          <MobileCardRow label={t('Date')} value={`${backup.date} ${backup.time}`} />
-          <MobileCardRow label={t('Duration')} value={backup.duration} />
-        </>
-      )}
-    />
+  const gap = (
+    <Card className="p-4">
+      <EmptyState
+        icon="Database"
+        title={t('Backup history has no data source yet')}
+        description={t(
+          'Scheduled backups and restore points have no collection this API serves. Nothing is shown here rather than invented backup history.',
+        )}
+      />
+      <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+        <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+        {t('Connect the API — no data source yet:')}{' '}
+        <span dir="ltr" className="font-mono text-body">backups</span>
+      </p>
+    </Card>
   )
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="Database" title={t('Data Backup')} subtitle={t('Backup management')} />
-        <div className="grid grid-cols-2 gap-3">
-          {STATS.map((stat) => (
-            <Card key={stat.label} className="rounded-xl p-3 shadow-sm">
-              <div className="flex items-center gap-2">
-                <span className="flex rounded-lg p-1.5 bg-tint-blue text-salis-blue" aria-hidden>
-                  <Icon name={stat.icon} size={14} />
-                </span>
-                <span className="text-[11px] font-medium text-muted">{t(stat.label)}</span>
-              </div>
-              <p className="mt-1.5 font-display text-lg font-black text-heading">{stat.value}</p>
-            </Card>
-          ))}
-        </div>
-        {table}
+        {gap}
       </div>
     )
   }
@@ -102,24 +51,7 @@ export function DataBackup() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Database" title={t('Data Backup')} subtitle={t('Backup schedules and restore points')} />
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {STATS.map((stat) => (
-          <Card key={stat.label} className="rounded-2xl p-5 shadow-sm">
-            <div className="flex items-center gap-3">
-              <span className="flex rounded-xl p-2.5 bg-tint-blue text-salis-blue" aria-hidden>
-                <Icon name={stat.icon} size={20} />
-              </span>
-              <div>
-                <p className="text-xs text-muted">{t(stat.label)}</p>
-                <p className="text-xl font-bold text-heading">{stat.value}</p>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-
-      {table}
+      {gap}
     </div>
   )
 }

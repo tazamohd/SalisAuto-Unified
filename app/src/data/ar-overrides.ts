@@ -5359,6 +5359,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "No notifications yet": "لا توجد إشعارات بعد",
   "No notifications match the filter": "لا توجد إشعارات مطابقة للتصفية",
   "Title or message": "العنوان أو الرسالة",
+
+  // DataBackup.tsx and DataImportExport.tsx's honest GAP states (BLK-004).
+  "Backup history has no data source yet": "لا يوجد مصدر بيانات لسجل النسخ الاحتياطي بعد",
+  "Import / export history has no data source yet": "لا يوجد مصدر بيانات لسجل الاستيراد والتصدير بعد",
   "Search notifications": "البحث في الإشعارات",
   "Info": "معلومة",
 

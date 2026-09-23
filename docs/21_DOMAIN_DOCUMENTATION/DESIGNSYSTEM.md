@@ -233,8 +233,8 @@ _No lifecycle in the contract belongs to this domain._
 | F-218 | `/mobile-device-management` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-219 | `/document-management` | app | **mock** | — | — | yes | verified | yes |
 | F-220 | `/document-ocr` | app | **mock** | — | — | — | PARTIAL | yes |
-| F-221 | `/data-import-export` | app | **mock** | — | — | — | PARTIAL | yes |
-| F-222 | `/data-backup` | app | **mock** | — | — | — | PARTIAL | yes |
+| F-221 | `/data-import-export` | app | **mock** | — | — | yes | PARTIAL | yes |
+| F-222 | `/data-backup` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-224 | `/user-profile` | app | yes | — | — | — | verified | yes |
 | F-225 | `/system-settings` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
