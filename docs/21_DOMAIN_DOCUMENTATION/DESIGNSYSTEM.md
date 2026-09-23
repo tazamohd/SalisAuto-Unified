@@ -248,8 +248,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **152 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **132 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **151 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **131 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

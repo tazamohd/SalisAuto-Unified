@@ -1009,16 +1009,25 @@ settings-table decision — and it needed none.
 One new test file (`settings-system-settings.test.tsx`, fixture + four
 live cases covering both accessors and both error paths).
 
-**BLK-004: 10 -> 9.** (`SlClNe` was deleted on 2026-09-20 as part of the
-19-repository consolidation into `SalisAuto-Unified`; this repository's
-`project-control/STATUS.json` recorded the count as 10 mock-only at that
-point, one more than bucket J's own "9" — bucket J's PR must not have
-been the very last one merged to `SlClNe main` before the consolidation
-snapshot. Either way, the count here is read directly off this
-repository's own registry regeneration, not assumed from an earlier
-session's notes.)
+**This bucket's own fix: 10 -> 9.** (`SlClNe` was deleted on 2026-09-20 as
+part of the 19-repository consolidation into `SalisAuto-Unified`; this
+repository's `project-control/STATUS.json` recorded the count as 10
+mock-only at that point, one more than bucket J's own "9" — bucket J's PR
+must not have been the very last one merged to `SlClNe main` before the
+consolidation snapshot.)
 
-### Remaining MOCK_ONLY after bucket K (9)
+This branch rebased onto main twice before merging, picking up two
+concurrent PRs that independently closed two more screens: #12 wired
+`Retained-Earnings` to the posted ledger's real net income, and #16
+wired `Tasks` onto the real `crmTasks`/`crm_tasks` collection (the exact
+fix a parallel investigation in this same session had also arrived at
+and built independently — dropped in favour of #16's more careful
+version, which additionally handles a real `assigned`/`assignedTo`
+fixture-vs-API field-name mismatch this session's own attempt missed).
+Neither is this bucket's own work, so the count below reflects both
+landing on the merged main: **9 -> 7**.
+
+### Remaining MOCK_ONLY after bucket K (7)
 
 | Screen | Route | Domain |
 |---|---|---|
@@ -1026,17 +1035,23 @@ session's notes.)
 | Dashboard-Widgets | `/dashboard-widgets` | featuremap |
 | Data-Backup | `/data-backup` | featuremap |
 | Data-Import-Export | `/data-import-export` | featuremap |
-| Retained-Earnings | `/retained-earnings` | featuremap |
-| Tasks | `/tasks` | featuremap |
 | Tools | `/tools` | featuremap |
 | Voice-Command-Interface | `/voice-command-interface` | admin |
 | Voice-Commands | `/voice-commands` | admin |
 
-Every one of these needs a new backend collection
-(`Retained-Earnings`, `Tasks`, `Barcode-Scanner`, `Dashboard-Widgets`,
-`Data-Backup`, `Data-Import-Export`) or a device/speech integration with
-nothing in the schema to hook into (`Tools`, `Voice-Command-Interface`,
-`Voice-Commands`). None of these should be forced through without that
+A second-opinion investigation of all remaining screens (this session,
+2026-09-23) confirmed each is genuinely category (c) — a new backend
+collection (`Barcode-Scanner`, `Dashboard-Widgets`, `Data-Backup`,
+`Data-Import-Export`) or a device/speech integration with nothing in the
+schema to hook into (`Tools`, `Voice-Command-Interface`,
+`Voice-Commands`). `Voice-Command-Interface`/`Voice-Commands` both
+already disclose the speech-recognition gap in their own UI copy, but
+neither is an honest-gap screen in the `GapCard`/`ReportGap` sense:
+both still render fully interactive, fabricated controls beside that
+disclosure (toggleable command groups, a sensitivity slider, invented
+transcripts with confidence scores) — a real detector fix would need
+those fabricated controls removed, not just a new `GAP_MARKERS` string.
+None of these seven should be forced through without a product/schema
 decision.
 
 ## Bucket C (original list): no entity, EmptyState or retire
