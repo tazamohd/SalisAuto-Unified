@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 198 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 197 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -189,7 +189,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-157 | `/assets-management` | app | **mock** | — | — | yes | verified | yes |
 | F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-160 | `/retained-earnings` | app | **mock** | — | — | yes | verified | yes |
+| F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
 | F-161 | `/cost-centers` | app | **mock** | — | — | yes | verified | yes |
 | F-162 | `/loss-account` | app | **mock** | — | — | yes | verified | yes |
 | F-163 | `/partners-current-account` | app | **mock** | — | — | yes | verified | yes |
@@ -240,7 +240,6 @@ _No lifecycle in the contract belongs to this domain._
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | — | PARTIAL | yes |
 | F-229 | `/role-management` | app | yes | — | — | yes | verified | yes |
-| F-230 | `/tasks` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-231 | `/task-management` | app | **mock** | — | — | yes | verified | yes |
 | F-232 | `/tools` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-233 | `/dashboard-widgets` | app | **mock** | — | — | — | PARTIAL | yes |
@@ -249,8 +248,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **153 of 198 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **133 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **151 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **131 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
