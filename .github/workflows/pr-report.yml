@@ -19,6 +19,15 @@
 # Nothing is re-run, so the table cannot disagree with the check list: it is
 # the check list.
 #
+# A commit carries its CI state on two separate surfaces, and this job read
+# only one of them. Check runs come from the Checks API; **commit statuses**
+# are the older mechanism, and Vercel still reports through it. So the comment
+# could say "All 8 repository checks passed" on a commit whose own check list
+# showed `Vercel – saleisco-com` in red, because that failure was a status and
+# this job only ever asked for check runs. That is the same class of defect the
+# rewrite above set out to remove — a comment disagreeing with the list beside
+# it — so statuses are now collected too.
+#
 # ## What gates, and what only gets reported
 #
 # The job's own pass/fail is decided by **GitHub Actions checks from this
@@ -41,6 +50,7 @@ on:
 permissions:
   contents: read
   checks: read
+  statuses: read
   pull-requests: write
 
 concurrency:
@@ -107,6 +117,44 @@ jobs:
               })
             }
 
+            /* The commit's other CI surface. `getCombinedStatusForRef` is used
+             * rather than the plain list because GitHub already reduces it to
+             * the most recent status per context, which is the semantic a
+             * reader expects: a context that failed and was then redeployed
+             * green should read green. Collapsing it here instead would mean
+             * reimplementing that rule, and `preferred()` below deliberately
+             * does the opposite for check runs. */
+            async function listStatuses() {
+              const { data } = await github.rest.repos.getCombinedStatusForRef({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                ref: HEAD_SHA,
+                per_page: 100,
+              })
+              return data.statuses ?? []
+            }
+
+            /* A status, in the shape the rest of this script already handles,
+             * so one set of helpers formats both surfaces.
+             *
+             * `app` is left unset on purpose: `isActions` reads `app?.slug`, so
+             * a status is external by construction. That is not a shortcut —
+             * GitHub Actions reports through check runs, never through
+             * statuses, so nothing posted here can be a job of ours.
+             *
+             * States are `pending`, `success`, `failure`, `error`. Only
+             * `success` passes; `error` is a failure that never ran, which is
+             * still a failure. There is no status equivalent of `neutral` or
+             * `skipped`. */
+            const statusAsRun = (status) => ({
+              name: status.context,
+              html_url: status.target_url ?? null,
+              status: status.state === 'pending' ? 'in_progress' : 'completed',
+              conclusion: status.state === 'pending' ? null
+                : status.state === 'success' ? 'success' : 'failure',
+              started_at: status.updated_at ?? status.created_at,
+            })
+
             /* Poll until nothing on the commit is queued or running — counting
              * every check run, not just the latest per name, so a re-run in
              * flight still holds the report open. */
@@ -116,7 +164,12 @@ jobs:
             for (;;) {
               let all
               try {
-                all = (await listChecks()).filter((run) => !isSelf(run))
+                /* Both surfaces, so a deploy still building holds the report
+                 * open exactly as an unfinished check run does. */
+                all = [
+                  ...(await listChecks()).filter((run) => !isSelf(run)),
+                  ...(await listStatuses()).map(statusAsRun),
+                ]
               } catch (error) {
                 /* A transient API failure is not a verdict. Retry until the
                  * deadline; only then report what is unknown. */
@@ -162,10 +215,17 @@ jobs:
             }
 
             const byName = new Map()
-            for (const run of (await listChecks('latest')).filter((r) => !isSelf(r))) {
+            const collapse = (run) => {
               const seen = byName.get(run.name)
               byName.set(run.name, seen ? preferred(seen, run) : run)
             }
+            for (const run of (await listChecks('latest')).filter((r) => !isSelf(r))) collapse(run)
+            /* Statuses go through the same collapse rather than into a list of
+             * their own. A context sharing a name with a check run is
+             * pathological, but if it happens one row is clearer than two
+             * identically-named ones, and `preferred` already says which wins:
+             * the failing copy. */
+            for (const status of await listStatuses()) collapse(statusAsRun(status))
             const latest = [...byName.values()].sort((a, b) => a.name.localeCompare(b.name))
 
             const icon = (run) => {
