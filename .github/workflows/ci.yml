@@ -438,6 +438,25 @@ jobs:
       # Presence is what `config.ts` checks. Long and obviously disposable so it
       # reads as a CI fixture and never as a value anyone should reuse.
       SESSION_SECRET: ci-only-not-a-real-secret-0000000000000000
+      # `tsc --noEmit` over this workspace exhausted the heap the runner gave
+      # Node by default. The first run of this job died at `Ineffective
+      # mark-compacts near heap limit`, exit 134, with the limit reported as
+      # 4133 MB after about 100 seconds.
+      #
+      # Stated plainly because it bears on how much this line is trusted: that
+      # failure does not reproduce locally. The same command passes on a
+      # machine with the same 16 GB of RAM at a 4096 MB cap, and still passes
+      # cold — with `node_modules/typescript/tsbuildinfo` removed, which is the
+      # incremental state `tsconfig.json` keeps and a fresh `npm ci` never has.
+      # Whatever makes the runner's peak exceed 4 GB is not established here.
+      #
+      # What is established: the runner sized the heap at 4133 MB and tsc
+      # needed more. Setting the ceiling explicitly stops that depending on a
+      # default nobody chose, at the figure Node picks unprompted on the
+      # machine this was verified on (8240 MB), rounded down. It is headroom,
+      # not a workaround — the typecheck still has to pass in full, and nothing
+      # is skipped or excluded to make it.
+      NODE_OPTIONS: --max-old-space-size=8192
 
     steps:
       - uses: actions/checkout@v4
