@@ -978,6 +978,68 @@ unchanged: a new backend collection (`Retained-Earnings`, `Tasks`,
 control (`Dashboard-Widgets`, `Data-Backup`, `Data-Import-Export`,
 `Tools`, `Voice-Command-Interface`, `Voice-Commands`).
 
+## Bucket K: System-Settings, a General/Security duplicate and one real
+## preference hiding behind three fake channels (F-048)
+
+`SystemSettings.tsx` held ten hardcoded values across three cards, as the
+bucket-J note above expected — General's `Company Name`/`Language` and
+Security's three fields were real and unread; what the note got wrong was
+Notifications: it isn't backed by nothing, it's backed by *one* real
+preference pretending to be three.
+
+- **General.** `Company Name: 'SALIS Auto'` → `organizationApi.taxProfile().name`,
+  the tax-compliance screens' own accessor. `Language: 'English'` →
+  `usePreferences().language`, exactly as `UserSettings.tsx` already reads
+  it. `Timezone: 'Asia/Riyadh (UTC+3)'` is dropped — no org timezone field
+  exists anywhere in the schema, `timestamp with time zone` columns are
+  storage precision, not a configurable setting. `Currency: 'SAR'` is
+  dropped too, not because it lacks backing (`HALALAS_PER_SAR` backs it
+  the same way it backs `FinancialSettings`' `Currency` row) but because
+  restating the exact same fact a sibling screen already shows added
+  nothing here.
+- **Notifications.** `Email Notifications: true`, `SMS Notifications:
+  false`, `Push Notifications: true` — no per-channel preference exists
+  anywhere in the codebase. What's real is `usePreferences().notifications`,
+  a single persisted opt-in `LanguageSelection.tsx` already sets during
+  onboarding (`STORAGE_KEYS.notifications`) and that this screen simply
+  never surfaced. The three fictions collapse into that one honest row.
+- **Security.** `Session Timeout: '30 minutes'`, `2FA Required: true`,
+  `Password Policy: 'Strong'` — the same class of fabrication F-045 found
+  on `Security-Settings` itself, down to the "2FA" claim this system
+  cannot enforce (no such feature anywhere in `server/src/auth`). Replaced
+  with three real fields off `GET /security/summary` — password minimum
+  length, failed attempts before lockout, sign-in session length — the
+  same accessor `SecuritySettings.tsx` reads, not a second interpretation
+  of it.
+
+A non-live build shows an honest "can only be read from the API" note for
+the Security card; `Company Name` falls back to an em dash rather than a
+fabricated name, matching how `Profile.tsx` handles a field that has not
+resolved yet.
+
+**BLK-004: 10 -> 9.**
+
+### Remaining MOCK_ONLY after bucket K (9)
+
+| Screen | Route | Domain |
+|---|---|---|
+| Barcode-Scanner | `/barcode-scanner` | featuremap |
+| Dashboard-Widgets | `/dashboard-widgets` | featuremap |
+| Data-Backup | `/data-backup` | featuremap |
+| Data-Import-Export | `/data-import-export` | featuremap |
+| Retained-Earnings | `/retained-earnings` | featuremap |
+| Tasks | `/tasks` | featuremap |
+| Tools | `/tools` | featuremap |
+| Voice-Command-Interface | `/voice-command-interface` | admin |
+| Voice-Commands | `/voice-commands` | admin |
+
+All nine are unchanged from the bucket-J note: each needs either a new
+backend collection (`Retained-Earnings`, `Tasks`, `Barcode-Scanner`) or an
+actual write endpoint for a screen with a real control
+(`Dashboard-Widgets`, `Data-Backup`, `Data-Import-Export`, `Tools`,
+`Voice-Command-Interface`, `Voice-Commands`) — real settings-table or
+API-design decisions, not a same-day wiring pass.
+
 ## Bucket C (original list): no entity, EmptyState or retire
 
 | Screen | Route | Domain | Module |

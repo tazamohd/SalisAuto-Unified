@@ -5618,4 +5618,6 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تُقدَّم المطالبات من قبل الورشة أو شركة التأمين، وليس من هذا التطبيق. ولا تُحفظ مستندات الوثيقة هنا.",
   "Finance is arranged with the workshop or a lender. Applications are not taken in this app.":
     "يُرتَّب التمويل مع الورشة أو جهة التمويل. ولا تُستقبل الطلبات في هذا التطبيق.",
+  "The enforced security policy can only be read from the API. This build has none, so nothing is shown in its place.":
+    "لا يمكن قراءة سياسة الأمان المطبَّقة إلا من الواجهة البرمجية. ولا تتوفر واجهة في هذه النسخة، لذلك لا يُعرض أي شيء بديلاً عنها.",
 }

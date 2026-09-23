@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-22",
+  "generatedAt": "2026-09-23",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 236,
-    "cases": 2571,
+    "suites": 237,
+    "cases": 2576,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 226,
-      "UNIT_OR_API": 1448,
+      "UNIT_OR_API": 1453,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -4795,6 +4795,27 @@
         "live: a failed read is an error state, never a substituted figure"
       ],
       "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+      "file": "app/tests/settings-system-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SystemSettings"
+      ],
+      "cases": [
+        "fixture: reads no company name or security policy rather than showing hand-picked ones",
+        "live: shows the real company name and language, not the old fixed strings",
+        "live: reflects the real single notifications opt-in, not three fake channels",
+        "live: shows the real enforced password, lockout and session figures",
+        "live: a failed security read is an error state, never a substituted policy"
+      ],
+      "caseCount": 5,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
