@@ -5667,4 +5667,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   // ── Technicians real wiring (BLK-013, 2026-09) ─────────────────────────────
   "Avg Active Jobs": "متوسط المهام النشطة",
   "With Specialty": "لديهم تخصص",
+
+  // ── Purchase Agent Quotations real wiring (BLK-013, 2026-09) ───────────────
+  "Total Quotations": "إجمالي عروض الأسعار",
+  "Quotation": "عرض السعر",
+  "Search quotations": "بحث في عروض الأسعار",
+  "Loading quotations...": "جارٍ تحميل عروض الأسعار...",
+  "Quotations received from the network appear here.": "تظهر هنا عروض الأسعار الواردة من الشبكة.",
 }

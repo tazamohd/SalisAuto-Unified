@@ -132,7 +132,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-074 | `/parts-network-incoming-requests` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-080 | `/purchase-agent-tasks` | app | **mock** | — | — | yes | PARTIAL | yes |
-| F-081 | `/purchase-agent-quotations` | app | **mock** | — | — | yes | PARTIAL | yes |
+| F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
 | F-083 | `/purchase-agent-delivery` | app | **mock** | — | — | yes | PARTIAL | yes |
 | F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | — | PARTIAL | yes |
@@ -248,8 +248,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **148 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **128 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **147 of 197 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **127 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
