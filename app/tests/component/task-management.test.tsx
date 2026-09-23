@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { TaskManagement } from '@/screens/tasks/TaskManagement'
+import { repository, type CollectionKey } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
+
+/** Task Board (BLK-013). Previously an honest GAP state (BLK-004 bucket C)
+ *  because nothing served it; `crm_tasks` is not actually CRM-specific in
+ *  the schema (no lead/opportunity link, just title/assignedTo/dueDate/
+ *  priority/status/type), so this screen reads and writes the same
+ *  collection `TasksList.tsx` already lists flat — as a status board
+ *  instead, through the same `CrmTaskFormModal` the CRM calendar already
+ *  creates and edits tasks with.
+ *
+ *  The fixture is session-scoped and mutating across tests in this file
+ *  (`tests/unit/repository-fixture.test.ts`'s own discipline), so each
+ *  case works on a uniquely-titled task of its own. */
+async function seed(patch: Partial<Record<string, unknown>>): Promise<void> {
+  await (repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>)
+    .crmTasks.create({
+      priority: 'medium',
+      status: 'todo',
+      ...patch,
+    })
+}
+
+describe('TaskManagement (fixture build)', () => {
+  it('places a real task in the column matching its real status', async () => {
+    await seed({ title: 'Reconcile brake pad invoice', status: 'in_progress', assignedTo: 'Huda Al-Otaibi' })
+    renderWithProviders(<TaskManagement />, { role: 'owner' })
+
+    const title = await screen.findByText('Reconcile brake pad invoice')
+    const column = title.closest('.min-w-\\[220px\\]')
+    if (!column) throw new Error('expected the task card to sit inside a kanban column')
+    expect(column.textContent).toContain('In Progress')
+  })
+
+  it('opens the real edit form on click and saves a status change for real', async () => {
+    await seed({ title: 'Call Fahad about overdue parts order', status: 'todo' })
+    const user = userEvent.setup()
+    renderWithProviders(<TaskManagement />, { role: 'owner' })
+
+    const title = await screen.findByText('Call Fahad about overdue parts order')
+    await user.click(title)
+
+    expect(await screen.findByText('Edit Task')).toBeInTheDocument()
+    const statusSelect = screen.getByLabelText(/^Status/)
+    await user.selectOptions(statusSelect, 'done')
+    await user.click(screen.getByRole('button', { name: 'Save Changes' }))
+
+    await waitFor(() => {
+      expect(screen.queryByText('Edit Task')).not.toBeInTheDocument()
+    })
+    await waitFor(() => {
+      const refreshed = screen.getByText('Call Fahad about overdue parts order').closest('.min-w-\\[220px\\]')
+      expect(refreshed?.textContent).toContain('Done')
+    })
+  })
+
+  it('creates a new task for real through the New Task button', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<TaskManagement />, { role: 'owner' })
+
+    await user.click(screen.getByRole('button', { name: 'New Task' }))
+    await user.type(screen.getByLabelText(/^Task Title/), 'Order replacement wiper blades')
+    await user.click(screen.getByRole('button', { name: 'Create Task' }))
+
+    await waitFor(() => {
+      expect(screen.getByText('Order replacement wiper blades')).toBeInTheDocument()
+    })
+  })
+})

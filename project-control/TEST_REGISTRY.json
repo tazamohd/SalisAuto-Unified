@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 246,
-    "cases": 2619,
+    "cases": 2621,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 227,
-      "UNIT_OR_API": 1495,
+      "UNIT_OR_API": 1497,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1715,23 +1715,6 @@
       ]
     },
     {
-      "id": "TS-APP-TESTS-ADMIN-TOOLS-SCANNER-VOICE-GAP-TEST-TSX",
-      "file": "app/tests/admin-tools-scanner-voice-gap.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "Tools"
-      ],
-      "cases": [
-        "shows an honest gap rather than fabricated tool status"
-      ],
-      "caseCount": 1,
-      "touchesPaths": [],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-ADMIN-USERS-TEAMS-TEST-TSX",
       "file": "app/tests/admin-users-teams.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2707,6 +2690,25 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TASK-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/task-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TaskManagement (fixture build)"
+      ],
+      "cases": [
+        "places a real task in the column matching its real status",
+        "opens the real edit form on click and saves a status change for real",
+        "creates a new task for real through the New Task button"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-TASKS-LIST-TEST-TSX",
