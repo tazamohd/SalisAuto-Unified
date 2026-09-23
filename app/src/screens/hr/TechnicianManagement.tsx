@@ -50,7 +50,13 @@ export function TechnicianManagement() {
   const stats = useMemo(() => {
     const total = techs.length
     const avgJobs = total ? techs.reduce((sum, x) => sum + (x.jobs ?? 0), 0) / total : 0
-    const rated = techs.map((x) => Number(x.rating)).filter((n) => !Number.isNaN(n))
+    /* `present()` serves `rating` as a string, and an unrated technician as
+     * `''` rather than null (server/src/registry.ts). `Number('')` is 0, not
+     * NaN, so parsing first and filtering NaN would count every unrated
+     * technician as a zero rating and drag the average down. Filter on the
+     * string being present — the same truthiness the Rating column uses to
+     * render an em dash. */
+    const rated = techs.filter((x) => x.rating).map((x) => Number(x.rating)).filter((n) => !Number.isNaN(n))
     const avgRating = rated.length ? rated.reduce((sum, n) => sum + n, 0) / rated.length : null
     const withSpecialty = techs.filter((x) => x.specialty).length
     return { total, avgJobs, avgRating, withSpecialty }

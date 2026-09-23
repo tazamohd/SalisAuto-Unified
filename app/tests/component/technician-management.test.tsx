@@ -47,6 +47,33 @@ describe('TechnicianManagement (fixture build)', () => {
     })
   })
 
+  it('excludes an unrated technician from Avg Rating rather than scoring it zero', async () => {
+    /* `present()` serves an unrated technician's `rating` as `''`, and
+     * `Number('')` is 0 rather than NaN — so a NaN-only guard scores the
+     * unrated one as a zero and drags the average down. Asserted as an
+     * invariant rather than a fixed number, because the fixture already holds
+     * rows from the cases above: adding a technician with no rating must not
+     * move Avg Rating at all. The Rating column already treats `''` as
+     * absent; the KPI has to agree with it. */
+    const readAvg = () => {
+      const tile = screen.getAllByText('Avg Rating')[0].closest('div')?.parentElement
+      return (tile?.textContent ?? '').replace('Avg Rating', '').trim()
+    }
+
+    await seed({ name: 'Rated Only', specialty: 'Engine', jobs: 1, rating: '4.5' })
+    const first = renderWithProviders(<TechnicianManagement />, { role: 'owner' })
+    expect(await screen.findByText('Rated Only')).toBeInTheDocument()
+    const before = readAvg()
+    expect(before).not.toBe('')
+    first.unmount()
+
+    await seed({ name: 'Never Rated', specialty: 'Engine', jobs: 1, rating: '' })
+    renderWithProviders(<TechnicianManagement />, { role: 'owner' })
+    expect(await screen.findByText('Never Rated')).toBeInTheDocument()
+
+    expect(readAvg()).toBe(before)
+  })
+
   it('creates a new technician for real through the Add Technician button', async () => {
     const user = userEvent.setup()
     renderWithProviders(<TechnicianManagement />, { role: 'owner' })
