@@ -74,7 +74,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-002 | `/welcome-page` | app | yes | yes | — | — | PARTIAL | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-006 | `/customer-loyalty` | app | **mock** | — | — | — | PARTIAL | yes |
-| F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | MISSING | yes |
+| F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-008 | `/referral-program` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-010 | `/loyalty-program` | app | **mock** | — | — | yes | verified | yes |
 | F-011 | `/customer-ltv-analysis` | app | **mock** | — | — | — | PARTIAL | yes |
