@@ -5694,6 +5694,15 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Avg Active Jobs": "متوسط المهام النشطة",
   "With Specialty": "لديهم تخصص",
 
+  // ── Purchase Agent Quotations real wiring (BLK-013, 2026-09) ───────────────
+  "Total Quotations": "إجمالي عروض الأسعار",
+  "Quotation": "عرض السعر",
+  "Search quotations": "بحث في عروض الأسعار",
+  "Loading quotations...": "جارٍ تحميل عروض الأسعار...",
+  "Quotations received from the network appear here.": "تظهر هنا عروض الأسعار الواردة من الشبكة.",
+  // ── Technician Portal Guides real wiring (BLK-013, 2026-09) ────────────────
+  "No repair guides match": "لا توجد أدلة إصلاح مطابقة",
+  "Try a shorter term or a different vehicle.": "جرّب مصطلحًا أقصر أو مركبة مختلفة.",
   // ── Subscription real wiring (BLK-013, 2026-09) ────────────────────────────
   "Tenant subscription & billing": "اشتراك المستأجر والفوترة",
   "Reading the subscription…": "جارٍ قراءة الاشتراك…",
