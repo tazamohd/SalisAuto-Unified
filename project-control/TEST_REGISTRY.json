@@ -11,12 +11,12 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 259,
-    "cases": 2677,
+    "suites": 260,
+    "cases": 2679,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
-      "INVENTORY_INTEGRITY": 197,
+      "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 228,
       "UNIT_OR_API": 1552,
@@ -2481,6 +2481,24 @@
       "touchesRoles": [
         "parts",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-INVENTORY-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/inventory-management.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "InventoryManagement (fixture build)"
+      ],
+      "cases": [
+        "lists the real seeded parts at or below their reorder point",
+        "counts real parts and low-stock alerts in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
