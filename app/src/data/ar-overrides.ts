@@ -5694,6 +5694,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Avg Active Jobs": "متوسط المهام النشطة",
   "With Specialty": "لديهم تخصص",
 
+  // ── Inventory Management real wiring (BLK-013, 2026-09) ─────────────────────
+  "Units On Hand": "الوحدات المتوفرة",
   // ── Vehicle Inspections real wiring (BLK-013, 2026-09) ──────────────────────
   "Total Findings": "إجمالي الملاحظات",
   "Vehicles Inspected": "عدد المركبات المفحوصة",
