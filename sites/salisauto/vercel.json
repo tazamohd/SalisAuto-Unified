@@ -1,6 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "_comment": "SALIS AUTO marketing site. Create a Vercel project with Root Directory = sites/salisauto; the committed HTML is the artifact and the build re-generates it in place. Headers mirror netlify.toml; keep both and SITE_PLAN.md §5 in step.",
   "framework": null,
   "buildCommand": "node build.mjs && node build-resources.mjs",
   "outputDirectory": ".",
