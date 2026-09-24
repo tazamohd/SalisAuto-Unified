@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 539,
-    "endpointsTotal": 539
+    "endpointsMapped": 540,
+    "endpointsTotal": 540
   },
   "capabilities": [
     {
@@ -1082,7 +1082,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 8,
+      "endpointCount": 9,
       "endpoints": [
         "API-AIAGENTS-GET-LIST",
         "API-AIAGENTS-GETID",
@@ -1091,7 +1091,8 @@
         "API-CONVERSATIONS-GET-LIST",
         "API-CONVERSATIONS-GETID",
         "API-GET-AI-CONVERSATIONS-ID-HISTORY",
-        "API-CONVERSATIONS-GETEXPORT"
+        "API-CONVERSATIONS-GETEXPORT",
+        "API-GET-AI-REPORTS-USAGE-SUMMARY"
       ],
       "screenCount": 19,
       "screens": [
@@ -1115,7 +1116,7 @@
         "D-Voice-Commands",
         "D-WorkflowBuilder"
       ],
-      "dataBackedScreens": 4,
+      "dataBackedScreens": 5,
       "entities": [
         "aiAgents",
         "conversations"
