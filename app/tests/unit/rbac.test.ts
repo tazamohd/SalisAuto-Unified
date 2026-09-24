@@ -167,6 +167,28 @@ describe('canScreen()', () => {
     expect(canScreen('JobCards', 'technician')).toBe(can('jobcards', 'v', 'technician'))
   })
 
+  it('gates Productivity on hr, and keeps it shut to the roles without that grant', () => {
+    /* BLK-013: the screen reads `GET /hr/reports/timesheet-summary`, which the
+     * server gates on `hr:v`. Pinned per role rather than spot-checked, because
+     * the point of the gate is the *set* it admits: leaving it ungated let the
+     * roles with no `hr` grant open a screen whose only read answers 403.
+     *
+     * `technician` is the one that matters most. The technician portal's own
+     * Attendance and Time Clock screens read the same `timesheets` table and
+     * stay honest gap states precisely because wiring them would mean granting
+     * `hr` here — which would also hand over `employees`, `payrollLines` and
+     * `leaveRequests`. If this assertion ever flips to true, that decision has
+     * been made by accident. */
+    expect(SCREEN_MODULE['Productivity-Tracker']).toBe('hr')
+    for (const role of ROLES) {
+      expect(canScreen('Productivity-Tracker', role.id), role.id).toBe(
+        can('hr', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+      )
+    }
+    expect(canScreen('Productivity-Tracker', 'technician')).toBe(false)
+    expect(canScreen('Productivity-Tracker', 'hr')).toBe(true)
+  })
+
   it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
     // An ungated screen that also carried a module mapping would be gated after
     // all, which would make the list a lie about which pages skip RBAC.

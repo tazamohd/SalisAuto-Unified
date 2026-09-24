@@ -8,16 +8,16 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-013 | HIGH | 125 rendered capabilities have no backend collection yet | 05 | W3 |
+| BLK-013 | HIGH | 124 rendered capabilities have no backend collection yet | 05 | W3 |
 
 ## Flags across the inventory
 
 | Flag | Count | Meaning |
 |---|---|---|
-| ARABIC_MISSING | 315 | Arabic not certified: an untranslated key, or keys built dynamically |
+| ARABIC_MISSING | 316 | Arabic not certified: an untranslated key, or keys built dynamically |
 | TABLET_MISSING | 307 | no md:/lg: layout in the source — nothing written for 768–1024 |
-| NO_RBAC_MODULE | 167 | no RBAC module maps to this screen |
-| NO_BACKEND | 125 | shows the honest gap state: no collection exists yet for it to read |
+| NO_RBAC_MODULE | 166 | no RBAC module maps to this screen |
+| NO_BACKEND | 124 | shows the honest gap state: no collection exists yet for it to read |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | DUPLICATE | 2 | two entries claim one route |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |

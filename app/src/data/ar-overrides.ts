@@ -5384,6 +5384,18 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Reviews appear here once customers rate a completed service.": "تظهر المراجعات هنا بعد أن يقيّم العملاء خدمة مكتملة.",
   "Unnamed customer": "عميل بدون اسم",
   "Review totals are computed by the server": "تُحسب إجماليات المراجعات على الخادم",
+  // Productivity-Tracker wired onto the real timesheets table (BLK-013), with
+  // recorded time totalled by the server (§A10).
+  "Active Staff": "الموظفون النشطون",
+  "With Recorded Time": "لديهم وقت مسجل",
+  "Days Recorded": "الأيام المسجلة",
+  "Hours Recorded": "الساعات المسجلة",
+  "Approved Days": "الأيام المعتمدة",
+  "hours": "ساعة",
+  "Recorded time is totalled by the server": "يُجمع الوقت المسجل على الخادم",
+  "Hours per employee cover every timesheet entry, so they need a server aggregate this build has no API for:": "تشمل ساعات كل موظف جميع سجلات الدوام، لذا تحتاج إلى تجميع على الخادم لا تتوفر له واجهة برمجة في هذه النسخة:",
+  "Some recorded time belongs to staff who are no longer active, so it is counted in the totals above but not in the table below:": "ينتمي جزء من الوقت المسجل إلى موظفين لم يعودوا نشطين، فهو محسوب في الإجماليات أعلاه دون أن يظهر في الجدول أدناه:",
+  "No efficiency or utilisation figure is shown: no timesheet entry references a job, so billable time against recorded time is not measured anywhere.": "لا يُعرض أي رقم للكفاءة أو الاستغلال: لا يرتبط أي سجل دوام بأمر عمل، لذا لا يُقاس الوقت القابل للفوترة مقابل الوقت المسجل في أي مكان.",
   "The review count and the average rating cover every review, so they need a server aggregate this build has no API for:": "يشمل عدد المراجعات ومتوسط التقييم كل مراجعة، لذا يحتاجان إلى تجميع على الخادم لا تتوفر له واجهة برمجة في هذه النسخة:",
   "The reviews below are real; they are one page of them, not every one.": "المراجعات أدناه حقيقية، لكنها صفحة واحدة منها لا جميعها.",
   "Replies to reviews are not recorded anywhere yet, so no reply or response-rate figure is shown.": "لا يُسجَّل الرد على المراجعات في أي مكان بعد، لذا لا يُعرض أي رقم للردود أو لمعدل الاستجابة.",

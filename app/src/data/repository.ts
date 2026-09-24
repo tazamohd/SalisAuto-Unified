@@ -1956,6 +1956,39 @@ export interface FeedbackSummary {
   repliesTracked: boolean
 }
 
+/* ------------------------------------------------ staff productivity totals */
+
+/** One active employee and the time recorded against them. `minutes` is the
+ *  stored figure; hours are derived at the boundary, never served as a float. */
+export interface StaffTime {
+  employeeId: string
+  name: string
+  title: string | null
+  daysRecorded: number
+  minutes: number
+  approvedDays: number
+}
+
+/** `GET /hr/reports/timesheet-summary` — recorded time per employee (§A10).
+ *
+ *  Every active employee is present, so one with no recorded time reads zero
+ *  days rather than being absent. `utilisationTracked` is false: billable-vs-paid
+ *  time needs labour booked against a job with an expected duration, which no
+ *  timesheet row references, so no efficiency figure is computable. */
+export interface TimesheetSummary {
+  rankedBy: string
+  approvedStatus: string
+  staff: readonly StaffTime[]
+  counted: {
+    activeEmployees: number
+    employeesWithRecordedTime: number
+    daysRecorded: number
+    minutes: number
+    minutesNotShown: number
+  }
+  utilisationTracked: boolean
+}
+
 export interface CrmReportsApi {
   feedbackSummary(): Promise<FeedbackSummary>
 }
@@ -2195,6 +2228,11 @@ export interface TechnicianLeaderboard {
 
 export interface HrReportsApi {
   technicianLeaderboard(): Promise<TechnicianLeaderboard>
+  /** `GET /hr/reports/timesheet-summary` — recorded time per employee. Added
+   *  beside the leaderboard rather than in a client of its own: both are `hr:v`
+   *  aggregates over staff records, and one seam per module is the shape the
+   *  other report clients already follow. */
+  timesheetSummary(): Promise<TimesheetSummary>
 }
 
 export function createHrReports(baseUrl: string): HrReportsApi {
@@ -2202,6 +2240,9 @@ export function createHrReports(baseUrl: string): HrReportsApi {
   return {
     async technicianLeaderboard() {
       return request<TechnicianLeaderboard>(`${root}/reports/technician-leaderboard`)
+    },
+    async timesheetSummary() {
+      return request<TimesheetSummary>(`${root}/hr/reports/timesheet-summary`)
     },
   }
 }
