@@ -25262,7 +25262,8 @@
       "relationshipsIn": [],
       "rlsEnabled": true,
       "tests": [
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-AI-USAGE-SUMMARY-TEST-TS"
       ]
     },
     {
