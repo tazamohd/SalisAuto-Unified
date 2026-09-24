@@ -5749,4 +5749,18 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تظهر المحادثات هنا بعد أن يسجّلها المساعد.",
   "Conversations with no date are counted in the total but cannot appear in the monthly split:":
     "المحادثات غير المؤرَّخة محسوبة في الإجمالي لكنها لا تظهر في التوزيع الشهري:",
+  // ── Support Chat Dashboard real wiring (BLK-013, 2026-09) ──────────────────
+  // "Assignee", "Priority", "Status", "Subject", "Messages" and "Unassigned"
+  // already had Arabic — the ticket queue reuses them rather than restating them.
+  "Support tickets and their threads": "تذاكر الدعم ومحادثاتها",
+  "Tickets": "التذاكر",
+  "With a Thread": "لديها محادثة",
+  "Recorded Messages": "الرسائل المُسجَّلة",
+  "Queue totals are computed by the server": "يحتسب الخادم إجماليات قائمة الانتظار",
+  "The tickets below are real; they are one page of them, not every one.":
+    "التذاكر أدناه حقيقية، وهي صفحة واحدة منها لا كلها.",
+  "No support tickets yet": "لا توجد تذاكر دعم بعد",
+  "Tickets appear here once support records them.": "تظهر التذاكر هنا بعد أن يسجّلها الدعم.",
+  "No tickets yet": "لا توجد تذاكر بعد",
+  "Search tickets": "بحث في التذاكر",
 }

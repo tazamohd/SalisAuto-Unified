@@ -20,14 +20,14 @@
 | Reference-only | 28 | 436 |
 | Rendered | 436 | 436 |
 | Placeholder | 0 | 436 |
-| Data-backed (live API) | 194 | 436 |
+| Data-backed (live API) | 195 | 436 |
 | Mock-only (design fixtures) | 0 | 436 |
 | End-to-end covered | 436 | 436 |
 | Content-asserted (not just routed) | 436 | 436 |
-| Has a loading state | 222 | 436 |
-| Has an error state | 182 | 436 |
+| Has a loading state | 223 | 436 |
+| Has an error state | 183 | 436 |
 | Has an empty state | 275 | 436 |
-| Arabic verified | 119 | 436 |
+| Arabic verified | 118 | 436 |
 | RTL hazards | 0 | — |
 | Tablet verified | 4 | 436 |
 | Golden paths passing | 23 of 23 | — |
@@ -41,7 +41,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 316 | 178 | 89 |
+| app | 316 | 179 | 89 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -62,7 +62,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-BILLING | 6 | 6 | 6 | 4 | 4 | 2 |
 | CAP-ACCOUNTING | 12 | 12 | 12 | 12 | 8 | 3 |
 | CAP-HR | 14 | 14 | 14 | 14 | 12 | 1 |
-| CAP-CRM | 14 | 12 | 12 | 12 | 14 | 0 |
+| CAP-CRM | 15 | 13 | 13 | 13 | 15 | 0 |
 | CAP-REPORTING | 11 | 11 | 11 | 9 | 7 | 0 |
 | CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 0 |
 | CAP-PORTALS | 11 | 9 | 9 | 9 | 8 | 0 |
@@ -71,7 +71,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 12 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 23 |
 | CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 0 |
-| CAP-DESIGNSYSTEM | 196 | 57 | 77 | 50 | 124 | 55 |
+| CAP-DESIGNSYSTEM | 195 | 57 | 77 | 50 | 123 | 54 |
 
 ## Full registry
 
