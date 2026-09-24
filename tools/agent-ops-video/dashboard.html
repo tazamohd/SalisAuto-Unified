@@ -1,0 +1,977 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SALIS Agent Ops</title>
+<meta name="description" content="Live bilingual command center for SalisAuto's 54 AI helper agents — run, chat with and delegate to agents, manage social channels, and automate work in the background.">
+<style>
+:root{
+  --bg:#060B18; --surface:#0E1B30; --surface-2:#0B1728; --surface-3:#162238;
+  --ink:#F3F7FC; --muted:#9DAEC7; --faint:#5E7093;
+  --line:#223252; --line-2:#1A2A45;
+  --blue:#0A5ED7; --blue2:#0BB3FF; --blue-ink:#7EC1FF; --blue-soft:#122A4D;
+  --orange:#F97316; --orange-soft:#3A2410; --orange-ink:#FDB273;
+  --red:#D14343; --red-soft:#3A1518;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.45);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);
+  --r:8px; --r-sm:6px;
+  --f:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --fa:'IBM Plex Arabic','Noto Sans Arabic',sans-serif;
+  --fd:var(--f); --fm:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F3F6FB; --surface:#fff; --surface-2:#F6F9FC; --surface-3:#EAF0F8;
+  --ink:#0B1F3B; --muted:#516079; --faint:#8595AD;
+  --line:#DEE6F0; --line-2:#E9EEF6;
+  --blue-ink:#0A5ED7; --blue-soft:#E5F0FF;
+  --orange-soft:#FDECDD; --orange-ink:#C2530A;
+  --red-soft:#FBE7E7;
+  --shadow:0 1px 2px rgba(11,31,59,.05),0 10px 30px rgba(11,31,59,.08);
+  --shadow-sm:0 1px 2px rgba(11,31,59,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+html[lang="ar"] body,html[lang="ar"] input,html[lang="ar"] textarea,html[lang="ar"] select,html[lang="ar"] button{font-family:var(--fa)}
+h1,h2,h3{font-family:var(--fd);margin:0;letter-spacing:-.01em;text-wrap:balance}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] .brand b{font-family:var(--fa);letter-spacing:0}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:18px}
+
+/* topbar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:12px;padding-block:11px;flex-wrap:wrap}
+.logo{width:32px;height:32px;border-radius:9px;flex:none;background:linear-gradient(135deg,var(--blue),var(--blue2));display:grid;place-items:center;color:#fff;font-family:var(--fd);font-weight:800;font-size:16px}
+.brand b{font-family:var(--fd);font-weight:800;font-size:15px;display:block;line-height:1.05}
+.brand span{font-size:11px;color:var(--muted);letter-spacing:.03em}
+.conn{margin-inline-start:auto;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);font-family:var(--fm)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.dot.ok{background:var(--blue-ink)} .dot.live{background:var(--orange)}
+.tgl{height:34px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:0 10px;flex:none;font-size:12px;font-weight:600}
+.tgl:hover{color:var(--ink);border-color:var(--blue)}
+.tgl.on{color:var(--blue-ink);border-color:var(--blue)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;padding-block:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:none;background:none;color:var(--muted);font-size:14px;font-weight:600;padding:8px 14px;border-radius:9px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.tab:hover{color:var(--ink);background:var(--surface-2)}
+.tab.on{color:var(--blue-ink);background:var(--blue-soft)}
+.tab .cnt{font-family:var(--fm);font-size:10px;background:var(--surface-3);color:var(--muted);padding:1px 6px;border-radius:6px}
+.tab.on .cnt{background:color-mix(in srgb,var(--blue) 25%,transparent);color:var(--blue-ink)}
+
+main{padding-block:18px 60px}
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.hd h2{font-size:20px;font-weight:800}
+.hd .k{font-family:var(--fm);font-size:11px;color:var(--faint)}
+.lead{color:var(--muted);font-size:13px;max-width:74ch;margin:-6px 0 16px}
+.note{font-size:11.5px;color:var(--faint);display:flex;align-items:flex-start;gap:6px;max-width:68ch;margin:-6px 0 16px}
+.note svg{flex:none;margin-top:1px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px}
+.kpi b{font-family:var(--fd);font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;display:block}
+.kpi span{font-size:12px;color:var(--muted);display:block;margin-top:7px}
+.kpi.o b{color:var(--orange)} .kpi.b b{color:var(--blue-ink)} .kpi.r b{color:var(--red)}
+.bar{height:7px;border-radius:5px;background:var(--surface-3);overflow:hidden;margin-top:11px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2))}
+
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h3{font-size:14px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+/* filters */
+.filters{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{position:relative;flex:1;min-width:180px}
+.search input{width:100%;font-family:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding-block:9px;padding-inline:34px 14px;outline:none}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--faint)}
+.chip{font-size:12.5px;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.chip:hover{border-color:var(--blue);color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on.o{background:var(--orange);border-color:var(--orange)}
+
+/* agent cards */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:13px}
+.ag{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:15px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s}
+.ag:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.ag-h{display:flex;gap:11px;align-items:flex-start}
+.av{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue2))}
+.ag-h .nm{flex:1;min-width:0}
+.ag-h .nm b{font-family:var(--fd);font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:6px}
+.ag-h .nm .no{font-family:var(--fm);font-size:10px;color:var(--faint);font-weight:400}
+.ag-h .nm span{color:var(--muted);font-size:12px;display:block}
+.pill{font-family:var(--fm);font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pill .d{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-idle{background:var(--surface-3);color:var(--muted)}
+.st-queued{background:transparent;color:var(--blue-ink);border:1px solid color-mix(in srgb,var(--blue) 55%,transparent)}
+.st-running{background:var(--orange);color:#fff}
+.st-running .d{animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.st-done{background:var(--blue);color:#fff}
+.st-blocked{background:var(--red);color:#fff}
+.ag .task{font-size:12.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:8px 10px;min-height:34px}
+.ag .task b{color:var(--ink);font-weight:600}
+.ag .voice{font-size:11.5px;color:var(--faint);font-style:italic}
+.ag .hint{font-size:12px;color:var(--blue-ink);background:var(--blue-soft);border-radius:var(--r-sm);padding:7px 9px;display:flex;gap:6px;align-items:flex-start}
+.ag-meta{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-family:var(--fm);font-size:10px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line-2);padding:3px 8px;border-radius:6px}
+.tag.st{color:var(--blue-ink);background:var(--blue-soft);border-color:transparent}
+.tag.p1{color:var(--orange-ink);background:var(--orange-soft);border-color:transparent}
+.ag-act{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;align-items:center}
+.btn{font-size:12.5px;font-weight:600;border-radius:var(--r-sm);padding:7px 12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:linear-gradient(135deg,var(--blue),var(--blue2));border-color:transparent;color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.blu{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.warn{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:5px 9px;font-size:11.5px}
+select.stsel{font-family:inherit;font-size:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);padding:6px 8px}
+.lnk{font-size:12px;color:var(--blue-ink);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-inline-start:auto}
+.lnk:hover{color:var(--orange)}
+
+/* stacks */
+.stk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:13px;border-inline-start:4px solid var(--blue)}
+.stk.o{border-inline-start-color:var(--orange)}
+.stk-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stk-h h3{font-size:16px;font-weight:800}
+.stk-h .k{font-family:var(--fm);font-size:10.5px;color:var(--faint)}
+.stk p{color:var(--muted);font-size:12.5px;margin:8px 0 6px}
+.stk .voice{font-size:11.5px;color:var(--faint);font-style:italic;margin-bottom:12px;display:block}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.node{display:flex;align-items:center;gap:7px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:600}
+.node .d{width:8px;height:8px;border-radius:50%;flex:none}
+.d-idle{background:var(--faint)}.d-queued{background:var(--blue-ink)}.d-running{background:var(--orange);animation:blink 1s infinite}.d-done{background:var(--blue-ink)}.d-blocked{background:var(--red)}
+.arr{color:var(--faint)}
+
+/* work / outputs */
+.subtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.subtab{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:600;font-size:12.5px;padding:6px 13px;border-radius:999px}
+.subtab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.out{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;margin-bottom:11px}
+.out-h{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+.out-h b{font-family:var(--fd);font-size:14px}
+.out-h .kind{font-family:var(--fm);font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:5px}
+.kind-outcome{background:var(--blue-soft);color:var(--blue-ink)}
+.kind-suggestion{background:var(--orange-soft);color:var(--orange-ink)}
+.kind-plan{background:var(--surface-3);color:var(--ink)}
+.kind-approach{background:var(--surface-3);color:var(--muted)}
+.kind-note{background:var(--surface-3);color:var(--muted)}
+.src{font-family:var(--fm);font-size:10px;color:var(--faint)}
+.out pre{font-family:inherit;font-size:13px;line-height:1.55;white-space:pre-wrap;margin:0;color:var(--ink)}
+.out-x{margin-inline-start:auto;color:var(--faint);background:none;border:none;font-size:16px;line-height:1;padding:2px 6px;border-radius:6px}
+.out-x:hover{color:var(--red);background:var(--red-soft)}
+.tline{position:relative;padding-inline-start:18px}
+.tline .ev{position:relative;padding:7px 0 7px 4px;border-inline-start:2px solid var(--line);padding-inline-start:16px;margin-inline-start:2px}
+.tline .ev::before{content:"";position:absolute;inset-inline-start:-5px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--blue-ink);border:2px solid var(--surface)}
+.tline .ev b{font-weight:600}.tline .ev .t{font-family:var(--fm);font-size:10.5px;color:var(--faint);margin-inline-start:6px}
+
+.empty{text-align:center;color:var(--muted);padding:44px 18px;font-size:13.5px}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,6,14,.6);display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+@media(min-width:640px){.modal{align-items:center}}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;box-shadow:var(--shadow);padding:20px;border:1px solid var(--line)}
+@media(min-width:640px){.sheet{border-radius:18px}}
+.sheet.wide{max-width:760px}
+.sheet-h{display:flex;align-items:center;gap:11px;margin-bottom:14px}
+.sheet-h .nm b{font-family:var(--fd);font-size:17px;display:block}
+.sheet-h .nm span{font-size:12px;color:var(--muted)}
+.sheet-x{margin-inline-start:auto;background:none;border:none;font-size:22px;color:var(--faint);line-height:1}
+.field{margin-bottom:12px}
+.field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block;margin-bottom:6px}
+.field textarea,.field input,.field select{width:100%;font-family:inherit;font-size:13.5px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;resize:vertical}
+.field textarea:focus,.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.runbox{background:var(--surface-2);border:1px solid var(--line-2);border-radius:12px;padding:14px;min-height:120px;font-size:13px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+.runbox .think{color:var(--muted);font-style:italic}
+.approach-line{font-size:12.5px;color:var(--muted);font-style:italic;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line-2)}
+.sheet-act{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:11px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:60;opacity:0;transition:.25s;pointer-events:none;max-width:88vw}
+html[dir="rtl"] .toast{left:auto;right:50%;transform:translateX(50%) translateY(20px)}
+html[dir="rtl"] .toast.show{transform:translateX(50%) translateY(0)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner{background:var(--orange-soft);color:var(--orange-ink);border:1px solid color-mix(in srgb,var(--orange) 35%,transparent);border-radius:12px;padding:11px 14px;font-size:12.5px;margin-bottom:16px;display:flex;gap:9px;align-items:flex-start}
+.hidden{display:none!important}
+/* chat */
+.chatlog{display:flex;flex-direction:column;gap:10px;max-height:44vh;overflow:auto;margin-bottom:12px;padding:2px}
+.msg{max-width:82%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-bottom-right-radius:3px}
+html[dir="rtl"] .msg.user{border-bottom-right-radius:12px;border-bottom-left-radius:3px}
+.msg.agent{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line-2);color:var(--ink);border-bottom-left-radius:3px}
+html[dir="rtl"] .msg.agent{border-bottom-left-radius:12px;border-bottom-right-radius:3px}
+.msg.tool{align-self:center;font-family:var(--fm);font-size:10.5px;color:var(--faint);background:none;border:1px dashed var(--line-2)}
+.chatrow{display:flex;gap:8px}
+.chatrow textarea{flex:1;min-height:40px;max-height:120px}
+/* board / kanban */
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px}
+.kcol{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:11px;min-height:220px;display:flex;flex-direction:column;gap:9px}
+.kcol-h{display:flex;align-items:center;gap:8px;font-weight:800;font-family:var(--fd);font-size:13px;padding:2px 4px}
+.kcol-h .c{font-family:var(--fm);font-size:10px;color:var(--muted);background:var(--surface-3);padding:1px 7px;border-radius:5px;margin-inline-start:auto}
+.kcol-body{display:flex;flex-direction:column;gap:8px;flex:1;min-height:48px;border-radius:10px;padding:3px;transition:.12s}
+.kcol-body.over{background:var(--blue-soft);outline:2px dashed var(--blue);outline-offset:-2px}
+.kcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;align-items:center;gap:9px;cursor:grab}
+.kcard:hover{border-color:var(--blue)}
+.kcard:active{cursor:grabbing}
+.kcard .av{width:26px;height:26px;font-size:12px;border-radius:7px}
+.kcard b{font-family:var(--fd);font-weight:700;font-size:13px}
+.kcard .pr{margin-inline-start:auto;font-family:var(--fm);font-size:9.5px;color:var(--muted);background:var(--surface-3);padding:2px 6px;border-radius:5px}
+.kempty{color:var(--faint);font-size:11.5px;text-align:center;padding:14px 0;font-family:var(--fm)}
+/* channels */
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:20px}
+.chcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.chcard b{font-family:var(--fd);font-size:14px;display:block;margin-bottom:6px}
+.chcard .stpill{font-family:var(--fm);font-size:10px;padding:2px 8px;border-radius:6px;display:inline-block}
+.stpill.conn{background:var(--blue-soft);color:var(--blue-ink)}
+.stpill.notconn{background:var(--surface-3);color:var(--muted)}
+.stpill.reauth{background:var(--orange-soft);color:var(--orange-ink)}
+.postcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+.postcard .top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.checks{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.checks label{display:flex;align-items:center;gap:5px}
+/* lead */
+.leadhead{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.leadhead .av{width:44px;height:44px;border-radius:12px;font-size:18px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+<div class="top"><div class="wrap top-in">
+  <div class="logo">S</div>
+  <div class="brand"><b id="brandName">SalisAuto Agent Ops</b><span id="brandTag">54-agent command center</span></div>
+  <div class="conn"><span class="dot" id="connDot"></span><span id="connTxt">connecting…</span></div>
+  <button class="tgl" id="langBtn" aria-label="Language">EN / AR</button>
+  <button class="tgl" id="theme" aria-label="Theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></button>
+</div>
+<div class="wrap"><div class="tabs" id="tabs">
+  <button class="tab on" data-tab="overview" data-k="tabOverview">Overview</button>
+  <button class="tab" data-tab="agents" data-k="tabAgents">Agents <span class="cnt" id="tabAgents">54</span></button>
+  <button class="tab" data-tab="stacks" data-k="tabStacks">Stacks <span class="cnt">6</span></button>
+  <button class="tab" data-tab="board" data-k="tabBoard">Board</button>
+  <button class="tab" data-tab="work" data-k="tabWork">Work <span class="cnt" id="tabWork">0</span></button>
+  <button class="tab" data-tab="lead" data-k="tabLead">Team Lead</button>
+  <button class="tab" data-tab="channels" data-k="tabChannels">Channels</button>
+</div></div></div>
+
+<main class="wrap">
+  <div id="banner"></div>
+  <section id="view"></section>
+</main>
+
+<!-- run modal -->
+<div class="modal" id="runModal"><div class="sheet">
+  <div class="sheet-h"><div class="av" id="rmAv">A</div><div class="nm"><b id="rmName">Agent</b><span id="rmType">type</span></div><button class="sheet-x" data-close>×</button></div>
+  <div class="field"><label id="lblTask">Task for this run (optional — leave blank to use the agent's default job)</label><textarea id="rmTask" rows="2" placeholder=""></textarea></div>
+  <div style="margin:-4px 0 10px"><button class="btn sm" id="rmSuggest" type="button">Use suggested prompt</button></div>
+  <div class="field"><label id="lblLiveOutput">Live output</label><div class="runbox" id="rmBox"><span class="think">Ready. Press Run to generate live via Claude.</span></div></div>
+  <div class="note" id="noBrowseNote"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>Agents reason from the SalisAuto brief and their own knowledge — they don't browse the live web.</span></div>
+  <div class="sheet-act">
+    <button class="btn" id="rmStop" disabled data-k="stop">Stop</button>
+    <a class="btn" id="rmOpen" target="_blank" rel="noopener" data-k="gptOpen">Open GPT ↗</a>
+    <button class="btn pri" id="rmRun" data-k="runAgent">Run agent ▸</button>
+  </div>
+</div></div>
+
+<!-- log modal -->
+<div class="modal" id="logModal"><div class="sheet">
+  <div class="sheet-h"><div class="av" id="lmAv">A</div><div class="nm"><b id="lmName">Agent</b><span data-k="logSub">Log an outcome, suggestion, plan or note</span></div><button class="sheet-x" data-close>×</button></div>
+  <div class="field"><label data-k="typeLabel">Type</label><select id="lmKind"><option value="outcome" data-k="kindOutcomeS">Outcome</option><option value="suggestion" data-k="kindSuggestionS">Suggestion</option><option value="plan" data-k="kindPlanS">Plan</option><option value="note" data-k="kindNoteS">Note</option></select></div>
+  <div class="field"><label data-k="contentLabel">Content (paste from ChatGPT or write your own)</label><textarea id="lmText" rows="7" placeholder=""></textarea></div>
+  <div class="field"><label data-k="setStatus">Set status after saving</label><select id="lmStatus"><option value="" data-k="leaveUnchanged">— leave unchanged —</option><option value="idle" data-k="colIdle">Idle</option><option value="queued" data-k="colQueued">Queued</option><option value="running" data-k="colRunning">Running</option><option value="done" data-k="colDone">Done</option><option value="blocked" data-k="colBlocked">Blocked</option></select></div>
+  <div class="sheet-act"><button class="btn" data-close data-k="cancel">Cancel</button><button class="btn blu" id="lmSave" data-k="saveToBoard">Save to board</button></div>
+</div></div>
+
+<!-- chat modal -->
+<div class="modal" id="chatModal"><div class="sheet wide">
+  <div class="sheet-h"><div class="av" id="cmAv">A</div><div class="nm"><b id="cmName">Agent</b><span id="cmType">type</span></div><button class="sheet-x" data-close>×</button></div>
+  <div class="chatlog" id="cmLog"></div>
+  <div class="chatrow"><textarea id="cmInput" placeholder=""></textarea><button class="btn pri" id="cmSend" data-k="send">Send</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ I18N ============ */
+const I18N={
+en:{
+  appName:"SalisAuto Agent Ops",appTag:"54-agent command center",connecting:"connecting…",liveSaving:"live · saving",savingOn:"saving on",offlineView:"offline (view only)",
+  tabOverview:"Overview",tabAgents:"Agents",tabStacks:"Stacks",tabBoard:"Board",tabWork:"Work",tabLead:"Team Lead",tabChannels:"Channels",
+  overviewSub:"// live status",kpiActive:"Agents active",ofWord:"of",totalWord:"total",kpiRunning:"Running now",kpiCompleted:"Completed",kpiBlocked:"Blocked",needAttention:"need attention",
+  firstWave:"First-wave progress",p1Done:"P1 agents done",recentActivity:"Recent activity",noActivity:"No activity yet. Run an agent to begin.",needsAttentionPanel:"Needs attention",nothingBlocked:"Nothing blocked or queued.",open:"Open",
+  automationPanel:"Automation",autoRunToggle:"Auto-run while this page is open",bgMode:"Background schedule (runs even when this page is closed)",modeOff:"Off",modeDaily:"Daily check",modeFrequent:"Every 4 hours",lastAutoRun:"Last background run",never:"never",
+  agentsSub:"// run, chat & track all 54",searchPh:"Search agents…",allStacks:"All stacks",allPriority:"All priority",anyStatus:"Any status",ofFiftyFour:"of 54",noMatch:"No agent matches those filters.",
+  run:"Run",log:"Log",chat:"Chat",bestFor:"Best for",gptOpen:"GPT",
+  stacksSub:"// run as chained sequences",stacksLead:"Each stack runs its agents in order. \"Run stack\" fires them one after another through Claude — use Stop to halt between agents.",runStack:"Run stack",stop:"Stop",
+  workSub:"// everything the agents produced",kindOutcome:"Outcomes",kindSuggestion:"Suggestions",kindPlan:"Plans",kindApproach:"Approach",kindNote:"Notes",kindActivity:"Activity",
+  kindOutcomeS:"Outcome",kindSuggestionS:"Suggestion",kindPlanS:"Plan",kindNoteS:"Note",
+  noKindYet:"Nothing here yet. Run or log an agent to fill this in.",
+  boardSub:"// drag agents between columns",boardLead:"Drag any agent card to change its status — it saves instantly and syncs everywhere.",
+  colQueued:"Queued",colRunning:"Running",colDone:"Done",colBlocked:"Blocked",colIdle:"Idle",empty:"— empty —",
+  lblTask:"Task for this run (optional — leave blank to use the agent's default job)",lblLiveOutput:"Live output",readyPress:"Ready. Press Run to generate live via Claude.",noLiveRun:"Live run isn't available in this view. Use Log to paste an outcome instead.",runAgent:"Run agent ▸",
+  stage1:"Reading the SalisAuto brief…",stage2:"Weighing the approach…",stage3:"Drafting the deliverable…",noBrowseNote:"Agents reason from the SalisAuto brief and their own knowledge — they don't browse the live web.",
+  savedToBoard:"Saved to the board — see the Work tab.",noOutcome:"(no outcome text returned)",finished:"finished",stopped:"Stopped.",runFailed:"Run failed",useSuggested:"Use suggested prompt",
+  logSub:"Log an outcome, suggestion, plan or note",typeLabel:"Type",contentLabel:"Content (paste from ChatGPT or write your own)",setStatus:"Set status after saving",leaveUnchanged:"— leave unchanged —",cancel:"Cancel",saveToBoard:"Save to board",nothingToSave:"Nothing to save",boardOffline:"Board offline — can't save",savedShort:"Saved to board",
+  chatWith:"Chat with",chatPh:"Ask this agent anything about its job…",send:"Send",chatOffline:"Chat needs a live connection — this view is offline.",
+  leadName:"SAHEL — Team Lead",leadType:"Orchestrates all 54 agents",leadIntro:"SAHEL can plan across agents, ask clarifying questions, check the board, and delegate tasks directly to any of the 54 agents on your behalf.",leadChatPh:"Ask SAHEL to plan, prioritize or delegate a task…",
+  channelsSub:"// manage your social presence",channelsLead:"Draft and schedule posts here, and connect Metricool or Typefully to publish for real and manage comments.",
+  connectorsHeading:"Connectors",notConnected:"Not connected",connected:"Connected",needsReauth:"Needs reauthorization",
+  composerHeading:"New post",postTextPh:"Write your post (Arabic or English)…",platforms:"Platforms",scheduleFor:"Schedule for (optional)",saveDraft:"Save draft",schedulePost:"Schedule",publishNow:"Publish now",delete:"Delete",
+  noPosts:"No posts yet. Draft one above.",draft:"Draft",scheduled:"Scheduled",posted:"Posted",publishNeedsConnector:"Connect Metricool or Typefully to publish for real.",
+  inboxNote:"Comment & DM inbox management isn't available yet — no connected platform exposes it through Claude's connectors today.",
+  postSaved:"Post saved",postDeleted:"Post deleted"
+},
+ar:{
+  appName:"مركز عمليات وكلاء SalisAuto",appTag:"مركز قيادة لـ 54 وكيلاً",connecting:"جارٍ الاتصال…",liveSaving:"مباشر · يُحفظ",savingOn:"الحفظ مفعّل",offlineView:"غير متصل (عرض فقط)",
+  tabOverview:"نظرة عامة",tabAgents:"الوكلاء",tabStacks:"المسارات",tabBoard:"اللوحة",tabWork:"الإنجاز",tabLead:"قائد الفريق",tabChannels:"القنوات",
+  overviewSub:"// الحالة المباشرة",kpiActive:"وكلاء نشطون",ofWord:"من",totalWord:"إجمالي",kpiRunning:"قيد التشغيل الآن",kpiCompleted:"مكتمل",kpiBlocked:"معطّل",needAttention:"يحتاج انتباهاً",
+  firstWave:"تقدّم الموجة الأولى",p1Done:"من وكلاء P1 اكتملوا",recentActivity:"النشاط الأخير",noActivity:"لا يوجد نشاط بعد. شغّل وكيلاً للبدء.",needsAttentionPanel:"يحتاج انتباه",nothingBlocked:"لا يوجد شيء معطّل أو في الانتظار.",open:"فتح",
+  automationPanel:"الأتمتة",autoRunToggle:"تشغيل تلقائي أثناء فتح هذه الصفحة",bgMode:"جدولة في الخلفية (تعمل حتى عند إغلاق الصفحة)",modeOff:"متوقف",modeDaily:"فحص يومي",modeFrequent:"كل 4 ساعات",lastAutoRun:"آخر تشغيل في الخلفية",never:"أبداً",
+  agentsSub:"// شغّل وتحدّث وتابع الـ54 جميعهم",searchPh:"ابحث في الوكلاء…",allStacks:"كل المسارات",allPriority:"كل الأولويات",anyStatus:"أي حالة",ofFiftyFour:"من 54",noMatch:"لا يوجد وكيل يطابق هذه المرشّحات.",
+  run:"تشغيل",log:"تسجيل",chat:"محادثة",bestFor:"الأفضل لـ",gptOpen:"GPT",
+  stacksSub:"// شغّلها كسلاسل متتابعة",stacksLead:"يشغّل كل مسار وكلاءه بالترتيب. \"تشغيل المسار\" يشغّلهم واحداً تلو الآخر عبر Claude — استخدم إيقاف للتوقف بينهم.",runStack:"تشغيل المسار",stop:"إيقاف",
+  workSub:"// كل ما أنتجه الوكلاء",kindOutcome:"النتائج",kindSuggestion:"الاقتراحات",kindPlan:"الخطط",kindApproach:"المنهج",kindNote:"ملاحظات",kindActivity:"النشاط",
+  kindOutcomeS:"نتيجة",kindSuggestionS:"اقتراح",kindPlanS:"خطة",kindNoteS:"ملاحظة",
+  noKindYet:"لا يوجد شيء هنا بعد. شغّل أو سجّل وكيلاً.",
+  boardSub:"// اسحب الوكلاء بين الأعمدة",boardLead:"اسحب أي بطاقة وكيل لتغيير حالته — يُحفظ فوراً ويتزامن في كل مكان.",
+  colQueued:"قيد الانتظار",colRunning:"قيد التشغيل",colDone:"منجز",colBlocked:"معطّل",colIdle:"خامل",empty:"— فارغ —",
+  lblTask:"المهمة لهذا التشغيل (اختياري — اتركه فارغاً لاستخدام مهمة الوكيل الافتراضية)",lblLiveOutput:"الناتج المباشر",readyPress:"جاهز. اضغط تشغيل لتوليد ناتج مباشر عبر Claude.",noLiveRun:"التشغيل المباشر غير متاح في هذا العرض. استخدم تسجيل للصق نتيجة يدوياً.",runAgent:"تشغيل الوكيل ▸",
+  stage1:"يقرأ ملخص SalisAuto…",stage2:"يزن المنهج…",stage3:"يصيغ المُخرج…",noBrowseNote:"يفكّر الوكلاء بالاستناد إلى ملخص SalisAuto ومعرفتهم — لا يتصفّحون الويب المباشر.",
+  savedToBoard:"تم الحفظ في اللوحة — راجع تبويب الإنجاز.",noOutcome:"(لم يُرجَع نص نتيجة)",finished:"انتهى",stopped:"تم الإيقاف.",runFailed:"فشل التشغيل",useSuggested:"استخدم الاقتراح الجاهز",
+  logSub:"سجّل نتيجة أو اقتراحاً أو خطة أو ملاحظة",typeLabel:"النوع",contentLabel:"المحتوى (الصق من ChatGPT أو اكتب بنفسك)",setStatus:"حدّد الحالة بعد الحفظ",leaveUnchanged:"— بلا تغيير —",cancel:"إلغاء",saveToBoard:"احفظ في اللوحة",nothingToSave:"لا يوجد ما يُحفظ",boardOffline:"اللوحة غير متصلة — تعذّر الحفظ",savedShort:"تم الحفظ في اللوحة",
+  chatWith:"محادثة مع",chatPh:"اسأل هذا الوكيل عن مهمته…",send:"إرسال",chatOffline:"المحادثة تحتاج اتصالاً مباشراً — هذا العرض غير متصل.",
+  leadName:"ساهل — قائد الفريق",leadType:"ينسّق عمل الوكلاء الـ54 جميعهم",leadIntro:"يمكن لساهل التخطيط عبر الوكلاء، وطرح أسئلة توضيحية، ومراجعة اللوحة، وتفويض المهام مباشرة لأي من الوكلاء الـ54 نيابة عنك.",leadChatPh:"اطلب من ساهل التخطيط أو الترتيب أو تفويض مهمة…",
+  channelsSub:"// أدر حضورك الاجتماعي",channelsLead:"أنشئ وجدول المنشورات هنا، واربط Metricool أو Typefully للنشر الفعلي وإدارة التعليقات.",
+  connectorsHeading:"الموصلات",notConnected:"غير متصل",connected:"متصل",needsReauth:"يحتاج إعادة تفويض",
+  composerHeading:"منشور جديد",postTextPh:"اكتب منشورك (عربي أو إنجليزي)…",platforms:"المنصات",scheduleFor:"جدولة لـ (اختياري)",saveDraft:"احفظ كمسودة",schedulePost:"جدولة",publishNow:"انشر الآن",delete:"حذف",
+  noPosts:"لا توجد منشورات بعد. أنشئ واحداً أعلاه.",draft:"مسودة",scheduled:"مجدول",posted:"منشور",publishNeedsConnector:"اربط Metricool أو Typefully للنشر فعلياً.",
+  inboxNote:"إدارة صندوق التعليقات والرسائل غير متاحة بعد — لا توفرها حالياً أي منصة متصلة عبر موصلات Claude.",
+  postSaved:"تم حفظ المنشور",postDeleted:"تم حذف المنشور"
+}
+};
+
+/* ============ STATIC CONFIG ============ */
+const AGENTS=[
+{no:1,name:"Ethan",type:"Problems & Solutions GPT",cat:"Strategy",stack:"Foundation",prio:"P2",plan:"Structure product & GTM blockers into root-cause → options trees.",prompt:"Help me structure this problem: KSA workshops resist switching from paper ledgers. Map root causes and 4 solution options with trade-offs.",link:"https://chatgpt.com/g/g-67a2526eccc48191a5ce9f5c46c2686b-ethan-problems-solutions-gpt"},
+{no:2,name:"Sharon",type:"Target Audience Analyzer",cat:"Strategy",stack:"Foundation",prio:"P1",plan:"Deep-profile ICP segments — garages, dealership service depts, chains.",prompt:"Analyze target audiences for SalisAuto in Saudi Arabia: segment workshop types, pains, buying triggers and decision-makers.",link:"https://chatgpt.com/g/g-67a253089ba08191831fdaaed68b0f89-sharon-target-audience-analyzer"},
+{no:3,name:"Iris",type:"Innovation Coach GPT",cat:"Strategy",stack:"Foundation",prio:"P3",plan:"Facilitate roadmap ideation for new AI/KSA-trend modules.",prompt:"Facilitate an innovation session: 10 new feature ideas for SalisAuto leveraging AI and Saudi automotive trends, ranked by impact.",link:"https://chatgpt.com/g/g-67a33b42e8c081918bfd9fdc4f50d7c7-iris-innovation-coach-gpt"},
+{no:4,name:"Remy",type:"Risk Management GPT",cat:"Strategy",stack:"Foundation",prio:"P2",plan:"Build a launch risk register across privacy, security and delivery.",prompt:"Build a risk register for launching a multi-tenant SaaS in KSA: PDPL/SDAIA privacy, security, ZATCA compliance, delivery — with mitigations and owners.",link:"https://chatgpt.com/g/g-67a33bb43ef0819193c5e7d9517649cd-remy-risk-management-gpt"},
+{no:5,name:"Zenith",type:"Pricing Strategy Bot",cat:"Strategy",stack:"Foundation",prio:"P1",plan:"Model pricing tiers vs KSA willingness-to-pay & garage economics.",prompt:"Recommend a SaaS pricing model for SalisAuto in KSA: tiers, per-seat vs per-branch, anchor pricing and add-ons based on garage economics.",link:"https://chatgpt.com/g/g-67a33c0777488191b380e3ae1d7cb73f-zenith-pricing-strategy-bot"},
+{no:6,name:"Sophie",type:"Strategic Market Bot",cat:"Marketing",stack:"Foundation",prio:"P1",plan:"Competitor teardown of regional GMS players + positioning wedge.",prompt:"Do a competitor analysis of garage-management software in KSA/GCC — features, pricing, positioning — then recommend SalisAuto's differentiation wedge.",link:"https://chatgpt.com/g/g-67a36ef9e9e48191acf1b970a4ffc8b0-sophie-strategic-market-bot"},
+{no:7,name:"Bobby",type:"Business Assistant Bot",cat:"Assistants",stack:"Foundation",prio:"P2",plan:"Strategic sounding board — pressure-test decisions & GTM.",prompt:"Act as my business advisor for SalisAuto. Pressure-test my KSA go-to-market plan and flag the 3 biggest risks to my assumptions.",link:"https://chatgpt.com/g/g-67a33dab6a8881918fd5b9c85b334bdf-bobby-business-assistant-bot"},
+{no:8,name:"Max",type:"Content Planner GPT",cat:"Content",stack:"Content",prio:"P1",plan:"Quarterly editorial calendar mapping keywords to funnel stage.",prompt:"Build a 3-month bilingual content calendar for SalisAuto: topic clusters on garage management, ZATCA and workshop efficiency, mapped to funnel stage.",link:"https://chatgpt.com/g/g-67a227ab61e08191aecd023435ad4e67-max-content-planner-gpt"},
+{no:9,name:"Sebo",type:"SEO Optimisation Bot",cat:"Marketing",stack:"Content",prio:"P1",plan:"Keyword research + on-page SEO for every published article.",prompt:"Find the best keywords for SalisAuto around 'garage management software', 'workshop system Saudi Arabia' and 'ZATCA invoicing', clustered by intent.",link:"https://chatgpt.com/g/g-67a34445142081919a707de2e2cb249f-sebo-seo-optimisation-bot"},
+{no:10,name:"Barbara",type:"Blog Writing Bot",cat:"Marketing",stack:"Content",prio:"P1",plan:"Core SEO long-form writer feeding your live site.",prompt:"Write a 1,200-word SEO blog: 'How Saudi garages prepare for ZATCA e-invoicing phase 2', with H2s and CTA. AR + EN versions.",link:"https://chatgpt.com/g/g-67a340f0b95c819192c2311117191d6d-barbara-blog-writing-bot"},
+{no:11,name:"Cody",type:"Copywriting Bot",cat:"Marketing",stack:"Content",prio:"P1",plan:"Upgrade any copy — headlines, CTAs, feature bullets.",prompt:"Rewrite these SalisAuto feature bullets to be benefit-led and punchy for workshop owners; give 2 variants each: [paste bullets].",link:"https://chatgpt.com/g/g-67a341a6cd9081919c6fb8e0632dbe37-cody-copywriting-bot"},
+{no:12,name:"Dina",type:"Digital Content Creation Bot",cat:"Content",stack:"Content",prio:"P2",plan:"Web copy, product descriptions, help articles workhorse.",prompt:"Write bilingual product-feature copy for the SalisAuto 'ZATCA-compliant invoicing' page: headline, 3 benefits, 1 proof point.",link:"https://chatgpt.com/g/g-67a22a500f5c81918e2fe568199de70a-dina-digital-content-creation-bot"},
+{no:13,name:"Sage",type:"Summariser GPT",cat:"Content",stack:"Content",prio:"P2",plan:"Compress SRS, reports and long sources into briefs.",prompt:"Summarize this SalisAuto SRS section into a one-page brief a non-technical KSA stakeholder can act on: [paste].",link:"https://chatgpt.com/g/g-67a229c0b6508191b1297234a0190564-sage-summariser-gpt"},
+{no:14,name:"Cara",type:"Content Repurposing Bot",cat:"Social",stack:"Content",prio:"P1",plan:"Turn one article into a week of channels.",prompt:"Repurpose this SalisAuto blog post into a LinkedIn post, a 6-slide Instagram carousel and an X thread — AR and EN: [paste post].",link:"https://chatgpt.com/g/g-67a21d30e91c81918fd5774d1d5ce6d2-cara-content-repurposing-bot"},
+{no:15,name:"Phoenix",type:"Rewrite GPT",cat:"Writing",stack:"Content",prio:"P2",plan:"Paraphrase, localize & de-duplicate content at scale.",prompt:"Rewrite this article for originality and a KSA audience while keeping meaning; clean AR and EN versions: [paste].",link:"https://chatgpt.com/g/g-67a371439bc48191a7ee098907834031-phoenix-rewrite-gpt"},
+{no:16,name:"Grant",type:"Grammar Bot",cat:"Writing",stack:"Content",prio:"P2",plan:"Final proofreading QA pass before publish.",prompt:"Proofread and fix grammar and clarity in this SalisAuto blog draft; keep my voice, don't over-edit: [paste].",link:"https://chatgpt.com/g/g-67a3718e952081918d7d718a2aae6477-grant-grammar-bot"},
+{no:17,name:"Ivy",type:"Newsletter GPT",cat:"Content",stack:"Content",prio:"P2",plan:"Monthly newsletter for leads & users.",prompt:"Draft this month's SalisAuto newsletter (AR/EN): a ZATCA tip, a new feature, a short customer story, with subject line.",link:"https://chatgpt.com/g/g-67a22739b7a08191ba6ed469da04a21b-ivy-newsletter-gpt"},
+{no:18,name:"Finn",type:"Podcast GPT",cat:"Content",stack:"Content",prio:"P3",plan:"Episode outlines & interview questions for an auto-industry show.",prompt:"Outline a 6-episode podcast on digitizing the MENA auto aftermarket, with guest questions for a Riyadh workshop owner.",link:"https://chatgpt.com/g/g-67a2267819a88191b41f4978702789f1-finn-podcast-gpt"},
+{no:19,name:"Sally",type:"Sales Story Creation Bot",cat:"Writing",stack:"Content",prio:"P2",plan:"Customer-success narratives and case studies that sell.",prompt:"Turn these facts into a compelling SalisAuto customer success story with a problem → solution → result arc: [paste facts].",link:"https://chatgpt.com/g/g-67a371ccafd881919a29ee4f0405dc30-sally-sales-story-creation-bot"},
+{no:20,name:"Milo",type:"Book Writing GPT",cat:"Writing",stack:"Content",prio:"P3",plan:"Lead-magnet eBook — 'The Digital Garage Playbook for KSA'.",prompt:"Outline a 40-page eBook 'The Digital Garage Playbook' for Saudi workshop owners: chapters, a hook each, and one lead-capture CTA.",link:"https://chatgpt.com/g/g-67a3706c8df48191b1d3a5a198cb85bd-milo-book-writing-gpt"},
+{no:21,name:"Zoe",type:"Character Creator GPT",cat:"Writing",stack:"Content",prio:"P3",plan:"Brand mascot / persona for social content & role-play avatars.",prompt:"Create a friendly brand character to explain SalisAuto in social content: name, look, voice, 3 sample lines. Stay within the SalisAuto palette — deep navy, blue gradient, orange for warnings only.",link:"https://chatgpt.com/g/g-67a370db7828819198e32ed4be235ce7-zoe-character-creator-gpt"},
+{no:22,name:"Sandra",type:"Social Media Strategy Bot",cat:"Social",stack:"Social",prio:"P2",plan:"Set channel strategy + KPIs before the channel bots run.",prompt:"Design a social strategy for SalisAuto (B2B SaaS, KSA): channel mix, pillars, cadence and KPIs to reach garage owners.",link:"https://chatgpt.com/g/g-67a21fd71a308191bf42bd509c4d20a0-sandra-social-media-strategy-bot"},
+{no:23,name:"Ava",type:"Growth GPT",cat:"Social",stack:"Social",prio:"P2",plan:"90-day follower-growth plan for KSA garage owners.",prompt:"Build a 90-day social growth plan for a bilingual B2B SaaS selling garage software to Saudi workshops. Focus LinkedIn + Instagram.",link:"https://chatgpt.com/g/g-67a21a9fbdec819181a09a21c47eab1c-ava-growth-gpt"},
+{no:24,name:"Vex",type:"Viral Hooks Creator Bot",cat:"Social",stack:"Social",prio:"P2",plan:"Scroll-stopping opening lines for posts, ads and email.",prompt:"Give me 20 hooks (AR + EN) for content aimed at Saudi garage owners drowning in paperwork and manual invoicing.",link:"https://chatgpt.com/g/g-67a225f90ebc8191893f9eb7a91942cb-vex-viral-hooks-creator-bot"},
+{no:25,name:"Stella",type:"Social Media Manager GPT",cat:"Social",stack:"Social",prio:"P1",plan:"Day-to-day SMM — feature → a week of posts + replies.",prompt:"Act as my social media manager for SalisAuto. This week: ZATCA invoicing. Draft 5 AR/EN posts plus comment-reply templates.",link:"https://chatgpt.com/g/g-67a21bb6482c81919bdebe7ca5530c55-stella-social-media-manager-gpt"},
+{no:26,name:"Linx",type:"LinkedIn Growth Bot",cat:"Social",stack:"Social",prio:"P1",plan:"Highest-leverage B2B channel — founder profile + cadence.",prompt:"Optimize my LinkedIn founder profile and draft a 2-week cadence positioning me as the automotive-SaaS voice for Saudi Vision 2030 workshop digitization.",link:"https://chatgpt.com/g/g-67a21f2aeb488191838a35339ada1a82-linx-growth-bot"},
+{no:27,name:"Instar",type:"Instagram Growth Bot",cat:"Social",stack:"Social",prio:"P2",plan:"Reels + carousels of a digitized garage for Gulf SMBs.",prompt:"Give me a 4-week Instagram plan (Reels + carousels) for SalisAuto targeting Gulf auto service centers, with hooks and on-screen text.",link:"https://chatgpt.com/g/g-67a21e61d39481918a0b4380dd5d493d-instar-growth-bot"},
+{no:28,name:"Febo",type:"Facebook Engagement Bot",cat:"Social",stack:"Social",prio:"P3",plan:"Shareable FB posts + local-group content for MENA owners.",prompt:"Write 5 shareable Facebook posts for auto-workshop owners in KSA/Gulf about running a paperless, compliant garage.",link:"https://chatgpt.com/g/g-67a39ba98c248191b79595583abd0718-febo-engagement-bot"},
+{no:29,name:"Xavier",type:"X / Twitter Growth Bot",cat:"Social",stack:"Social",prio:"P3",plan:"Build-in-public thread engine for the SalisAuto journey.",prompt:"Turn this SalisAuto product update into an engaging X thread with hooks and hashtags, build-in-public tone: [paste update].",link:"https://chatgpt.com/g/g-67a224ec60d88191b65283816a538486-xavier-growth-gpt"},
+{no:30,name:"Leo",type:"Viral Scripts GPT",cat:"Social",stack:"Social",prio:"P3",plan:"Demo/explainer video scripts (before-vs-after a garage).",prompt:"Write a 3-minute YouTube script: a Saudi workshop owner's day before vs after SalisAuto, optimized for 'garage management software Saudi Arabia'.",link:"https://chatgpt.com/g/g-67a21c93a3988191938e7159e22e271d-leo-viral-scripts-gpt"},
+{no:31,name:"Viddi",type:"Viral Video Creation Bot",cat:"Social",stack:"Social",prio:"P3",plan:"Shorts/Reels ideation — quick-tip formats.",prompt:"Brainstorm 15 YouTube Shorts ideas for auto-workshop owners about digitizing their garage, each with a one-line hook.",link:"https://chatgpt.com/g/g-67a22576610c819191ae29b68f8c9934-viddi-viral-video-creation-bot"},
+{no:32,name:"Mape",type:"Marketing Persona Bot",cat:"Marketing",stack:"GTM",prio:"P1",plan:"Detailed buyer personas with objections and channels.",prompt:"Create 3 detailed marketing personas for SalisAuto buyers in KSA: goals, pains, objections and the channels they trust.",link:"https://chatgpt.com/g/g-67a343dfc94481918124245f8f163ffd-mape-marketing-persona-bot"},
+{no:33,name:"Theo",type:"Landing Page Writer GPT",cat:"Creative",stack:"GTM",prio:"P1",plan:"High-converting landing pages — home, feature, campaign.",prompt:"Write a landing page for SalisAuto targeting KSA workshop owners: hero, problem, features, ROI, ZATCA, social proof, CTA. AR + EN.",link:"https://chatgpt.com/g/g-67a24f8455fc81919142351f8e2dad73-theo-landing-page-writer-gpt"},
+{no:34,name:"Sienna",type:"Strategic Sales Advisor Bot",cat:"Sales",stack:"GTM",prio:"P1",plan:"Overall sales playbook — qualify, demo, objections, close.",prompt:"Build a sales playbook for SalisAuto: qualification questions, demo flow, objection handling and close, for KSA auto workshops.",link:"https://chatgpt.com/g/g-67a37012020481919c6dbf2ccc5d10ec-sienna-strategic-sales-advisor-bot"},
+{no:35,name:"Juno",type:"Email Marketing GPT",cat:"Marketing",stack:"GTM",prio:"P1",plan:"Lifecycle email flows — trial→paid, onboarding.",prompt:"Design a 5-email trial-to-paid nurture flow for SalisAuto with the goal and full copy for each email. AR + EN.",link:"https://chatgpt.com/g/g-67a342c90c0081919105a2085840c3f7-juno-email-marketing-gpt"},
+{no:36,name:"Cora",type:"Email Subject Line GPT",cat:"Content",stack:"GTM",prio:"P2",plan:"A/B subject lines for newsletters and cold/nurture email.",prompt:"Write 10 subject lines (AR/EN) for a cold email to KSA workshop owners about paperless invoicing — mix curiosity and value.",link:"https://chatgpt.com/g/g-67a22835c09c819188107a57778fe8cb-cora-email-subject-line-gpt"},
+{no:37,name:"Celia",type:"Cold Email Bot",cat:"Marketing",stack:"GTM",prio:"P2",plan:"Outbound cold sequences to workshops and chains.",prompt:"Write a 3-email cold sequence to a KSA workshop-chain ops manager to book a SalisAuto demo — value-led, short, one CTA.",link:"https://chatgpt.com/g/g-67a34148dee08191a2a4dfd3de54916e-celia-cold-email-bot"},
+{no:38,name:"Adam",type:"Ad Optimisation Bot",cat:"Marketing",stack:"GTM",prio:"P2",plan:"Sharpen ad copy for Google / Meta / LinkedIn.",prompt:"Improve this ad for clarity and CTR: [paste]. Audience: KSA workshop owners. Give 3 variants and why each works.",link:"https://chatgpt.com/g/g-67a340a48708819195c65801c91f18e1-adam-ad-optimisation-bot"},
+{no:39,name:"Dimarko",type:"Digital Marketing Bot",cat:"Marketing",stack:"GTM",prio:"P2",plan:"Overarching digital plan across channels for launch.",prompt:"Build a 6-month digital marketing plan for the SalisAuto KSA launch: channel mix, budget split, funnel and KPIs.",link:"https://chatgpt.com/g/g-67a3433589988191ae7d23de32398a72-dimarko-digital-marketing-bot"},
+{no:40,name:"Lila",type:"Affiliate Marketing Bot",cat:"Marketing",stack:"GTM",prio:"P3",plan:"Referral / partner program — suppliers, resellers.",prompt:"Design a referral + affiliate program for SalisAuto with KSA auto-parts suppliers and IT resellers: incentives, tiers, tracking.",link:"https://chatgpt.com/g/g-67a36f43198c819183da7399c777fbc8-lila-affiliate-marketing-bot"},
+{no:41,name:"Cena",type:"Client Avatar Simulation Bot",cat:"Sales",stack:"GTM",prio:"P2",plan:"Rehearse demo calls vs a simulated skeptical owner.",prompt:"Role-play as a skeptical Riyadh workshop owner. I'll pitch SalisAuto — push back hard on price and change-resistance.",link:"https://chatgpt.com/g/g-67a36fbdd6b0819183069b7974fd60b5-cena-client-avatar-simulation-bot-for-sales"},
+{no:42,name:"Lyra",type:"Customer Segmentation Bot",cat:"E-commerce",stack:"GTM",prio:"P2",plan:"Segment trial/user base for nurture & expansion.",prompt:"Segment SalisAuto users by garage size, module usage and lifecycle stage, and suggest a campaign for each segment.",link:"https://chatgpt.com/g/g-67a33ca88e9081918072f7a0d2f41c3d-lyra-customer-segmentation-bot"},
+{no:43,name:"Orion",type:"Presentation Maker GPT",cat:"Content",stack:"GTM",prio:"P1",plan:"Investor / partner / sales decks.",prompt:"Outline a 12-slide sales deck for SalisAuto to a KSA workshop chain: problem, solution, ROI, compliance, pricing, next step.",link:"https://chatgpt.com/g/g-67a228b1cec48191b41b6d627b2afcb7-orion-presentation-maker-gpt"},
+{no:44,name:"Phoebe",type:"Logo Generator GPT",cat:"Creative",stack:"Product",prio:"P3",plan:"Brand / sub-brand marks within the SalisAuto design system.",prompt:"Suggest sub-brand logo concepts for a SalisAuto module, using only the deep-navy/blue-gradient palette with orange reserved for warnings — never green or purple.",link:"https://chatgpt.com/g/g-67a24ef29e348191a29ff35386879225-phoebe-logo-generator-gpt"},
+{no:45,name:"Nora",type:"Invoice Management Bot",cat:"Finance & Ops",stack:"Product",prio:"P3",plan:"ZATCA invoicing feature UX patterns + agency invoicing.",prompt:"Outline the best-practice fields and workflow for a ZATCA phase-2 compliant B2B invoice in KSA, including QR and tax breakdown.",link:"https://chatgpt.com/g/g-67a33d00f6a481918a0fbb7dd5410af2-nora-invoice-bot"},
+{no:46,name:"Blake",type:"E-commerce Optimization Bot",cat:"E-commerce",stack:"Product",prio:"P3",plan:"Self-serve signup/upgrade funnel + marketplace add-on.",prompt:"Audit and optimize a SaaS self-serve signup and upgrade funnel for conversion; 5 experiments ranked by expected lift.",link:"https://chatgpt.com/g/g-67a33c59b74c819183ed3b31121b3e25-blake-e-commerce-optimization-bot"},
+{no:47,name:"Dipedi",type:"Digital Product Development Bot",cat:"Marketing",stack:"Product",prio:"P3",plan:"Module scoping & new digital product sounding board.",prompt:"Advise on scoping a new 'AI service advisor' module for SalisAuto: MVP features, risks and a sensible build sequence.",link:"https://chatgpt.com/g/g-67a343959ea881918e87b4e63bca3584-dipedi-digital-product-development-bot"},
+{no:48,name:"Oscar",type:"Task Prioritiser GPT",cat:"Productivity",stack:"Product",prio:"P2",plan:"Triage the SalisAuto backlog by impact vs effort.",prompt:"Here's my SalisAuto backlog: [paste]. Prioritize by impact vs effort into P1/P2/P3 with a one-line reason each.",link:"https://chatgpt.com/g/g-67a24dc100a88191935f29971ad08811-oscar-task-prioritiser-gpt"},
+{no:49,name:"Nico",type:"Productivity Enhancer GPT",cat:"Productivity",stack:"Product",prio:"P3",plan:"Tighten the solo-founder operating rhythm.",prompt:"I'm a solo founder running product, an automated content engine and GTM for SalisAuto. Design a weekly operating rhythm that keeps all three moving.",link:"https://chatgpt.com/g/g-67a24e185c3881919d5d16e46e834fa4-nico-productivity-enhancer-gpt"},
+{no:50,name:"Sadie",type:"Remote Work Bot",cat:"Productivity",stack:"Product",prio:"P3",plan:"Async SOPs as you add contractors/agents.",prompt:"Draft an async remote-work SOP for a small distributed team building a SaaS product: standups, handoffs, documentation.",link:"https://chatgpt.com/g/g-67a24e89bdb88191a553234bc344071c-sadie-remote-work-bot"},
+{no:51,name:"Vinnie",type:"Virtual Assistant Bot",cat:"Assistants",stack:"Product",prio:"P3",plan:"Delegating-admin playbook as you scale.",prompt:"What tasks should a solo SaaS founder delegate first to a VA, and how do I write clear SOPs for each?",link:"https://chatgpt.com/g/g-67a33d57ad4c81919cb9e9bc2697c7ea-vinnie-virtual-assistant-bot"},
+{no:52,name:"Aria",type:"Create Course GPT",cat:"Creative",stack:"CX",prio:"P2",plan:"Onboarding academy + lead-magnet mini-course.",prompt:"Design a 5-module onboarding course teaching a garage team to run daily operations in SalisAuto, with a short quiz per module.",link:"https://chatgpt.com/g/g-67a250b6468881918c38c189b06753b3-aria-create-course-gpt"},
+{no:53,name:"Cindy",type:"Customer Service Bot",cat:"Customer Support",stack:"CX",prio:"P2",plan:"Support tone/playbook + AR/EN reply macros.",prompt:"Create a customer-service playbook and 10 reply macros (AR/EN) for SalisAuto support: onboarding, billing, ZATCA, bugs.",link:"https://chatgpt.com/g/g-67a33ff0ddec81918828d9ce300921fc-cindy-customer-service-bot"},
+{no:54,name:"Victor",type:"Virtual Support Bot",cat:"Customer Support",stack:"CX",prio:"P2",plan:"Help-center answers + ticket deflection.",prompt:"Write help-center answers for the 15 most likely SalisAuto 'how do I…' questions, in plain AR and EN.",link:"https://chatgpt.com/g/g-67a34050f0a08191855952604cb742f7-victor-virtual-support-bot"}
+];
+AGENTS.forEach(a=>a.slug=a.name.toLowerCase());
+const STACKS={
+  Foundation:{label:"Market Foundation",labelAr:"الأساس السوقي",o:true,k:"do first",kAr:"ابدأ بهذا",desc:"Positioning, segments, personas, pricing and risk — the ground everything stands on.",descAr:"التموضع والشرائح والشخصيات والتسعير والمخاطر — الأرضية التي يقوم عليها كل شيء.",voice:"Analytical and blunt — leads with data and trade-offs before opinions.",voiceAr:"تحليلي ومباشر — يبدأ بالبيانات والمفاضلات قبل الآراء.",flow:["Sophie","Sharon","Mape","Zenith","Ethan","Remy","Bobby"]},
+  Content:{label:"Content Engine",labelAr:"محرك المحتوى",o:false,k:"always on",kAr:"دائم التشغيل",desc:"Plan, write, polish and repurpose. Feeds the live site and _WRITING pipeline.",descAr:"خطّط واكتب ونقّح وأعد الاستخدام. يغذّي الموقع المباشر وخط الكتابة.",voice:"Warm and clear — writes like a knowledgeable colleague, not a brochure.",voiceAr:"دافئ وواضح — يكتب كزميل مطّلع لا ككتيّب دعائي.",flow:["Max","Sebo","Barbara","Dina","Sage","Cody","Grant","Phoenix","Cara","Ivy","Finn","Sally","Milo","Zoe"]},
+  Social:{label:"Social Distribution",labelAr:"التوزيع الاجتماعي",o:false,k:"reach",kAr:"الوصول",desc:"Strategy, hooks, then each channel. LinkedIn is your B2B workhorse.",descAr:"استراتيجية وخطافات ثم كل قناة. لينكدإن هو قناتك الأقوى في B2B.",voice:"Punchy and fast-moving — thinks in hooks and short-form attention spans.",voiceAr:"حيوي وسريع الإيقاع — يفكر بخطافات ومحتوى قصير يجذب الانتباه.",flow:["Sandra","Ava","Vex","Stella","Linx","Instar","Febo","Xavier","Leo","Viddi"]},
+  GTM:{label:"Demand & Conversion",labelAr:"الطلب والتحويل",o:true,k:"revenue",kAr:"الإيرادات",desc:"Attention → demos → paid: personas, landing, email, outbound, the deck.",descAr:"من الانتباه إلى العروض التوضيحية إلى الدفع: الشخصيات، الصفحات، البريد، التواصل الخارجي، العرض التقديمي.",voice:"Persuasive and ROI-minded — always closing toward the next step.",voiceAr:"مقنع ويركّز على العائد — يسعى دوماً لإغلاق الخطوة التالية.",flow:["Mape","Theo","Cora","Juno","Celia","Adam","Dimarko","Lila","Sienna","Cena","Lyra","Orion"]},
+  Product:{label:"Product & Ops",labelAr:"المنتج والعمليات",o:false,k:"build",kAr:"البناء",desc:"Brand, invoicing, funnel and module scoping, plus your founder rhythm.",descAr:"العلامة، الفوترة، قمع التحويل، وتحديد نطاق الوحدات، إضافة إلى إيقاع عملك كمؤسس.",voice:"Structured and calm — turns ambiguity into a build sequence.",voiceAr:"منظّم وهادئ — يحوّل الغموض إلى تسلسل بناء واضح.",flow:["Phoebe","Nora","Blake","Dipedi","Oscar","Nico","Sadie","Vinnie"]},
+  CX:{label:"Customer Experience",labelAr:"تجربة العميل",o:false,k:"retain",kAr:"الاحتفاظ",desc:"Onboard, support and retain — academy and help center that cut churn.",descAr:"التهيئة والدعم والاحتفاظ — أكاديمية ومركز مساعدة يقللان التسرّب.",voice:"Patient and precise — anticipates the question before it's asked.",voiceAr:"صبور ودقيق — يتوقّع السؤال قبل طرحه.",flow:["Aria","Cindy","Victor"]}
+};
+const WAVE=["Sophie","Sharon","Mape","Zenith","Max","Sebo","Barbara","Cody","Theo","Sienna","Juno","Orion","Linx","Stella","Cara"];
+const STATUSES=["idle","queued","running","done","blocked"];
+const SALIS_CTX="SalisAuto — the Arabic-native, AI-native automotive ERP built for Saudi Arabia and the wider MENA region: 141+ modules, 320+ tables, multi-tenant, six portals (Admin, Technician, Customer, Purchase Agent, Client B2B, Parts Network). Bilingual Arabic/English with full RTL day one. ZATCA phase-1 and phase-2 e-invoicing certified, PDPL/SDAIA compliant, 15% VAT, dual Hijri+Gregorian dates. Brand voice: calm, technical, confident, numbers over adjectives, no hype, no emoji in product copy. Buyers are independent garages, dealership service departments and workshop chains in KSA.";
+const CHANNELS=[
+  {key:"linkedin",name:"LinkedIn"},{key:"instagram",name:"Instagram"},{key:"x",name:"X"},{key:"facebook",name:"Facebook"},{key:"youtube",name:"YouTube"}
+];
+const CONNECTORS=[
+  {server:"Metricool Social Media Management",tools:["createScheduledPost","getAnalyticsAvailableMetrics","getAnalyticsDataByMetrics","getBestTimeToPostByNetwork","getBrandSettings","getScheduledPosts","updateScheduledPost"]},
+  {server:"Typefully - Social Media Scheduler",tools:["create_draft","create_media_upload","create_tag","create_comment","comments_add_comment_to_thread","comments_resolve_thread","delete_comment","delete_draft"]}
+];
+
+/* ============ RUNTIME STATE ============ */
+const $=s=>document.querySelector(s), ce=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e;};
+let db=null, sample=null, user=null, mcp=null, canWrite=true;
+let stateMap={}, outputs=[], activity={items:[]}, posts=[], automation={mode:"off",lastAutoRunAt:0}, mcpServers=[];
+let activeTab="overview", workKind="outcome";
+let fStack="all", fPrio="all", fStatus="all", fQ="";
+let currentAgent=null, currentCtl=null, stopStack=false;
+let LANG="en";
+let autoRun=false, autoRunTimer=null, autoRunBusy=false;
+let arCache={}, translating=new Set();
+let chatSlug=null, chatBusy=false;
+
+function t(k){return (I18N[LANG]&&I18N[LANG][k])!==undefined?I18N[LANG][k]:(I18N.en[k]!==undefined?I18N.en[k]:k);}
+function digits(n){n=String(n);if(LANG!=="ar")return n;const map=["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];return n.replace(/[0-9]/g,d=>map[+d]);}
+function av(){return "linear-gradient(135deg,#0A5ED7,#0BB3FF)";}
+function st(slug){return (stateMap[slug]&&stateMap[slug].status)||"idle";}
+function taskOf(slug){return (stateMap[slug]&&stateMap[slug].task)||"";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function ago(ts){if(!ts)return"";const d=Date.now()-ts;const m=Math.floor(d/60000);if(m<1)return LANG==="ar"?"الآن":"just now";if(m<60)return digits(m)+(LANG==="ar"?"د مضت":"m ago");const h=Math.floor(m/60);if(h<24)return digits(h)+(LANG==="ar"?"س مضت":"h ago");return digits(Math.floor(h/24))+(LANG==="ar"?"ي مضت":"d ago");}
+function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400);}
+function stackLabel(key){const v=STACKS[key];return LANG==="ar"?v.labelAr:v.label;}
+function stackDesc(key){const v=STACKS[key];return LANG==="ar"?v.descAr:v.desc;}
+function stackVoice(key){const v=STACKS[key];return LANG==="ar"?v.voiceAr:v.voice;}
+function stackK(key){const v=STACKS[key];return LANG==="ar"?v.kAr:v.k;}
+
+/* ============ DYNAMIC TRANSLATION (agent-authored text → Arabic, cached) ============ */
+async function ensureAr(key,sourceText){
+  if(arCache[key])return arCache[key];
+  if(db){try{const doc=await db.doc("i18n/"+key).get();if(doc&&doc.exists&&doc.data().text){arCache[key]=doc.data().text;return arCache[key];}}catch(_){}}
+  if(!sample)return sourceText;
+  try{
+    const r=await sample("Translate the following into natural, professional Modern Standard Arabic for a B2B automotive-ERP audience in Saudi Arabia. Return ONLY the Arabic translation, nothing else:\n\n"+sourceText,{modelTier:"quick",cache:false});
+    const txt=(r&&r.text?r.text:"").trim()||sourceText;
+    arCache[key]=txt;
+    if(db){try{await db.doc("i18n/"+key).set({text:txt,ts:Date.now()});}catch(_){}}
+    return txt;
+  }catch(_){return sourceText;}
+}
+function queueTranslate(key,text){
+  if(translating.has(key)||arCache[key])return;
+  translating.add(key);
+  ensureAr(key,text).then(()=>{translating.delete(key);if(LANG==="ar")render();}).catch(()=>translating.delete(key));
+}
+function localize(key,text){
+  if(LANG!=="ar")return text;
+  if(arCache[key])return arCache[key];
+  queueTranslate(key,text);
+  return text;
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  try{const th=localStorage.getItem("salis-ops-theme");if(th)document.documentElement.setAttribute("data-theme",th);}catch(_){}
+  try{const l=localStorage.getItem("salis-ops-lang");if(l)LANG=l;}catch(_){}
+  try{const ar=localStorage.getItem("salis-ops-autorun");autoRun=ar==="1";}catch(_){}
+  applyLangToDom();
+  $("#theme").onclick=()=>{const r=document.documentElement;const cur=r.getAttribute("data-theme")||"dark";const n=cur==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("salis-ops-theme",n);}catch(_){}};
+  $("#langBtn").onclick=()=>{LANG=LANG==="ar"?"en":"ar";try{localStorage.setItem("salis-ops-lang",LANG);}catch(_){}applyLangToDom();render();};
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));render();});
+  document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeModals);
+  document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModals();}));
+  $("#rmRun").onclick=()=>doRun($("#rmTask").value.trim());
+  $("#rmStop").onclick=()=>{if(currentCtl)currentCtl.abort();};
+  $("#rmSuggest").onclick=()=>{if(currentAgent)$("#rmTask").value=currentAgent.prompt;};
+  $("#lmSave").onclick=saveLog;
+  $("#cmSend").onclick=()=>sendChatMsg();
+  $("#cmInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChatMsg();}});
+  render();
+  try{ db=await claude.use("db"); }catch(_){}
+  try{ sample=await claude.use("sample"); }catch(_){}
+  try{ user=await claude.use("user"); if(user){canWrite=(user.can&&user.can("data.write"))??true;} }catch(_){}
+  try{ mcp=await claude.use("mcp"); if(mcp){try{const r=await mcp.listTools();mcpServers=(r&&r.servers)||[];}catch(_){}} }catch(_){}
+  const dot=$("#connDot"),txt=$("#connTxt");
+  if(db){dot.className="dot ok";txt.textContent=sample?t("liveSaving"):t("savingOn");subscribe();}
+  else{dot.className="dot";txt.textContent=t("offlineView");}
+  updateBanner();
+  if(autoRun)startAutoRun();
+  render();
+})();
+
+function applyLangToDom(){
+  const html=document.documentElement;
+  html.lang=LANG; html.dir=LANG==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-k]:not(.tab)").forEach(el=>{
+    const k=el.dataset.k; if(!k)return;
+    const v=t(k);
+    if(el.tagName==="OPTION"||el.tagName==="LABEL"||el.tagName==="SPAN"||el.tagName==="BUTTON"||el.tagName==="B")el.textContent=v;
+  });
+  $("#brandName").textContent=t("appName");
+  $("#brandTag").textContent=t("appTag");
+  $("#connTxt").textContent=db?(sample?t("liveSaving"):t("savingOn")):t("offlineView");
+  $("#langBtn").textContent=LANG==="ar"?"EN":"عربي";
+  $("#lblTask").textContent=t("lblTask");
+  $("#lblLiveOutput").textContent=t("lblLiveOutput");
+  $("#rmTask").placeholder="";
+  $("#cmInput").placeholder=t("chatPh");
+  $("#noBrowseNote").querySelector("span").textContent=t("noBrowseNote");
+  document.querySelectorAll(".tab").forEach(b=>{
+    const k=b.dataset.k; if(!k)return;
+    if(b.childNodes.length&&b.childNodes[0].nodeType===3)b.childNodes[0].textContent=t(k)+(b.querySelector(".cnt")?" ":"");
+  });
+}
+
+function subscribe(){
+  try{
+    db.collection("state").onSnapshot(s=>{stateMap={};s.docs.forEach(d=>stateMap[d.id]=d.data());render();},e=>console.warn("state",e));
+    db.collection("outputs").orderBy("ts","desc").limit(400).onSnapshot(s=>{outputs=s.docs.map(d=>({id:d.id,...d.data()}));render();},e=>console.warn("outputs",e));
+    db.doc("meta/activity").onSnapshot(s=>{activity=s.exists?s.data():{items:[]};render();},e=>console.warn("activity",e));
+    db.doc("meta/automation").onSnapshot(s=>{automation=s.exists?s.data():{mode:"off",lastAutoRunAt:0};render();},e=>console.warn("automation",e));
+    db.collection("posts").orderBy("createdAt","desc").limit(200).onSnapshot(s=>{posts=s.docs.map(d=>({id:d.id,...d.data()}));render();},e=>console.warn("posts",e));
+  }catch(e){console.warn(e);}
+}
+
+function updateBanner(){
+  const b=$("#banner");
+  if(!db){b.innerHTML='<div class="banner"><b>'+(LANG==="ar"?"عرض فقط.":"View-only.")+'</b> '+(LANG==="ar"?"هذه النسخة لا تصل إلى اللوحة المحفوظة، لذا لن تُحفظ الحالة أو النواتج. افتح رابط الأرتيفاكت المنشور للتشغيل والحفظ.":"This copy can't reach the saved board, so status and outputs won't persist. Open the published artifact link to run and save.")+'</div>';return;}
+  if(!sample){b.innerHTML='<div class="banner"><b>'+(LANG==="ar"?"وضع يدوي.":"Manual mode.")+'</b> '+(LANG==="ar"?"التشغيل المباشر عبر Claude غير متاح في هذا العرض — لا يزال بإمكانك تتبع الحالة وتسجيل النتائج يدوياً. كل شيء يُحفظ.":"Live-run via Claude isn't available in this view — you can still track status and log outcomes manually. Everything saves.")+'</div>';return;}
+  b.innerHTML="";
+}
+
+/* ============ WRITES ============ */
+async function setAgentState(slug,patch){
+  if(!db)return;
+  const cur=stateMap[slug]||{status:"idle",task:"",runs:0};
+  const next={status:cur.status,task:cur.task||"",runs:cur.runs||0,...patch,updatedAt:Date.now()};
+  stateMap[slug]=next;
+  try{await db.doc("state/"+slug).set(next);}catch(e){if(e.code==="invalid_argument"){canWrite=false;toast(LANG==="ar"?"لديك صلاحية عرض فقط — تعذّر الحفظ.":"You have view-only access — can't save.");}else toast(LANG==="ar"?"فشل الحفظ":"Save failed");}
+}
+async function addOutput(a,kind,text,source){
+  if(!db)return;
+  try{await db.collection("outputs").add({agent:a.slug,agentName:a.name,kind,text:String(text).slice(0,60000),source,ts:Date.now()});}catch(e){toast(LANG==="ar"?"تعذّر حفظ الناتج":"Couldn't save output");}
+}
+async function logActivity(agentName,action){
+  if(!db)return;
+  const items=[{t:Date.now(),agent:agentName,action},...(activity.items||[])].slice(0,60);
+  activity={items};
+  try{await db.doc("meta/activity").set({items});}catch(e){}
+}
+async function delOutput(id){if(!db)return;try{await db.doc("outputs/"+id).delete();}catch(e){toast(LANG==="ar"?"فشل الحذف":"Delete failed");}}
+async function setAutomationMode(mode){
+  automation={...automation,mode};
+  if(!db){toast(LANG==="ar"?"غير متصل — تعذّر الحفظ":"Offline — can't save");return;}
+  try{await db.doc("meta/automation").set(automation);toast((LANG==="ar"?"تم ضبط الأتمتة: ":"Automation set to: ")+mode);}catch(e){toast(LANG==="ar"?"فشل الحفظ":"Save failed");}
+}
+async function savePost(post){
+  if(!db){toast(LANG==="ar"?"غير متصل — تعذّر الحفظ":"Offline — can't save");return;}
+  try{await db.collection("posts").add({...post,createdAt:Date.now()});toast(t("postSaved"));}catch(e){toast(LANG==="ar"?"فشل الحفظ":"Save failed");}
+}
+async function deletePost(id){if(!db)return;try{await db.doc("posts/"+id).delete();toast(t("postDeleted"));}catch(e){toast(LANG==="ar"?"فشل الحذف":"Delete failed");}}
+
+/* ============ RUN (live via Claude) — headless core + modal wrapper ============ */
+function buildPrompt(a,task){
+  return "You are \""+a.name+"\", the "+a.type+" working for "+SALIS_CTX+"\n\n"+
+  "Your standing job: "+a.plan+"\n"+
+  "Task for this run: "+(task||"Produce your single best, immediately-usable first deliverable for SalisAuto.")+"\n\n"+
+  "Be concrete and specific to the KSA auto-service market. Reply with ONLY a JSON object of this exact shape:\n"+
+  '{"approach":"1-2 sentences on how you thought through this, in your own voice — no web browsing, reason from the brief and your knowledge","outcome":"the finished deliverable (markdown allowed, bilingual where useful)","suggestions":["3-5 short next-step ideas"],"plan":["3-6 ordered steps to execute this fully"]}';
+}
+async function runOne(a,task,opts){
+  opts=opts||{};
+  if(!sample)throw {code:"no_sample",message:"Live run unavailable"};
+  const signal=opts.signal;
+  await setAgentState(a.slug,{status:"running",task:task||a.plan});
+  logActivity(a.name,"started a run");
+  render();
+  let stageTimer=null,streaming=false;
+  if(opts.onStage){
+    const stages=[t("stage1"),t("stage2"),t("stage3")];
+    let i=0; opts.onStage(stages[0]);
+    stageTimer=setInterval(()=>{i=(i+1)%stages.length;if(!streaming)opts.onStage(stages[i]);},1500);
+  }
+  try{
+    const data=await sample.json(buildPrompt(a,task),{signal,onText:opts.onText?(ev)=>{streaming=true;if(stageTimer){clearInterval(stageTimer);stageTimer=null;}opts.onText(ev.text);}:undefined});
+    if(stageTimer)clearInterval(stageTimer);
+    const approach=(data&&data.approach?String(data.approach):"").trim();
+    const outcome=(data&&data.outcome?String(data.outcome):"").trim();
+    const sugg=Array.isArray(data&&data.suggestions)?data.suggestions.map(String):[];
+    const plan=Array.isArray(data&&data.plan)?data.plan.map(String):[];
+    if(approach)await addOutput(a,"approach",approach,"claude");
+    if(outcome)await addOutput(a,"outcome",outcome,"claude");
+    if(sugg.length)await addOutput(a,"suggestion",sugg.map(s=>"• "+s).join("\n"),"claude");
+    if(plan.length)await addOutput(a,"plan",plan.map((s,i)=>(i+1)+". "+s).join("\n"),"claude");
+    await setAgentState(a.slug,{status:"done",task:task||a.plan,runs:((stateMap[a.slug]&&stateMap[a.slug].runs)||0)+1,lastSuggestion:sugg[0]||""});
+    logActivity(a.name,"completed a run");
+    return {approach,outcome,suggestions:sugg,plan};
+  }catch(e){
+    if(stageTimer)clearInterval(stageTimer);
+    if(e.code==="cancelled"){await setAgentState(a.slug,{status:"idle",task:"Run stopped"});logActivity(a.name,"run stopped");}
+    else{await setAgentState(a.slug,{status:"blocked",task:"Run failed: "+(e.code||"error")});logActivity(a.name,"run failed ("+(e.code||"error")+")");}
+    throw e;
+  }
+}
+async function doRun(task){
+  if(!currentAgent)return;
+  const a=currentAgent;
+  if(!sample){toast(t("noLiveRun"));return;}
+  const box=$("#rmBox"),runBtn=$("#rmRun"),stopBtn=$("#rmStop");
+  runBtn.disabled=true;stopBtn.disabled=false;
+  currentCtl=new AbortController();
+  box.innerHTML='<span class="think">'+esc(t("stage1"))+'</span>';
+  try{
+    const res=await runOne(a,task,{signal:currentCtl.signal,onStage:s=>{box.innerHTML='<span class="think">'+esc(s)+'</span>';},onText:txt=>{box.textContent=txt;}});
+    box.innerHTML="";
+    if(res.approach){const ap=ce("div","approach-line");ap.textContent=(LANG==="ar"?"المنهج: ":"Approach: ")+res.approach;box.appendChild(ap);}
+    const done=ce("div");done.innerHTML='<div style="font-weight:700;font-family:var(--fd);margin-bottom:8px;color:var(--blue-ink)">✓ '+esc(t("savedToBoard"))+'</div>';
+    const pre=ce("pre");pre.style.whiteSpace="pre-wrap";pre.textContent=res.outcome||t("noOutcome");done.appendChild(pre);
+    box.appendChild(done);
+    toast(a.name+" "+t("finished"));
+  }catch(e){
+    if(e.code==="cancelled")box.innerHTML='<span class="think">'+esc(t("stopped"))+'</span>';
+    else box.innerHTML='<span class="think" style="color:var(--red)">'+esc(t("runFailed"))+' ('+esc(e.code||"error")+'). '+esc(e.message||"")+'</span>';
+  }finally{runBtn.disabled=false;stopBtn.disabled=true;currentCtl=null;render();}
+}
+async function runStackSeq(key){
+  if(!sample){toast(LANG==="ar"?"التشغيل المباشر غير متاح":"Live run unavailable");return;}
+  stopStack=false;
+  const s=STACKS[key];
+  toast((LANG==="ar"?"تشغيل ":"Running ")+stackLabel(key)+" — "+digits(s.flow.length)+(LANG==="ar"?" وكلاء":" agents"));
+  for(const nm of s.flow){
+    if(stopStack)break;
+    const a=AGENTS.find(x=>x.name===nm);
+    currentAgent=a;openRun(a,true);
+    await doRun("");
+  }
+  closeModals();
+  toast(stopStack?(LANG==="ar"?"تم إيقاف تشغيل المسار":"Stack run stopped"):(stackLabel(key)+(LANG==="ar"?" اكتمل":" complete")));
+}
+
+/* ============ AUTO-RUN WHILE OPEN ============ */
+function startAutoRun(){
+  if(autoRunTimer)return;
+  autoRunTimer=setInterval(autoRunTick,45000);
+  autoRunTick();
+}
+function stopAutoRun(){
+  if(autoRunTimer){clearInterval(autoRunTimer);autoRunTimer=null;}
+}
+function setAutoRun(v){
+  autoRun=v; try{localStorage.setItem("salis-ops-autorun",v?"1":"0");}catch(_){}
+  if(autoRun)startAutoRun();else stopAutoRun();
+  render();
+}
+async function autoRunTick(){
+  if(!autoRun||autoRunBusy||!sample||!db)return;
+  const next=AGENTS.find(a=>st(a.slug)==="queued");
+  if(!next)return;
+  autoRunBusy=true;
+  try{ await runOne(next,taskOf(next.slug)); toast((LANG==="ar"?"تشغيل تلقائي: ":"Auto-ran ")+next.name); }
+  catch(_){}
+  finally{ autoRunBusy=false; }
+}
+
+/* ============ CHAT (per-agent + Team Lead) ============ */
+async function openChat(a){
+  currentAgent=a; chatSlug=a?a.slug:"_lead";
+  const isLead=chatSlug==="_lead";
+  $("#cmAv").style.background=av();$("#cmAv").textContent=isLead?"S":a.name[0];
+  $("#cmName").textContent=isLead?t("leadName"):a.name;
+  $("#cmType").textContent=isLead?t("leadType"):a.type;
+  $("#cmLog").innerHTML='<div class="empty" style="padding:20px">'+(LANG==="ar"?"جارٍ التحميل…":"Loading…")+'</div>';
+  $("#chatModal").classList.add("show");
+  let msgs=[];
+  if(db){try{const doc=await db.doc("chats/"+chatSlug).get();if(doc&&doc.exists)msgs=doc.data().messages||[];}catch(_){}}
+  renderChatLog(msgs);
+}
+function renderChatLog(msgs){
+  const log=$("#cmLog");
+  if(!msgs.length){log.innerHTML='<div class="empty" style="padding:20px">'+(chatSlug==="_lead"?esc(t("leadIntro")):(LANG==="ar"?"لا توجد رسائل بعد.":"No messages yet."))+'</div>';return;}
+  log.innerHTML=msgs.map(m=>'<div class="msg '+(m.role==="user"?"user":(m.role==="tool"?"tool":"agent"))+'">'+esc(m.text)+'</div>').join("");
+  log.scrollTop=log.scrollHeight;
+}
+async function sendChatMsg(){
+  const input=$("#cmInput");const text=input.value.trim();
+  if(!text||chatBusy)return;
+  if(!sample){toast(t("chatOffline"));return;}
+  chatBusy=true;input.value="";
+  let msgs=[];
+  if(db){try{const doc=await db.doc("chats/"+chatSlug).get();if(doc&&doc.exists)msgs=doc.data().messages||[];}catch(_){}}
+  msgs=[...msgs,{role:"user",text,ts:Date.now()}];
+  renderChatLog(msgs);
+  const isLead=chatSlug==="_lead";
+  const a=isLead?null:AGENTS.find(x=>x.slug===chatSlug);
+  try{
+    let resultText;
+    if(isLead){
+      const history=msgs.slice(-14).map(m=>(m.role==="user"?"User: ":"SAHEL: ")+m.text).join("\n");
+      const prompt="You are SAHEL, the Team Lead orchestrating 54 SalisAuto AI helper agents (roster spans Strategy/Content/Social/GTM/Product/CX). "+SALIS_CTX+"\n\nConversation so far:\n"+history+"\n\nRespond as SAHEL. When it genuinely helps, call assign_task to delegate real work to a named agent (use their exact slug, lowercase first name), or board_status to check current state. Keep replies concise and in "+(LANG==="ar"?"Arabic":"English")+".";
+      const r=await sample(prompt,{cache:false,tools:[
+        {name:"assign_task",description:"Delegate a task to one of the 54 SalisAuto agents by slug and run it now via Claude, returning its deliverable.",inputSchema:{type:"object",properties:{agent:{type:"string",description:"agent slug, e.g. sophie"},task:{type:"string",description:"the task to give the agent"}},required:["agent","task"]},
+          execute:async(input)=>{const ag=AGENTS.find(x=>x.slug===String(input.agent||"").toLowerCase());if(!ag)return{error:"unknown agent slug"};msgs.push({role:"tool",text:(LANG==="ar"?"تفويض إلى ":"Delegating to ")+ag.name+"…",ts:Date.now()});renderChatLog(msgs);try{const r2=await runOne(ag,input.task);return{ok:true,outcome:(r2.outcome||"").slice(0,4000),suggestions:r2.suggestions};}catch(e){return{error:e.code||"run_failed"};}}},
+        {name:"board_status",description:"Get current counts of agents by status and which are queued or blocked.",inputSchema:{type:"object",properties:{}},
+          execute:async()=>{const c=counts();return{counts:c,queued:AGENTS.filter(x=>st(x.slug)==="queued").map(x=>x.slug),blocked:AGENTS.filter(x=>st(x.slug)==="blocked").map(x=>x.slug)};}}
+      ]});
+      resultText=(r&&r.text?r.text:"").trim()||(LANG==="ar"?"لم يصل رد.":"No reply.");
+    }else{
+      const history=msgs.slice(-14).map(m=>(m.role==="user"?"User: ":a.name+": ")+m.text).join("\n");
+      const prompt="You are \""+a.name+"\", the "+a.type+" for SalisAuto. "+SALIS_CTX+"\nYour standing job: "+a.plan+"\n\nConversation so far:\n"+history+"\n\nReply in character, concise and useful, in "+(LANG==="ar"?"Arabic":"English")+". No web browsing — reason from what you know.";
+      const r=await sample(prompt,{cache:false});
+      resultText=(r&&r.text?r.text:"").trim()||(LANG==="ar"?"لم يصل رد.":"No reply.");
+    }
+    msgs.push({role:"agent",text:resultText,ts:Date.now()});
+    renderChatLog(msgs);
+    if(db){try{await db.doc("chats/"+chatSlug).set({messages:msgs.slice(-60),updatedAt:Date.now()});}catch(_){}}
+  }catch(e){
+    msgs.push({role:"agent",text:(LANG==="ar"?"تعذّر الرد (":"Couldn't reply (")+(e.code||"error")+"). "+(e.message||""),ts:Date.now()});
+    renderChatLog(msgs);
+  }finally{chatBusy=false;}
+}
+
+/* ============ MODALS ============ */
+function openRun(a,keepOpen){
+  currentAgent=a;
+  $("#rmAv").style.background=av();$("#rmAv").textContent=a.name[0];
+  $("#rmName").textContent=a.name;$("#rmType").textContent=a.type;
+  $("#rmOpen").href=a.link;
+  if(!keepOpen)$("#rmTask").value="";
+  $("#rmBox").innerHTML=sample?'<span class="think">'+esc(t("readyPress"))+'</span>':'<span class="think">'+esc(t("noLiveRun"))+'</span>';
+  $("#rmRun").disabled=!sample;
+  $("#runModal").classList.add("show");
+}
+function openLog(a){
+  currentAgent=a;
+  $("#lmAv").style.background=av();$("#lmAv").textContent=a.name[0];
+  $("#lmName").textContent=a.name;$("#lmText").value="";$("#lmKind").value="outcome";$("#lmStatus").value="";
+  $("#logModal").classList.add("show");
+}
+async function saveLog(){
+  const a=currentAgent;if(!a)return;
+  const kind=$("#lmKind").value,text=$("#lmText").value.trim(),status=$("#lmStatus").value;
+  if(!text){toast(t("nothingToSave"));return;}
+  if(!db){toast(t("boardOffline"));return;}
+  await addOutput(a,kind,text,"manual");
+  if(status)await setAgentState(a.slug,{status,task:taskOf(a.slug)});
+  logActivity(a.name,"logged a "+kind);
+  closeModals();toast(t("savedShort"));
+}
+function closeModals(){document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show"));}
+
+/* ============ RENDER ============ */
+function counts(){const c={idle:0,queued:0,running:0,done:0,blocked:0};AGENTS.forEach(a=>c[st(a.slug)]++);return c;}
+function render(){
+  $("#tabWork").textContent=digits(outputs.length);
+  document.querySelectorAll(".tab[data-tab]").forEach(b=>{const k=b.dataset.k;if(k&&b.childNodes.length&&b.childNodes[0].nodeType===3)b.childNodes[0].textContent=t(k)+(b.querySelector(".cnt")?" ":"");});
+  if(activeTab==="overview")renderOverview();
+  else if(activeTab==="agents")renderAgents();
+  else if(activeTab==="stacks")renderStacks();
+  else if(activeTab==="board")renderBoard();
+  else if(activeTab==="lead")renderLead();
+  else if(activeTab==="channels")renderChannels();
+  else renderWork();
+}
+
+function renderOverview(){
+  const c=counts();const total=AGENTS.length;
+  const waveDone=WAVE.filter(n=>st(n.toLowerCase())==="done").length;
+  const attention=AGENTS.filter(a=>["blocked","queued"].includes(st(a.slug)));
+  let h='<div class="hd"><h2>'+t("tabOverview")+'</h2><span class="k">'+t("overviewSub")+'</span></div>';
+  h+='<div class="kpis">';
+  h+=kpi("b",digits(total-c.idle),t("kpiActive"),t("ofWord")+" "+digits(total)+" "+t("totalWord"));
+  h+=kpi("o",digits(c.running),t("kpiRunning"),"");
+  h+=kpi("b",digits(c.done),t("kpiCompleted"),"");
+  h+=kpi("r",digits(c.blocked),t("kpiBlocked"),t("needAttention"));
+  h+='</div>';
+  h+='<div class="panel" style="margin-top:14px"><h3>'+t("firstWave")+'</h3><div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)"><span>'+digits(waveDone)+' '+t("ofWord")+' '+digits(WAVE.length)+' '+t("p1Done")+'</span><span>'+digits(Math.round(waveDone/WAVE.length*100))+'%</span></div><div class="bar"><i style="width:'+(waveDone/WAVE.length*100)+'%"></i></div>';
+  h+='<div class="chain" style="margin-top:12px">'+WAVE.map((n,i)=>{const s=st(n.toLowerCase());return '<span class="node"><span class="d d-'+s+'"></span>'+digits(i+1)+'. '+n+'</span>';}).join("")+'</div></div>';
+  h+='<div class="panel" style="margin-top:14px"><h3>'+t("automationPanel")+'</h3>';
+  h+='<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><label style="display:flex;align-items:center;gap:7px;font-size:13px"><input type="checkbox" id="autoRunChk" '+(autoRun?"checked":"")+' '+(sample?"":"disabled")+'> '+t("autoRunToggle")+'</label></div>';
+  h+='<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">'+t("bgMode")+'</div>';
+  h+='<div class="filters" style="margin-bottom:6px">'+["off","daily","frequent"].map(m=>'<button class="chip'+(automation.mode===m?" on":"")+'" data-mode="'+m+'">'+t(m==="off"?"modeOff":(m==="daily"?"modeDaily":"modeFrequent"))+'</button>').join("")+'</div>';
+  h+='<div style="font-size:11.5px;color:var(--faint)">'+t("lastAutoRun")+': '+(automation.lastAutoRunAt?ago(automation.lastAutoRunAt):t("never"))+'</div>';
+  h+='</div>';
+  h+='<div class="grid2">';
+  h+='<div class="panel"><h3>'+t("recentActivity")+'</h3>'+(activity.items&&activity.items.length?'<div class="tline">'+activity.items.slice(0,12).map(ev=>'<div class="ev"><b>'+esc(ev.agent)+'</b> '+esc(ev.action)+'<span class="t">'+ago(ev.t)+'</span></div>').join("")+'</div>':'<div class="empty" style="padding:24px">'+t("noActivity")+'</div>')+'</div>';
+  h+='<div class="panel"><h3>'+t("needsAttentionPanel")+'</h3>'+(attention.length?attention.map(a=>'<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line-2)"><span class="av" style="width:28px;height:28px;font-size:13px;border-radius:8px">'+a.name[0]+'</span><b style="font-family:var(--fd);font-size:13.5px">'+a.name+'</b>'+pill(st(a.slug))+'<button class="btn sm" style="margin-inline-start:auto" onclick="window.__open(\''+a.slug+'\')">'+t("open")+'</button></div>').join(""):'<div class="empty" style="padding:24px">'+t("nothingBlocked")+'</div>')+'</div>';
+  h+='</div>';
+  $("#view").innerHTML=h;
+  const chk=$("#autoRunChk");if(chk)chk.onchange=e=>setAutoRun(e.target.checked);
+  document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setAutomationMode(b.dataset.mode));
+}
+function kpi(cls,n,label,sub){return '<div class="kpi '+cls+'"><b>'+n+'</b><span>'+label+(sub?' · '+sub:'')+'</span></div>';}
+function pill(s){return '<span class="pill st-'+s+'"><span class="d"></span>'+t("col"+s.charAt(0).toUpperCase()+s.slice(1))+'</span>';}
+
+function renderAgents(){
+  let h='<div class="hd"><h2>'+t("tabAgents")+'</h2><span class="k">'+t("agentsSub")+'</span></div>';
+  h+='<div class="filters"><div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="'+esc(t("searchPh"))+'" value="'+esc(fQ)+'"></div>';
+  h+=chipRow("stack",["all",...Object.keys(STACKS)],fStack,k=>k==="all"?t("allStacks"):stackLabel(k));
+  h+='</div>';
+  h+='<div class="filters">'+chipRow("prio",["all","P1","P2","P3"],fPrio,k=>k==="all"?t("allPriority"):k)+chipRow("status",["all",...STATUSES],fStatus,k=>k==="all"?t("anyStatus"):t("col"+k.charAt(0).toUpperCase()+k.slice(1)))+'</div>';
+  const list=AGENTS.filter(a=>(fStack==="all"||a.stack===fStack)&&(fPrio==="all"||a.prio===fPrio)&&(fStatus==="all"||st(a.slug)===fStatus)&&(fQ===""||(a.name+" "+a.type+" "+a.cat+" "+a.plan).toLowerCase().includes(fQ)));
+  h+='<div style="font-family:var(--fm);font-size:12px;color:var(--muted);margin-bottom:10px">'+digits(list.length)+' '+t("ofFiftyFour")+'</div>';
+  h+='<div class="agrid">'+list.map(agentCard).join("")+'</div>';
+  if(!list.length)h+='<div class="empty">'+t("noMatch")+'</div>';
+  $("#view").innerHTML=h;
+  $("#q").oninput=e=>{fQ=e.target.value.trim().toLowerCase();renderAgents();};
+  wireChips();
+}
+function agentCard(a){
+  const s=st(a.slug),task=taskOf(a.slug),runs=(stateMap[a.slug]&&stateMap[a.slug].runs)||0;
+  const planKey="plan_"+a.slug,taskKey="task_"+a.slug+"_"+(task?task.length:0);
+  const planTxt=localize(planKey,a.plan);
+  const taskTxt=task?localize(taskKey,task):"";
+  const lastSug=(stateMap[a.slug]&&stateMap[a.slug].lastSuggestion)||"";
+  return '<div class="ag"><div class="ag-h"><div class="av">'+a.name[0]+'</div>'+
+    '<div class="nm"><b>'+a.name+' <span class="no">#'+digits(a.no)+'</span></b><span>'+esc(a.type)+'</span></div>'+pill(s)+'</div>'+
+    '<div class="voice">'+esc(stackVoice(a.stack))+'</div>'+
+    '<div class="task">'+(taskTxt?('<b>'+(LANG==="ar"?"المهمة: ":"Task: ")+'</b>'+esc(taskTxt)):('<b>'+esc(t("bestFor"))+': </b>'+esc(planTxt)))+(runs?(' · '+digits(runs)+(LANG==="ar"?" تشغيلة":" run"+(runs>1?"s":""))):"")+'</div>'+
+    (lastSug?'<div class="hint"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:1px"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/><path d="M9 21h6"/></svg><span>'+esc(lastSug)+'</span></div>':"")+
+    '<div class="ag-meta"><span class="tag st">'+esc(stackLabel(a.stack))+'</span><span class="tag '+(a.prio==="P1"?"p1":"")+'">'+a.prio+'</span><span class="tag">'+esc(a.cat)+'</span></div>'+
+    '<div class="ag-act"><button class="btn pri sm" onclick="window.__run(\''+a.slug+'\')">'+t("run")+' ▸</button>'+
+    '<button class="btn sm" onclick="window.__chat(\''+a.slug+'\')">'+t("chat")+'</button>'+
+    '<button class="btn sm" onclick="window.__log(\''+a.slug+'\')">'+t("log")+'</button>'+
+    '<select class="stsel" onchange="window.__status(\''+a.slug+'\',this.value)">'+STATUSES.map(x=>'<option value="'+x+'"'+(x===s?" selected":"")+'>'+t("col"+x.charAt(0).toUpperCase()+x.slice(1))+'</option>').join("")+'</select>'+
+    '<a class="lnk" href="'+a.link+'" target="_blank" rel="noopener">'+t("gptOpen")+' ↗</a></div></div>';
+}
+function chipRow(kind,keys,active,labelFn){return keys.map(k=>'<button class="chip'+(k===active?" on"+(k!=="all"&&kind==="prio"&&k==="P1"?" o":""):"")+'" data-f="'+kind+'" data-v="'+k+'">'+labelFn(k)+'</button>').join("");}
+function wireChips(){document.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{const f=b.dataset.f,v=b.dataset.v;if(f==="stack")fStack=v;else if(f==="prio")fPrio=v;else fStatus=v;renderAgents();});}
+
+function renderStacks(){
+  let h='<div class="hd"><h2>'+t("tabStacks")+'</h2><span class="k">'+t("stacksSub")+'</span></div>';
+  h+='<p class="lead">'+t("stacksLead")+'</p>';
+  h+=Object.entries(STACKS).map(([key,v])=>{
+    const done=v.flow.filter(n=>st(n.toLowerCase())==="done").length;
+    return '<div class="stk'+(v.o?" o":"")+'"><div class="stk-h"><h3>'+stackLabel(key)+'</h3><span class="k">// '+stackK(key)+' · '+digits(done)+'/'+digits(v.flow.length)+' '+(LANG==="ar"?"منجز":"done")+'</span>'+
+      '<button class="btn pri sm" style="margin-inline-start:auto" onclick="window.__runstack(\''+key+'\')"'+(sample?"":" disabled")+'>'+t("runStack")+' ▸</button>'+
+      '<button class="btn sm" onclick="window.__stopstack()">'+t("stop")+'</button></div>'+
+      '<p>'+stackDesc(key)+'</p><span class="voice">'+esc(stackVoice(key))+'</span><div class="chain">'+v.flow.map((n,i)=>{const a=AGENTS.find(x=>x.name===n);const s=st(n.toLowerCase());return (i?'<span class="arr">→</span>':"")+'<span class="node" onclick="window.__run(\''+a.slug+'\')" style="cursor:pointer"><span class="d d-'+s+'"></span>'+n+'</span>';}).join("")+'</div></div>';
+  }).join("");
+  $("#view").innerHTML=h;
+}
+
+function renderWork(){
+  const kinds=[["outcome","kindOutcome"],["suggestion","kindSuggestion"],["plan","kindPlan"],["approach","kindApproach"],["note","kindNote"],["activity","kindActivity"]];
+  let h='<div class="hd"><h2>'+t("tabWork")+'</h2><span class="k">'+t("workSub")+'</span></div>';
+  h+='<div class="subtabs">'+kinds.map(([k,lk])=>'<button class="subtab'+(k===workKind?" on":"")+'" data-k="'+k+'">'+t(lk)+(k!=="activity"?' <span style="opacity:.6">'+digits(outputs.filter(o=>o.kind===k).length)+'</span>':"")+'</button>').join("")+'</div>';
+  if(workKind==="activity"){
+    h+=(activity.items&&activity.items.length?'<div class="panel"><div class="tline">'+activity.items.map(ev=>'<div class="ev"><b>'+esc(ev.agent)+'</b> '+esc(ev.action)+'<span class="t">'+ago(ev.t)+'</span></div>').join("")+'</div></div>':'<div class="empty">'+t("noActivity")+'</div>');
+  }else{
+    const list=outputs.filter(o=>o.kind===workKind);
+    h+=(list.length?list.map(o=>'<div class="out"><div class="out-h"><b>'+esc(o.agentName||o.agent)+'</b><span class="kind kind-'+o.kind+'">'+t("kind"+o.kind.charAt(0).toUpperCase()+o.kind.slice(1)+"S")+'</span><span class="src">'+(o.source==="claude"?"⚡ "+(LANG==="ar"?"مباشر":"live"):"✎ "+(LANG==="ar"?"مسجّل":"logged"))+' · '+ago(o.ts)+'</span><button class="out-x" onclick="window.__del(\''+o.id+'\')" title="'+esc(t("delete"))+'">×</button></div><pre>'+esc(o.text)+'</pre></div>').join(""):'<div class="empty">'+t("noKindYet")+'</div>');
+  }
+  $("#view").innerHTML=h;
+  document.querySelectorAll(".subtab").forEach(b=>b.onclick=()=>{workKind=b.dataset.k;renderWork();});
+}
+
+function renderBoard(){
+  const cols=[["queued","colQueued"],["running","colRunning"],["done","colDone"],["blocked","colBlocked"],["idle","colIdle"]];
+  let h='<div class="hd"><h2>'+t("tabBoard")+'</h2><span class="k">'+t("boardSub")+'</span></div>';
+  h+='<p class="lead">'+t("boardLead")+'</p>';
+  h+='<div class="board">';
+  for(const [s,lk] of cols){
+    const items=AGENTS.filter(a=>st(a.slug)===s);
+    h+='<div class="kcol" style="border-top:3px solid '+colColor(s)+'"><div class="kcol-h"><span class="d d-'+s+'"></span>'+t(lk)+'<span class="c">'+digits(items.length)+'</span></div>';
+    h+='<div class="kcol-body" ondragover="event.preventDefault();this.classList.add(\'over\')" ondragleave="this.classList.remove(\'over\')" ondrop="window.__drop(event,\''+s+'\')">';
+    h+=items.map(a=>'<div class="kcard" draggable="true" ondragstart="window.__drag(event,\''+a.slug+'\')" onclick="window.__run(\''+a.slug+'\')"><span class="av">'+a.name[0]+'</span><b>'+a.name+'</b><span class="pr">'+a.prio+'</span></div>').join("")||'<div class="kempty">'+t("empty")+'</div>';
+    h+='</div></div>';
+  }
+  h+='</div>';
+  $("#view").innerHTML=h;
+}
+function colColor(s){return {queued:"var(--blue-ink)",running:"var(--orange)",done:"var(--blue-ink)",blocked:"var(--red)",idle:"var(--faint)"}[s]||"var(--faint)";}
+
+function renderLead(){
+  let h='<div class="hd"><h2>'+t("tabLead")+'</h2><span class="k">// '+(LANG==="ar"?"تفويض وتنسيق":"delegate & orchestrate")+'</span></div>';
+  h+='<div class="leadhead"><div class="av">S</div><div><b style="font-family:var(--fd);font-size:16px;display:block">'+t("leadName")+'</b><span style="font-size:12.5px;color:var(--muted)">'+t("leadType")+'</span></div>'+
+    '<button class="btn pri" style="margin-inline-start:auto" onclick="window.__chatLead()"'+(sample?"":" disabled")+'>'+t("chat")+' ▸</button></div>';
+  h+='<p class="lead">'+t("leadIntro")+'</p>';
+  const c=counts();
+  h+='<div class="kpis">'+kpi("b",digits(c.queued),t("colQueued"),"")+kpi("o",digits(c.running),t("colRunning"),"")+kpi("b",digits(c.done),t("colDone"),"")+kpi("r",digits(c.blocked),t("colBlocked"),"")+'</div>';
+  $("#view").innerHTML=h;
+}
+
+function renderChannels(){
+  let h='<div class="hd"><h2>'+t("tabChannels")+'</h2><span class="k">'+t("channelsSub")+'</span></div>';
+  h+='<p class="lead">'+t("channelsLead")+'</p>';
+  h+='<div class="note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>'+t("inboxNote")+'</span></div>';
+  h+='<h3 style="font-size:13px;margin-bottom:10px">'+t("connectorsHeading")+'</h3><div class="chgrid">';
+  h+=CONNECTORS.map(c=>{
+    const found=mcpServers.find(s=>s.server===c.server);
+    const status=found?(found.authStatus==="connected"?"conn":(found.authStatus==="needs_reauth"?"reauth":"notconn")):"notconn";
+    const label=status==="conn"?t("connected"):(status==="reauth"?t("needsReauth"):t("notConnected"));
+    return '<div class="chcard"><b>'+esc(c.server)+'</b><span class="stpill '+status+'">'+esc(label)+'</span></div>';
+  }).join("");
+  h+='</div>';
+  h+='<h3 style="font-size:13px;margin-bottom:10px">'+t("composerHeading")+'</h3>';
+  h+='<div class="panel" style="margin-bottom:18px">';
+  h+='<div class="field"><textarea id="postText" rows="3" placeholder="'+esc(t("postTextPh"))+'"></textarea></div>';
+  h+='<div class="field"><label>'+t("platforms")+'</label><div class="checks">'+CHANNELS.map(c=>'<label><input type="checkbox" class="postPlat" value="'+c.key+'">'+c.name+'</label>').join("")+'</div></div>';
+  h+='<div class="field"><label>'+t("scheduleFor")+'</label><input type="datetime-local" id="postWhen"></div>';
+  h+='<div class="sheet-act" style="justify-content:flex-start;margin-top:0"><button class="btn" id="postDraftBtn">'+t("saveDraft")+'</button><button class="btn pri" id="postSchedBtn">'+t("schedulePost")+'</button></div>';
+  h+='</div>';
+  h+='<h3 style="font-size:13px;margin-bottom:10px">'+t("tabChannels")+' — '+ (LANG==="ar"?"القائمة":"queue") +'</h3>';
+  const connAny=mcpServers.some(s=>s.authStatus==="connected");
+  h+=(posts.length?posts.map(p=>{
+    const statusLabel=t(p.status==="posted"?"posted":(p.status==="scheduled"?"scheduled":"draft"));
+    return '<div class="postcard"><div class="top2"><span class="tag st">'+esc(statusLabel)+'</span>'+(p.platforms||[]).map(pk=>'<span class="tag">'+esc((CHANNELS.find(c=>c.key===pk)||{name:pk}).name)+'</span>').join("")+(p.scheduleAt?'<span class="tag">'+new Date(p.scheduleAt).toLocaleString(LANG==="ar"?"ar-SA":"en-US")+'</span>':"")+'</div>'+
+    '<div style="font-size:13px;white-space:pre-wrap">'+esc(p.text)+'</div>'+
+    '<div class="ag-act" style="margin-top:9px"><button class="btn sm" onclick="window.__delpost(\''+p.id+'\')">'+t("delete")+'</button><button class="btn sm" title="'+esc(t("publishNeedsConnector"))+'" '+(connAny?"":"disabled")+' onclick="window.__publishpost(\''+p.id+'\')">'+t("publishNow")+'</button></div></div>';
+  }).join(""):'<div class="empty">'+t("noPosts")+'</div>');
+  $("#view").innerHTML=h;
+  $("#postDraftBtn").onclick=()=>submitPost("draft");
+  $("#postSchedBtn").onclick=()=>submitPost("scheduled");
+}
+function submitPost(status){
+  const text=$("#postText").value.trim();
+  if(!text){toast(t("nothingToSave"));return;}
+  const platforms=[...document.querySelectorAll(".postPlat:checked")].map(x=>x.value);
+  const when=$("#postWhen").value;
+  savePost({text,platforms,status,scheduleAt:when?new Date(when).getTime():null});
+}
+async function publishPost(id){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  if(!mcp){toast(t("publishNeedsConnector"));return;}
+  const target=mcpServers.find(s=>s.authStatus==="connected"&&(s.server.indexOf("Metricool")>=0||s.server.indexOf("Typefully")>=0));
+  if(!target){toast(t("publishNeedsConnector"));return;}
+  try{
+    const handle=await mcp.server(target.server);
+    toast((LANG==="ar"?"جارٍ النشر عبر ":"Publishing via ")+target.server+"…");
+    if(target.server.indexOf("Metricool")>=0&&handle.createScheduledPost){
+      await handle.createScheduledPost({text:p.text,publishDate:p.scheduleAt?new Date(p.scheduleAt).toISOString():new Date().toISOString(),providers:p.platforms});
+    }else if(handle.create_draft){
+      await handle.create_draft({content:p.text});
+    }else{throw {message:"No matching publish tool on this connector"};}
+    if(db)await db.doc("posts/"+id).update({status:"posted",postedAt:Date.now()});
+    toast(LANG==="ar"?"تم النشر":"Published");
+  }catch(e){toast((LANG==="ar"?"فشل النشر: ":"Publish failed: ")+(e.message||e.code||"error"));}
+}
+
+/* ============ GLOBAL HANDLERS ============ */
+window.__drag=(e,slug)=>{try{e.dataTransfer.setData("text/plain",slug);e.dataTransfer.effectAllowed="move";}catch(_){}};
+window.__drop=(e,status)=>{e.preventDefault();try{e.currentTarget.classList.remove("over");}catch(_){}
+  let slug="";try{slug=e.dataTransfer.getData("text/plain");}catch(_){}
+  if(!slug)return;const a=AGENTS.find(x=>x.slug===slug);if(!a||st(slug)===status)return;
+  setAgentState(slug,{status,task:taskOf(slug)}).then(()=>logActivity(a.name,"moved to "+status));};
+window.__run=slug=>{const a=AGENTS.find(x=>x.slug===slug);openRun(a);};
+window.__open=slug=>{const a=AGENTS.find(x=>x.slug===slug);openRun(a);};
+window.__log=slug=>{const a=AGENTS.find(x=>x.slug===slug);openLog(a);};
+window.__chat=slug=>{const a=AGENTS.find(x=>x.slug===slug);openChat(a);};
+window.__chatLead=()=>openChat(null);
+window.__status=(slug,v)=>{const a=AGENTS.find(x=>x.slug===slug);setAgentState(slug,{status:v,task:taskOf(slug)}).then(()=>{logActivity(a.name,"marked "+v);});};
+window.__del=id=>delOutput(id);
+window.__delpost=id=>deletePost(id);
+window.__publishpost=id=>publishPost(id);
+window.__runstack=key=>runStackSeq(key);
+window.__stopstack=()=>{stopStack=true;if(currentCtl)currentCtl.abort();toast(LANG==="ar"?"جارٍ الإيقاف بعد الوكيل الحالي…":"Stopping after current agent…");};
+</script>
+
+</body></html>
