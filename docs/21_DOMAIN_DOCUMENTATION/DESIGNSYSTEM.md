@@ -112,7 +112,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-050 | `/video-consultations` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-053 | `/refund-management` | app | **mock** | — | — | — | PARTIAL | yes |
-| F-054 | `/inventory-management` | app | **mock** | — | — | yes | verified | yes |
+| F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-056 | `/parts-auto-reorder` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-057 | `/smart-parts-recommender` | app | **mock** | — | — | — | PARTIAL | yes |
@@ -182,14 +182,14 @@ _No lifecycle in the contract belongs to this domain._
 | F-151 | `/cash-flow-statement` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-153 | `/accounts-payable` | app | **mock** | — | — | yes | verified | yes |
-| F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
+| F-154 | `/bank-account-management` | app | **mock** | — | — | yes | verified | yes |
 | F-155 | `/budget-management` | app | **mock** | — | — | yes | verified | yes |
 | F-156 | `/capital-management` | app | **mock** | — | — | yes | verified | yes |
 | F-157 | `/assets-management` | app | **mock** | — | — | yes | verified | yes |
 | F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
-| F-161 | `/cost-centers` | app | **mock** | — | — | yes | verified | yes |
+| F-161 | `/cost-centers` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-162 | `/loss-account` | app | **mock** | — | — | yes | verified | yes |
 | F-163 | `/partners-current-account` | app | **mock** | — | — | yes | verified | yes |
 | F-164 | `/expense-tracking` | app | yes | yes | yes | yes | PARTIAL | yes |
@@ -247,8 +247,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **141 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **121 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **140 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **120 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
