@@ -2493,6 +2493,24 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/multi-location-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "MultiLocationDashboard (fixture build)"
+      ],
+      "cases": [
+        "lists a real branch with its real city",
+        "counts real branches and names the real main branch in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-NOTIFICATION-CENTER-TEST-TSX",
       "file": "app/tests/component/notification-center.test.tsx",
       "kind": "UNIT_OR_API",
