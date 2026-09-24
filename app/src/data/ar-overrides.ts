@@ -5696,6 +5696,10 @@ export const AR_OVERRIDES: Record<string, string> = {
 
   // ── Inventory Management real wiring (BLK-013, 2026-09) ─────────────────────
   "Units On Hand": "الوحدات المتوفرة",
+  // ── Vehicle Inspections real wiring (BLK-013, 2026-09) ──────────────────────
+  "Total Findings": "إجمالي الملاحظات",
+  "Vehicles Inspected": "عدد المركبات المفحوصة",
+  "No inspection findings yet": "لا توجد ملاحظات فحص بعد",
   // ── Purchase Agent Quotations real wiring (BLK-013, 2026-09) ───────────────
   "Total Quotations": "إجمالي عروض الأسعار",
   "Quotation": "عرض السعر",

@@ -1275,7 +1275,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/DESIGNSYSTEM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18615,
+      "bytes": 18614,
       "lines": 262,
       "type": "GENERATED",
       "archived": false,
@@ -1495,7 +1495,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 22636,
+      "bytes": 22632,
       "lines": 304,
       "type": "GENERATED",
       "archived": false,
@@ -2276,7 +2276,7 @@
     {
       "path": "SALIS_AUTO_MASTER_MATRIX.md",
       "section": "(root)",
-      "bytes": 62810,
+      "bytes": 62809,
       "lines": 445,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
