@@ -5717,4 +5717,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Could not submit the request": "تعذّر إرسال الطلب",
   "Request History": "سجل الطلبات",
   "No subscription requests filed yet.": "لا توجد طلبات اشتراك مُقدَّمة بعد.",
+  // ── Multi-Location Dashboard real wiring (BLK-013, 2026-09) ────────────────
+  "Cities": "المدن",
+  "Main Branch": "الفرع الرئيسي",
+  "No branches yet": "لا توجد فروع بعد",
 }

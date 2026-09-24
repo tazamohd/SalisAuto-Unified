@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 256,
-    "cases": 2671,
+    "suites": 257,
+    "cases": 2673,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 228,
-      "UNIT_OR_API": 1546,
+      "UNIT_OR_API": 1548,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2491,6 +2491,24 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/multi-location-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "MultiLocationDashboard (fixture build)"
+      ],
+      "cases": [
+        "lists a real branch with its real city",
+        "counts real branches and names the real main branch in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-NOTIFICATION-CENTER-TEST-TSX",

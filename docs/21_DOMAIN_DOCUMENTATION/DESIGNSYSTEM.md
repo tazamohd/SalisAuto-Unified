@@ -213,7 +213,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-189 | `/equipment-calibration` | app | **mock** | — | — | yes | verified | yes |
 | F-190 | `/franchise-management` | app | **mock** | — | — | yes | verified | yes |
 | F-191 | `/globalization-layer` | app | **mock** | — | — | yes | verified | yes |
-| F-192 | `/multi-location-dashboard` | app | **mock** | — | — | yes | verified | yes |
+| F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
 | F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
 | F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | PARTIAL | yes |
@@ -247,8 +247,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **144 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **124 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **143 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **123 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
