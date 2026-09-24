@@ -3,25 +3,25 @@
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 436,
-    "product": 381,
+    "capabilities": 435,
+    "product": 380,
     "referenceOnly": 28,
     "externalDependency": 27,
-    "rendered": 436,
+    "rendered": 435,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 116,
+    "noBackend": 115,
     "dataBacked": 194,
-    "e2eCovered": 436,
-    "contentAsserted": 436,
+    "e2eCovered": 435,
+    "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 222,
     "hasErrorState": 182,
-    "hasEmptyState": 275,
+    "hasEmptyState": 274,
     "tabletVerified": 4,
-    "arabicVerified": 408,
+    "arabicVerified": 407,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -30,7 +30,7 @@
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
     "crudRead": 172,
-    "crudUpdate": 40,
+    "crudUpdate": 39,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -1034,7 +1034,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "DUPLICATE",
         "TABLET_MISSING"
       ]
     },
@@ -3706,83 +3705,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": []
-    },
-    {
-      "screenId": "D-DeclinedJobs",
-      "name": "DeclinedJobs",
-      "title": "DeclinedJobs",
-      "route": "/declined-jobs",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "estimates",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vceax",
-        "advisor:vce",
-        "technician:v",
-        "parts:v",
-        "accountant:vx",
-        "frontdesk:v",
-        "callcenter:v",
-        "superadmin:v",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "admin",
-      "owner": "—",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue",
-      "desktop": "DONE",
-      "tablet": "MISSING",
-      "mobile": "PARTIAL",
-      "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
-      "rtl": "PARTIAL",
-      "loadingState": "DONE",
-      "emptyState": "DONE",
-      "errorState": "DONE",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "declinedJobs"
-      ],
-      "crud": {
-        "create": false,
-        "read": true,
-        "update": true,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "DUPLICATE",
-        "TABLET_MISSING"
-      ]
     },
     {
       "screenId": "D-Departments",
@@ -26633,8 +26555,16 @@
       "route": "/support-chat-dashboard",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "callcenter",
+      "permissions": [
+        "owner:vx",
+        "manager:vx",
+        "advisor:v",
+        "callcenter:vcedx",
+        "frontdesk:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -26652,16 +26582,19 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "support/reports/queue-summary",
+        "supportTickets"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -26686,9 +26619,7 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
+        "TABLET_MISSING"
       ]
     },
     {

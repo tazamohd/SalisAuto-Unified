@@ -29,6 +29,62 @@ two: a static one for literal keys, and a runtime one that renders every route
 in Arabic, because most English reaches `t()` through a variable no static
 scan can follow.
 
+### Arabic is the default
+
+`initialLanguage()` (`PreferencesProvider.tsx`) decides what a session with no
+stored preference sees:
+
+```ts
+export function initialLanguage(): Language {
+  const stored = readStored(STORAGE_KEYS.lang)
+  return stored === 'en' ? 'en' : 'ar'
+}
+```
+
+A first visit, or storage cleared, starts in Arabic — `<html lang dir>` is set
+that way statically in `index.html` too, so there is nothing to flip before the
+JS bundle loads. A session that has explicitly picked English (the language
+switch on `LanguageSelection`, or the in-app toggle) stays English on every
+later visit; the choice is written to `STORAGE_KEYS.lang` either way, so this
+only ever decides the very first paint of a session storage has never seen.
+
+**Test suites do not inherit this.** ~4,300 vitest component/screen tests and
+~250 Playwright e2e tests assert English source strings, written before this
+default existed and unrelated to what the default is. Rather than let a
+product-default change silently flip hundreds of unrelated assertions, both
+harnesses pin their own default to English explicitly and take Arabic only on
+opt-in:
+
+- **vitest** — `tests/helpers/render.tsx`'s `renderWithProviders` seeds
+  `STORAGE_KEYS.lang = 'en'` unless a test passes `{ language: 'ar' }`. The
+  small number of test files that mount `PreferencesProvider` directly
+  (`route-smoke.test.tsx`, the `public-*` suites) do the same seeding by hand
+  in their own render helper.
+- **Playwright** — `playwright.config.ts`'s top-level `use.storageState`
+  points at `e2e/default-storage-state.json`, which seeds the same key for
+  every test's default `context`/`page` fixture — covering the majority of
+  specs, which use that fixture directly with no per-test setup. A spec that
+  creates its own context (`browser.newContext()`) does not inherit
+  `use.storageState` and needs its own seed: `seedRole` (`e2e/helpers.ts`)
+  sets it alongside the role it already seeds, and a spec that wants Arabic
+  calls `seedLanguage(context, 'ar')` explicitly (`responsive.spec.ts`'s
+  language-switch test does this, so it starts from a state where the switch
+  demonstrably does something).
+
+This is not a workaround: a test that does not seed a language was always
+implicitly asserting "this doesn't depend on language" by using English
+literals, and letting that implicit assumption ride on an ambient global is
+worse test hygiene than making it explicit — which is exactly what broke
+(682 tests, 111 files) the one time the ambient default actually changed.
+
+**Scope.** This default applies to the SALIS AUTO SPA (`app/`) only — the
+product this document and its gates cover. Other surfaces in this monorepo
+(`apps-v2/`, `legacy/*`, `platform/super-app/`, the marketing sites under
+`site/` and `sites/*`) are separate codebases with their own deployment and,
+for the static bilingual site, their own SEO-significant canonical-URL and
+`hreflang` structure; changing their default language is a distinct decision
+outside this document's scope.
+
 ---
 
 ## 2. Translation lookup
@@ -185,6 +241,14 @@ justification at the call site.
 - **Translated `aria-label`s.** An accessible name in English inside an Arabic
   UI is an accessibility defect, not a cosmetic one. `npm run lint:a11y`
   (`check-a11y-copy.mjs`) covers this.
+- **A workshop "bay" is `مسار الخدمة` (service lane), not `خليج`.** The
+  generated dictionary translated the automotive sense of "bay" (a service
+  stall) with the same word as the Gulf/body-of-water sense — every "Bay 1",
+  "Bay Schedule", "bay board" etc. read to an Arabic speaker as "Gulf 1",
+  which is wrong, not just informal. Fixed via `ar-overrides.ts` (the
+  generated `ar.ts` entries are overridden, not edited — see §2). The region
+  sense (`Gulf Auto Services`, "the Gulf and the region") is untouched; only
+  the workshop-stall sense changed.
 
 ---
 

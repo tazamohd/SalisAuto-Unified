@@ -33,6 +33,13 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'on-first-retry',
+    // `initialLanguage()` in PreferencesProvider defaults an unseeded session
+    // to Arabic — the product default. This suite's ~250 test blocks assert
+    // English copy, most through the bare `page` fixture with no per-test
+    // seeding, so the default context itself has to start English rather
+    // than relying on every spec to opt in. A spec that wants Arabic calls
+    // `seedLanguage(context, 'ar')` (helpers.ts) to override this.
+    storageState: './e2e/default-storage-state.json',
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
   webServer: {

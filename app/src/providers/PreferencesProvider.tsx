@@ -50,12 +50,18 @@ function initialTheme(): Theme {
 
 /** The language a session starts in, read from storage.
  *
+ *  Arabic is the product default: a session with no stored preference — a
+ *  first visit, or storage cleared — starts in Arabic. A session that
+ *  explicitly picked English (`LanguageSelection`, or the in-app toggle)
+ *  stays English; the choice persists in `STORAGE_KEYS.lang` either way, so
+ *  this only ever decides the very first paint.
+ *
  *  Exported because `main.tsx` has to answer the same question before it can
  *  decide whether to wait for the dictionary, and two copies of the rule would
  *  drift the moment the stored value grows a third case. */
 export function initialLanguage(): Language {
   const stored = readStored(STORAGE_KEYS.lang)
-  return stored === 'ar' ? 'ar' : 'en'
+  return stored === 'en' ? 'en' : 'ar'
 }
 
 let arCache: Record<string, string> | null = null

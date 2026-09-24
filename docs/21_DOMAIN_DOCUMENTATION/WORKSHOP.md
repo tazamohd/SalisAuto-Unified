@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 26 screens, 128 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 25 screens, 128 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -231,7 +231,6 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | verified | yes |
 | D-HealthCheckReport | `/customer-portal/health-check-report` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApproval | `/customer-approval` | app | yes | yes | yes | yes | verified | yes |
-| D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
 | D-DiagnosticReport | `/diagnostic-report` | app | yes | yes | yes | yes | verified | yes |
 | D-EstimateDetail | `/estimate-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Estimates | `/estimates` | app | yes | yes | yes | yes | verified | yes |

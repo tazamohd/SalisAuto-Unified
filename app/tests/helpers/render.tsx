@@ -51,10 +51,19 @@ function Providers({ children }: { children: ReactNode }) {
 
 /** Seeds the preferences and session that the providers read at first render.
  *  They read storage in a `useState` initialiser, so this has to happen before
- *  the tree mounts. */
-function seed({ role, language }: HarnessOptions): void {
+ *  the tree mounts.
+ *
+ *  `language` defaults to English here, independent of whatever the app's own
+ *  default is. `initialLanguage()` in `PreferencesProvider` decides what a real
+ *  session with no stored preference sees — Arabic — but this suite's ~4,300
+ *  tests were written against source-language (English) assertions, and a test
+ *  that does not care about language should not silently change what it
+ *  renders every time the product default changes. Explicit opt-in to Arabic
+ *  (`{ language: 'ar' }`) is the pattern the Arabic-specific tests already use;
+ *  this makes the English case equally explicit instead of implicit. */
+function seed({ role, language = 'en' }: HarnessOptions): void {
   if (role) window.localStorage.setItem(STORAGE_KEYS.role, role)
-  if (language) window.localStorage.setItem(STORAGE_KEYS.lang, language)
+  window.localStorage.setItem(STORAGE_KEYS.lang, language)
 }
 
 export function renderWithProviders(ui: ReactElement, options: HarnessOptions = {}): RenderResult {

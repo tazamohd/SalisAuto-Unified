@@ -173,6 +173,11 @@ for (const screen of SCREENS) {
 describe('Route smoke tests — 200 registered screens', () => {
   beforeEach(() => {
     localStorage.setItem('salis-role', 'owner')
+    // English: this suite asserts the app renders without throwing across every
+    // route, not what language it renders in. `initialLanguage()` now defaults
+    // an unseeded session to Arabic, which would make each route wait on the
+    // (unmocked, network-backed) dictionary chunk here — pin it explicitly.
+    localStorage.setItem('salis-lang', 'en')
   })
 
   afterEach(() => {

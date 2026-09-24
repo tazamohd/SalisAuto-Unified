@@ -6,6 +6,9 @@ import { PreferencesProvider } from '@/providers/PreferencesProvider'
 import { PublicLoans, monthlyPayment } from '@/screens/public/Loans'
 
 function renderLoans() {
+  // English: initialLanguage() defaults an unseeded session to Arabic; this
+  // suite asserts English copy explicitly.
+  window.localStorage.setItem('salis-lang', 'en')
   return render(
     <PreferencesProvider>
       <MemoryRouter initialEntries={['/public-portal/loans']}>

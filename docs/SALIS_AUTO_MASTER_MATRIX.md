@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-436 capabilities · 436 rendering · 0 placeholder · 194 data-backed.
+435 capabilities · 435 rendering · 0 placeholder · 194 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -58,7 +58,6 @@
 | CustomerSegments | `/customer-segments` | app | crm | DONE | PARTIAL | DONE | VERIFIED | PARTIAL | DONE | 6 roles | route | IMPLEMENTED |
 | CustomReports | `/custom-reports` | app | reports | DONE | PARTIAL | DONE | VERIFIED | PARTIAL | DONE | 10 roles | route | IMPLEMENTED |
 | Dashboard | `/dashboard` | app | dashboard | DONE | DONE | DONE | VERIFIED | PARTIAL | DONE | 13 roles | route | IMPLEMENTED |
-| DeclinedJobs | `/declined-jobs` | app | estimates | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | DONE | 10 roles | route | IMPLEMENTED |
 | Departments | `/departments` | app | hr | DONE | MISSING | DONE | VERIFIED | PARTIAL | DONE | 6 roles | route | IMPLEMENTED |
 | DiagnosticReport | `/diagnostic-report` | app | jobcards | DONE | PARTIAL | PARTIAL | VERIFIED | PARTIAL | DONE | 11 roles | route | IMPLEMENTED |
 | EmailMarketing | `/email-marketing` | app | crm | DONE | PARTIAL | DONE | VERIFIED | PARTIAL | DONE | 6 roles | route | IMPLEMENTED |
@@ -398,7 +397,7 @@
 | Social Media Monitoring | `/social-media-monitoring` | app | — | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Google My Business | `/google-my-business` | app | — | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Chat | `/chat` | app | — | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | MISSING | — | route | IMPLEMENTED |
-| Support Chat Dashboard | `/support-chat-dashboard` | app | — | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | MISSING | — | route | IMPLEMENTED |
+| Support Chat Dashboard | `/support-chat-dashboard` | app | callcenter | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | DONE | 7 roles | route | IMPLEMENTED |
 | Notifications | `/notifications` | app | — | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | DONE | — | route | IMPLEMENTED |
 | Compliance Management | `/compliance-management` | app | — | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | MISSING | — | route | IMPLEMENTED |
 | ZATCA Settings | `/zatca-settings` | app | accounting | DONE | MISSING | PARTIAL | VERIFIED | PARTIAL | DONE | 5 roles | route | IMPLEMENTED |

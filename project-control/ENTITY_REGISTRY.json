@@ -26238,7 +26238,7 @@
       "presentationalColumns": [],
       "missingUniversal": [],
       "endpoints": [],
-      "collection": null,
+      "collection": "supportTickets",
       "relationshipsOut": [
         "REL-SUPPORT-TICKETS-ORG-ID",
         "REL-SUPPORT-TICKETS-BRANCH-ID"

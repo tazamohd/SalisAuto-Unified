@@ -1707,6 +1707,7 @@ const failures = []
   // The owner holds `view` on all 28 modules, so a redirect here means the
   // route is broken rather than forbidden.
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
 
   let problems = []
@@ -1873,6 +1874,7 @@ const failures = []
 // Language switch must flip both the dictionary and the document direction.
 {
   const context = await newContext(browser)
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/language-selection', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: /Arabic|العربية/ }).click()
@@ -1913,6 +1915,7 @@ const failures = []
   ]) {
     const context = await newContext(browser)
     await context.addInitScript((r) => window.localStorage.setItem('salis-role', r), role)
+    await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
     const page = await context.newPage()
     await page.goto(BASE + '/dashboard', { waitUntil: 'networkidle' })
     const nav = await page.locator('aside').innerText()
@@ -1939,6 +1942,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/workshop-estimate', { waitUntil: 'networkidle' })
   const text = await page.locator('body').innerText()
@@ -1955,6 +1959,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'accountant'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/invoice-create', { waitUntil: 'networkidle' })
   const before = await page.locator('body').innerText()
@@ -1976,6 +1981,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'technician'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/workshop-qc', { waitUntil: 'networkidle' })
   const approve = page.getByRole('button', { name: /Approve QC/ })
@@ -1994,6 +2000,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/appointments', { waitUntil: 'networkidle' })
   const before = await page.locator('tbody tr').count()
@@ -2029,6 +2036,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'procurement'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/procurement-portal/requisitions', { waitUntil: 'networkidle' })
   const text = await page.locator('body').innerText()
@@ -2050,6 +2058,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'accountant'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/chart-of-accounts', { waitUntil: 'networkidle' })
   const ledger = await page.locator('body').innerText()
@@ -2071,6 +2080,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/executive-reports', { waitUntil: 'networkidle' })
   const ownerSees = /SAR [\d,]+\.\d\d/.test(await page.locator('body').innerText())
@@ -2078,6 +2088,7 @@ const failures = []
 
   const ctx2 = await newContext(browser)
   await ctx2.addInitScript(() => window.localStorage.setItem('salis-role', 'advisor'))
+  await ctx2.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page2 = await ctx2.newPage()
   await page2.goto(BASE + '/executive-reports', { waitUntil: 'networkidle' })
   const advisorBlocked = page2.url().includes('/unauthorized')
@@ -2098,6 +2109,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/opportunities', { waitUntil: 'networkidle' })
   const nums = (await page.locator('body').innerText())
@@ -2119,6 +2131,7 @@ const failures = []
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'customer'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/customer-app/home', { waitUntil: 'networkidle' })
   const problems = []
@@ -2140,6 +2153,7 @@ const failures = []
 {
   const context = await newContext(browser, { viewport: { width: 390, height: 844 } })
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + '/job-cards', { waitUntil: 'networkidle' })
   const tables = await page.locator('table').count()
@@ -2182,6 +2196,7 @@ const TABLET_TARGETS = [
 for (const t of TABLET_TARGETS) {
   const context = await newContext(browser, { viewport: { width: t.w, height: t.h } })
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   await page.goto(BASE + t.route, { waitUntil: 'networkidle' })
   const problems = []
@@ -2231,6 +2246,7 @@ for (const t of TABLET_TARGETS) {
 {
   const context = await newContext(browser)
   await context.addInitScript(() => window.localStorage.setItem('salis-role', 'owner'))
+  await context.addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   const page = await context.newPage()
   const offenders = []
   for (const path of ['/dashboard', '/inventory', '/license-plate-recognition', '/job-cards']) {
