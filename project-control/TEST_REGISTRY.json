@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 263,
-    "cases": 2692,
+    "suites": 265,
+    "cases": 2707,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 228,
-      "UNIT_OR_API": 1565,
+      "SECURITY": 229,
+      "UNIT_OR_API": 1579,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2856,6 +2856,29 @@
       "touchesRoles": [
         "owner",
         "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPORT-CHAT-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/support-chat-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SupportChatDashboard"
+      ],
+      "cases": [
+        "lists a real ticket from the collection",
+        "fixture build: explains the missing aggregate rather than counting the rows it holds",
+        "live build: shows the server backlog, not one counted from the visible rows",
+        "live build: shows the split the server grouped, for the values the rows actually hold",
+        "live build: names first response, resolution time and satisfaction as unmeasured",
+        "renders a thread as a count of recorded entries, never as a transcript",
+        "shows an unheld ticket as unassigned rather than as a blank cell"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "callcenter"
       ]
     },
     {
@@ -5747,6 +5770,7 @@
         "gates every mapped screen on its module and lets no role past the module check",
         "confines a self-scoped role to its portal, whatever the matrix grants it",
         "gates Productivity on hr, and keeps it shut to the roles without that grant",
+        "gates Support Chat Dashboard on callcenter, and on nothing wider",
         "leaves the ungated screens open to all 14 roles, and none of them is module-mapped",
         "opens an unmapped screen rather than closing it",
         "denies the operational screens to the roles the matrix excludes",
@@ -5799,7 +5823,7 @@
         "preserves group ordering from the source nav",
         "never duplicates a nav item within a role"
       ],
-      "caseCount": 61,
+      "caseCount": 62,
       "touchesPaths": [
         "/super-admin",
         "/roles-permissions",
@@ -5813,6 +5837,7 @@
         "customer",
         "technician",
         "hr",
+        "callcenter",
         "accountant",
         "advisor",
         "test",
@@ -5820,8 +5845,7 @@
         "supplier",
         "procurement",
         "qc",
-        "frontdesk",
-        "callcenter"
+        "frontdesk"
       ]
     },
     {
@@ -7941,6 +7965,33 @@
       "touchesRoles": [
         "owner",
         "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUPPORT-QUEUE-SUMMARY-TEST-TS",
+      "file": "server/tests/support-queue-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "support queue summary"
+      ],
+      "cases": [
+        "counts a new ticket into the total and into its own status and priority",
+        "counts an unheld ticket as unassigned, and a held one as not",
+        "counts thread entries without reading them, and only for tickets that have any",
+        "reports what it cannot measure as untracked rather than as zero",
+        "is gated on the callcenter module, and refuses a role without it",
+        "never counts, or lists, another tenant\\'s tickets",
+        "serves a ticket\\'s thread as a count, never as its contents"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/support/reports/queue-summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "callcenter",
         "technician"
       ]
     },

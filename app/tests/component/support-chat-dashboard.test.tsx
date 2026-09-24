@@ -1,0 +1,149 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { repository, type CollectionKey } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
+
+/** Support Chat Dashboard (BLK-013). Previously an honest `GapCard` naming a
+ *  collection that does not exist; `supportTickets` is real and the queue totals
+ *  come from `GET /support/reports/queue-summary` (§A10).
+ *
+ *  The case that matters most is the third: the backlog the screen shows must be
+ *  the server's, not a count of the rows it holds. The list caps `pageSize` at
+ *  200, so a dashboard counting its own page would report a page's worth of
+ *  backlog as the backlog. It is pinned by giving the mocked endpoint a total
+ *  that disagrees with the visible rows.
+ *
+ *  The last two guard the other half: the figures this system does not measure
+ *  must be named as unmeasured rather than shown as zero, and a thread must
+ *  render as a count and never as a transcript. */
+
+const live = vi.hoisted(() => ({
+  api: null as { queueSummary: () => Promise<unknown> } | null,
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...mod,
+    get supportReports() {
+      return live.api
+    },
+  }
+})
+
+/** The fixture repository stores rows in the collection's **wire** shape — the
+ *  one `present()` serves: `assignee` and `messages`, not the table's
+ *  `assigned_to` and `thread`. */
+async function seed(patch: Record<string, unknown>): Promise<void> {
+  await (
+    repository as unknown as Record<
+      CollectionKey,
+      { create: (input: unknown) => Promise<unknown> }
+    >
+  ).supportTickets.create(patch)
+}
+
+const SUMMARY = {
+  tickets: 318,
+  unassigned: 44,
+  withThread: 260,
+  messages: 1902,
+  byStatus: [
+    { status: 'open', tickets: 120 },
+    { status: 'closed', tickets: 198 },
+  ],
+  byPriority: [
+    { priority: 'high', tickets: 18 },
+    { priority: 'low', tickets: 300 },
+  ],
+  firstResponseTracked: false,
+  resolutionTimeTracked: false,
+  satisfactionTracked: false,
+}
+
+beforeEach(() => {
+  live.api = null
+})
+
+describe('SupportChatDashboard', () => {
+  it('lists a real ticket from the collection', async () => {
+    await seed({ subject: 'Invoice PDF will not open', status: 'open', priority: 'high', messages: 2 })
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(await screen.findByText('Invoice PDF will not open')).toBeInTheDocument()
+  })
+
+  it('fixture build: explains the missing aggregate rather than counting the rows it holds', async () => {
+    await seed({ subject: 'Scanner pairing fails', status: 'open', priority: 'low', messages: 0 })
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    const { container } = renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(await screen.findByText('Scanner pairing fails')).toBeInTheDocument()
+    expect(screen.getByText('Queue totals are computed by the server')).toBeInTheDocument()
+    expect(screen.getByText('support/reports/queue-summary')).toBeInTheDocument()
+    /* No KPI tile invented from the page. */
+    expect(container.textContent).not.toContain('Recorded Messages')
+  })
+
+  it('live build: shows the server backlog, not one counted from the visible rows', async () => {
+    /* One visible ticket, but the server reports 318 over the whole queue. */
+    await seed({ subject: 'Portal login loop', status: 'open', priority: 'high', messages: 1 })
+    live.api = { queueSummary: async () => SUMMARY }
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(await screen.findByText('318')).toBeInTheDocument()
+    expect(screen.getByText('44')).toBeInTheDocument()
+    expect(screen.getByText('1902')).toBeInTheDocument()
+    expect(screen.queryByText('Queue totals are computed by the server')).not.toBeInTheDocument()
+  })
+
+  it('live build: shows the split the server grouped, for the values the rows actually hold', async () => {
+    live.api = { queueSummary: async () => SUMMARY }
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    /* Statuses and priorities come from the rows — the columns are varchar, not
+     * enums — so the screen renders whatever the server grouped. */
+    expect(await screen.findByText('198')).toBeInTheDocument()
+    expect(screen.getByText('300')).toBeInTheDocument()
+  })
+
+  it('live build: names first response, resolution time and satisfaction as unmeasured', async () => {
+    live.api = { queueSummary: async () => SUMMARY }
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    const { container } = renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(
+      await screen.findByText(/First-response time, resolution time and satisfaction are recorded nowhere/),
+    ).toBeInTheDocument()
+    /* The figures a support dashboard usually leads with, and the zeros that
+     * would read as measurements in their place. */
+    for (const gone of ['First Response', 'Resolution Time', 'Satisfaction', '0h', '0%']) {
+      expect(container.textContent).not.toContain(gone)
+    }
+  })
+
+  it('renders a thread as a count of recorded entries, never as a transcript', async () => {
+    await seed({ subject: 'Card payment declined', status: 'open', priority: 'high', messages: 7 })
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(await screen.findByText('Card payment declined')).toBeInTheDocument()
+    /* The count is what the wire carries: nothing validates a thread entry's
+     * shape, so there is no transcript to render. */
+    expect(screen.getByText('7')).toBeInTheDocument()
+  })
+
+  it('shows an unheld ticket as unassigned rather than as a blank cell', async () => {
+    /* `present()` serves an unheld ticket's assignee as `''`, not null — the
+     * trap a `?? '—'` would fall into, leaving the cell empty. */
+    await seed({ subject: 'Tyre SKU missing', status: 'open', priority: 'low', assignee: '', messages: 0 })
+    const { SupportChatDashboard } = await import('@/screens/support/SupportChatDashboard')
+    renderWithProviders(<SupportChatDashboard />, { role: 'callcenter' })
+
+    expect(await screen.findByText('Tyre SKU missing')).toBeInTheDocument()
+    expect(screen.getAllByText('Unassigned').length).toBeGreaterThan(0)
+  })
+})

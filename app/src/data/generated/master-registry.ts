@@ -8724,7 +8724,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/support-chat-dashboard",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "callcenter",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
@@ -8732,8 +8732,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": null,

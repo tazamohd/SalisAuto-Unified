@@ -7,6 +7,7 @@
 // "Training-LMS": "hr"
 // "Technician-Leaderboards": "hr"
 // "Productivity-Tracker": "hr"
+// "Support-Chat-Dashboard": "callcenter"
 // "VAT-Settings" / "ZATCA-Settings" / "Zakat-Settings": "accounting"
 // "Tasks": "crm"
 // entries in SCREEN_MODULE, were added by
@@ -39,6 +40,19 @@
 // portal's own Attendance and Time Clock screens read the same `timesheets`
 // table and therefore stay honest gap states, because wiring them would mean
 // widening `hr` to technicians and exposing payroll and leave with it.
+// Support Chat Dashboard, BLK-013 — the screen reads the `supportTickets`
+// collection and `GET /support/reports/queue-summary`, both of which the server
+// gates on `callcenter:v`. Gating the screen on the same module means the roles
+// without that grant cannot open a screen whose only reads would answer 403;
+// until now it carried no module at all, so every role reached it. A narrowing,
+// and it widens nothing: `callcenter` and its grants already existed (callcenter
+// `vcedx`, owner/manager `vx`, advisor/frontdesk/superadmin `v`, test
+// `vcedax`), and `support_tickets` is that module's own collection — it is the
+// first screen to read it. Note this is emphatically NOT a grant to
+// `technician`, `parts`, `accountant`, `hr`, `qc`, `procurement`, `supplier` or
+// `customer`, none of which holds `callcenter`: a customer's own support thread
+// would need a customer-scoped read that `support_tickets` has no column for
+// (it carries no customer reference), so the customer app keeps its honest gap.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -802,6 +816,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Training-LMS": "hr",
   "Technician-Leaderboards": "hr",
   "Productivity-Tracker": "hr",
+  "Support-Chat-Dashboard": "callcenter",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",

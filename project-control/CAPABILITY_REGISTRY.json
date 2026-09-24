@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 436,
     "screensTotal": 436,
-    "endpointsMapped": 540,
-    "endpointsTotal": 540
+    "endpointsMapped": 545,
+    "endpointsTotal": 545
   },
   "capabilities": [
     {
@@ -836,7 +836,7 @@
       ],
       "objective": "OBJ-RETENTION",
       "objectiveName": "Retain customers",
-      "endpointCount": 52,
+      "endpointCount": 57,
       "endpoints": [
         "API-CAMPAIGNS-GET-LIST",
         "API-CAMPAIGNS-POST-LIST",
@@ -889,9 +889,14 @@
         "API-GET-CUSTOMER-FEEDBACK-ID-HISTORY",
         "API-FEEDBACK-POSTBULK-DELETE",
         "API-FEEDBACK-POSTBULK-UPDATE",
-        "API-FEEDBACK-GETEXPORT"
+        "API-FEEDBACK-GETEXPORT",
+        "API-SUPPORTTICKETS-GET-LIST",
+        "API-SUPPORTTICKETS-GETID",
+        "API-GET-SUPPORT-TICKETS-ID-HISTORY",
+        "API-SUPPORTTICKETS-GETEXPORT",
+        "API-GET-SUPPORT-REPORTS-QUEUE-SUMMARY"
       ],
-      "screenCount": 14,
+      "screenCount": 15,
       "screens": [
         "D-CallCenter",
         "D-CallCenter.Logs",
@@ -906,16 +911,18 @@
         "D-SMSCampaigns",
         "D-WhatsAppCampaigns",
         "F-174",
+        "F-180",
         "F-230"
       ],
-      "dataBackedScreens": 12,
+      "dataBackedScreens": 13,
       "entities": [
         "campaigns",
         "leads",
         "opportunities",
         "segments",
         "crmTasks",
-        "customerFeedback"
+        "customerFeedback",
+        "supportTickets"
       ],
       "rules": [],
       "roles": [
@@ -1472,7 +1479,7 @@
       "objectiveName": "Give owners operational visibility",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 196,
+      "screenCount": 195,
       "screens": [
         "D-UI.ActivityFeed",
         "D-UI.AdvancedFilters",
@@ -1630,7 +1637,6 @@
         "F-176",
         "F-177",
         "F-179",
-        "F-180",
         "F-181",
         "F-182",
         "F-186",

@@ -189,6 +189,30 @@ describe('canScreen()', () => {
     expect(canScreen('Productivity-Tracker', 'hr')).toBe(true)
   })
 
+  it('gates Support Chat Dashboard on callcenter, and on nothing wider', () => {
+    /* BLK-013 mapped this screen to `callcenter` when it started reading
+     * `supportTickets` and `GET /support/reports/queue-summary`, both gated on
+     * `callcenter:v` server-side. The mapping must stay exactly as wide as that
+     * grant: one role able to open the screen without the grant sees an error
+     * state, and one role granted `callcenter` here that should not have it is a
+     * support queue handed to the wrong audience.
+     *
+     * `customer` is the one that matters most. A customer's own support thread
+     * would need a customer-scoped read, and `support_tickets` carries no
+     * customer reference at all — so the customer app keeps its honest gap, and
+     * this assertion flipping to true would mean every tenant's whole support
+     * queue had been handed to a portal login by accident. */
+    expect(SCREEN_MODULE['Support-Chat-Dashboard']).toBe('callcenter')
+    for (const role of ROLES) {
+      expect(canScreen('Support-Chat-Dashboard', role.id), role.id).toBe(
+        can('callcenter', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+      )
+    }
+    expect(canScreen('Support-Chat-Dashboard', 'customer')).toBe(false)
+    expect(canScreen('Support-Chat-Dashboard', 'technician')).toBe(false)
+    expect(canScreen('Support-Chat-Dashboard', 'callcenter')).toBe(true)
+  })
+
   it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
     // An ungated screen that also carried a module mapping would be gated after
     // all, which would make the list a lie about which pages skip RBAC.

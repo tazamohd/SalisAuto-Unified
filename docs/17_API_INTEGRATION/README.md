@@ -24,6 +24,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/approvals.md`](endpoints/approvals.md) | generated |
 | [`endpoints/audit.md`](endpoints/audit.md) | generated |
 | [`endpoints/auth.md`](endpoints/auth.md) | generated |
+| [`endpoints/callcenter.md`](endpoints/callcenter.md) | generated |
 | [`endpoints/crm.md`](endpoints/crm.md) | generated |
 | [`endpoints/customers.md`](endpoints/customers.md) | generated |
 | [`endpoints/dashboard.md`](endpoints/dashboard.md) | generated |
