@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 79 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -145,6 +145,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | **0** |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 1 |
+| GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
+| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 1 |
 | GET | `/health` | — | explicit | — | 2 |
 | GET | `/ready` | — | explicit | — | 1 |
 
@@ -184,7 +186,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
 | D-Settings | `/settings` | app | **mock** | — | — | yes | PARTIAL | yes |
 | D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
-| D-Subscription | `/subscription` | app | **mock** | — | — | yes | PARTIAL | yes |
+| D-Subscription | `/subscription` | app | yes | yes | yes | yes | PARTIAL | yes |
 | D-SuperAdmin | `/super-admin` | app | **mock** | — | — | yes | PARTIAL | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | PARTIAL | yes |
 | D-Templates | `/templates` | app | **mock** | — | — | yes | PARTIAL | yes |
@@ -198,11 +200,11 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **24 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **58 of 79 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **20 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
