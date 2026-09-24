@@ -17,16 +17,16 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
-| no backend | 124 |
-| data backed | 186 |
+| no backend | 121 |
+| data backed | 189 |
 | e2e covered | 436 |
 | content asserted | 436 |
 | rendered without assertion | 0 |
-| has loading state | 214 |
-| has error state | 174 |
+| has loading state | 217 |
+| has error state | 177 |
 | has empty state | 275 |
 | tablet verified | 4 |
-| arabic verified | 120 |
+| arabic verified | 121 |
 | rtl hazards | 0 |
 | golden paths | 23 |
 | golden paths measured | yes |
@@ -34,7 +34,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
 | crud create | 40 |
-| crud read | 165 |
+| crud read | 167 |
 | crud update | 40 |
 | crud delete | 32 |
 | unregistered designs | 0 |
