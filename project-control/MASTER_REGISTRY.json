@@ -12,16 +12,16 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 125,
-    "dataBacked": 185,
+    "noBackend": 122,
+    "dataBacked": 188,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 213,
-    "hasErrorState": 173,
+    "hasLoadingState": 216,
+    "hasErrorState": 176,
     "hasEmptyState": 275,
     "tabletVerified": 4,
-    "arabicVerified": 120,
+    "arabicVerified": 121,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 164,
+    "crudRead": 166,
     "crudUpdate": 40,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -12455,13 +12455,16 @@
       "responsive": "DONE",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "subscription",
+        "subscription/requests"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12490,8 +12493,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "ARABIC_MISSING",
-        "NO_BACKEND"
+        "ARABIC_MISSING"
       ]
     },
     {
@@ -20691,18 +20693,21 @@
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "partsNetworkQuotations",
+        "partsNetworkRequests"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -20728,8 +20733,6 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "ARABIC_MISSING",
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21789,16 +21792,18 @@
       "responsive": "PARTIAL",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "kbProcedures"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21825,7 +21830,6 @@
       "flags": [
         "TABLET_MISSING",
         "ARABIC_MISSING",
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
