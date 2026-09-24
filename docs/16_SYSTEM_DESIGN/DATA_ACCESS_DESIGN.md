@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 67 collections once. `server/src/routes/collections.ts` generates 361 endpoints from those descriptions — list, export, detail, and for the 32 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 68 collections once. `server/src/routes/collections.ts` generates 364 endpoints from those descriptions — list, export, detail, and for the 32 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -107,6 +107,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | trainingEnrolments | `/training/enrolments` | hr | yes | 2 | 5 | 3 |
 | aiAgents | `/ai/agents` | ai | read-only | 3 | 3 | 1 |
 | conversations | `/ai/conversations` | ai | read-only | 2 | 3 | 0 |
+| supportTickets | `/support-tickets` | callcenter | read-only | 2 | 4 | 2 |
 | obdDevices | `/diagnostics/devices` | jobcards | read-only | 4 | 3 | 2 |
 | obdReadings | `/diagnostics/readings` | jobcards | read-only | 2 | 3 | 4 |
 | dtcCodes | `/kb/dtc` | jobcards | read-only | 2 | 2 | 2 |
