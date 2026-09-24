@@ -5729,4 +5729,15 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Cities": "المدن",
   "Main Branch": "الفرع الرئيسي",
   "No branches yet": "لا توجد فروع بعد",
+  // ── AI Analytics real wiring (BLK-013, 2026-09) ─────────────────────────────
+  "Recorded assistant usage": "استخدام المساعد المُسجَّل",
+  "Agent Tasks": "مهام الوكلاء",
+  "Usage totals are computed by the server": "يحتسب الخادم إجماليات الاستخدام",
+  "The conversations below are real; they are one page of them, not every one.":
+    "المحادثات أدناه حقيقية، وهي صفحة واحدة منها لا كلها.",
+  "No dated conversations yet": "لا توجد محادثات مؤرَّخة بعد",
+  "Conversations appear here once the assistant records them.":
+    "تظهر المحادثات هنا بعد أن يسجّلها المساعد.",
+  "Conversations with no date are counted in the total but cannot appear in the monthly split:":
+    "المحادثات غير المؤرَّخة محسوبة في الإجمالي لكنها لا تظهر في التوزيع الشهري:",
 }
