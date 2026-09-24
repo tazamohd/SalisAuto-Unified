@@ -182,7 +182,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-151 | `/cash-flow-statement` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-153 | `/accounts-payable` | app | **mock** | — | — | yes | verified | yes |
-| F-154 | `/bank-account-management` | app | **mock** | — | — | yes | verified | yes |
+| F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
 | F-155 | `/budget-management` | app | **mock** | — | — | yes | verified | yes |
 | F-156 | `/capital-management` | app | **mock** | — | — | yes | verified | yes |
 | F-157 | `/assets-management` | app | **mock** | — | — | yes | verified | yes |
@@ -247,8 +247,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **140 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **120 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **139 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **119 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
