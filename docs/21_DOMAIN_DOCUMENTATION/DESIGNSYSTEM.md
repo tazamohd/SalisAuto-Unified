@@ -189,7 +189,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
-| F-161 | `/cost-centers` | app | **mock** | — | — | yes | verified | yes |
+| F-161 | `/cost-centers` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-162 | `/loss-account` | app | **mock** | — | — | yes | verified | yes |
 | F-163 | `/partners-current-account` | app | **mock** | — | — | yes | verified | yes |
 | F-164 | `/expense-tracking` | app | yes | yes | yes | yes | PARTIAL | yes |
@@ -247,8 +247,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **142 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **122 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **141 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **121 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
