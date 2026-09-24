@@ -2235,6 +2235,65 @@ export interface HrReportsApi {
   timesheetSummary(): Promise<TimesheetSummary>
 }
 
+/* ------------------------------------------------------- AI usage reports */
+
+/** One month of recorded AI conversations. `month` is `YYYY-MM` from the
+ *  database, not a formatted label: the client owns presentation. */
+export interface AiUsageMonth {
+  month: string
+  conversations: number
+  messages: number
+}
+
+/** The configured agents of one status, with the tasks they carry. */
+export interface AiAgentStatus {
+  status: string
+  agents: number
+  tasks: number
+}
+
+/** `GET /ai/reports/usage-summary` — AI usage from what is recorded (§A10).
+ *
+ *  Reports the two figures the data supports (conversations and the messages
+ *  they hold, by month, plus the agent roster by status) and names the three it
+ *  does not. `responseTimeTracked` and `satisfactionTracked` are false because
+ *  no column anywhere measures either; `tokensAggregated` is false because
+ *  `conversations.tokens_label` is a display string (`2.4k`), so a total would
+ *  invent precision the column never had. A screen reads these flags and says
+ *  so, rather than rendering a zero that reads as "none". */
+export interface AiUsageSummary {
+  conversations: {
+    total: number
+    messages: number
+    dated: number
+    undated: number
+    firstDate: string | null
+    lastDate: string | null
+  }
+  byMonth: readonly AiUsageMonth[]
+  agents: {
+    total: number
+    tasks: number
+    byStatus: readonly AiAgentStatus[]
+  }
+  responseTimeTracked: boolean
+  satisfactionTracked: boolean
+  tokensAggregated: boolean
+}
+
+export interface AiReportsApi {
+  usageSummary(): Promise<AiUsageSummary>
+}
+
+export function createAiReports(baseUrl: string): AiReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async usageSummary() {
+      return request<AiUsageSummary>(`${root}/ai/reports/usage-summary`)
+    },
+  }
+}
+
 export function createHrReports(baseUrl: string): HrReportsApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
@@ -2570,6 +2629,12 @@ export const workshopReports: WorkshopReportsApi | null = API_URL
  *  `feedback` collections — tallies a client may compute — and shows the money
  *  column as unavailable rather than summing the page of invoices it holds. */
 export const hrReports: HrReportsApi | null = API_URL ? createHrReports(API_URL) : null
+
+/** The AI usage aggregates (BLK-013), live only. Null on the fixtures and with
+ *  no mock: a fabricated usage figure presented as a platform metric is exactly
+ *  what `AIAnalytics` used to render, and the screen says it has no source
+ *  rather than substituting one. */
+export const aiReports: AiReportsApi | null = API_URL ? createAiReports(API_URL) : null
 
 /** The OBD device commands and integration status (F-029), live only. Null on
  *  the fixtures: a device command touches an external bridge, and even live it
