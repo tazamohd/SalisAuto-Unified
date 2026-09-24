@@ -1,0 +1,68 @@
+{
+  "$comment": "Latin text that is correct on an Arabic page, read by scripts/audit-arabic.mjs. Only proper nouns, record data and identifiers belong here, never UI copy: a label, status, heading or message missing Arabic is a bug to fix, not an entry to add. A ' · '-joined line is exempt only when every part is.",
+
+  "$brand": "Our own product and module names, kept in Latin by the brand guide.",
+  "brand": ["SALIS AUTO", "SALIS AI", "SALIS", "Mini ERP"],
+
+  "$languageSwitch": "The language toggle names the other language in that language.",
+  "languageSwitch": ["English"],
+
+  "$thirdPartyBrands": "Other companies' product and brand names, which are not translated.",
+  "thirdPartyBrands": [
+    "Mada", "Visa", "Google", "Apple", "Microsoft", "Instagram", "Twitter", "Facebook", "LinkedIn",
+    "Bosch", "Continental", "Denso", "HyperPay", "Shell Lubricants", "Unifonic",
+    "Techstream", "GDS Mobile", "Claude Sonnet 4.5", "Claude Haiku 4", "Claude Opus 4",
+    "Android", "iOS", "iOS 15.0", "iPhone 14", "iPhone 15", "iPhone 15 Pro",
+    "Samsung Galaxy Tab S9", "Samsung Galaxy Tab A9", "Lenovo Tab P12"
+  ],
+
+  "$vehicles": "Vehicle makes, models, model-year ranges and OEM diagnostic protocols: record data, written in Latin on Saudi registrations and in OEM catalogues.",
+  "vehicles": [
+    "Toyota Camry 2021", "Toyota Camry 2022", "Toyota Camry 2018-2024", "Lexus ES 2020", "Lexus ES 350 2020",
+    "Nissan Patrol 2019", "Nissan Patrol 2021", "Nissan Patrol 2015-2022", "Hyundai Sonata 2022", "Hyundai Sonata 2023",
+    "Hyundai Sonata 2019-2023", "Kia Sportage 2021", "GMC Yukon 2023", "Ford Explorer 2022", "Ford F-150 2020",
+    "Ford F-150 2018-2023", "Camry", "Patrol", "Hilux", "Explorer", "Lexus LX",
+    "Toyota / Lexus", "Nissan / Infiniti", "Hyundai / Kia", "Mercedes-Benz", "Volkswagen Group", "Ford", "GM / Chevrolet",
+    "J2534", "DoIP"
+  ],
+
+  "$people": "Demo customers, staff, leads and reviewers. A live deployment shows whatever name was entered.",
+  "people": [
+    "Ahmed Al-Rashid", "Fatima Al-Zahrani", "Mohammed Hassan", "Omar Al-Ghamdi", "Sara Al-Mutairi", "Nasser Al-Dosari",
+    "Khalid Al-Amri", "Layla Al-Sulaiman", "Fahad Al-Qahtani", "Huda Al-Mansour", "Yousef Al-Otaibi", "Faisal Al-Harbi",
+    "Bandar Al-Qahtani", "Tariq Al-Dosari", "Huda Al-Rashid", "Abdulaziz Al-Otaibi", "Mansour Al-Fahad", "Reem Al-Sultan",
+    "Layla Al-Harbi", "Noura Al-Saud", "Saeed Al-Zahrani", "Majed Al-Otaibi", "Yousef Al-Ghamdi",
+    "Khalid Mohammed", "Nora Al-Fahad", "Yusuf Ibrahim", "Omar Hassan",
+    "Mohammed A.", "Sara K.", "Ali R.", "Layla M.", "Faisal H.", "Khalid M.", "Nora S."
+  ],
+
+  "$organizations": "Demo companies, suppliers, fleets and branch names: record data.",
+  "organizations": [
+    "Gulf Transport Co.", "Najd Fleet Services", "Al-Rajhi Real Estate", "Digital Agency Co.", "Jarir Bookstore",
+    "Al-Faisal Trading Est.", "Najd Transport LLC", "Riyadh Logistics Co.", "Al-Mamlaka Logistics", "AutoFleet Solutions",
+    "Riyadh Motors Group", "Saudi Express Delivery", "Eastern Province Cars", "Royal Auto Services", "Auto Review SA",
+    "Riyadh Main", "Riyadh North", "Jeddah Branch", "Dammam Branch"
+  ],
+
+  "$parts": "Catalogue part names, as the supplier lists them.",
+  "parts": ["Oil Filter (Toyota)", "Brake Pads (Front)", "Air Filter (Universal)", "Spark Plug Set"],
+
+  "$userContent": "Text a person wrote — task titles, reviews, social posts and handles. Shown as written.",
+  "userContent": [
+    "Review contract terms", "Send proposal to Gulf Transport", "Follow up with Tariq Al-Dosari",
+    "Schedule demo for Al-Mamlaka", "Update CRM records for Q2",
+    "Excellent service! My car was ready in two hours.", "Good work overall, slightly long wait time.",
+    "Best workshop in Riyadh. Highly recommended.", "Average experience. Pricing could be more transparent.",
+    "Professional team and fair prices. Will come again.",
+    "@ahmed_cars", "@riyadh_driver", "@car_lover_sa", "@daily_commute", "@mech_enthusiast",
+    "Great service at Salis Auto today!", "Quick oil change, reasonable price", "Waiting area could use some improvement",
+    "Best detailing service in the city", "Had to wait longer than expected", "Friendly staff, clean facility",
+    "Salis Auto expanding to new locations", "Parts quality could be better"
+  ],
+
+  "$identifiers": "Values a person types or copies exactly: the demo password, the app id, input-format examples.",
+  "identifiers": [
+    "Salis-Demo-2026", "com.salisauto.app", "company.com",
+    "+966 5X XXX XXXX", "+966 5XX XXX XXXX", "+966 5x xxx xxxx"
+  ]
+}

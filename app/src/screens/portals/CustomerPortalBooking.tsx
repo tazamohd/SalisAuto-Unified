@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { dateLocale } from '@/lib/format'
 import { Link } from 'react-router-dom'
 import { z } from 'zod'
 import { Card } from '@/components/ui/Card'
@@ -425,7 +426,7 @@ function BookingConfirmed({ row, onAgain }: { row: AppointmentRow; onAgain: () =
           <ConfirmRow
             label={t('Date & Time')}
             value={
-              <span dir="ltr">{row.scheduledDate ? `${row.scheduledDate} · ${row.time}` : row.time}</span>
+              <span dir="ltr">{row.scheduledDate ? `${row.scheduledDate} · ${t(row.time)}` : row.time}</span>
             }
           />
           <ConfirmRow label={t('Status')} value={t(row.status.replace(/_/g, ' '))} />
@@ -518,7 +519,7 @@ interface DayOption {
 
 /** The next `count` calendar days, named in the interface language. */
 function upcomingDays(count: number, language: string): DayOption[] {
-  const formatter = new Intl.DateTimeFormat(language === 'ar' ? 'ar-SA' : 'en-US', {
+  const formatter = new Intl.DateTimeFormat(dateLocale(language === 'ar' ? 'ar' : 'en'), {
     weekday: 'short',
   })
   return Array.from({ length: count }, (_, offset) => {

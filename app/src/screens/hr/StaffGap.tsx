@@ -18,12 +18,16 @@ import { ConnectApi, ProvenanceNote } from './bits'
 function GapShell({
   icon,
   title,
+  gapTitle,
   subtitle,
   description,
   collection,
 }: {
   icon: string
   title: string
+  /** Written out whole rather than built from `title`: a sentence assembled
+   *  from English parts has no dictionary key, so it stays English in Arabic. */
+  gapTitle: string
   subtitle: string
   description: string
   collection: string
@@ -41,7 +45,7 @@ function GapShell({
         </div>
       </div>
       <ProvenanceNote />
-      <ConnectApi icon={icon} title={`${title} has no data source yet`} description={description} collection={collection} />
+      <ConnectApi icon={icon} title={gapTitle} description={description} collection={collection} />
     </div>
   )
 }
@@ -52,6 +56,7 @@ export function StaffScheduling() {
     <GapShell
       icon="Calendar"
       title="Staff Scheduling"
+      gapTitle="Staff Scheduling has no data source yet"
       subtitle="Shift and roster planning"
       description="Staff scheduling needs a shifts/roster collection the HR backend does not serve yet. The employees it would schedule live in the Staff Directory; the schedule itself has no data source, so no roster is shown rather than an invented one."
       collection="staffSchedules"
@@ -65,6 +70,7 @@ export function StaffPerformanceReview() {
     <GapShell
       icon="Award"
       title="Staff Performance Review"
+      gapTitle="Staff Performance Review has no data source yet"
       subtitle="Reviews, ratings and goals"
       description="Performance reviews need a reviews collection the HR backend does not serve yet. Employees live in the Staff Directory; a review record has no data source, so none is shown rather than a fabricated rating."
       collection="performanceReviews"

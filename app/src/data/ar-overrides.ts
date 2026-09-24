@@ -5749,4 +5749,8 @@ export const AR_OVERRIDES: Record<string, string> = {
     "تظهر المحادثات هنا بعد أن يسجّلها المساعد.",
   "Conversations with no date are counted in the total but cannot appear in the monthly split:":
     "المحادثات غير المؤرَّخة محسوبة في الإجمالي لكنها لا تظهر في التوزيع الشهري:",
+  // ── Arabic completeness pass (runtime audit, 2026-09) ──────────────────────
+  "Digit": "الرقم",
+  "Digits entered": "الأرقام المُدخلة",
+  "The raiser is notified. This cannot be undone.": "سيتم إشعار مُقدِّم الطلب. لا يمكن التراجع عن هذا الإجراء.",
 }

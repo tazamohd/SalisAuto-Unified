@@ -50,7 +50,7 @@ export function DocumentOCR() {
     },
     { header: 'Type', cell: (doc) => <Badge background="rgba(107,114,128,.08)" color="var(--text-muted)">{t(doc.type)}</Badge> },
     { header: 'Uploaded By', cell: (doc) => doc.uploadedBy },
-    { header: 'Date', cell: (doc) => <span className="text-muted">{doc.date}</span> },
+    { header: 'Date', cell: (doc) => <span className="text-muted">{t(doc.date)}</span> },
     {
       header: 'Confidence',
       cell: (doc) =>

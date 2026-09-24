@@ -53,7 +53,7 @@ function FieldGap() {
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       <span>
         {t('Not recorded in this dataset')}: {t('Sent Today')}, {t('Delivery Rate')}. {t('Endpoint')}:{' '}
-        <span dir="ltr" className="font-mono">
+        <span dir="ltr" translate="no" className="font-mono">
           GET /diagnostics/integrations
         </span>
       </span>
@@ -119,7 +119,7 @@ export function SMSIntegration() {
           <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
             <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
             {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" className="font-mono text-body">messages</span>
+            <span dir="ltr" translate="no" className="font-mono text-body">messages</span>
           </p>
         </Card>
       </div>

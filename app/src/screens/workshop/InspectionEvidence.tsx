@@ -321,6 +321,7 @@ function ToolButton({
 }
 
 function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnotation; onRemove: () => void }) {
+  const { t } = usePreferences()
   const color = ANNOTATION_COLOR[annotation.color]
   if (annotation.type === 'text') {
     return (
@@ -366,7 +367,7 @@ function AnnotationMark({ annotation, onRemove }: { annotation: InspectionAnnota
       }}
       className="absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white"
       style={{ left: `${annotation.x * 100}%`, top: `${annotation.y * 100}%`, background: color }}
-      aria-label="Remove mark"
+      aria-label={t('Remove mark')}
     />
   )
 }

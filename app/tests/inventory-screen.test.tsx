@@ -11,7 +11,7 @@ import { AR } from '@/data/generated/ar'
 import { AR_OVERRIDES } from '@/data/ar-overrides'
 import { PARTS } from '@/data/generated/tables'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from './helpers/render'
+import { arabic, renderWithProviders } from './helpers/render'
 
 /** The Inventory screen.
  *
@@ -777,7 +777,7 @@ describe('permissions are explained, never merely hidden', () => {
 describe('Arabic', () => {
   it('renders the screen in Arabic without leaving the tab labels in English', async () => {
     renderWithProviders(<Inventory api={null} />, { language: 'ar' })
-    await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(arabic(PARTS[0]!.name))).toBeInTheDocument())
 
     expect(screen.getByRole('tab', { name: AR['Overview'] })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: AR['Alerts'] })).toBeInTheDocument()
@@ -793,7 +793,7 @@ describe('Arabic', () => {
 
   it('keeps quantities and SKUs pinned LTR so the digits are not reordered', async () => {
     renderWithProviders(<Inventory api={null} />, { language: 'ar' })
-    await waitFor(() => expect(screen.getByText(PARTS[0]!.name)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(arabic(PARTS[0]!.name))).toBeInTheDocument())
 
     const sku = screen.getByText(PARTS[0]!.sku)
     expect(sku.closest('[dir="ltr"]')).not.toBeNull()

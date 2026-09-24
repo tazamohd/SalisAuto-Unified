@@ -43,7 +43,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -64,9 +63,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AgentDashboard.dc.html",
     "designMobileSource": "project/AgentDashboard.Mobile.dc.html",
@@ -85,9 +82,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AgentRegistry.dc.html",
     "designMobileSource": "project/AgentRegistry.Mobile.dc.html",
@@ -195,8 +190,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AIAnalytics.dc.html",
@@ -239,8 +233,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AppointmentCalendar.dc.html",
@@ -261,8 +254,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Appointments.dc.html",
@@ -283,8 +275,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ApprovalInbox.dc.html",
@@ -306,8 +297,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "DUPLICATE",
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": null,
@@ -327,9 +317,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "—",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -349,8 +337,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -371,8 +358,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/AuditLog.dc.html",
@@ -394,7 +380,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -417,7 +402,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -439,8 +423,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/BankReconciliation.dc.html",
@@ -460,9 +443,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/BIDashboard.dc.html",
     "designMobileSource": "project/BIDashboard.Mobile.dc.html",
@@ -504,8 +485,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Branches.dc.html",
@@ -527,7 +507,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -550,7 +529,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -571,9 +549,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Campaigns.dc.html",
     "designMobileSource": "project/Campaigns.Mobile.dc.html",
@@ -593,8 +569,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ChartOfAccounts.dc.html",
@@ -614,9 +589,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ConversationHistory.dc.html",
     "designMobileSource": "project/ConversationHistory.Mobile.dc.html",
@@ -679,9 +652,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CRMCalendar.dc.html",
     "designMobileSource": "project/CRMCalendar.Mobile.dc.html",
@@ -700,9 +671,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CRMTasks.dc.html",
     "designMobileSource": "project/CRMTasks.Mobile.dc.html",
@@ -723,7 +692,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -746,7 +714,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -769,7 +736,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -792,7 +758,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -815,7 +780,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -838,7 +802,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -862,7 +825,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -886,7 +848,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -910,7 +871,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY",
       "NO_RBAC_MODULE"
     ],
@@ -934,7 +894,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -957,7 +916,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -979,9 +937,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomerApproval.dc.html",
     "designMobileSource": null,
@@ -1001,8 +957,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/CustomerDetail.dc.html",
@@ -1023,8 +978,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CustomerFeedback.dc.html",
@@ -1045,8 +999,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/CustomerPortal.dc.html",
@@ -1067,8 +1020,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/CustomerPortal.Booking.dc.html",
@@ -1088,9 +1040,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Customers.dc.html",
     "designMobileSource": "project/Customers.Mobile.dc.html",
@@ -1109,9 +1059,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomerSegments.dc.html",
     "designMobileSource": "project/CustomerSegments.Mobile.dc.html",
@@ -1130,9 +1078,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/CustomReports.dc.html",
     "designMobileSource": "project/CustomReports.Mobile.dc.html",
@@ -1151,9 +1097,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Dashboard.dc.html",
     "designMobileSource": "project/Dashboard.Mobile.dc.html",
@@ -1174,8 +1118,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "DUPLICATE",
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": null,
@@ -1196,8 +1139,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Departments.dc.html",
@@ -1217,9 +1159,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/DiagnosticReport.dc.html",
     "designMobileSource": null,
@@ -1238,9 +1178,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/EmailMarketing.dc.html",
     "designMobileSource": "project/EmailMarketing.Mobile.dc.html",
@@ -1282,8 +1220,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/EstimateDetail.dc.html",
@@ -1304,8 +1241,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Estimates.dc.html",
@@ -1325,9 +1261,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ExecutiveReports.dc.html",
     "designMobileSource": "project/ExecutiveReports.Mobile.dc.html",
@@ -1347,8 +1281,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Expenses.dc.html",
@@ -1368,9 +1301,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/FinancialReports.dc.html",
     "designMobileSource": "project/FinancialReports.Mobile.dc.html",
@@ -1389,9 +1320,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/FinancialStatements.dc.html",
     "designMobileSource": "project/FinancialStatements.Mobile.dc.html",
@@ -1411,8 +1340,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/FleetContract.dc.html",
@@ -1433,8 +1361,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/FleetManagement.dc.html",
@@ -1498,8 +1425,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/GlobalSearch.dc.html",
@@ -1520,8 +1446,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/HRPayroll.dc.html",
@@ -1563,8 +1488,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/InsuranceReports.dc.html",
@@ -1584,9 +1508,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "—",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Integrations.dc.html",
     "designMobileSource": "project/Integrations.Mobile.dc.html",
@@ -1606,8 +1528,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Inventory.dc.html",
@@ -1627,9 +1548,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "10",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/InventoryReports.dc.html",
     "designMobileSource": "project/InventoryReports.Mobile.dc.html",
@@ -1650,7 +1569,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -1672,8 +1590,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/InvoiceCreate.dc.html",
@@ -1694,8 +1611,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/InvoiceDetail.dc.html",
@@ -1736,9 +1652,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Invoices.dc.html",
     "designMobileSource": "project/Invoices.Mobile.dc.html",
@@ -1757,9 +1671,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/JobCardDetail.dc.html",
     "designMobileSource": "project/JobCardDetail.Mobile.dc.html",
@@ -1778,9 +1690,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/JobCards.dc.html",
     "designMobileSource": "project/JobCards.Mobile.dc.html",
@@ -1800,8 +1710,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/JobDetail.dc.html",
@@ -1822,8 +1731,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/JournalEntries.dc.html",
@@ -1844,8 +1752,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/KioskCheckIn.dc.html",
@@ -1909,8 +1816,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/LeadDetail.dc.html",
@@ -1930,9 +1836,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/LeadPipeline.dc.html",
     "designMobileSource": "project/LeadPipeline.Mobile.dc.html",
@@ -1952,8 +1856,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/LoanReports.dc.html",
@@ -2063,7 +1966,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -2086,7 +1988,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY",
       "NO_RBAC_MODULE"
     ],
@@ -2110,7 +2011,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY",
       "NO_RBAC_MODULE"
     ],
@@ -2155,8 +2055,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/NotificationCenter.dc.html",
@@ -2176,9 +2075,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/OBDDiagnostics.dc.html",
     "designMobileSource": null,
@@ -2198,8 +2095,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/OEMIntegrations.dc.html",
@@ -2240,9 +2136,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/OperationalReports.dc.html",
     "designMobileSource": "project/OperationalReports.Mobile.dc.html",
@@ -2261,9 +2155,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Opportunities.dc.html",
     "designMobileSource": "project/Opportunities.Mobile.dc.html",
@@ -2284,7 +2176,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -2307,7 +2198,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2350,9 +2240,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "10",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/PartsNetwork.dc.html",
     "designMobileSource": null,
@@ -2372,7 +2260,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2394,7 +2281,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2416,7 +2302,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2438,7 +2323,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2460,7 +2344,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2482,7 +2365,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -2503,9 +2385,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "10",
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/PartsSupplyNetwork.dc.html",
     "designMobileSource": null,
@@ -2568,8 +2448,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/ProcurementPortal.dc.html",
@@ -2590,8 +2469,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/ProcurementPortal.Requisitions.dc.html",
@@ -2612,8 +2490,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Profile.dc.html",
@@ -2635,7 +2512,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2658,7 +2534,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -2785,7 +2660,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2849,7 +2723,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2871,7 +2744,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -2935,7 +2807,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3020,7 +2891,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3042,7 +2912,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3064,7 +2933,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3086,7 +2954,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3129,7 +2996,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3172,7 +3038,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3215,7 +3080,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3258,7 +3122,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3280,7 +3143,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3302,7 +3164,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3324,7 +3185,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3430,7 +3290,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3515,8 +3374,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/PurchaseOrder.dc.html",
@@ -3558,8 +3416,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Receipts.dc.html",
@@ -3581,7 +3438,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3604,7 +3460,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3625,9 +3480,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/Reports.dc.html",
     "designMobileSource": "project/Reports.Mobile.dc.html",
@@ -3646,9 +3499,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ReportsAnalytics.dc.html",
     "designMobileSource": "project/ReportsAnalytics.Mobile.dc.html",
@@ -3691,7 +3542,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3713,7 +3563,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": true,
@@ -3734,9 +3583,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "12",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/SalesReports.dc.html",
     "designMobileSource": "project/SalesReports.Mobile.dc.html",
@@ -3779,7 +3626,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -3822,9 +3668,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/SMSCampaigns.dc.html",
     "designMobileSource": "project/SMSCampaigns.Mobile.dc.html",
@@ -3889,7 +3733,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "CONTENT_ONLY"
     ],
     "inNav": false,
@@ -3911,8 +3754,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Subscription.dc.html",
@@ -3934,7 +3776,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -3956,8 +3797,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/SupplierPortal.dc.html",
@@ -3978,8 +3818,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/SupplierPortal.Orders.dc.html",
@@ -4000,8 +3839,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/SystemIntegrations.dc.html",
@@ -4022,8 +3860,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TaxManagement.dc.html",
@@ -4044,8 +3881,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TechnicianKB.dc.html",
@@ -4066,8 +3902,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/TechnicianPortal.dc.html",
@@ -4088,8 +3923,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/TechnicianPortal.JobDetail.dc.html",
@@ -4110,8 +3944,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Technicians.dc.html",
@@ -4154,7 +3987,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -4767,8 +4599,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/UsersTeams.dc.html",
@@ -4789,8 +4620,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/VehicleDetail.dc.html",
@@ -4811,8 +4641,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Vehicles.dc.html",
@@ -4834,7 +4663,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -4857,7 +4685,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -4900,9 +4727,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "09",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/WhatsAppCampaigns.dc.html",
     "designMobileSource": "project/WhatsAppCampaigns.Mobile.dc.html",
@@ -4923,7 +4748,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND"
     ],
     "inNav": true,
@@ -4944,9 +4768,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/WorkshopCheckIn.dc.html",
     "designMobileSource": "project/WorkshopCheckIn.Mobile.dc.html",
@@ -4985,8 +4807,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopEstimate.dc.html",
@@ -5006,9 +4827,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/WorkshopInspection.dc.html",
     "designMobileSource": "project/WorkshopInspection.Mobile.dc.html",
@@ -5027,9 +4846,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": false,
     "designSource": "project/WorkshopQC.dc.html",
     "designMobileSource": "project/WorkshopQC.Mobile.dc.html",
@@ -5048,9 +4865,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "08",
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
-    "flags": [
-      "ARABIC_MISSING"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/WorkshopReports.dc.html",
     "designMobileSource": "project/WorkshopReports.Mobile.dc.html",
@@ -5112,7 +4927,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5135,7 +4949,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5157,7 +4970,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5201,7 +5013,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5225,7 +5036,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5248,7 +5058,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5295,7 +5104,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5319,7 +5127,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5343,7 +5150,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5365,8 +5171,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5388,7 +5193,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5412,7 +5216,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5436,7 +5239,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5482,7 +5284,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5505,7 +5306,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5529,7 +5329,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -5552,7 +5351,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5575,8 +5373,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5598,7 +5395,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5622,7 +5418,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5667,7 +5462,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5759,8 +5553,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5782,7 +5575,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5805,8 +5597,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -5828,7 +5619,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5852,7 +5642,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5876,7 +5665,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5900,7 +5688,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5924,7 +5711,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5948,7 +5734,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5972,7 +5757,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -5996,7 +5780,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6019,8 +5802,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6042,7 +5824,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6065,8 +5846,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6087,8 +5867,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6110,7 +5889,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6156,7 +5934,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6180,7 +5957,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6204,7 +5980,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6251,7 +6026,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6298,7 +6072,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6321,7 +6094,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6344,8 +6116,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6366,8 +6137,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6458,7 +6228,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6481,7 +6250,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6526,7 +6294,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6548,7 +6315,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6570,7 +6336,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6593,7 +6358,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6616,7 +6380,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6661,8 +6424,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6684,7 +6446,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6708,7 +6469,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6750,7 +6510,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -6773,7 +6532,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6797,7 +6555,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6821,7 +6578,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6844,8 +6600,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6866,8 +6621,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -6889,7 +6643,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6913,7 +6666,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6937,7 +6689,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6960,7 +6711,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -6984,7 +6734,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7008,7 +6757,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7031,7 +6779,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7055,7 +6802,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7077,8 +6823,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7122,8 +6867,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7166,8 +6910,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7189,7 +6932,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7213,7 +6955,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7235,7 +6976,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7259,7 +6999,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7281,8 +7020,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7303,8 +7041,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7347,7 +7084,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7371,7 +7107,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7394,7 +7129,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7417,7 +7151,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7441,7 +7174,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7464,7 +7196,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7486,7 +7217,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7531,7 +7261,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7555,7 +7284,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7600,7 +7328,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7623,7 +7350,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7761,8 +7487,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7783,8 +7508,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7805,8 +7529,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7828,7 +7551,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7852,7 +7574,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -7875,8 +7596,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7897,8 +7617,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7919,8 +7638,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7941,8 +7659,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7963,8 +7680,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -7985,8 +7701,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8008,7 +7723,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8031,7 +7745,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8053,7 +7766,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8075,7 +7787,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8098,7 +7809,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -8122,7 +7832,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8282,7 +7991,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8327,7 +8035,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8396,7 +8103,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8419,7 +8125,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8442,7 +8147,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8464,7 +8168,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8487,7 +8190,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8509,8 +8211,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8554,8 +8255,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8577,7 +8277,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -8622,8 +8321,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8665,8 +8363,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -8755,7 +8452,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -9069,8 +8765,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9091,8 +8786,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9113,8 +8807,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9135,8 +8828,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9157,8 +8849,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9179,8 +8870,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9201,8 +8891,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9223,8 +8912,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9245,8 +8933,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9267,8 +8954,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9289,8 +8975,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9311,8 +8996,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9333,8 +9017,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9355,8 +9038,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9400,8 +9082,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9423,7 +9104,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -9447,7 +9127,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
@@ -9492,7 +9171,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -9538,7 +9216,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -9582,8 +9259,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,
@@ -9605,7 +9281,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -9651,7 +9326,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -9673,8 +9347,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "B-responsive",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING"
+      "TABLET_MISSING"
     ],
     "inNav": false,
     "designSource": null,

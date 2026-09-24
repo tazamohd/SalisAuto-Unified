@@ -27,7 +27,7 @@
 | Has a loading state | 222 | 436 |
 | Has an error state | 182 | 436 |
 | Has an empty state | 275 | 436 |
-| Arabic verified | 119 | 436 |
+| Arabic verified | 408 | 436 |
 | RTL hazards | 0 | — |
 | Tablet verified | 4 | 436 |
 | Golden paths passing | 23 of 23 | — |
@@ -54,24 +54,24 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 26 | 26 | 25 | 24 | 21 | 2 |
-| CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 1 |
-| CAP-VEHICLES | 5 | 5 | 5 | 5 | 5 | 0 |
-| CAP-INVENTORY | 9 | 9 | 9 | 9 | 9 | 0 |
-| CAP-PROCUREMENT | 3 | 3 | 3 | 3 | 3 | 1 |
-| CAP-BILLING | 6 | 6 | 6 | 4 | 4 | 2 |
-| CAP-ACCOUNTING | 12 | 12 | 12 | 12 | 8 | 3 |
-| CAP-HR | 14 | 14 | 14 | 14 | 12 | 1 |
-| CAP-CRM | 14 | 12 | 12 | 12 | 14 | 0 |
-| CAP-REPORTING | 11 | 11 | 11 | 9 | 7 | 0 |
-| CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 0 |
-| CAP-PORTALS | 11 | 9 | 9 | 9 | 8 | 0 |
-| CAP-AI | 19 | 5 | 5 | 5 | 18 | 9 |
-| CAP-PLATFORM | 35 | 12 | 16 | 9 | 23 | 10 |
-| CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 12 |
-| CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 23 |
-| CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 0 |
-| CAP-DESIGNSYSTEM | 196 | 57 | 77 | 50 | 124 | 55 |
+| CAP-WORKSHOP | 26 | 26 | 25 | 24 | 21 | 26 |
+| CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
+| CAP-VEHICLES | 5 | 5 | 5 | 5 | 5 | 5 |
+| CAP-INVENTORY | 9 | 9 | 9 | 9 | 9 | 9 |
+| CAP-PROCUREMENT | 3 | 3 | 3 | 3 | 3 | 3 |
+| CAP-BILLING | 6 | 6 | 6 | 4 | 4 | 6 |
+| CAP-ACCOUNTING | 12 | 12 | 12 | 12 | 8 | 12 |
+| CAP-HR | 14 | 14 | 14 | 14 | 12 | 14 |
+| CAP-CRM | 14 | 12 | 12 | 12 | 14 | 14 |
+| CAP-REPORTING | 11 | 11 | 11 | 9 | 7 | 11 |
+| CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 2 |
+| CAP-PORTALS | 11 | 9 | 9 | 9 | 8 | 11 |
+| CAP-AI | 19 | 5 | 5 | 5 | 18 | 19 |
+| CAP-PLATFORM | 35 | 12 | 16 | 9 | 23 | 29 |
+| CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
+| CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 39 |
+| CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 11 |
+| CAP-DESIGNSYSTEM | 196 | 57 | 77 | 50 | 124 | 174 |
 
 ## Full registry
 

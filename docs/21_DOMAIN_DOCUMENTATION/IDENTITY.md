@@ -80,19 +80,19 @@ _No lifecycle in the contract belongs to this domain._
 | D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
 | D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
-| D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | PARTIAL | yes |
+| D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | verified | yes |
 | D-LanguageSelection | `/language-selection` | auth | **mock** | — | — | — | verified | yes |
 | D-LogoutConfirmation | `/logout-confirmation` | auth | **mock** | — | — | — | verified | yes |
 | D-Onboarding | `/onboarding` | auth | **mock** | — | — | — | verified | yes |
-| D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | PARTIAL | yes |
+| D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
 | D-OTPVerification | `/otpverification` | auth | **mock** | — | — | — | verified | yes |
-| D-ProfileCompletion | `/profile-completion` | auth | **mock** | — | — | — | PARTIAL | yes |
-| D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | PARTIAL | yes |
-| D-Register | `/register` | auth | **mock** | — | — | — | PARTIAL | yes |
+| D-ProfileCompletion | `/profile-completion` | auth | **mock** | — | — | — | verified | yes |
+| D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
+| D-Register | `/register` | auth | **mock** | — | — | — | verified | yes |
 | D-ResetPassword | `/reset-password` | auth | **mock** | — | — | — | verified | yes |
-| D-RoleSelection | `/role-selection` | auth | **mock** | — | — | — | PARTIAL | yes |
+| D-RoleSelection | `/role-selection` | auth | **mock** | — | — | — | verified | yes |
 | D-SocialLogin | `/social-login` | auth | **mock** | — | — | — | verified | yes |
-| D-SSOLogin | `/ssologin` | auth | **mock** | — | — | — | PARTIAL | yes |
+| D-SSOLogin | `/ssologin` | auth | **mock** | — | — | — | verified | yes |
 | D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | — | verified | yes |
 | D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |
 

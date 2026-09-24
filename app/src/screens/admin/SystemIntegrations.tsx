@@ -51,7 +51,7 @@ function FieldGap() {
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       <span>
         {t('Not recorded in this dataset')}: {t('Last Activity')}, {t('Version')}. {t('Endpoint')}:{' '}
-        <span dir="ltr" className="font-mono">
+        <span dir="ltr" translate="no" className="font-mono">
           GET /diagnostics/integrations
         </span>
       </span>

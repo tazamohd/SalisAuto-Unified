@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { formatDate } from '@/lib/format'
 import { useSearchParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -100,7 +101,7 @@ function Header({ estimate }: { estimate?: Estimate }) {
  *  kept for the coverage that already pins it (`workshop-approval-gaps.
  *  test.tsx`, the golden path `customer-estimate-approval.spec.ts`). */
 export function CustomerApproval() {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const [params] = useSearchParams()
   const estimateId = params.get('estimate') ?? undefined
 
@@ -314,7 +315,7 @@ export function CustomerApproval() {
             <p className="text-[12.5px] font-bold text-salis-orange">{t('This estimate has expired')}</p>
             <p className="mt-0.5 text-[12px] text-body">
               {t('It was valid until')}{' '}
-              <span dir="ltr">{new Date(estimate!.validUntil as string).toLocaleDateString('en-US')}</span>.{' '}
+              <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
               {t('Ask your advisor for a current estimate before approving.')}
             </p>
           </div>
@@ -424,7 +425,7 @@ export function CustomerApproval() {
                 {estimate.validUntil && !expired ? (
                   <p className="mt-1 text-[11px] text-muted">
                     {t('Valid until')}{' '}
-                    <span dir="ltr">{new Date(estimate.validUntil).toLocaleDateString('en-US')}</span>
+                    <span>{formatDate(estimate.validUntil, language)}</span>
                   </p>
                 ) : null}
               </div>

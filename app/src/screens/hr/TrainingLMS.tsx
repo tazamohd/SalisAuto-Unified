@@ -308,7 +308,7 @@ export function TrainingLMS() {
     {
       header: 'Duration',
       cell: (course) => (
-        <span className="text-muted" dir="ltr">{durationLabel(course.durationMinutes) ?? '—'}</span>
+        <span className="text-muted">{t(durationLabel(course.durationMinutes) ?? '—')}</span>
       ),
     },
     { header: 'Enrolled', cell: (course) => <span className="font-mono text-heading" dir="ltr">{course.enrolled}</span> },
@@ -445,7 +445,7 @@ export function TrainingLMS() {
                 {t(CATEGORY_LABEL[course.category] ?? course.category)}
               </Badge>
             </MobileCardRow>
-            <MobileCardRow label={t('Duration')} value={durationLabel(course.durationMinutes) ?? '—'} />
+            <MobileCardRow label={t('Duration')} value={t(durationLabel(course.durationMinutes) ?? '—')} />
             <MobileCardRow label={t('Enrolled')} value={String(course.enrolled)} />
             <MobileCardRow
               label={t('Completion')}

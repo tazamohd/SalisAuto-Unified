@@ -94,11 +94,11 @@ export function AccountsReceivable() {
     { header: 'Customer', cell: (r) => <span className="font-medium text-heading">{r.customer}</span> },
     { header: 'Invoice', cell: (r) => r.invoice, code: true },
     { header: 'Amount', cell: (r) => <span dir="ltr" className="font-mono font-medium text-heading">{formatSar(fromHalalas(r.amountHalalas))}</span>, className: 'text-end' },
-    { header: 'Due Date', cell: (r) => <span dir="ltr" className="text-muted">{r.dueDate}</span> },
+    { header: 'Due Date', cell: (r) => <span dir="ltr" className="text-muted">{t(r.dueDate)}</span> },
     { header: 'Days Overdue', cell: (r) => <span className="font-mono text-heading">{r.daysOverdue || '—'}</span>, className: 'text-end' },
     { header: 'Status', cell: (r) => (
       <Badge background={r.daysOverdue > 0 ? 'var(--tint-orange)' : 'var(--tint-blue)'}
-        color={r.daysOverdue > 0 ? 'var(--salis-orange)' : 'var(--salis-blue)'}>{r.status}</Badge>
+        color={r.daysOverdue > 0 ? 'var(--salis-orange)' : 'var(--salis-blue)'}>{t(r.status)}</Badge>
     ) },
   ]
 
@@ -140,7 +140,7 @@ export function AccountsReceivable() {
               title={r.customer}
               trailing={
                 <Badge background={r.daysOverdue > 0 ? 'var(--tint-orange)' : 'var(--tint-blue)'}
-                  color={r.daysOverdue > 0 ? 'var(--salis-orange)' : 'var(--salis-blue)'}>{r.status}</Badge>
+                  color={r.daysOverdue > 0 ? 'var(--salis-orange)' : 'var(--salis-blue)'}>{t(r.status)}</Badge>
               }
             />
             <MobileCardRow label={t('Invoice')}><span dir="ltr">{r.invoice}</span></MobileCardRow>

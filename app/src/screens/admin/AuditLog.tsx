@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { formatTime } from '@/lib/format'
+import type { Language } from '@/data/types'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -98,12 +100,12 @@ function detailOf(entry: AuditLogEntry): string {
   return [entry.entityId, entry.reason].filter(Boolean).join(' — ')
 }
 
-function timeOf(entry: AuditLogEntry): string {
-  return new Date(entry.at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+function timeOf(entry: AuditLogEntry, language: Language): string {
+  return formatTime(entry.at, language, { hour: '2-digit', minute: '2-digit' })
 }
 
 export function AuditLog() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [search, setSearch] = useState('')
@@ -147,7 +149,7 @@ export function AuditLog() {
           <p className="mt-1 flex items-start justify-center gap-1.5 text-[11px] text-muted">
             <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
             {t('Connect the API — no data source yet:')}{' '}
-            <span dir="ltr" className="font-mono text-body">auditLog</span>
+            <span dir="ltr" translate="no" className="font-mono text-body">auditLog</span>
           </p>
         </Card>
       </div>
@@ -233,7 +235,7 @@ export function AuditLog() {
                       </span>
                     </div>
                   }
-                  trailing={<span className="text-[11px] text-muted">{timeOf(entry)}</span>}
+                  trailing={<span className="text-[11px] text-muted">{timeOf(entry, language)}</span>}
                 />
                 <MobileCardRow label={t('Action')} value={describe(entry, t)} />
                 <MobileCardRow label={t('Details')} value={detailOf(entry) || '—'} />
@@ -290,7 +292,7 @@ export function AuditLog() {
                         )}
                       </div>
                       <div className="flex-shrink-0 text-end">
-                        <span className="text-[11px] text-muted">{timeOf(entry)}</span>
+                        <span className="text-[11px] text-muted">{timeOf(entry, language)}</span>
                         <p className="m-0 mt-0.5 font-mono text-[10px] text-faint" dir="ltr">
                           {entry.ip ?? '—'}
                         </p>

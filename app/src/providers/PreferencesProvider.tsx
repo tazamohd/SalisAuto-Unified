@@ -9,6 +9,7 @@ import {
 } from 'react'
 import type { Language, Theme } from '@/data/types'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { localizeLabel } from '@/lib/format'
 
 /** Theme + language, persisted and applied to <html>.
  *
@@ -61,7 +62,7 @@ let arCache: Record<string, string> | null = null
 
 /** Resolve the Arabic dictionary, once per module instance.
  *
- *  The two dictionary modules are lazy so an English session never downloads a
+ *  The three dictionary modules are lazy so an English session never downloads a
  *  dictionary it will not read. The cost is that `t()` falls back to the
  *  English source until they resolve — invisible on a mid-session toggle, but a
  *  visible English flash for a returning Arabic user whose stored preference is
@@ -70,11 +71,12 @@ let arCache: Record<string, string> | null = null
  *  `useState` initialiser below picks the dictionary up synchronously. */
 export async function preloadArabic(): Promise<Record<string, string>> {
   if (arCache) return arCache
-  const [{ AR }, { AR_OVERRIDES }] = await Promise.all([
+  const [{ AR }, { AR_SUPPLEMENT }, { AR_OVERRIDES }] = await Promise.all([
     import('@/data/generated/ar'),
+    import('@/data/ar-supplement'),
     import('@/data/ar-overrides'),
   ])
-  arCache = { ...AR, ...AR_OVERRIDES }
+  arCache = { ...AR, ...AR_SUPPLEMENT, ...AR_OVERRIDES }
   return arCache
 }
 
@@ -83,6 +85,22 @@ export async function preloadArabic(): Promise<Record<string, string>> {
  *  itself wants the cache to live for the session. */
 export function resetArabicCacheForTests(): void {
   arCache = null
+}
+
+/** Where an Arabic-mode `t()` miss goes: nowhere, unless something asked.
+ *
+ *  `check-i18n` sees only calls whose argument is a string literal; roughly a
+ *  thousand call sites pass a variable — a feature definition's title, a
+ *  status from a row, a column header. Those misses are invisible to any static scan, so the
+ *  runtime audit (`scripts/audit-arabic.mjs`) installs a `Set` here before the
+ *  app boots and reads back every source string that fell through to English.
+ *  With no collector installed this is one property read per miss. */
+/** A number, then a unit word: "85 tons", "42 jobs/day", "+7.1% faster". */
+const QUANTITY = /^([+-]?[\d.,]+%?)\s+([A-Za-z][A-Za-z /]*)$/
+
+function reportMiss(source: string): void {
+  const sink = (globalThis as { __salisI18nMisses?: Set<string> }).__salisI18nMisses
+  if (sink && /[A-Za-z]/.test(source)) sink.add(source)
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
@@ -158,7 +176,20 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setLanguage,
       toggleLanguage: () => setLanguage(rtl ? 'en' : 'ar'),
       setNotifications,
-      t: (source: string) => (rtl && dict ? (dict[source] ?? source) : source),
+      t: (source: string) => {
+        if (!rtl || !dict || typeof source !== 'string') return source
+        // Own keys only: any string can arrive here now, and a bare lookup of
+        // "constructor" would return Object's, not undefined.
+        if (Object.hasOwn(dict, source)) return dict[source]
+        // A date, time or "3 days ago" is a value, not a key: re-render it.
+        const localized = localizeLabel(source, 'ar')
+        if (localized !== source) return localized
+        // A quantity whose unit is a key — "85 tons" — keeps its number.
+        const quantity = QUANTITY.exec(source)
+        if (quantity && Object.hasOwn(dict, quantity[2])) return `${quantity[1]} ${dict[quantity[2]]}`
+        reportMiss(source)
+        return source
+      },
     }
   }, [theme, language, notifications, arLookup, setTheme, setLanguage, setNotifications])
 

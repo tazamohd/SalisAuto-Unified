@@ -132,7 +132,7 @@ export function SupplierPortalOrders() {
               <MobileCardRow label={t('Workshop')}>{order.workshop}</MobileCardRow>
               <MobileCardRow label={t('Items')}>{order.items}</MobileCardRow>
               <MobileCardRow label={t('Total')}><span dir="ltr">{order.total.toLocaleString()} SAR</span></MobileCardRow>
-              <MobileCardRow label={t('Date')}>{order.date}</MobileCardRow>
+              <MobileCardRow label={t('Date')}>{t(order.date)}</MobileCardRow>
             </>
           )}
         />

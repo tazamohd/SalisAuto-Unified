@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -135,9 +136,7 @@ export function ConnectApi({
       <p className="mt-1 flex items-start justify-center gap-1.5 text-[11px] text-muted">
         <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" className="font-mono text-body">
-          {collection}
-        </span>
+        <EndpointRef value={collection} />
       </p>
     </Card>
   )

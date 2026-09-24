@@ -40,7 +40,7 @@ export function SustainableEnergyMonitoring() {
   const kpis = [
     { label: t('Solar Output'), value: '157 kW', icon: 'Zap', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Grid Saved'), value: '62%', icon: 'TrendingUp', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('CO2 Reduced'), value: '85 tons', icon: 'Wind', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('CO2 Reduced'), value: `85 ${t('tons')}`, icon: 'Wind', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
     { label: t('Cost Savings'), value: 'SAR 70K', icon: 'DollarSign', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 

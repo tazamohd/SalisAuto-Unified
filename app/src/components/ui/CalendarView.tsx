@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
+import { formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -40,7 +41,7 @@ export function CalendarView({
   renderDay,
   className,
 }: CalendarViewProps) {
-  const { t, rtl } = usePreferences()
+  const { t, rtl, language } = usePreferences()
   const isMobile = useIsMobile()
   const [viewing, setViewing] = useState(() => initialDate ?? new Date())
 
@@ -66,7 +67,7 @@ export function CalendarView({
   const prev = () => setViewing(new Date(year, month - 1, 1))
   const next = () => setViewing(new Date(year, month + 1, 1))
 
-  const monthLabel = viewing.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const monthLabel = formatDate(viewing, language, { month: 'long', year: 'numeric' })
 
   return (
     <div className={cn('flex flex-col gap-4', className)}>

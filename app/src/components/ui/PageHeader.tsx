@@ -39,7 +39,7 @@ export function PageHeader({
           {t(title)}
         </h1>
         <p className={compact ? 'mt-0.5 text-sm text-muted' : 'mt-0.5 text-[13px] text-muted'}>
-          {subtitle}
+          {typeof subtitle === 'string' ? t(subtitle) : subtitle}
         </p>
       </div>
     </div>

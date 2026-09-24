@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import { formatDate } from '@/lib/format'
 import { useQuery } from '@tanstack/react-query'
 import { FeatureHeader, SearchField, Section, StatRow, type Stat } from '@/components/shell/FeatureScreen'
 import { Button } from '@/components/ui/Button'
@@ -356,7 +357,7 @@ function MovementTrend({
  *  as an area under a line. Pure SVG so it carries no chart dependency; colours
  *  reference the brand tokens, never a hex literal. */
 function TrendChart({ rows, period }: { rows: readonly MovementRow[]; period: PeriodId }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const buckets = 12
   const now = Date.now()
   const span = PERIODS[period].days * 24 * 60 * 60 * 1000
@@ -388,7 +389,7 @@ function TrendChart({ rows, period }: { rows: readonly MovementRow[]; period: Pe
     const date = new Date(start + index * step)
     return {
       x: 20 + (index / (buckets - 1)) * (width - 40),
-      label: date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      label: formatDate(date, language, { month: 'short', day: 'numeric' }),
     }
   })
 

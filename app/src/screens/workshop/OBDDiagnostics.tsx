@@ -205,7 +205,7 @@ export function OBDDiagnostics() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[12.5px] font-bold text-heading">{device.vehicle}</p>
                     <p className="truncate font-mono text-[11px] text-muted" dir="ltr">
-                      {device.plate} · {device.bay}
+                      {device.plate} · {t(device.bay)}
                     </p>
                   </div>
                   {device.dtc > 0 ? (
@@ -240,7 +240,7 @@ export function OBDDiagnostics() {
                     </Badge>
                   </div>
                   <p className="mt-1 font-mono text-[12.5px] text-muted" dir="ltr">
-                    VIN {selected.vin} · {selected.bay} · {selected.id}
+                    VIN {selected.vin} · {t(selected.bay)} · {selected.id}
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">

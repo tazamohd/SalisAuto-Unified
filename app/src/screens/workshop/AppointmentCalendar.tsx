@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { dateLocale } from '@/lib/format'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
@@ -40,7 +41,7 @@ export function AppointmentCalendar() {
     })
   }
 
-  const dateLabel = new Intl.DateTimeFormat(rtl ? 'ar' : 'en-US', {
+  const dateLabel = new Intl.DateTimeFormat(dateLocale(rtl ? 'ar' : 'en'), {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

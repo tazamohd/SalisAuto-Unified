@@ -101,7 +101,7 @@ export function PortalInvoices() {
       <p className="flex items-start gap-1.5 text-[11px] text-muted">
         <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         {t('Server aggregate:')}{' '}
-        <span dir="ltr" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
+        <span dir="ltr" translate="no" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
       </p>
 
       {isError ? (
