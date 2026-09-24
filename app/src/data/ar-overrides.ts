@@ -5725,4 +5725,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Cities": "المدن",
   "Main Branch": "الفرع الرئيسي",
   "No branches yet": "لا توجد فروع بعد",
+  // ── Bank Account Management real wiring (BLK-013, 2026-09) ─────────────────
+  "Statement Lines": "بنود كشف الحساب",
+  "Net Balance": "الرصيد الصافي",
+  "Last Statement": "آخر كشف حساب",
+  "Account": "الحساب",
+  "No bank statement lines yet": "لا توجد بنود كشف حساب بعد",
+  "No statement lines have been imported for your organization yet.": "لم يتم استيراد أي بنود كشف حساب لمؤسستك بعد.",
 }
