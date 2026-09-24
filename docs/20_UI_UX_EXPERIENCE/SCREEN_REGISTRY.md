@@ -20,12 +20,12 @@
 | Reference-only | 28 | 436 |
 | Rendered | 436 | 436 |
 | Placeholder | 0 | 436 |
-| Data-backed (live API) | 193 | 436 |
+| Data-backed (live API) | 194 | 436 |
 | Mock-only (design fixtures) | 0 | 436 |
 | End-to-end covered | 436 | 436 |
 | Content-asserted (not just routed) | 436 | 436 |
-| Has a loading state | 221 | 436 |
-| Has an error state | 181 | 436 |
+| Has a loading state | 222 | 436 |
+| Has an error state | 182 | 436 |
 | Has an empty state | 275 | 436 |
 | Arabic verified | 119 | 436 |
 | RTL hazards | 0 | — |
@@ -41,7 +41,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 316 | 177 | 89 |
+| app | 316 | 178 | 89 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
