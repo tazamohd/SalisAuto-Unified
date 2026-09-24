@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 254,
-    "cases": 2659,
+    "suites": 256,
+    "cases": 2671,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 197,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 228,
-      "UNIT_OR_API": 1534,
+      "UNIT_OR_API": 1546,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2742,6 +2742,28 @@
       "caseCount": 13,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUBSCRIPTION-TEST-TSX",
+      "file": "app/tests/component/subscription.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Subscription"
+      ],
+      "cases": [
+        "fixture: shows the honest gap rather than an invented plan or billing figure",
+        "live: shows the real current plan and request history, not fabricated ones",
+        "live: filing a request calls the real create endpoint, not a fake success",
+        "live: a manager may view but not file a request, per the settings module grant",
+        "live: a failed read is an error state, never a substituted plan"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-TABS-TEST-TSX",
@@ -7754,6 +7776,35 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS",
+      "file": "server/tests/subscription.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /subscription",
+        "POST /subscription/requests"
+      ],
+      "cases": [
+        "returns the seeded organization's real plan, not a fabricated one",
+        "never returns another organization's plan or requests",
+        "401s with no token",
+        "files a real request with fromPlan read from the organization, not trusted from the client",
+        "a manager may view the subscription but not file a request",
+        "rejects an empty target plan rather than filing a request with nothing to review",
+        "a technician may not view or file a subscription request"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/subscription",
+        "/subscription/requests"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician"
       ]
     },
     {
