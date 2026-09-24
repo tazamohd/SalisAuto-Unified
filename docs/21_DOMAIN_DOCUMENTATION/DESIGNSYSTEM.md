@@ -12,7 +12,7 @@
 
 # Domain — Design system and reference surfaces
 
-**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-23
+**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-24
 
 ## Purpose and scope
 
@@ -112,7 +112,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-050 | `/video-consultations` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-053 | `/refund-management` | app | **mock** | — | — | — | PARTIAL | yes |
-| F-054 | `/inventory-management` | app | **mock** | — | — | yes | verified | yes |
+| F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-056 | `/parts-auto-reorder` | app | **mock** | — | — | — | PARTIAL | yes |
 | F-057 | `/smart-parts-recommender` | app | **mock** | — | — | — | PARTIAL | yes |
@@ -247,8 +247,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **146 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **126 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **145 of 196 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **125 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

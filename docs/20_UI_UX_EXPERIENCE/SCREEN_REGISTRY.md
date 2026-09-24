@@ -7,7 +7,7 @@
 
 # Screen registry
 
-**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-09-23
+**Status:** GENERATED (a view over a registry this documentation does not own) · **Sources as of:** 2026-09-24
 
 `project-control/MASTER_REGISTRY.json` is built by `app/scripts/build-registry.mjs` from the screen sources and the design bundle. This document is a reading of it, not a second copy — the numbers below change when that registry is rebuilt, never when someone edits this file.
 
@@ -20,12 +20,12 @@
 | Reference-only | 28 | 436 |
 | Rendered | 436 | 436 |
 | Placeholder | 0 | 436 |
-| Data-backed (live API) | 185 | 436 |
+| Data-backed (live API) | 186 | 436 |
 | Mock-only (design fixtures) | 0 | 436 |
 | End-to-end covered | 436 | 436 |
 | Content-asserted (not just routed) | 436 | 436 |
-| Has a loading state | 213 | 436 |
-| Has an error state | 173 | 436 |
+| Has a loading state | 214 | 436 |
+| Has an error state | 174 | 436 |
 | Has an empty state | 275 | 436 |
 | Arabic verified | 120 | 436 |
 | RTL hazards | 0 | — |
@@ -41,7 +41,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 316 | 169 | 89 |
+| app | 316 | 170 | 89 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -71,7 +71,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 12 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 23 |
 | CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 0 |
-| CAP-DESIGNSYSTEM | 196 | 50 | 70 | 43 | 124 | 56 |
+| CAP-DESIGNSYSTEM | 196 | 51 | 71 | 44 | 124 | 56 |
 
 ## Full registry
 
