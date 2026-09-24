@@ -639,6 +639,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
       ]
     },

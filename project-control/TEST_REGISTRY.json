@@ -19,7 +19,7 @@
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 228,
-      "UNIT_OR_API": 1546,
+      "UNIT_OR_API": 1548,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2509,6 +2509,24 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/multi-location-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "MultiLocationDashboard (fixture build)"
+      ],
+      "cases": [
+        "lists a real branch with its real city",
+        "counts real branches and names the real main branch in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-NOTIFICATION-CENTER-TEST-TSX",
