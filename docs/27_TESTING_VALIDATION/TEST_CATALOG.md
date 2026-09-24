@@ -148,6 +148,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-portal-guides.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/Tooltip.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/training-lms.test.tsx` | UNIT_OR_API | 6 | hr, technician |
+| `app/tests/component/vehicle-inspections.test.tsx` | UNIT_OR_API | 2 | technician |
 | `app/tests/component/voice-screens.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/warranty-management.test.tsx` | UNIT_OR_API | 3 | accountant, technician |
 | `app/tests/component/WorkflowStepper.test.tsx` | UNIT_OR_API | 6 | — |

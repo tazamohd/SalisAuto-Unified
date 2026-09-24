@@ -24,7 +24,10 @@ import { useCollection, type RowOf } from '@/data/useCollection'
  *  a department is `Departments.tsx`'s own action, and duplicating it here
  *  risks the two screens disagreeing about what a department is. */
 
-type Department = RowOf<'departments'>
+/* `_id` is the row's own identity from `meta()`; the cost-center code is not
+ * unique (a department may carry none, and `present()` then serves `''`) and
+ * neither is the name, so keying on either risks two React rows sharing a key. */
+type Department = RowOf<'departments'> & { _id?: string }
 
 export function CostCenters() {
   const { t } = usePreferences()
@@ -85,7 +88,7 @@ export function CostCenters() {
       caption="Cost centers by department"
       columns={columns}
       rows={filtered}
-      rowKey={(d) => d.costCenter || d.name}
+      rowKey={(d, index) => d._id ?? `${d.costCenter || d.name}-${index}`}
       loading={isLoading}
       empty={<EmptyState icon="Target" title={t('No cost centers yet')} />}
       mobileCard={(d) => (

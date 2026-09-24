@@ -2996,6 +2996,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-INSPECTIONS-TEST-TSX",
+      "file": "app/tests/component/vehicle-inspections.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VehicleInspections (fixture build)"
+      ],
+      "cases": [
+        "lists a real finding against the real vehicle its job belongs to",
+        "counts failed and unsafe findings in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-VOICE-SCREENS-TEST-TSX",
       "file": "app/tests/component/voice-screens.test.tsx",
       "kind": "UNIT_OR_API",
