@@ -20,14 +20,14 @@
 | Reference-only | 28 | 436 |
 | Rendered | 436 | 436 |
 | Placeholder | 0 | 436 |
-| Data-backed (live API) | 186 | 436 |
+| Data-backed (live API) | 189 | 436 |
 | Mock-only (design fixtures) | 0 | 436 |
 | End-to-end covered | 436 | 436 |
 | Content-asserted (not just routed) | 436 | 436 |
-| Has a loading state | 214 | 436 |
-| Has an error state | 174 | 436 |
+| Has a loading state | 217 | 436 |
+| Has an error state | 177 | 436 |
 | Has an empty state | 275 | 436 |
-| Arabic verified | 120 | 436 |
+| Arabic verified | 121 | 436 |
 | RTL hazards | 0 | — |
 | Tablet verified | 4 | 436 |
 | Golden paths passing | 23 of 23 | — |
@@ -41,7 +41,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 316 | 170 | 89 |
+| app | 316 | 173 | 89 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -67,11 +67,11 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 0 |
 | CAP-PORTALS | 11 | 9 | 9 | 9 | 8 | 0 |
 | CAP-AI | 19 | 4 | 4 | 4 | 18 | 9 |
-| CAP-PLATFORM | 35 | 11 | 15 | 8 | 23 | 10 |
+| CAP-PLATFORM | 35 | 12 | 16 | 9 | 23 | 10 |
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 12 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 23 |
 | CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 0 |
-| CAP-DESIGNSYSTEM | 196 | 51 | 71 | 44 | 124 | 56 |
+| CAP-DESIGNSYSTEM | 196 | 53 | 73 | 46 | 124 | 57 |
 
 ## Full registry
 

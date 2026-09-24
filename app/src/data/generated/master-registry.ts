@@ -3913,8 +3913,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_BACKEND"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Subscription.dc.html",
@@ -6642,8 +6641,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7013,7 +7010,6 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "flags": [
       "TABLET_MISSING",
       "ARABIC_MISSING",
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,

@@ -10,16 +10,16 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 124,
-    "dataBacked": 186,
+    "noBackend": 121,
+    "dataBacked": 189,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 214,
-    "hasErrorState": 174,
+    "hasLoadingState": 217,
+    "hasErrorState": 177,
     "hasEmptyState": 275,
     "tabletVerified": 4,
-    "arabicVerified": 120,
+    "arabicVerified": 121,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -27,7 +27,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 165,
+    "crudRead": 167,
     "crudUpdate": 40,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -49,7 +49,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 316,
-      "dataBacked": 170
+      "dataBacked": 173
     },
     "call-center": {
       "total": 2,
@@ -123,7 +123,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 26,
-      "dataBacked": 13
+      "dataBacked": 14
     },
     "ai": {
       "total": 14,
@@ -219,7 +219,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 202,
-      "dataBacked": 79
+      "dataBacked": 81
     }
   },
   "byModule": {
@@ -237,7 +237,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 6,
-      "dataBacked": 2
+      "dataBacked": 3
     },
     "ai": {
       "total": 14,
