@@ -312,6 +312,13 @@ Masters live in `app/public/assets/`: `logo-full-colour.svg`, `logo-reversed-whi
 سلس اوتو is set in Noto Sans Arabic Bold and awaits a type designer's pass). PNG copies
 sit beside them for tools that cannot take SVG.
 
+The full identity kit lives in [`docs/brand-kit/`](brand-kit/README.md): the original
+artwork in six colourways per language (fill swaps only — paths unchanged), optional
+redrawn alternates and lockups, app icons and favicons, swatch files and the brand
+pattern. Every stationery, print, signage, merch, social and mockup asset is generated
+from [`tools/brand-identity/`](../tools/brand-identity/README.md) and uses the original
+logo untouched.
+
 ---
 
 ## 5. Consistency Audit

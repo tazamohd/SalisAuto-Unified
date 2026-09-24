@@ -1,0 +1,22 @@
+:root{
+  --salis-blue:#0A5ED7; /* SALIS Blue — Primary actions, active state, success, progress */
+  --salis-blue-bright:#0BB3FF; /* SALIS Blue Bright — Information, dark-mode success, focus ring */
+  --salis-navy:#0B1F3B; /* SALIS Navy — Sidebar, dark surfaces, formal print, wordmark */
+  --salis-orange:#F97316; /* SALIS Orange — Warnings and critical CTAs only */
+  --salis-blue-hover:#0952C0; /* Blue Hover — Hover on primary */
+  --salis-blue-bright-hover:#0AA3EE; /* Blue Bright Hover — Hover on informational */
+  --salis-orange-hover:#EA580C; /* Orange Hover — Hover on orange */
+  --orange-light:#FB923C; /* Orange Light — Orange tint fills */
+  --navy-dark:#1E3A5F; /* Navy Dark — Raised navy surfaces */
+  --ring-light:#D7E5FA; /* Ring Light — Focus ring, light mode */
+  --ring-dark:#173963; /* Ring Dark — Focus ring, dark mode */
+  --white:#FFFFFF; /* White — Page, light mode */
+  --neutral-300:#CBD5E1; /* Neutral 300 — Dividers */
+  --neutral-400:#94A3B8; /* Neutral 400 — Muted text, light mode */
+  --page-dark:#0E1117; /* Page Dark — Page, dark mode */
+  --card-dark:#151A23; /* Card Dark — Card surface, dark mode */
+  --border-dark:#232A36; /* Border Dark — Borders, dark mode */
+  --body-dark:#E6EAF0; /* Body Dark — Body text, dark mode */
+  --muted-dark:#9BA4B0; /* Muted Dark — Muted text, dark mode */
+  --salis-gradient:linear-gradient(135deg,#0A5ED7 0%,#0BB3FF 100%);
+}

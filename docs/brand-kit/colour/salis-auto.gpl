@@ -1,0 +1,23 @@
+GIMP Palette
+Name: SALIS AUTO
+Columns: 4
+#
+ 10  94 215	SALIS Blue
+ 11 179 255	SALIS Blue Bright
+ 11  31  59	SALIS Navy
+249 115  22	SALIS Orange
+  9  82 192	Blue Hover
+ 10 163 238	Blue Bright Hover
+234  88  12	Orange Hover
+251 146  60	Orange Light
+ 30  58  95	Navy Dark
+215 229 250	Ring Light
+ 23  57  99	Ring Dark
+255 255 255	White
+203 213 225	Neutral 300
+148 163 184	Neutral 400
+ 14  17  23	Page Dark
+ 21  26  35	Card Dark
+ 35  42  54	Border Dark
+230 234 240	Body Dark
+155 164 176	Muted Dark
