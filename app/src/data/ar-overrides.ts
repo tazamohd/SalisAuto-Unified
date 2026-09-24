@@ -5700,6 +5700,10 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Total Findings": "إجمالي الملاحظات",
   "Vehicles Inspected": "عدد المركبات المفحوصة",
   "No inspection findings yet": "لا توجد ملاحظات فحص بعد",
+  // ── Cost Centers real wiring (BLK-013, 2026-09) ─────────────────────────────
+  "Departments and their cost centers": "الأقسام ومراكز تكلفتها",
+  "No cost centers yet": "لا توجد مراكز تكلفة بعد",
+  "Search cost centers...": "بحث في مراكز التكلفة...",
   // ── Purchase Agent Quotations real wiring (BLK-013, 2026-09) ───────────────
   "Total Quotations": "إجمالي عروض الأسعار",
   "Quotation": "عرض السعر",

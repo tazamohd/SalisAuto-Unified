@@ -189,7 +189,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
-| F-161 | `/cost-centers` | app | **mock** | — | — | yes | verified | yes |
+| F-161 | `/cost-centers` | app | yes | yes | yes | yes | PARTIAL | yes |
 | F-162 | `/loss-account` | app | **mock** | — | — | yes | verified | yes |
 | F-163 | `/partners-current-account` | app | **mock** | — | — | yes | verified | yes |
 | F-164 | `/expense-tracking` | app | yes | yes | yes | yes | PARTIAL | yes |

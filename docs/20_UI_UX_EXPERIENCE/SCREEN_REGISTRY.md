@@ -27,7 +27,7 @@
 | Has a loading state | 219 | 436 |
 | Has an error state | 179 | 436 |
 | Has an empty state | 275 | 436 |
-| Arabic verified | 120 | 436 |
+| Arabic verified | 119 | 436 |
 | RTL hazards | 0 | — |
 | Tablet verified | 4 | 436 |
 | Golden paths passing | 23 of 23 | — |
@@ -71,7 +71,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 12 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 23 |
 | CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 0 |
-| CAP-DESIGNSYSTEM | 196 | 55 | 75 | 48 | 124 | 56 |
+| CAP-DESIGNSYSTEM | 196 | 55 | 75 | 48 | 124 | 55 |
 
 ## Full registry
 

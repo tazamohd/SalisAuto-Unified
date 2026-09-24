@@ -19,7 +19,7 @@
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 228,
-      "UNIT_OR_API": 1550,
+      "UNIT_OR_API": 1552,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1960,6 +1960,24 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-COST-CENTERS-TEST-TSX",
+      "file": "app/tests/component/cost-centers.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CostCenters (fixture build)"
+      ],
+      "cases": [
+        "lists the real seeded departments with their real cost centers",
+        "counts real cost centers and total headcount in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CRM-CALENDAR-FEEDBACK-TEST-TSX",

@@ -27,7 +27,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Reading design fixtures | 0 of 436 | `STATUS.json` |
 | End-to-end covered | 436 of 436 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 120 of 436 | `STATUS.json` |
+| Arabic verified | 119 of 436 | `STATUS.json` |
 | Tablet verified | 4 of 436 | `STATUS.json` |
 | API endpoints | 539 | the route files |
 | Test cases | 2677 | the spec files |
