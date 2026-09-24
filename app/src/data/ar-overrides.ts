@@ -5698,4 +5698,27 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Departments and their cost centers": "الأقسام ومراكز تكلفتها",
   "No cost centers yet": "لا توجد مراكز تكلفة بعد",
   "Search cost centers...": "بحث في مراكز التكلفة...",
+  // ── Purchase Agent Quotations real wiring (BLK-013, 2026-09) ───────────────
+  "Total Quotations": "إجمالي عروض الأسعار",
+  "Quotation": "عرض السعر",
+  "Search quotations": "بحث في عروض الأسعار",
+  "Loading quotations...": "جارٍ تحميل عروض الأسعار...",
+  "Quotations received from the network appear here.": "تظهر هنا عروض الأسعار الواردة من الشبكة.",
+  // ── Technician Portal Guides real wiring (BLK-013, 2026-09) ────────────────
+  "No repair guides match": "لا توجد أدلة إصلاح مطابقة",
+  "Try a shorter term or a different vehicle.": "جرّب مصطلحًا أقصر أو مركبة مختلفة.",
+  // ── Subscription real wiring (BLK-013, 2026-09) ────────────────────────────
+  "Tenant subscription & billing": "اشتراك المستأجر والفوترة",
+  "Reading the subscription…": "جارٍ قراءة الاشتراك…",
+  "Could not read the subscription": "تعذّرت قراءة الاشتراك",
+  "Request a Plan Change": "طلب تغيير الباقة",
+  "Target plan": "الباقة المستهدفة",
+  "Upgrade": "ترقية",
+  "Downgrade": "تخفيض",
+  "Reason (optional)": "السبب (اختياري)",
+  "Submitting…": "جارٍ الإرسال…",
+  "Subscription request submitted": "تم إرسال طلب الاشتراك",
+  "Could not submit the request": "تعذّر إرسال الطلب",
+  "Request History": "سجل الطلبات",
+  "No subscription requests filed yet.": "لا توجد طلبات اشتراك مُقدَّمة بعد.",
 }
