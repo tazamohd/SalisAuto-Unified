@@ -100,9 +100,25 @@ const literal = (rel) => {
   return JSON.parse(s.slice(i + 2, close + 1))
 }
 
+/** `screens.ts` is ported from the design bundle's own document set, which has
+ *  listed the same screen under two source documents at least once
+ *  (`DeclinedJobs`, byte-identical both times) — a duplicate entry the port
+ *  script does not currently catch. Left alone, every consumer of the
+ *  registry double-counts that one screen: its capability count, its e2e
+ *  route sweep (a duplicate Playwright test title is a hard collection
+ *  error), `smoke.mjs`'s crawl. First occurrence wins; a genuine future
+ *  divergence between two same-name entries would still be silently resolved
+ *  this way, so `tests/unit/generated-tables.test.ts`-style coverage on this
+ *  file is the right place to catch that, not this function. */
+function dedupeByName(screens) {
+  const seen = new Map()
+  for (const s of screens) if (!seen.has(s.name)) seen.set(s.name, s)
+  return [...seen.values()]
+}
+
 // ── sources ──────────────────────────────────────────────────────────────────
 
-const SCREENS = literal('src/data/generated/screens.ts')
+const SCREENS = dedupeByName(literal('src/data/generated/screens.ts'))
 const SPEC_SCREENS = literal('src/data/generated/spec-screens.ts')
 const NAV = literal('src/data/generated/nav.ts')
 const rbacSrc = readApp('src/data/generated/rbac.ts')
@@ -549,8 +565,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -561,6 +577,7 @@ const REPORT_HOOK_ENDPOINT = {
   FeedbackSummary: 'crm/reports/feedback-summary',
   TimesheetSummary: 'hr/reports/timesheet-summary',
   AiUsageSummary: 'ai/reports/usage-summary',
+  SupportQueueSummary: 'support/reports/queue-summary',
 }
 
 /** One endpoint label, in the shape `dataSource` already uses: no leading

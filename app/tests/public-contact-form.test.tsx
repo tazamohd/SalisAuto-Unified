@@ -6,6 +6,9 @@ import { PreferencesProvider } from '@/providers/PreferencesProvider'
 import { PublicContact, validateContact } from '@/screens/public/Contact'
 
 function renderContact() {
+  // English: initialLanguage() defaults an unseeded session to Arabic; this
+  // suite asserts English copy and error text explicitly.
+  window.localStorage.setItem('salis-lang', 'en')
   return render(
     <PreferencesProvider>
       <MemoryRouter initialEntries={['/public-portal/contact']}>

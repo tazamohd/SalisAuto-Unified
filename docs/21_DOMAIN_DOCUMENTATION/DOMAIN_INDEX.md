@@ -18,7 +18,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 26 | 128 | 18 | 26 of 26 |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 25 | 128 | 18 | 25 of 25 |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 20 | 2 | 4 of 4 |
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 5 | 9 | 1 | 5 of 5 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 9 | 22 | 2 | 9 of 9 |
@@ -26,7 +26,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 6 | 25 | 4 | 6 of 6 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 12 | 60 | 10 | 12 of 12 |
 | HR and payroll | [CAP-HR](HR.md) | 14 | 72 | 8 | 14 of 14 |
-| CRM and sales | [CAP-CRM](CRM.md) | 14 | 52 | 6 | 12 of 14 |
+| CRM and sales | [CAP-CRM](CRM.md) | 15 | 57 | 7 | 13 of 15 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 11 | 0 | 0 | 11 of 11 |
 | Approvals and governance | [CAP-GOVERNANCE](GOVERNANCE.md) | 2 | 6 | 1 | 2 of 2 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 11 | 0 | 0 | 9 of 11 |
@@ -35,4 +35,4 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 28 | 0 | 1 of 19 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 39 | 0 | 0 | 0 of 39 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 0 | 0 | 6 of 11 |
-| Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 196 | 0 | 0 | 57 of 196 |
+| Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 195 | 0 | 0 | 57 of 195 |

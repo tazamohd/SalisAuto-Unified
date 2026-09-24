@@ -21,30 +21,30 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 436 | `STATUS.json` |
-| Rendering | 436 of 436 | `STATUS.json` |
-| Wired to the API | 194 of 436 | `STATUS.json` |
-| Reading design fixtures | 0 of 436 | `STATUS.json` |
-| End-to-end covered | 436 of 436 | `STATUS.json` |
+| Registered capabilities | 435 | `STATUS.json` |
+| Rendering | 435 of 435 | `STATUS.json` |
+| Wired to the API | 194 of 435 | `STATUS.json` |
+| Reading design fixtures | 0 of 435 | `STATUS.json` |
+| End-to-end covered | 435 of 435 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 408 of 436 | `STATUS.json` |
-| Tablet verified | 4 of 436 | `STATUS.json` |
-| API endpoints | 540 | the route files |
-| Test cases | 2711 | the spec files |
+| Arabic verified | 407 of 435 | `STATUS.json` |
+| Tablet verified | 4 of 435 | `STATUS.json` |
+| API endpoints | 545 | the route files |
+| Test cases | 2726 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
-| Unresolved findings | 0 of 48 | `FINDINGS.json` |
+| Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 4 of 14 | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**0 of 436 screens still read design fixtures rather than the API.** Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 435 screens still read design fixtures rather than the API.** Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-013 | HIGH | 116 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 115 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 
 ## Open risks
 
