@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 262,
-    "cases": 2690,
+    "suites": 261,
+    "cases": 2681,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 228,
-      "UNIT_OR_API": 1563,
+      "UNIT_OR_API": 1554,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1828,27 +1828,6 @@
       "touchesRoles": []
     },
     {
-      "id": "TS-APP-TESTS-COMPONENT-AI-ANALYTICS-TEST-TSX",
-      "file": "app/tests/component/ai-analytics.test.tsx",
-      "kind": "UNIT_OR_API",
-      "surface": "app",
-      "describes": [
-        "AIAnalytics"
-      ],
-      "cases": [
-        "lists a real conversation from the collection",
-        "fixture build: explains the missing aggregate rather than summing the rows it holds",
-        "live build: shows the server totals, not ones computed from the visible rows",
-        "live build: shows the monthly split the server grouped, and says what the split omits",
-        "live build: names response time, satisfaction and tokens as unmeasured rather than zero"
-      ],
-      "caseCount": 5,
-      "touchesPaths": [],
-      "touchesRoles": [
-        "owner"
-      ]
-    },
-    {
       "id": "TS-APP-TESTS-COMPONENT-BADGE-TEST-TSX",
       "file": "app/tests/component/Badge.test.tsx",
       "kind": "UNIT_OR_API",
@@ -1868,6 +1847,24 @@
       "caseCount": 6,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BANK-ACCOUNT-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/bank-account-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BankAccountManagement (fixture build)"
+      ],
+      "cases": [
+        "groups real statement lines into a directory by their real account label",
+        "counts unreconciled lines in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-BARCODE-SCANNER-TEST-TSX",
@@ -6027,32 +6024,6 @@
       "touchesPaths": [],
       "touchesRoles": [
         "manager"
-      ]
-    },
-    {
-      "id": "TS-SERVER-TESTS-AI-USAGE-SUMMARY-TEST-TS",
-      "file": "server/tests/ai-usage-summary.test.ts",
-      "kind": "UNIT_OR_API",
-      "surface": "server",
-      "describes": [
-        "AI usage summary"
-      ],
-      "cases": [
-        "counts the conversations the tenant holds, and splits dated from undated",
-        "groups only the dated conversations by month, and loses none of them",
-        "rolls the agent roster up by status without dropping an agent or a task",
-        "reports what it cannot measure as untracked rather than as zero",
-        "is gated on the ai module a role already holds, and refuses one that does not",
-        "never counts another tenant\\'s conversations"
-      ],
-      "caseCount": 6,
-      "touchesPaths": [
-        "/ai/reports/usage-summary"
-      ],
-      "touchesRoles": [
-        "owner",
-        "advisor",
-        "technician"
       ]
     },
     {
