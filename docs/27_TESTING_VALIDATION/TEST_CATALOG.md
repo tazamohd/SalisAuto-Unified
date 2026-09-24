@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-23
 
-252 spec files containing 2654 test cases.
+253 spec files containing 2657 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 175 | 1529 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 176 | 1532 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 228 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 56 | 692 |
-| app | 153 | 1585 |
+| app | 154 | 1588 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -141,6 +141,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/technician-leaderboards.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/technician-management.test.tsx` | UNIT_OR_API | 4 | owner |
 | `app/tests/component/technician-my-jobs.test.tsx` | UNIT_OR_API | 2 | technician |
+| `app/tests/component/technician-portal-guides.test.tsx` | UNIT_OR_API | 3 | technician |
 | `app/tests/component/Tooltip.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/training-lms.test.tsx` | UNIT_OR_API | 6 | hr, technician |
 | `app/tests/component/voice-screens.test.tsx` | UNIT_OR_API | 4 | owner |
