@@ -5700,4 +5700,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Search quotations": "بحث في عروض الأسعار",
   "Loading quotations...": "جارٍ تحميل عروض الأسعار...",
   "Quotations received from the network appear here.": "تظهر هنا عروض الأسعار الواردة من الشبكة.",
+  // ── Technician Portal Guides real wiring (BLK-013, 2026-09) ────────────────
+  "No repair guides match": "لا توجد أدلة إصلاح مطابقة",
+  "Try a shorter term or a different vehicle.": "جرّب مصطلحًا أقصر أو مركبة مختلفة.",
 }

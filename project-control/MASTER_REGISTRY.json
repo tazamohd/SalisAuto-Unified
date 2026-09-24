@@ -12,13 +12,13 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 124,
-    "dataBacked": 186,
+    "noBackend": 123,
+    "dataBacked": 187,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 214,
-    "hasErrorState": 174,
+    "hasLoadingState": 215,
+    "hasErrorState": 175,
     "hasEmptyState": 275,
     "tabletVerified": 4,
     "arabicVerified": 121,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 165,
+    "crudRead": 166,
     "crudUpdate": 40,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -21790,16 +21790,18 @@
       "responsive": "PARTIAL",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "kbProcedures"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21826,7 +21828,6 @@
       "flags": [
         "TABLET_MISSING",
         "ARABIC_MISSING",
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
