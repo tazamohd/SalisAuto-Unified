@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-24
 
-259 spec files containing 2677 test cases.
+260 spec files containing 2679 test cases.
 
 ## What this document claims, and what it does not
 
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 57 | 699 |
-| app | 159 | 1601 |
+| app | 160 | 1603 |
 | browser | 43 | 377 |
 
 ## Suites
