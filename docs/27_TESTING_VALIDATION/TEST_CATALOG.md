@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-24
 
-259 spec files containing 2677 test cases.
+260 spec files containing 2679 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 182 | 1552 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
-| INVENTORY_INTEGRITY | 13 | 197 | Stock movement, reservation, procurement receipt arithmetic |
+| INVENTORY_INTEGRITY | 14 | 199 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 228 | Permission grants, tenant isolation, segregation of duties, session handling |
 | FINANCIAL_INTEGRITY | 12 | 195 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 3 | 182 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 57 | 699 |
-| app | 159 | 1601 |
+| app | 160 | 1603 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -102,12 +102,12 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/compliance-tax-screens.test.tsx` | UNIT_OR_API | 19 | accountant, owner, superadmin, manager, test, technician, frontdesk, parts, advisor, qc, hr, customer, supplier |
 | `app/tests/component/Accordion.test.tsx` | UNIT_OR_API | 11 | — |
 | `app/tests/component/Badge.test.tsx` | UNIT_OR_API | 6 | — |
-| `app/tests/component/bank-account-management.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/Charts.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/Checklist.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/Chip.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/CodeInput.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/component/cost-centers.test.tsx` | UNIT_OR_API | 2 | accountant |
 | `app/tests/component/crm-calendar-feedback.test.tsx` | UNIT_OR_API | 10 | owner |
 | `app/tests/component/crm-campaign-send.test.tsx` | UNIT_OR_API | 3 | owner, technician |
 | `app/tests/component/crm-customers.test.tsx` | UNIT_OR_API | 12 | owner, technician, advisor |
@@ -126,6 +126,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Drawer.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/Form.test.tsx` | UNIT_OR_API | 17 | — |
 | `app/tests/component/internal-warehouse.test.tsx` | UNIT_OR_API | 6 | parts, technician |
+| `app/tests/component/inventory-management.test.tsx` | INVENTORY_INTEGRITY | 2 | owner |
 | `app/tests/component/Modal.test.tsx` | UNIT_OR_API | 12 | — |
 | `app/tests/component/multi-location-dashboard.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/notification-center.test.tsx` | UNIT_OR_API | 4 | advisor, supplier |

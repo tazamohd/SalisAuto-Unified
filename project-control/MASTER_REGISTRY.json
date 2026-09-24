@@ -12,16 +12,16 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 119,
-    "dataBacked": 191,
+    "noBackend": 118,
+    "dataBacked": 192,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 219,
-    "hasErrorState": 179,
+    "hasLoadingState": 220,
+    "hasErrorState": 180,
     "hasEmptyState": 275,
     "tabletVerified": 4,
-    "arabicVerified": 120,
+    "arabicVerified": 119,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 169,
+    "crudRead": 170,
     "crudUpdate": 40,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -19221,16 +19221,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "parts"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19256,7 +19258,6 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25283,18 +25284,16 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "PARTIAL",
-      "loadingState": "DONE",
+      "loadingState": "MISSING",
       "emptyState": "DONE",
-      "errorState": "DONE",
+      "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "bankStatements"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -25320,6 +25319,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
+        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25741,18 +25741,20 @@
       "tablet": "MISSING",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
-      "arabic": "VERIFIED",
+      "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "departments"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25778,7 +25780,7 @@
       "evidence": [],
       "flags": [
         "TABLET_MISSING",
-        "NO_BACKEND",
+        "ARABIC_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
