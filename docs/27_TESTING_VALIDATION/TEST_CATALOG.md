@@ -127,6 +127,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/Form.test.tsx` | UNIT_OR_API | 17 | — |
 | `app/tests/component/internal-warehouse.test.tsx` | UNIT_OR_API | 6 | parts, technician |
 | `app/tests/component/Modal.test.tsx` | UNIT_OR_API | 12 | — |
+| `app/tests/component/multi-location-dashboard.test.tsx` | UNIT_OR_API | 2 | owner |
 | `app/tests/component/notification-center.test.tsx` | UNIT_OR_API | 4 | advisor, supplier |
 | `app/tests/component/notifications-list.test.tsx` | UNIT_OR_API | 4 | advisor, supplier |
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
