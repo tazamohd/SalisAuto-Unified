@@ -3913,8 +3913,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "NO_BACKEND"
+      "ARABIC_MISSING"
     ],
     "inNav": true,
     "designSource": "project/Subscription.dc.html",

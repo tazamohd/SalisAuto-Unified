@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-23",
+  "generatedAt": "2026-09-24",
   "totals": {
     "capabilities": 436,
     "product": 381,
@@ -10,13 +10,13 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 123,
-    "dataBacked": 187,
+    "noBackend": 122,
+    "dataBacked": 188,
     "e2eCovered": 436,
     "contentAsserted": 436,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 215,
-    "hasErrorState": 175,
+    "hasLoadingState": 216,
+    "hasErrorState": 176,
     "hasEmptyState": 275,
     "tabletVerified": 4,
     "arabicVerified": 121,
@@ -49,7 +49,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 316,
-      "dataBacked": 171
+      "dataBacked": 172
     },
     "call-center": {
       "total": 2,
@@ -123,7 +123,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 26,
-      "dataBacked": 13
+      "dataBacked": 14
     },
     "ai": {
       "total": 14,
@@ -237,7 +237,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 6,
-      "dataBacked": 2
+      "dataBacked": 3
     },
     "ai": {
       "total": 14,
