@@ -83,7 +83,7 @@ export function GoogleMyBusiness() {
               }
             />
             <p className="mt-1 text-xs text-body">{r.text}</p>
-            <p className="mt-1 text-[11px] text-muted">{r.date}</p>
+            <p className="mt-1 text-[11px] text-muted">{t(r.date)}</p>
           </MobileCard>
         ))}
       </div>
@@ -109,7 +109,7 @@ export function GoogleMyBusiness() {
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-medium text-heading">{r.author}</span>
                   <StarRating rating={r.rating} />
-                  <span className="text-xs text-muted">{r.date}</span>
+                  <span className="text-xs text-muted">{t(r.date)}</span>
                 </div>
                 <p className="mt-1 text-sm text-body">{r.text}</p>
               </div>

@@ -98,15 +98,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Inventory | `/inventory` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
+| F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
+| F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

@@ -101,7 +101,7 @@ export function PublicGettingStarted() {
               <tr key={row.channel} className="border-b border-default last:border-0">
                 <td className="p-3 font-medium text-heading">{t(row.channel)}</td>
                 <td className="p-3">
-                  <Link to={row.to ?? row.href ?? '/public-portal/contact'} dir="ltr" className="text-salis-blue no-underline hover:underline">
+                  <Link to={row.to ?? row.href ?? '/public-portal/contact'} dir="ltr" translate="no" className="text-salis-blue no-underline hover:underline">
                     {row.where}
                   </Link>
                 </td>

@@ -50,7 +50,7 @@ function FieldGap() {
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       <span>
         {t('Not recorded in this dataset')}: {t('Last Sync')}, {t('Records')}. {t('Endpoint')}:{' '}
-        <span dir="ltr" className="font-mono">
+        <span dir="ltr" translate="no" className="font-mono">
           GET /diagnostics/integrations
         </span>
       </span>
@@ -90,7 +90,7 @@ export function OEMIntegrations() {
         </span>
       ),
     },
-    { header: 'Licence', cell: (tool) => <span className="text-muted">{tool.licence}</span> },
+    { header: 'Licence', cell: (tool) => <span className="text-muted">{t(tool.licence)}</span> },
     {
       header: 'Expires',
       cell: (tool) => (
@@ -130,7 +130,7 @@ export function OEMIntegrations() {
           />
           <MobileCardRow label={t('Protocol')} value={tool.protocol} />
           <MobileCardRow label={t('Coverage')} value={tool.vehicles.toLocaleString('en-US')} />
-          <MobileCardRow label={t('Licence')} value={tool.licence} />
+          <MobileCardRow label={t('Licence')} value={t(tool.licence)} />
           <MobileCardRow label={t('Expires')} value={tool.expires} />
         </>
       )}

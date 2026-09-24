@@ -225,32 +225,32 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-Appointments | `/appointments` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-HealthCheckReport | `/customer-portal/health-check-report` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-CustomerApproval | `/customer-approval` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-DiagnosticReport | `/diagnostic-report` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-EstimateDetail | `/estimate-detail` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Estimates | `/estimates` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-JobCardDetail | `/job-card-detail` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-JobCards | `/job-cards` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | — | PARTIAL | yes |
+| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | — | verified | yes |
+| D-Appointments | `/appointments` | app | yes | yes | yes | yes | verified | yes |
+| D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
+| D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | verified | yes |
+| D-HealthCheckReport | `/customer-portal/health-check-report` | app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApproval | `/customer-approval` | app | yes | yes | yes | yes | verified | yes |
+| D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
+| D-DiagnosticReport | `/diagnostic-report` | app | yes | yes | yes | yes | verified | yes |
+| D-EstimateDetail | `/estimate-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-Estimates | `/estimates` | app | yes | yes | yes | yes | verified | yes |
+| D-JobCardDetail | `/job-card-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
+| D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
+| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | — | verified | yes |
 | D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | — | yes | verified | yes |
-| D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
+| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopSignature | `/workshop-signature` | app | yes | — | — | — | verified | yes |
-| F-015 | `/workshop-calendar` | app | yes | yes | yes | — | PARTIAL | yes |
-| F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-102 | `/technician-mobile` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-104 | `/technician-app-jobs` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | PARTIAL | yes |
+| F-015 | `/workshop-calendar` | app | yes | yes | yes | — | verified | yes |
+| F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | verified | yes |
+| F-102 | `/technician-mobile` | app | yes | yes | yes | yes | verified | yes |
+| F-104 | `/technician-app-jobs` | app | yes | yes | yes | yes | verified | yes |
+| F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

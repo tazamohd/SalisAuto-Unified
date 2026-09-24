@@ -58,17 +58,17 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-BIDashboard | `/bidashboard` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-CustomReports | `/custom-reports` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-ExecutiveReports | `/executive-reports` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-InsuranceReports | `/insurance-reports` | app | yes | yes | — | yes | PARTIAL | yes |
-| D-InventoryReports | `/inventory-reports` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-LoanReports | `/loan-reports` | app | yes | yes | — | yes | PARTIAL | yes |
-| D-OperationalReports | `/operational-reports` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-Reports | `/reports` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | — | PARTIAL | yes |
+| D-BIDashboard | `/bidashboard` | app | yes | yes | yes | — | verified | yes |
+| D-CustomReports | `/custom-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-ExecutiveReports | `/executive-reports` | app | yes | yes | yes | — | verified | yes |
+| D-InsuranceReports | `/insurance-reports` | app | yes | yes | — | yes | verified | yes |
+| D-InventoryReports | `/inventory-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-LoanReports | `/loan-reports` | app | yes | yes | — | yes | verified | yes |
+| D-OperationalReports | `/operational-reports` | app | yes | yes | yes | — | verified | yes |
+| D-Reports | `/reports` | app | yes | yes | yes | yes | verified | yes |
+| D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | verified | yes |
+| D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | — | verified | yes |
 
 ## Known gaps in this domain
 

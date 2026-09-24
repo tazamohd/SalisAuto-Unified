@@ -66,7 +66,7 @@ function TotalsNote() {
           {t(
             'The review count and the average rating cover every review, so they need a server aggregate this build has no API for:',
           )}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">crm/reports/feedback-summary</span>
+          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">crm/reports/feedback-summary</span>
           {'. '}
           {t('The reviews below are real; they are one page of them, not every one.')}
         </p>

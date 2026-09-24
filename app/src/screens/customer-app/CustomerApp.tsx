@@ -178,7 +178,7 @@ export function CustomerAppGarage() {
           <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
             <span dir="ltr">{vehicle.mileage}</span>
             <span>
-              {t('Last Service')}: {vehicle.last}
+              {t('Last Service')}: {t(vehicle.last)}
             </span>
           </div>
         </div>
@@ -213,7 +213,7 @@ export function CustomerAppAppointments() {
           key={`${appointment.plate}-${index}`}
           icon="Calendar"
           title={t(appointment.svc)}
-          subtitle={`${appointment.time} · ${appointment.veh}`}
+          subtitle={`${t(appointment.time)} · ${appointment.veh}`}
           trailing={
             <Badge
               background={

@@ -5,9 +5,9 @@
 | Document ID | SA-ENG-I18N-001 |
 | Type | Normative |
 | Owner | 19 Arabic & RTL (facts) / 24 Documentation (structure) |
-| Source of truth | `app/scripts/check-i18n.mjs`, `app/scripts/check-logical-css.mjs`, `app/src/data/generated/ar.ts` |
+| Source of truth | `app/scripts/check-i18n.mjs`, `app/scripts/audit-arabic.mjs`, `app/scripts/check-logical-css.mjs`, `app/src/data/generated/ar.ts`, `app/src/lib/format.ts` |
 | Generated | No |
-| Last verified | 2026-09-05 against `7d83317a` |
+| Last verified | 2026-09-24 — every product route clean in Arabic, desktop and 390px, all 15 roles |
 
 Related: [Design System](components.md) · [Accessibility audit (archived)](99_ARCHIVE/A11Y_AUDIT.md) · [Handoff I18N spec](../project/handoff/I18N.md)
 
@@ -24,7 +24,10 @@ are enforced by a gate rather than by review habit:
 2. Any physical-direction CSS utility mirrors wrong instead of breaking
    loudly.
 
-Both failure modes are silent, which is why both have a static check.
+Both failure modes are silent, which is why both have a check. The first has
+two: a static one for literal keys, and a runtime one that renders every route
+in Arabic, because most English reaches `t()` through a variable no static
+scan can follow.
 
 ---
 
@@ -33,22 +36,47 @@ Both failure modes are silent, which is why both have a static check.
 `t` is provided by `PreferencesProvider` and resolves:
 
 ```
-rtl ? (LOOKUP[source] ?? source) : source
+rtl ? (LOOKUP[source] ?? fallback(source)) : source
 ```
 
 The English literal is the key. There is no key namespace and no `en.json` —
 English is the source text.
 
-`LOOKUP` is the union of two files:
+`LOOKUP` is the union of three files, later ones winning:
 
 | File | Maintained by | Purpose |
 |------|---------------|---------|
 | `app/src/data/generated/ar.ts` | generator | Bulk dictionary |
-| `app/src/data/ar-overrides.ts` | hand | Corrections and terms the generator gets wrong |
+| `app/src/data/ar-supplement.ts` | hand | Keys that reach `t()` by variable — a definition's title, a nav label, a status from a row — and literal props handed to components that translate them (`<Field label="…">`) |
+| `app/src/data/ar-overrides.ts` | hand | Literal `t('…')` keys, and corrections the generator gets wrong |
 
 An override wins. When a generated translation is wrong, fix it in the
 overrides file — editing the generated file loses the change on the next
-regeneration.
+regeneration. The three are lazy chunks: an English session downloads none.
+
+### What `t()` does on a miss
+
+Many values are not keys and never will be. In Arabic, a miss tries, in order:
+
+1. **A date, time, duration or relative time** — `Jul 15, 2026`, `9:00 AM`,
+   `3 days ago`, `28 min`, `15d 3h` — re-rendered in Arabic by
+   `localizeLabel` (`app/src/lib/format.ts`).
+2. **A quantity whose unit is a key** — `85 tons` keeps its number and
+   translates the unit.
+3. Otherwise the source, unchanged. Record data — a name, a plate — lands here,
+   and that is correct.
+
+So `t(row.due)` is the right way to show a fixture date, and a bare string cell
+in `DataTable`, `MobileCardRow` or the feature kit is passed through `t()` by the
+component (a `code` column never is).
+
+### Components translate their text props
+
+`PageHeader`, `FeatureHeader`, `Section`, `MobilePageHeader`, `MobileCardHeader`,
+`MobileCardRow`, `StatCard`, `DataTable` (caption, headers), `Field`, `Modal`,
+`EmptyState`, `TabList` and the rest call `t()` on the strings they are given.
+Pass the English; passing `t('…')` as well is harmless (`t()` of Arabic returns
+it unchanged).
 
 ---
 
@@ -62,12 +90,61 @@ fails on anything left uncovered.
 cd app && npm run check-i18n
 ```
 
+It applies the same rule to **literal text props** — `label`, `title`,
+`subtitle`, `caption`, `hint`, `placeholder`, `description`, `aria-label`,
+`alt`, `confirmLabel`, `emptyText`, `heading` — because the shared components
+translate them, and much of that copy lives in modals no crawl opens. A literal
+on a raw HTML element (`<input placeholder="…">`) fails outright: nothing
+translates it.
+
 ### Dynamic call sites
 
 `t(variable)`, `t(a ?? 'b')`, `` t(`x${y}`) `` and `t('a' + b)` cannot be
 resolved statically. The gate **skips and counts** them rather than silently
-dropping them, so the residual, unverifiable gap stays visible in the output.
-A rising skip count is a regression even when the gate passes.
+dropping them. What they resolve to is checked at runtime by the audit below,
+which is why the skip count may grow: a value newly passed through `t()` is a
+value newly translated, and the audit fails if it has no Arabic.
+
+### Never build a sentence from English parts
+
+`` `Reject ${noun}?` `` has no key and never can. Write the whole sentence per
+case (`ApprovalInbox`'s `KIND_REJECT_TITLE`), or keep the identifier out of the
+sentence.
+
+---
+
+## 3a. The runtime Arabic audit
+
+`npm run audit-arabic` (in `app/`, against `vite preview` on 4173) loads every
+registry route with the app in Arabic and fails on any English left on screen:
+
+- **misses** — strings that reached `t()` with no entry, reported by
+  PreferencesProvider's `__salisI18nMisses` hook. Fix: a dictionary line.
+- **leaks** — Latin text in the DOM, and in `placeholder`, `aria-label`,
+  `title` and `alt`. Fix: at the render site.
+
+```bash
+cd app && npm run build && npx vite preview --port 4173 &
+npm run audit-arabic                     # 1440px, owner
+npm run audit-arabic -- --mobile         # 390px card layouts
+npm run audit-arabic -- --role customer  # any of the 15 roles
+```
+
+CI runs desktop and mobile. Exempt, because translating it would be wrong:
+brand and third-party product names, demo record data (people, vehicles,
+companies, catalogue parts, user-written text), identifiers, and data shapes
+(codes, amounts, emails, readings in SI units). The terms live in
+`app/scripts/arabic-audit-allow.json`, grouped with a reason each; the shapes
+in `app/scripts/lib/arabic-exempt.mjs`, which `check-i18n` shares so both gates
+mean the same thing by "fully Arabic". UI copy never goes in the allowlist.
+
+Identifiers inside prose — a collection or endpoint named in a gap notice — go
+through `EndpointRef`, which keeps the path Latin and `translate="no"` and
+translates any explanation after it.
+
+The registry reads this step from the workflow: every non-reference route is
+`arabic: VERIFIED` while CI runs the audit, and the claim disappears if the
+step is removed.
 
 ---
 
@@ -99,7 +176,10 @@ justification at the call site.
 
 - **Numerals.** Western Arabic numerals throughout. Do not switch to
   Eastern Arabic numerals per-surface.
-- **Dates and currency.** Formatted through shared helpers, never inline.
+- **Dates and currency.** Formatted through `app/src/lib/format.ts`, never
+  inline: `formatDate` / `formatTime` with the reader's language. Arabic is
+  `ar-SA-u-ca-gregory-nu-latn` — spelled out, because bare `ar-SA` means
+  Eastern digits and, in Chromium, the Hijri calendar.
 - **Mixed-direction strings.** A VIN, plate, part code or invoice number
   embedded in Arabic prose needs isolation so it does not reorder.
 - **Translated `aria-label`s.** An accessible name in English inside an Arabic
@@ -139,4 +219,9 @@ verification at the widths in
 - Server-side messages (including every `error.message` in
   [Error Handling](ERROR_HANDLING.md)) are English-only. Arabic presentation of
   API errors is currently a client responsibility with no gate.
-- The dynamic-`t` skip count has no ratchet; it can grow without failing CI.
+- The runtime audit sees what renders on first paint. Copy inside a dialog,
+  menu or toast is covered only statically — by `check-i18n`'s literal-key and
+  text-prop rules — not by a browser.
+- Demo record data stays as the fixtures wrote it. The generated dictionary
+  carries Arabic for some demo names and parts, so those read Arabic where they
+  pass through `t()` and Latin where a screen renders them raw.

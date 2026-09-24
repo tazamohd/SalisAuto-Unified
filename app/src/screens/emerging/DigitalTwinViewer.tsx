@@ -109,7 +109,7 @@ export function DigitalTwinViewer() {
               <MobileCardHeader title={row.name} trailing={<Badge background={bg} color={fg}>{t(row.status)}</Badge>} />
               <MobileCardRow label={t('Type')}>{t(row.type)}</MobileCardRow>
               <MobileCardRow label={t('Sensors')}>{row.sensors}</MobileCardRow>
-              <MobileCardRow label={t('Last Sync')}>{row.lastSync}</MobileCardRow>
+              <MobileCardRow label={t('Last Sync')}>{t(row.lastSync)}</MobileCardRow>
             </>
           )
         }}

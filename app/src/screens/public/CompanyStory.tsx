@@ -106,7 +106,7 @@ export function PublicCompanyStory() {
           <div key={chapter.year} className="flex gap-4 rounded-2xl border border-default bg-card p-5">
             <div dir="ltr" className="flex w-14 flex-shrink-0 flex-col items-center border-e border-default pe-4 text-center">
               <span className="font-display text-xl font-black text-salis-blue">{chapter.year}</span>
-              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">{chapter.status}</span>
+              <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">{t(chapter.status)}</span>
             </div>
             <div>
               <h3 className="m-0 text-sm font-bold text-heading">{chapter.headline}</h3>

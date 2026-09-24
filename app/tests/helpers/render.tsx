@@ -8,6 +8,16 @@ import { ModalProvider } from '@/components/ui/Modal'
 import { ToastProvider } from '@/components/ui/Toast'
 import { STORAGE_KEYS } from '@/lib/storage'
 import type { Language, RoleId } from '@/data/types'
+import { AR } from '@/data/generated/ar'
+import { AR_SUPPLEMENT } from '@/data/ar-supplement'
+import { AR_OVERRIDES } from '@/data/ar-overrides'
+
+/** What `t()` renders for `source` in Arabic: the same merge, in the same
+ *  order, as PreferencesProvider. For asserting on a value that reaches the
+ *  screen through a dictionary — a status, a catalogue part, a demo name. */
+export function arabic(source: string): string {
+  return AR_OVERRIDES[source] ?? AR_SUPPLEMENT[source] ?? AR[source] ?? source
+}
 
 /** The provider stack from `App.tsx`, minus the router which tests supply as a
  *  `MemoryRouter` so navigation is observable.

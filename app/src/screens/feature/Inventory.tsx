@@ -1237,7 +1237,7 @@ function MovementHistory({
   const shownBalances = new Map(rows.map((row, index) => [row.id, balances[index] ?? 0]))
 
   const columns: Column<MovementRow>[] = [
-    { header: 'When', cell: (row) => <DateCell value={row.createdAt} />, code: true },
+    { header: 'When', cell: (row) => <DateCell value={t(row.createdAt)} />, code: true },
     {
       header: 'Movement',
       cell: (row) => (
@@ -1296,7 +1296,7 @@ function MovementHistory({
               }
             />
             <MobileCardRow label={t('When')}>
-              <DateCell value={row.createdAt} />
+              <DateCell value={t(row.createdAt)} />
             </MobileCardRow>
             <MobileCardRow label={t('On Hand After')}>
               <Qty value={shownBalances.get(row.id) ?? null} />

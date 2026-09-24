@@ -159,20 +159,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-Departments | `/departments` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Technicians | `/technicians` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-Departments | `/departments` | app | yes | yes | yes | yes | verified | yes |
+| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | — | verified | yes |
+| D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | verified | yes |
+| D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
-| F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-134 | `/productivity-tracker` | app | yes | yes | yes | — | PARTIAL | yes |
-| F-135 | `/hr-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-136 | `/staff-directory` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-139 | `/timesheet-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-140 | `/timeclock-payroll` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-141 | `/payroll-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-142 | `/leave-requests` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-143 | `/training-lms` | app | yes | yes | yes | yes | PARTIAL | yes |
+| F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
+| F-134 | `/productivity-tracker` | app | yes | yes | yes | — | verified | yes |
+| F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
+| F-136 | `/staff-directory` | app | yes | yes | yes | yes | verified | yes |
+| F-139 | `/timesheet-management` | app | yes | yes | yes | yes | verified | yes |
+| F-140 | `/timeclock-payroll` | app | yes | yes | yes | yes | verified | yes |
+| F-141 | `/payroll-management` | app | yes | yes | yes | yes | verified | yes |
+| F-142 | `/leave-requests` | app | yes | yes | yes | yes | verified | yes |
+| F-143 | `/training-lms` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

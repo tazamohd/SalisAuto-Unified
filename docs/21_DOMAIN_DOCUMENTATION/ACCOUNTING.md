@@ -138,15 +138,15 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-BankReconciliation | `/bank-reconciliation` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-ChartOfAccounts | `/chart-of-accounts` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Expenses | `/expenses` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | — | PARTIAL | yes |
-| D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-169 | `/warranty-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-171 | `/insurance-claims` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-BankReconciliation | `/bank-reconciliation` | app | yes | yes | yes | yes | verified | yes |
+| D-ChartOfAccounts | `/chart-of-accounts` | app | yes | yes | yes | yes | verified | yes |
+| D-Expenses | `/expenses` | app | yes | yes | yes | yes | verified | yes |
+| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | — | verified | yes |
+| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | — | verified | yes |
+| D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
+| D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
+| F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
+| F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
 | F-183 | `/zatca-settings` | app | yes | yes | yes | — | verified | yes |
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-185 | `/zakat-settings` | app | yes | yes | yes | — | verified | yes |

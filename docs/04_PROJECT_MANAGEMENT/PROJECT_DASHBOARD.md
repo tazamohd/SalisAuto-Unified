@@ -27,13 +27,13 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Reading design fixtures | 0 of 436 | `STATUS.json` |
 | End-to-end covered | 436 of 436 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 119 of 436 | `STATUS.json` |
+| Arabic verified | 408 of 436 | `STATUS.json` |
 | Tablet verified | 4 of 436 | `STATUS.json` |
 | API endpoints | 540 | the route files |
-| Test cases | 2692 | the spec files |
+| Test cases | 2711 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
-| Unresolved findings | 0 of 47 | `FINDINGS.json` |
+| Unresolved findings | 0 of 48 | `FINDINGS.json` |
 | Release gates passing | 4 of 14 | `RELEASE_GATES.json` |
 
 ## The one number that matters most

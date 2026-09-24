@@ -86,7 +86,7 @@ export function TaskManagement() {
               <p className="text-sm font-medium text-heading">{task.title}</p>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span>{task.assigned || t('Unassigned')}</span>
-                {task.due ? <span>{task.due}</span> : null}
+                {task.due ? <span>{t(task.due)}</span> : null}
               </div>
               <Badge background={style.bg} color={style.fg}>
                 {t(PRIORITY_LABEL[task.priority] ?? task.priority)}

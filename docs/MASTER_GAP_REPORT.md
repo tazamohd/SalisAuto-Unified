@@ -14,11 +14,11 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | Flag | Count | Meaning |
 |---|---|---|
-| ARABIC_MISSING | 317 | Arabic not certified: an untranslated key, or keys built dynamically |
 | TABLET_MISSING | 307 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | NO_RBAC_MODULE | 166 | no RBAC module maps to this screen |
 | NO_BACKEND | 116 | shows the honest gap state: no collection exists yet for it to read |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
+| ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | DUPLICATE | 2 | two entries claim one route |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |

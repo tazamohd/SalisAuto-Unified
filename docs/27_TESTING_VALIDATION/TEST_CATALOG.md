@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-24
 
-263 spec files containing 2692 test cases.
+266 spec files containing 2711 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 185 | 1565 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 188 | 1584 | Handler behaviour, repository seam, presentation |
 | E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 14 | 199 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 228 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 58 | 705 |
-| app | 162 | 1610 |
+| app | 165 | 1629 |
 | browser | 43 | 377 |
 
 ## Suites
@@ -188,6 +188,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/hr-staff-directory.test.tsx` | UNIT_OR_API | 5 | hr, manager |
 | `app/tests/hr-timesheets.test.tsx` | UNIT_OR_API | 2 | hr |
 | `app/tests/i18n-dictionary-load.test.tsx` | UNIT_OR_API | 3 | — |
+| `app/tests/i18n-supplement.test.ts` | UNIT_OR_API | 5 | — |
+| `app/tests/i18n-t-fallbacks.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/insurance-api.test.ts` | UNIT_OR_API | 10 | — |
 | `app/tests/insurance-workspace-fixture.test.tsx` | UNIT_OR_API | 4 | accountant |
 | `app/tests/insurance-workspace-live.test.tsx` | UNIT_OR_API | 10 | accountant, advisor |
@@ -235,6 +237,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/crm-api.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/dashboard-metrics.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 13 | owner, advisor, technician, accountant |
+| `app/tests/unit/format.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/generated-tables.test.ts` | UNIT_OR_API | 42 | owner |
 | `app/tests/unit/money.test.ts` | FINANCIAL_INTEGRITY | 19 | — |
 | `app/tests/unit/page-size-parity.test.ts` | UNIT_OR_API | 3 | — |

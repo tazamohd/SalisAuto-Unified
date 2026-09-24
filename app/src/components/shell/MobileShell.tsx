@@ -115,6 +115,7 @@ export function MobileCardHeader({
   code?: boolean
   trailing?: ReactNode
 }) {
+  const { t } = usePreferences()
   return (
     <div className="flex items-center justify-between gap-2">
       {leading ?? (
@@ -124,7 +125,7 @@ export function MobileCardHeader({
             'font-semibold text-heading ' + (code ? 'font-mono text-[13px]' : 'text-sm')
           }
         >
-          {title}
+          {title && !code ? t(title) : title}
         </span>
       )}
       {trailing}
@@ -143,10 +144,12 @@ export function MobileCardRow({
   value?: ReactNode
   children?: ReactNode
 }) {
+  const { t } = usePreferences()
+  const body = value ?? children
   return (
     <div className="flex items-center justify-between gap-2 text-[13px] text-body">
-      {label ? <span className="text-muted">{label}</span> : null}
-      <span className="min-w-0 truncate">{value ?? children}</span>
+      {label ? <span className="text-muted">{t(label)}</span> : null}
+      <span className="min-w-0 truncate">{typeof body === 'string' ? t(body) : body}</span>
     </div>
   )
 }
@@ -169,14 +172,15 @@ export function MobilePageHeader({
   subtitle?: ReactNode
   actions?: ReactNode
 }) {
+  const { t } = usePreferences()
   return (
     <div className="flex items-center gap-2.5">
       <div className="flex rounded-lg bg-salis-gradient p-2.5 text-white shadow-[0_12px_20px_-6px_rgba(10,94,215,.3)]">
         <Icon name={icon} size={20} />
       </div>
       <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-xl font-black text-heading">{title}</h1>
-        {subtitle ? <p className="truncate text-xs text-muted">{subtitle}</p> : null}
+        <h1 className="truncate font-display text-xl font-black text-heading">{t(title)}</h1>
+        {subtitle ? <p className="truncate text-xs text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p> : null}
       </div>
       {actions}
     </div>

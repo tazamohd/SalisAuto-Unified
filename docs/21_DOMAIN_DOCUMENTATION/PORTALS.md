@@ -62,17 +62,17 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | PARTIAL | yes |
-| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | — | PARTIAL | yes |
-| D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | PARTIAL | yes |
-| D-Native.Android | `/native/android` | native | **mock** | — | — | — | PARTIAL | yes |
-| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | PARTIAL | yes |
-| D-ProcurementPortal | `/procurement-portal` | portal | yes | yes | yes | yes | PARTIAL | yes |
-| D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | yes | yes | yes | yes | PARTIAL | yes |
-| D-SupplierPortal | `/supplier-portal` | portal | yes | yes | yes | yes | PARTIAL | yes |
-| D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | PARTIAL | yes |
-| D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | PARTIAL | yes |
-| D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | PARTIAL | yes |
+| D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
+| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | — | verified | yes |
+| D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
+| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
+| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
+| D-ProcurementPortal | `/procurement-portal` | portal | yes | yes | yes | yes | verified | yes |
+| D-ProcurementPortal.Requisitions | `/procurement-portal/requisitions` | portal | yes | yes | yes | yes | verified | yes |
+| D-SupplierPortal | `/supplier-portal` | portal | yes | yes | yes | yes | verified | yes |
+| D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | verified | yes |
+| D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
+| D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
