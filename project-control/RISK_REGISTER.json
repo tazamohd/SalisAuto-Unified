@@ -1,6 +1,6 @@
 {
   "note": "Risks to delivery, with an owner and a mitigation. A risk with no owner is a wish. Reviewed at each wave boundary.",
-  "updatedAt": "2026-09-18",
+  "updatedAt": "2026-09-25",
   "risks": [
     {
       "id": "R-01",
@@ -39,7 +39,7 @@
       "impact": "medium",
       "owner": "01",
       "status": "open",
-      "detail": "It carries the design bundle, 235 production screenshots, the RBAC matrix, the API contract and now the full execution plan — a detailed map of a commercial product's internals.",
+      "detail": "It carries the design bundle, 235 production screenshots, the RBAC matrix, the API contract and now the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. FINAL_VERIFICATION.md §7 recorded 'private' in error.",
       "mitigation": "Make it private. Costs nothing and changes nothing about the work."
     },
     {

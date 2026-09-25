@@ -152,7 +152,7 @@ rewritten against real numbers instead of static analysis.
 | | |
 |---|---|
 | Local working tree | `C:\Users\Salisco\OneDrive\Desktop\SalisAuto-Unified` |
-| Remote | `https://github.com/tazamohd/SalisAuto-Unified` (private) |
+| Remote | `https://github.com/tazamohd/SalisAuto-Unified` (public as of 2026-09-25; see `project-control/RISK_REGISTER.json` R-04) |
 | Default branch | `main` |
 | Nested repositories | none — verified |
 | Source trees | `OneDrive\Desktop\SlClNe`, `C:\Users\Salisco\SlClNe`, `C:\Users\Salisco\SALIS-GMS` all untouched |
