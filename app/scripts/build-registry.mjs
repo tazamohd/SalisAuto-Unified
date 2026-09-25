@@ -1720,13 +1720,56 @@ outputs.push(write(path.join(CONTROL, 'STATUS.json'), JSON.stringify({
   generatedAt: stamp, totals, bySurface, byDomain, byModule,
 }, null, 2) + '\n'))
 
+/** unit, component and api were written as `present: false` from the W1 plan
+ *  ("W1 — Agent 07") and never measured again, so the register went on
+ *  denying a vitest suite of several thousand cases and a server suite that
+ *  runs every route against PostgreSQL with FORCE RLS. Measure them instead:
+ *  walk the same globs the vitest configs include (app `tests/**` for .ts and
+ *  .tsx, server `tests/**` for .ts) and count it()/test() call sites.
+ *
+ *  The count is static, deliberately. Running the suites here would make the
+ *  registry build take minutes and depend on a database; a static count is
+ *  deterministic (no timestamps, no run-time variance) so the "Registry is
+ *  current" CI diff stays stable. It under-reports it.each, which expands at
+ *  run time — the notes say so rather than pretending the numbers agree with
+ *  the runner's. */
+function vitestInventory(dir, pick) {
+  const files = []
+  ;(function walk(d) {
+    if (!fs.existsSync(d)) return
+    for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, f.name)
+      if (f.isDirectory()) { if (f.name !== 'node_modules') walk(p) }
+      else if (pick(f.name)) files.push(p)
+    }
+  })(dir)
+  const cases = files.reduce(
+    (n, p) => n + (read(p).match(/^\s*(?:it|test)(?:\.(?:skip|only|todo|fails|concurrent))?\s*\(/gm) ?? []).length,
+    0,
+  )
+  return { files: files.length, cases }
+}
+const appUnit = vitestInventory(path.join(APP, 'tests'), (n) => /\.test\.ts$/.test(n))
+const appComponent = vitestInventory(path.join(APP, 'tests'), (n) => /\.test\.tsx$/.test(n))
+const serverApi = vitestInventory(path.join(REPO, 'server', 'tests'), (n) => /\.test\.ts$/.test(n))
+
 outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
   generatedAt: stamp,
   suites: {
-    unit:        { runner: 'vitest',     present: false, covered: 0, of: entries.length, note: 'W1 — Agent 07' },
-    component:   { runner: 'vitest+RTL', present: false, covered: 0, of: entries.length, note: 'W1 — Agent 07' },
-    integration: { runner: 'vitest+MSW', present: false, covered: 0, of: entries.length, note: 'W1 — Agent 07' },
-    api:         { runner: 'supertest',  present: false, covered: 0, of: 0,              note: 'W1 — Agent 05' },
+    // covered/of are null for the three measured suites: they are counted per
+    // file and case, not mapped per capability (goldenPaths uses the same null
+    // for "not known" rather than a false zero).
+    unit:        { runner: 'vitest', present: appUnit.files > 0,
+                   files: appUnit.files, cases: appUnit.cases, covered: null, of: null,
+                   note: 'app/tests/**/*.test.ts. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null.' },
+    component:   { runner: 'vitest+RTL (jsdom)', present: appComponent.files > 0,
+                   files: appComponent.files, cases: appComponent.cases, covered: null, of: null,
+                   note: 'app/tests/**/*.test.tsx. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null.' },
+    integration: { runner: 'vitest+MSW', present: false, covered: 0, of: entries.length,
+                   note: 'No MSW layer. HTTP-seam tests stub fetch inside the unit/component files; the server suite (api) is the integration layer, against a real PostgreSQL with FORCE RLS.' },
+    api:         { runner: 'vitest+fastify.inject', present: serverApi.files > 0,
+                   files: serverApi.files, cases: serverApi.cases, covered: null, of: null,
+                   note: 'server/tests/**/*.test.ts against PostgreSQL with FORCE RLS. Endpoint-level linkage lives in the docs traceability matrix (tools/docs), not here.' },
     routeSmoke:  { runner: 'playwright', present: true,  covered: totals.e2eCovered, of: entries.length,
                    note: 'scripts/smoke.mjs — route checks parsed from the spec' },
     goldenPaths: goldenRun
