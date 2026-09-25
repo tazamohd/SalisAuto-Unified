@@ -79,6 +79,10 @@ const APP = join(ROOT, 'app')
 const CONTRACT = join(ROOT, 'packages', 'contract')
 const OUTPUT = join(HERE, 'RELEASE_GATES.json')
 
+/** The journey RB-14 cites as the UI half of its evidence. Named once so the
+ *  gate's prose and the record it reads cannot drift apart. */
+const INVOICE_GOLDEN_PATH = 'New customer to paid invoice'
+
 const ARGS = new Set(process.argv.slice(2))
 const SKIP_SUITE = ARGS.has('--skip-server-suite')
 const REPORT_ONLY = ARGS.has('--report-only')
@@ -590,10 +594,28 @@ function defectArtefacts() {
     for (const item of list) counts[item.severity] = (counts[item.severity] ?? 0) + 1
     return Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') || 'none'
   }
+  /* The ratified severity mapping, if a human has recorded one. Authored, not
+   * generated: it is the decision this checker refuses to make for itself. */
+  const ratified = readJson(join(HERE, 'SEVERITY_MAPPING.json'))
+  const mapping = ratified?.mapping && typeof ratified.mapping === 'object' ? ratified.mapping : null
+  const graded = mapping
+    ? Object.fromEntries(
+        Object.entries(mapping).map(([severity, grade]) => [
+          String(grade).toUpperCase(),
+          [...openBlockers, ...openFindings].filter(
+            (item) => String(item.severity).toUpperCase() === String(severity).toUpperCase(),
+          ),
+        ]),
+      )
+    : null
   return {
     ran: Boolean(blockers || findings),
     blockersFile: 'project-control/BLOCKERS.json',
     findingsFile: 'project-control/FINDINGS.json',
+    mappingFile: 'project-control/SEVERITY_MAPPING.json',
+    ratified,
+    mapping,
+    graded,
     openBlockers,
     openFindings,
     blockerSeverities: severities(openBlockers),
@@ -632,6 +654,25 @@ function restoreDrillEvidence() {
   ]
   const found = candidates.find((path) => existsSync(path)) ?? null
   return { found: found ? relative(ROOT, found) : null, searched: candidates.map((p) => relative(ROOT, p)) }
+}
+
+/** The tablet half of "layout quality", read rather than asserted.
+ *
+ *  This clause used to be the hardcoded sentence "BLK-008 (tablet 768-1024) is
+ *  a separate, still-open concern". BLK-008 has since closed and the sweep it
+ *  named now walks every registered capability at eight viewports in CI, so
+ *  the gate was reciting a stale blocker on every run — the same defect RB-14
+ *  carried, where a string literal stood in for a record this file could read. */
+function tabletLayoutNote() {
+  const open = (readJson(join(HERE, 'BLOCKERS.json'))?.blockers ?? [])
+    .find((b) => b.id === 'BLK-008')
+  if (open) return `BLK-008 (tablet 768-1024) is a separate, still-open concern, and`
+  const tablet = readJson(join(HERE, 'TEST_STATUS.json'))?.suites?.tablet
+  if (tablet?.present && tablet.covered) {
+    return `tablet width is covered separately and is not open — ${tablet.covered} of ${tablet.of} ` +
+      `capabilities are swept by e2e/tablet.spec.ts (BLK-008, closed), and`
+  }
+  return `tablet width is covered by a separate check, and`
 }
 
 /** Mobile coverage as the test-status file records it, plus the open mobile
@@ -724,16 +765,37 @@ async function main() {
     `CRITICAL→P1 — and record it, at which point this becomes checkable. Open blockers today: ` +
     `${defects.openBlockers.map((b) => `${b.id} (${b.severity})`).join(', ') || 'none'}.`
 
-  gate('RB-01', 'No P0 defect open', {
-    status: UNCHECKABLE,
-    evidence: defectReason('P0'),
-    checkedBy: 'no source of truth in repo',
-  })
-  gate('RB-02', 'No P1 defect open', {
-    status: UNCHECKABLE,
-    evidence: defectReason('P1'),
-    checkedBy: 'no source of truth in repo',
-  })
+  /* With a ratified mapping these two stop being undecidable. The mapping is a
+   * human's decision recorded in the repository, so the gate is no longer
+   * inventing a severity grade — it is applying one. A gate that can be decided
+   * must be decided, including when the answer is FAIL: the whole reason to
+   * ratify was to find out, and UNCHECKABLE was never the safer answer, only
+   * the quieter one. */
+  const defectGate = (id, title, level) => {
+    if (!defects.graded) {
+      gate(id, title, { status: UNCHECKABLE, evidence: defectReason(level), checkedBy: 'no source of truth in repo' })
+      return
+    }
+    const open = defects.graded[level] ?? []
+    const mapped = Object.entries(defects.mapping)
+      .filter(([, grade]) => String(grade).toUpperCase() === level)
+      .map(([severity]) => severity)
+    const basis =
+      `${defects.mappingFile} (ratified ${defects.ratified.ratifiedAt} by ${defects.ratified.ratifiedBy}) grades ` +
+      `${mapped.map((m) => `${m}\u2192${level}`).join(', ') || `nothing as ${level}`}, read across ` +
+      `${defects.blockersFile} (${defects.openBlockers.length} open: ${defects.blockerSeverities}) and ` +
+      `${defects.findingsFile} (${defects.openFindings.length} unresolved: ${defects.findingSeverities}). ` +
+      `A severity outside that mapping is ungraded, not cleared: this gate says nothing about it.`
+    gate(id, title, {
+      status: open.length ? FAIL : PASS,
+      evidence: open.length
+        ? `${open.length} open ${level} item(s): ${open.map((o) => `${o.id} (${o.severity}) ${o.title}`).join('; ')}. ${basis}`
+        : `No open item carries a severity this mapping grades ${level}. ${basis}`,
+      checkedBy: 'ratified severity mapping',
+    })
+  }
+  defectGate('RB-01', 'No P0 defect open', 'P0')
+  defectGate('RB-02', 'No P1 defect open', 'P1')
 
   /* ── 3 — golden paths ──────────────────────────────────────────────────── */
   if (golden.results) {
@@ -1068,9 +1130,9 @@ async function main() {
         evidence:
           `All ${phonePaths.length} phone- and kiosk-facing golden path(s) pass in the mobile project ` +
           `(390x840) of the Playwright suite, per ${golden.resultFile} (projects: ${ranProjects.join(', ')}). ` +
-          `Note this covers workflow completion at a phone viewport, not layout quality: BLK-008 ` +
-          `(tablet 768-1024) is a separate, still-open concern, and app/scripts/mobile-audit.mjs measures ` +
-          `horizontal overflow rather than whether a workflow finishes.`,
+          `Note this covers workflow completion at a phone viewport, not layout quality: ` +
+          `${tabletLayoutNote()} app/scripts/mobile-audit.mjs measures horizontal overflow rather than ` +
+          `whether a workflow finishes.`,
         checkedBy: 'playwright mobile project via the golden-path run record',
       })
     }
@@ -1087,6 +1149,25 @@ async function main() {
       { file: 'tests/finance-reports.test.ts', prefix: 'GET /invoices/summary ', min: 3 },
     ])
     if (result.status === PASS) {
+      /* Whether a browser has driven this flow is a fact in the golden-path
+       * record, so read it there. This clause used to be a hardcoded sentence
+       * asserting the path was UNWRITTEN. It stopped being true when the
+       * journey was written, and because this file regenerates itself the
+       * assertion came back on every run — the gate report reciting a stale
+       * prose claim is exactly the artefact this checker exists to replace,
+       * and a false "not proven" is no better than a false PASS. */
+      const uiRow = (Array.isArray(golden.results) ? golden.results : golden.results?.paths ?? [])
+        .find((row) => String(row.path ?? row.id) === INVOICE_GOLDEN_PATH)
+      const uiStatus = uiRow ? String(uiRow.status).toUpperCase() : null
+      const uiClause =
+        uiStatus === 'PASSING'
+          ? ` A browser has also driven it end to end: the "${INVOICE_GOLDEN_PATH}" golden path is ` +
+            `PASSING in ${golden.resultFile}.`
+          : uiStatus
+            ? ` It does not prove a person can drive that flow through the UI: the ` +
+              `"${INVOICE_GOLDEN_PATH}" golden path is ${uiStatus} in ${golden.resultFile} (RB-03).`
+            : ` Whether a person can drive that flow through the UI is undecided here: ` +
+              `${golden.resultFile} names no "${INVOICE_GOLDEN_PATH}" path (RB-03).`
       result.evidence +=
         ` The screens are wired to those endpoints and not to fixtures: ${invoiceScreens.dataBacked} of ` +
         `${invoiceScreens.total} core invoice/payment product screens are dataBacked in ` +
@@ -1094,10 +1175,8 @@ async function main() {
         `end to end at the API — draft to issue, issue locked against edit and against a second issue, ` +
         `payment refused above the balance and against an unissued or cancelled invoice, duplicate ` +
         `submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of ` +
-        `a balance where only one wins — and confirms the screens read it. It does not prove a person ` +
-        `can drive that flow through the UI: the "New customer to paid invoice" golden path is unwritten ` +
-        `(RB-03), so no browser has walked it.`
-      result.checkedBy = 'server-suite + registry'
+        `a balance where only one wins — and confirms the screens read it.` + uiClause
+      result.checkedBy = 'server-suite + registry + golden-path runner'
     }
     gate('RB-14', 'Invoice and payment workflows intact', result)
   }
