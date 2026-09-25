@@ -17,6 +17,14 @@ export const AR_OVERRIDES: Record<string, string> = {
   // ── Vehicle History real wiring (BLK-004 bucket G, 2026-09) ────────────────
   "More records exist than this page shows.": "توجد سجلات أخرى لا تظهر في هذه الصفحة.",
 
+  // ── Customer-approval OTP verdicts (S2-T10) ───────────────────────────────
+  "Send one-time code": "أرسل رمزًا لمرة واحدة",
+  "Attempts left": "المحاولات المتبقية",
+  "This code has expired. Send a new one.": "انتهت صلاحية هذا الرمز. أرسل رمزًا جديدًا.",
+  "Too many attempts. Send a new code.": "محاولات كثيرة جدًا. أرسل رمزًا جديدًا.",
+  "No code is pending for this estimate. Send a new one.": "لا يوجد رمز معلّق لعرض السعر هذا. أرسل رمزًا جديدًا.",
+  "This build has no API configured, so no one-time code can be sent and nothing can be signed. Set VITE_API_URL to sign for real.": "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن إرسال رمز لمرة واحدة ولا توقيع أي شيء. عيّن VITE_API_URL للتوقيع فعليًا.",
+
   // ── Demo-environment badge (2026-09) ───────────────────────────────────────
   "Demo": "تجريبي",
   "Demo environment — no real data": "بيئة تجريبية — لا توجد بيانات حقيقية",
