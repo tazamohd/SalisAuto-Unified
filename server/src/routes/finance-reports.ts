@@ -21,6 +21,7 @@
  */
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import { VAT_RATE_BPS } from '@salis/contract/rules'
 import { chartOfAccounts, invoices, journalEntries, journalLines } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
@@ -59,6 +60,14 @@ function parseRange(request: FastifyRequest): DateRange {
     if (typeof value !== 'string' || !ISO_DATE.test(value)) {
       throw badRequest(`"${key}" must be a YYYY-MM-DD date.`, key)
     }
+    /* The shape is not enough: 2026-02-30 matches the pattern and used to
+     * reach Postgres as an invalid-date error — a 500 for a caller mistake. A
+     * real calendar date survives the round trip unchanged; one that does not
+     * is the caller's to fix. */
+    const parsed = new Date(`${value}T00:00:00Z`)
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
+      throw badRequest(`"${key}" is not a real calendar date.`, key)
+    }
     return value
   }
   return { from: read('from'), to: read('to') }
@@ -70,6 +79,30 @@ function rangeOn(column: SQLWrapper, range: DateRange): SQL[] {
   const parts: SQL[] = []
   if (range.from) parts.push(sql`${column} >= ${range.from}`)
   if (range.to) parts.push(sql`${column} <= ${range.to}`)
+  return parts
+}
+
+/** The zone a VAT period's dates are read in. ZATCA filing periods are Saudi
+ *  calendar months or quarters, the Kingdom observes no daylight saving, and
+ *  the tax point is the invoice's issued_at — so "March" is 1 March 00:00 to
+ *  1 April 00:00 Riyadh time, not UTC. */
+const TAX_TIME_ZONE = 'Asia/Riyadh'
+
+/** The range predicate on a tax-point `timestamptz`, with the dates read as
+ *  Riyadh local days. Half-open — `>= from 00:00` and `< (to + 1) 00:00` — so
+ *  the whole `to` day is inside the period. (`rangeOn` compares a timestamp
+ *  with `<= 'YYYY-MM-DD'`, which is midnight at the *start* of that day and
+ *  drops almost all of it; it is left as it is for /invoices/summary, which
+ *  this change does not own.) Both bounds are constants, so the predicate
+ *  stays sargable on the column. */
+function taxPointRange(column: SQLWrapper, range: DateRange): SQL[] {
+  const parts: SQL[] = []
+  if (range.from) {
+    parts.push(sql`${column} >= ((${range.from}::date)::timestamp at time zone ${TAX_TIME_ZONE})`)
+  }
+  if (range.to) {
+    parts.push(sql`${column} < (((${range.to}::date) + 1)::timestamp at time zone ${TAX_TIME_ZONE})`)
+  }
   return parts
 }
 
@@ -160,15 +193,27 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
   })
 
   /* ------------------------------------------------- GET /accounting/tax/return
-   * TaxManagement's figure: output VAT collected over the period, at the
-   * configurable ZATCA rate (§A37). The collected amount is the *sum of the VAT
-   * that was actually charged* — each invoice's `taxHalalas`, itself computed at
-   * issue time by `computeInvoiceTotals` — not a fresh multiplication of a base
-   * by a rate here. The rate is echoed, read from configuration, so the
-   * consumer can show "output VAT at 15%" with the 15% coming from a setting and
-   * never from a literal in this file. Input VAT is not modelled (expenses carry
-   * no tax split), and the response says so rather than reporting a fabricated
-   * zero as if it were a reconciled figure. Gated on `accounting:v`. */
+   * TaxManagement's figure: output VAT for a filing period (§A37).
+   *
+   * - **Output VAT is the sum of what was charged** — each invoice's stored
+   *   `tax_halalas`, computed at issue by `computeInvoiceTotals` — never a base
+   *   multiplied by a rate here. A later rate change therefore cannot rewrite
+   *   a past period.
+   * - **The echoed rate is the contract constant** (`VAT_RATE_BPS`), because
+   *   that is the rate `computeInvoiceTotals` charged and invoices store no rate
+   *   of their own. It used to echo `env.VAT_RATE_BPS`, which invoice pricing
+   *   never reads: changing the env would have relabelled historical VAT with a
+   *   rate nobody was charged. `rateSource` says where it came from.
+   * - **The period is by tax point**: issued_at, read in Riyadh local dates,
+   *   half-open so the last day is whole. It used to filter created_at, so a
+   *   draft raised in March and issued in April landed in March's return.
+   * - **Input VAT is null, not 0.** Nothing in the schema records a supplier
+   *   tax-invoice VAT amount (goods receipts post net, expenses carry no VAT
+   *   split, a purchase order's tax is an ordered estimate). A zero would read
+   *   as "nothing to reclaim" and overstate the net payable; null with a reason
+   *   is the truth, and the net payable is null with it because it cannot be
+   *   computed without input VAT.
+   * Gated on `accounting:v`. */
   app.get('/accounting/tax/return', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'accounting', 'v')
@@ -176,11 +221,14 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
 
     return withTenant(deps.db, principal, async (tx) => {
       /* A draft invoice has charged nothing and a cancelled one has un-charged
-       * it, so neither contributes VAT to a return. Everything issued does. */
+       * it, so neither contributes VAT to a return. Everything issued does. An
+       * undated row (issued_at null) falls outside any dated period on its
+       * own; no extra `is not null` is added, so an undated-range return still
+       * counts every non-draft invoice as before. */
       const parts: SQL[] = [
         sql`${invoices.deletedAt} is null`,
         sql`${invoices.status} not in ('draft', 'cancelled')`,
-        ...rangeOn(invoices.createdAt, range),
+        ...taxPointRange(invoices.issuedAt, range),
       ]
       const where = whereFrom(parts)
 
@@ -199,22 +247,25 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         where ${where}
       `)
 
-      const outputVat = num(row?.output_vat)
-      const inputVat = 0 // Not modelled: expenses carry no VAT split (see report).
-
       return {
         range,
-        /* The rate the figure is reported under, from configuration. */
-        rateBps: deps.env.VAT_RATE_BPS,
+        taxPoint: 'issuedAt' as const,
+        taxPointTimeZone: TAX_TIME_ZONE,
+        /* The rate tax_halalas was computed with at issue. Invoices store no
+         * rate, so this is the contract's standard rate — never the env. */
+        rateBps: VAT_RATE_BPS,
+        rateSource: 'contract-standard-rate' as const,
         invoiceCount: num(row?.count),
         taxableSalesHalalas: num(row?.taxable),
         grossSalesHalalas: num(row?.gross),
-        outputVatHalalas: outputVat,
-        /* Input VAT is not yet modelled; surfaced explicitly so a zero is read
-         * as "not tracked", not as "reconciled to nothing owed". */
+        outputVatHalalas: num(row?.output_vat),
+        /* Kept for existing clients: input VAT is still not modelled. */
         inputVatModelled: false,
-        inputVatHalalas: inputVat,
-        netVatPayableHalalas: outputVat - inputVat,
+        inputVatStatus: 'not_recorded' as const,
+        inputVatReason:
+          "No purchase records a supplier tax-invoice VAT amount: goods receipts post net to inventory/expense and payables, expenses carry no VAT split, and a purchase order's tax is the ordered estimate, not claimable input tax.",
+        inputVatHalalas: null,
+        netVatPayableHalalas: null,
       }
     })
   })

@@ -122,7 +122,7 @@ describe('GET /invoices/summary', () => {
 })
 
 describe('GET /accounting/tax/return', () => {
-  it('reports output VAT as the sum of charged VAT, at the configured rate', async () => {
+  it('reports output VAT as the sum of charged VAT, at the contract rate', async () => {
     const accountant = await harness.token('accountant')
     const rows = await allInvoices(accountant)
 
@@ -135,9 +135,11 @@ describe('GET /accounting/tax/return', () => {
     const ret = res.json() as {
       rateBps: number
       outputVatHalalas: number
+      rateSource: string
       inputVatModelled: boolean
-      inputVatHalalas: number
-      netVatPayableHalalas: number
+      inputVatStatus: string
+      inputVatHalalas: number | null
+      netVatPayableHalalas: number | null
     }
 
     /* Output VAT is the VAT actually charged on issued invoices — the sum of
@@ -147,14 +149,19 @@ describe('GET /accounting/tax/return', () => {
       .reduce((t, r) => t + (Number((r as Record<string, unknown>).taxHalalas) || 0), 0)
     expect(ret.outputVatHalalas).toBe(expected)
 
-    /* The rate is configuration (§A37), echoed so the figure names the rate it
-     * was reported under — not a literal in the handler. Default is 1500 bps. */
+    /* The rate echoed is the contract's standard rate — the one
+     * `computeInvoiceTotals` charged, since invoices store no rate — not a
+     * literal in the handler and not the env (see vat-return.test.ts). */
     expect(ret.rateBps).toBe(1500)
+    expect(ret.rateSource).toBe('contract-standard-rate')
 
-    /* Input VAT is honestly declared unmodelled, so its zero reads as "not
-     * tracked", not "reconciled". */
+    /* Input VAT is not recorded anywhere in the schema, so it is null with a
+     * status rather than a fabricated zero, and the net payable — which cannot
+     * be computed without it — is null too. */
     expect(ret.inputVatModelled).toBe(false)
-    expect(ret.netVatPayableHalalas).toBe(ret.outputVatHalalas - ret.inputVatHalalas)
+    expect(ret.inputVatStatus).toBe('not_recorded')
+    expect(ret.inputVatHalalas).toBeNull()
+    expect(ret.netVatPayableHalalas).toBeNull()
   })
 
   it('does not include another tenant in the return, and is accounting-gated', async () => {
