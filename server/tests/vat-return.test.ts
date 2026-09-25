@@ -98,39 +98,43 @@ async function stamp(id: string, set: { issuedAt?: string; createdAt?: string })
   })
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
-
+/* Every instant below is pinned to 2025, never to the wall clock. The route
+ * reads `from`/`to` as Asia/Riyadh days (UTC+3), so a "today" computed in UTC
+ * disagrees with the route's today for the three hours from 21:00Z to 24:00Z,
+ * and a test built on it would fail for part of every day whatever the code
+ * did. April 2025 is used by this test alone. */
 describe('GET /accounting/tax/return · the period is the tax point', () => {
   it('reports an invoice in the month it was issued, not the month it was created', async () => {
     const empty = await taxReturn('?from=2025-03-01&to=2025-03-31')
     expect(empty.invoiceCount).toBe(0)
-    const todayBefore = await taxReturn(`?from=${today()}&to=${today()}`)
+    const aprilBefore = await taxReturn('?from=2025-04-01&to=2025-04-30')
+    expect(aprilBefore.invoiceCount).toBe(0)
 
-    /* Issued in March 2025, created today. */
+    /* Issued in March 2025, created in April 2025. */
     const march = await issued()
-    await stamp(march._id, { issuedAt: '2025-03-15T09:00:00Z' })
+    await stamp(march._id, { issuedAt: '2025-03-15T09:00:00Z', createdAt: '2025-04-10T09:00:00Z' })
 
     const inMarch = await taxReturn('?from=2025-03-01&to=2025-03-31')
     expect(inMarch.taxPoint).toBe('issuedAt')
     expect(inMarch.invoiceCount).toBe(1)
     expect(inMarch.outputVatHalalas).toBe(march.taxHalalas)
 
-    /* Its creation date (today) does not put it in today's period. */
-    const now = await taxReturn(`?from=${today()}&to=${today()}`)
-    expect(now.invoiceCount).toBe(todayBefore.invoiceCount)
-    expect(now.outputVatHalalas).toBe(todayBefore.outputVatHalalas)
+    /* Its creation date (April) does not put it in April's period. */
+    const april = await taxReturn('?from=2025-04-01&to=2025-04-30')
+    expect(april.invoiceCount).toBe(0)
+    expect(april.outputVatHalalas).toBe(0)
 
-    /* The mirror image: created in March 2025, issued today. March excludes it;
-     * today's window gains exactly its VAT. */
+    /* The mirror image: created in March 2025, issued in April 2025. March
+     * excludes it; April gains exactly its VAT. */
     const late = await issued()
-    await stamp(late._id, { createdAt: '2025-03-10T09:00:00Z' })
+    await stamp(late._id, { issuedAt: '2025-04-20T09:00:00Z', createdAt: '2025-03-10T09:00:00Z' })
     const marchAgain = await taxReturn('?from=2025-03-01&to=2025-03-31')
     expect(marchAgain.invoiceCount).toBe(1)
     expect(marchAgain.outputVatHalalas).toBe(march.taxHalalas)
 
-    const nowAgain = await taxReturn(`?from=${today()}&to=${today()}`)
-    expect(nowAgain.invoiceCount).toBe(now.invoiceCount + 1)
-    expect(nowAgain.outputVatHalalas).toBe(now.outputVatHalalas + late.taxHalalas)
+    const aprilAgain = await taxReturn('?from=2025-04-01&to=2025-04-30')
+    expect(aprilAgain.invoiceCount).toBe(1)
+    expect(aprilAgain.outputVatHalalas).toBe(late.taxHalalas)
   })
 
   it('includes the whole of the `to` day', async () => {
