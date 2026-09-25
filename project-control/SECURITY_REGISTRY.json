@@ -32,6 +32,7 @@
       "diag_labour",
       "diag_parts",
       "diag_stages",
+      "document_sequences",
       "dtc_codes",
       "employees",
       "equipment_warranties",
@@ -115,6 +116,7 @@
       "diag_labour",
       "diag_parts",
       "diag_stages",
+      "document_sequences",
       "dtc_codes",
       "employees",
       "equipment_warranties",
@@ -1101,6 +1103,24 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "document_sequences",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_document_sequences.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "document_sequences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0029_document_sequences.sql"
       }
     ],
     "triggers": [
@@ -1350,6 +1370,24 @@
         "table": "dashboard_widget_prefs",
         "function": "bump_version",
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "document_sequences_monotonic",
+        "table": "document_sequences",
+        "function": "document_sequences_monotonic",
+        "file": "server/drizzle/0029_document_sequences.sql"
+      },
+      {
+        "name": "document_sequences_no_delete",
+        "table": "document_sequences",
+        "function": "document_sequences_no_delete",
+        "file": "server/drizzle/0029_document_sequences.sql"
+      },
+      {
+        "name": "document_sequences_no_truncate",
+        "table": "document_sequences",
+        "function": "document_sequences_no_delete",
+        "file": "server/drizzle/0029_document_sequences.sql"
       }
     ],
     "contextFunctions": [
@@ -1359,9 +1397,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 80,
-      "rlsEnabled": 81,
-      "forced": 81,
+      "tenantScopedTables": 81,
+      "rlsEnabled": 82,
+      "forced": 82,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1394,7 +1432,10 @@
       "server/drizzle/0025_warehouse_zones.sql",
       "server/drizzle/0026_training_lms.sql",
       "server/drizzle/0027_money_and_quantity_invariants.sql",
-      "server/drizzle/0028_dashboard_widget_prefs.sql"
+      "server/drizzle/0028_dashboard_widget_prefs.sql",
+      "server/drizzle/0029_document_sequences.sql",
+      "server/drizzle/0030_line_quantity_numeric.sql",
+      "server/drizzle/0031_ledger_invariants.sql"
     ]
   },
   "authenticationSurface": [

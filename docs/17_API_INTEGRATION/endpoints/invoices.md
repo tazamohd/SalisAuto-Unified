@@ -14,13 +14,13 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | — | — | `server/src/routes/invoices.ts` |
+| POST | `/api/v1/estimates/:id/invoice` | invoices:c | token | — | yes | — | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoice-lines` | invoices:v | token | `invoiceLines` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | token | `invoiceLines` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | token | `invoiceLines` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/invoices` | invoices:v | token | `invoices` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/invoices` | invoices:c | token | — | — | 10 | `server/src/routes/invoices.ts` |
+| GET | `/api/v1/invoices` | invoices:v | token | `invoices` | — | 15 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/invoices` | invoices:c | token | — | yes | 15 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id` | invoices:v | token | `invoices` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | token | — | — | — | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | token | — | — | — | `server/src/routes/history.ts` |

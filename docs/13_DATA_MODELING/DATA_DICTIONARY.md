@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-25
 
-Every column of every table, 1462 in total.
+Every column of every table, 1468 in total.
 
 ## `organizations`
 
@@ -333,7 +333,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
-| `qty` | double precision | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
@@ -516,7 +516,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
-| `qty` | double precision | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
@@ -582,7 +582,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
-| `qty` | double precision | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
@@ -2249,3 +2249,16 @@ A replayed `Idempotency-Key` returns the stored response and creates no second b
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+
+## `document_sequences`
+
+Per-organization document numbering and the invoice hash-chain head (`drizzle/0029_document_sequences.sql`, `src/db/document-sequences.ts`). One row per (org, document type, period): `last_value` is the last number handed out, advanced by an upsert in the same transaction as the document insert so the row lock serializes concurrent allocators. `period` is the UTC year for the yearly formats (INV/RCP/JE) and 0 for the ones that never reset. The `INV-CHAIN` row carries `chain_hash`, the org's last issued invoice hash. Deliberately not a universal-column tenant table — no id, no `branch_id`, no version, no soft delete, not in `TENANT_TABLES`, not in the registry. It is a counter, and it is org-wide on purpose: RLS here is org isolation plus the self-scope deny, with no branch narrowing, because a branch-narrowed count was what made two branches issue the same code. Triggers refuse a decrement, a cleared chain head, and any delete. Not money: a plain `bigint`, not the halala helper.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `doc_type` | varchar(16) | NOT NULL | — | — | — |
+| `period` | integer | NOT NULL | — | — | — |
+| `last_value` | bigint | NOT NULL | — | — | — |
+| `chain_hash` | varchar(64) | nullable | — | — | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |

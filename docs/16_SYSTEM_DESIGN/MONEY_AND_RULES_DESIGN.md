@@ -53,9 +53,11 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | GUARD | money | `money.ts` |
 | BR-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | GUARD | money | `money.ts` |
 | BR-MONEY-checkRefund | `Refund ≤ amount collected`. | GUARD | money | `money.ts` |
-| BR-MONEY-computeInvoiceTotals | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. | CALCULATION | money | `money.ts` |
+| BR-MONEY-computeInvoiceTotals | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does. | CALCULATION | money | `money.ts` |
+| BR-MONEY-lineAmountHalalas | One line's value in halalas — `qty × unit price`, exact, rounded half-up once. For displaying a line or valuing a single line on its own; an invoice subtotal is NOT the sum of these (see `computeInvoiceTotals`). | HELPER | money | `money.ts` |
 | BR-MONEY-ok | `ok` | HELPER | money | `money.ts` |
-| BR-MONEY-roundHalfUp | Half-up rounding at the last halala, applied once — never per line. | HELPER | money | `money.ts` |
+| BR-MONEY-quantityToMilli | A line quantity as an integer count of thousandths. Quantities are exact to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless change of unit for every stored value; it also removes the float noise a decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A finer input is rounded to the thousandth here — the boundary schema has already refused one, so that only happens for a caller that skipped it. | HELPER | money | `money.ts` |
+| BR-MONEY-roundHalfUp | Half-up rounding at the last halala, applied once — never per line. (The invoice subtotal itself is rounded in integer arithmetic by `divHalfUp` below, with the same away-from-zero rule; this float form remains for the loan schedule and other callers whose inputs are already fractional.) | HELPER | money | `money.ts` |
 | BR-MONEY-VAT_RATE_BPS | ZATCA standard rate. Stored as basis points so the rate itself is exact. | CONSTANT | money | `money.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | GUARD | procurement | `procurement.ts` |
@@ -74,9 +76,11 @@ A rule that lives only in a component is a rule a second component will contradi
 | `checkJournalBalanced` | Double-entry: debits must equal credits. |
 | `checkPayment` | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. |
 | `checkRefund` | `Refund ≤ amount collected`. |
-| `computeInvoiceTotals` | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. |
+| `computeInvoiceTotals` | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does. |
+| `lineAmountHalalas` | One line's value in halalas — `qty × unit price`, exact, rounded half-up once. For displaying a line or valuing a single line on its own; an invoice subtotal is NOT the sum of these (see `computeInvoiceTotals`). |
 | `ok` | — |
-| `roundHalfUp` | Half-up rounding at the last halala, applied once — never per line. |
+| `quantityToMilli` | A line quantity as an integer count of thousandths. Quantities are exact to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless change of unit for every stored value; it also removes the float noise a decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A finer input is rounded to the thousandth here — the boundary schema has already refused one, so that only happens for a caller that skipped it. |
+| `roundHalfUp` | Half-up rounding at the last halala, applied once — never per line. (The invoice subtotal itself is rounded in integer arithmetic by `divHalfUp` below, with the same away-from-zero rule; this float form remains for the loan schedule and other callers whose inputs are already fractional.) |
 | `VAT_RATE_BPS` | ZATCA standard rate. Stored as basis points so the rate itself is exact. |
 
 ## Where a rule is missing

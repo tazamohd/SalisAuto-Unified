@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 214,
-    "declared": 79,
+    "relationships": 215,
+    "declared": 80,
     "inferred": 135,
     "orphanReferenceColumns": 20
   },
@@ -3304,6 +3304,21 @@
       "tenantScope": "org_id",
       "branchScope": "not branch-scoped",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-DOCUMENT-SEQUENCES-ORG-ID",
+      "from": "document_sequences",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "not branch-scoped",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     }
   ]

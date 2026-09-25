@@ -26,8 +26,8 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Capability → screen | 435 | 435 | Permission module, or screen domain where the screen has none |
 | Endpoint → entity | 364 | 545 | Table name via the collection definition |
 | Endpoint → permission | 512 | 545 | `requirePermission` call in the handler |
-| Entity → relationship | 81 | 85 | Column name resolving to a table name |
-| Rule → enforcing function | 30 | 30 | The exported function itself |
+| Entity → relationship | 82 | 86 | Column name resolving to a table name |
+| Rule → enforcing function | 32 | 32 | The exported function itself |
 | Endpoint → test | 153 | 545 | Path string appearing in a spec file |
 
 ## Where it is intact

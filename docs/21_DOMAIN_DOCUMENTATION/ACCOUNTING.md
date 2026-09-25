@@ -82,7 +82,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/insurance-claims` | insurance:v | generated | — | 3 |
 | POST | `/api/v1/insurance-claims` | insurance:c | explicit | — | 3 |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | generated | — | **0** |
-| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 1 |
+| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | explicit | — | 2 |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | explicit | — | **0** |
 | POST | `/api/v1/insurance-claims/:id/pay` | insurance:e | explicit | — | **0** |
 | POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | explicit | — | 1 |

@@ -79,8 +79,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/appointments/bulk-delete` | appointments:d | generated | — | **0** |
 | POST | `/api/v1/appointments/bulk-update` | appointments:e | generated | — | **0** |
 | GET | `/api/v1/appointments/export` | appointments:x | generated | — | **0** |
-| GET | `/api/v1/canned-jobs` | estimates:v | generated | — | 1 |
-| POST | `/api/v1/canned-jobs` | estimates:c | explicit | — | 1 |
+| GET | `/api/v1/canned-jobs` | estimates:v | generated | — | 2 |
+| POST | `/api/v1/canned-jobs` | estimates:c | explicit | — | 2 |
 | GET | `/api/v1/canned-jobs/:id` | estimates:v | generated | — | **0** |
 | PATCH | `/api/v1/canned-jobs/:id` | estimates:e | explicit | — | **0** |
 | GET | `/api/v1/canned-jobs/:id/history` | estimates:v | explicit | — | **0** |
@@ -137,11 +137,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/diagnostics/stages/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/diagnostics/stages/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/diagnostics/stages/export` | jobcards:x | generated | — | **0** |
-| GET | `/api/v1/estimates` | estimates:v | generated | — | 9 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 9 |
+| GET | `/api/v1/estimates` | estimates:v | generated | — | 11 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 11 |
 | GET | `/api/v1/estimates/:id` | estimates:v | generated | — | **0** |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | **0** |
-| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 3 |
+| POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 4 |
 | GET | `/api/v1/estimates/:id/history` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimates/:id/lines` | estimates:v | explicit | — | **0** |
 | POST | `/api/v1/estimates/:id/lines/:lineId/decline` | estimates:a | explicit | — | **0** |
@@ -171,8 +171,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inspection-media/export` | jobcards:x | generated | — | **0** |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | **0** |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 7 |
-| POST | `/api/v1/jobs` | jobcards:c | generated | — | 7 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 6 |
+| POST | `/api/v1/jobs` | jobcards:c | generated | — | 6 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | **0** |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | **0** |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | generated | — | **0** |

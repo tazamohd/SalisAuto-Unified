@@ -60,7 +60,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 1 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | **0** |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 1 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | **0** |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | **0** |
@@ -69,7 +69,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 1 |
 | GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | **0** |
-| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 1 |
+| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 2 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | **0** |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 1 |

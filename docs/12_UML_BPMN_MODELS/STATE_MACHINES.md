@@ -99,7 +99,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `active` · `on_leave` · `terminated`
 
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts).
+Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `quantityToMilli` (packages/contract/src/rules/money.ts).
 
 ### hr — `payrollRunStatus`
 
@@ -107,7 +107,7 @@ Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPay
 
 States: `draft` · `posted`
 
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts).
+Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `quantityToMilli` (packages/contract/src/rules/money.ts).
 
 ### hr — `timesheetStatus`
 
@@ -115,7 +115,7 @@ Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPay
 
 States: `submitted` · `approved` · `rejected`
 
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts).
+Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `quantityToMilli` (packages/contract/src/rules/money.ts).
 
 ### inspection — `inspectionMediaStage`
 
@@ -147,7 +147,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `draft` · `unpaid` · `partial` · `paid` · `overdue` · `cancelled`
 
-Guarded by: `checkPayment` (packages/contract/src/rules/money.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts).
+Guarded by: `checkPayment` (packages/contract/src/rules/money.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `lineAmountHalalas` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts).
 
 ### jobCard — `jobStatus`
 
@@ -163,7 +163,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `active` · `settled` · `defaulted` · `cancelled`
 
-Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts).
+Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `roundHalfUp` (packages/contract/src/rules/money.ts).
 
 ### loan — `loanRepaymentStatus`
 
@@ -171,7 +171,7 @@ Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts),
 
 States: `due` · `paid` · `overdue`
 
-Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts).
+Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `roundHalfUp` (packages/contract/src/rules/money.ts).
 
 ### parts-network — `partsNetworkMemberStatus`
 
