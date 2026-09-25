@@ -31,7 +31,8 @@ describe('createRepository', () => {
     expect(repo).not.toBe(mockRepository)
     // Shape parity is what makes every screen keep working: adding a
     // collection to the interface fails the typecheck upstream, and the
-    // http-repository test asserts every key resolves — this assertion just
+    // `ENDPOINTS` block in tests/unit/repository-fixture.test.ts asserts every
+    // key resolves to a path — this assertion just
     // records that the swap doesn't drop keys silently.
     expect(Object.keys(repo).sort()).toEqual(Object.keys(mockRepository).sort())
   })
