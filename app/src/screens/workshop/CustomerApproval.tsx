@@ -171,12 +171,18 @@ export function CustomerApproval() {
   const otpReady = Boolean(estimateOtp) && Boolean(otpTarget) && !decided && !expired
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
+  /* The challenge the code answers. The server binds each approval code to
+   * this estimate and returns its id; verification must name it (DEF-004).
+   * Held only for as long as that challenge can still be answered. */
+  const [challengeId, setChallengeId] = useState<string | null>(null)
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
     setOtp({ kind: 'requesting' })
+    setChallengeId(null)
     try {
       const res = await estimateOtp.request(otpTarget)
+      setChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
@@ -188,16 +194,20 @@ export function CustomerApproval() {
   }
 
   async function verifyCode() {
-    if (!estimateOtp || !otpTarget) return
+    if (!estimateOtp || !otpTarget || !challengeId) return
     setOtp({ kind: 'verifying' })
     try {
-      const res = await estimateOtp.verify(otpTarget, code)
+      const res = await estimateOtp.verify(otpTarget, challengeId, code)
       if (res.verified) {
+        setChallengeId(null)
         setOtp({ kind: 'verified' })
         /* The signature just landed on the estimate row (customerSignedAt);
          * refetch so this screen shows it without a reload. */
         void estimateQuery.refetch()
       } else {
+        /* Only a wrong code leaves the challenge answerable; every other
+         * reason asks for a new code (see `rejectionCopy`). */
+        if (res.reason !== 'wrong_code') setChallengeId(null)
         setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {

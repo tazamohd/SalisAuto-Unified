@@ -1745,7 +1745,10 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `POST /auth/request-otp` — the issuing half of `verify-otp`. */
     async requestOtp(input: {
-      channel: Exclude<OtpChannel, 'reset'>
+      /* Login channels only. The route's zod already says so; the type now
+       * does too, so no caller can mint an unbound 'approval' (or 'invite')
+       * row through the public request path. */
+      channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
     }): Promise<{ cooldownSeconds: number; transport: string }> {
       const challenge = await withAuthPlane(db, async (tx) =>

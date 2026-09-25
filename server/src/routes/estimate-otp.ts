@@ -39,6 +39,19 @@
  *  app_customer()` on both `estimates` and `customers`; the route checks the
  *  link again on top, and answers a foreign or unlinked estimate with 404 —
  *  never 403, which would confirm the id exists.
+ *
+ *  ### What a code proves (DEF-004)
+ *
+ *  A code signs one estimate and nothing else. The request issues an
+ *  `approval` challenge bound to (`estimate_approval`, this estimate's id) and
+ *  returns its `challengeId`; verification requires that id back and checks
+ *  channel, purpose, subject and phone together (`verifyBoundChallenge`).
+ *  Before, verification matched the newest `sms` challenge for the phone, so
+ *  a code sent for estimate A signed estimate B for the same customer, and
+ *  approval and login codes were interchangeable. The `approval` row channel
+ *  keeps them apart in both directions: `/auth/verify-otp` never searches it,
+ *  and this route never accepts a login row. Delivery is still SMS, which is
+ *  what `customer_signature_channel` records.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
@@ -49,10 +62,14 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
-import { issueChallenge, verifyChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
+import { ulid as ulidSchema } from '@salis/contract'
+import { issueChallenge, verifyBoundChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
 import type { RouteDeps } from './collections'
 
-const verifyBody = z.object({ code: z.string().min(4).max(12) })
+/** The challenge id from the request's 202 is required: it is what binds the
+ *  code to this estimate. A bare `{ code }` (the pre-DEF-004 body) is a 400,
+ *  not a fallback to "newest challenge for the phone". */
+const verifyBody = z.object({ challengeId: ulidSchema, code: z.string().min(4).max(12) })
 
 /** 503 with the SMS dependency named, matching the auth and OBD envelopes. */
 function unavailable(reply: FastifyReply, request: FastifyRequest, error: TransportUnavailable) {
@@ -146,7 +163,17 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         if (!phone) {
           throw badRequest('This estimate has no customer phone on record to send a code to.', 'customerId')
         }
-        const challenge = await issueChallenge(tx, { channel: 'sms', destination: phone }, app.auth.config)
+        /* Bound to this estimate on its own row channel (DEF-004); still
+         * delivered as an SMS below. */
+        const challenge = await issueChallenge(
+          tx,
+          {
+            channel: 'approval',
+            destination: phone,
+            binding: { purpose: 'estimate_approval', subjectId: estimate.id },
+          },
+          app.auth.config,
+        )
         /* Deliver via the auth module's transport — unconfigured by default, and
          * it throws rather than returning quietly. The code is never in the
          * response or the audit row. */
@@ -162,6 +189,7 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
           after: {
             command: 'request_approval_otp',
             channel: 'sms',
+            purpose: 'estimate_approval',
             destination: maskPhone(phone),
             ...(asCustomer ? { via: 'customer_portal' } : {}),
           },
@@ -183,7 +211,9 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
     const asCustomer = signsAsCustomer(principal)
     if (!asCustomer) requirePermission(principal, 'estimates', 'e')
     const parsed = verifyBody.safeParse(request.body ?? {})
-    if (!parsed.success) throw badRequest('Expected { code }.', 'code')
+    if (!parsed.success) {
+      throw badRequest('Expected { challengeId, code }.', String(parsed.error.issues[0]?.path[0] ?? 'code'))
+    }
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
@@ -192,7 +222,17 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
       const phone = await customerPhone(tx, estimate.customerId)
       if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
 
-      const verdict = await verifyChallenge(tx, { destination: phone, code: parsed.data.code, channel: 'sms' }, app.auth.config)
+      const verdict = await verifyBoundChallenge(
+        tx,
+        {
+          challengeId: parsed.data.challengeId,
+          code: parsed.data.code,
+          destination: phone,
+          purpose: 'estimate_approval',
+          subjectId: estimate.id,
+        },
+        app.auth.config,
+      )
       if (verdict.kind !== 'verified') {
         /* Honest failure states — the same taxonomy the auth OTP uses. */
         reply.code(verdict.kind === 'wrong_code' ? 401 : 410)

@@ -90,8 +90,14 @@ function send(method: 'POST' | 'PATCH', url: string, bearer: string, body: unkno
   })
 }
 const requestOtp = (ref: string, bearer: string) => send('POST', `/estimates/${ref}/request-approval-otp`, bearer)
-const verifyOtp = (ref: string, bearer: string, code: string) =>
-  send('POST', `/estimates/${ref}/verify-approval-otp`, bearer, { code })
+/** Verification names the challenge it answers (DEF-004): the `challengeId`
+ *  from the request's 202, which binds the code to one estimate. */
+const verifyOtp = (ref: string, bearer: string, challengeId: string, code: string) =>
+  send('POST', `/estimates/${ref}/verify-approval-otp`, bearer, { challengeId, code })
+const challengeOf = (requested: { json(): unknown }) => (requested.json() as { challengeId: string }).challengeId
+/** A well-formed challenge id that names no challenge, for the refusals that
+ *  must be answered before any challenge is looked at (the 404s). */
+const NO_CHALLENGE = '01JE0TPN0CHA11ENGE0000000X'
 
 /** Fixture reads and writes under an explicit tenant context — the app role,
  *  so RLS still applies; `scope = all` is what makes the whole org visible. */
@@ -252,11 +258,11 @@ describe('a customer signs their own estimate', () => {
     expect(body.destination).toBe('**********101')
     expect(body).not.toHaveProperty('code')
 
-    const wrong = await verifyOtp(ahmed.estimateCode, bearer, '000000')
+    const wrong = await verifyOtp(ahmed.estimateCode, bearer, challengeOf(requested), '000000')
     expect(wrong.statusCode).toBe(401)
     expect((wrong.json() as { reason: string }).reason).toBe('wrong_code')
 
-    const verified = await verifyOtp(ahmed.estimateCode, bearer, codes.codeFor(ahmed.phone) as string)
+    const verified = await verifyOtp(ahmed.estimateCode, bearer, challengeOf(requested), codes.codeFor(ahmed.phone) as string)
     expect(verified.statusCode, verified.body).toBe(200)
     const result = verified.json() as { verified: boolean; challengeId: string; estimateStatus: string }
     expect(result.verified).toBe(true)
@@ -275,7 +281,7 @@ describe('a customer signs their own estimate', () => {
     const bearer = await ahmedToken()
     const requested = await requestOtp(ahmed.estimateId, bearer)
     expect(requested.statusCode, requested.body).toBe(202)
-    const verified = await verifyOtp(ahmed.estimateId, bearer, codes.codeFor(phone) as string)
+    const verified = await verifyOtp(ahmed.estimateId, bearer, challengeOf(requested), codes.codeFor(phone) as string)
     expect(verified.statusCode, verified.body).toBe(200)
     expect((verified.json() as { verified: boolean }).verified).toBe(true)
   })
@@ -306,7 +312,7 @@ describe('a customer cannot reach any estimate but their own', () => {
     for (const ref of [fatima.estimateCode, fatima.estimateId]) {
       const requested = await requestOtp(ref, bearer)
       expect(requested.statusCode, `request ${ref}`).toBe(404)
-      const verified = await verifyOtp(ref, bearer, '123456')
+      const verified = await verifyOtp(ref, bearer, NO_CHALLENGE, '123456')
       expect(verified.statusCode, `verify ${ref}`).toBe(404)
     }
     expect(codes.codeFor(fatima.phone)).toBeUndefined()
@@ -318,7 +324,7 @@ describe('a customer cannot reach any estimate but their own', () => {
     const unlinked = await ahmedToken({ customerId: null })
     for (const ref of [ahmed.estimateCode, ahmed.estimateId]) {
       expect((await requestOtp(ref, unlinked)).statusCode, `request ${ref}`).toBe(404)
-      expect((await verifyOtp(ref, unlinked, '123456')).statusCode, `verify ${ref}`).toBe(404)
+      expect((await verifyOtp(ref, unlinked, NO_CHALLENGE, '123456')).statusCode, `verify ${ref}`).toBe(404)
     }
   })
 })
@@ -327,13 +333,13 @@ describe('another tenant is refused', () => {
   it("answers a manager of the other org 404 on this org's estimate", async () => {
     const outsider = await tokenFor('manager', { sub: MANAGER, orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
     expect((await requestOtp(ahmed.estimateId, outsider)).statusCode).toBe(404)
-    expect((await verifyOtp(ahmed.estimateId, outsider, '123456')).statusCode).toBe(404)
+    expect((await verifyOtp(ahmed.estimateId, outsider, NO_CHALLENGE, '123456')).statusCode).toBe(404)
   })
 
   it("answers a customer token for the other org 404, even naming Ahmed's customer id", async () => {
     const crossed = await ahmedToken({ orgId: SEED.otherOrgId })
     expect((await requestOtp(ahmed.estimateId, crossed)).statusCode).toBe(404)
-    expect((await verifyOtp(ahmed.estimateId, crossed, '123456')).statusCode).toBe(404)
+    expect((await verifyOtp(ahmed.estimateId, crossed, NO_CHALLENGE, '123456')).statusCode).toBe(404)
   })
 
   it("answers Ahmed 404 on an other-tenant estimate that names his customer id", async () => {
@@ -341,7 +347,7 @@ describe('another tenant is refused', () => {
     const before = await challengeCount(ahmed.phone)
     expect((await requestOtp(foreignEstimateId, bearer)).statusCode).toBe(404)
     expect((await requestOtp('EST-XORG-1', bearer)).statusCode).toBe(404)
-    expect((await verifyOtp(foreignEstimateId, bearer, '123456')).statusCode).toBe(404)
+    expect((await verifyOtp(foreignEstimateId, bearer, NO_CHALLENGE, '123456')).statusCode).toBe(404)
     expect(await challengeCount(ahmed.phone)).toBe(before)
   })
 })
@@ -365,7 +371,7 @@ describe('staff are unchanged', () => {
     const advisor = await tokenFor('advisor', { sub: ADVISOR })
     const requested = await requestOtp(third.estimateCode, advisor)
     expect(requested.statusCode, requested.body).toBe(202)
-    const verified = await verifyOtp(third.estimateCode, advisor, codes.codeFor(third.phone) as string)
+    const verified = await verifyOtp(third.estimateCode, advisor, challengeOf(requested), codes.codeFor(third.phone) as string)
     expect(verified.statusCode, verified.body).toBe(200)
     expect((await estimateState(third.estimateId)).customer_signed_at).not.toBeNull()
 
@@ -391,5 +397,158 @@ describe('staff are unchanged', () => {
       const verify = await send('POST', `/estimates/${third.estimateId}/verify-approval-otp`, bearer, {})
       expect(verify.statusCode, `${role} verify`).toBe(403)
     }
+  })
+})
+
+describe('DEF-004: a code is bound to its estimate and its purpose', () => {
+  /* Estimate A is the third customer's; estimate B is a second main-branch
+   * estimate linked to the *same* customer, so both share one phone — the
+   * exact shape in which the old "newest sms challenge for this phone" lookup
+   * let A's code sign B. Each case below takes its own phone, because the
+   * resend throttle is per destination and 60 s long. */
+  const second = { estimateId: '', estimateCode: '' }
+
+  beforeAll(async () => {
+    /* The seed carries only three main-branch estimates and the cases above
+     * own all of them, so B is a copy of A: same branch, same customer, new id
+     * and code, unsigned. */
+    second.estimateId = '01JE0TPSEC0NDESTXMATE0001X'
+    second.estimateCode = 'EST-DEF004-B'
+    await asOrg(SEED.orgId, async (tx) => {
+      const source = await one<{ row: Record<string, unknown> }>(
+        tx,
+        sql`select to_jsonb(e) as row from estimates e where id = ${third.estimateId}`,
+      )
+      const copy = {
+        ...source.row,
+        id: second.estimateId,
+        code: second.estimateCode,
+        customer_signed_at: null,
+        customer_signature_channel: null,
+        customer_signature_challenge_id: null,
+      }
+      await tx.execute(
+        sql`insert into estimates select * from jsonb_populate_record(null::estimates, ${JSON.stringify(copy)}::jsonb)`,
+      )
+    })
+  })
+
+  const post = (url: string, body: unknown) =>
+    app.inject({
+      method: 'POST',
+      url: `/api/v1${url}`,
+      headers: { 'content-type': 'application/json' },
+      payload: JSON.stringify(body),
+    })
+
+  it("refuses estimate A's challenge on estimate B without burning it, then signs A", async () => {
+    const phone = await freshPhone(third.customerId, '+966500000302')
+    const advisor = await tokenFor('advisor', { sub: ADVISOR })
+    const beforeB = await estimateState(second.estimateId)
+    expect(beforeB.customer_signed_at).toBeNull()
+
+    const requested = await requestOtp(third.estimateId, advisor)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const challengeId = challengeOf(requested)
+    const code = codes.codeFor(phone) as string
+
+    const crossed = await verifyOtp(second.estimateId, advisor, challengeId, code)
+    expect(crossed.statusCode, crossed.body).toBe(410)
+    expect((crossed.json() as { reason: string }).reason).toBe('no_challenge')
+    expect((await estimateState(second.estimateId)).customer_signed_at).toBeNull()
+
+    /* Not burned: a mismatch counts no attempt and consumes nothing. */
+    const own = await verifyOtp(third.estimateId, advisor, challengeId, code)
+    expect(own.statusCode, own.body).toBe(200)
+    expect((await estimateState(third.estimateId)).customer_signature_challenge_id).toBe(challengeId)
+  })
+
+  it('refuses the legacy { code } body with 400 rather than guessing the challenge', async () => {
+    const advisor = await tokenFor('advisor', { sub: ADVISOR })
+    const legacy = await send('POST', `/estimates/${third.estimateId}/verify-approval-otp`, advisor, { code: '123456' })
+    expect(legacy.statusCode, legacy.body).toBe(400)
+  })
+
+  it('never lets an approval code log in', async () => {
+    const phone = await freshPhone(third.customerId, '+966500000303')
+    const advisor = await tokenFor('advisor', { sub: ADVISOR })
+    const requested = await requestOtp(third.estimateId, advisor)
+    expect(requested.statusCode, requested.body).toBe(202)
+    const code = codes.codeFor(phone) as string
+
+    /* The public, unauthenticated login verifier: before, it matched the
+     * newest challenge of any channel for the phone and would have spent this
+     * one. */
+    const login = await post('/auth/verify-otp', { destination: phone, otp: code })
+    expect(login.statusCode, login.body).toBe(401)
+
+    /* And the module itself, asked explicitly for an sms login code. */
+    const { withAuthPlane } = await import('../src/auth/context')
+    const { verifyChallenge } = await import('../src/auth/otp')
+    const verdict = await withAuthPlane(handle.db, (tx) =>
+      verifyChallenge(tx, { destination: phone, code, channel: 'sms' }, app.auth.config),
+    )
+    expect(verdict.kind).toBe('no_challenge')
+
+    /* Untouched by both attempts: it still signs the estimate it was for. */
+    const signed = await verifyOtp(third.estimateId, advisor, challengeOf(requested), code)
+    expect(signed.statusCode, signed.body).toBe(200)
+  })
+
+  it('never lets a login code sign an estimate', async () => {
+    const phone = await freshPhone(third.customerId, '+966500000304')
+    const advisor = await tokenFor('advisor', { sub: ADVISOR })
+    const issued = await post('/auth/request-otp', { channel: 'sms', destination: phone })
+    expect(issued.statusCode, issued.body).toBe(202)
+    const code = codes.codeFor(phone) as string
+    const loginChallenge = await asOrg(SEED.orgId, (tx) =>
+      one<{ id: string; channel: string; purpose: string | null }>(
+        tx,
+        sql`select id, channel, purpose from otp_challenges where destination = ${phone}
+             order by created_at desc limit 1`,
+      ),
+    )
+    expect(loginChallenge.channel).toBe('sms')
+    expect(loginChallenge.purpose).toBeNull()
+
+    /* The right phone, the right code, a real challenge id — and still no
+     * signature, because the row is a login code, not an approval. */
+    const crossed = await verifyOtp(third.estimateId, advisor, loginChallenge.id, code)
+    expect(crossed.statusCode, crossed.body).toBe(410)
+    expect((crossed.json() as { reason: string }).reason).toBe('no_challenge')
+    expect((await estimateState(third.estimateId)).customer_signature_challenge_id).not.toBe(loginChallenge.id)
+
+    /* Not consumed: it still logs in. */
+    const login = await post('/auth/verify-otp', { destination: phone, otp: code })
+    expect(login.statusCode, login.body).toBe(200)
+  })
+
+  it('stores the binding where the application role cannot move it', async () => {
+    const bound = await asOrg(SEED.orgId, (tx) =>
+      one<{ id: string; channel: string; purpose: string; subject_id: string }>(
+        tx,
+        sql`select id, channel, purpose, subject_id from otp_challenges
+             where channel = 'approval' order by created_at desc limit 1`,
+      ),
+    )
+    expect(bound.purpose).toBe('estimate_approval')
+    expect(bound.subject_id).toBe(third.estimateId)
+
+    /* `handle` connects as the application role; its UPDATE grant on
+     * otp_challenges is (attempts, verified_at) only (scripts/migrate.ts). */
+    let sqlState: string | undefined
+    try {
+      await handle.db.execute(
+        sql`update otp_challenges set subject_id = ${second.estimateId} where id = ${bound.id}`,
+      )
+    } catch (error) {
+      let current: unknown = error
+      for (let depth = 0; current && depth < 5 && !sqlState; depth += 1) {
+        const candidate = current as { code?: unknown; cause?: unknown }
+        if (typeof candidate.code === 'string') sqlState = candidate.code
+        current = candidate.cause
+      }
+    }
+    expect(sqlState).toBe('42501')
   })
 })
