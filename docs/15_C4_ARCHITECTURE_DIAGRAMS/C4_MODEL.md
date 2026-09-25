@@ -4,7 +4,7 @@
      Derived from:
        - server/src/app.ts
        - server/src/registry.ts
-       - app/src/data/http/*
+       - app/src/data/repository.ts
        - server/drizzle/*.sql
 -->
 
@@ -45,7 +45,7 @@ flowchart TB
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
   api["<b>API</b><br/>Fastify 5 on Node<br/>545 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>85 tables<br/>Row-level security on 81<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>86 tables<br/>Row-level security on 82<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract

@@ -18,7 +18,7 @@
 | POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 1 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | token | `purchaseOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | token | — | — | — | `server/src/routes/procurement.ts` |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 1 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 2 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | — | `server/src/routes/procurement.ts` |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | token | — | yes | — | `server/src/routes/procurement.ts` |
@@ -27,7 +27,7 @@
 | POST | `/api/v1/procurement/requisitions` | procurement:c | token | — | — | 1 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/:id` | procurement:v | token | `requisitions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | token | — | — | — | `server/src/routes/procurement.ts` |
-| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | token | — | — | 1 | `server/src/routes/procurement.ts` |
+| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | token | — | — | 2 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | token | — | — | — | `server/src/routes/procurement.ts` |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | token | — | — | 1 | `server/src/routes/procurement.ts` |

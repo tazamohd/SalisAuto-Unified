@@ -79,7 +79,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | **0** |
-| POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 1 |
+| POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 2 |
 | GET | `/api/v1/leave-requests/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/leave-requests/:id/reject` | hr:a | explicit | — | 1 |
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | **0** |

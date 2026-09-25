@@ -318,7 +318,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 166023,
+      "bytes": 166024,
       "lines": 6007,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
@@ -549,8 +549,8 @@
     {
       "path": "09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md",
       "section": "09_SYSTEM_ANALYSIS",
-      "bytes": 29178,
-      "lines": 228,
+      "bytes": 29710,
+      "lines": 229,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -604,7 +604,7 @@
     {
       "path": "10_SCENARIOS_USE_CASES/USE_CASE_CATALOG.md",
       "section": "10_SCENARIOS_USE_CASES",
-      "bytes": 13305,
+      "bytes": 13315,
       "lines": 111,
       "type": "GENERATED",
       "archived": false,
@@ -681,7 +681,7 @@
     {
       "path": "12_UML_BPMN_MODELS/STATE_MACHINES.md",
       "section": "12_UML_BPMN_MODELS",
-      "bytes": 10675,
+      "bytes": 11260,
       "lines": 279,
       "type": "GENERATED",
       "archived": false,
@@ -692,8 +692,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 119748,
-      "lines": 2252,
+      "bytes": 121164,
+      "lines": 2265,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -703,8 +703,8 @@
     {
       "path": "13_DATA_MODELING/ENTITY_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 10193,
-      "lines": 127,
+      "bytes": 10399,
+      "lines": 129,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -725,8 +725,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 29097,
-      "lines": 264,
+      "bytes": 29230,
+      "lines": 265,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -758,7 +758,7 @@
     {
       "path": "15_C4_ARCHITECTURE_DIAGRAMS/C4_MODEL.md",
       "section": "15_C4_ARCHITECTURE_DIAGRAMS",
-      "bytes": 5064,
+      "bytes": 5071,
       "lines": 147,
       "type": "GENERATED",
       "archived": false,
@@ -791,7 +791,7 @@
     {
       "path": "16_SYSTEM_DESIGN/FRONTEND_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 2885,
+      "bytes": 2774,
       "lines": 52,
       "type": "GENERATED",
       "archived": false,
@@ -802,8 +802,8 @@
     {
       "path": "16_SYSTEM_DESIGN/MONEY_AND_RULES_DESIGN.md",
       "section": "16_SYSTEM_DESIGN",
-      "bytes": 8417,
-      "lines": 85,
+      "bytes": 11125,
+      "lines": 89,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -989,7 +989,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/estimates.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 5347,
+      "bytes": 5349,
       "lines": 56,
       "type": "GENERATED",
       "archived": false,
@@ -1033,7 +1033,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 2934,
+      "bytes": 2938,
       "lines": 40,
       "type": "GENERATED",
       "archived": false,
@@ -1066,7 +1066,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/payments.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 2578,
+      "bytes": 2582,
       "lines": 37,
       "type": "GENERATED",
       "archived": false,
@@ -1132,8 +1132,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 11308,
-      "lines": 172,
+      "bytes": 11469,
+      "lines": 175,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1198,8 +1198,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 20738,
-      "lines": 210,
+      "bytes": 21344,
+      "lines": 215,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1253,7 +1253,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6979,
+      "bytes": 6987,
       "lines": 132,
       "type": "GENERATED",
       "archived": false,
@@ -1440,7 +1440,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/WORKSHOP.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 18306,
+      "bytes": 18308,
       "lines": 271,
       "type": "GENERATED",
       "archived": false,
@@ -1517,8 +1517,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 24129,
-      "lines": 323,
+      "bytes": 24906,
+      "lines": 331,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1726,7 +1726,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/BILLING_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 1495,
+      "bytes": 1486,
       "lines": 75,
       "type": "GENERATED",
       "archived": false,
@@ -1847,7 +1847,7 @@
     {
       "path": "33_MASTER_DIAGRAM_LIBRARY/ERD/WORKSHOP_ERD.md",
       "section": "33_MASTER_DIAGRAM_LIBRARY",
-      "bytes": 3564,
+      "bytes": 3555,
       "lines": 175,
       "type": "GENERATED",
       "archived": false,

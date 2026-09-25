@@ -19,7 +19,7 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 435 of 435 |
 | PR-03 | Golden paths pass | yes | 23 passing, 0 failing, 0 unwritten |
 | PR-04 | Screens are wired to the live API rather than design fixtures | **no** | 194 of 435 wired; 115 no backend, 0 mock-only |
-| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 81 tables with RLS, all FORCEd; 0 uncovered |
+| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 82 tables with RLS, all FORCEd; 0 uncovered |
 | PR-06 | The permission matrix is enforced server-side and the two copies are asserted identical | yes | server/tests/rbac-parity.test.ts |
 | PR-07 | Segregation of duties is enforced, not advisory | yes | server/tests/authz-sod.test.ts |
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |

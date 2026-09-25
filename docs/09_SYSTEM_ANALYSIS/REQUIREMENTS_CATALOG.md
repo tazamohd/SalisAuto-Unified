@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-25 · 172 requirements
+**Status:** GENERATED · **Sources as of:** 2026-09-25 · 173 requirements
 
 ## What these requirements are, and what they are not
 
@@ -64,7 +64,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-RULE-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-MONEY-checkRefund | `Refund ≤ amount collected`. | — | — | — | `packages/contract/src/rules/money.ts` |
-| FR-RULE-MONEY-computeInvoiceTotals | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. | — | — | — | `packages/contract/src/rules/money.ts` |
+| FR-RULE-MONEY-computeInvoiceTotals | `total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | — | — | — | `packages/contract/src/rules/procurement.ts` |
 | FR-RULE-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | — | — | — | `packages/contract/src/rules/procurement.ts` |
 | FR-RULE-WORKSHOP-checkBayFree | `checkBayFree` is enforced for workshop. | — | — | — | `packages/contract/src/rules/workshop.ts` |
@@ -181,6 +181,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-OTP-CHALLENGES | `otp_challenges` holds 8 columns, is not tenant-scoped and has **no row-level-security policy**. |
 | DR-AUDIT-LOG | `audit_log` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-IDEMPOTENCY-KEYS | `idempotency_keys` holds 8 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-DOCUMENT-SEQUENCES | `document_sequences` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
 ## Security requirements
 

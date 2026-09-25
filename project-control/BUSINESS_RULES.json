@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 30,
+    "rules": 32,
     "guards": 16,
     "calculations": 1,
     "constants": 2
@@ -234,7 +234,18 @@
       "name": "computeInvoiceTotals",
       "domain": "money",
       "kind": "CALCULATION",
-      "statement": "`total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas.",
+      "statement": "`total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-lineAmountHalalas",
+      "name": "lineAmountHalalas",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "One line's value in halalas — `qty × unit price`, exact, rounded half-up once. For displaying a line or valuing a single line on its own; an invoice subtotal is NOT the sum of these (see `computeInvoiceTotals`).",
       "section": "§Money, as pure functions",
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/money.ts",
@@ -252,11 +263,22 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-MONEY-quantityToMilli",
+      "name": "quantityToMilli",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "A line quantity as an integer count of thousandths. Quantities are exact to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless change of unit for every stored value; it also removes the float noise a decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A finer input is rounded to the thousandth here — the boundary schema has already refused one, so that only happens for a caller that skipped it.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
       "id": "BR-MONEY-roundHalfUp",
       "name": "roundHalfUp",
       "domain": "money",
       "kind": "HELPER",
-      "statement": "Half-up rounding at the last halala, applied once — never per line.",
+      "statement": "Half-up rounding at the last halala, applied once — never per line. (The invoice subtotal itself is rounded in integer arithmetic by `divHalfUp` below, with the same away-from-zero rule; this float form remains for the loan schedule and other callers whose inputs are already fractional.)",
       "section": "§Money, as pure functions",
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/money.ts",

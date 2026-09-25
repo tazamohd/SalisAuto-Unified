@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 85,
-    "tenantScoped": 80,
+    "entities": 86,
+    "tenantScoped": 81,
     "branchScoped": 78,
     "softDelete": 78,
     "versioned": 78,
     "audited": 77,
     "withMoneyColumns": 36,
-    "rlsEnabled": 81,
-    "columns": 1462
+    "rlsEnabled": 82,
+    "columns": 1468
   },
   "entities": [
     {
@@ -306,7 +306,8 @@
         "REL-SUBSCRIPTION-REQUESTS-ORG-ID",
         "REL-SUPPORT-TICKETS-ORG-ID",
         "REL-AUDIT-LOG-ORG-ID",
-        "REL-IDEMPOTENCY-KEYS-ORG-ID"
+        "REL-IDEMPOTENCY-KEYS-ORG-ID",
+        "REL-DOCUMENT-SEQUENCES-ORG-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -640,6 +641,7 @@
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+        "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
       ]
     },
@@ -3982,7 +3984,8 @@
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS"
       ]
     },
     {
@@ -4192,8 +4195,8 @@
         {
           "property": "qty",
           "column": "qty",
-          "type": "double precision",
-          "via": null,
+          "type": "numeric",
+          "via": "quantity",
           "length": null,
           "notNull": true,
           "primaryKey": false,
@@ -6249,8 +6252,8 @@
         {
           "property": "qty",
           "column": "qty",
-          "type": "double precision",
-          "via": null,
+          "type": "numeric",
+          "via": "quantity",
           "length": null,
           "notNull": true,
           "primaryKey": false,
@@ -7088,8 +7091,8 @@
         {
           "property": "qty",
           "column": "qty",
-          "type": "double precision",
-          "via": null,
+          "type": "numeric",
+          "via": "quantity",
           "length": null,
           "notNull": true,
           "primaryKey": false,
@@ -7489,7 +7492,8 @@
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS"
       ]
     },
     {
@@ -7793,6 +7797,7 @@
         "TS-APP-TESTS-FINANCE-TRANSPORT-TEST-TS",
         "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS"
       ]
     },
@@ -27023,6 +27028,141 @@
       "collection": null,
       "relationshipsOut": [
         "REL-IDEMPOTENCY-KEYS-ORG-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-DOCUMENT-SEQUENCES",
+      "property": "documentSequences",
+      "table": "document_sequences",
+      "description": "Per-organization document numbering and the invoice hash-chain head (`drizzle/0029_document_sequences.sql`, `src/db/document-sequences.ts`). One row per (org, document type, period): `last_value` is the last number handed out, advanced by an upsert in the same transaction as the document insert so the row lock serializes concurrent allocators. `period` is the UTC year for the yearly formats (INV/RCP/JE) and 0 for the ones that never reset. The `INV-CHAIN` row carries `chain_hash`, the org's last issued invoice hash. Deliberately not a universal-column tenant table — no id, no `branch_id`, no version, no soft delete, not in `TENANT_TABLES`, not in the registry. It is a counter, and it is org-wide on purpose: RLS here is org isolation plus the self-scope deny, with no branch narrowing, because a branch-narrowed count was what made two branches issue the same code. Triggers refuse a decrement, a cleared chain head, and any delete. Not money: a plain `bigint`, not the halala helper.",
+      "columns": [
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "docType",
+          "column": "doc_type",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "period",
+          "column": "period",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastValue",
+          "column": "last_value",
+          "type": "bigint",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "chainHash",
+          "column": "chain_hash",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [],
+      "primaryKey": [],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": false,
+      "softDelete": false,
+      "versioned": false,
+      "audited": false,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [
+        "id",
+        "branch_id",
+        "created_at",
+        "created_by",
+        "updated_by",
+        "deleted_at",
+        "version"
+      ],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-DOCUMENT-SEQUENCES-ORG-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

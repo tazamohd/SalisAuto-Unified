@@ -14,7 +14,7 @@
     "explicit": 181,
     "unauthenticated": 6,
     "withPermissionGuard": 512,
-    "idempotent": 2,
+    "idempotent": 6,
     "withTests": 153
   },
   "collections": [
@@ -4488,7 +4488,8 @@
       "audited": false,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS"
+        "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
       ]
     },
     {
@@ -4511,7 +4512,8 @@
       "validates": true,
       "capability": "CAP-WORKSHOP",
       "tests": [
-        "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS"
+        "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
       ]
     },
     {
@@ -6571,6 +6573,7 @@
       "tests": [
         "TS-APP-E2E-CRUD-FLOW-SPEC-TS",
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
@@ -6625,6 +6628,7 @@
       "tests": [
         "TS-APP-E2E-CRUD-FLOW-SPEC-TS",
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
+        "TS-APP-E2E-LIVE-CUSTOMER-PERSISTENCE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
@@ -9447,8 +9451,10 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-HISTORY-READ-TEST-TS"
+        "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
       ]
     },
     {
@@ -9478,8 +9484,10 @@
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
-        "TS-SERVER-TESTS-HISTORY-READ-TEST-TS"
+        "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS"
       ]
     },
     {
@@ -9565,6 +9573,7 @@
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS",
         "TS-SERVER-TESTS-OBD-OTP-TEST-TS"
       ]
     },
@@ -9603,7 +9612,7 @@
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
+      "idempotent": true,
       "audited": true,
       "transactional": false,
       "validates": true,
@@ -10931,7 +10940,8 @@
       "validates": true,
       "capability": "CAP-ACCOUNTING",
       "tests": [
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS"
       ]
     },
     {
@@ -12090,7 +12100,12 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
@@ -12109,7 +12124,7 @@
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
+      "idempotent": true,
       "audited": true,
       "transactional": false,
       "validates": true,
@@ -12122,7 +12137,12 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
+        "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
@@ -12290,8 +12310,8 @@
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": true,
+      "idempotent": true,
+      "audited": false,
       "transactional": false,
       "validates": true,
       "capability": "CAP-BILLING",
@@ -12451,7 +12471,6 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-OFFLINE-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -12502,7 +12521,6 @@
       "capability": "CAP-WORKSHOP",
       "tests": [
         "TS-APP-E2E-OFFLINE-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -13350,7 +13368,8 @@
       "validates": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS"
       ]
     },
     {
@@ -16658,7 +16677,8 @@
       "validates": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS"
       ]
     },
     {
@@ -16913,7 +16933,8 @@
       "validates": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-OTP-TEST-TS"
       ]
     },
     {
@@ -17514,7 +17535,8 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS"
       ]
     },
     {
@@ -17531,15 +17553,16 @@
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
+      "idempotent": true,
       "audited": true,
       "transactional": false,
-      "validates": false,
+      "validates": true,
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS"
       ]
     },
     {
@@ -19553,8 +19576,8 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -19602,8 +19625,8 @@
       "capability": "CAP-VEHICLES",
       "tests": [
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
+        "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
-        "TS-APP-SRC-DATA-HTTP-CLIENT-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
