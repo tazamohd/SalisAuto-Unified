@@ -13,11 +13,18 @@ export class MissingEndpointError extends Error {
   }
 }
 
-type ListResponse<TRow> = Paged<TRow> | { data: readonly TRow[]; total?: number }
+type ListResponse<TRow> =
+  | readonly TRow[]
+  | Paged<TRow>
+  | { data: readonly TRow[] | null; total?: number }
 
 function pagedOf<TRow>(payload: ListResponse<TRow>): Paged<TRow> {
-  if ('rows' in payload && 'page' in payload) return payload
-  const rows = 'data' in payload ? (payload.data ?? []) : []
+  // A bare array is checked first: it has neither `rows` nor `data`, so the
+  // envelope branches below would read it as empty and drop every row.
+  let rows: readonly TRow[]
+  if (Array.isArray(payload)) rows = payload as readonly TRow[]
+  else if ('rows' in payload && 'page' in payload) return payload
+  else rows = 'data' in payload ? (payload.data ?? []) : []
   return {
     rows,
     page: { page: 1, pageSize: rows.length, total: rows.length, totalPages: 1 },

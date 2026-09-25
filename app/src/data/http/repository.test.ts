@@ -151,20 +151,29 @@ describe('http repository — writing', () => {
   })
 })
 
-describe('mock repository — refuses to fake persistence', () => {
-  it('create/update/delete all throw RepositoryError instead of pretending to save', async () => {
-    await expect(mockRepository.invoices.create({} as never)).rejects.toBeInstanceOf(RepositoryError)
-    await expect(mockRepository.invoices.update('INV-1', {} as never)).rejects.toBeInstanceOf(RepositoryError)
-    await expect(mockRepository.invoices.delete('INV-1')).rejects.toBeInstanceOf(RepositoryError)
+/** The fixture repository deliberately writes to a session-local copy (see
+ *  `fixture()` in ../repository.ts: "data resets on reload") so demo mode can
+ *  exercise every mutation hook without a backend. What it must never do is
+ *  claim a save it did not make: a write against a record the session never
+ *  held is refused, not silently accepted. */
+describe('mock repository — writes are session-local, never a claimed save', () => {
+  it('create lands in the session copy; update/delete of an unknown id throw RepositoryError', async () => {
+    const before = (await mockRepository.invoices.list()).page.total
+    const row = await mockRepository.invoices.create({ id: 'INV-T1' } as never)
+    expect(row).toMatchObject({ _version: 1 })
+    expect((row as { _id?: string })._id).toMatch(/^demo_/)
+    expect((await mockRepository.invoices.list()).page.total).toBe(before + 1)
+    await expect(mockRepository.invoices.update('NO-SUCH-ID', {} as never)).rejects.toBeInstanceOf(RepositoryError)
+    await expect(mockRepository.invoices.delete('NO-SUCH-ID')).rejects.toBeInstanceOf(RepositoryError)
   })
 
-  it('the error names the operation', async () => {
+  it('the error names the failure', async () => {
     try {
-      await mockRepository.customers.create({} as never)
+      await mockRepository.customers.update('NO-SUCH-ID', {} as never)
       throw new Error('expected a throw')
     } catch (error) {
       expect(error).toBeInstanceOf(RepositoryError)
-      expect((error as RepositoryError).code).toBe('unsupported')
+      expect((error as RepositoryError).code).toBe('not_found')
     }
   })
 
