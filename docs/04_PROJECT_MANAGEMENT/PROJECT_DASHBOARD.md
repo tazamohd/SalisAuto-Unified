@@ -35,7 +35,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
-| Release gates passing | 11 of 14 | `RELEASE_GATES.json` |
+| Release gates passing | 10 of 14 | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
@@ -66,7 +66,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | RB-01 — No P0 defect open | **FAIL** | 1 open P0 defect(s) under the policy ratified 2026-09-25: DEF-001 [DEFECTS.json] Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository. Scope |
-| RB-02 — No P1 defect open | pass | No open P1 defect in project-control/DEFECTS.json (policy ratified 2026-09-25) and no unresolved finding mapping to P1 in project-control/FINDINGS.json. Scope still to build is not a defect and is not graded: 1 open in p |
+| RB-02 — No P1 defect open | **FAIL** | 1 open P1 defect(s) under the policy ratified 2026-09-25: DEF-002 [DEFECTS.json] Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found af |
 | RB-03 — No critical golden-path failure | pass | project-control/GOLDEN_PATHS.json reports all 23 golden paths PASSING. |
 | RB-04 — No cross-tenant access in the RBAC lab | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 36 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.t |
 | RB-05 — No unauthorized financial operation | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test. |
