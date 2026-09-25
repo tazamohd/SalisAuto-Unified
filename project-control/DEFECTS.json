@@ -38,11 +38,14 @@
     {
       "id": "DEF-003",
       "severity": "P2",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "Reloading while the on-mount /auth/refresh is in flight spends the rotating refresh token the client never stores; the next load trips reuse detection and shows Session Expired (two quick F5 presses)",
       "evidence": "app/src/providers/SessionProvider.tsx (refresh on mount); server/src/auth/sessions.ts reuse detection; found by Batch 2 pack E",
-      "closeWhen": "Refresh is single-flight across loads (or a short reuse grace window for the immediately previous token) with a test reproducing the double reload."
+      "closeWhen": "Refresh is single-flight across loads (or a short reuse grace window for the immediately previous token) with a test reproducing the double reload.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack N",
+      "resolution": "Fixed on both sides. Server: idempotent rotation. The immediately previous refresh token of a family, replayed within REFRESH_REUSE_GRACE_SECONDS (default 10) of its rotation while its successor is live, gets the byte-identical successor token back instead of revoking the family. The successor secret is HMAC-derived, so nothing usable is stored. Replays after the window, from two hops back, or after logout still revoke the family (commit dd604384; server/tests/refresh-grace.test.ts). Client: renew() is single-flight within a tab, so StrictMode's double effect joins one request, and serialised across tabs through a Web Lock with the stored token re-read inside the lock (commit d3b42b6e; app/tests/session-refresh.test.tsx). The double reload with a lost refresh response is reproduced in app/e2e/live/session-reload.spec.ts (commit 7c573fc7). On the local CI replica it passes with reuse_detected = 0, and it fails with REFRESH_REUSE_GRACE_SECONDS=0, so it detects the defect. A development-mode StrictMode live build is not feasible without changing vite.live.config.ts, so StrictMode is proven by the unit test."
     },
     {
       "id": "DEF-004",
