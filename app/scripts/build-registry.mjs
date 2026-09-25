@@ -1806,10 +1806,96 @@ const tabletSweep = (() => {
   return { present: portrait > 0, viewports: portrait * 2, screens }
 })()
 
+// ── the status ladder ────────────────────────────────────────────────────────
+
+/* `CapabilityStatus` declares twelve values and registry-types.ts says what
+ * they are for: "Progression, not a boolean. IMPLEMENTED only means a real
+ * component renders — it is the floor, not the Definition of Done."
+ * build-map.mjs tells an agent that "PRODUCTION_READY is the top of an
+ * eight-rung status ladder". Until now this generator emitted exactly two of
+ * them, IMPLEMENTED and DISCOVERED, so `productionReady` in STATUS.json was 0
+ * for every screen in the product and always would be: nothing could ever set
+ * it. A total that cannot move is not a measurement.
+ *
+ * The rungs below are cumulative — each requires everything under it — and
+ * every one is read from evidence this file already computes. The middle is
+ * deliberately moderate, so the ladder discriminates rather than parking the
+ * whole inventory on one rung; the top is deliberately strict, so reaching it
+ * means something.
+ *
+ *   IMPLEMENTED       a real component renders (the floor, unchanged)
+ *   DATA_BACKED       + it reads a real collection through the repository
+ *   TESTED            + a browser asserts its content, and a vitest test
+ *                       imports and renders the screen itself
+ *   VISUAL_VERIFIED   + desktop, tablet and mobile layouts are all done
+ *   PRODUCTION_READY  + Arabic and RTL are browser-verified, and it has
+ *                       loading, empty and error states
+ *
+ * Two fields are deliberately not on it. `successState` is the literal
+ * 'MISSING' on all 435 entries because no detector for it exists — requiring
+ * it would put the top rung at zero by construction, which is the defect this
+ * change exists to remove, not to re-create one rung higher. `accessibility`
+ * is real but covers the twelve routes axe sweeps; it belongs at the top once
+ * that sweep covers the inventory, and folding it in now would hide the RTL
+ * gap behind an a11y one.
+ *
+ * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement,
+ * and an entry with an open blocker is BLOCKED wherever it would otherwise
+ * sit — a blocked screen is not "nearly ready", it is stopped. */
+const ladderRungOf = (e) => {
+  if (e.category === 'REFERENCE_ONLY') return 'REFERENCE_ONLY'
+  if (e.status !== 'IMPLEMENTED') return e.status
+  if (e.blockers.length) return 'BLOCKED'
+  if (e.category !== 'PRODUCT') return 'IMPLEMENTED'
+
+  if (!e.dataBacked) return 'IMPLEMENTED'
+  if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
+  if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
+  if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
+        e.loadingState === 'DONE' && e.emptyState === 'DONE' && e.errorState === 'DONE')) {
+    return 'VISUAL_VERIFIED'
+  }
+  return 'PRODUCTION_READY'
+}
+
+/* What the top rung is waiting on, per requirement, over the capabilities that
+ * have cleared everything below it. A zero at the top is only useful if it
+ * says why it is zero — otherwise it reads exactly like the structural zero it
+ * replaced. */
+const topRungBlockers = () => {
+  const at = entries.filter((e) => ladderRungOf(e) === 'VISUAL_VERIFIED')
+  const missing = (pred) => at.filter(pred).length
+  return {
+    capabilitiesOneRungBelow: at.length,
+    waitingOn: {
+      rtl: missing((e) => e.rtl !== 'VERIFIED'),
+      arabic: missing((e) => e.arabic !== 'VERIFIED'),
+      emptyState: missing((e) => e.emptyState !== 'DONE'),
+      errorState: missing((e) => e.errorState !== 'DONE'),
+      loadingState: missing((e) => e.loadingState !== 'DONE'),
+    },
+  }
+}
+
+/* `rendered` and the flag pass above both mean "a real component renders",
+ * which they read off `status === 'IMPLEMENTED'`. Raising entries up the
+ * ladder would silently empty both, so the set is taken first and the rollups
+ * below use it. */
+const RENDERS_REAL_COMPONENT = new Set(
+  entries.filter((e) => e.status === 'IMPLEMENTED').map((e) => e.screenId)
+)
+/* Use this, never `status === 'IMPLEMENTED'`, below this line. Once the ladder
+ * raises an entry to DATA_BACKED or above, that comparison is false for a
+ * screen that renders perfectly well, and every count built on it silently
+ * collapses to the floor's population. */
+const rendersRealComponent = (e) => RENDERS_REAL_COMPONENT.has(e.screenId)
+const ladderSummary = topRungBlockers()
+for (const e of entries) e.status = ladderRungOf(e)
+
 // ── rollups ──────────────────────────────────────────────────────────────────
 
 const product = entries.filter((e) => e.category === 'PRODUCT')
-const rendered = entries.filter((e) => e.status === 'IMPLEMENTED')
+const rendered = entries.filter((e) => RENDERS_REAL_COMPONENT.has(e.screenId))
 const rtlVerified = entries.filter((e) => e.rtl === 'VERIFIED').length
 const count = (list, pred) => list.filter(pred).length
 
@@ -1827,7 +1913,7 @@ const totals = {
   dataBacked: count(entries, (e) => e.dataBacked),
   e2eCovered: count(entries, (e) => e.tests.e2e),
   contentAsserted: count(entries, (e) => e.e2eContent),
-  renderedWithoutAssertion: count(entries, (e) => e.status === 'IMPLEMENTED' && !e.e2eContent),
+  renderedWithoutAssertion: count(entries, (e) => rendersRealComponent(e) && !e.e2eContent),
   hasLoadingState: count(entries, (e) => e.loadingState === 'DONE'),
   hasErrorState: count(entries, (e) => e.errorState === 'DONE'),
   hasEmptyState: count(entries, (e) => e.emptyState === 'DONE'),
@@ -1856,7 +1942,7 @@ const groupBy = (list, key) => list.reduce((acc, e) => {
 
 const rollup = (list) => ({
   total: list.length,
-  rendered: count(list, (e) => e.status === 'IMPLEMENTED'),
+  rendered: count(list, (e) => rendersRealComponent(e)),
   placeholder: count(list, (e) => e.flags.includes('PLACEHOLDER')),
   mobileOwed: count(list, (e) => e.flags.includes('MOBILE_MISSING')),
   e2e: count(list, (e) => e.tests.e2e),
@@ -1904,7 +1990,23 @@ outputs.push(write(path.join(CONTROL, 'MASTER_REGISTRY.json'), JSON.stringify({
 }, null, 2) + '\n'))
 
 outputs.push(write(path.join(CONTROL, 'STATUS.json'), JSON.stringify({
-  generatedAt: stamp, totals, bySurface, byDomain, byModule,
+  generatedAt: stamp, totals,
+  /* The ladder, with its top rung's zero explained. `productionReady: 0` was
+   * true before this existed too, but for the wrong reason — nothing could
+   * set it. It is measured now, and what it is waiting on is named, so the
+   * next person reads a work item instead of a mystery. */
+  statusLadder: {
+    note: 'Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category ' +
+      'rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker ' +
+      'would otherwise hold.',
+    rungs: Object.fromEntries(
+      ['DISCOVERED', 'IMPLEMENTED', 'DATA_BACKED', 'TESTED', 'VISUAL_VERIFIED',
+       'PRODUCTION_READY', 'BLOCKED', 'REFERENCE_ONLY']
+        .map((rung) => [rung, count(entries, (e) => e.status === rung)])
+    ),
+    topRung: ladderSummary,
+  },
+  bySurface, byDomain, byModule,
 }, null, 2) + '\n'))
 
 /** Counted once, here, so the suite notes below and the per-entry records
@@ -2119,7 +2221,7 @@ const trackerDomains = domainOrder
     items: entries.filter((e) => e.domain === id).map((e) => ({
       name: e.title,
       route: e.route,
-      status: e.status === 'IMPLEMENTED' ? (e.source[0] === 'feature-map' ? 'kit' : 'built') : 'pending',
+      status: rendersRealComponent(e) ? (e.source[0] === 'feature-map' ? 'kit' : 'built') : 'pending',
       mobile: e.mobileType === 'A-designed' ? 'designed' : 'responsive',
       mobileDone: e.mobile === 'DONE',
       source: e.source[0] === 'feature-map' ? 'spec' : 'design',
