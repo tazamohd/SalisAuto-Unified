@@ -23,10 +23,10 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 5 | 9 | 1 | 5 of 5 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 9 | 22 | 2 | 9 of 9 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 3 | 28 | 3 | 3 of 3 |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 6 | 25 | 4 | 6 of 6 |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 12 | 60 | 10 | 12 of 12 |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 6 | 31 | 4 | 6 of 6 |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 12 | 62 | 10 | 12 of 12 |
 | HR and payroll | [CAP-HR](HR.md) | 14 | 72 | 8 | 14 of 14 |
-| CRM and sales | [CAP-CRM](CRM.md) | 15 | 57 | 7 | 13 of 15 |
+| CRM and sales | [CAP-CRM](CRM.md) | 15 | 57 | 7 | 12 of 15 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 11 | 0 | 0 | 11 of 11 |
 | Approvals and governance | [CAP-GOVERNANCE](GOVERNANCE.md) | 2 | 6 | 1 | 2 of 2 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 11 | 0 | 0 | 9 of 11 |

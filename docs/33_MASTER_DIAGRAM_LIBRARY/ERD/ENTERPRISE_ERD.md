@@ -71,6 +71,8 @@ erDiagram
     timestamptz expires_at
     integer attempts
     timestamptz verified_at
+    varchar purpose
+    varchar subject_id FK
   }
   audit_log {
     varchar id PK

@@ -16,6 +16,7 @@ Environments, deployment, observability, backup, runbooks.
 
 | Document | Kind |
 | --- | --- |
+| [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | authored |
 | [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | authored |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | authored |

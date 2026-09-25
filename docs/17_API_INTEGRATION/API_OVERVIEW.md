@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-09-25
 
-545 endpoints under `/api/v1`, plus the two unauthenticated probes.
+553 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **364 of them are generated.** `server/src/registry.ts` describes each of the 68 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 68 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**181 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**189 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -49,7 +49,7 @@ Everything reachable without a token, in full. This list is short on purpose and
 
 | Domain | Endpoints | Generated | Explicit | With a stated permission guard |
 | --- | --- | --- | --- | --- |
-| accounting | 38 | 28 | 10 | 38 |
+| accounting | 40 | 28 | 12 | 40 |
 | admin | 2 | 0 | 2 | 2 |
 | ai | 9 | 6 | 3 | 9 |
 | appointments | 9 | 8 | 1 | 9 |
@@ -65,10 +65,10 @@ Everything reachable without a token, in full. This list is short on purpose and
 | hr | 68 | 56 | 12 | 68 |
 | insurance | 22 | 12 | 10 | 22 |
 | inventory | 22 | 16 | 6 | 22 |
-| invoices | 14 | 6 | 8 | 14 |
+| invoices | 19 | 6 | 13 | 19 |
 | jobcards | 90 | 62 | 28 | 90 |
 | network | 37 | 32 | 5 | 37 |
-| payments | 11 | 6 | 5 | 11 |
+| payments | 12 | 6 | 6 | 12 |
 | platform | 5 | 0 | 5 | 0 |
 | procurement | 28 | 14 | 14 | 28 |
 | settings | 10 | 6 | 4 | 10 |

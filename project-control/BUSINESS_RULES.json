@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 32,
-    "guards": 16,
-    "calculations": 1,
+    "rules": 40,
+    "guards": 18,
+    "calculations": 2,
     "constants": 2
   },
   "rules": [
@@ -187,6 +187,32 @@
       "evidence": "packages/contract/src/rules/loans.ts"
     },
     {
+      "id": "BR-MONEY-applyCreditToInvoice",
+      "name": "applyCreditToInvoice",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "How an issued credit note settles against its invoice. The credit first reduces what the customer still owes; whatever exceeds that was already paid and becomes a refund the workshop owes back: outstanding = total − paid − creditApplied (before this note) applied = min(creditTotal, outstanding) refundable = creditTotal − applied The invoice's next status: - credited, when the issued credits now equal the total and the invoice is unpaid, partial or overdue — it has been reversed in full; - else paid, when nothing is outstanding any more (payments and credit together settle it) and it was not already paid; - else unchanged. A partial credit on an open invoice lowers its balance and leaves its status. A paid invoice stays paid however much of it is credited — paid is final, and its credit is entirely refundable.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-checkCreditQuantity",
+      "name": "checkCreditQuantity",
+      "domain": "money",
+      "kind": "GUARD",
+      "statement": "A requested credit quantity against one invoice line: positive, and at most what is left after the credit notes already issued. Compared in integer thousandths, so `0.1 + 0.2` is never \"more than 0.3\". The failure names `lines.<index>.qty`, the field in the request body.",
+      "section": "§Money, as pure functions",
+      "messages": [
+        "A credited quantity must be greater than zero.",
+        "${what} has already been credited in full.",
+        "${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested."
+      ],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
       "id": "BR-MONEY-checkJournalBalanced",
       "name": "checkJournalBalanced",
       "domain": "money",
@@ -209,9 +235,9 @@
       "section": "§Money, as pure functions",
       "messages": [
         "A cancelled invoice cannot take a payment.",
+        "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "A payment must be greater than zero.",
-        "A payment cannot exceed the outstanding balance."
+        "A payment must be greater than zero."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
@@ -221,11 +247,22 @@
       "name": "checkRefund",
       "domain": "money",
       "kind": "GUARD",
-      "statement": "`Refund ≤ amount collected`.",
+      "statement": "`Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`.",
       "section": "§Money, as pure functions",
       "messages": [
         "A refund cannot exceed the amount collected."
       ],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-computeCreditNoteTotals",
+      "name": "computeCreditNoteTotals",
+      "domain": "money",
+      "kind": "CALCULATION",
+      "statement": "One credit note's amounts: `creditedTotals(after) − creditedTotals(before)`, component by component, where `before` is what the invoice's issued credit notes have already credited and `after` is that plus this note. Why differencing and not pricing the note on its own. Each note rounded on its own (its own 15 %, its own discount share) drifts by up to a halala per note, so a run of partial credits could sum to more than the invoice — and a per-line quantity cap does not bound money. Differencing telescopes: the notes always sum to `creditedTotals(everything credited so far)`, which is bounded by the header and equals it once everything is credited. Every delta is ≥ 0 by the monotonicity stated on `creditedTotals`. Worked example: lines 3 × 3333 and 1 × 1001, discount 500 (header 11000 / 500 / 1575 / 12075). Crediting 1 × L1, then 2 × L1, then L2 gives totals of 3658, 7318 and 1099 — 12075 exactly.",
+      "section": "§Money, as pure functions",
+      "messages": [],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
     },
@@ -235,6 +272,17 @@
       "domain": "money",
       "kind": "CALCULATION",
       "statement": "`total = subtotal + tax − discount`, with tax computed on the discounted net. Rounding happens at the subtotal and at the tax, not on every line, so a 500-line invoice does not drift by 500 halalas. The arithmetic is exact: each line contributes `qty in thousandths × unit price in halalas` as a BigInt count of milli-halalas, and the sum is divided by 1000 once, half-up. The float version this replaced summed `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is 94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes 2^53 long before any single total does.",
+      "section": "§Money, as pure functions",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/money.ts",
+      "evidence": "packages/contract/src/rules/money.ts"
+    },
+    {
+      "id": "BR-MONEY-creditedTotals",
+      "name": "creditedTotals",
+      "domain": "money",
+      "kind": "HELPER",
+      "statement": "The credited amounts for CUMULATIVE credited quantities against one invoice header — \"if these quantities of the invoice's lines had been credited in total, how much subtotal, discount, VAT and total is that?\". Every component is derived from the invoice's own stored figures, never recomputed at the VAT rate: the VAT reversed is a proportional share of the VAT actually charged, and the discount a proportional share of the discount actually given. With S, D, Tx the invoice subtotal, discount and tax and N = S − D its net: s = Σ(qtyMilli × price) / 1000, half-up once (as computeInvoiceTotals) d = D × s / S, half-up (0 when S = 0) n = s − d t = Tx × n / N, half-up (0 when N = 0) total = n + t Bounds. `credited` holds quantities of the invoice's own lines at its own prices, so when every line is credited in full s = S exactly (the route refuses an invoice whose lines do not reconcile with its header), which gives d = D, n = N and t = Tx: the header, to the halala. For s < S each component is at most the header's. Monotonicity. d rises by at most 1 for each halala of s because D ≤ S, so n = s − d never falls as s rises; t is a non-decreasing function of n. So every component is non-decreasing in the credited quantities.",
       "section": "§Money, as pure functions",
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/money.ts",
@@ -346,6 +394,52 @@
       "evidence": "packages/contract/src/rules/procurement.ts"
     },
     {
+      "id": "BR-TRANSITIONS-allowedTransitions",
+      "name": "allowedTransitions",
+      "domain": "transitions",
+      "kind": "HELPER",
+      "statement": "The states `from` may move to; empty for a terminal or unknown state.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-checkTransition",
+      "name": "checkTransition",
+      "domain": "transitions",
+      "kind": "GUARD",
+      "statement": "The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [
+        "string): RuleFailure => ({"
+      ],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-isTerminalStatus",
+      "name": "isTerminalStatus",
+      "domain": "transitions",
+      "kind": "HELPER",
+      "statement": "A declared state with no way out.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
+      "id": "BR-TRANSITIONS-isTransitionAllowed",
+      "name": "isTransitionAllowed",
+      "domain": "transitions",
+      "kind": "HELPER",
+      "statement": "`true` iff the table lists `to` among `from`'s targets. No same-state allowance: a state never lists itself.",
+      "section": "§Workshop, §Money, §Procurement, §HR",
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/transitions.ts",
+      "evidence": "packages/contract/src/rules/transitions.ts"
+    },
+    {
       "id": "BR-WORKSHOP-checkBayFree",
       "name": "checkBayFree",
       "domain": "workshop",
@@ -389,7 +483,7 @@
       "name": "checkStageTransition",
       "domain": "workshop",
       "kind": "GUARD",
-      "statement": "A stage gate cannot be skipped.",
+      "statement": "A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append \" closed is final.\" to the closed case.",
       "section": "§Workshop",
       "messages": [
         "The job is already at ${to}.",

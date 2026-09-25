@@ -13,8 +13,8 @@
     "component": {
       "runner": "vitest+RTL (jsdom)",
       "present": true,
-      "files": 128,
-      "cases": 937,
+      "files": 130,
+      "cases": 961,
       "covered": null,
       "of": null,
       "note": "app/tests/**/*.test.tsx. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null."
@@ -29,8 +29,8 @@
     "api": {
       "runner": "vitest+fastify.inject",
       "present": true,
-      "files": 70,
-      "cases": 846,
+      "files": 83,
+      "cases": 1055,
       "covered": null,
       "of": null,
       "note": "server/tests/**/*.test.ts against PostgreSQL with FORCE RLS. Endpoint-level linkage lives in the docs traceability matrix (tools/docs), not here."

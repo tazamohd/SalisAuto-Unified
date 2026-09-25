@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 285,
-    "cases": 2864,
+    "suites": 302,
+    "cases": 3102,
     "byKind": {
       "ACCESSIBILITY": 2,
-      "E2E": 310,
-      "INVENTORY_INTEGRITY": 199,
-      "FINANCIAL_INTEGRITY": 208,
+      "E2E": 316,
+      "INVENTORY_INTEGRITY": 201,
+      "FINANCIAL_INTEGRITY": 237,
       "SECURITY": 248,
-      "UNIT_OR_API": 1700,
-      "CONTRACT": 182,
+      "UNIT_OR_API": 1879,
+      "CONTRACT": 204,
       "DATA_FIDELITY": 15
     }
   },
@@ -741,6 +741,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-E2E-LIVE-DEEP-PAGE-SPEC-TS",
+      "file": "app/e2e/live/deep-page.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — records past page 1 (DEF-002)"
+      ],
+      "cases": [
+        "Live API — records past page 1 (DEF-002)",
+        "the 30th customer opens by id after a reload and is found by search",
+        "the 30th job card opens by code after a reload, on the card and the check-in stage"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/customers",
+        "/api/v1/customers"
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-E2E-LIVE-INVOICE-PAID-SPEC-TS",
       "file": "app/e2e/live/invoice-paid.spec.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -755,6 +775,25 @@
       "caseCount": 2,
       "touchesPaths": [
         "/invoice-create"
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-E2E-LIVE-SESSION-RELOAD-SPEC-TS",
+      "file": "app/e2e/live/session-reload.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Live API — reloads keep the session (DEF-003)"
+      ],
+      "cases": [
+        "Live API — reloads keep the session (DEF-003)",
+        "a reload that loses the refresh response does not sign the user out",
+        "back-to-back reloads keep the session"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/api/v1/auth/refresh"
       ],
       "touchesRoles": []
     },
@@ -2402,6 +2441,39 @@
       "caseCount": 15,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
+      "file": "app/tests/component/deep-record-resolution.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DEF-002: detail screens open the 30th record, not only page 1",
+        "DEF-002: the Customers registry searches and pages on the server",
+        "useEntity does not retry a final answer"
+      ],
+      "cases": [
+        "CustomerDetail ?id= fetches the customer by id",
+        "CustomerDetail ?name= falls back to a server search on the name",
+        "CustomerDetail still says not found for a customer that does not exist",
+        "CustomerDetail's panels search the server by the customer's name",
+        "JobCardDetail ?id= opens job card 30 by its code",
+        "WorkshopCheckIn ?id= (useJobStage) acts on job card 30",
+        "EstimateDetail ?id= opens estimate 30 by its code",
+        "VehicleDetail ?plate= finds vehicle 30 through a server search",
+        "LeadDetail ?name= finds lead 30, which has no id at all",
+        "sends the search to the server and shows the match from past page 1",
+        "shows the real total and pages to row 30",
+        "asks once for a record the server says is not there",
+        "still retries a transport failure"
+      ],
+      "caseCount": 13,
+      "touchesPaths": [
+        "/customers"
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
@@ -4749,7 +4821,8 @@
         "ProcurementRequisitions — lifecycle against an injected transport",
         "PurchaseOrder — the order builder over live inventory reads",
         "PurchaseOrder — approval, the ceiling and SOD enforced by the server",
-        "PurchaseOrder — receiving against the order by line id"
+        "PurchaseOrder — receiving against the order by line id",
+        "asProcurementFormError — how a refused write reaches the form"
       ],
       "cases": [
         "shows the four submitted rows by default and counts every tab",
@@ -4778,9 +4851,11 @@
         "surfaces the server self-approval refusal (segregation of duties)",
         "books a receipt within the ordered quantity, addressed by line id, with an idempotency key",
         "routes an over-receipt through explicit approval and flags overReceiptApproved",
-        "an over-receipt that is not approved out loud is never booked"
+        "an over-receipt that is not approved out loud is never booked",
+        "keeps a named field on its control",
+        "shows a lifecycle refusal (field 'status') as the form-level line in the server's words"
       ],
-      "caseCount": 27,
+      "caseCount": 29,
       "touchesPaths": [],
       "touchesRoles": [
         "procurement",
@@ -5223,6 +5298,32 @@
         "/v1/jobs"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-SESSION-REFRESH-TEST-TSX",
+      "file": "app/tests/session-refresh.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DEF-003 — one refresh per page load",
+        "S4-T9 — cookie transport on the client"
+      ],
+      "cases": [
+        "StrictMode double effects make exactly one refresh call",
+        "releases the single-flight slot: the expiry timer later refreshes with the new token",
+        "serialises two tabs through the lock: the second presents the token the first stored",
+        "without Web Locks each tab still makes a single refresh",
+        "a response without refreshToken stores no token, only the cookie hint",
+        "on reload, refreshes with an empty body, the CSRF header and credentials",
+        "moves a body-mode token into the cookie: sent once, then deleted",
+        "body transport stores the token exactly as before",
+        "signOut under cookie transport POSTs /logout with the header and clears both keys"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-SETTINGS-FINANCIAL-SETTINGS-TEST-TSX",
@@ -5731,7 +5832,7 @@
       "cases": [
         "POSTs {} to the encoded estimate path",
         "rejects the SMS 503 as a RepositoryError carrying the status",
-        "POSTs the code",
+        "POSTs the challenge id with the code (DEF-004)",
         "resolves a 200 verification",
         "resolves a wrong-code 401 verdict instead of throwing",
         "resolves a dead-challenge 410 verdict instead of throwing",
@@ -6653,6 +6754,36 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-BACKUP-RESTORE-DRILL-TEST-TS",
+      "file": "server/tests/backup-restore-drill.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "drill helpers",
+        "the drill against a migrated, seeded database"
+      ],
+      "cases": [
+        "parses the major version out of pg_dump --version",
+        "resolves binaries through PG_BIN, and never falls back silently when it is wrong",
+        "redacts the password out of a URL",
+        "names the scratch database safely and never after the source",
+        "counts a table present on only one side as a mismatch",
+        "passes, writes a redacted record, and cleans up after itself",
+        "fails rowCountsMatch when the restored copy lost a row",
+        "fails rlsForced when a tenant table lost FORCE ROW LEVEL SECURITY",
+        "fails rlsEnforced — and only that — when a policy leaks while the catalog looks identical",
+        "also fails rlsForced when an extra policy appears (policy counts are compared)",
+        "fails journalIntact when the migration journal lost an entry",
+        "refuses a dump role that cannot bypass RLS, before creating anything"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/postgres",
+        "/nonexistent"
+      ],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
       "file": "server/tests/canned-jobs.test.ts",
       "kind": "UNIT_OR_API",
@@ -6685,6 +6816,30 @@
         "manager",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
+      "file": "server/tests/coa-org-level.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "DEF-005: the chart of accounts is org-level"
+      ],
+      "cases": [
+        "seeds every account with branch_id NULL",
+        "lets a second-branch manager read account 1100",
+        "lets a second-branch manager issue and settle an invoice, posting under branch 2",
+        "refuses a branch-stamped account even under the platform scope",
+        "keeps org isolation: another org sees none of this chart"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [
+        "/accounting/coa/1100",
+        "/invoices"
+      ],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {
@@ -6741,6 +6896,97 @@
         "/api/v1/kb/procedures"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CREDIT-NOTE-RULES-TEST-TS",
+      "file": "server/tests/credit-note-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "computeCreditNoteTotals — the worked rounding vector",
+        "computeCreditNoteTotals — property: never negative, never over, exact when complete",
+        "checkCreditQuantity",
+        "applyCreditToInvoice",
+        "checkPayment on a credited invoice",
+        "creditNoteCreate / creditQuantity"
+      ],
+      "cases": [
+        "has the header the vector assumes",
+        "prices 1×L1, then 2×L1, then L2 to exactly the header",
+        "credits everything at once to exactly the header",
+        "each note keeps total = subtotal − discount + tax",
+        "holds for 400 random invoices, partitions and orders",
+        "credits 0.7 × 3 lines one line at a time to exactly the header",
+        "a fully discounted invoice credits tax 0 without dividing by zero",
+        "a zero-priced invoice credits to zero",
+        "refuses 0.001 over the remaining quantity, naming lines.<i>.qty",
+        "accepts exactly the remaining quantity, in thousandths not floats",
+        "refuses a line already credited in full, and a non-positive quantity",
+        "unpaid, partial credit: status unchanged, all of it applied to the receivable",
+        "unpaid, full credit: credited",
+        "overdue, full credit: credited",
+        "paid, full credit: stays paid, all of it refundable",
+        "partial (400 of 1150 paid), full credit: 750 applied, 400 refundable, credited",
+        "partial, payments plus a partial credit settling the rest: paid",
+        "partial, a credit larger than the balance but short of the total: paid, the excess refundable",
+        "refuses with its own words",
+        "allows a remaining 0.005 (lineQuantity would refuse it)",
+        "refuses a duplicate invoice line at lines.<i>.invoiceLineId",
+        "requires a reason"
+      ],
+      "caseCount": 22,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
+      "file": "server/tests/credit-notes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "partial and full credit on an unpaid invoice",
+        "over-credit is refused",
+        "credits on paid invoices, and refunds",
+        "RBAC and the approval ceiling",
+        "the approval ceiling is cumulative per invoice, not per request",
+        "reports net off issued credit notes",
+        "tenant isolation"
+      ],
+      "cases": [
+        "a partial credit reduces the balance, keeps the status, and posts the reversal",
+        "a full credit (no lines = everything) makes the invoice credited and closes it",
+        "successive partial credits sum to the invoice exactly and then refuse more",
+        "refuses more than the remaining quantity, a foreign line, a duplicate line, and an unissued invoice",
+        "two drafts each for the full quantity: the first issues, the second is refused",
+        "issued concurrently: exactly one 200 and one 422, one journal entry",
+        "issuing twice is 409; an issued note is final; a cancelled draft cannot issue",
+        "a paid invoice stays paid; its credit is a refund liability paid out once per key",
+        "a partly paid invoice, fully credited: applied = outstanding, refundable = paid, credited",
+        "after a partial credit, a payment is capped at total − credit and then settles to paid",
+        "advisor and frontdesk may neither credit nor refund",
+        "an accountant cannot issue a credit above 25,000 SAR; the owner can",
+        "an accountant cannot refund 34,500 SAR but can refund 20,000 SAR",
+        "two sub-ceiling refunds on one note: the second is refused",
+        "two sub-ceiling notes on one invoice: the second is refused at issue",
+        "refunds across two notes on one invoice share the running total",
+        "the VAT return subtracts a credit note in the period of ITS tax point, not the invoice’s",
+        "a fully credited invoice nets to zero VAT in its period, matching the GL",
+        "the invoice summary’s outstanding is total − paid − credit applied",
+        "another organization gets 404 on every credit-note route and changes nothing",
+        "a customer (self scope) cannot read credit notes, even on their own invoice"
+      ],
+      "caseCount": 21,
+      "touchesPaths": [
+        "/invoices",
+        "/invoices/summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "advisor",
+        "frontdesk",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
@@ -7085,6 +7331,30 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-DEPLOY-MIGRATE-TEST-TS",
+      "file": "server/tests/deploy-migrate.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "refusals before any connection",
+        "against a migrated database"
+      ],
+      "cases": [
+        "refuses without DATABASE_ADMIN_URL",
+        "never resets",
+        "refuses when the admin and application URLs are the same role",
+        "does not migrate when the backup fails",
+        "backs up (0600, in a 0700 directory), migrates, verifies, and is idempotent",
+        "refuses a backup role that cannot bypass RLS, before writing anything",
+        "verification rejects an application role that is a superuser"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
       "file": "server/tests/document-chain.test.ts",
       "kind": "UNIT_OR_API",
@@ -7314,7 +7584,8 @@
         "a customer cannot reach any estimate but their own",
         "another tenant is refused",
         "a customer's signature is not the shop's approval",
-        "staff are unchanged"
+        "staff are unchanged",
+        "DEF-004: a code is bound to its estimate and its purpose"
       ],
       "cases": [
         "requests by code, is told a wrong code, then signs — and only the signature moves",
@@ -7327,11 +7598,18 @@
         "answers Ahmed 404 on an other-tenant estimate that names his customer id",
         "leaves /approve and PATCH closed to the customer, and the status where it was",
         "lets an advisor run the signature on any estimate in reach, with no portal marker",
-        "refuses roles without estimates:e with 403, before the body is parsed"
+        "refuses roles without estimates:e with 403, before the body is parsed",
+        "refuses estimate A's challenge on estimate B without burning it, then signs A",
+        "refuses the legacy { code } body with 400 rather than guessing the challenge",
+        "never lets an approval code log in",
+        "never lets a login code sign an estimate",
+        "stores the binding where the application role cannot move it"
       ],
-      "caseCount": 11,
+      "caseCount": 16,
       "touchesPaths": [
-        "/approve"
+        "/approve",
+        "/auth/verify-otp",
+        "/auth/request-otp"
       ],
       "touchesRoles": [
         "customer",
@@ -7408,6 +7686,48 @@
         "owner",
         "technician",
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
+      "file": "server/tests/gl-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "payrollEntryDate",
+        "payroll run post → ledger",
+        "insurance claim approve / pay → ledger",
+        "expense approve / pay → ledger",
+        "bank statement match → no ledger movement",
+        "after the full flow"
+      ],
+      "cases": [
+        "is the last day of the period, leap years included",
+        "falls back to today for a period the contract admits but no calendar has",
+        "posts Dr 6100 / Cr 2200 + 2210, dated the period end, provisioning the accounts",
+        "never posts a run twice — the 409, and behind it the source check",
+        "posts an empty run without a journal entry",
+        "refuses a run whose deductions exceed its pay, and leaves it a draft",
+        "approval raises 1150/2150; settlement moves it into cash; replays post nothing",
+        "settling a claim approved before approvals posted recognises it first (catch-up)",
+        "approval posts Dr 6000 / Cr 2000 on the expense date; payment clears AP from cash",
+        "refuses the transitions the lifecycle does not allow, and the roles without the grant",
+        "paying an expense approved before approvals posted recognises it first (catch-up)",
+        "reconciles a line, with or without a receipt, and posts nothing",
+        "leaves the trial-balance difference exactly where it started",
+        "every entry the new events posted balances line-for-line"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [
+        "/accounting/reports/trial-balance",
+        "/payroll/runs",
+        "/payroll/lines",
+        "/insurance-claims"
+      ],
+      "touchesRoles": [
+        "accountant",
+        "hr",
+        "owner"
       ]
     },
     {
@@ -7790,6 +8110,88 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+      "file": "server/tests/lifecycle-transitions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "appointment lifecycle",
+        "supplier lifecycle",
+        "timesheet lifecycle",
+        "leave-request lifecycle",
+        "employment lifecycle",
+        "parts-network member lifecycle",
+        "parts-network request, quotation and order lifecycles",
+        "training course and enrolment lifecycles",
+        "warranty lifecycle",
+        "declined-job follow-up lifecycle",
+        "warehouse-zone lifecycle",
+        "CRM task lifecycle",
+        "subscription-request lifecycle",
+        "fleet-contract lifecycle (contractStatus)",
+        "vehicle lifecycle",
+        "job card opening position"
+      ],
+      "cases": [
+        "confirms by edit, and is completed by opening a job card from it",
+        "refuses an edit to completed — a kept booking has a job card behind it",
+        "never revives a cancelled booking, and still refuses a job card from it in its own words",
+        "switches between active and inactive, and fails closed on a legacy status",
+        "resubmits a rejected sheet and approves it; an approved sheet is final",
+        "is decided by its action; an edit cannot move it, and a second decision is still 409",
+        "refuses to decide a request whose stored status it does not recognise",
+        "goes on leave, returns, and is terminated; termination is final",
+        "is suspended and reinstated, and never goes back to pending",
+        "is quoted by a quotation, ordered by an acceptance, and closed by an edit; closed is final",
+        "refuses an edit to ordered — an order is raised by accepting a quotation",
+        "never reopens a cancelled request",
+        "withdraws a pending quotation; withdrawn and accepted are final",
+        "refuses accepting a quotation twice in its existing words",
+        "ships and receives an order; received and cancelled are final",
+        "publishes, archives and republishes a course; a draft is never archived",
+        "withdraws a completed enrolment; withdrawn is final",
+        "is claimed, the claim withdrawn, and then expires; expired is final",
+        "is born by the decline action, followed up, and resolved; nothing re-enters declined",
+        "goes into maintenance, back into service, and is closed; closed is final",
+        "reopens a done task, and fails closed on a legacy status",
+        "is filed pending and has no tenant write path to move it",
+        "is suspended by edit and reactivated only by renewal",
+        "renews a lapsed contract, and refuses to renew around a status it does not recognise",
+        "moves freely by edit and by bulk-update, and fails closed on a legacy status on both paths",
+        "opens at check-in when no position is named",
+        "refuses a job card opened past QC, or with a board status ahead of its stage"
+      ],
+      "caseCount": 27,
+      "touchesPaths": [
+        "/api/v1",
+        "/employees",
+        "/appointments",
+        "/procurement/suppliers",
+        "/timesheets",
+        "/leave-requests",
+        "/parts-network/members",
+        "/parts-network/requests",
+        "/parts-network/quotations",
+        "/parts-network/orders",
+        "/training/courses",
+        "/training/enrolments",
+        "/equipment-warranties",
+        "/estimates",
+        "/declined-jobs",
+        "/warehouse-zones",
+        "/crm/tasks",
+        "/subscription/requests",
+        "/fleets",
+        "/vehicles",
+        "/vehicles/bulk-update",
+        "/jobs"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
       "file": "server/tests/line-quantity.test.ts",
       "kind": "UNIT_OR_API",
@@ -7840,6 +8242,65 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-LOGIN-LOCKOUT-TEST-TS",
+      "file": "server/tests/login-lockout.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "login lockout — shared across instances",
+        "login_throttle — storage and row-level security"
+      ],
+      "cases": [
+        "two app instances on one database share a single count",
+        "rotating the source IP does not bypass the account lock",
+        "throttles one IP across many emails, independently of the account lock",
+        "locks an unknown address exactly like a known one",
+        "expires: once the lock has passed, the right password signs in and the row is gone",
+        "a successful sign-in resets the account counter",
+        "a parallel burst gets at most LOGIN_MAX_ATTEMPTS guesses, not one per request",
+        "the bound holds for a burst split across two instances",
+        "a success refunds only its own IP reservation, and lifts a lock it set",
+        "a refusal on one key does not spend the other key’s budget",
+        "is invisible to, and unwritable by, a tenant context",
+        "stores digests, never the address or the IP"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/api/v1/auth/login"
+      ],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-METRICS-TEST-TS",
+      "file": "server/tests/metrics.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "disabled (METRICS_TOKEN unset)",
+        "enabled",
+        "renderer"
+      ],
+      "cases": [
+        "answers the ordinary 404, whatever the caller presents",
+        "leaves every other unknown anonymous path at 401",
+        "is indistinguishable from disabled without the exact token",
+        "serves Prometheus text to the right bearer, with only route templates in labels",
+        "refuses a short token at boot in production",
+        "escapes label values and folds unknown methods"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/metrics",
+        "/metricsx",
+        "/health",
+        "/api/v1/customers",
+        "/api/v1/customers/:id"
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-MIGRATE-GUARD-TEST-TS",
       "file": "server/tests/migrate-guard.test.ts",
       "kind": "UNIT_OR_API",
@@ -7853,6 +8314,69 @@
       "caseCount": 1,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+      "file": "server/tests/money-transitions.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "estimate lifecycle",
+        "invoice lifecycle",
+        "requisition lifecycle",
+        "purchase-order lifecycle",
+        "payroll-run lifecycle",
+        "insurance-claim lifecycle",
+        "policies, loan contracts and repayments have no write route"
+      ],
+      "cases": [
+        "legal: draft -> sent -> draft -> sent -> approved (by the approve action)",
+        "legal: draft -> rejected (by the reject action, with a reason)",
+        "legal: draft -> expired -> draft -> approved; an expired estimate cannot be approved directly",
+        "closes the approval bypass: PATCH {status: approved} is 422 and moves nothing",
+        "PATCH {status: rejected} is 422 — a rejection needs its reason and its declined-job capture",
+        "rejected is final: no edit back to draft, no approval, and a second reject is 409",
+        "approved is final: PATCH to draft and reject are 422; a second approve and a plain edit are 409",
+        "legal: draft (no-op edit) -> unpaid (issue) -> partial -> paid (payments)",
+        "legal: draft -> cancelled by edit",
+        "cancelled is final: no un-cancel by edit, no issue, no payment",
+        "an issued invoice cannot be cancelled or returned to draft by edit; a plain edit stays 409",
+        "paid is final: no edit back to draft and no further payment",
+        "legal: draft -> submitted -> approved -> ordered (by raising a PO from it)",
+        "legal: draft -> rejected, and submitted -> rejected",
+        "a second submit is 409; approving a draft is 422",
+        "rejected is final: submit and approve are 422, a second reject is 409",
+        "an approved requisition cannot be rejected (422)",
+        "ordered is final: reject and approve are 422",
+        "legal: draft -> approved -> receiving -> receiving -> received",
+        "a draft cannot receive (422 on status); approving twice is 409",
+        "a received order cannot receive again or be approved (422)",
+        "legal: draft -> posted by the post action; a second post is 409",
+        "a generic PATCH cannot move the status either way",
+        "legal: submitted -> approved -> paid, and submitted -> rejected",
+        "a submitted claim cannot be paid (422)",
+        "rejected is final: approve and pay are 422, a second reject is 409",
+        "an approved claim cannot be rejected (422)",
+        "paid is final: approve and reject are 422, a second pay is 409",
+        "refuses a status patch on each with 404 — their tables are enforced by the unit suite"
+      ],
+      "caseCount": 29,
+      "touchesPaths": [
+        "/api/v1",
+        "/estimates",
+        "/invoices",
+        "/procurement/requisitions",
+        "/procurement/purchase-orders",
+        "/payroll/runs",
+        "/insurance-claims"
+      ],
+      "touchesRoles": [
+        "manager",
+        "owner",
+        "accountant",
+        "procurement",
+        "hr"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
@@ -8165,6 +8689,74 @@
       ],
       "caseCount": 4,
       "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
+      "file": "server/tests/refresh-cookie.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "cookie transport — issuing",
+        "cookie transport — refresh and logout",
+        "body transport (the default) is unchanged",
+        "CORS preflight for the CSRF header",
+        "cookie helpers"
+      ],
+      "cases": [
+        "login sets an httpOnly, SameSite=Strict, path-scoped cookie and omits the token from the JSON",
+        "is Secure on any non-loopback host",
+        "register and switch-role set the cookie too, and omit the body token",
+        "refuses a refresh without the CSRF header, and rotates the cookie with it",
+        "with the header but no cookie and no body: 401, and the cookie is cleared",
+        "a dead cookie is cleared on refusal",
+        "migrates a body-held token into the cookie once",
+        "logout revokes the session behind the cookie and clears it",
+        "sets no cookie and needs no CSRF header",
+        "allows credentials and the x-salis-csrf header for a configured origin",
+        "reads one cookie by exact name",
+        "writes and clears with matching attributes",
+        "is Secure except on loopback outside production"
+      ],
+      "caseCount": 13,
+      "touchesPaths": [
+        "/auth/login",
+        "/auth/register",
+        "/api/v1/auth/switch-role",
+        "/auth/refresh",
+        "/auth/logout",
+        "/api/v1/auth/refresh"
+      ],
+      "touchesRoles": [
+        "manager",
+        "test"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",
+      "file": "server/tests/refresh-grace.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "refresh reuse grace window (DEF-003)"
+      ],
+      "cases": [
+        "replaying the previous token within the window returns the same successor",
+        "two concurrent refreshes with one token both succeed with one successor",
+        "outside the window, a replay is reuse: the family is revoked and audited",
+        "a signed-out token replayed within the window is still refused",
+        "only the immediately previous token is covered: two hops back is reuse",
+        "a successor not derived from the presented token (rotated before this change) is reuse",
+        "the access token from a replayed rotation authenticates",
+        "REFRESH_REUSE_GRACE_SECONDS=0 restores strict one-use behaviour"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/auth/login",
+        "/auth/refresh",
+        "/auth/logout",
+        "/api/v1/auth/me"
+      ],
       "touchesRoles": []
     },
     {
@@ -8506,6 +9098,7 @@
       "cases": [
         "counts a technician’s completed jobs, and only the completed ones",
         "sums the invoiced value of the completed jobs, and leaves drafts out",
+        "nets issued credit notes off the invoiced value (S3-T4)",
         "averages the customer feedback left on their jobs, in tenths, and null when none",
         "carries no rank, no efficiency and no stored rating — and orders by completed jobs",
         "says how much was counted, and the totals agree with the rows",
@@ -8513,7 +9106,7 @@
         "refuses the roles that may see the technician roster but not staff performance",
         "allows the roles the hr module already grants view to"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touchesPaths": [
         "/api/v1/reports/technician-leaderboard"
       ],
@@ -8573,6 +9166,53 @@
         "hr",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TRANSITIONS-TEST-TS",
+      "file": "server/tests/transitions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "checkTransition · every declared lifecycle table is well-formed",
+        "checkTransition · semantics",
+        "checkStageTransition · parity with JOB_STAGE_TRANSITIONS after the move onto the framework",
+        "checkTransition · the generic collection writer guard",
+        "checkTransition · the remaining lifecycles are wired to their writers (S3-T3)",
+        "JOB_STATUS_TRANSITIONS · the board status is a projection of the stage machine"
+      ],
+      "cases": [
+        "covers every declared lifecycle",
+        "is the table the framework consults",
+        "has every enum state as a key, and no other key",
+        "targets only enum states, with no self-loops",
+        "allows every declared edge as an action, and refuses every undeclared one",
+        "passes a legal move",
+        "refuses an illegal move as rule_violated on field 'status'",
+        "says a terminal state is final",
+        "treats a same-state move as a no-op by default, and refuses it when asked",
+        "fails closed on an unknown target or an unrecognised current state",
+        "restricts an edit to the lifecycle whitelist: approval and rejection have their own actions",
+        "names 'to' as the field for the job stage machine",
+        "accepts exactly the declared edges and keeps its sentences and field",
+        "declares the payroll-run lifecycle on its writer",
+        "refuses a status move with 422 on field 'status' before the writer's own posted-run 409",
+        "refuses a draft run posted by edit — posting is its own action",
+        "leaves an edit with no status move to the writer: a posted run is still a 409",
+        "does not treat a create as a transition",
+        "leaves writers without a lifecycle untouched",
+        "${writer} declares the ${lifecycle} lifecycle",
+        "every lifecycle field is status, except the fleet contract and the media stage",
+        "every editable target is a declared state",
+        "guards the fleet contract inline on 'contractStatus', because the wrapper reads 'status'",
+        "refuses a job card created past check-in, before any database read",
+        "maps every stage onto a declared status",
+        "projects every stage edge onto a same-status move or a declared status edge"
+      ],
+      "caseCount": 26,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "supplier"
       ]
     },
     {

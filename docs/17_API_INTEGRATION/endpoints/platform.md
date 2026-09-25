@@ -17,7 +17,7 @@
 | GET | `/api/v1/organization` | — | token | — | — | 2 | `server/src/routes/organization.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 2 | `server/src/routes/public.ts` |
 | GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
-| GET | `/health` | — | public | — | — | 2 | `server/src/routes/health.ts` |
+| GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 
 ## Query contract for generated collection routes

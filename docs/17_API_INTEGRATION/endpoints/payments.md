@@ -10,10 +10,11 @@
 
 # API — payments
 
-**Status:** GENERATED · **Sources as of:** 2026-09-25 · 11 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-25 · 12 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/credit-notes/:id/refund` | payments:c | token | — | yes | — | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 2 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 2 | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/payments` | payments:v | token | `payments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

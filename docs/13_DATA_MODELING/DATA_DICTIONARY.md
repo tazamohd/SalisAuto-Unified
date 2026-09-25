@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-25
 
-Every column of every table, 1468 in total.
+Every column of every table, 1544 in total.
 
 ## `organizations`
 
@@ -551,6 +551,8 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credited_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credit_applied_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `seller_vat_number` | varchar(20) | nullable | — | — | — |
 | `buyer_vat_number` | varchar(20) | nullable | — | — | — |
 | `qr_code` | text | nullable | — | — | — |
@@ -640,6 +642,104 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `receipts_org_code_idx` | yes | orgId, code |
+
+## `credit_notes`
+
+Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced. Served by `routes/invoices.ts`, not the generic registry. The amounts are computed by the server from the original invoice's lines and header (`computeCreditNoteTotals`) and re-computed under the invoice lock at issue. `appliedToReceivableHalalas + refundableHalalas = totalHalalas` once issued. The ZATCA fields (type 381, billing reference, reason code and text) are stored for Batch 6; `hashPrev`/`hashSelf` are reserved, NULL.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoices | — | — |
+| `invoice_code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_issued_at` | timestamptz | NOT NULL | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_name` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `reason_code` | varchar(32) | NOT NULL | — | — | — |
+| `reason` | text | NOT NULL | — | — | — |
+| `zatca_type_code` | smallint | NOT NULL | — | 381 | — |
+| `subtotal_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `applied_to_receivable_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `refundable_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `refunded_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `seller_vat_number` | varchar(20) | nullable | — | — | — |
+| `buyer_vat_number` | varchar(20) | nullable | — | — | — |
+| `issued_at` | timestamptz | nullable | — | — | — |
+| `issued_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `hash_prev` | varchar(64) | nullable | — | — | — |
+| `hash_self` | varchar(64) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes_invoice_idx` | no | orgId, invoiceId |
+
+## `credit_note_lines`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
+| `invoice_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoiceLines | — | — |
+| `description` | varchar(300) | NOT NULL | — | — | — |
+| `description_ar` | varchar(300) | nullable | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `sort` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
+| `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
+
+## `credit_note_refunds`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `paid_on` | date | NOT NULL | — | — | — |
+| `method` | varchar(40) | NOT NULL | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_note_refunds_note_idx` | no | orgId, creditNoteId |
 
 ## `parts`
 
@@ -2198,10 +2298,29 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 | `attempts` | integer | NOT NULL | — | 0 | — |
 | `verified_at` | timestamptz | nullable | — | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `purpose` | varchar(32) | nullable | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `otp_destination_idx` | no | destination, createdAt |
+
+## `login_throttle`
+
+Failed sign-in counters shared by every API instance (migration 0033). Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only policy confines every read and write to the auth plane (`src/auth/context.ts`). `kind` is `account` (keyed on the normalised email string, never the user id, so a lockout does not enumerate accounts) or `ip`. `subject_hash` is `sha256(kind:value)` — no raw address at rest. See `LoginThrottle` in `src/auth/service.ts`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `subject_hash` | varchar(64) | NOT NULL | — | — | — |
+| `failures` | integer | NOT NULL | — | 0 | — |
+| `window_started_at` | timestamptz | NOT NULL | — | now() | — |
+| `locked_until` | timestamptz | nullable | — | — | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `login_throttle_updated_idx` | no | updatedAt |
 
 ## `audit_log`
 
