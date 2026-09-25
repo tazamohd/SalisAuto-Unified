@@ -26,6 +26,15 @@ export type EmploymentStatus = z.infer<typeof employmentStatus>
 export const payrollRunStatus = z.enum(['draft', 'posted'])
 export type PayrollRunStatus = z.infer<typeof payrollRunStatus>
 
+/** The payroll-run lifecycle (§5b; enforced by
+ *  `checkTransition('payrollRun', …)` in `rules/transitions.ts`). A draft run
+ *  moves to posted only through `POST /payroll/runs/:id/post`, which freezes the
+ *  totals from the lines. A posted run is never reopened. */
+export const PAYROLL_RUN_STATUS_TRANSITIONS: Readonly<Record<PayrollRunStatus, readonly PayrollRunStatus[]>> = {
+  draft: ['posted'],
+  posted: [],
+}
+
 export const timesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
 export type TimesheetStatus = z.infer<typeof timesheetStatus>
 
