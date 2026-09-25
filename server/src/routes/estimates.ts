@@ -9,7 +9,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
-import { checkEstimateFresh, computeInvoiceTotals } from '@salis/contract/rules'
+import { checkEstimateFresh, computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
 import { declinedJobs, estimateLines, estimates } from '../db/schema'
@@ -399,7 +399,7 @@ async function insertDeclinedJob(
       reasonCategory: input.reasonCategory,
       reasonNotes: input.reasonNotes,
       safetySeverity: input.safetySeverity,
-      valueHalalas: Math.round(line.qty * line.unitPriceHalalas),
+      valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
       status: 'declined',
       followUpDate: input.followUpDate,
       createdBy: principal.userId,
