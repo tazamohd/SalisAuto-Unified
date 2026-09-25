@@ -34,5 +34,6 @@
     "mobile /customer-app/home": 1,
     "mobile /kiosk-check-in": 0
   },
-  "tabletOverflowRoutes": {}
+  "tabletOverflowRoutes": {},
+  "tabletOverflowRoutesNote": "Routes the tablet sweep walked and found overflowing horizontally, keyed \"<viewport> <route>\". The number may fall and never rise, per route as well as in total.\n\nThis object is empty, and the distinction matters: it is empty because the sweep ran and found nothing, not because nothing has looked. Until this change e2e/tablet.spec.ts had never been executed — no CI job invoked it, and the duplicate screens row meant Playwright refused the file at collection — so an unmeasured ratchet read exactly like a clean one. Partway through this work I read it as clean and predicted a green first run. It was not: seven portal routes failed, all seven the same bug, PortalShell switching its chrome on Tailwind's md: (768px) while the rest of the app switches on MOBILE_QUERY (max-width: 860px).\n\nThe first full run after that fix is 3,497 tests green across eight tablet viewports, which is what now entitles this object to be empty. Any new overflow fails the job."
 }

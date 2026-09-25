@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -20,7 +20,7 @@
     "hasLoadingState": 222,
     "hasErrorState": 182,
     "hasEmptyState": 274,
-    "tabletVerified": 4,
+    "tabletVerified": 435,
     "arabicVerified": 407,
     "rtlHazards": 0,
     "goldenPaths": 23,
@@ -60,7 +60,7 @@
       "mobileType": "A-designed",
       "purpose": "Account locked — recover flow",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -99,7 +99,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -129,7 +128,7 @@
       "mobileType": "A-designed",
       "purpose": "Power-user settings",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -168,7 +167,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -200,7 +198,7 @@
       "mobileType": "A-designed",
       "purpose": "AI agent runtime dashboard",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -267,7 +265,7 @@
       "mobileType": "A-designed",
       "purpose": "Deployed AI agents",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -337,7 +335,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-driven workshop automation rules",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -376,7 +374,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -408,7 +405,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer-facing AI chatbot",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -447,7 +444,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -479,7 +475,7 @@
       "mobileType": "B-responsive",
       "purpose": "Staff-facing AI chatbot assistant",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -518,7 +514,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -550,7 +545,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-assisted service advisor recommendations",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -589,7 +584,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -621,7 +615,7 @@
       "mobileType": "A-designed",
       "purpose": "AI usage & cost analytics",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -662,9 +656,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AIAssistant",
@@ -694,7 +686,7 @@
       "mobileType": "A-designed",
       "purpose": "Conversational AI helper",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -733,7 +725,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -767,7 +758,7 @@
       "mobileType": "A-designed",
       "purpose": "Calendar view of bookings",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -807,9 +798,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Appointments",
@@ -841,7 +830,7 @@
       "mobileType": "A-designed",
       "purpose": "Booking list",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -881,9 +870,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ApprovalInbox",
@@ -916,7 +903,7 @@
       "mobileType": "B-responsive",
       "purpose": "Approve/reject items above your delegated limit",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -957,9 +944,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-DeclinedJobs",
@@ -993,7 +978,7 @@
       "mobileType": "B-responsive",
       "purpose": "Track declined estimate lines for advisor follow-up and recovered revenue",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -1033,9 +1018,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CannedJobs",
@@ -1069,7 +1052,7 @@
       "mobileType": "B-responsive",
       "purpose": "Maintain predefined, priced service packages and apply one to an estimate",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -1144,7 +1127,7 @@
       "mobileType": "A-designed",
       "purpose": "Customer-facing digital vehicle health check: findings, severity and photo/video evidence for one visit",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1184,9 +1167,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AuditLog",
@@ -1215,7 +1196,7 @@
       "mobileType": "A-designed",
       "purpose": "System audit trail",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1255,9 +1236,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AutomationRules",
@@ -1284,7 +1263,7 @@
       "mobileType": "A-designed",
       "purpose": "Trigger-based automations",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1323,7 +1302,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -1353,7 +1331,7 @@
       "mobileType": "A-designed",
       "purpose": "Backups & exports",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1392,7 +1370,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -1423,7 +1400,7 @@
       "mobileType": "A-designed",
       "purpose": "Bank feed reconciliation",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1464,9 +1441,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-BIDashboard",
@@ -1495,7 +1470,7 @@
       "mobileType": "A-designed",
       "purpose": "BI dashboard — executive charts",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1558,7 +1533,7 @@
       "mobileType": "A-designed",
       "purpose": "Enrol Face ID / Touch ID",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1597,7 +1572,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -1627,7 +1601,7 @@
       "mobileType": "A-designed",
       "purpose": "Branch registry",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1667,9 +1641,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CallCenter",
@@ -1700,7 +1672,7 @@
       "mobileType": "B-responsive",
       "purpose": "Contact-centre queue + call logs",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1739,7 +1711,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -1772,7 +1743,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -1811,7 +1782,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -1843,7 +1813,7 @@
       "mobileType": "A-designed",
       "purpose": "Marketing campaigns",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1912,7 +1882,7 @@
       "mobileType": "A-designed",
       "purpose": "Accounting — chart of accounts",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -1952,9 +1922,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ConversationHistory",
@@ -1981,7 +1949,7 @@
       "mobileType": "A-designed",
       "purpose": "AI conversation logs",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -2044,7 +2012,7 @@
       "mobileType": "B-responsive",
       "purpose": "Legal — cookie policy",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2083,7 +2051,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -2108,7 +2075,7 @@
       "mobileType": "A-designed",
       "purpose": "Choose device PIN",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -2147,7 +2114,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -2179,7 +2145,7 @@
       "mobileType": "A-designed",
       "purpose": "CRM calendar view",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -2249,7 +2215,7 @@
       "mobileType": "A-designed",
       "purpose": "CRM task queue",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -2312,7 +2278,7 @@
       "mobileType": "B-responsive",
       "purpose": "Booking list",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2353,7 +2319,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -2378,7 +2343,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Garage",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2419,7 +2384,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -2444,7 +2408,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Home",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2485,7 +2449,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -2510,7 +2473,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Insurance",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2551,7 +2514,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -2576,7 +2538,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Loans",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2617,7 +2579,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -2642,7 +2603,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Marketplace",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2681,7 +2642,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -2707,7 +2667,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Notifications",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2746,7 +2706,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -2772,7 +2731,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Orders",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2811,7 +2770,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -2837,7 +2795,7 @@
       "mobileType": "B-responsive",
       "purpose": "User profile",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2876,7 +2834,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY",
         "NO_RBAC_MODULE"
       ]
@@ -2902,7 +2859,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — ServiceTracking",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -2943,7 +2900,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -2968,7 +2924,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer mobile app — Wallet",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -3007,7 +2963,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -3044,7 +2999,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer signs off on estimate (e-signature, itemised)",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -3120,7 +3075,7 @@
       "mobileType": "A-designed",
       "purpose": "Customer 360 (contact, vehicles, jobs, invoices)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3163,9 +3118,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerFeedback",
@@ -3198,7 +3151,7 @@
       "mobileType": "A-designed",
       "purpose": "CSAT / feedback",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3239,9 +3192,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerPortal",
@@ -3273,7 +3224,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer self-service portal",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -3317,9 +3268,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CustomerPortal.Booking",
@@ -3351,7 +3300,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -3393,9 +3342,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Customers",
@@ -3498,7 +3445,7 @@
       "mobileType": "A-designed",
       "purpose": "Customer segmentation",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3572,7 +3519,7 @@
       "mobileType": "A-designed",
       "purpose": "User-built report builder",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3734,7 +3681,7 @@
       "mobileType": "A-designed",
       "purpose": "Departments per branch",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3774,9 +3721,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-DiagnosticReport",
@@ -3811,7 +3756,7 @@
       "mobileType": "B-responsive",
       "purpose": "OBD report generation + share to reception / customer / storekeeper / supervisor",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -3885,7 +3830,7 @@
       "mobileType": "A-designed",
       "purpose": "Email marketing composer",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3948,7 +3893,7 @@
       "mobileType": "A-designed",
       "purpose": "404 — page not found",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -3987,7 +3932,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -4023,7 +3967,7 @@
       "mobileType": "A-designed",
       "purpose": "Full estimate — line items",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4065,9 +4009,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Estimates",
@@ -4101,7 +4043,7 @@
       "mobileType": "A-designed",
       "purpose": "Estimate list",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4141,9 +4083,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ExecutiveReports",
@@ -4172,7 +4112,7 @@
       "mobileType": "A-designed",
       "purpose": "Board / CEO KPIs",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4242,7 +4182,7 @@
       "mobileType": "A-designed",
       "purpose": "Expense claims / ledger",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4282,9 +4222,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-FinancialReports",
@@ -4313,7 +4251,7 @@
       "mobileType": "A-designed",
       "purpose": "Balance sheet, P&L, cash flow, trial balance",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4385,7 +4323,7 @@
       "mobileType": "A-designed",
       "purpose": "IFRS financial statements",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4461,7 +4399,7 @@
       "mobileType": "A-designed",
       "purpose": "Fleet contract detail",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4503,9 +4441,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-FleetManagement",
@@ -4539,7 +4475,7 @@
       "mobileType": "A-designed",
       "purpose": "Fleet accounts overview",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4579,9 +4515,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-FlowSpec",
@@ -4604,7 +4538,7 @@
       "mobileType": "B-responsive",
       "purpose": "Cross-screen workflow specification (approvals, notifications)",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -4667,7 +4601,7 @@
       "mobileType": "A-designed",
       "purpose": "Password recovery start",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4706,7 +4640,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -4745,7 +4678,7 @@
       "mobileType": "A-designed",
       "purpose": "Cross-entity search",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4789,9 +4722,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-HRPayroll",
@@ -4821,7 +4752,7 @@
       "mobileType": "A-designed",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4863,9 +4794,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Index",
@@ -4888,7 +4817,7 @@
       "mobileType": "B-responsive",
       "purpose": "Full screen index for internal navigation",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -4957,7 +4886,7 @@
       "mobileType": "A-designed",
       "purpose": "Insurance claim reports",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -4997,9 +4926,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Integrations",
@@ -5027,7 +4954,7 @@
       "mobileType": "A-designed",
       "purpose": "3rd-party integrations",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5100,7 +5027,7 @@
       "mobileType": "A-designed",
       "purpose": "Spare-parts stock",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5140,9 +5067,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InventoryReports",
@@ -5176,7 +5101,7 @@
       "mobileType": "A-designed",
       "purpose": "Stock reports",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5239,7 +5164,7 @@
       "mobileType": "A-designed",
       "purpose": "Accept a team invite",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5278,7 +5203,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -5312,7 +5236,7 @@
       "mobileType": "A-designed",
       "purpose": "Compose a new invoice",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5352,9 +5276,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InvoiceDetail",
@@ -5386,7 +5308,7 @@
       "mobileType": "A-designed",
       "purpose": "Full invoice — line items + totals + ZATCA",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5428,9 +5350,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InvoicePreview",
@@ -5462,7 +5382,7 @@
       "mobileType": "A-designed",
       "purpose": "PDF-style invoice preview",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5503,9 +5423,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Invoices",
@@ -5612,7 +5530,7 @@
       "mobileType": "A-designed",
       "purpose": "Alias for JobDetail",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5767,7 +5685,7 @@
       "mobileType": "A-designed",
       "purpose": "Deep-dive on a single job",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5810,9 +5728,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-JournalEntries",
@@ -5841,7 +5757,7 @@
       "mobileType": "A-designed",
       "purpose": "Accounting — journal entries",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -5881,9 +5797,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-KioskCheckIn",
@@ -5914,7 +5828,7 @@
       "mobileType": "B-responsive",
       "purpose": "In-branch tablet for walk-ins",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -5955,9 +5869,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-KnowledgeBase",
@@ -5987,7 +5899,7 @@
       "mobileType": "A-designed",
       "purpose": "Knowledge base articles",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6027,9 +5939,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-LanguageSelection",
@@ -6052,7 +5962,7 @@
       "mobileType": "A-designed",
       "purpose": "Pick UI language + notification opt-in",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6091,7 +6001,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -6123,7 +6032,7 @@
       "mobileType": "A-designed",
       "purpose": "CRM lead deep-dive",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6163,9 +6072,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-LeadPipeline",
@@ -6195,7 +6102,7 @@
       "mobileType": "A-designed",
       "purpose": "Kanban lead pipeline",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6264,7 +6171,7 @@
       "mobileType": "A-designed",
       "purpose": "Auto-loan / financing reports",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6304,9 +6211,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Login",
@@ -6329,7 +6234,7 @@
       "mobileType": "A-designed",
       "purpose": "Sign in — 14 demo roles fill credentials",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6368,7 +6273,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -6393,7 +6297,7 @@
       "mobileType": "A-designed",
       "purpose": "Confirm sign-out",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6432,7 +6336,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -6457,7 +6360,7 @@
       "mobileType": "A-designed",
       "purpose": "System maintenance banner",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6496,7 +6399,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -6528,7 +6430,7 @@
       "mobileType": "B-responsive",
       "purpose": "Machine-learning fraud detection on claims/transactions",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6567,7 +6469,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -6596,7 +6497,7 @@
       "mobileType": "A-designed",
       "purpose": "AI model config",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6635,7 +6536,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -6660,7 +6560,7 @@
       "mobileType": "native-frame",
       "purpose": "Native shell frame — Android",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6699,7 +6599,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY",
         "NO_RBAC_MODULE"
       ]
@@ -6725,7 +6624,7 @@
       "mobileType": "native-frame",
       "purpose": "Native shell frame — iOS",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6764,7 +6663,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY",
         "NO_RBAC_MODULE"
       ]
@@ -6797,7 +6695,7 @@
       "mobileType": "B-responsive",
       "purpose": "Neural-network demand/failure prediction",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6836,7 +6734,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -6875,7 +6772,7 @@
       "mobileType": "A-designed",
       "purpose": "System notifications inbox",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -6915,9 +6812,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-OBDDiagnostics",
@@ -6952,7 +6847,7 @@
       "mobileType": "B-responsive",
       "purpose": "Live vehicle sensor stream + DTC lookup",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7023,7 +6918,7 @@
       "mobileType": "B-responsive",
       "purpose": "OEM diagnostic tool integrations",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7063,9 +6958,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Onboarding",
@@ -7088,7 +6981,7 @@
       "mobileType": "A-designed",
       "purpose": "Multi-step onboarding",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7162,7 +7055,7 @@
       "mobileType": "A-designed",
       "purpose": "Ops-level reports",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7234,7 +7127,7 @@
       "mobileType": "A-designed",
       "purpose": "CRM opportunities",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7301,7 +7194,7 @@
       "mobileType": "A-designed",
       "purpose": "Multi-tenant orgs list",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7340,7 +7233,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -7365,7 +7257,7 @@
       "mobileType": "A-designed",
       "purpose": "Pick which organization to enter",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7404,7 +7296,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -7429,7 +7320,7 @@
       "mobileType": "A-designed",
       "purpose": "6-digit OTP verify (email or SMS)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -7468,7 +7359,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -7501,7 +7391,7 @@
       "mobileType": "B-responsive",
       "purpose": "B2B parts marketplace (RFQ send, quotes in/out, members)",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7567,7 +7457,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7633,7 +7523,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7698,7 +7588,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7763,7 +7653,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7830,7 +7720,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7896,7 +7786,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -7969,7 +7859,7 @@
       "mobileType": "B-responsive",
       "purpose": "Admin-side supply-chain view",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8041,7 +7931,7 @@
       "mobileType": "A-designed",
       "purpose": "Payments received / recorded",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -8081,9 +7971,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PrivacyPolicy",
@@ -8106,7 +7994,7 @@
       "mobileType": "A-designed",
       "purpose": "Legal — privacy policy",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -8145,7 +8033,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -8178,7 +8065,7 @@
       "mobileType": "B-responsive",
       "purpose": "External procurement view (requisitions)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8220,9 +8107,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ProcurementPortal.Requisitions",
@@ -8253,7 +8138,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8294,9 +8179,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Profile",
@@ -8333,7 +8216,7 @@
       "mobileType": "A-designed",
       "purpose": "User profile",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -8373,9 +8256,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ProfileCompletion",
@@ -8398,7 +8279,7 @@
       "mobileType": "A-designed",
       "purpose": "Complete missing profile fields",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -8437,7 +8318,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -8469,7 +8349,7 @@
       "mobileType": "A-designed",
       "purpose": "Curated prompts",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -8508,7 +8388,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -8533,7 +8412,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — About",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8596,7 +8475,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Accounting product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8659,7 +8538,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — AI & Automation product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8722,7 +8601,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Automation & Workflows",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8785,7 +8664,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Blog",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8848,7 +8727,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Book a demo form",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8911,7 +8790,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Careers",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -8974,7 +8853,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Our Story (company origin, principles, dispatches)",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9037,7 +8916,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Compare plans in detail",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9100,7 +8979,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Contact",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9163,7 +9042,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — CRM product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9226,7 +9105,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Customer Portal product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9289,7 +9168,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Deals & Offers",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9352,7 +9231,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — FAQ",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9415,7 +9294,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Features overview",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9478,7 +9357,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Fleet Management product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9541,7 +9420,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Getting started, onboarding walkthrough",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9604,7 +9483,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Industries served",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9667,7 +9546,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Insurance",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9730,7 +9609,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Integration partners",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9793,7 +9672,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Landing",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9856,7 +9735,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Loans",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9919,7 +9798,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Mini ERP product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -9982,7 +9861,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Services, Parts & Accessories",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10045,7 +9924,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Platform architecture deep-dive",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10108,7 +9987,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Pricing plans",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10171,7 +10050,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Product suite overview",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10234,7 +10113,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Request a demo form",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10297,7 +10176,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Resources & learning hub",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10360,7 +10239,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — ROI calculator",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10423,7 +10302,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Security & data",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10486,7 +10365,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Services",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10549,7 +10428,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Solutions overview",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10612,7 +10491,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Spare Parts product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10675,7 +10554,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Supplier Portal product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10738,7 +10617,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Supply chain, requisition to issue",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10801,7 +10680,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Support",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10864,7 +10743,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Technician Portal product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10927,7 +10806,7 @@
       "mobileType": "B-responsive",
       "purpose": "Public website — Workshop Management product page",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -10999,7 +10878,7 @@
       "mobileType": "A-designed",
       "purpose": "Purchase order detail",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11041,9 +10920,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-RBACSpec",
@@ -11066,7 +10943,7 @@
       "mobileType": "B-responsive",
       "purpose": "Reference specification for the RBAC engine",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -11137,7 +11014,7 @@
       "mobileType": "A-designed",
       "purpose": "Payment receipts",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11177,9 +11054,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-RegionSelection",
@@ -11202,7 +11077,7 @@
       "mobileType": "A-designed",
       "purpose": "Choose country / region",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11241,7 +11116,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -11266,7 +11140,7 @@
       "mobileType": "A-designed",
       "purpose": "Public sign-up (customer or supplier)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11305,7 +11179,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -11341,7 +11214,7 @@
       "mobileType": "A-designed",
       "purpose": "Standard operational reports",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11415,7 +11288,7 @@
       "mobileType": "A-designed",
       "purpose": "Analytics overview",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11481,7 +11354,7 @@
       "mobileType": "A-designed",
       "purpose": "Password recovery complete",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11520,7 +11393,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -11545,7 +11417,7 @@
       "mobileType": "A-designed",
       "purpose": "Post-invite role picker",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11584,7 +11456,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -11613,7 +11484,7 @@
       "mobileType": "A-designed",
       "purpose": "Editable RBAC matrix (14 roles × 28 modules)",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11682,7 +11553,7 @@
       "mobileType": "A-designed",
       "purpose": "Revenue reports",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11746,7 +11617,7 @@
       "mobileType": "A-designed",
       "purpose": "Re-authenticate after idle",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11785,7 +11656,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -11815,7 +11685,7 @@
       "mobileType": "A-designed",
       "purpose": "General tenant settings",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11854,7 +11724,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -11886,7 +11755,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI vehicle damage assessment from photos",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -11925,7 +11794,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -11957,7 +11825,7 @@
       "mobileType": "A-designed",
       "purpose": "SMS campaign composer",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12020,7 +11888,7 @@
       "mobileType": "A-designed",
       "purpose": "Google/Apple sign-in",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12059,7 +11927,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -12084,7 +11951,7 @@
       "mobileType": "A-designed",
       "purpose": "App launch — brand splash",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12123,7 +11990,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -12148,7 +12014,7 @@
       "mobileType": "A-designed",
       "purpose": "Enterprise SSO handshake",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12187,7 +12053,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -12217,7 +12082,7 @@
       "mobileType": "A-designed",
       "purpose": "Tenant subscription & billing",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12258,9 +12123,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SuperAdmin",
@@ -12287,7 +12150,7 @@
       "mobileType": "B-responsive",
       "purpose": "Platform control plane (multi-garage tenant admin)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -12326,7 +12189,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -12359,7 +12221,7 @@
       "mobileType": "B-responsive",
       "purpose": "External supplier view (orders, quotes)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12400,9 +12262,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SupplierPortal.Orders",
@@ -12433,7 +12293,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -12473,9 +12333,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SystemIntegrations",
@@ -12503,7 +12361,7 @@
       "mobileType": "B-responsive",
       "purpose": "ERP / accounting / SMS integrations",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12543,9 +12401,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-TaxManagement",
@@ -12574,7 +12430,7 @@
       "mobileType": "A-designed",
       "purpose": "VAT / tax config (15% Saudi)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12615,9 +12471,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-TechnicianKB",
@@ -12650,7 +12504,7 @@
       "mobileType": "B-responsive",
       "purpose": "Technician knowledge base (procedures, torque, DTCs)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -12690,9 +12544,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-TechnicianPortal",
@@ -12723,7 +12575,7 @@
       "mobileType": "B-responsive",
       "purpose": "Mobile-first workflow for on-floor techs",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -12764,9 +12616,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-TechnicianPortal.JobDetail",
@@ -12797,7 +12647,7 @@
       "mobileType": "B-responsive",
       "purpose": "Deep-dive on a single job",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -12839,9 +12689,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Technicians",
@@ -12874,7 +12722,7 @@
       "mobileType": "A-designed",
       "purpose": "Technician directory",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12914,9 +12762,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-TechnicianSchedule",
@@ -12949,7 +12795,7 @@
       "mobileType": "A-designed",
       "purpose": "Assign & schedule technicians",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -12990,9 +12836,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Templates",
@@ -13020,7 +12864,7 @@
       "mobileType": "A-designed",
       "purpose": "Reusable message/document templates",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -13059,7 +12903,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -13084,7 +12927,7 @@
       "mobileType": "A-designed",
       "purpose": "Legal — terms & conditions",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -13123,7 +12966,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -13148,7 +12990,7 @@
       "mobileType": "A-designed",
       "purpose": "TOTP / SMS 2FA",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -13187,7 +13029,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -13212,7 +13053,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — ActivityFeed",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13275,7 +13116,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — AdvancedFilters",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13338,7 +13179,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — Attachments",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13401,7 +13242,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — CalendarView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13464,7 +13305,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — CardView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13527,7 +13368,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — Charts",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13590,7 +13431,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — Comments",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13653,7 +13494,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — EmptyStates",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13716,7 +13557,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — ExportCenter",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13779,7 +13620,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — FormValidation",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13842,7 +13683,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — ImportCenter",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13905,7 +13746,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — KanbanView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -13968,7 +13809,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — ListView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14031,7 +13872,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — LoadingStates",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14094,7 +13935,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — MapView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14157,7 +13998,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — MediaGallery",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14220,7 +14061,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — Messages",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14283,7 +14124,7 @@
       "mobileType": "B-responsive",
       "purpose": "Modal pattern reference — Actions",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14346,7 +14187,7 @@
       "mobileType": "B-responsive",
       "purpose": "Modal pattern reference — Capture",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14409,7 +14250,7 @@
       "mobileType": "B-responsive",
       "purpose": "Modal pattern reference — CRUD",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14472,7 +14313,7 @@
       "mobileType": "B-responsive",
       "purpose": "Modal pattern reference — Data",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14535,7 +14376,7 @@
       "mobileType": "B-responsive",
       "purpose": "Modal pattern reference — Lifecycle",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14598,7 +14439,7 @@
       "mobileType": "B-responsive",
       "purpose": "Modal pattern reference — Status",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14661,7 +14502,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — TableView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14724,7 +14565,7 @@
       "mobileType": "B-responsive",
       "purpose": "UI pattern reference — TimelineView",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "PARTIAL",
@@ -14787,7 +14628,7 @@
       "mobileType": "A-designed",
       "purpose": "403 — access denied",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -14826,7 +14667,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -14856,7 +14696,7 @@
       "mobileType": "A-designed",
       "purpose": "Users & teams",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -14896,9 +14736,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-VehicleDetail",
@@ -14932,7 +14770,7 @@
       "mobileType": "A-designed",
       "purpose": "Vehicle 360 (history, docs, insurance)",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -14974,9 +14812,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Vehicles",
@@ -15010,7 +14846,7 @@
       "mobileType": "A-designed",
       "purpose": "Vehicle registry",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15050,9 +14886,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Voice-Command-Interface",
@@ -15082,7 +14916,7 @@
       "mobileType": "B-responsive",
       "purpose": "Voice recognition configuration and training",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15121,7 +14955,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -15153,7 +14986,7 @@
       "mobileType": "B-responsive",
       "purpose": "Voice-activated hands-free workshop controls",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15192,7 +15025,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -15217,7 +15049,7 @@
       "mobileType": "A-designed",
       "purpose": "First-run welcome",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15256,7 +15088,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY"
       ]
     },
@@ -15288,7 +15119,7 @@
       "mobileType": "A-designed",
       "purpose": "WhatsApp campaign composer",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15355,7 +15186,7 @@
       "mobileType": "A-designed",
       "purpose": "Visual workflow designer",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15394,7 +15225,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND"
       ]
     },
@@ -15431,7 +15261,7 @@
       "mobileType": "A-designed",
       "purpose": "Vehicle intake at the workshop",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15507,7 +15337,7 @@
       "mobileType": "A-designed",
       "purpose": "Handover & final invoice",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15583,7 +15413,7 @@
       "mobileType": "A-designed",
       "purpose": "Draft estimate for customer approval",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15624,9 +15454,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-WorkshopInspection",
@@ -15661,7 +15489,7 @@
       "mobileType": "A-designed",
       "purpose": "Multi-point inspection",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15737,7 +15565,7 @@
       "mobileType": "A-designed",
       "purpose": "Quality-control checklist",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15814,7 +15642,7 @@
       "mobileType": "A-designed",
       "purpose": "Workshop throughput reports",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15891,7 +15719,7 @@
       "mobileType": "A-designed",
       "purpose": "Customer signature on delivery",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15931,9 +15759,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-WorkspaceSelection",
@@ -15956,7 +15782,7 @@
       "mobileType": "A-designed",
       "purpose": "Pick which workspace to enter",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
       "arabic": "VERIFIED",
@@ -15996,9 +15822,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-001",
@@ -16021,7 +15845,7 @@
       "mobileType": "B-responsive",
       "purpose": "Overview of garage operations and key metrics.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16088,7 +15912,7 @@
       "mobileType": "B-responsive",
       "purpose": "Personalized landing page after login.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16131,7 +15955,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -16156,7 +15979,7 @@
       "mobileType": "B-responsive",
       "purpose": "Comprehensive operational overview with real-time data.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16232,7 +16055,7 @@
       "mobileType": "B-responsive",
       "purpose": "Management of customer profiles and contact information.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16272,9 +16095,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-006",
@@ -16297,7 +16118,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing customer loyalty points and tier status.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16336,7 +16157,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16362,7 +16182,7 @@
       "mobileType": "B-responsive",
       "purpose": "Monitoring online reviews and internal ratings.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16404,7 +16224,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -16429,7 +16248,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tracking customer referrals and rewards.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16468,7 +16287,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16494,7 +16312,7 @@
       "mobileType": "B-responsive",
       "purpose": "Setting up reward tiers and point systems.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16533,7 +16351,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16559,7 +16376,7 @@
       "mobileType": "B-responsive",
       "purpose": "Analyzing Customer Lifetime Value and retention metrics.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16598,7 +16415,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16624,7 +16440,7 @@
       "mobileType": "B-responsive",
       "purpose": "Automating SMS and email reminders for appointments.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16663,7 +16479,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16689,7 +16504,7 @@
       "mobileType": "B-responsive",
       "purpose": "Visual calendar view of all scheduled services.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16730,7 +16545,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -16767,7 +16581,7 @@
       "mobileType": "B-responsive",
       "purpose": "Resource-based scheduling for service bays and technicians.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16807,9 +16621,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-016",
@@ -16832,7 +16644,7 @@
       "mobileType": "B-responsive",
       "purpose": "Intelligent scheduling optimized for workshop capacity.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16871,7 +16683,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16897,7 +16708,7 @@
       "mobileType": "B-responsive",
       "purpose": "Automatic assignment of jobs based on technician skill and load.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -16936,7 +16747,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -16962,7 +16772,7 @@
       "mobileType": "B-responsive",
       "purpose": "Optimizing pickup and delivery routes for vehicles.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17001,7 +16811,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17027,7 +16836,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tabular view of vehicles with filtering and search.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17068,7 +16877,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -17093,7 +16901,7 @@
       "mobileType": "B-responsive",
       "purpose": "Digital inspection forms and checklists.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17135,7 +16943,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -17160,7 +16967,7 @@
       "mobileType": "B-responsive",
       "purpose": "Standardized pre-service vehicle walkaround checklists.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17199,7 +17006,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17225,7 +17031,7 @@
       "mobileType": "B-responsive",
       "purpose": "Comprehensive record of all past services for a vehicle.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17268,7 +17074,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -17293,7 +17098,7 @@
       "mobileType": "B-responsive",
       "purpose": "Real-time monitoring of vehicle systems and alerts.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17332,7 +17137,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17358,7 +17162,7 @@
       "mobileType": "B-responsive",
       "purpose": "Live location tracking for vehicles in service or delivery.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17398,9 +17202,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-026",
@@ -17423,7 +17225,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tracking vehicle location within the garage parking/storage.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17462,7 +17264,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17488,7 +17289,7 @@
       "mobileType": "B-responsive",
       "purpose": "Automatic identification of vehicle specs from VIN.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17527,7 +17328,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17553,7 +17353,7 @@
       "mobileType": "B-responsive",
       "purpose": "Real-time dashboard for managed fleet vehicles.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17593,9 +17393,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-030",
@@ -17618,7 +17416,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tracking tire conditions, rotations, and storage.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17657,7 +17455,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17683,7 +17480,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing the garage's fleet of courtesy cars.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17722,7 +17519,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17748,7 +17544,7 @@
       "mobileType": "B-responsive",
       "purpose": "Dispatching and tracking towing services.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17787,7 +17583,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17813,7 +17608,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing relationships with towing providers.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17852,7 +17647,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -17878,7 +17672,7 @@
       "mobileType": "B-responsive",
       "purpose": "Connecting with vehicle telematics for predictive maintenance.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17918,9 +17712,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-035",
@@ -17943,7 +17735,7 @@
       "mobileType": "B-responsive",
       "purpose": "Photo-documented vehicle intake process.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -17982,7 +17774,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18008,7 +17799,7 @@
       "mobileType": "B-responsive",
       "purpose": "Automatic vehicle identification via camera integration.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18048,9 +17839,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-037",
@@ -18073,7 +17862,7 @@
       "mobileType": "B-responsive",
       "purpose": "Centralized hub for OBD-II scan data and error codes.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18112,7 +17901,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18138,7 +17926,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-driven prediction of potential component failures.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18177,7 +17965,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18203,7 +17990,7 @@
       "mobileType": "B-responsive",
       "purpose": "Scheduling maintenance based on usage and AI predictions.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18242,7 +18029,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18268,7 +18054,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing licenses for manufacturer-specific diagnostics.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18307,7 +18093,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18333,7 +18118,7 @@
       "mobileType": "B-responsive",
       "purpose": "Standardized labor and parts packages for common jobs.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18372,7 +18157,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18398,7 +18182,7 @@
       "mobileType": "B-responsive",
       "purpose": "Real-time status of all workshop service bays.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18437,7 +18221,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18463,7 +18246,7 @@
       "mobileType": "B-responsive",
       "purpose": "Real-time progress updates for customers.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18502,7 +18285,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18528,7 +18310,7 @@
       "mobileType": "B-responsive",
       "purpose": "Final inspection process before vehicle delivery.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18567,7 +18349,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18593,7 +18374,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-assisted visual inspection for paint and body quality.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18633,9 +18414,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-049",
@@ -18658,7 +18437,7 @@
       "mobileType": "B-responsive",
       "purpose": "Sending video-based repair explanations to customers.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18697,7 +18476,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18723,7 +18501,7 @@
       "mobileType": "B-responsive",
       "purpose": "Live video calls between advisors and customers.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18763,9 +18541,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-052",
@@ -18788,7 +18564,7 @@
       "mobileType": "B-responsive",
       "purpose": "Secure online payment processing configuration.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18828,9 +18604,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-053",
@@ -18853,7 +18627,7 @@
       "mobileType": "B-responsive",
       "purpose": "Processing and tracking customer refunds.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18892,7 +18666,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -18918,7 +18691,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tracking stock levels for parts and consumables.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -18959,7 +18732,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -18984,7 +18756,7 @@
       "mobileType": "B-responsive",
       "purpose": "Checking stock across multiple branches or suppliers.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19023,7 +18795,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19049,7 +18820,7 @@
       "mobileType": "B-responsive",
       "purpose": "Automatic purchasing based on threshold levels.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19088,7 +18859,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19114,7 +18884,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-driven suggestions for related parts during estimation.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19153,7 +18923,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19179,7 +18948,7 @@
       "mobileType": "B-responsive",
       "purpose": "Upsell and preventative part replacement suggestions.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19218,7 +18987,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19244,7 +19012,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-predicted stock needs based on historical trends.",
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19283,7 +19051,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19309,7 +19076,7 @@
       "mobileType": "B-responsive",
       "purpose": "Management of AI-triggered purchase orders.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19348,7 +19115,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19374,7 +19140,7 @@
       "mobileType": "B-responsive",
       "purpose": "Master list of all spare parts with specifications.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19415,7 +19181,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19440,7 +19205,7 @@
       "mobileType": "B-responsive",
       "purpose": "Mobile-ready interface for rapid stock management.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19479,7 +19244,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19515,7 +19279,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing bin locations and internal part transfers.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19556,9 +19320,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-064",
@@ -19591,7 +19353,7 @@
       "mobileType": "B-responsive",
       "purpose": "3D exploded views for parts identification.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19631,9 +19393,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-065",
@@ -19656,7 +19416,7 @@
       "mobileType": "B-responsive",
       "purpose": "B2B portal for buying/selling parts with other garages.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19695,7 +19455,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19721,7 +19480,7 @@
       "mobileType": "B-responsive",
       "purpose": "Algorithmic pricing for parts and labor.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19760,7 +19519,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19786,7 +19544,7 @@
       "mobileType": "B-responsive",
       "purpose": "AI-optimized pricing based on market data.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19825,7 +19583,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -19851,7 +19608,7 @@
       "mobileType": "B-responsive",
       "purpose": "Database of vendors and parts suppliers.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19892,7 +19649,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19917,7 +19673,7 @@
       "mobileType": "B-responsive",
       "purpose": "Generating and tracking orders to suppliers.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -19958,7 +19714,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -19983,7 +19738,7 @@
       "mobileType": "B-responsive",
       "purpose": "Extranet for suppliers to manage orders and quotes.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20022,7 +19777,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -20048,7 +19802,7 @@
       "mobileType": "B-responsive",
       "purpose": "Overview of B2B parts network activity.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20116,7 +19870,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tracking sent requests and received quotes.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20182,7 +19936,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing requests from other network members.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20248,7 +20002,7 @@
       "mobileType": "B-responsive",
       "purpose": "Primary workspace for procurement agents.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20291,7 +20045,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20316,7 +20069,7 @@
       "mobileType": "B-responsive",
       "purpose": "Task list for order processing and follow-ups.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20355,7 +20108,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -20381,7 +20133,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing and comparing vendor quotes.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20423,7 +20175,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20457,7 +20208,7 @@
       "mobileType": "B-responsive",
       "purpose": "Monitoring payments to suppliers.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20497,9 +20248,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-083",
@@ -20522,7 +20271,7 @@
       "mobileType": "B-responsive",
       "purpose": "Tracking incoming part deliveries.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20561,7 +20310,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -20587,7 +20335,7 @@
       "mobileType": "B-responsive",
       "purpose": "Order management for purchase agents.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20628,7 +20376,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20662,7 +20409,7 @@
       "mobileType": "B-responsive",
       "purpose": "Supplier management interface for agents.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20725,7 +20472,7 @@
       "mobileType": "B-responsive",
       "purpose": "Checking stock levels from an agent perspective.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20766,7 +20513,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -20791,7 +20537,7 @@
       "mobileType": "B-responsive",
       "purpose": "Side-by-side vendor pricing analysis.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20830,7 +20576,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -20856,7 +20601,7 @@
       "mobileType": "B-responsive",
       "purpose": "Real-time shipment monitoring for orders.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20895,7 +20640,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -20921,7 +20665,7 @@
       "mobileType": "B-responsive",
       "purpose": "Procurement efficiency and savings reports.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -20960,7 +20704,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -20998,7 +20741,7 @@
       "mobileType": "B-responsive",
       "purpose": "Home screen for workshop technicians.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21038,9 +20781,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-091",
@@ -21075,7 +20816,7 @@
       "mobileType": "B-responsive",
       "purpose": "List of assigned tasks for the technician.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21115,9 +20856,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-092",
@@ -21140,7 +20879,7 @@
       "mobileType": "B-responsive",
       "purpose": "Punching in/out and job timing.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21179,7 +20918,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -21205,7 +20943,7 @@
       "mobileType": "B-responsive",
       "purpose": "Requesting parts for active job cards.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21244,7 +20982,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -21270,7 +21007,7 @@
       "mobileType": "B-responsive",
       "purpose": "Capturing photos and notes for job execution.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21309,7 +21046,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -21335,7 +21071,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing certifications and skills.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21399,7 +21135,7 @@
       "mobileType": "B-responsive",
       "purpose": "Historical record of technician work hours.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21438,7 +21174,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -21464,7 +21199,7 @@
       "mobileType": "B-responsive",
       "purpose": "Access to repair manuals and SOPs.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21505,7 +21240,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21530,7 +21264,7 @@
       "mobileType": "B-responsive",
       "purpose": "Direct access to OEM diagnostic interfaces.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21569,7 +21303,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -21595,7 +21328,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing technician teams and assignments.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21636,7 +21369,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21668,7 +21400,7 @@
       "mobileType": "B-responsive",
       "purpose": "Gamified performance tracking and rewards.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21711,9 +21443,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-101",
@@ -21736,7 +21466,7 @@
       "mobileType": "B-responsive",
       "purpose": "Detailed productivity and quality metrics for technicians.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21775,7 +21505,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -21813,7 +21542,7 @@
       "mobileType": "B-responsive",
       "purpose": "PWA interface for technicians on the move.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21853,9 +21582,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-103",
@@ -21878,7 +21605,7 @@
       "mobileType": "B-responsive",
       "purpose": "Quick access dashboard for mobile technicians.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21920,7 +21647,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -21957,7 +21683,7 @@
       "mobileType": "B-responsive",
       "purpose": "Job list optimized for mobile screens.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -21997,9 +21723,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-105",
@@ -22022,7 +21746,7 @@
       "mobileType": "B-responsive",
       "purpose": "Mobile-based time recording.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22061,7 +21785,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -22087,7 +21810,7 @@
       "mobileType": "B-responsive",
       "purpose": "Scanning and looking up parts on the workshop floor.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22128,7 +21851,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22153,7 +21875,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing mobile app settings and profile.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22217,7 +21939,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customer overview of their vehicles and services.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22260,7 +21982,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22296,7 +22017,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customers managing their own vehicles.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22336,9 +22057,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-110",
@@ -22370,7 +22089,7 @@
       "mobileType": "B-responsive",
       "purpose": "Online booking and appointment management for clients.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22410,9 +22129,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-111",
@@ -22435,7 +22152,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customers viewing and paying invoices online.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22476,7 +22193,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22501,7 +22217,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing contact info and preferences.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22565,7 +22281,7 @@
       "mobileType": "B-responsive",
       "purpose": "Customers accessing past service records.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22606,7 +22322,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22631,7 +22346,7 @@
       "mobileType": "B-responsive",
       "purpose": "Real-time progress for customer services.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22672,7 +22387,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -22697,7 +22411,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing service and appointment reminders.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22736,7 +22450,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -22762,7 +22475,7 @@
       "mobileType": "B-responsive",
       "purpose": "Post-service reviews and direct communication.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22801,7 +22514,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -22827,7 +22539,7 @@
       "mobileType": "B-responsive",
       "purpose": "Booking appointments via mobile app.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22892,7 +22604,7 @@
       "mobileType": "B-responsive",
       "purpose": "Managing vehicles on mobile.",
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22957,7 +22669,7 @@
       "mobileType": "B-responsive",
       "purpose": "Paying for services via mobile wallet/card.",
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -22998,7 +22710,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23023,7 +22734,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23062,7 +22773,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23088,7 +22798,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23129,7 +22839,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23154,7 +22863,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23195,7 +22904,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23220,7 +22928,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23261,7 +22969,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -23286,7 +22993,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23325,7 +23032,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23351,7 +23057,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23390,7 +23096,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23416,7 +23121,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23455,7 +23160,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23481,7 +23185,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23520,7 +23224,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23546,7 +23249,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23585,7 +23288,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23611,7 +23313,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23650,7 +23352,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23683,7 +23384,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23723,9 +23424,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-135",
@@ -23755,7 +23454,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23796,9 +23495,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-136",
@@ -23828,7 +23525,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23869,9 +23566,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-137",
@@ -23894,7 +23589,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23933,7 +23628,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -23959,7 +23653,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -23998,7 +23692,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -24031,7 +23724,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24071,9 +23764,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-140",
@@ -24103,7 +23794,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24143,9 +23834,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-141",
@@ -24175,7 +23864,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24217,9 +23906,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-142",
@@ -24249,7 +23936,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24289,9 +23976,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-143",
@@ -24321,7 +24006,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24363,9 +24048,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-144",
@@ -24388,7 +24071,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24428,9 +24111,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-146",
@@ -24453,7 +24134,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24494,7 +24175,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24519,7 +24199,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24560,7 +24240,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24585,7 +24264,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24650,7 +24329,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24715,7 +24394,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24754,7 +24433,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -24780,7 +24458,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24822,7 +24500,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24847,7 +24524,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24886,7 +24563,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -24912,7 +24588,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -24953,7 +24629,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -24978,7 +24653,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25017,7 +24692,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -25043,7 +24717,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25082,7 +24756,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -25108,7 +24781,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25147,7 +24820,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -25173,7 +24845,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25212,7 +24884,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -25238,7 +24909,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25279,7 +24950,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25304,7 +24974,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25346,7 +25016,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25371,7 +25040,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25412,7 +25081,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25437,7 +25105,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25476,7 +25144,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -25502,7 +25169,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25541,7 +25208,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -25567,7 +25233,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25608,7 +25274,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25633,7 +25298,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25674,7 +25339,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25699,7 +25363,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25741,7 +25405,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25766,7 +25429,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25831,7 +25494,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25872,7 +25535,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25903,7 +25565,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -25943,9 +25605,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-170",
@@ -25968,7 +25628,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26007,7 +25667,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -26039,7 +25698,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26081,9 +25740,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-172",
@@ -26106,7 +25763,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26147,7 +25804,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -26172,7 +25828,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26211,7 +25867,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -26244,7 +25899,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26284,9 +25939,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-175",
@@ -26309,7 +25962,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26349,9 +26002,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-176",
@@ -26374,7 +26025,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26414,9 +26065,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-177",
@@ -26439,7 +26088,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26479,9 +26128,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-179",
@@ -26504,7 +26151,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26543,7 +26190,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -26577,7 +26223,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26618,9 +26264,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-181",
@@ -26643,7 +26287,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26684,7 +26328,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -26709,7 +26352,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26748,7 +26391,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -26780,7 +26422,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26820,9 +26462,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-184",
@@ -26851,7 +26491,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26892,9 +26532,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-185",
@@ -26923,7 +26561,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -26963,9 +26601,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-186",
@@ -26988,7 +26624,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27027,7 +26663,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27053,7 +26688,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27092,7 +26727,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27118,7 +26752,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27157,7 +26791,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27183,7 +26816,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27222,7 +26855,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27248,7 +26880,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27287,7 +26919,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27313,7 +26944,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27352,7 +26983,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27378,7 +27008,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27419,7 +27049,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27444,7 +27073,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27483,7 +27112,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27509,7 +27137,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27548,7 +27176,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -27574,7 +27201,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27614,9 +27241,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-205",
@@ -27639,7 +27264,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27679,9 +27304,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-206",
@@ -27704,7 +27327,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27744,9 +27367,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-207",
@@ -27769,7 +27390,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27809,9 +27430,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-208",
@@ -27834,7 +27453,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27874,9 +27493,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-209",
@@ -27899,7 +27516,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -27939,9 +27556,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-210",
@@ -27964,7 +27579,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28004,9 +27619,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-211",
@@ -28029,7 +27642,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28069,9 +27682,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-212",
@@ -28094,7 +27705,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28134,9 +27745,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-213",
@@ -28159,7 +27768,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28199,9 +27808,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-214",
@@ -28224,7 +27831,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28264,9 +27871,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-215",
@@ -28289,7 +27894,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28329,9 +27934,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-217",
@@ -28354,7 +27957,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "PARTIAL",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28394,9 +27997,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-218",
@@ -28419,7 +28020,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28459,9 +28060,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-219",
@@ -28484,7 +28083,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28523,7 +28122,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -28549,7 +28147,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28589,9 +28187,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-221",
@@ -28614,7 +28210,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28653,7 +28249,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -28679,7 +28274,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28718,7 +28313,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -28744,7 +28338,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28785,7 +28379,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -28810,7 +28403,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "PARTIAL",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28876,7 +28469,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28915,7 +28508,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "CONTENT_ONLY",
         "NO_RBAC_MODULE"
       ]
@@ -28941,7 +28533,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -28982,7 +28574,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29007,7 +28598,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29048,7 +28639,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29080,7 +28670,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29120,9 +28710,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-231",
@@ -29145,7 +28733,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29186,7 +28774,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29211,7 +28798,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29250,7 +28837,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
@@ -29276,7 +28862,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29318,7 +28904,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_RBAC_MODULE"
       ]
     },
@@ -29343,7 +28928,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29385,9 +28970,7 @@
       ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "TABLET_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-235",
@@ -29410,7 +28993,7 @@
       "mobileType": "B-responsive",
       "purpose": null,
       "desktop": "DONE",
-      "tablet": "MISSING",
+      "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
@@ -29449,7 +29032,6 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
         "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]

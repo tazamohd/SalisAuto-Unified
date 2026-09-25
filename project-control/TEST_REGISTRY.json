@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,11 +11,11 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 268,
-    "cases": 2726,
+    "suites": 269,
+    "cases": 2728,
     "byKind": {
       "ACCESSIBILITY": 2,
-      "E2E": 306,
+      "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 229,
@@ -1119,6 +1119,24 @@
       "touchesRoles": [
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-RTL-LAYOUT-SPEC-TS",
+      "file": "app/e2e/rtl-layout.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RTL layout — ${viewport.name} ${viewport.width}x${viewport.height}"
+      ],
+      "cases": [
+        "RTL layout — ${viewport.name} ${viewport.width}x${viewport.height}",
+        "${screen.path} mirrors without overflowing"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

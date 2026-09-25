@@ -1008,6 +1008,43 @@ const ARABIC_AUDITED_IN_CI = (() => {
 const arabicAuditedRoute = (route, category) =>
   ARABIC_AUDITED_IN_CI && category !== 'REFERENCE_ONLY' && !route.includes(':')
 
+/** Whether a browser walks every route at tablet widths on every CI run.
+ *
+ *  Read the same way, and for the same reason. `e2e/tablet.spec.ts` opens each
+ *  registry route at eight tablet viewports and asserts it fits, so a route the
+ *  sweep walks and does not flag is verified by a browser rather than inferred
+ *  from a breakpoint in its source. Deleting the CI job revokes the claim on
+ *  the next regeneration.
+ *
+ *  Tablet verification used to be four routes read out of `smoke.mjs`, which is
+ *  why STATUS.json reported 4 of 435 tablet-verified while TEST_STATUS.json —
+ *  written by this same script, from this same spec — reported 435 of 435. One
+ *  generator, two numbers, two orders of magnitude apart, because one half read
+ *  where the fact used to live. */
+const TABLET_SWEPT_IN_CI = (() => {
+  const workflow = path.join(APP, '../.github/workflows/ci.yml')
+  const spec = path.join(APP, 'e2e/tablet.spec.ts')
+  if (!fs.existsSync(workflow) || !fs.existsSync(spec)) return false
+  return /e2e\/tablet\.spec\.ts/.test(fs.readFileSync(workflow, 'utf8'))
+})()
+
+/** Routes the tablet sweep walked and found overflowing, from the ratchet it
+ *  asserts against. Being on this list means a browser looked and it was
+ *  broken, which is the opposite of verified — so these stay PARTIAL however
+ *  complete their source looks. */
+const TABLET_OVERFLOW_ROUTES = (() => {
+  const file = path.join(APP, '../project-control/BASELINE.json')
+  if (!fs.existsSync(file)) return new Set()
+  const recorded = JSON.parse(fs.readFileSync(file, 'utf8')).tabletOverflowRoutes ?? {}
+  return new Set(Object.keys(recorded).map((k) => k.split(' ').slice(1).join(' ')))
+})()
+
+const tabletSweptRoute = (route, category) =>
+  TABLET_SWEPT_IN_CI &&
+  category !== 'REFERENCE_ONLY' &&
+  !route.includes(':') &&
+  !TABLET_OVERFLOW_ROUTES.has(route)
+
 /** Per-screen layout facts — whether the file hard-codes a physical direction,
  *  and whether it carries a breakpoint in the tablet range — keyed by component
  *  name. The two predicates live in `lib/screen-facts.mjs` so a test can show
@@ -1150,8 +1187,9 @@ const isHonestGap = (name, route) =>
   honestGapByRegistryName.has(name) ||
   (!IMPL.domains.has(name) && KIT_COMPONENT !== null && KIT_ROUTES.has(route))
 
-const tabletStateOf = (name, route, built) => {
+const tabletStateOf = (name, route, built, category) => {
   if (!built) return 'MISSING'
+  if (tabletSweptRoute(route, category)) return 'DONE'
   if (SMOKE_TABLET_ROUTES.has(route)) return 'DONE'
   const facts = factsFor(screenIntl, name, route)
   if (!facts) return 'PARTIAL' // built; nothing readable to judge it by
@@ -1352,7 +1390,7 @@ for (const s of SCREENS) {
     // Coverage. `built` means the route renders a real component — it is the
     // floor, not the Definition of Done, so nothing above DONE is claimed here.
     desktop: built ? 'DONE' : 'MISSING',
-    tablet: tabletStateOf(s.name, s.route, built),
+    tablet: tabletStateOf(s.name, s.route, built, s.category),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, built, isReference ? 'REFERENCE_ONLY' : 'PRODUCT'),
@@ -1403,7 +1441,7 @@ for (const s of SPEC_SCREENS) {
     mobileType: 'B-responsive',
     purpose: s.purpose,
     desktop: owned ? 'DONE' : kit ? 'PARTIAL' : 'MISSING',
-    tablet: tabletStateOf(s.name, s.route, owned || kit),
+    tablet: tabletStateOf(s.name, s.route, owned || kit, s.category),
     mobile: owned || kit ? 'PARTIAL' : 'MISSING',
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit, external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'),
