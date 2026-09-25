@@ -640,16 +640,149 @@ function goldenPathEvidence() {
   return { named, dir: relative(ROOT, dir), modules, resultFile: resultFile ? relative(ROOT, resultFile) : null, results: resultFile ? readJson(resultFile) : null }
 }
 
-/** A backup/restore drill record, if anybody has run one and written it down. */
+/** A backup/restore drill record, if anybody has run one and written it down.
+ *
+ *  Only `BACKUP_RESTORE_DRILL.json` is decisive: it is the machine-readable
+ *  record `server/scripts/backup-restore-drill.ts` writes. The other
+ *  candidates are still searched so a legacy prose record is named in the
+ *  evidence, but prose cannot decide a gate (see the header). */
 function restoreDrillEvidence() {
+  const recordPath = join(HERE, 'BACKUP_RESTORE_DRILL.json')
   const candidates = [
-    join(HERE, 'BACKUP_RESTORE_DRILL.json'),
+    recordPath,
     join(HERE, 'RESTORE_DRILL.json'),
     join(ROOT, 'docs', 'restore-drill.md'),
     join(ROOT, 'docs', 'backup-restore-drill.md'),
   ]
   const found = candidates.find((path) => existsSync(path)) ?? null
-  return { found: found ? relative(ROOT, found) : null, searched: candidates.map((p) => relative(ROOT, p)) }
+  const recordExists = existsSync(recordPath)
+  const record = recordExists ? readJson(recordPath) : null
+  return {
+    found: found ? relative(ROOT, found) : null,
+    searched: candidates.map((p) => relative(ROOT, p)),
+    recordFile: recordExists ? relative(ROOT, recordPath) : null,
+    record,
+    parseError: recordExists && record === null,
+  }
+}
+
+/** RB-12, decided from the drill record. Pure: `now` is passed in.
+ *
+ *    no record                        UNCHECKABLE, with the command to run
+ *    unreadable / no ranAt / passed   FAIL  malformed drill record
+ *    passed === false                 FAIL  with the record's own failures
+ *    passed but a check is not true   FAIL  inconsistent record
+ *    ranAt in the future (> 5 min)    FAIL
+ *    older than 30 days               FAIL  drill overdue — a drill is a
+ *                                     cadence, not a one-off; a stale pass
+ *                                     says nothing about today's backups
+ *    otherwise                        PASS
+ *
+ *  A PASS quotes the record's `source`. A drill of a CI or seed database
+ *  proves the procedure and the tooling, not that production backups restore;
+ *  the evidence says so rather than letting a CI artefact read as a
+ *  production certification. */
+const RESTORE_DRILL_MAX_AGE_DAYS = 30
+const RESTORE_DRILL_COMMAND =
+  'cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL=<owner or backup role with BYPASSRLS> ' +
+  'DATABASE_URL=<app role> npm run ops:restore-drill'
+const RESTORE_DRILL_RUNBOOK = 'docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md'
+const RESTORE_DRILL_CHECKS = ['rowCountsMatch', 'rlsForced', 'rlsEnforced', 'journalIntact']
+
+function evaluateRestoreDrill(drill, now) {
+  const checkedBy = 'drill record (server/scripts/backup-restore-drill.ts)'
+  const file = 'project-control/BACKUP_RESTORE_DRILL.json'
+  if (!drill.recordFile) {
+    const legacy = drill.found
+      ? ` Found ${drill.found}, which is not the machine-readable record and cannot decide this gate.`
+      : ''
+    return {
+      status: UNCHECKABLE,
+      evidence:
+        `No drill record: looked for ${drill.searched.join(', ')}.${legacy} Run the drill against the database ` +
+        `to be certified — \`${RESTORE_DRILL_COMMAND}\` — which dumps it, restores it into a scratch database, ` +
+        `checks row counts, FORCE RLS, application-role isolation and the migration journal, and writes ` +
+        `${file}. Procedure and roles: ${RESTORE_DRILL_RUNBOOK}.`,
+      checkedBy: 'no drill record',
+    }
+  }
+  const record = drill.record
+  const ranAtMs = record && typeof record.ranAt === 'string' ? Date.parse(record.ranAt) : NaN
+  if (drill.parseError || !record || typeof record !== 'object' || Number.isNaN(ranAtMs) || typeof record.passed !== 'boolean') {
+    return {
+      status: FAIL,
+      evidence: `malformed drill record: ${file} must be JSON with an ISO \`ranAt\` and a boolean \`passed\`. Re-run \`${RESTORE_DRILL_COMMAND}\`.`,
+      checkedBy,
+    }
+  }
+  const falseChecks = RESTORE_DRILL_CHECKS.filter((k) => record[k] !== true)
+  const source = typeof record.source === 'string' ? record.source : 'an unnamed source'
+  if (record.passed === false) {
+    const failures = Array.isArray(record.failures) ? record.failures.slice(0, 5).map(String) : []
+    return {
+      status: FAIL,
+      evidence:
+        `Drill record ${file} (ran ${record.ranAt} against ${source}) says the drill FAILED. ` +
+        `Checks not true: ${falseChecks.join(', ') || 'none'}. ` +
+        (failures.length ? `Failures: ${failures.join('; ')}.` : 'No failures listed.') +
+        ` Runbook: ${RESTORE_DRILL_RUNBOOK} §6.`,
+      checkedBy,
+    }
+  }
+  if (falseChecks.length > 0) {
+    return {
+      status: FAIL,
+      evidence: `inconsistent record: ${file} says passed=true while ${falseChecks.join(', ')} is not true. Re-run the drill; do not edit the record.`,
+      checkedBy,
+    }
+  }
+  if (ranAtMs - now > 5 * 60 * 1000) {
+    return {
+      status: FAIL,
+      evidence: `Drill record ${file} is dated in the future (${record.ranAt}); a clock or a hand edit is wrong. Re-run the drill.`,
+      checkedBy,
+    }
+  }
+  const ageDays = Math.max(0, Math.floor((now - ranAtMs) / 86_400_000))
+  if (ageDays > RESTORE_DRILL_MAX_AGE_DAYS) {
+    return {
+      status: FAIL,
+      evidence:
+        `drill overdue: last passed ${ageDays} days ago (${record.ranAt}, against ${source}); the cadence is at most ` +
+        `${RESTORE_DRILL_MAX_AGE_DAYS} days. Re-run \`${RESTORE_DRILL_COMMAND}\` (${RESTORE_DRILL_RUNBOOK} §5).`,
+      checkedBy,
+    }
+  }
+  const tableCount = Number.isFinite(record.tableCount) ? record.tableCount : '?'
+  const appRole = record.evidence?.probe?.appRole ?? 'the application role'
+  const duration = Number.isFinite(record.durationMs) ? record.durationMs : '?'
+  return {
+    status: PASS,
+    evidence:
+      `Drill record ${file}: ran ${record.ranAt} (${ageDays} days ago) against ${source}, ${tableCount} tables row ` +
+      `counts equal, FORCE RLS on every tenant table, app role ${appRole} saw 0 cross-tenant rows, journal intact, ` +
+      `${duration} ms. The record names the database drilled: a drill of a CI or seed database proves the ` +
+      `procedure, not production restorability.`,
+    checkedBy,
+  }
+}
+
+/** A compact summary for `runs.restoreDrill`; the per-table array stays in
+ *  the record itself. */
+function restoreDrillSummary(drill, now) {
+  const record = drill.record && typeof drill.record === 'object' ? drill.record : null
+  const ranAtMs = record && typeof record.ranAt === 'string' ? Date.parse(record.ranAt) : NaN
+  return {
+    found: Boolean(drill.recordFile),
+    recordFile: drill.recordFile,
+    searched: drill.searched,
+    legacyFound: drill.found && drill.found !== drill.recordFile ? drill.found : null,
+    parseError: drill.parseError,
+    ranAt: record?.ranAt ?? null,
+    passed: typeof record?.passed === 'boolean' ? record.passed : null,
+    source: record?.source ?? null,
+    ageDays: Number.isNaN(ranAtMs) ? null : Math.floor((now - ranAtMs) / 86_400_000),
+  }
 }
 
 /** Mobile coverage as the test-status file records it, plus the open mobile
@@ -1019,21 +1152,7 @@ async function main() {
   }
 
   /* ── 12 — backup restore drill ─────────────────────────────────────────── */
-  gate('RB-12', 'Backup restore drill passed', {
-    status: UNCHECKABLE,
-    evidence:
-      `A restore drill is an operation against real infrastructure — take a backup of the production ` +
-      `database, restore it into a clean instance, and verify the restored data — and no part of it can ` +
-      `be decided from source. No drill record exists either: looked for ${drill.searched.join(', ')} ` +
-      `and found ${drill.found ?? 'none'}. There is no backup configuration in the repository to point ` +
-      `at, and this environment has no production database. A human must run the drill against the real ` +
-      `system and record the result — backup timestamp, restore target, row counts or checksums compared, ` +
-      `and time to restore — in project-control/BACKUP_RESTORE_DRILL.json, which this gate then reads. ` +
-      `W5/G14b owns this in the release plan. Note that docs/certification-report.md and ` +
-      `docs/release-blockers.md contain prose assertions about certification; they are a previous agent's ` +
-      `claims, they are stale, and they are deliberately not read here.`,
-    checkedBy: 'requires infrastructure — human',
-  })
+  gate('RB-12', 'Backup restore drill passed', evaluateRestoreDrill(drill, Date.now()))
 
   /* ── 13 — critical mobile workflow ─────────────────────────────────────── */
   {
@@ -1199,7 +1318,7 @@ async function main() {
       schemaScan: migrations,
       defectArtefacts: defects,
       goldenPaths: { named: golden.named, directory: golden.dir, modules: golden.modules, resultFile: golden.resultFile },
-      restoreDrill: drill,
+      restoreDrill: restoreDrillSummary(drill, Date.now()),
       mobile,
       invoiceScreens,
       patRotation: rotation,
