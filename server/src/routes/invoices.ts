@@ -807,14 +807,22 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
    *   - reading needs `invoices:v`;
    *   - create, issue and cancel need `invoices:e` — the grant that issues an
    *     invoice, because a credit note reverses one. Issue additionally runs
-   *     `requireApproval` on the note's total, exactly as invoice issue does,
-   *     so a role cannot reverse more revenue than it could have billed on its
-   *     own authority;
+   *     `requireApproval`, so a role cannot reverse more revenue than it
+   *     could have billed on its own authority;
    *   - refund is money OUT, so it needs `payments:c` AND `invoices:e` AND the
-   *     approval ceiling on the amount. `payments:c` alone is held by advisor
-   *     and frontdesk to take money in; it is not authority to pay money out.
-   *  Known limitation, shared with payments: splitting one large credit into
-   *  several sub-ceiling notes is not prevented.
+   *     approval ceiling. `payments:c` alone is held by advisor and frontdesk
+   *     to take money in; it is not authority to pay money out.
+   *  Both ceilings are CUMULATIVE PER INVOICE, not per request. Issue checks
+   *  `invoice.credited_halalas + this note's total`; refund checks the refunds
+   *  already paid on ANY of the invoice's notes plus this one. A per-request
+   *  check let a role split one large reversal — or one large payout — into
+   *  several sub-ceiling requests (ten SAR 25,000 notes reversing and paying
+   *  out a SAR 250,000 invoice on an accountant's authority alone). Both
+   *  running totals are read under the invoice FOR UPDATE lock, so two
+   *  concurrent sub-ceiling requests cannot both pass on a stale total.
+   *  Consequence, deliberate: once an invoice's cumulative credit or refund
+   *  reaches a role's ceiling, the next note or refund on it needs a role
+   *  whose ceiling covers the running total, however small that step is.
    *
    *  Lock order (see `db/document-sequences.ts`): invoice FOR UPDATE → credit
    *  note FOR UPDATE → chart_of_accounts → JE sequence. */
@@ -999,9 +1007,12 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       }
 
       /* Reversing revenue commits an amount, so it sits under the same
-       * ceiling as issuing the invoice did. Before any write: a 403 here
-       * leaves the note a draft and the ledger untouched. */
-      requireApproval(principal, totals.totalHalalas)
+       * ceiling as issuing the invoice did — on the invoice's RUNNING credit
+       * total (already credited + this note), read under the invoice lock, so
+       * the ceiling cannot be walked round by splitting one credit into
+       * several sub-ceiling notes. Before any write: a 403 here leaves the
+       * note a draft and the ledger untouched. */
+      requireApproval(principal, invoice.creditedHalalas + totals.totalHalalas)
 
       /* The seller's VAT registration, captured onto the document at the
        * moment it becomes a tax document — as invoice issue does. */
@@ -1203,9 +1214,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         /* The contract names its own argument; the body field is amountHalalas. */
         if (failure) throw ruleViolated(failure.message, 'amountHalalas')
 
-        /* Money out, under the same ceiling as approvals: above it, 403
+        /* Money out, under the same ceiling as approvals, on the RUNNING
+         * total refunded against this invoice across all of its notes (read
+         * above under the invoice lock) plus this request — so neither
+         * several requests on one note nor several notes on one invoice can
+         * pay out more than the role could in one go. Above it, 403
          * approval_required and nothing is written. */
-        requireApproval(principal, amount)
+        requireApproval(principal, refundedOnInvoice + amount)
 
         const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
         const [refund] = await tx

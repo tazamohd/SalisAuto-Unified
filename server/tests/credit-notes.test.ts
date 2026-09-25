@@ -650,6 +650,213 @@ describe('RBAC and the approval ceiling', () => {
   })
 })
 
+describe('the approval ceiling is cumulative per invoice, not per request', () => {
+  /* An accountant's ceiling is SAR 25,000 (2,500,000 halalas). A per-request
+   * check let the same role walk round it by splitting: several refunds on one
+   * note, several notes on one invoice, or several notes each refunded. Each
+   * case below is refused on the step that takes the RUNNING total over the
+   * ceiling, leaves nothing written, and the owner can then complete it. */
+  const ENGINE = [{ description: 'Engine', kind: 'part', qty: 2, unitPriceHalalas: 1_500_000 }]
+
+  it('two sub-ceiling refunds on one note: the second is refused', async () => {
+    const accountant = await harness.token('accountant')
+    const owner = await harness.token('owner')
+    const { invoice } = await issuedInvoice({ lines: ENGINE, discountHalalas: 0 })
+    expect(invoice.totalHalalas).toBe(3_450_000)
+    await pay(invoice._id, invoice.totalHalalas)
+    const cn = (await draftCredit(invoice._id, {}, owner)).json() as CreditNoteWire
+    expect((await post(`/credit-notes/${cn._id}/issue`, owner, {})).statusCode).toBe(200)
+
+    const first = await post(
+      `/credit-notes/${cn._id}/refund`,
+      accountant,
+      { amountHalalas: 2_000_000, method: 'Bank transfer' },
+      freshKey('refund'),
+    )
+    expect(first.statusCode, first.body).toBe(201)
+    /* 2,000,000 + 1,000,000 > 2,500,000, though 1,000,000 alone is not. */
+    const second = await post(
+      `/credit-notes/${cn._id}/refund`,
+      accountant,
+      { amountHalalas: 1_000_000, method: 'Bank transfer' },
+      freshKey('refund'),
+    )
+    expect(second.statusCode, second.body).toBe(403)
+    expect(second.json().error.code).toBe('approval_required')
+    const [row] = await rows<{ refunded_halalas: string; n: number }>(sql`
+      select refunded_halalas,
+             (select count(*)::int from credit_note_refunds where credit_note_id = ${cn._id}) as n
+        from credit_notes where id = ${cn._id}`)
+    expect(Number(row!.refunded_halalas)).toBe(2_000_000)
+    expect(Number(row!.n)).toBe(1)
+
+    const byOwner = await post(
+      `/credit-notes/${cn._id}/refund`,
+      owner,
+      { amountHalalas: 1_000_000, method: 'Bank transfer' },
+      freshKey('refund'),
+    )
+    expect(byOwner.statusCode, byOwner.body).toBe(201)
+  })
+
+  it('two sub-ceiling notes on one invoice: the second is refused at issue', async () => {
+    const accountant = await harness.token('accountant')
+    const owner = await harness.token('owner')
+    const { invoice, lineIds } = await issuedInvoice({ lines: ENGINE, discountHalalas: 0 })
+
+    const one = (await draftCredit(invoice._id, { lines: [{ invoiceLineId: lineIds[0], qty: 1 }] }, accountant))
+      .json() as CreditNoteWire
+    expect(one.totalHalalas).toBe(1_725_000)
+    const two = (await draftCredit(invoice._id, { lines: [{ invoiceLineId: lineIds[0], qty: 1 }] }, accountant))
+      .json() as CreditNoteWire
+    expect(two.totalHalalas).toBe(1_725_000)
+
+    expect((await post(`/credit-notes/${one._id}/issue`, accountant, {})).statusCode).toBe(200)
+    /* 1,725,000 already credited + 1,725,000 > 2,500,000. */
+    const refused = await post(`/credit-notes/${two._id}/issue`, accountant, {})
+    expect(refused.statusCode, refused.body).toBe(403)
+    expect(refused.json().error.code).toBe('approval_required')
+    const [draft] = await rows<{ status: string }>(sql`select status from credit_notes where id = ${two._id}`)
+    expect(draft!.status).toBe('draft')
+    expect(await creditEntriesForInvoice(invoice._id)).toBe(1)
+    expect((await invoiceRow(invoice._id)).credited).toBe(1_725_000)
+
+    expect((await post(`/credit-notes/${two._id}/issue`, owner, {})).statusCode).toBe(200)
+    expect(await invoiceRow(invoice._id)).toMatchObject({ status: 'credited', credited: 3_450_000 })
+  })
+
+  it('refunds across two notes on one invoice share the running total', async () => {
+    const accountant = await harness.token('accountant')
+    const owner = await harness.token('owner')
+    const { invoice, lineIds } = await issuedInvoice({ lines: ENGINE, discountHalalas: 0 })
+    await pay(invoice._id, invoice.totalHalalas)
+    const notes: CreditNoteWire[] = []
+    for (let i = 0; i < 2; i += 1) {
+      const cn = (await draftCredit(invoice._id, { lines: [{ invoiceLineId: lineIds[0], qty: 1 }] }, owner))
+        .json() as CreditNoteWire
+      expect((await post(`/credit-notes/${cn._id}/issue`, owner, {})).statusCode).toBe(200)
+      notes.push(cn)
+    }
+    const first = await post(`/credit-notes/${notes[0]!._id}/refund`, accountant, { method: 'Cash' }, freshKey('refund'))
+    expect(first.statusCode, first.body).toBe(201)
+    const second = await post(`/credit-notes/${notes[1]!._id}/refund`, accountant, { method: 'Cash' }, freshKey('refund'))
+    expect(second.statusCode, second.body).toBe(403)
+    expect(second.json().error.code).toBe('approval_required')
+    const [n] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from credit_note_refunds where invoice_id = ${invoice._id}`,
+    )
+    expect(Number(n!.n)).toBe(1)
+  })
+})
+
+describe('reports net off issued credit notes', () => {
+  interface TaxReturnWire {
+    invoiceCount: number
+    taxableSalesHalalas: number
+    grossSalesHalalas: number
+    outputVatHalalas: number
+    invoicedOutputVatHalalas: number
+    creditNoteCount: number
+    creditNoteVatHalalas: number
+  }
+  async function taxReturn(from: string, to: string): Promise<TaxReturnWire> {
+    const res = await get(`/accounting/tax/return?from=${from}&to=${to}`, await harness.token('accountant'))
+    expect(res.statusCode, res.body).toBe(200)
+    return res.json() as TaxReturnWire
+  }
+  /* The API cannot back-date a tax point — that is the point of it — so the
+   * test moves issued_at on the auth plane into 2024, a year nothing else in
+   * this file issues in, as vat-return.test.ts does with 2025. */
+  async function moveTaxPoint(table: 'invoices' | 'credit_notes', id: string, at: string) {
+    await rows(sql`update ${sql.raw(table)} set issued_at = ${at}::timestamptz where id = ${id}`)
+  }
+
+  it('the VAT return subtracts a credit note in the period of ITS tax point, not the invoice’s', async () => {
+    const accountant = await harness.token('accountant')
+    const { invoice, lineIds } = await issuedInvoice()
+    const cn = (await draftCredit(invoice._id, { lines: [{ invoiceLineId: lineIds[0], qty: 1 }] })).json() as CreditNoteWire
+    expect((await post(`/credit-notes/${cn._id}/issue`, accountant, {})).statusCode).toBe(200)
+    await moveTaxPoint('invoices', invoice._id, '2024-03-10T10:00:00+03:00')
+    await moveTaxPoint('credit_notes', cn._id, '2024-04-05T10:00:00+03:00')
+
+    const march = await taxReturn('2024-03-01', '2024-03-31')
+    expect(march).toMatchObject({
+      invoiceCount: 1,
+      outputVatHalalas: invoice.taxHalalas,
+      taxableSalesHalalas: invoice.subtotalHalalas - invoice.discountHalalas,
+      grossSalesHalalas: invoice.totalHalalas,
+      creditNoteCount: 0,
+    })
+    /* April holds only the adjustment: a negative output VAT, not clamped. */
+    const april = await taxReturn('2024-04-01', '2024-04-30')
+    expect(april).toMatchObject({
+      invoiceCount: 0,
+      invoicedOutputVatHalalas: 0,
+      creditNoteCount: 1,
+      creditNoteVatHalalas: cn.taxHalalas,
+      outputVatHalalas: -cn.taxHalalas,
+      taxableSalesHalalas: -(cn.subtotalHalalas - cn.discountHalalas),
+      grossSalesHalalas: -cn.totalHalalas,
+    })
+    const both = await taxReturn('2024-03-01', '2024-04-30')
+    expect(both.outputVatHalalas).toBe(invoice.taxHalalas - cn.taxHalalas)
+  })
+
+  it('a fully credited invoice nets to zero VAT in its period, matching the GL', async () => {
+    const accountant = await harness.token('accountant')
+    const { invoice } = await issuedInvoice()
+    const vatBefore = await accountBalance('2100')
+    const cn = (await draftCredit(invoice._id)).json() as CreditNoteWire
+    expect((await post(`/credit-notes/${cn._id}/issue`, accountant, {})).statusCode).toBe(200)
+    expect((await invoiceRow(invoice._id)).status).toBe('credited')
+    expect(vatBefore - (await accountBalance('2100'))).toBe(invoice.taxHalalas)
+    await moveTaxPoint('invoices', invoice._id, '2024-05-10T10:00:00+03:00')
+    await moveTaxPoint('credit_notes', cn._id, '2024-05-12T10:00:00+03:00')
+
+    const may = await taxReturn('2024-05-01', '2024-05-31')
+    expect(may).toMatchObject({
+      invoiceCount: 1,
+      creditNoteCount: 1,
+      invoicedOutputVatHalalas: invoice.taxHalalas,
+      outputVatHalalas: 0,
+      taxableSalesHalalas: 0,
+      grossSalesHalalas: 0,
+    })
+  })
+
+  it('the invoice summary’s outstanding is total − paid − credit applied', async () => {
+    const accountant = await harness.token('accountant')
+    interface Summary {
+      outstandingHalalas: number
+      creditedHalalas: number
+      byStatus: { status: string; outstandingHalalas: number }[]
+    }
+    const summary = async () => {
+      const res = await get('/invoices/summary', accountant)
+      expect(res.statusCode, res.body).toBe(200)
+      return res.json() as Summary
+    }
+
+    const before = await summary()
+    const { invoice, lineIds } = await issuedInvoice()
+    const part = (await draftCredit(invoice._id, { lines: [{ invoiceLineId: lineIds[0], qty: 1 }] })).json() as CreditNoteWire
+    expect((await post(`/credit-notes/${part._id}/issue`, accountant, {})).statusCode).toBe(200)
+    const afterPartial = await summary()
+    expect(afterPartial.outstandingHalalas - before.outstandingHalalas).toBe(12075 - 3658)
+    expect(afterPartial.creditedHalalas - before.creditedHalalas).toBe(3658)
+
+    const { invoice: second } = await issuedInvoice()
+    const full = (await draftCredit(second._id)).json() as CreditNoteWire
+    expect((await post(`/credit-notes/${full._id}/issue`, accountant, {})).statusCode).toBe(200)
+    const afterFull = await summary()
+    /* A fully credited invoice owes nothing, so it adds nothing outstanding. */
+    expect(afterFull.outstandingHalalas).toBe(afterPartial.outstandingHalalas)
+    /* And no credited invoice anywhere in this file is reported as owed. */
+    const credited = afterFull.byStatus.find((row) => row.status === 'credited')
+    expect(credited?.outstandingHalalas).toBe(0)
+  })
+})
+
 describe('tenant isolation', () => {
   it('another organization gets 404 on every credit-note route and changes nothing', async () => {
     const accountant = await harness.token('accountant')
