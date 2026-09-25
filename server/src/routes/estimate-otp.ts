@@ -24,16 +24,31 @@
  *  fact beside the internal decision rather than as a substitute for it. The
  *  two together are the chain: the customer said yes, and then someone with the
  *  authority signed for the money.
+ *
+ *  ### Who may ask
+ *
+ *  Two callers, one ceremony. Staff (advisor, manager, owner) hold
+ *  `estimates:e` and may trigger and verify a signature on any estimate their
+ *  RLS scope reaches — the customer is at the counter or on the phone. A
+ *  portal customer holds only `estimates:v`, and is *not* granted `:e`: they
+ *  may request and verify the code for an estimate that is theirs and nothing
+ *  else. That is safe to allow precisely because of the split above — the only
+ *  columns this path writes are the signature ones, so a customer signing is
+ *  the customer saying yes, never the shop authorising the spend. `r_self`
+ *  (0014) already confines a self-scoped principal to `customer_id =
+ *  app_customer()` on both `estimates` and `customers`; the route checks the
+ *  link again on top, and answers a foreign or unlinked estimate with 404 —
+ *  never 403, which would confirm the id exists.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { customers, estimates } from '../db/schema'
 import { writeAudit } from '../audit/audit'
-import { withTenant, type Tx } from '../db/tenant'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { requirePermission } from '../security/permissions'
+import { hasPermission, requirePermission } from '../security/permissions'
 import { issueChallenge, verifyChallenge, ResendTooSoon, TransportUnavailable } from '../auth/otp'
 import type { RouteDeps } from './collections'
 
@@ -88,17 +103,45 @@ async function customerPhone(tx: Tx, customerId: string | null): Promise<string 
   return row?.phone ?? null
 }
 
+/** A portal customer signing their own estimate: data scope `self` plus
+ *  `estimates:v`, which is exactly what the contract gives the customer role.
+ *  No `estimates:e` is granted for it — the only write this path makes is the
+ *  signature columns, and `r_self` plus `requireOwnEstimate` keep that to the
+ *  customer's own row. Keyed on the scope rather than the role name, so the
+ *  rule follows ROLE_META instead of a string compare that could drift. */
+function signsAsCustomer(principal: Principal): boolean {
+  return principal.scope === 'self' && hasPermission(principal, 'estimates', 'v')
+}
+
+/** Defence in depth over `r_self`: the estimate must name this principal as
+ *  its customer, and a principal with no customer link owns nothing (fail
+ *  closed). 404, not 403, so a customer cannot probe which estimate ids exist
+ *  — the same answer customer-self-scope.test.ts pins for every other read.
+ *  Runs before the phone lookup and the challenge, so a refusal never writes a
+ *  challenge or sends an SMS. */
+function requireOwnEstimate(principal: Principal, estimate: { customerId: string | null }): void {
+  if (!principal.customerId || estimate.customerId !== principal.customerId) throw notFound('Estimate')
+}
+
 export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps): void {
-  /* Triggering a customer signature is an estimate action, so gated on
-   * `estimates:e` — advisor, manager, owner. */
+  /* Staff trigger a customer signature as an estimate action, so they need
+   * `estimates:e` (advisor, manager, owner). A self-scoped customer may request
+   * and verify only on their own estimate, without `:e`. Neither path touches
+   * `status`, `approvedBy` or `approvedAt`.
+   *
+   * The `requirePermission(…, 'estimates', 'e')` call stays literal inside each
+   * handler: the docs extractor reads the gate from it, and moving it into a
+   * helper would publish the route as unguarded. */
   app.post('/estimates/:id/request-approval-otp', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'estimates', 'e')
+    const asCustomer = signsAsCustomer(principal)
+    if (!asCustomer) requirePermission(principal, 'estimates', 'e')
     const { id } = request.params as { id: string }
 
     try {
       const result = await withTenant(deps.db, principal, async (tx) => {
         const estimate = await loadEstimate(tx, id)
+        if (asCustomer) requireOwnEstimate(principal, estimate)
         const phone = await customerPhone(tx, estimate.customerId)
         if (!phone) {
           throw badRequest('This estimate has no customer phone on record to send a code to.', 'customerId')
@@ -114,7 +157,14 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
           action: 'command',
           entity: 'estimate',
           entityId: estimate.id,
-          after: { command: 'request_approval_otp', channel: 'sms', destination: maskPhone(phone) },
+          /* `via` only on the customer path, so staff rows stay exactly as
+           * they were and a self-served signature is distinguishable. */
+          after: {
+            command: 'request_approval_otp',
+            channel: 'sms',
+            destination: maskPhone(phone),
+            ...(asCustomer ? { via: 'customer_portal' } : {}),
+          },
           ...metaOf(request),
         })
         return { challengeId: challenge.id, expiresAt: challenge.expiresAt.toISOString(), destination: maskPhone(phone) }
@@ -130,13 +180,15 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
 
   app.post('/estimates/:id/verify-approval-otp', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'estimates', 'e')
+    const asCustomer = signsAsCustomer(principal)
+    if (!asCustomer) requirePermission(principal, 'estimates', 'e')
     const parsed = verifyBody.safeParse(request.body ?? {})
     if (!parsed.success) throw badRequest('Expected { code }.', 'code')
     const { id } = request.params as { id: string }
 
     return withTenant(deps.db, principal, async (tx) => {
       const estimate = await loadEstimate(tx, id)
+      if (asCustomer) requireOwnEstimate(principal, estimate)
       const phone = await customerPhone(tx, estimate.customerId)
       if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
 
@@ -178,7 +230,13 @@ export function registerEstimateOtpRoutes(app: FastifyInstance, deps: RouteDeps)
         entity: 'estimate',
         entityId: estimate.id,
         reason: 'customer_otp_signature',
-        after: { signature: 'otp', channel: 'sms', challengeId: verdict.challengeId, destination: maskPhone(phone) },
+        after: {
+          signature: 'otp',
+          channel: 'sms',
+          challengeId: verdict.challengeId,
+          destination: maskPhone(phone),
+          ...(asCustomer ? { via: 'customer_portal' } : {}),
+        },
         ...metaOf(request),
       })
       return {
