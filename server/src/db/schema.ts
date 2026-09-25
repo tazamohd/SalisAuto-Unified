@@ -2012,7 +2012,8 @@ export const otpChallenges = pgTable(
 /** Failed sign-in counters shared by every API instance (migration 0033).
  *
  *  Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only
- *  policy confines every read and write to `withAuthPlane`. `kind` is
+ *  policy confines every read and write to the auth plane
+ *  (`src/auth/context.ts`). `kind` is
  *  `account` (keyed on the normalised email string, never the user id, so a
  *  lockout does not enumerate accounts) or `ip`. `subject_hash` is
  *  `sha256(kind:value)` — no raw address at rest. See `LoginThrottle` in
