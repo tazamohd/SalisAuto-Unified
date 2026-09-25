@@ -77,7 +77,13 @@ import {
   partsNetworkRequestCreate,
   partsNetworkRequestUpdate,
 } from '@salis/contract'
-import { checkBayFree, payrollLineNetHalalas } from '@salis/contract/rules'
+import {
+  checkBayFree,
+  checkTransition,
+  payrollLineNetHalalas,
+  type LifecycleKey,
+  type TransitionOptions,
+} from '@salis/contract/rules'
 import {
   appointments,
   employees,
@@ -107,11 +113,16 @@ export interface Writer {
     ctx: WriteContext,
     existing: Record<string, unknown> | null,
   ): Promise<Record<string, unknown>>
+  /** The status column moves only along this lifecycle's declared table
+   *  (`rules/transitions.ts`). Checked before `toColumns` on every update, so
+   *  the generic PATCH and bulk-update are both covered without either handler
+   *  knowing about lifecycles. */
+  lifecycle?: LifecycleKey
 }
 
 const passthrough = async (input: Record<string, unknown>) => input
 
-export const WRITERS: Readonly<Record<string, Writer>> = {
+const RAW_WRITERS: Record<string, Writer> = {
   customers: {
     create: customerCreate,
     update: customerUpdate,
@@ -327,6 +338,10 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
   payrollRuns: {
     create: payrollRunCreate,
     update: payrollRunUpdate,
+    /* `payrollRunUpdate` carries no status, so over HTTP zod strips it before
+     * this guard sees it; the guard is the backstop should that schema ever
+     * grow one. */
+    lifecycle: 'payrollRun',
     async toColumns(input, _ctx, existing) {
       if (existing) {
         if (existing.status === 'posted') {
@@ -747,6 +762,54 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
     },
   },
 }
+
+/** Throws the 422 `rule_violated` (`field: 'status'`, or `'to'` for jobs) for a
+ *  move the lifecycle's table forbids. The routes that own a lifecycle's named
+ *  actions call this just before their status write; their own "already
+ *  approved/posted/…" 409s stay in front of it (see `rules/transitions.ts` for
+ *  the 409/422 split). */
+export function assertTransition(
+  entity: LifecycleKey,
+  from: string,
+  to: string,
+  options?: TransitionOptions,
+): void {
+  const failure = checkTransition(entity, from, to, options)
+  if (failure) throw ruleViolated(failure.message, failure.field)
+}
+
+/** Wraps every writer that declares a lifecycle so an update's `status` is
+ *  checked against the table — as an edit, so only the lifecycle's editable
+ *  targets are reachable — before the writer's own `toColumns` runs. The
+ *  check comes first because it is pure and names the real problem; a
+ *  writer's own refusals (a posted run is frozen) still apply to edits that
+ *  do not move the status. Creation (`existing === null`) is not a
+ *  transition: the initial state is the create path's decision and is out of
+ *  scope here. */
+function guardLifecycles(writers: Record<string, Writer>): Readonly<Record<string, Writer>> {
+  const guarded: Record<string, Writer> = {}
+  for (const [key, writer] of Object.entries(writers)) {
+    const lifecycle = writer.lifecycle
+    if (!lifecycle) {
+      guarded[key] = writer
+      continue
+    }
+    guarded[key] = {
+      ...writer,
+      async toColumns(input, ctx, existing) {
+        if (existing && typeof input.status === 'string') {
+          assertTransition(lifecycle, String(existing.status), input.status, { via: 'edit' })
+        }
+        return writer.toColumns(input, ctx, existing)
+      },
+    }
+  }
+  return guarded
+}
+
+/** The writers the generic collection router uses (`collections.ts` reads
+ *  `WRITERS[def.key]`), with the lifecycle guard applied. */
+export const WRITERS: Readonly<Record<string, Writer>> = guardLifecycles(RAW_WRITERS)
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
 
