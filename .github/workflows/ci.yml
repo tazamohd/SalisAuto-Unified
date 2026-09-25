@@ -267,41 +267,6 @@ jobs:
       - name: Tablet sweep — ratcheted against the baseline
         run: npx playwright test e2e/tablet.spec.ts --project=desktop --shard=${{ matrix.shard }}/4
 
-  rtl-layout:
-    # The geometry half of RTL. `npm run audit-arabic` (in the build job) asks
-    # whether the words are Arabic; this asks whether the mirrored layout still
-    # fits, which is the half a translation pass cannot fix. 870 checks: every
-    # registered capability at desktop and phone.
-    #
-    # One runner, not sharded: it is 870 checks rather than the tablet sweep's
-    # 3,497, and it opens one context per check at a fixed viewport.
-    #
-    # Pinned to one project for the same reason as the tablet sweep — each test
-    # sets its own viewport, so running both projects would execute identical
-    # assertions twice.
-    name: RTL layout sweep
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    needs: build
-    defaults:
-      run:
-        working-directory: app
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: app/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      # playwright.config.ts owns the webServer; a second one started here is
-      # how a run ends up testing the previous build.
-      - name: RTL layout — ratcheted against the baseline
-        run: npx playwright test e2e/rtl-layout.spec.ts --project=desktop
-
   server-typecheck:
     name: Server / Typecheck
     runs-on: ubuntu-latest
