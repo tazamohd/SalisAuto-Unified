@@ -1,0 +1,36 @@
+# Temporary diagnostic, to be removed once it has answered its question.
+#
+# Since ~07:40 UTC every job in this repository fails 2-5 seconds after it is
+# created, with no runner assigned, no steps, and no downloadable log. Billing
+# is not the cause (no payment banner, minutes meter has headroom) and the
+# Actions status page reads Operational.
+#
+# Two causes remain and they need different fixes:
+#
+#   1. An Actions policy rejecting the actions the workflows use. Every job in
+#      ci.yml starts with actions/checkout and actions/setup-node, so a repo or
+#      account rule restricting which actions may run would reject all of them
+#      before a runner is ever assigned — exactly the signature we see. Fixed
+#      with a settings toggle.
+#
+#   2. No runner is being allocated to this account at all. Fixed only by
+#      GitHub Support.
+#
+# This job uses NO actions — no checkout, no setup-node, nothing from the
+# marketplace — and does no work beyond echoing. If it gets a runner and
+# passes, the problem is (1) and the actions are what is being rejected. If it
+# dies in two seconds like everything else, the problem is (2) and nothing in
+# this repository can fix it.
+name: Runner probe
+on:
+  push:
+    branches: [claude/deck-waves-3-perf-sdeaoy]
+  workflow_dispatch:
+jobs:
+  probe:
+    name: Can a job get a runner at all
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Echo, and nothing else
+        run: echo "a runner ran this"
