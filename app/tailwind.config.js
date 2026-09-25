@@ -7,6 +7,18 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // This app has one mobile/desktop line and it is not Tailwind's. The
+      // design's mobile variants own the screen up to 860px — `MOBILE_QUERY`
+      // in src/lib/useMediaQuery.ts, which is what `useIsMobile()` and every
+      // shell's layout decision read. Tailwind's `md` is 768px, so chrome
+      // switched with `md:` disagreed with the hook for 92px: an iPad in
+      // portrait (768, 820, 834) rendered a shell's desktop header inside an
+      // app that considered itself mobile, and the header overflowed the
+      // viewport. `desktop:` is that query's exact complement, so a utility
+      // and the hook can never disagree about which design is on screen.
+      screens: {
+        desktop: '861px',
+      },
       colors: {
         salis: {
           blue: 'var(--salis-blue)',
