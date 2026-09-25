@@ -549,6 +549,103 @@ jobs:
           retention-days: 14
           if-no-files-found: warn
 
+  # Backup and restore drill (RB-12, server/scripts/backup-restore-drill.ts).
+  #
+  # Migrates and seeds a throwaway database, then runs the drill against it:
+  # pg_dump (custom format, snapshot-consistent) → pg_restore into a scratch
+  # database → row counts equal on every table, FORCE RLS on every tenant table,
+  # the non-superuser app role reads zero cross-tenant rows, and the migration
+  # journal is identical. The step fails when the drill does.
+  #
+  # What this proves is the procedure and the tooling — that the dump role,
+  # the restore flags and the verification all work against the current
+  # schema. It does NOT prove production backups restore: the record names the
+  # CI database as its source, and RB-12 quotes that. A production or staging
+  # record is committed by a human through a PR (docs/29_OPERATIONS_DEVOPS/
+  # BACKUP_RESTORE_DRILL.md §5); this job's record is an artifact only.
+  #
+  # Only the JSON record is uploaded. The dump itself — password hashes and
+  # personal data, even seeded — lives in a mkdtemp directory the drill deletes
+  # in `finally`, and is never uploaded.
+  #
+  # No job-level NODE_ENV: migrate and seed set it per step, as server-test's
+  # environment does, and the drill does not read it.
+  restore-drill:
+    name: Backup and restore drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_drill
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # The owner (the image's bootstrap superuser, so it can dump under FORCE
+      # RLS) and the application role migrate.ts creates. Same arrangement as
+      # server-test, and for the same reason.
+      DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_drill
+      DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_drill
+      JWT_SECRET: ci-drill-secret
+      # The service is PostgreSQL 16; a newer pg_dump on PATH would emit
+      # settings a 16 server rejects on restore. The drill refuses skew, and
+      # PG_BIN pins the client it uses.
+      PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            packages/contract/package-lock.json
+            server/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm ci
+        working-directory: server
+
+      - name: PostgreSQL 16 client
+        run: |
+          [ -x "$PG_BIN/pg_dump" ] || { sudo apt-get update && sudo apt-get install -y postgresql-client-16; }
+          "$PG_BIN/pg_dump" --version && "$PG_BIN/pg_restore" --version
+
+      - name: Migrate
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/migrate.ts
+
+      - name: Seed
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed.ts
+
+      - name: Drill
+        working-directory: server
+        run: npx tsx scripts/backup-restore-drill.ts
+
+      - name: Upload the drill record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-restore-drill
+          path: project-control/BACKUP_RESTORE_DRILL.json
+          retention-days: 14
+          if-no-files-found: warn
+
   apps-v2:
     name: apps-v2 / Typecheck and build
     runs-on: ubuntu-latest
