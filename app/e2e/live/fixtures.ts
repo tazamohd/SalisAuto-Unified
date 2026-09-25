@@ -7,9 +7,10 @@
  *
  *  - A successful login is NOT proof of a live build. In demo mode Login.tsx
  *    recognises the demo email and "signs in" with no network call at all, and
- *    lands on the same dashboard. SessionProvider writes `salis-refresh` only
- *    after a real /auth/login, so `signIn` asserts it — a lane that silently
- *    fell back to fixtures fails here, on its first step.
+ *    lands on the same dashboard. SessionProvider writes `salis-refresh` (or,
+ *    under the server's cookie transport, `salis-refresh-mode`) only after a
+ *    real /auth/login, so `signIn` asserts it — a lane that silently fell
+ *    back to fixtures fails here, on its first step.
  *
  *  - Every record a spec creates is unique per attempt (timestamp + retry
  *    index), because the database outlives the test: a retry reusing a phone
@@ -39,10 +40,20 @@ export const test = base.extend<{ signIn: (page: Page, email?: string) => Promis
       await page.locator('#pw').fill(DEMO_PASSWORD)
       await page.getByRole('button', { name: 'Sign In', exact: true }).click()
       await expect(page).toHaveURL(/\/dashboard/)
+      /* Body transport stores the refresh token; cookie transport
+       * (AUTH_REFRESH_TRANSPORT=cookie) stores only the `salis-refresh-mode`
+       * hint, the token itself being an httpOnly cookie. Demo mode writes
+       * neither, so this still fails a lane that fell back to fixtures. */
       await expect
-        .poll(() => page.evaluate(() => localStorage.getItem('salis-refresh')), {
-          message: 'a live sign-in stores a refresh token; demo mode never does',
-        })
+        .poll(
+          () =>
+            page.evaluate(
+              () =>
+                localStorage.getItem('salis-refresh') ??
+                (localStorage.getItem('salis-refresh-mode') === 'cookie' ? 'cookie' : null),
+            ),
+          { message: 'a live sign-in stores a refresh token or the cookie-session hint; demo mode never does' },
+        )
         .not.toBeNull()
     })
   },
