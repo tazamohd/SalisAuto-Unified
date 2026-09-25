@@ -3,17 +3,38 @@
  *
  *  "Send Invoice" is create-then-issue against the real routes; the server
  *  computes VAT and the total, issues the INV- code, and settles the status
- *  from the payment — none of which the client decides. So after a reload the
- *  badge, and the absence of any further "Record payment" action, are the
- *  server's verdict. InvoiceDetail loads its record by id (useEntity), so this
- *  holds however large the invoices table grows. */
-import type { Page } from '@playwright/test'
+ *  from the payment — none of which the client decides. InvoiceDetail loads
+ *  its record by id (useEntity), so this holds however large the invoices
+ *  table grows.
+ *
+ *  What proves "paid" (DEF-006). This spec used to assert
+ *  `getByText('Paid')`, which InvoiceDetail renders on every invoice — it is
+ *  the label of the "Paid" summary row beside Subtotal and VAT — so the
+ *  assertion could not fail on status. The proof is now:
+ *
+ *    - the server's own record: `GET /invoices/:code` says `status: 'paid'`
+ *      and `balanceHalalas: 0`;
+ *    - the screen agrees: the word "Unpaid" (the status badge and the status
+ *      stat both render it for an unpaid invoice) is nowhere on the page;
+ *    - and there is no "Record payment" action left to take.
+ *
+ *  Run with the payment step skipped, the first check fails on
+ *  `'unpaid' !== 'paid'` — recorded with the DEF-006 resolution. */
+import type { APIRequestContext, Page } from '@playwright/test'
 import { apiCreateCustomer, apiToken, expect, freshEnglishPage, test, uniq, uniquePhone } from './fixtures'
 
-async function expectSettled(page: Page) {
-  await expect(page.getByText('Paid', { exact: true }).first()).toBeVisible()
-  // invoiceActionsFor stops offering a payment once the balance is zero.
+async function expectSettled(page: Page, request: APIRequestContext, token: string, code: string) {
+  const res = await request.get(`/api/v1/invoices/${encodeURIComponent(code)}`, {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  expect(res.status(), `read invoice ${code}`).toBe(200)
+  const invoice = (await res.json()) as { status: string; balanceHalalas: number }
+  expect(invoice.status, 'the server status').toBe('paid')
+  expect(invoice.balanceHalalas, 'the server balance').toBe(0)
+
+  // The screen shows the same verdict once it has loaded the invoice.
   await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0)
+  await expect(page.getByText('Unpaid', { exact: true })).toHaveCount(0)
 }
 
 test.describe('Live API — invoice issued, paid and persisted', () => {
@@ -33,6 +54,7 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
 
     await page.getByRole('button', { name: 'Send Invoice' }).click()
     await expect(page).toHaveURL(/\/invoice-detail\?id=INV-/)
+    const code = new URL(page.url()).searchParams.get('id')!
     await expect(page.getByText('Unpaid', { exact: true }).first()).toBeVisible()
 
     await page.getByRole('button', { name: 'Record payment' }).click()
@@ -45,7 +67,8 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
 
     // Persistence: reload, and the server says paid.
     await page.reload()
-    await expectSettled(page)
+    await expect(page.getByRole('heading', { name: new RegExp(code) })).toBeVisible()
+    await expectSettled(page, page.request, token, code)
 
     // And a session that never saw the payment happen agrees.
     const invoiceUrl = page.url()
@@ -53,7 +76,8 @@ test.describe('Live API — invoice issued, paid and persisted', () => {
     try {
       await signIn(fresh.page)
       await fresh.page.goto(invoiceUrl)
-      await expectSettled(fresh.page)
+      await expect(fresh.page.getByRole('heading', { name: new RegExp(code) })).toBeVisible()
+      await expectSettled(fresh.page, page.request, token, code)
     } finally {
       await fresh.context.close()
     }

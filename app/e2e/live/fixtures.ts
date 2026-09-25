@@ -101,3 +101,34 @@ export async function apiCreateCustomer(
   expect(res.status(), `setup customer: ${await res.text()}`).toBe(201)
   return (await res.json()) as { _id: string; name: string }
 }
+
+/** A job card, created through the API for setup. `service` is a contract
+ *  enum; `maintenance` is the plainest. Returns the ULID and the server-issued
+ *  code the detail routes take. */
+export async function apiCreateJob(
+  request: APIRequestContext,
+  token: string,
+  job: { customerName: string; vehicleLabel: string },
+): Promise<{ _id: string; id: string }> {
+  const res = await request.post('/api/v1/jobs', {
+    headers: { authorization: `Bearer ${token}` },
+    data: { ...job, service: 'maintenance' },
+  })
+  expect(res.status(), `setup job card: ${await res.text()}`).toBe(201)
+  return (await res.json()) as { _id: string; id: string }
+}
+
+/** Page 1 of a collection as the API serves it with no paging parameters —
+ *  what `useCollection(key)` used to resolve detail pages from. Specs use it to
+ *  prove a record really is past page 1 before asserting it can be opened, so
+ *  a passing run cannot be a vacuous one. */
+export async function apiFirstPage(
+  request: APIRequestContext,
+  token: string,
+  collection: string,
+): Promise<{ ids: Set<string>; total: number; pageSize: number }> {
+  const res = await request.get(`/api/v1/${collection}`, { headers: { authorization: `Bearer ${token}` } })
+  expect(res.status(), `read ${collection} page 1`).toBe(200)
+  const body = (await res.json()) as { rows: { _id: string }[]; page: { total: number; pageSize: number } }
+  return { ids: new Set(body.rows.map((row) => row._id)), total: body.page.total, pageSize: body.page.pageSize }
+}
