@@ -36,10 +36,10 @@
       "id": "R-04",
       "title": "The repository is public",
       "likelihood": "certain",
-      "impact": "medium",
+      "impact": "high",
       "owner": "01",
       "status": "open",
-      "detail": "It carries the design bundle, 235 production screenshots, the RBAC matrix, the API contract and now the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. FINAL_VERIFICATION.md §7 recorded 'private' in error.",
+      "detail": "It carries the design bundle, 235 production screenshots, the RBAC matrix, the API contract and now the full execution plan — a detailed map of a commercial product's internals. Re-checked against the GitHub API on 2026-09-25: still public. FINAL_VERIFICATION.md §7 recorded 'private' in error. Escalated 2026-09-25: the public history also carries a production-shaped database dump with personal data (DEF-001, docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md).",
       "mitigation": "Make it private. Costs nothing and changes nothing about the work."
     },
     {
