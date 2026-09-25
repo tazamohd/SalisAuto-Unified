@@ -29,11 +29,14 @@
     {
       "id": "DEF-002",
       "severity": "P1",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found after a reload (CustomerDetail, JobCardDetail, useJobStage, Customers search)",
       "evidence": "app/src/data/useCollection.ts (page 1, pageSize 25); found by the live-API e2e lane (Batch 2 pack E)",
-      "closeWhen": "Detail screens fetch by id (useEntity / GET /:collection/:id) and search queries the server; a live e2e creates >25 records and opens the last one after a reload."
+      "closeWhen": "Detail screens fetch by id (useEntity / GET /:collection/:id) and search queries the server; a live e2e creates >25 records and opens the last one after a reload.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in 08a00ca4 (app) and cbc905e9 (live e2e). Detail screens resolve their route parameter with useRecord (GET /:collection/:id, with a server q-search fallback on a natural key for ?name=/?plate= links): CustomerDetail, JobCardDetail, useJobStage (all workshop stage screens), WorkshopCheckIn, JobDetail, JobCardPrint, TechnicianPortalJobDetail, EstimateDetail, EstimatePrint, VehicleDetail, FleetContract, LeadDetail, CustomerFeedback. The Customers registry and CustomersList search and page on the server (q + page, real total). VehicleForm and InvoiceCreate customer pickers read the newest 200. Proof: app/tests/component/deep-record-resolution.test.tsx (repository mocked as the server pages: 11 of 13 cases fail on the previous screens) and app/e2e/live/deep-page.spec.ts (creates 30 customers and 30 job cards, proves the 30th is off page 1 via the API, opens it by id after a reload and finds it by server search; fails against the previous app/src, passes on a fresh and on a grown database). Follow-ups, not part of this defect: client-side useSearch on the Vehicles/Estimates/Technicians/Fleets registries and FleetContract's vehicles panel still read page 1."
     },
     {
       "id": "DEF-003",
@@ -50,29 +53,38 @@
     {
       "id": "DEF-004",
       "severity": "P2",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "Estimate-approval OTP challenges are not bound to an estimate or purpose: a code issued for estimate A verifies estimate B for the same phone, and approval codes share the 'sms' channel with login codes",
       "evidence": "server/src/auth/otp.ts verifyChallenge (phone + channel only); found by Batch 2 pack I",
-      "closeWhen": "Request returns a challengeId bound to (purpose, estimate id); verify requires and checks it; approval uses its own channel; tests cover cross-estimate and cross-purpose reuse."
+      "closeWhen": "Request returns a challengeId bound to (purpose, estimate id); verify requires and checks it; approval uses its own channel; tests cover cross-estimate and cross-purpose reuse.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in 84386746, with the columns and CHECKs in migration 0034 (ddff8cb2). Approval codes are 'approval'-channel rows bound to (purpose 'estimate_approval', estimate id); POST /estimates/:id/verify-approval-otp requires { challengeId, code } and verifyBoundChallenge matches id + channel + purpose + subject + phone, counting no attempt on a mismatch. verifyChallenge (login) now requires purpose IS NULL and, with no channel, searches only email/sms, which also closes the unauthenticated POST /auth/verify-otp path that could spend or burn an approval code. CustomerApproval sends the challengeId. Proof: server/tests/estimate-otp.test.ts describe 'DEF-004: a code is bound to its estimate and its purpose' (cross-estimate 410 and not burned; legacy body 400; approval code refused by /auth/verify-otp and verifyChallenge; login code refused as an approval and still logs in; binding not updatable by the app role, 42501)."
     },
     {
       "id": "DEF-005",
       "severity": "P2",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "Seed writes chart_of_accounts with the main branch's branch_id under a branch-restricted policy, so a second-branch manager cannot see account 1100 and cannot issue invoices or take payments",
       "evidence": "server/scripts/seed.ts; found by Batch 2 pack F",
-      "closeWhen": "Chart of accounts is org-level (branch_id null or no r_branch policy) and a branch-2 manager issues and settles an invoice in a test."
+      "closeWhen": "Chart of accounts is org-level (branch_id null or no r_branch policy) and a branch-2 manager issues and settles an invoice in a test.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in ddff8cb2. Migration 0034 lifts chart_of_accounts rows to branch_id NULL under a locally raised platform scope and adds CHECK chart_of_accounts_org_level (branch_id IS NULL); r_branch (which admits NULL) and p_tenant are unchanged, so org isolation holds. seed.ts writes org-level rows; the Batch-2 workaround in server/tests/document-numbering.test.ts is removed. Proof: server/tests/coa-org-level.test.ts (a branch-2 manager reads account 1100, then creates, issues and settles an invoice, with the journal lines on branch 2; a branch-stamped account is refused with 23514; another org sees 404 / 0 rows). Consequence: a branch-2 manager can read org-wide account balances, as a main-branch manager already could."
     },
     {
       "id": "DEF-006",
       "severity": "P3",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "The live e2e 'invoice is paid' assertion matches the always-rendered 'Paid' summary label, so it cannot fail on status",
       "evidence": "app/e2e/live/invoice-paid.spec.ts vs InvoiceDetail.tsx SummaryRow; Batch 2 review finding",
-      "closeWhen": "The spec asserts the status badge / API status and is shown to fail against an unpaid invoice."
+      "closeWhen": "The spec asserts the status badge / API status and is shown to fail against an unpaid invoice.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in cbc905e9. app/e2e/live/invoice-paid.spec.ts reads the invoice back through GET /api/v1/invoices/:code (status 'paid', balanceHalalas 0), asserts 'Unpaid' (status badge and status stat) is absent, and keeps the no-'Record payment' check. Negative run with the payment step removed (not committed) failed as required: \"Error: the server status / Expected: \\\"paid\\\" / Received: \\\"unpaid\\\"\" at expectSettled (invoice-paid.spec.ts:32)."
     }
   ]
 }
