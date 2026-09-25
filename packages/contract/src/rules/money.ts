@@ -103,6 +103,172 @@ export function computeInvoiceTotals(
   }
 }
 
+/* ------------------------------------------------------------ credit notes */
+
+/** The credited amounts for CUMULATIVE credited quantities against one
+ *  invoice header — "if these quantities of the invoice's lines had been
+ *  credited in total, how much subtotal, discount, VAT and total is that?".
+ *
+ *  Every component is derived from the invoice's own stored figures, never
+ *  recomputed at the VAT rate: the VAT reversed is a proportional share of the
+ *  VAT actually charged, and the discount a proportional share of the discount
+ *  actually given. With S, D, Tx the invoice subtotal, discount and tax and
+ *  N = S − D its net:
+ *
+ *    s = Σ(qtyMilli × price) / 1000, half-up once   (as computeInvoiceTotals)
+ *    d = D × s / S, half-up                         (0 when S = 0)
+ *    n = s − d
+ *    t = Tx × n / N, half-up                        (0 when N = 0)
+ *    total = n + t
+ *
+ *  Bounds. `credited` holds quantities of the invoice's own lines at its own
+ *  prices, so when every line is credited in full s = S exactly (the route
+ *  refuses an invoice whose lines do not reconcile with its header), which
+ *  gives d = D, n = N and t = Tx: the header, to the halala. For s < S each
+ *  component is at most the header's.
+ *
+ *  Monotonicity. d rises by at most 1 for each halala of s because D ≤ S, so
+ *  n = s − d never falls as s rises; t is a non-decreasing function of n. So
+ *  every component is non-decreasing in the credited quantities. */
+export function creditedTotals(
+  invoice: InvoiceTotals,
+  credited: readonly LineInput[],
+): InvoiceTotals {
+  let milli = 0n
+  for (const line of credited) milli += lineMilliHalalas(line)
+  const s = divHalfUp(milli, BigInt(QTY_SCALE))
+  const S = BigInt(invoice.subtotalHalalas)
+  const D = BigInt(invoice.discountHalalas)
+  const Tx = BigInt(invoice.taxHalalas)
+  const N = S - D
+  const d = S === 0n ? 0n : divHalfUp(D * s, S)
+  const n = s - d
+  const t = N === 0n ? 0n : divHalfUp(Tx * n, N)
+  return {
+    subtotalHalalas: toSafeNumber(s),
+    discountHalalas: toSafeNumber(d),
+    taxHalalas: toSafeNumber(t),
+    totalHalalas: toSafeNumber(n + t),
+  }
+}
+
+/** One credit note's amounts: `creditedTotals(after) − creditedTotals(before)`,
+ *  component by component, where `before` is what the invoice's issued credit
+ *  notes have already credited and `after` is that plus this note.
+ *
+ *  Why differencing and not pricing the note on its own. Each note rounded on
+ *  its own (its own 15 %, its own discount share) drifts by up to a halala per
+ *  note, so a run of partial credits could sum to more than the invoice — and a
+ *  per-line quantity cap does not bound money. Differencing telescopes: the
+ *  notes always sum to `creditedTotals(everything credited so far)`, which is
+ *  bounded by the header and equals it once everything is credited. Every
+ *  delta is ≥ 0 by the monotonicity stated on `creditedTotals`.
+ *
+ *  Worked example: lines 3 × 3333 and 1 × 1001, discount 500 (header 11000 /
+ *  500 / 1575 / 12075). Crediting 1 × L1, then 2 × L1, then L2 gives totals of
+ *  3658, 7318 and 1099 — 12075 exactly. */
+export function computeCreditNoteTotals(
+  invoice: InvoiceTotals,
+  before: readonly LineInput[],
+  after: readonly LineInput[],
+): InvoiceTotals {
+  const a = creditedTotals(invoice, after)
+  const b = creditedTotals(invoice, before)
+  return {
+    subtotalHalalas: a.subtotalHalalas - b.subtotalHalalas,
+    discountHalalas: a.discountHalalas - b.discountHalalas,
+    taxHalalas: a.taxHalalas - b.taxHalalas,
+    totalHalalas: a.totalHalalas - b.totalHalalas,
+  }
+}
+
+function milliToText(milli: number): string {
+  return String(milli / QTY_SCALE)
+}
+
+/** A requested credit quantity against one invoice line: positive, and at most
+ *  what is left after the credit notes already issued. Compared in integer
+ *  thousandths, so `0.1 + 0.2` is never "more than 0.3". The failure names
+ *  `lines.<index>.qty`, the field in the request body. */
+export function checkCreditQuantity(args: {
+  invoiceQty: number
+  creditedQty: number
+  requestedQty: number
+  index: number
+  label?: string
+}): RuleFailure | null {
+  const field = `lines.${args.index}.qty`
+  const requested = quantityToMilli(args.requestedQty)
+  const remaining = quantityToMilli(args.invoiceQty) - quantityToMilli(args.creditedQty)
+  const what = args.label ? `"${args.label}"` : 'That line'
+  if (requested <= 0) {
+    return { code: 'rule_violated', message: 'A credited quantity must be greater than zero.', field }
+  }
+  if (remaining <= 0) {
+    return { code: 'rule_violated', message: `${what} has already been credited in full.`, field }
+  }
+  if (requested > remaining) {
+    return {
+      code: 'rule_violated',
+      message: `${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested.`,
+      field,
+    }
+  }
+  return null
+}
+
+/** How an issued credit note settles against its invoice.
+ *
+ *  The credit first reduces what the customer still owes; whatever exceeds that
+ *  was already paid and becomes a refund the workshop owes back:
+ *
+ *    outstanding = total − paid − creditApplied   (before this note)
+ *    applied     = min(creditTotal, outstanding)
+ *    refundable  = creditTotal − applied
+ *
+ *  The invoice's next status:
+ *  - credited, when the issued credits now equal the total and the invoice is
+ *    unpaid, partial or overdue — it has been reversed in full;
+ *  - else paid, when nothing is outstanding any more (payments and credit
+ *    together settle it) and it was not already paid;
+ *  - else unchanged. A partial credit on an open invoice lowers its balance
+ *    and leaves its status. A paid invoice stays paid however much of it is
+ *    credited — paid is final, and its credit is entirely refundable. */
+export function applyCreditToInvoice(args: {
+  status: string
+  totalHalalas: number
+  paidHalalas: number
+  creditedHalalas: number
+  creditAppliedHalalas: number
+  creditTotalHalalas: number
+}): {
+  appliedHalalas: number
+  refundableHalalas: number
+  creditedHalalas: number
+  creditAppliedHalalas: number
+  nextStatus: string
+} {
+  const outstanding = Math.max(
+    0,
+    args.totalHalalas - args.paidHalalas - args.creditAppliedHalalas,
+  )
+  const applied = Math.min(args.creditTotalHalalas, outstanding)
+  const refundable = args.creditTotalHalalas - applied
+  const credited = args.creditedHalalas + args.creditTotalHalalas
+  const creditApplied = args.creditAppliedHalalas + applied
+  const open = args.status === 'unpaid' || args.status === 'partial' || args.status === 'overdue'
+  let nextStatus = args.status
+  if (open && credited === args.totalHalalas) nextStatus = 'credited'
+  else if (open && args.totalHalalas - args.paidHalalas - creditApplied === 0) nextStatus = 'paid'
+  return {
+    appliedHalalas: applied,
+    refundableHalalas: refundable,
+    creditedHalalas: credited,
+    creditAppliedHalalas: creditApplied,
+    nextStatus,
+  }
+}
+
 export type RuleFailure = { code: 'rule_violated'; message: string; field?: string }
 
 export function ok(): null {
@@ -117,6 +283,9 @@ export function checkPayment(args: {
 }): RuleFailure | null {
   if (args.invoiceStatus === 'cancelled') {
     return { code: 'rule_violated', message: 'A cancelled invoice cannot take a payment.' }
+  }
+  if (args.invoiceStatus === 'credited') {
+    return { code: 'rule_violated', message: 'A fully credited invoice cannot take a payment.' }
   }
   if (args.invoiceStatus === 'draft') {
     return {
@@ -141,7 +310,9 @@ export function checkPayment(args: {
   return null
 }
 
-/** `Refund ≤ amount collected`. */
+/** `Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund`
+ *  with the invoice's payments net of refunds already made; the route renames
+ *  the field to its own body field, `amountHalalas`. */
 export function checkRefund(args: {
   refundHalalas: number
   collectedHalalas: number

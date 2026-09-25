@@ -6,7 +6,15 @@ import { z } from 'zod'
 import { halalas, isoDate, isoDateTime, lineQuantity, nonEmpty, ulid, vatNumber } from '../primitives'
 import { appRow } from './common'
 
-export const invoiceStatus = z.enum(['draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'])
+export const invoiceStatus = z.enum([
+  'draft',
+  'unpaid',
+  'partial',
+  'paid',
+  'overdue',
+  'cancelled',
+  'credited',
+])
 export type InvoiceStatus = z.infer<typeof invoiceStatus>
 
 /** The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by
@@ -21,7 +29,15 @@ export type InvoiceStatus = z.infer<typeof invoiceStatus>
  *    by `settleInvoice` (payments and receipts), after `checkPayment`.
  *  - to overdue is reserved for an ageing job. No route performs it yet;
  *    seeded overdue rows exist, and payments against them must keep working.
- *  - paid and cancelled are final.
+ *  - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue`
+ *    when the issued credit notes together reach the invoice total
+ *    (`applyCreditToInvoice`). A partial credit moves no status; it lowers
+ *    the balance through `creditAppliedHalalas`. If the credit and the
+ *    payments together settle the invoice without a full credit, the move is
+ *    to paid instead (the same edge a payment takes).
+ *  - paid, cancelled and credited are final. A paid invoice stays paid when it
+ *    is credited, partly or fully: its credit becomes refundable on the credit
+ *    note, and `creditedHalalas` shows the reversal.
  *
  *  ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported`
  *  and `rejected`. Issue will then move draft to pending_clearance, and the
@@ -33,11 +49,12 @@ export type InvoiceStatus = z.infer<typeof invoiceStatus>
  *  until their edges are declared here, which is intended. */
 export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly InvoiceStatus[]>> = {
   draft: ['unpaid', 'cancelled'],
-  unpaid: ['partial', 'paid', 'overdue'],
-  partial: ['paid', 'overdue'],
-  overdue: ['partial', 'paid'],
+  unpaid: ['partial', 'paid', 'overdue', 'credited'],
+  partial: ['paid', 'overdue', 'credited'],
+  overdue: ['partial', 'paid', 'credited'],
   paid: [],
   cancelled: [],
+  credited: [],
 }
 
 export const invoiceLineKind = z.enum(['part', 'labour', 'fee'])
@@ -89,6 +106,12 @@ export const invoiceRow = appRow({
   discountHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
   paidHalalas: z.number().int().min(0),
+  /** Σ issued credit-note totals against this invoice. */
+  creditedHalalas: z.number().int().min(0),
+  /** The part of `creditedHalalas` that reduced the receivable (the rest was
+   *  refundable, because it had already been paid). */
+  creditAppliedHalalas: z.number().int().min(0),
+  /** `total − paid − creditApplied`. */
   balanceHalalas: z.number().int(),
   issuedAt: isoDateTime.nullable(),
   qrCode: z.string().nullable(),
