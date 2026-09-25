@@ -58,6 +58,7 @@
 import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCard'
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
 import { INVOICE_STATUS_TRANSITIONS } from '../entities/invoice'
+import { CREDIT_NOTE_STATUS_TRANSITIONS } from '../entities/creditNote'
 import {
   PURCHASE_ORDER_STATUS_TRANSITIONS,
   REQUISITION_STATUS_TRANSITIONS,
@@ -102,6 +103,7 @@ export type LifecycleKey =
   | 'jobStage'
   | 'estimate'
   | 'invoice'
+  | 'creditNote'
   | 'requisition'
   | 'purchaseOrder'
   | 'payrollRun'
@@ -162,6 +164,15 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     /* Mirrors `invoiceUpdate.status` — issuing and payment are actions. */
     editable: ['draft', 'cancelled'],
     editHint: 'Issue it, or record a payment against it.',
+  },
+  creditNote: {
+    table: CREDIT_NOTE_STATUS_TRANSITIONS,
+    label: 'A credit note',
+    field: 'status',
+    /* Both moves are actions: issue posts the ledger reversal under the
+     * approval ceiling, cancel is explicit. Nothing is set by an edit. */
+    editable: [],
+    editHint: 'Issue it or cancel it.',
   },
   requisition: {
     table: REQUISITION_STATUS_TRANSITIONS,
