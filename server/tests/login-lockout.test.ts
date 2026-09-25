@@ -9,6 +9,8 @@
  *  - the per-IP budget is independent of the per-account one;
  *  - an unknown address locks exactly like a known one (no enumeration);
  *  - locks expire, success resets the account counter, increments are atomic;
+ *  - a parallel burst is bounded: attempts are reserved before the password is
+ *    verified, so at most LOGIN_MAX_ATTEMPTS guesses are ever evaluated;
  *  - the table is invisible to anything but the auth plane, and holds digests
  *    rather than addresses.
  *
@@ -189,17 +191,71 @@ describe('login lockout — shared across instances', () => {
     expect(ip?.failures).toBe(4)
   })
 
-  it('counts concurrent failures atomically', async () => {
+  it('a parallel burst gets at most LOGIN_MAX_ATTEMPTS guesses, not one per request', async () => {
+    /* The attempt is reserved before the password is verified. Were it merely
+     * checked first and counted after argon2 (as the first cut did), every
+     * request already queued on the threadpool when the count crossed the
+     * limit would still have its guess evaluated — here, all 12. */
     const app = await appWith({ LOGIN_MAX_ATTEMPTS: '3' })
     const email = 'concurrent-probe@nowhere.invalid'
     const results = await Promise.all(
-      Array.from({ length: 6 }, () => attempt(app, email, 'wrong', '10.4.4.4')),
+      Array.from({ length: 12 }, (_, n) => attempt(app, email, 'wrong', `10.4.4.${n + 1}`)),
     )
-    for (const response of results) expect([401, 429]).toContain(response.statusCode)
+    const statuses = results.map((response) => response.statusCode)
+    // 401 means the guess reached verifyPassword; 429 means it never did.
+    expect(statuses.filter((status) => status === 401)).toHaveLength(3)
+    expect(statuses.filter((status) => status === 429)).toHaveLength(9)
     const account = (await throttleRows()).find((row) => row.kind === 'account')
-    expect(account?.failures).toBeGreaterThanOrEqual(3)
+    // Refusals roll back: the stored count is the budget, never budget + 1.
+    expect(account?.failures).toBe(3)
     expect(account?.locked_until).not.toBeNull()
-    expect((await attempt(app, email, 'wrong', '10.4.4.5')).statusCode).toBe(429)
+    expect((await attempt(app, email, PASSWORD, '10.4.5.1')).statusCode).toBe(429)
+  })
+
+  it('the bound holds for a burst split across two instances', async () => {
+    const second = createDb(env.DATABASE_URL, 4)
+    extraDbs.push(second)
+    const a = await appWith({ LOGIN_MAX_ATTEMPTS: '4' })
+    const b = await appWith({ LOGIN_MAX_ATTEMPTS: '4' }, second)
+    const results = await Promise.all(
+      Array.from({ length: 16 }, (_, n) =>
+        attempt(n % 2 === 0 ? a : b, OWNER, 'wrong', `10.7.${n}.1`),
+      ),
+    )
+    const statuses = results.map((response) => response.statusCode)
+    expect(statuses.filter((status) => status === 401)).toHaveLength(4)
+    expect(statuses.filter((status) => status === 429)).toHaveLength(12)
+  })
+
+  it('a success refunds only its own IP reservation, and lifts a lock it set', async () => {
+    /* The IP budget is 3: two failures, then the right password as the third
+     * attempt. Its reservation reached the budget and set the IP lock; the
+     * refund must take the count back to 2 and lift that lock, or a legitimate
+     * sign-in would lock its own workshop's address. */
+    const app = await appWith({ LOGIN_MAX_ATTEMPTS: '5', LOGIN_IP_MAX_ATTEMPTS: '3' })
+    expect((await attempt(app, 'other-a@nowhere.invalid', 'wrong', '10.8.8.8')).statusCode).toBe(401)
+    expect((await attempt(app, 'other-b@nowhere.invalid', 'wrong', '10.8.8.8')).statusCode).toBe(401)
+    expect((await attempt(app, OWNER, PASSWORD, '10.8.8.8')).statusCode).toBe(200)
+    const ip = (await throttleRows()).find((row) => row.kind === 'ip')
+    expect(ip?.failures).toBe(2)
+    expect(ip?.locked_until).toBeNull()
+    // The third failure is still the last one the IP gets.
+    expect((await attempt(app, 'other-c@nowhere.invalid', 'wrong', '10.8.8.8')).statusCode).toBe(401)
+    expect((await attempt(app, 'other-d@nowhere.invalid', 'wrong', '10.8.8.8')).statusCode).toBe(429)
+  })
+
+  it('a refusal on one key does not spend the other key’s budget', async () => {
+    const app = await appWith({ LOGIN_MAX_ATTEMPTS: '3', LOGIN_IP_MAX_ATTEMPTS: '3' })
+    for (let n = 1; n <= 3; n++) {
+      expect((await attempt(app, `ip-burner-${n}@nowhere.invalid`, 'wrong', '10.9.1.1')).statusCode).toBe(401)
+    }
+    // The IP is locked; this request is refused on it and must not count
+    // against the victim's account.
+    expect((await attempt(app, OWNER, 'wrong', '10.9.1.1')).statusCode).toBe(429)
+    const rows = await throttleRows()
+    const accounts = rows.filter((row) => row.kind === 'account')
+    expect(accounts).toHaveLength(3)
+    expect((await attempt(app, OWNER, PASSWORD, '10.9.1.2')).statusCode).toBe(200)
   })
 })
 
