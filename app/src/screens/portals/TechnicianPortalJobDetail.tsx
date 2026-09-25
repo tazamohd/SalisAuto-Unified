@@ -12,7 +12,7 @@ import { useToast } from '@/components/ui/Toast'
 import { WORKSHOP_STAGES } from '@/components/ui/WorkflowStepper'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, queryKeys, type RowOf } from '@/data/useCollection'
+import { useCollection, useRecord, queryKeys, type RowOf } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { sodRuleFor } from '@/data/rbac'
 import {
@@ -50,10 +50,12 @@ export function TechnicianPortalJobDetail() {
   const client = useQueryClient()
   const [params] = useSearchParams()
 
-  const jobs = useCollection('jobs')
-  const rows = (jobs.data ?? []) as readonly JobRow[]
+  /* Fetched by the id the link carries, under the technician's RLS scope (an
+   * unassigned card is a 404, shown as not found) — not found in page 1 of
+   * the job list, where a card past row 25 vanished on reload (DEF-002). */
   const requested = params.get('id')
-  const job = requested ? rows.find((row) => row.id === requested) : rows[0]
+  const jobs = useRecord('jobs', requested)
+  const job = jobs.data as JobRow | undefined
 
   /* Billing is read inside `<BilledParts>`, mounted only for roles that hold
    * `invoices: v` — the technician role does not, and mounting the query anyway

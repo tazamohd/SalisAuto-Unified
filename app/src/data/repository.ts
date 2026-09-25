@@ -1120,7 +1120,13 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async get(id) {
-      const found = data.find((row) => rowId(row) === id)
+      /* By `_id` or `id`, as the server resolves a ULID or a business code: a
+       * row created this session carries both, and a detail link may name it
+       * by either (DEF-002 parity). */
+      const found = data.find((row) => {
+        const r = row as Record<string, unknown> & EntityMeta
+        return rowId(row) === id || (typeof r.id === 'string' && r.id === id)
+      })
       if (!found) throw new RepositoryError('not_found', `No record with id "${id}".`)
       return found
     },

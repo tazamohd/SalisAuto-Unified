@@ -5,34 +5,48 @@ import { Badge } from '@/components/ui/Badge'
 import { Search } from '@/components/ui/Search'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection } from '@/data/useCollection'
+import { usePagedCollection } from '@/data/useCollection'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+
+const PAGE_SIZE = 25
 import { PageHeader } from '@/components/ui/PageHeader'
 
 export function CustomersList() {
   const { t } = usePreferences()
-  const { data: rawCustomers = [], isLoading, isError, error, refetch } = useCollection('customers')
-  const rows = rawCustomers as unknown as readonly Record<string, string>[]
-  const [search, setSearch] = useState('')
+  const [search, setSearchText] = useState('')
+  const [page, setPage] = useState(1)
+  const setSearch = (value: string) => {
+    setSearchText(value)
+    setPage(1)
+  }
 
-  const filtered = useMemo(() => {
-    if (!search.trim()) return rows
-    const q = search.toLowerCase()
-    return rows.filter(
-      (r) =>
-        (r.name ?? '').toLowerCase().includes(q) ||
-        (r.phone ?? '').toLowerCase().includes(q) ||
-        (r.email ?? '').toLowerCase().includes(q),
-    )
-  }, [rows, search])
+  /* Searched and paged on the server (DEF-002). This screen used to filter
+   * page 1 of `useCollection('customers')` in the browser, so a customer past
+   * row 25 could not be found, and "Total Customers" counted at most 25. The
+   * server searches name, phone and email over every row. */
+  const listQuery = useMemo(
+    () => ({ page, pageSize: PAGE_SIZE, ...(search.trim() ? { q: search.trim() } : {}) }),
+    [page, search],
+  )
+  const paged = usePagedCollection('customers', listQuery, { keepPrevious: true })
+  /* The whole registry's size, independent of the search box: one row, and
+   * the server's `page.total`. */
+  const everyone = usePagedCollection('customers', { pageSize: 1 })
+  const { isLoading, isError, error, refetch } = paged
+  const filtered = (paged.data?.rows ?? []) as unknown as readonly Record<string, string>[]
+  const matched = paged.data?.page.total ?? filtered.length
+  const total = everyone.data?.page.total ?? matched
 
   if (isLoading) return <Loading label={t('Loading customers...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
   const kpis = [
-    { label: t('Total Customers'), value: String(rows.length), icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Active'), value: String(rows.filter((r) => r.status === 'Active' || !r.status).length), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Total Customers'), value: String(total), icon: 'Users', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    /* A row with no status counts as active, as before. The API sends no
+     * customer status at all, so live this is the total; only a status
+     * other than Active on the visible page is taken off it. */
+    { label: t('Active'), value: String(total - filtered.filter((r) => r.status && r.status !== 'Active').length), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
   ]
 
   const columns: Column<Record<string, string>>[] = [
@@ -67,6 +81,9 @@ export function CustomersList() {
         rows={[...filtered]}
         rowKey={(r, i) => r.name ?? String(i)}
         empty={t('No customers found')}
+        pagination={
+          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, onPageChange: setPage } : undefined
+        }
         mobileCard={(r) => (
           <>
             <MobileCardHeader
