@@ -93,7 +93,7 @@ export function TechnicianPortalGuides() {
                   <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">TSB</Badge>
                 ) : null}
               </div>
-              <p className="text-[11px] text-muted">{p.make}</p>
+              <p className="text-[11px] text-muted">{t(p.make)}</p>
               <p className="mt-1 text-[11px] text-muted">
                 {t(p.cat)} · {p.mins} {t('min')} · {p.steps} {t('steps')}
               </p>
@@ -117,7 +117,7 @@ export function TechnicianPortalGuides() {
               {open.tsb ? (
                 <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">TSB</Badge>
               ) : null}
-              <span className="text-[12px] text-muted">{open.make}</span>
+              <span className="text-[12px] text-muted">{t(open.make)}</span>
             </div>
             <div className="rounded-lg border-s-2 border-salis-blue bg-salis-blue/[.05] p-3">
               <p className="font-action text-[10px] font-bold uppercase tracking-wide text-salis-blue">

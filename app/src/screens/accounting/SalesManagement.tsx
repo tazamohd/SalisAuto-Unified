@@ -93,7 +93,7 @@ export function SalesManagement() {
   const columns: Column<SaleRow>[] = [
     { header: 'Invoice', cell: (row) => row.invoiceNumber, code: true },
     { header: 'Customer', cell: (row) => row.customer },
-    { header: 'Date', cell: (row) => <span dir="ltr" className="text-muted">{row.date}</span> },
+    { header: 'Date', cell: (row) => <span dir="ltr" className="text-muted">{t(row.date)}</span> },
     { header: 'Amount', cell: (row) => <Money sar={fromHalalas(row.amountHalalas)} className="font-semibold" />, className: 'text-end' },
     { header: 'Status', cell: (row) => {
       const [bg, fg] = STATUS_PALETTE[row.status] ?? STATUS_PALETTE.draft

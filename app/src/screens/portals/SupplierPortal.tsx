@@ -131,7 +131,7 @@ export function SupplierPortal() {
               <MobileCardHeader title={order.id} trailing={<StatusBadge value={order.status} label={t(order.status)} />} />
               <MobileCardRow label={t('Items')}>{order.items}</MobileCardRow>
               <MobileCardRow label={t('Qty')}>{String(order.qty)}</MobileCardRow>
-              <MobileCardRow label={t('Due Date')}>{order.dueDate}</MobileCardRow>
+              <MobileCardRow label={t('Due Date')}>{t(order.dueDate)}</MobileCardRow>
               <MobileCardRow label={t('Workshop')}>{order.workshop}</MobileCardRow>
             </>
           )}
@@ -168,7 +168,7 @@ export function SupplierPortal() {
               </span>
               <span className="flex flex-col items-end gap-1">
                 <span className="font-mono text-[11px] text-muted" dir="ltr">
-                  {order.dueDate}
+                  {t(order.dueDate)}
                 </span>
                 <StatusBadge value="delivered" label={t('delivered')} />
               </span>

@@ -32,7 +32,7 @@ export function TechnicianPortalAttendance() {
         <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
           <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
           {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" className="font-mono text-body">attendance</span>
+          <span dir="ltr" translate="no" className="font-mono text-body">attendance</span>
         </p>
       </Card>
     </div>

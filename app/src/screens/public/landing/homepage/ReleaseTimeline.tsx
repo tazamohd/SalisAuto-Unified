@@ -63,7 +63,7 @@ export function ReleaseTimeline({ t }: { t: T }) {
           <div key={row.year} className={row.year === CURRENT_VERSION ? 'era now rise' : 'era rise'}>
             <div className="yr" dir="ltr">
               {row.year}
-              <small>{row.status}</small>
+              <small>{t(row.status)}</small>
             </div>
             <div>
               <h3>{row.headline}</h3>

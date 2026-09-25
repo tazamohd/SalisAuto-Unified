@@ -15,6 +15,10 @@ import { setViewportWidth } from '@/test-setup'
  *  SessionProvider exists in this tree — if any page reached for a session it
  *  would throw here, which is the point. */
 function renderPublic(ui: ReactElement, route = '/') {
+  // English is this suite's default; a test that wants Arabic sets
+  // STORAGE_KEYS.lang itself before calling this, which wins over the guard
+  // below. initialLanguage() otherwise defaults an unseeded session to Arabic.
+  if (!window.localStorage.getItem(STORAGE_KEYS.lang)) window.localStorage.setItem(STORAGE_KEYS.lang, 'en')
   return render(
     <PreferencesProvider>
       <MemoryRouter initialEntries={[route]}>

@@ -150,7 +150,7 @@ export function TechnicianPortal() {
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {schedule.map((slot, index) => (
             <li
-              key={slot._id ?? `${slot.time}-${index}`}
+              key={slot._id ?? `${t(slot.time)}-${index}`}
               className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3"
             >
               <span className="flex flex-shrink-0 rounded-lg bg-tint-bright p-1.5 text-salis-bright">
@@ -158,15 +158,15 @@ export function TechnicianPortal() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-semibold text-heading">
-                  {slot.svc}
+                  {t(slot.svc)}
                 </span>
                 <span className="mt-0.5 block truncate text-[11px] text-muted">
-                  {slot.veh} · {slot.bay}
+                  {slot.veh} · {t(slot.bay)}
                 </span>
               </span>
               <span className="text-end">
                 <span className="font-mono text-[11px] font-semibold text-heading" dir="ltr">
-                  {slot.time}
+                  {t(slot.time)}
                 </span>
                 <span className="block text-[10px] text-muted" dir="ltr">
                   {slot.mins} {t('min')}

@@ -641,7 +641,7 @@ export function CustomerSegments() {
   const columns: Column<Segment>[] = [
     { header: 'Name', cell: (s) => t(s.name) },
     { header: 'Customers', cell: (s) => s.count },
-    { header: 'Rules', cell: (s) => <span className="font-mono text-xs text-muted">{s.rules}</span> },
+    { header: 'Rules', cell: (s) => <span className="font-mono text-xs text-muted">{t(s.rules)}</span> },
     { header: 'Last Updated', cell: (s) => s.lastUpdated },
   ]
 
@@ -660,7 +660,7 @@ export function CustomerSegments() {
               <MobileCardHeader title={t(s.name)} />
               <MobileCardRow label={t('Customers')}>{s.count}</MobileCardRow>
               <MobileCardRow label={t('Rules')}>
-                <span className="font-mono text-xs">{s.rules}</span>
+                <span className="font-mono text-xs">{t(s.rules)}</span>
               </MobileCardRow>
             </>
           )}
@@ -696,7 +696,7 @@ export function CustomerSegments() {
             <MobileCardHeader title={t(s.name)} />
             <MobileCardRow label={t('Customers')}>{s.count}</MobileCardRow>
             <MobileCardRow label={t('Rules')}>
-              <span className="font-mono text-xs">{s.rules}</span>
+              <span className="font-mono text-xs">{t(s.rules)}</span>
             </MobileCardRow>
           </>
         )}
@@ -774,7 +774,7 @@ export function CRMTasks() {
             <>
               <MobileCardHeader title={t(task.title)} trailing={<Tone value={task.status} palette={STATUS_TONE} />} />
               <MobileCardRow label={t('Assigned To')}>{task.assigned}</MobileCardRow>
-              <MobileCardRow label={t('Due')}>{task.due}</MobileCardRow>
+              <MobileCardRow label={t('Due')}>{t(task.due)}</MobileCardRow>
               <Tone value={task.priority} palette={PRIORITY_TONE} />
             </>
           )}
@@ -824,7 +824,7 @@ export function CRMTasks() {
           <>
             <MobileCardHeader title={t(task.title)} trailing={<Tone value={task.status} palette={STATUS_TONE} />} />
             <MobileCardRow label={t('Assigned To')}>{task.assigned}</MobileCardRow>
-            <MobileCardRow label={t('Due')}>{task.due}</MobileCardRow>
+            <MobileCardRow label={t('Due')}>{t(task.due)}</MobileCardRow>
             <Tone value={task.priority} palette={PRIORITY_TONE} />
           </>
         )}

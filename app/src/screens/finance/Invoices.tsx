@@ -201,7 +201,7 @@ export function Invoices() {
                     trailing={<InvoiceStatusBadge status={invoice.status} />}
                   />
                   <MobileCardRow>{invoice.cust}</MobileCardRow>
-                  <MobileCardRow label={t('Due Date')}>{invoice.due}</MobileCardRow>
+                  <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>
                   <MobileCardRow label={t('Amount')}>
                     <Money
                       sar={fromHalalas(invoiceMoney(invoice).totalHalalas)}
@@ -297,7 +297,7 @@ export function Invoices() {
                 trailing={<InvoiceStatusBadge status={invoice.status} />}
               />
               <MobileCardRow>{invoice.cust}</MobileCardRow>
-              <MobileCardRow label={t('Due Date')}>{invoice.due}</MobileCardRow>
+              <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>
               <MobileCardRow label={t('Amount')}>
                 <Money
                   sar={fromHalalas(invoiceMoney(invoice).totalHalalas)}

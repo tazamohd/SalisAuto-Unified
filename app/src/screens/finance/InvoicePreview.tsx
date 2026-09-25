@@ -141,7 +141,7 @@ export function InvoicePreview() {
       }
       meta={[
         { icon: 'User', label: 'Customer', value: invoice.cust },
-        { icon: 'Calendar', label: 'Due date', value: invoice.due, code: true },
+        { icon: 'Calendar', label: 'Due date', value: t(invoice.due) },
         ...(issuedAt
           ? [{ icon: 'CheckCircle2', label: 'Issued', value: String(issuedAt).slice(0, 10), code: true }]
           : [{ icon: 'Clock', label: 'Status', value: t('Not yet issued') }]),
@@ -199,7 +199,7 @@ export function InvoicePreview() {
                 {sellerVat ? (
                   <p className="mt-1 text-[11px] text-muted">
                     {t('Seller VAT')}{' '}
-                    <span dir="ltr" className="font-mono text-body">
+                    <span dir="ltr" translate="no" className="font-mono text-body">
                       {sellerVat}
                     </span>
                   </p>

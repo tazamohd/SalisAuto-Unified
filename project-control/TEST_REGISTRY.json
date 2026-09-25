@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 265,
-    "cases": 2707,
+    "suites": 268,
+    "cases": 2726,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 229,
-      "UNIT_OR_API": 1579,
+      "UNIT_OR_API": 1598,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -4043,6 +4043,46 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-I18N-SUPPLEMENT-TEST-TS",
+      "file": "app/tests/i18n-supplement.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the Arabic supplement"
+      ],
+      "cases": [
+        "has entries",
+        "every entry still has an English source somewhere in src",
+        "never duplicates an override, which would win and hide it",
+        "uses Western digits, per the numerals rule",
+        "has no empty translation"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-I18N-T-FALLBACKS-TEST-TSX",
+      "file": "app/tests/i18n-t-fallbacks.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Arabic t() on a string with no dictionary entry"
+      ],
+      "cases": [
+        "translates a dictionary key",
+        "re-renders a pre-formatted English date instead of showing it as-is",
+        "keeps the number of a quantity and translates its unit",
+        "returns record data unchanged, and reports it to an installed audit",
+        "does not report a hit, a date or a quantity as a miss",
+        "does not mistake an Object prototype name for a dictionary entry",
+        "passes a non-string through instead of throwing"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-INSURANCE-API-TEST-TS",
       "file": "app/tests/insurance-api.test.ts",
       "kind": "UNIT_OR_API",
@@ -5622,6 +5662,28 @@
         "technician",
         "accountant"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-FORMAT-TEST-TS",
+      "file": "app/tests/unit/format.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "dateLocale",
+        "localizeLabel"
+      ],
+      "cases": [
+        "pins Arabic to the Gregorian calendar and Western digits",
+        "formats an Arabic date with an Arabic month and Western digits",
+        "returns an unparseable value as given rather than \"Invalid Date\"",
+        "formats a time with the Arabic meridiem",
+        "leaves English untouched",
+        "localizes a time",
+        "localizes each part of a \" · \" line and leaves record data alone"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",

@@ -53,6 +53,7 @@ function Block({
   onSelect?: (appt: Appointment) => void
   rtl: boolean
 }) {
+  const { t } = usePreferences()
   const start = minuteOf(appt) as number
   const tint = serviceTint(appt.svc)
   const top = (Math.max(start, DAY_START) - DAY_START) * PX_PER_MIN
@@ -60,7 +61,7 @@ function Block({
   const body = (
     <>
       <span className="block truncate text-[11px] font-semibold">{appt.cust}</span>
-      <span className="block truncate text-[10px] opacity-80">{appt.svc}</span>
+      <span className="block truncate text-[10px] opacity-80">{t(appt.svc)}</span>
     </>
   )
   const style = {

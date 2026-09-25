@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { seedRole, gotoReady } from './helpers'
+import { seedRole, seedLanguage, gotoReady } from './helpers'
 
 test.describe('Mobile responsiveness', () => {
   test('job cards render as cards (not table) at 390px', async ({ browser }) => {
@@ -162,7 +162,11 @@ test.describe('Language and RTL', () => {
    *  around English text. That makes the click asynchronous by design, so both
    *  assertions here poll instead of reading once: a snapshot taken in the same
    *  tick as the click is measuring the download, not the behaviour. */
-  test('switching to Arabic sets RTL direction and Arabic copy together', async ({ page }) => {
+  test('switching to Arabic sets RTL direction and Arabic copy together', async ({ page, context }) => {
+    // Start English explicitly: initialLanguage() defaults an unseeded
+    // session to Arabic, and this test has to start somewhere other than its
+    // target state to prove the switch does anything.
+    await seedLanguage(context, 'en')
     await gotoReady(page, '/language-selection')
     await page.getByRole('button', { name: /Arabic|العربية/ }).click()
 

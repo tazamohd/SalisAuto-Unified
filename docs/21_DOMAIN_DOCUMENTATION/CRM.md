@@ -134,21 +134,21 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CallCenter | `/call-center` | call-center | **mock** | — | — | yes | PARTIAL | yes |
-| D-CallCenter.Logs | `/call-center/logs` | call-center | **mock** | — | — | yes | PARTIAL | yes |
-| D-Campaigns | `/campaigns` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-CRMCalendar | `/crmcalendar` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-CustomerSegments | `/customer-segments` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-EmailMarketing | `/email-marketing` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-LeadDetail | `/lead-detail` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-LeadPipeline | `/lead-pipeline` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-180 | `/support-chat-dashboard` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-230 | `/tasks` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-CallCenter | `/call-center` | call-center | **mock** | — | — | yes | verified | yes |
+| D-CallCenter.Logs | `/call-center/logs` | call-center | **mock** | — | — | yes | verified | yes |
+| D-Campaigns | `/campaigns` | app | yes | yes | yes | yes | verified | yes |
+| D-CRMCalendar | `/crmcalendar` | app | yes | yes | yes | yes | verified | yes |
+| D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | verified | yes |
+| D-CustomerSegments | `/customer-segments` | app | yes | yes | yes | yes | verified | yes |
+| D-EmailMarketing | `/email-marketing` | app | yes | yes | yes | yes | verified | yes |
+| D-LeadDetail | `/lead-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-LeadPipeline | `/lead-pipeline` | app | yes | yes | yes | yes | verified | yes |
+| D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
+| D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
+| D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
+| F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | verified | yes |
+| F-180 | `/support-chat-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-230 | `/tasks` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

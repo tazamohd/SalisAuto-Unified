@@ -178,7 +178,7 @@ export function CustomerPortal() {
               </div>
               <div className="flex justify-between gap-2 text-[11px]">
                 <span className="text-muted">{t('Last Service')}</span>
-                <span className="text-body">{vehicle.last || '—'}</span>
+                <span className="text-body">{vehicle.last ? t(vehicle.last) : '—'}</span>
               </div>
               <div className="flex justify-between gap-2 text-[11px]">
                 <span className="text-muted">{t('Mileage')}</span>
@@ -222,7 +222,7 @@ export function CustomerPortal() {
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {upcoming.map((slot, index) => (
             <li
-              key={slot._id ?? `${slot.time}-${index}`}
+              key={slot._id ?? `${t(slot.time)}-${index}`}
               className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3"
             >
               <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-1.5 text-salis-blue">
@@ -230,13 +230,13 @@ export function CustomerPortal() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-semibold text-heading">
-                  {slot.svc}
+                  {t(slot.svc)}
                 </span>
                 <span className="mt-0.5 block truncate text-[11px] text-muted">{slot.veh}</span>
               </span>
               <span className="flex flex-col items-end gap-1">
                 <span className="font-mono text-[11px] font-semibold text-heading" dir="ltr">
-                  {slot.scheduledDate ? `${slot.scheduledDate} · ${slot.time}` : slot.time}
+                  {slot.scheduledDate ? `${slot.scheduledDate} · ${t(slot.time)}` : slot.time}
                 </span>
                 <StatusBadge value={slot.status} label={t(slot.status.replace(/_/g, ' '))} />
               </span>
@@ -286,7 +286,7 @@ export function CustomerPortal() {
                     {invoice.id}
                   </span>
                   <span className="mt-0.5 block text-[11px] text-muted">
-                    {t('Due')} <span dir="ltr">{invoice.due}</span>
+                    {t('Due')} <span dir="ltr">{t(invoice.due)}</span>
                   </span>
                 </span>
                 <span className="flex flex-col items-end gap-1">

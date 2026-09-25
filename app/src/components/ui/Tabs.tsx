@@ -1,3 +1,4 @@
+import { usePreferences } from '@/providers/PreferencesProvider'
 import { createContext, useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
@@ -71,10 +72,11 @@ export interface TabListProps {
 
 export function TabList({ children, className, label }: TabListProps) {
   const { variant } = useTabsContext()
+  const { t } = usePreferences()
   return (
     <div
       role="tablist"
-      aria-label={label}
+      aria-label={label ? t(label) : undefined}
       tabIndex={-1}
       className={cn(
         variant === 'pill'

@@ -13,6 +13,10 @@ import { setViewportWidth } from '@/test-setup'
  *  SessionProvider, no QueryClient — because that is exactly the tree an
  *  `ungated` route renders into for an anonymous reader. */
 function renderShell(children: ReactNode = <p>page body</p>, route = '/public-portal/landing') {
+  // English is this suite's default; a test that wants Arabic sets
+  // STORAGE_KEYS.lang itself before calling this, which wins over the guard
+  // below. initialLanguage() otherwise defaults an unseeded session to Arabic.
+  if (!window.localStorage.getItem(STORAGE_KEYS.lang)) window.localStorage.setItem(STORAGE_KEYS.lang, 'en')
   return render(
     <PreferencesProvider>
       <MemoryRouter initialEntries={[route]}>

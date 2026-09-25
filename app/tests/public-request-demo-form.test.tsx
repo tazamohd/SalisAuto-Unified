@@ -6,6 +6,9 @@ import { PreferencesProvider } from '@/providers/PreferencesProvider'
 import { PublicRequestDemo, validateRequestDemo } from '@/screens/public/RequestDemo'
 
 function renderForm() {
+  // English: initialLanguage() defaults an unseeded session to Arabic; this
+  // suite asserts English copy and error text explicitly.
+  window.localStorage.setItem('salis-lang', 'en')
   return render(
     <PreferencesProvider>
       <MemoryRouter initialEntries={['/public-portal/request-demo']}>

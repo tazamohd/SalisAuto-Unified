@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CodeInput } from '@/components/ui/CodeInput'
-import { renderWithProviders } from '../helpers/render'
+import { arabic, renderWithProviders } from '../helpers/render'
 
 /** The prototypes rendered six loose inputs with no focus management: you had
  *  to click each box, and pasting a code — which is how codes actually arrive —
@@ -26,8 +26,8 @@ describe('CodeInput', () => {
   it('renders one labelled box per digit, pinned LTR', () => {
     const { container } = renderWithProviders(<Harness />, { language: 'ar' })
     expect(boxes()).toHaveLength(6)
-    expect(screen.getByLabelText('Digit 1')).toBeInTheDocument()
-    expect(screen.getByLabelText('Digit 6')).toBeInTheDocument()
+    expect(screen.getByLabelText(`${arabic('Digit')} 1`)).toBeInTheDocument()
+    expect(screen.getByLabelText(`${arabic('Digit')} 6`)).toBeInTheDocument()
     // A verification code is Latin digits: RTL would present them reversed.
     expect(container.querySelector('[dir="ltr"]')).toBeInTheDocument()
   })

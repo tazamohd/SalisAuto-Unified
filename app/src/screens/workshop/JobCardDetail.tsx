@@ -1,4 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { Icon } from '@/components/ui/Icon'
@@ -591,30 +592,17 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
 /** An ISO stamp from the API, or an em dash when the row has none — which is
  *  every fixture row, because the design bundle has no timestamps. */
 function CreatedAt({ value, short }: { value?: string; short?: boolean }) {
+  const { language } = usePreferences()
   if (!value) return <>{NOT_RECORDED}</>
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return <>{NOT_RECORDED}</>
-  return (
-    <span dir="ltr">{(short ? SHORT_STAMP : STAMP).format(date)}</span>
-  )
+  return <span>{formatDate(date, language, short ? SHORT_STAMP : DATE_TIME)}</span>
 }
 
-/* Latin dates, pinned LTR, matching the server's own `dateUS` presentation so
- * one record does not read two ways depending on which endpoint served it. */
-const STAMP = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-})
-
-const SHORT_STAMP = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-})
+/* In the reader's language. The server's own `dateUS` strings reach Arabic
+ * through `t()`, which re-renders them the same way, so one record still reads
+ * one way whichever endpoint served it. */
+const SHORT_STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
 /** Five labels the design writes in Arabic that `data/generated/ar.ts` does not
  *  carry. That file belongs to the Arabic agent, so the strings live here, taken

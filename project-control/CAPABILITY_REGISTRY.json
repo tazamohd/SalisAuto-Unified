@@ -48,8 +48,8 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 436,
-    "screensTotal": 436,
+    "screensMapped": 435,
+    "screensTotal": 435,
     "endpointsMapped": 545,
     "endpointsTotal": 545
   },
@@ -198,7 +198,7 @@
         "API-GET-SERVICES-ID-HISTORY",
         "API-SERVICES-GETEXPORT"
       ],
-      "screenCount": 26,
+      "screenCount": 25,
       "screens": [
         "D-AppointmentCalendar",
         "D-Appointments",
@@ -206,7 +206,6 @@
         "D-CannedJobs",
         "D-HealthCheckReport",
         "D-CustomerApproval",
-        "D-DeclinedJobs",
         "D-DiagnosticReport",
         "D-EstimateDetail",
         "D-Estimates",
@@ -227,7 +226,7 @@
         "F-104",
         "F-110"
       ],
-      "dataBackedScreens": 26,
+      "dataBackedScreens": 25,
       "entities": [
         "appointments",
         "cannedJobs",

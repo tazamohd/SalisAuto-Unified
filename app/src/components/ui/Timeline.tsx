@@ -44,7 +44,7 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
           </div>
           <div className="pb-5">
             <p className="text-sm font-semibold text-heading">{t(step.label)}</p>
-            <p className="mt-0.5 text-xs text-muted">{step.time ?? t('Pending')}</p>
+            <p className="mt-0.5 text-xs text-muted">{step.time ? t(step.time) : t('Pending')}</p>
           </div>
         </li>
         )

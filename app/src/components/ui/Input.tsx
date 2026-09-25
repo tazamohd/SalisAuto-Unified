@@ -1,11 +1,14 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { Icon } from './Icon'
 
 /** Text input matching the design's field treatment: inset fill that turns
  *  card-coloured on focus, with a 3px brand ring.
  *
  *  `icon` renders a leading glyph and reserves room for it — positioned with
- *  `inset-inline-start` so it flips under RTL without a second rule. */
+ *  `inset-inline-start` so it flips under RTL without a second rule. A string
+ *  is a lucide icon name: nine screens passed `icon="Search"` and got the word
+ *  "Search" printed in the field, in English on an Arabic page too. */
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   icon?: ReactNode
   /** Trailing control, e.g. a password visibility toggle. */
@@ -28,7 +31,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <span className="relative flex items-center">
       {icon ? (
-        <span className="pointer-events-none absolute z-[1] flex text-muted start-3">{icon}</span>
+        <span className="pointer-events-none absolute z-[1] flex text-muted start-3">
+          {typeof icon === 'string' ? <Icon name={icon} size={16} /> : icon}
+        </span>
       ) : null}
       <input
         ref={ref}
