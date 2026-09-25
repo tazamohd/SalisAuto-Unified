@@ -169,9 +169,28 @@ function applyLang(lang) {
 }
 document.getElementById("langToggle")?.addEventListener("click", () =>
   applyLang(html.getAttribute("lang") === "ar" ? "en" : "ar"));
-let saved = "en";
-try { saved = localStorage.getItem("salisco-lang") || "en"; } catch (e) {}
+// Arabic is the default: an unset preference (first visit, or storage
+// cleared) renders Arabic. Only an explicit "en" choice keeps this page
+// in English — the URL never changes, so canonical/hreflang are unaffected.
+let saved = "ar";
+try { saved = localStorage.getItem("salisco-lang") || "ar"; } catch (e) {}
 if (saved === "ar" && document.getElementById("langToggle")) applyLang("ar");
+
+// Record an explicit language choice before following a language-switch
+// link, so the redirect/default logic on the destination (and any future
+// visit) respects it instead of falling back to the Arabic default.
+document.querySelectorAll('a[href^="/ar/"], a[href="/ar/"]').forEach((a) => {
+  a.addEventListener("click", () => {
+    try { localStorage.setItem("salisco-lang", "ar"); } catch (e) {}
+  });
+});
+if (html.getAttribute("lang") === "ar") {
+  document.querySelectorAll(".nav-lang-link, a[href=\"/\"]").forEach((a) => {
+    a.addEventListener("click", () => {
+      try { localStorage.setItem("salisco-lang", "en"); } catch (e) {}
+    });
+  });
+}
 
 /* ---------- Mobile nav toggle (inner pages) ---------- */
 (function mobileNav() {
