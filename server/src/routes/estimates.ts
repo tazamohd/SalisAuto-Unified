@@ -17,6 +17,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
+import { assertTransition } from '../writers'
 import {
   requireApproval,
   requireDifferentApprover,
@@ -123,6 +124,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadEstimate(tx, id)
+      /* A status move by edit is checked first, against the lifecycle and its
+       * edit whitelist: PATCH may move only among draft, sent and expired.
+       * Writing `approved` here used to bypass the ceiling, segregation of
+       * duties and freshness checks of `/approve`; writing `rejected` skipped
+       * the reason and the declined-job capture; and a rejected estimate could
+       * be edited back to life. All three are 422 now. An edit that moves no
+       * status on an approved estimate is still the 409 below. */
+      if (parsed.data.status && parsed.data.status !== before.status) {
+        assertTransition('estimate', before.status, parsed.data.status, { via: 'edit' })
+      }
       if (before.status === 'approved') {
         throw conflict('An approved estimate cannot be edited. Raise a revision instead.')
       }
@@ -202,8 +213,12 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadEstimate(tx, id, { forUpdate: true })
+      /* Approving twice is a 409 (it already happened; reload). Any other
+       * state the lifecycle does not let reach `approved` — rejected, and an
+       * estimate already marked expired whatever its validUntil says — is a
+       * 422 from the table. */
       if (before.status === 'approved') throw conflict('This estimate is already approved.')
-      if (before.status === 'rejected') throw conflict('This estimate was rejected.')
+      assertTransition('estimate', before.status, 'approved', { allowSame: false })
 
       const stale = checkEstimateFresh({
         validUntil: before.validUntil ? before.validUntil.toISOString() : null,
@@ -250,8 +265,14 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     if (!reason) throw badRequest('A rejection must say why.', 'reason')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadEstimate(tx, id)
-      if (before.status === 'approved') throw conflict('An approved estimate cannot be rejected.')
+      /* Locked like `/approve`, so an approve and a reject racing on the same
+       * estimate serialise instead of both reading the old status. Rejecting
+       * twice is a 409 (it used to write a second reject audit row and re-run
+       * the declined-job capture); rejecting an approved estimate is a 422
+       * from the lifecycle table. */
+      const before = await loadEstimate(tx, id, { forUpdate: true })
+      if (before.status === 'rejected') throw conflict('This estimate is already rejected.')
+      assertTransition('estimate', before.status, 'rejected', { allowSame: false })
       const [after] = await tx
         .update(estimates)
         .set({ status: 'rejected', updatedBy: principal.userId })
