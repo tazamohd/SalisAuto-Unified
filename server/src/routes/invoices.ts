@@ -31,7 +31,7 @@ import {
   payments,
   receipts,
 } from '../db/schema'
-import { nextDocumentCode } from '../db/document-sequences'
+import { advanceInvoiceChain, lockInvoiceChain, nextDocumentCode } from '../db/document-sequences'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -461,7 +461,18 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
        * bypassing the inbox does not bypass the ceiling. */
       requireApproval(principal, before.totalHalalas)
 
-      const previous = await previousHash(tx, principal.orgId)
+      /* The ZATCA hash chain is the organization's, not the branch's, and it
+       * is linear: each invoice's hash_prev is the hash_self of the org's
+       * previous issued invoice. The head is read from the org-wide
+       * `document_sequences` INV-CHAIN row and that row stays locked until
+       * commit, so concurrent issuers queue here and each extends the one
+       * before it. It used to be read from `invoices order by issued_at desc`
+       * — unlocked (two concurrent issues took the same parent) and under
+       * RLS, which narrows a branch-scoped issuer to its own branch, so the
+       * chain forked per branch. Locking that read would only have serialized
+       * a narrowed view. Taken after the cheap refusals above, so a refused
+       * request never queues on the org's chain. */
+      const previous = await lockInvoiceChain(tx, before.orgId)
       const hashSelf = invoiceHash(before, previous)
 
       /* The seller identity the QR and the printed document carry from here
@@ -497,6 +508,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         .where(and(eq(invoices.id, before.id), eq(invoices.version, before.version)))
         .returning()
       if (!after) throw conflict('This invoice changed since you loaded it.')
+      /* Same transaction: the head moves if and only if this invoice was
+       * issued. A version conflict above, or a failed posting below, rolls the
+       * chain back with it. */
+      await advanceInvoiceChain(tx, before.orgId, hashSelf)
 
       /* DF-001: issuing is the moment the sale becomes a receivable, so it is
        * the moment the ledger has to hear about it. Dr receivables for what the
@@ -774,17 +789,6 @@ async function loadInvoice(
  *  this same transaction (`src/db/document-sequences.ts`). */
 async function nextCode(tx: Tx, prefix: 'INV' | 'RCP'): Promise<string> {
   return nextDocumentCode(tx, prefix, { yearly: true })
-}
-
-/** The previous invoice's hash, forming the ZATCA hash chain. */
-async function previousHash(tx: Tx, _orgId: string): Promise<string | null> {
-  const [row] = await tx
-    .select({ hash: invoices.hashSelf })
-    .from(invoices)
-    .where(sql`${invoices.hashSelf} is not null`)
-    .orderBy(sql`${invoices.issuedAt} desc`)
-    .limit(1)
-  return row?.hash ?? null
 }
 
 function invoiceHash(invoice: InvoiceRow, previous: string | null): string {
