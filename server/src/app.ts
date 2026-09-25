@@ -34,6 +34,7 @@ import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
+import { registerMetrics } from './observability/plugin'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInspectionRoutes } from './routes/inspection'
 import { registerInventoryRoutes } from './routes/inventory'
@@ -66,8 +67,15 @@ import type { Env } from './env'
  *  The authentication routes are the other entry: `isPublicAuthPath` keeps that
  *  list beside the handlers it describes rather than duplicating it here, where
  *  the two copies would drift. Everything else — including `/auth/me` and the
- *  device list — is authenticated by default. */
-const PUBLIC_PATHS = new Set(['/health', '/ready', '/api/v1/public/leads'])
+ *  device list — is authenticated by default.
+ *
+ *  `/metrics` is listed but is not public: it authenticates itself against
+ *  `METRICS_TOKEN` (src/observability/plugin.ts) and answers the not-found
+ *  envelope to anyone without it — including when metrics are disabled — so
+ *  its existence is not disclosed. Without the entry the JWT hook would answer
+ *  401 first, which both confirms the endpoint and rejects the scraper's
+ *  non-JWT bearer. */
+const PUBLIC_PATHS = new Set(['/health', '/ready', '/metrics', '/api/v1/public/leads'])
 
 const API_PREFIX = '/api/v1'
 
@@ -391,6 +399,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
 
   registerHealthRoutes(app, { db: deps.db })
+  /* Before the prefixed API registration below: the metrics `onResponse` hook
+   * lives on the root instance, and the child context only inherits root hooks
+   * that exist when it is registered. METRICS_TOKEN is read from process.env
+   * (loadEnv has already folded server/.env into it); it belongs in env.ts's
+   * schema eventually. */
+  registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
   await app.register(
     async (api) => {
       registerAuth(api, auth)
