@@ -78,7 +78,7 @@ function CatalogGapNotice() {
       </ul>
       <p className="mt-2 flex items-center gap-1.5 text-[11px] text-muted">
         <Icon name="Database" size={12} className="flex-shrink-0" />
-        <span dir="ltr" className="font-mono">
+        <span dir="ltr" translate="no" className="font-mono">
           GET /inventory
         </span>
       </p>

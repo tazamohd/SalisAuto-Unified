@@ -219,7 +219,7 @@ export function InvoicePrint() {
             <tbody>
               {payments.map((payment, index) => (
                 <tr key={`${payment.ref || 'pay'}-${index}`} className="border-b border-border">
-                  <td className="px-3 py-2 text-body">{payment.date}</td>
+                  <td className="px-3 py-2 text-body">{t(payment.date)}</td>
                   <td className="px-3 py-2 text-heading">
                     {rtl && payment.ar_method ? payment.ar_method : payment.method}
                   </td>

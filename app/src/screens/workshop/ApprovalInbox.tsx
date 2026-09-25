@@ -59,11 +59,11 @@ interface InboxItem {
  *  value below is in `ar-overrides.ts`, checked by hand rather than by the
  *  gate. (The scanner reads comments too: spelling a key out in prose here
  *  would report it as an untranslated string.) */
-const KIND_NOUN: Record<ApprovalItem['kind'], string> = {
-  estimate: 'estimate',
-  requisition: 'requisition',
-  purchase_order: 'purchase order',
-  insurance_claim: 'insurance claim',
+const KIND_REJECT_TITLE: Record<ApprovalItem['kind'], string> = {
+  estimate: 'Reject estimate?',
+  requisition: 'Reject requisition?',
+  purchase_order: 'Reject purchase order?',
+  insurance_claim: 'Reject insurance claim?',
 }
 
 /** The badge on the row. */
@@ -206,14 +206,13 @@ export function ApprovalInbox() {
 
   async function decide(item: InboxItem, action: 'approve' | 'reject') {
     const { key, rejectPath } = item
-    const noun = KIND_NOUN[item.kind]
     if (action === 'reject') {
       /* A source with no reject route never offers the button; this guard keeps
        * that true if the two ever drift. */
       if (!rejectPath) return
       const reason = await confirm({
-        title: `Reject ${noun}?`,
-        description: `${item.reference} — ${item.party}. The raiser is notified. This cannot be undone.`,
+        title: KIND_REJECT_TITLE[item.kind],
+        description: `${item.reference} — ${item.party}. ${t('The raiser is notified. This cannot be undone.')}`,
         icon: 'X',
         confirmLabel: 'Reject',
         destructive: true,

@@ -233,7 +233,7 @@ export function LeadDetail() {
                   {memberSince}
                 </span>
               ) : (
-                lead.date || '—'
+                (lead.date ? t(lead.date) : '—')
               )
             }
           />

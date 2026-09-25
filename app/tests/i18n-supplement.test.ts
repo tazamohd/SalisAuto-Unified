@@ -1,0 +1,62 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { AR_OVERRIDES } from '@/data/ar-overrides'
+import { AR_SUPPLEMENT } from '@/data/ar-supplement'
+
+/** `ar-supplement.ts` holds keys that reach `t()` by variable, so the literal
+ *  scan in `check-i18n` cannot vouch for them; `scripts/audit-arabic.mjs` does,
+ *  at runtime. What a unit test can check is that the file stays honest: every
+ *  key still comes from somewhere, none is silently shadowed, and the digits
+ *  follow the numerals rule. */
+
+const srcDir = resolve(__dirname, '../src')
+
+/** Every source file under src except the dictionaries themselves. */
+function codeFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = resolve(dir, entry.name)
+    if (entry.isDirectory()) return codeFiles(full)
+    if (!/\.tsx?$/.test(entry.name) || /\.test\.tsx?$/.test(entry.name)) return []
+    return /(generated\/ar|ar-overrides|ar-supplement)\.ts$/.test(full) ? [] : [full]
+  })
+}
+
+const source = codeFiles(srcDir)
+  .map((file) => readFileSync(file, 'utf8'))
+  .join('\n')
+
+/** A key may be a case variant of its source: a status rendered capitalised
+ *  ("Todo" from `'todo'`), or a rule name lowercased mid-sentence. */
+const variants = (key: string) => [
+  key,
+  key.toLowerCase(),
+  key.charAt(0).toLowerCase() + key.slice(1),
+  key.charAt(0).toUpperCase() + key.slice(1),
+]
+
+describe('the Arabic supplement', () => {
+  it('has entries', () => {
+    expect(Object.keys(AR_SUPPLEMENT).length).toBeGreaterThan(1000)
+  })
+
+  it('every entry still has an English source somewhere in src', () => {
+    const orphans = Object.keys(AR_SUPPLEMENT).filter(
+      (key) => !variants(key).some((variant) => source.includes(variant))
+    )
+    expect(orphans, 'supplement keys whose English no longer appears in src').toEqual([])
+  })
+
+  it('never duplicates an override, which would win and hide it', () => {
+    expect(Object.keys(AR_SUPPLEMENT).filter((key) => key in AR_OVERRIDES)).toEqual([])
+  })
+
+  it('uses Western digits, per the numerals rule', () => {
+    const eastern = Object.entries(AR_SUPPLEMENT).filter(([, value]) => /[٠-٩۰-۹]/.test(value))
+    expect(eastern.map(([key]) => key)).toEqual([])
+  })
+
+  it('has no empty translation', () => {
+    expect(Object.entries(AR_SUPPLEMENT).filter(([, value]) => !value.trim()).map(([key]) => key)).toEqual([])
+  })
+})

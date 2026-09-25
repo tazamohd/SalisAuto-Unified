@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Card, CardHeader } from '@/components/ui/Card'
 import { CHART_COLORS } from '@/components/ui/Charts'
 import { Button } from '@/components/ui/Button'
@@ -40,7 +41,7 @@ function useRevenueMetric(): { value: string; footer: React.ReactNode } {
       value: '—',
       footer: (
         <span className="text-xs text-muted">
-          {t('Not connected')} · <span dir="ltr">{AGGREGATE_GAP.sales}</span>
+          {t('Not connected')} · <EndpointRef value={AGGREGATE_GAP.sales} />
         </span>
       ),
     }
@@ -591,7 +592,7 @@ function OperationalDashboard() {
               <span className="text-[13px] text-muted">
                 {t('Showing')} {jobs.length} {t('of')} {totalJobs}
               </span>
-              <PageButton label="Previous page" icon={rtl ? 'ChevronRight' : 'ChevronLeft'} />
+              <PageButton label={t('Previous page')} icon={rtl ? 'ChevronRight' : 'ChevronLeft'} />
             </div>
           }
         />
@@ -1283,7 +1284,7 @@ function FrontdeskDashboard() {
                 {appt.cust} · {appt.veh}
               </p>
               <p className="text-xs text-muted">
-                {appt.time} · {t(appt.svc)}
+                {t(appt.time)} · {t(appt.svc)}
               </p>
             </div>
             <StatusBadge value={appt.status} label={t(appt.status)} />
@@ -1365,7 +1366,7 @@ function CallCenterDashboard() {
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-heading">{lead.name}</p>
               <p className="text-xs text-muted">
-                {lead.company} · {lead.source}
+                {lead.company} · {t(lead.source)}
               </p>
             </div>
             <span className="font-mono text-xs text-muted">{lead.value}</span>
@@ -1575,6 +1576,7 @@ function MetricCard({
 }
 
 function RevenueTrendChart({ label }: { label: string }) {
+  const { t } = usePreferences()
   return (
       <svg viewBox="0 0 600 260" className="block h-auto w-full" role="img" aria-label={label}>
         <defs>
@@ -1595,7 +1597,7 @@ function RevenueTrendChart({ label }: { label: string }) {
             textAnchor="middle"
             fontFamily="Inter,sans-serif"
           >
-            {month}
+            {t(month)}
           </text>
         ))}
       </svg>

@@ -56,7 +56,7 @@ function TotalsNote() {
           {t(
             'The conversation and message counts cover every conversation, so they need a server aggregate this build has no API for:',
           )}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">ai/reports/usage-summary</span>
+          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">ai/reports/usage-summary</span>
           {'. '}
           {t('The conversations below are real; they are one page of them, not every one.')}
         </p>

@@ -133,6 +133,14 @@ jobs:
       - name: Smoke — routes, behaviour, mobile, brand guard
         run: npm run smoke
 
+      # check-i18n sees literal t() keys only. This renders every route in
+      # Arabic and fails on any English left on screen: a value passed to t()
+      # by variable with no entry, or text that never went through t() at all.
+      - name: Arabic — every route rendered in Arabic, desktop and mobile
+        run: |
+          npm run audit-arabic
+          npm run audit-arabic -- --mobile
+
   golden:
     name: Golden paths
     runs-on: ubuntu-latest

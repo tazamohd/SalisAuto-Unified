@@ -118,7 +118,7 @@ export function Payments() {
         trailing={<InvoiceStatusBadge status={invoice.status} />}
       />
       <MobileCardRow>{invoice.cust}</MobileCardRow>
-      <MobileCardRow label={t('Due Date')}>{invoice.due}</MobileCardRow>
+      <MobileCardRow label={t('Due Date')}>{t(invoice.due)}</MobileCardRow>
       <MobileCardRow label={t('Amount')}>
         <Money
           sar={fromHalalas(invoiceMoney(invoice).totalHalalas)}
@@ -250,9 +250,10 @@ function StatCard({
   /** Said out loud when the figure is less exact than it looks. */
   note?: string
 }) {
+  const { t } = usePreferences()
   return (
     <Card className="p-5">
-      <p className="text-[13px] text-muted">{label}</p>
+      <p className="text-[13px] text-muted">{t(label)}</p>
       <p
         dir="ltr"
         className={

@@ -82,11 +82,11 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-FleetContract | `/fleet-contract` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | PARTIAL | yes |
-| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-FleetContract | `/fleet-contract` | app | yes | yes | yes | yes | verified | yes |
+| D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
+| D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

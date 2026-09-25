@@ -44,7 +44,7 @@ function categoriesOf(rows: readonly Procedure[]) {
 }
 
 export function KnowledgeBase() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const procedures = useCollection('kbProcedures')
@@ -118,7 +118,7 @@ export function KnowledgeBase() {
               <span className="flex rounded-[10px] p-2 bg-tint-blue text-salis-blue">
                 <Icon name={cc.icon} size={16} />
               </span>
-              <h2 className="mt-2 text-[13px] font-semibold text-heading">{cc.name}</h2>
+              <h2 className="mt-2 text-[13px] font-semibold text-heading">{t(cc.name)}</h2>
               <p className="text-xs text-muted">{cc.count} {t('procedures')}</p>
             </MobileCard>
           ))}
@@ -136,8 +136,8 @@ export function KnowledgeBase() {
                         <Icon name="FileText" size={14} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <h3 className="text-[13px] font-semibold text-heading">{a.title}</h3>
-                        <p className="mt-0.5 text-xs text-muted">{a.cat}{a.make ? ` · ${a.make}` : ''}</p>
+                        <h3 className="text-[13px] font-semibold text-heading">{rtl ? a.ar || a.title : a.title}</h3>
+                        <p className="mt-0.5 text-xs text-muted">{t(a.cat)}{a.make ? ` · ${t(a.make)}` : ''}</p>
                       </div>
                     </div>
                   }
@@ -178,7 +178,7 @@ export function KnowledgeBase() {
             <span className="flex rounded-[10px] p-2 bg-tint-blue text-salis-blue">
               <Icon name={cc.icon} size={18} />
             </span>
-            <h2 className="mt-2.5 text-sm font-semibold text-heading">{cc.name}</h2>
+            <h2 className="mt-2.5 text-sm font-semibold text-heading">{t(cc.name)}</h2>
             <p className="mt-1 text-xs text-muted">{cc.count} {t('procedures')}</p>
           </Card>
         ))}
@@ -195,8 +195,8 @@ export function KnowledgeBase() {
               <Icon name="FileText" size={16} />
             </span>
             <div className="min-w-0 flex-1">
-              <h3 className="text-sm font-semibold text-heading">{a.title}</h3>
-              <p className="mt-0.5 text-xs text-muted">{a.cat}{a.make ? ` · ${a.make}` : ''}</p>
+              <h3 className="text-sm font-semibold text-heading">{rtl ? a.ar || a.title : a.title}</h3>
+              <p className="mt-0.5 text-xs text-muted">{t(a.cat)}{a.make ? ` · ${t(a.make)}` : ''}</p>
             </div>
             <div className="flex flex-shrink-0 items-center gap-2 text-[11px] text-muted">
               <span className="inline-flex items-center gap-1">

@@ -100,9 +100,25 @@ const literal = (rel) => {
   return JSON.parse(s.slice(i + 2, close + 1))
 }
 
+/** `screens.ts` is ported from the design bundle's own document set, which has
+ *  listed the same screen under two source documents at least once
+ *  (`DeclinedJobs`, byte-identical both times) — a duplicate entry the port
+ *  script does not currently catch. Left alone, every consumer of the
+ *  registry double-counts that one screen: its capability count, its e2e
+ *  route sweep (a duplicate Playwright test title is a hard collection
+ *  error), `smoke.mjs`'s crawl. First occurrence wins; a genuine future
+ *  divergence between two same-name entries would still be silently resolved
+ *  this way, so `tests/unit/generated-tables.test.ts`-style coverage on this
+ *  file is the right place to catch that, not this function. */
+function dedupeByName(screens) {
+  const seen = new Map()
+  for (const s of screens) if (!seen.has(s.name)) seen.set(s.name, s)
+  return [...seen.values()]
+}
+
 // ── sources ──────────────────────────────────────────────────────────────────
 
-const SCREENS = literal('src/data/generated/screens.ts')
+const SCREENS = dedupeByName(literal('src/data/generated/screens.ts'))
 const SPEC_SCREENS = literal('src/data/generated/spec-screens.ts')
 const NAV = literal('src/data/generated/nav.ts')
 const rbacSrc = readApp('src/data/generated/rbac.ts')
@@ -973,6 +989,25 @@ const RTL_VERIFIED_ROUTES = new Set(
     .map((m) => m[1])
 )
 
+/** Whether a browser checks every route in Arabic on every CI run.
+ *
+ *  `audit-arabic.mjs` loads each registry route with the app in Arabic — desktop
+ *  and 390px — and fails on any English left on screen, whether it slipped past
+ *  `t()` or reached it with no entry. That is the certification the static facts
+ *  below cannot give: they can only see literal keys, so any screen with a
+ *  dynamic `t()` stayed PARTIAL however complete it was. Read from the workflow,
+ *  not assumed: deleting the CI step revokes the claim on the next regeneration.
+ *  The audit skips REFERENCE_ONLY screens and parameterised routes, and so does
+ *  the claim. */
+const ARABIC_AUDITED_IN_CI = (() => {
+  const workflow = path.join(APP, '../.github/workflows/ci.yml')
+  const audit = path.join(APP, 'scripts/audit-arabic.mjs')
+  if (!fs.existsSync(workflow) || !fs.existsSync(audit)) return false
+  return /npm run audit-arabic\b/.test(fs.readFileSync(workflow, 'utf8'))
+})()
+const arabicAuditedRoute = (route, category) =>
+  ARABIC_AUDITED_IN_CI && category !== 'REFERENCE_ONLY' && !route.includes(':')
+
 /** Per-screen layout facts — whether the file hard-codes a physical direction,
  *  and whether it carries a breakpoint in the tablet range — keyed by component
  *  name. The two predicates live in `lib/screen-facts.mjs` so a test can show
@@ -1028,6 +1063,7 @@ const arabicFacts = (() => {
   try {
     covered = new Set([
       ...recordKeys(path.join(APP, 'src/data/generated/ar.ts')),
+      ...recordKeys(path.join(APP, 'src/data/ar-supplement.ts')),
       ...recordKeys(path.join(APP, 'src/data/ar-overrides.ts')),
     ])
   } catch (_) {
@@ -1121,8 +1157,9 @@ const tabletStateOf = (name, route, built) => {
   if (!facts) return 'PARTIAL' // built; nothing readable to judge it by
   return facts.tabletBreakpoints ? 'PARTIAL' : 'MISSING'
 }
-const arabicStateOf = (name, route, built) => {
+const arabicStateOf = (name, route, built, category) => {
   if (!built) return 'MISSING'
+  if (arabicAuditedRoute(route, category)) return 'VERIFIED'
   const facts = factsFor(arabicFacts, name, route)
   if (!facts) return 'PARTIAL'
   return arabicStateFrom(facts)
@@ -1318,7 +1355,7 @@ for (const s of SCREENS) {
     tablet: tabletStateOf(s.name, s.route, built),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, built),
+    arabic: arabicStateOf(s.name, s.route, built, isReference ? 'REFERENCE_ONLY' : 'PRODUCT'),
     rtl: rtlStateOf(s.name, s.route, built),
     loadingState: built && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: built && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
@@ -1369,7 +1406,7 @@ for (const s of SPEC_SCREENS) {
     tablet: tabletStateOf(s.name, s.route, owned || kit),
     mobile: owned || kit ? 'PARTIAL' : 'MISSING',
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, owned || kit),
+    arabic: arabicStateOf(s.name, s.route, owned || kit, external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'),
     rtl: rtlStateOf(s.name, s.route, owned || kit),
     loadingState: (owned || kit) && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: (owned || kit) && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
@@ -1889,7 +1926,7 @@ const FLAG_MEANINGS = {
   CONTENT_ONLY: 'auth or public surface: renders content, reads no collection by design',
   UNTESTED: 'no route check in the smoke suite',
   TABLET_MISSING: 'no md:/lg: layout in the source — nothing written for 768–1024',
-  ARABIC_MISSING: 'Arabic not certified: an untranslated key, or keys built dynamically',
+  ARABIC_MISSING: 'Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key',
   RTL_BROKEN: 'a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror',
   MOBILE_MISSING: 'a .Mobile design exists and is not built',
   DESKTOP_ONLY: 'renders on desktop with no mobile treatment',

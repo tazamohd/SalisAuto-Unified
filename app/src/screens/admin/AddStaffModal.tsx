@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { z } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
@@ -90,7 +91,7 @@ export function AddStaffModal({
    *  reload. Not called for a cancelled or failed attempt. */
   onCreated: () => void
 }) {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const toast = useToast()
   const [result, setResult] = useState<CreateStaffResult | null>(null)
 
@@ -179,7 +180,7 @@ export function AddStaffModal({
           ) : (
             <p className="text-[13px] text-muted">
               {t('An invite email is on its way to')} <strong>{result.user.email}</strong>.{' '}
-              {t('The link expires')} {new Date(result.expiresAt).toLocaleString()}.
+              {t('The link expires')} {formatDate(result.expiresAt, language, DATE_TIME)}.
             </p>
           )}
         </div>

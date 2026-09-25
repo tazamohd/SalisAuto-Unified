@@ -50,7 +50,7 @@ function TotalsNote() {
           {t(
             'Hours per employee cover every timesheet entry, so they need a server aggregate this build has no API for:',
           )}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">hr/reports/timesheet-summary</span>
+          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">hr/reports/timesheet-summary</span>
         </p>
       </div>
     </div>
@@ -107,7 +107,7 @@ export function ProductivityTracker() {
     counted && counted.minutesNotShown > 0 ? (
       <p className="m-0 text-[12.5px] text-muted">
         {t('Some recorded time belongs to staff who are no longer active, so it is counted in the totals above but not in the table below:')}{' '}
-        <span dir="ltr" className="font-mono text-body">{hoursFrom(counted.minutesNotShown)}</span>{' '}
+        <span dir="ltr" translate="no" className="font-mono text-body">{hoursFrom(counted.minutesNotShown)}</span>{' '}
         {t('hours')}
       </p>
     ) : null

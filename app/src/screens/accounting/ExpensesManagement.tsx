@@ -61,7 +61,7 @@ function BudgetGap() {
       <span>
         {t('Not recorded in this dataset')}: {t('Budget')}, {t('Remaining')}, {t('Progress')}.{' '}
         {t('Server aggregate:')}{' '}
-        <span dir="ltr" className="font-mono text-body">
+        <span dir="ltr" translate="no" className="font-mono text-body">
           GET /accounting/expenses/summary
         </span>
       </span>
@@ -111,7 +111,7 @@ export function ExpensesManagement() {
       header: 'Date',
       cell: (e) => (
         <span dir="ltr" className="text-muted">
-          {e.date}
+          {t(e.date)}
         </span>
       ),
     },

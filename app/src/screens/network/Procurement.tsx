@@ -1418,7 +1418,7 @@ export function ProcurementPortal() {
                     </span>{' '}
                     · {r.requester}
                     {r.department ? ` · ${r.department}` : ''}
-                    {r.when ? ` · ${r.when}` : ''}
+                    {r.when ? ` · ${t(r.when)}` : ''}
                   </p>
                 </div>
                 <Money sar={r.amountHalalas / 100} className="font-semibold text-heading" />

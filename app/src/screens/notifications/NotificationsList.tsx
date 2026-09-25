@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { formatDate } from '@/lib/format'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
@@ -58,22 +59,17 @@ const CATEGORY_LABEL: Record<string, string> = {
   system: 'System',
 }
 
-/* Latin dates pinned LTR, matching `JobCardDetail`'s stamp so one record does
- * not read two ways depending on which screen shows it. */
-const STAMP = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  hour: 'numeric',
-  minute: '2-digit',
-})
+/* Matches `JobCardDetail`'s short stamp, in the reader's language. */
+const STAMP: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }
 
 const NOT_RECORDED = '—'
 
 function Stamp({ value }: { value?: string }) {
+  const { language } = usePreferences()
   if (!value) return <>{NOT_RECORDED}</>
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return <>{NOT_RECORDED}</>
-  return <span dir="ltr">{STAMP.format(date)}</span>
+  return <span>{formatDate(date, language, STAMP)}</span>
 }
 
 export function NotificationsList() {

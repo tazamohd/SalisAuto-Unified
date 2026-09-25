@@ -41,7 +41,7 @@ export function LegalDocument({ title, updated, version, intro, clauses }: Legal
         {t(title)}
       </h1>
       <p className="mb-8 mt-0 text-[13px] text-muted">
-        {t('Effective date')}: <span dir="ltr">{updated}</span>
+        {t('Effective date')}: <span>{t(updated)}</span>
         {' · '}
         {t('Version')} <span dir="ltr">{version}</span>
       </p>

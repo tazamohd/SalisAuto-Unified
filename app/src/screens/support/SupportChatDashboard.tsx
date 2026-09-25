@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
@@ -56,7 +57,7 @@ function TotalsNote() {
           {t(
             'The backlog and its split by status and priority cover every ticket, so they need a server aggregate this build has no API for:',
           )}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">support/reports/queue-summary</span>
+          <EndpointRef value="support/reports/queue-summary" className="text-[11px]" />
           {'. '}
           {t('The tickets below are real; they are one page of them, not every one.')}
         </p>

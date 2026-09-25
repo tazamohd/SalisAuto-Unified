@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { dateLocale } from '@/lib/format'
 import { useNavigate } from 'react-router-dom'
 import { FeatureHeader, StatRow } from '@/components/shell/FeatureScreen'
 import { Card } from '@/components/ui/Card'
@@ -22,7 +23,7 @@ export function DashboardHome() {
   const { data: appointments = [], isLoading: aL } = useCollection('appointments')
   const { data: customers = [], isLoading: cL } = useCollection('customers')
 
-  const today = new Intl.DateTimeFormat(rtl ? 'ar' : 'en-US', {
+  const today = new Intl.DateTimeFormat(dateLocale(rtl ? 'ar' : 'en'), {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -138,7 +139,7 @@ export function DashboardHome() {
             mobileCard={(appt) => (
               <>
                 <MobileCardHeader title={appt.cust} />
-                <MobileCardRow label={t('Time')}>{appt.time}</MobileCardRow>
+                <MobileCardRow label={t('Time')}>{t(appt.time)}</MobileCardRow>
                 <MobileCardRow label={t('Vehicle')}>{appt.veh}</MobileCardRow>
               </>
             )}

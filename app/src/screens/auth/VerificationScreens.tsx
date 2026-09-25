@@ -310,7 +310,7 @@ export function CreatePIN() {
       <div className="flex flex-col items-center gap-5">
         <h2 className={`font-display font-bold text-heading ${isMobile ? 'text-lg' : 'text-xl'}`}>{t('Create PIN')}</h2>
 
-        <div className="flex gap-3" dir="ltr" role="status" aria-label={`${pin.length} of 4 digits entered`}>
+        <div className="flex gap-3" dir="ltr" role="status" aria-label={`${t('Digits entered')}: ${pin.length}/4`}>
           {Array.from({ length: 4 }, (_, i) => (
             <span
               key={i}
@@ -329,7 +329,7 @@ export function CreatePIN() {
                 key={key}
                 type="button"
                 onClick={() => press(key)}
-                aria-label={key === '⌫' ? 'Delete' : key}
+                aria-label={key === '⌫' ? t('Delete') : key}
                 className={`cursor-pointer rounded-full border border-border bg-card font-display font-bold text-heading transition-colors duration-150 hover:bg-inset ${isMobile ? 'h-14 w-14 text-lg' : 'h-16 w-16 text-xl'} focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2`}
               >
                 {key}

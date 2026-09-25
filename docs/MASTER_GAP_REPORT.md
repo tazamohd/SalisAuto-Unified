@@ -14,13 +14,13 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | Flag | Count | Meaning |
 |---|---|---|
-| ARABIC_MISSING | 318 | Arabic not certified: an untranslated key, or keys built dynamically |
-| TABLET_MISSING | 307 | no md:/lg: layout in the source — nothing written for 768–1024 |
+| TABLET_MISSING | 306 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | NO_RBAC_MODULE | 165 | no RBAC module maps to this screen |
 | NO_BACKEND | 115 | shows the honest gap state: no collection exists yet for it to read |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
-| DUPLICATE | 2 | two entries claim one route |
+| ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
+| DUPLICATE | 0 | two entries claim one route |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |

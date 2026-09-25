@@ -8,6 +8,16 @@ import { ModalProvider } from '@/components/ui/Modal'
 import { ToastProvider } from '@/components/ui/Toast'
 import { STORAGE_KEYS } from '@/lib/storage'
 import type { Language, RoleId } from '@/data/types'
+import { AR } from '@/data/generated/ar'
+import { AR_SUPPLEMENT } from '@/data/ar-supplement'
+import { AR_OVERRIDES } from '@/data/ar-overrides'
+
+/** What `t()` renders for `source` in Arabic: the same merge, in the same
+ *  order, as PreferencesProvider. For asserting on a value that reaches the
+ *  screen through a dictionary — a status, a catalogue part, a demo name. */
+export function arabic(source: string): string {
+  return AR_OVERRIDES[source] ?? AR_SUPPLEMENT[source] ?? AR[source] ?? source
+}
 
 /** The provider stack from `App.tsx`, minus the router which tests supply as a
  *  `MemoryRouter` so navigation is observable.
@@ -41,10 +51,19 @@ function Providers({ children }: { children: ReactNode }) {
 
 /** Seeds the preferences and session that the providers read at first render.
  *  They read storage in a `useState` initialiser, so this has to happen before
- *  the tree mounts. */
-function seed({ role, language }: HarnessOptions): void {
+ *  the tree mounts.
+ *
+ *  `language` defaults to English here, independent of whatever the app's own
+ *  default is. `initialLanguage()` in `PreferencesProvider` decides what a real
+ *  session with no stored preference sees — Arabic — but this suite's ~4,300
+ *  tests were written against source-language (English) assertions, and a test
+ *  that does not care about language should not silently change what it
+ *  renders every time the product default changes. Explicit opt-in to Arabic
+ *  (`{ language: 'ar' }`) is the pattern the Arabic-specific tests already use;
+ *  this makes the English case equally explicit instead of implicit. */
+function seed({ role, language = 'en' }: HarnessOptions): void {
   if (role) window.localStorage.setItem(STORAGE_KEYS.role, role)
-  if (language) window.localStorage.setItem(STORAGE_KEYS.lang, language)
+  window.localStorage.setItem(STORAGE_KEYS.lang, language)
 }
 
 export function renderWithProviders(ui: ReactElement, options: HarnessOptions = {}): RenderResult {

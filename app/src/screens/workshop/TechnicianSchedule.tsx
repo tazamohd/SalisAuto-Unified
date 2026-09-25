@@ -130,7 +130,7 @@ export function TechnicianSchedule() {
                   <Avatar name={tech.name} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-heading">{tech.name}</p>
-                    <p className="mt-0.5 text-[11px] text-muted">{tech.specialty || t('Technician')}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{tech.specialty ? t(tech.specialty) : t('Technician')}</p>
                   </div>
                   <div className="text-end">
                     <span className="font-mono text-base font-black text-salis-blue">
@@ -161,17 +161,17 @@ export function TechnicianSchedule() {
                       const tint = serviceTint(appt.svc)
                       return (
                         <div
-                          key={appt._id ?? `${appt.cust}-${appt.time}`}
+                          key={appt._id ?? `${appt.cust}-${t(appt.time)}`}
                           className="flex items-center gap-2.5 rounded-lg px-2.5 py-2"
                           style={{ background: tint.bg, color: tint.fg }}
                         >
                           <span className="flex-shrink-0 font-mono text-[10px] font-semibold" dir="ltr">
-                            {appt.time}
+                            {t(appt.time)}
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[12px] font-semibold">{appt.cust}</p>
                             <p className="mt-px truncate text-[10px] opacity-80">
-                              {appt.svc} — {appt.veh}
+                              {t(appt.svc)} — {appt.veh}
                             </p>
                           </div>
                         </div>

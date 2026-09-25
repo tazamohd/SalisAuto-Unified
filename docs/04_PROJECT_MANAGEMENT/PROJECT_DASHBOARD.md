@@ -21,24 +21,24 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 436 | `STATUS.json` |
-| Rendering | 436 of 436 | `STATUS.json` |
-| Wired to the API | 195 of 436 | `STATUS.json` |
-| Reading design fixtures | 0 of 436 | `STATUS.json` |
-| End-to-end covered | 436 of 436 | `STATUS.json` |
+| Registered capabilities | 435 | `STATUS.json` |
+| Rendering | 435 of 435 | `STATUS.json` |
+| Wired to the API | 194 of 435 | `STATUS.json` |
+| Reading design fixtures | 0 of 435 | `STATUS.json` |
+| End-to-end covered | 435 of 435 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 118 of 436 | `STATUS.json` |
-| Tablet verified | 4 of 436 | `STATUS.json` |
+| Arabic verified | 407 of 435 | `STATUS.json` |
+| Tablet verified | 4 of 435 | `STATUS.json` |
 | API endpoints | 545 | the route files |
-| Test cases | 2707 | the spec files |
+| Test cases | 2726 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
-| Unresolved findings | 0 of 47 | `FINDINGS.json` |
+| Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 4 of 14 | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
-**0 of 436 screens still read design fixtures rather than the API.** Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**0 of 435 screens still read design fixtures rather than the API.** Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 

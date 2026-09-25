@@ -278,7 +278,7 @@ export function LoansPanel() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex flex-col">
                     <span className="text-[13px] font-semibold text-heading">
-                      #{r.sequence} · <span dir="ltr">{r.dueDate}</span>
+                      #{r.sequence} · <span dir="ltr">{t(r.dueDate)}</span>
                     </span>
                     <Money sar={r.amountDueHalalas / 100} className="text-[11px] text-muted" />
                   </div>

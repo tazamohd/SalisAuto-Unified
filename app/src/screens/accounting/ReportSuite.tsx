@@ -966,7 +966,7 @@ export function CustomReports() {
   const columns: Column<Record<string, unknown>>[] = activeFields.map((field) => ({
     header: field.label,
     code: field.code,
-    cell: (row) => renderCell(row[field.key], field.code),
+    cell: (row) => renderCell(row[field.key], t, field.code),
   }))
 
   if (isMobile) {
@@ -995,7 +995,7 @@ export function CustomReports() {
                 <MobileCardHeader title={String(row[source.fields[0]?.key] ?? '')} />
                 {activeFields.slice(1, 4).map((field) => (
                   <MobileCardRow key={field.key} label={t(field.label)}>
-                    {String(row[field.key] ?? '')}
+                    {t(String(row[field.key] ?? ''))}
                   </MobileCardRow>
                 ))}
               </>
@@ -1102,7 +1102,7 @@ export function CustomReports() {
                 />
                 {activeFields.slice(1).map((field) => (
                   <MobileCardRow key={field.key} label={t(field.label)}>
-                    {renderCell(row[field.key], field.code)}
+                    {renderCell(row[field.key], t, field.code)}
                   </MobileCardRow>
                 ))}
               </>
@@ -1254,8 +1254,9 @@ function SavedReportsPanel({
 
 /** A builder cell. A money value the server already formatted (`"SAR 1,840"`)
  *  is pinned LTR and monospaced like every amount in the app; a Latin
- *  identifier the same; everything else is plain text. */
-function renderCell(value: unknown, code?: boolean) {
+ *  identifier the same; everything else is text a reader should read in their
+ *  language — a status such as "unpaid", or a date — so it goes through `t()`. */
+function renderCell(value: unknown, t: (source: string) => string, code?: boolean) {
   const text = value == null || value === '' ? '—' : String(value)
   if (/^SAR\s/.test(text)) {
     return (
@@ -1271,5 +1272,5 @@ function renderCell(value: unknown, code?: boolean) {
       </span>
     )
   }
-  return text
+  return t(text)
 }

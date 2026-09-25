@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { useNavigate } from 'react-router-dom'
 import { BackLink } from '@/components/ui/BackLink'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -34,7 +35,7 @@ type Invoice = RowOf<'invoices'> & { _id?: string; totalHalalas?: number }
  *  customer, vehicle and service come from `jobs`, and the total from the
  *  invoice raised for this job card, same as `WorkshopDelivery` reads it. */
 export function WorkshopSignature() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -52,9 +53,7 @@ export function WorkshopSignature() {
       ? invoice.totalHalalas / 100
       : parseSar(invoice.amount)
     : null
-  const signedAt = new Intl.DateTimeFormat('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
-  }).format(new Date())
+  const signedAt = formatDate(new Date(), language, DATE_TIME)
 
   function pointFrom(event: React.PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current
@@ -158,7 +157,7 @@ export function WorkshopSignature() {
           <ReadField label={t('Job Card')} value={stage.job?.id ?? '—'} code emphasis />
           <ReadField label={t('Customer')} value={stage.job?.cust ?? '—'} emphasis />
           <ReadField label={t('Vehicle')} value={stage.job?.veh ?? '—'} />
-          <ReadField label={t('Service')} value={stage.job?.svc ?? '—'} />
+          <ReadField label={t('Service')} value={stage.job?.svc ? t(stage.job.svc) : '—'} />
           <ReadField
             label={t('Total Amount')}
             value={totalSar != null ? formatSar(totalSar) : t('No invoice yet')}

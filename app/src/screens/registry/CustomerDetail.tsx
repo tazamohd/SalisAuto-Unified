@@ -192,7 +192,7 @@ export function CustomerDetail() {
     id: invoice.id,
     to: `/invoice-detail?id=${encodeURIComponent(invoice.id)}`,
     primary: <span dir="ltr">{invoice.id}</span>,
-    secondary: invoice.due,
+    secondary: t(invoice.due),
     meta: <Money sar={parseSar(invoice.amount)} className="text-[13px] font-semibold text-heading" />,
     badge: <InvoiceStatusBadge value={invoice.status} />,
   }))

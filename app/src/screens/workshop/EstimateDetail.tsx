@@ -432,7 +432,7 @@ export function EstimateDetail() {
                         </p>
                         <p className="mt-0.5 text-[11px] text-muted">
                           {entry.actorRole || t('unknown role')}
-                          {entry.at ? ` · ${entry.at}` : ''}
+                          {entry.at ? ` · ${t(entry.at)}` : ''}
                         </p>
                       </div>
                     </li>

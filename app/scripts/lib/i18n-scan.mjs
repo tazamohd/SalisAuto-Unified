@@ -76,3 +76,21 @@ export function scanFile(text) {
   }
   return { literals, dynamic }
 }
+
+// ── Scan one source file for literal text props ──────────────────────────────
+// `<Field label="Hire date">`, `<DataTable caption="Users list">`: the shared
+// components translate these props themselves, so the literal is a dictionary
+// key exactly as a `t('…')` argument is — but it is not a `t()` call, and much
+// of it sits in modals and forms that no route crawl ever opens. On a
+// lowercase HTML element the literal is never translated at all.
+// `(?:[^<>]|=>)` steps over an arrow function in an earlier attribute
+// (`onClick={() => …}`), whose `>` would otherwise end the tag.
+const TEXT_PROP = /<([A-Za-z][\w.]*)\b(?:[^<>]|=>)*?\s(label|title|subtitle|caption|hint|placeholder|description|aria-label|alt|confirmLabel|emptyText|heading)="([^"]*)"/g
+export function scanTextProps(text) {
+  const found = []
+  for (const m of text.matchAll(TEXT_PROP)) {
+    if (!/[A-Za-z]{2}/.test(m[3])) continue
+    found.push({ tag: m[1], prop: m[2], value: m[3], html: /^[a-z]/.test(m[1]) })
+  }
+  return found
+}

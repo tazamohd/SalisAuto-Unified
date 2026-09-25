@@ -15,6 +15,7 @@
     "check-tokens": "node scripts/check-tokens.mjs",
     "check-i18n": "node scripts/check-i18n.mjs",
     "check-a11y": "node scripts/check-a11y.mjs",
+    "audit-arabic": "node scripts/audit-arabic.mjs",
     "gen:headers": "node scripts/gen-headers.mjs",
     "check-headers": "node scripts/gen-headers.mjs --check",
     "gates": "npm run registry && npm run expand-assertions && npm run check-no-fake && npm run check-tokens && npm run check-i18n && npm run check-a11y && npm run check-headers && npm run check-icons && npm run check-native",

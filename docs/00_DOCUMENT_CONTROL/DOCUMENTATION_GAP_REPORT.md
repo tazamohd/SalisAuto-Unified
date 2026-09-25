@@ -26,9 +26,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Endpoints with a linked test | 153 of 545 |
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 29 |
-| Screens registered and mapped to a capability | 436 of 436 |
-| Screens wired to the live API | 195 of 436 |
-| Test suites catalogued | 265 containing 2707 cases |
+| Screens registered and mapped to a capability | 435 of 435 |
+| Screens wired to the live API | 194 of 435 |
+| Test suites catalogued | 268 containing 2726 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 4 of 9 |
 | Direct contradictions between registers | 0 |
@@ -91,7 +91,7 @@ Matching is by path string, so a test that reaches an endpoint through a helper 
 
 ### 5. 0 screens read design fixtures rather than the API
 
-Measured in `project-control/STATUS.json`, not asserted here. Every screen renders and every screen has a content assertion — and 0 of 436 are not yet connected to live data.
+Measured in `project-control/STATUS.json`, not asserted here. Every screen renders and every screen has a content assertion — and 0 of 435 are not yet connected to live data.
 
 ## Implementation findings surfaced by documenting the system
 

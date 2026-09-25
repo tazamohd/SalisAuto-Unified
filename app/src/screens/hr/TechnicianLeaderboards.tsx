@@ -354,7 +354,7 @@ export function TechnicianLeaderboards() {
               <p className="font-semibold text-heading">{t('How this ranking is derived')}</p>
               <p>
                 {t('Ranked by completed jobs — a job card assigned to the technician whose status is completed or delivered. Counted over')}{' '}
-                <span dir="ltr" className="font-mono text-[11px] text-body">
+                <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
                   {counted.jobCards}
                 </span>{' '}
                 {t('job cards')}
@@ -376,7 +376,7 @@ export function TechnicianLeaderboards() {
                 {live
                   ? t('Invoiced is the value of the invoices raised against those completed jobs, summed by the server — not commission, and not the technician’s earnings:')
                   : t('Invoiced is a cross-record money total, so it is computed by the server and reads “—” until this build has an API behind it:')}{' '}
-                <span dir="ltr" className="font-mono text-[11px] text-body">
+                <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
                   reports/technician-leaderboard
                 </span>
               </p>

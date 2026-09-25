@@ -354,7 +354,7 @@ function TeamView({
               <Avatar name={tech.name} size={40} />
               <div className="flex-1">
                 <p className="font-action text-[13px] font-semibold text-heading">{tech.name}</p>
-                <p className="text-[11px] text-muted">{tech.specialty}</p>
+                <p className="text-[11px] text-muted">{t(tech.specialty)}</p>
               </div>
               <div className="text-end">
                 <p className="font-mono text-[13px] font-bold text-heading">{tech.jobs}</p>
@@ -389,7 +389,7 @@ function TeamView({
                   <div key={`${appt.cust}-${appt.bay}`} className="flex items-center gap-2 text-[12px]">
                     <StatusBadge value={appt.status} label={t(appt.status)} />
                     <span className="flex-1 text-body">{appt.cust}</span>
-                    <span className="text-muted">{appt.bay}</span>
+                    <span className="text-muted">{t(appt.bay)}</span>
                     <span className="font-mono text-muted">{appt.mins}m</span>
                   </div>
                 ))}

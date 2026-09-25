@@ -65,7 +65,7 @@ export function SocialMediaMonitoring() {
     { header: 'Author', cell: (m) => <span className="font-medium text-heading">{m.author}</span> },
     { header: 'Mention', cell: (m) => <span className="max-w-[240px] truncate text-body">{m.text}</span> },
     { header: 'Sentiment', cell: (m) => <Badge background={SENTIMENT_STYLES[m.sentiment].bg} color={SENTIMENT_STYLES[m.sentiment].fg}>{t(m.sentiment)}</Badge> },
-    { header: 'Date', cell: (m) => <span className="text-muted">{m.date}</span> },
+    { header: 'Date', cell: (m) => <span className="text-muted">{t(m.date)}</span> },
     {
       header: 'Responded',
       cell: (m) =>
@@ -96,7 +96,7 @@ export function SocialMediaMonitoring() {
             trailing={<Badge background={SENTIMENT_STYLES[m.sentiment].bg} color={SENTIMENT_STYLES[m.sentiment].fg}>{t(m.sentiment)}</Badge>}
           />
           <p className="mt-1 text-xs text-body">{m.text}</p>
-          <MobileCardRow label={t('Date')} value={m.date} />
+          <MobileCardRow label={t('Date')} value={t(m.date)} />
           <MobileCardRow label={t('Responded')} value={m.responded ? t('Yes') : t('No')} />
         </>
       )}
