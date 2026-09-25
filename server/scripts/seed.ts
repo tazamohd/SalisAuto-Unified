@@ -2044,6 +2044,13 @@ export async function seedAll(tx: Tx): Promise<void> {
     after: { source: 'app/src/data/generated/tables.ts' },
     source: 'seed',
   })
+
+  /* Migrations run before the seed (harness.ts, db:reset), so 0029's own
+   * resync saw empty tables. Without this the document counters would start
+   * at 1 underneath the codes seeded above (REQ-0001, PO-0001, INS-CLM-0001,
+   * NWM-0001, INV-2026-0142 …) and the next create would 409. Platform scope
+   * is already set by every caller of seedAll; the function refuses otherwise. */
+  await tx.execute(sql`select document_sequences_resync()`)
 }
 
 /** Refuses to seed a production database (S0-T5).

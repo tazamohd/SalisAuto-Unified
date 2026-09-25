@@ -28,6 +28,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -1950,6 +1951,40 @@ export const idempotencyKeys = pgTable(
   },
   (t) => ({
     unique: uniqueIndex('idempotency_org_key_idx').on(t.orgId, t.key, t.endpoint),
+  }),
+)
+
+/** Per-organization document numbering and the invoice hash-chain head
+ *  (`drizzle/0029_document_sequences.sql`, `src/db/document-sequences.ts`).
+ *
+ *  One row per (org, document type, period): `last_value` is the last number
+ *  handed out, advanced by an upsert in the same transaction as the document
+ *  insert so the row lock serializes concurrent allocators. `period` is the
+ *  UTC year for the yearly formats (INV/RCP/JE) and 0 for the ones that never
+ *  reset. The `INV-CHAIN` row carries `chain_hash`, the org's last issued
+ *  invoice hash.
+ *
+ *  Deliberately not a universal-column tenant table — no id, no `branch_id`,
+ *  no version, no soft delete, not in `TENANT_TABLES`, not in the registry. It
+ *  is a counter, and it is org-wide on purpose: RLS here is org isolation plus
+ *  the self-scope deny, with no branch narrowing, because a branch-narrowed
+ *  count was what made two branches issue the same code. Triggers refuse a
+ *  decrement, a cleared chain head, and any delete. Not money: a plain
+ *  `bigint`, not the halala helper. */
+export const documentSequences = pgTable(
+  'document_sequences',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    docType: varchar('doc_type', { length: 16 }).notNull(),
+    period: integer('period').notNull(),
+    lastValue: bigint('last_value', { mode: 'number' }).notNull(),
+    chainHash: varchar('chain_hash', { length: 64 }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'document_sequences_pk', columns: [t.orgId, t.docType, t.period] }),
   }),
 )
 
