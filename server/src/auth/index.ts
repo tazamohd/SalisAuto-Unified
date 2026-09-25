@@ -31,6 +31,9 @@ export interface AuthModule {
   signer: TokenSigner
   transport: OtpTransport
   providers: Providers
+  /** Carried so `registerAuth` can mark the refresh cookie `Secure` even on a
+   *  loopback host in production. */
+  production: boolean
 }
 
 export interface BuildAuthOptions {
@@ -64,7 +67,7 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
      * production process refuses it outright (S0-T4). */
     allowRoleSwitch: options.env.NODE_ENV !== 'production',
   })
-  return { service, config, signer, transport, providers }
+  return { service, config, signer, transport, providers, production: options.env.NODE_ENV === 'production' }
 }
 
 export function registerAuth(app: FastifyInstance, module: AuthModule): void {
@@ -72,6 +75,7 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     service: module.service,
     config: module.config,
     providers: module.providers,
+    production: module.production,
   })
 }
 
