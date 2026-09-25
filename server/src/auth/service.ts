@@ -55,7 +55,7 @@ import {
   revokeSession,
   type DeviceSummary,
 } from './sessions'
-import { InvalidRefreshToken, hashSecret, type TokenSigner } from './tokens'
+import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
 
 export class AuthFailure extends Error {
   readonly code: 'invalid_credentials' | 'account_disabled' | 'session_invalid' | 'reuse_detected'
@@ -436,7 +436,7 @@ export function createAuthService(deps: AuthDeps) {
         id: sessionId,
         familyId,
         secretHash: refresh.secretHash,
-        expiresAt: new Date(Date.now() + signer.refreshTokenTtlSeconds * 1000),
+        expiresAt: refresh.expiresAt,
         userAgent: facts.userAgent ?? null,
         ip: facts.ip ?? null,
       })
@@ -1354,9 +1354,64 @@ export function createAuthService(deps: AuthDeps) {
 
       const outcome = await withTenant(db, principal, async (tx) => {
         const session = await loadSession(tx, claims.sessionId)
-        const verdict = judge(session, secretHash)
+        const verdict = judge(session, secretHash, new Date(), config.REFRESH_REUSE_GRACE_SECONDS)
 
-        if (verdict.kind === 'reused') {
+        if (verdict.kind === 'rotated_recently' && verdict.session.replacedBy) {
+          /* DEF-003's idempotent rotation. A second request racing the first
+           * blocks on the first one's `FOR UPDATE` and, under READ COMMITTED,
+           * re-reads this row already retired — so it lands here rather than
+           * minting a second successor. */
+          const successor = await loadSession(tx, verdict.session.replacedBy)
+          const now = new Date()
+          /* The last condition is what makes the grace safe to grant: the
+           * successor's digest must be the one *this* token derives. A row
+           * rotated before derived secrets existed fails it and is treated as
+           * reuse, as it always was. */
+          if (
+            successor &&
+            !successor.revokedAt &&
+            !successor.replacedBy &&
+            successor.expiresAt.getTime() > now.getTime() &&
+            successor.familyId === verdict.session.familyId &&
+            digestsMatch(
+              successor.refreshTokenHash,
+              hashSecret(signer.deriveSuccessorSecret(claims.secret, successor.id)),
+            )
+          ) {
+            /* Same secret, same iat (recovered from the stored expiry), same
+             * claims: the byte-identical refresh token the first response
+             * carried. The access token is signed fresh; it is a short-lived
+             * bearer credential and any valid one is as good as another. */
+            const replayed = await signer.signRefreshToken(
+              {
+                sessionId: successor.id,
+                familyId: successor.familyId,
+                userId: user.id,
+                orgId: user.orgId,
+                branchId: user.branchId,
+              },
+              {
+                secret: signer.deriveSuccessorSecret(claims.secret, successor.id),
+                issuedAtSeconds: Math.round(successor.expiresAt.getTime() / 1000) - signer.refreshTokenTtlSeconds,
+              },
+            )
+            await writeAudit(tx, {
+              actor: principal,
+              action: 'update',
+              entity: 'session',
+              entityId: successor.id,
+              after: {
+                event: 'refresh_rotation_replayed',
+                familyId: successor.familyId,
+                replayedSessionId: verdict.session.id,
+              },
+              ...facts,
+            })
+            return { kind: 'rotated' as const, sessionId: successor.id, refreshToken: replayed.token }
+          }
+        }
+
+        if (verdict.kind === 'reused' || verdict.kind === 'rotated_recently') {
           /* The whole family goes. See the module comment in `sessions.ts`:
            * one refresh is the most a stolen token can buy, and the theft
            * becomes visible because the real user is signed out. */
@@ -1379,18 +1434,25 @@ export function createAuthService(deps: AuthDeps) {
         if (verdict.kind !== 'valid') return { kind: verdict.kind }
 
         const nextId = newSessionId()
-        const refreshed = await signer.signRefreshToken({
-          sessionId: nextId,
-          familyId: verdict.session.familyId,
-          userId: user.id,
-          orgId: user.orgId,
-          branchId: user.branchId,
-        })
+        /* The successor's secret is derived from the presented one (see
+         * `tokens.ts`), and its expiry is the signer's own, whole-second `exp`
+         * — together they let the grace path above rebuild this exact token
+         * without it ever being stored. */
+        const refreshed = await signer.signRefreshToken(
+          {
+            sessionId: nextId,
+            familyId: verdict.session.familyId,
+            userId: user.id,
+            orgId: user.orgId,
+            branchId: user.branchId,
+          },
+          { secret: signer.deriveSuccessorSecret(claims.secret, nextId) },
+        )
         await createSession(tx, principal, {
           id: nextId,
           familyId: verdict.session.familyId,
           secretHash: refreshed.secretHash,
-          expiresAt: new Date(Date.now() + signer.refreshTokenTtlSeconds * 1000),
+          expiresAt: refreshed.expiresAt,
           userAgent: facts.userAgent ?? verdict.session.userAgent,
           ip: facts.ip ?? verdict.session.ip,
         })

@@ -207,6 +207,25 @@ describe('POST /auth/login', () => {
   })
 })
 
+/** Moves a rotated-out token's retirement a minute into the past.
+ *
+ *  Since DEF-003, the immediately previous token replayed within
+ *  `REFRESH_REUSE_GRACE_SECONDS` (default 10) of its rotation gets the same
+ *  successor back rather than revoking the family — that is what stops a
+ *  double page-load signing a real user out, and `refresh-grace.test.ts`
+ *  covers it. The tests below are about *genuine* reuse, a stolen copy
+ *  replayed later, so they place the replay outside the window instead of
+ *  weakening a single assertion. */
+async function outsideGraceWindow(refreshToken: string) {
+  const sid = (decodeJwt(refreshToken) as Record<string, string>).sid as string
+  await withAuthPlane(handle.db, (tx) =>
+    tx
+      .update(userSessions)
+      .set({ revokedAt: new Date(Date.now() - 60_000) })
+      .where(eq(userSessions.id, sid)),
+  )
+}
+
 describe('POST /auth/refresh — rotation and reuse detection', () => {
   it('rotates: the new token works and the presented one is spent', async () => {
     const first = (await login('owner@salisauto.sa')).json()
@@ -223,6 +242,7 @@ describe('POST /auth/refresh — rotation and reuse detection', () => {
   it('kills the whole family when a rotated-out token comes back', async () => {
     const first = (await login('owner@salisauto.sa')).json()
     const second = (await post('/auth/refresh', { refreshToken: first.refreshToken })).json()
+    await outsideGraceWindow(first.refreshToken)
 
     // The stolen copy of the first token, replayed after it was rotated out.
     const replay = await post('/auth/refresh', { refreshToken: first.refreshToken })
@@ -239,6 +259,7 @@ describe('POST /auth/refresh — rotation and reuse detection', () => {
   it('audits the reuse as a security event', async () => {
     const first = (await login('owner@salisauto.sa')).json()
     await post('/auth/refresh', { refreshToken: first.refreshToken })
+    await outsideGraceWindow(first.refreshToken)
     await post('/auth/refresh', { refreshToken: first.refreshToken })
 
     const rows = await withAuthPlane(handle.db, async (tx) =>
