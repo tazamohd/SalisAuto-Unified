@@ -18,6 +18,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  CREDIT_NOTE_STATUS_TRANSITIONS,
   APPOINTMENT_STATUS_TRANSITIONS,
   CRM_TASK_STATUS_TRANSITIONS,
   DECLINED_JOB_STATUS_TRANSITIONS,
@@ -78,6 +79,7 @@ import {
   payrollRunStatus,
   purchaseOrderStatus,
   requisitionStatus,
+  creditNoteStatus,
   type JobStage,
 } from '@salis/contract'
 import {
@@ -112,7 +114,13 @@ const CASES: readonly {
     key: 'invoice',
     table: INVOICE_STATUS_TRANSITIONS,
     states: invoiceStatus.options,
-    terminal: ['paid', 'cancelled'],
+    terminal: ['paid', 'cancelled', 'credited'],
+  },
+  {
+    key: 'creditNote',
+    table: CREDIT_NOTE_STATUS_TRANSITIONS,
+    states: creditNoteStatus.options,
+    terminal: ['issued', 'cancelled'],
   },
   {
     key: 'requisition',
