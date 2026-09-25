@@ -25,6 +25,51 @@
       "title": "Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository",
       "evidence": "docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
       "closeWhen": "The repository is private or the file is purged from every ref, GitHub Support has confirmed cached views and PR refs are cleared, the source database's affected credentials are reset, and the PDPL notification decision is recorded."
+    },
+    {
+      "id": "DEF-002",
+      "severity": "P1",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found after a reload (CustomerDetail, JobCardDetail, useJobStage, Customers search)",
+      "evidence": "app/src/data/useCollection.ts (page 1, pageSize 25); found by the live-API e2e lane (Batch 2 pack E)",
+      "closeWhen": "Detail screens fetch by id (useEntity / GET /:collection/:id) and search queries the server; a live e2e creates >25 records and opens the last one after a reload."
+    },
+    {
+      "id": "DEF-003",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Reloading while the on-mount /auth/refresh is in flight spends the rotating refresh token the client never stores; the next load trips reuse detection and shows Session Expired (two quick F5 presses)",
+      "evidence": "app/src/providers/SessionProvider.tsx (refresh on mount); server/src/auth/sessions.ts reuse detection; found by Batch 2 pack E",
+      "closeWhen": "Refresh is single-flight across loads (or a short reuse grace window for the immediately previous token) with a test reproducing the double reload."
+    },
+    {
+      "id": "DEF-004",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Estimate-approval OTP challenges are not bound to an estimate or purpose: a code issued for estimate A verifies estimate B for the same phone, and approval codes share the 'sms' channel with login codes",
+      "evidence": "server/src/auth/otp.ts verifyChallenge (phone + channel only); found by Batch 2 pack I",
+      "closeWhen": "Request returns a challengeId bound to (purpose, estimate id); verify requires and checks it; approval uses its own channel; tests cover cross-estimate and cross-purpose reuse."
+    },
+    {
+      "id": "DEF-005",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Seed writes chart_of_accounts with the main branch's branch_id under a branch-restricted policy, so a second-branch manager cannot see account 1100 and cannot issue invoices or take payments",
+      "evidence": "server/scripts/seed.ts; found by Batch 2 pack F",
+      "closeWhen": "Chart of accounts is org-level (branch_id null or no r_branch policy) and a branch-2 manager issues and settles an invoice in a test."
+    },
+    {
+      "id": "DEF-006",
+      "severity": "P3",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "The live e2e 'invoice is paid' assertion matches the always-rendered 'Paid' summary label, so it cannot fail on status",
+      "evidence": "app/e2e/live/invoice-paid.spec.ts vs InvoiceDetail.tsx SummaryRow; Batch 2 review finding",
+      "closeWhen": "The spec asserts the status badge / API status and is shown to fail against an unpaid invoice."
     }
   ]
 }
