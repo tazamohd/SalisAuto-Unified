@@ -71,6 +71,51 @@ const OBJECTIVES = [
   { id: 'OBJ-CONTROL', name: 'Keep financial control auditable', benefit: 'Approvals, segregation of duties, audit trail' },
 ]
 
+/** One measured answer to "how many screens are wired", from the registry
+ *  entries themselves rather than from the STATUS.json rollup.
+ *
+ *  The gap report used to read `statusTotals.mockOnly` as "screens still to
+ *  connect". That held while every unwired product screen carried MOCK_ONLY;
+ *  once build-registry.mjs split NO_BACKEND (honest gap state, no collection
+ *  yet) and CONTENT_ONLY (auth, public, identity and native-build pages that
+ *  read no collection by design) out of it, mockOnly fell to 0 while 241 of
+ *  435 screens were still unwired, and the report printed "connect the
+ *  remaining 0 screens" beside a table showing 194 of 435 wired. Both numbers
+ *  now come from one pass over one list.
+ *
+ *  The buckets are disjoint by construction in build-registry.mjs's flag pass:
+ *  MOCK_ONLY, NO_BACKEND and CONTENT_ONLY each need PRODUCT && rendered and are
+ *  mutually exclusive on contentSurface/noBackend; PLACEHOLDER needs PRODUCT &&
+ *  !rendered; REFERENCE_ONLY and EXTERNAL_DEPENDENCY are not PRODUCT. So they
+ *  add up to notWired exactly, and `unclassified` is non-zero only when the
+ *  registry grows a flag this function has not been taught — which the report
+ *  then says, rather than silently losing screens. */
+function screenWiring(screens) {
+  const has = (e, flag) => (e.flags ?? []).includes(flag)
+  const total = screens.length
+  const wired = screens.filter((e) => e.dataBacked).length
+  const unwired = screens.filter((e) => !e.dataBacked)
+  const n = (pred) => unwired.filter(pred).length
+  const w = {
+    total,
+    wired,
+    notWired: total - wired,
+    mockOnly: n((e) => has(e, 'MOCK_ONLY')),
+    noBackend: n((e) => has(e, 'NO_BACKEND')),
+    contentOnly: n((e) => has(e, 'CONTENT_ONLY')),
+    placeholder: n((e) => has(e, 'PLACEHOLDER')),
+    referenceOnly: n((e) => e.category === 'REFERENCE_ONLY'),
+    externalDependency: n((e) => e.category === 'EXTERNAL_DEPENDENCY'),
+  }
+  // toConnect is the real outstanding product work; byDesign reads no
+  // collection and never will. Keep them apart: "connect the remaining 241"
+  // would be as wrong as "connect the remaining 0".
+  w.toConnect = w.mockOnly + w.noBackend
+  w.byDesign = w.contentOnly + w.referenceOnly + w.externalDependency
+  w.unclassified = w.notWired - w.toConnect - w.byDesign - w.placeholder
+  return w
+}
+
 export function buildModel() {
   const { entities, unparsed } = extractEntities()
   const relationships = extractRelationships(entities)
@@ -165,6 +210,7 @@ export function buildModel() {
     screens,
     screenTotals: screenRegistry.totals ?? {},
     statusTotals: status.totals ?? {},
+    wiring: screenWiring(screens),
     goldenPaths,
     releaseGates,
     risks,
