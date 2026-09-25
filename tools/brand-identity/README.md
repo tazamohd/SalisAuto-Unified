@@ -1,0 +1,49 @@
+# Brand identity generators
+
+Regenerates every SALIS AUTO identity asset from code: logo system, app icons,
+colour/type/pattern foundations, stationery, print, signage, merch, social,
+digital, mockups and the brand book. Vector masters are committed in
+`docs/brand-kit/`; rendered output is ignored by git.
+
+## Requirements
+
+- Python 3.11 with `skia-pathops uharfbuzz fonttools cairosvg numpy pillow pypdf`
+- Node 22 with Playwright + Chromium (`PLAYWRIGHT_MODULES` can point at a global `node_modules/`)
+- Fonts installed locally (`BRAND_FONTS`, default `~/.fonts`): Inter, Montserrat,
+  Poppins, JetBrains Mono, Noto Sans Arabic (Google Fonts, OFL)
+
+## Logo system — `logo/`
+
+| Script | Output (`logo/kit/`) |
+|---|---|
+| `logo_geom.py` | Redrawn badge geometry. Traces, pads and letters are built on an orthogonal grid, sheared 12° by one affine transform, and outlined with Skia PathOps. Shear and offset were fitted to the approved artwork by raster overlap. |
+| `variants.py` | 73 SVG lockups × colourways (primary, compact, wordmark, icon, icon-simple, horizontal; EN/AR). |
+| `export.py` | PDF, EPS and PNG 1024/4096/8192 for every SVG. |
+| `icons.py` | iOS AppIcon set, Android adaptive/legacy/Play, PWA, favicons, social avatars. |
+| `sheets.py` | Swatch files (.ase/.gpl/.json/.css) and the seamless circuit-trace pattern. |
+
+## Identity templates — `templates/`
+
+Every asset is an exact-size HTML page. Print pieces are in mm with 3 mm bleed;
+digital pieces are in px. `render.mjs` produces vector PDF plus PNG
+(300 dpi print, lower for large format by viewing distance; 1× and @2× digital).
+All templates use the **original logo artwork untouched** (`assets/logo/`).
+
+```bash
+cd templates
+python3 build.py foundations stationery printing social mockups book   # writes html/ + manifest.json
+node render.mjs "$PWD/out"                                               # all ~500 assets
+node render.mjs "$PWD/out" "01_stationery"                               # or a subset (regex)
+```
+
+| Module | Assets |
+|---|---|
+| `foundations.py` | Colour palette, WCAG contrast matrix, typography, logo usage (A3) |
+| `stationery.py` | Business cards 90×50 / 85×55 (EN/AR, front/back), letterhead + continuation, envelopes DL/C5/C4, compliment slip, notepad, ID badge, company stamp, stickers, key tag, bilingual tax-invoice layout, folder, email signature |
+| `printing.py` | Posters A0–A4, flyers A5/A4, tri-fold brochure, roll-ups, X-banner, backdrop, shopfront fascia, blade sign, service-bay and wayfinding signs, door vinyl, vehicle decals, floor mat, merch print files |
+| `social.py` | Profiles for 12 platforms, 12 cover types with safe-area guides, 20 post subjects × 4 formats × EN/AR, highlight covers, IAB display ads, video graphics, presentation slides |
+| `mockups.py` | 12 presentation mockups built from the rendered assets |
+| `book.py` | Brand book pages (merge with `pypdf` into one PDF) |
+
+Placeholders in `[brackets]` (names, CR/VAT, quotes, statistics, dates) are
+intentional: nothing is invented, and every number must carry its baseline.

@@ -1,0 +1,20 @@
+[
+  {"id":"s1","kind":"card","card":"intro",
+   "ar":"مركز عمليات وكلاء SalisAuto — 54 وكيلاً، يقودهم ساهل.","en":"SalisAuto Agent Ops — 54 agents, led by SAHEL."},
+  {"id":"s2","kind":"ui","tab":"overview","lang":"en",
+   "ar":"مركز قيادة واحد لكل الوكلاء، حيّ ويتزامن.","en":"One command center for every agent — live and synced."},
+  {"id":"s3","kind":"ui","tab":"agents","lang":"en",
+   "ar":"54 وكيلاً عبر ستة مسارات: شغّلها، تحدّث معها، وتابعها.","en":"54 agents across six stacks: run them, chat with them, track them."},
+  {"id":"s4","kind":"ui","tab":"board","lang":"en",
+   "ar":"لوحة سحب وإفلات تُظهر حالة كل وكيل لحظياً.","en":"A drag-and-drop board showing every agent's status in real time."},
+  {"id":"s5","kind":"ui","tab":"lead","lang":"en","action":"leadchat",
+   "ar":"ساهل يخطّط ويفوّض المهام لأي وكيل نيابةً عنك.","en":"SAHEL plans and delegates tasks to any agent on your behalf."},
+  {"id":"s6","kind":"ui","tab":"channels","lang":"en","action":"compose",
+   "ar":"أدر حضورك الاجتماعي: صياغة وجدولة ونشر.","en":"Manage your social presence: draft, schedule and publish."},
+  {"id":"s7","kind":"ui","tab":"overview","lang":"ar",
+   "ar":"عربيّ أصيل بالكامل — من اليمين لليسار.","en":"Fully Arabic-native — right to left."},
+  {"id":"s8","kind":"card","card":"payoff",
+   "ar":"رافعة ومَنعة: فريق من 54 بتكلفة واحد.","en":"Leverage and moat: a 54-strong team at the cost of one."},
+  {"id":"s9","kind":"card","card":"outro",
+   "ar":"شركةٌ من شخصٍ واحد، تعمل كخمسين.","en":"A one-person company that operates like fifty."}
+]
