@@ -771,9 +771,16 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
     }),
   ])
 
+  /* The chart of accounts is the organisation's, not a branch's: one set of
+   * books, every branch posting into it. `branchId: null` overrides `base`,
+   * and migration 0034's `chart_of_accounts_org_level` CHECK refuses anything
+   * else. Stamped with the main branch (as it once was), r_branch hid account
+   * 1100 from a second-branch manager and they could not issue an invoice or
+   * take a payment (DEF-005). */
   await tx.insert(s.chartOfAccounts).values(
     T.ACCOUNTS_COA.map((a) =>
       row({
+        branchId: null,
         code: a.code,
         name: a.name,
         type: a.type,

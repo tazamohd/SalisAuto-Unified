@@ -2005,6 +2005,12 @@ export const otpChallenges = pgTable(
     attempts: integer('attempts').notNull().default(0),
     verifiedAt: timestamp('verified_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** What a bound challenge proves, and about which record (0034, DEF-004).
+     *  Both NULL for login, reset and invite rows; both set, and only set, on
+     *  `channel = 'approval'` rows — two CHECKs hold that. Not in the
+     *  application role's column UPDATE grant, so a binding cannot be moved. */
+    purpose: varchar('purpose', { length: 32 }),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }),
   },
   (t) => ({ byDestination: index('otp_destination_idx').on(t.destination, t.createdAt) }),
 )
