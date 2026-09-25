@@ -235,6 +235,155 @@ jobs:
       # cannot do without a browser. playwright.config.ts owns the webServer.
       - name: Axe sweep — ratcheted against the baseline
         run: npx playwright test e2e/a11y.spec.ts
+  # Every other browser job (e2e, golden, a11y) builds the app with no
+  # VITE_API_URL, so it runs on the in-memory fixture repository: a golden path
+  # there proves the screens navigate, not that anything is saved. This lane
+  # builds against a real API on a real database — migrated, seeded, running as
+  # salis_app so FORCE RLS applies — and its specs (app/e2e/live/) assert that
+  # what the UI writes is still there after a reload and from a fresh session:
+  # a customer, a vehicle + job card moved a stage, an invoice issued and paid.
+  #
+  # The browser never talks to the API's origin directly. Preview serves the
+  # production CSP (`connect-src 'self'`), so the app is built with a
+  # same-origin API base and preview proxies /api/ to the API
+  # (app/e2e/live/vite.live.config.ts). Nothing about the shipped policy is
+  # loosened to make the lane work.
+  #
+  # The rate limits are raised here only, on this API process: every browser
+  # request arrives through the proxy from 127.0.0.1, one `org:ip` bucket, and
+  # the specs sign in several times a minute. The server's defaults are
+  # untouched and the rest of CI still runs against them.
+  #
+  # NODE_ENV=test is set on the server steps only, never job-wide: seed and
+  # set-demo-passwords refuse production (so must this lane), and a job-wide
+  # non-production NODE_ENV would leak into `vite build` and ship React's
+  # development bundle to the browser under test.
+  live-e2e:
+    name: Live API end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: build
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_live
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # The same two-role arrangement as server-test: migrate.ts runs as the
+      # owner and creates salis_app from DATABASE_URL's credentials; the API
+      # runs as salis_app, which RLS applies to (index.ts refuses a superuser).
+      DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_live
+      DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_live
+      JWT_SECRET: ci-live-e2e-secret
+      # 127.0.0.1, not localhost: the API listens on IPv4 and Node may resolve
+      # localhost to ::1 first. The preview keeps localhost, and CORS_ORIGINS
+      # names it — the origin the proxied requests carry.
+      LIVE_API_URL: http://127.0.0.1:3101
+      LIVE_PREVIEW_PORT: '4273'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            packages/contract/package-lock.json
+            server/package-lock.json
+            app/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm ci
+        working-directory: server
+
+      - run: npm ci
+        working-directory: app
+
+      - name: Install Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Migrate
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/migrate.ts
+
+      - name: Seed
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed.ts
+
+      # seed.ts ships no password hashes; this gives every demo account the
+      # shared password from packages/contract/src/demo.ts, which the specs
+      # and verify-live-api read from the same file.
+      - name: Set demo passwords
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/set-demo-passwords.ts
+
+      # A background process outlives its step on the runner, the same pattern
+      # the e2e job's preview relies on.
+      - name: Start the API
+        working-directory: server
+        env:
+          NODE_ENV: test
+          PORT: '3101'
+          CORS_ORIGINS: http://localhost:4273
+          LOG_LEVEL: warn
+          RATE_LIMIT_MAX: '100000'
+          AUTH_RATE_LIMIT_PER_MINUTE: '1000'
+          LOGIN_RATE_LIMIT_PER_MINUTE: '1000'
+        run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
+
+      # wait-on is not an app dependency; a curl loop needs nothing installed.
+      - name: Wait for /health and /ready
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3101/health && curl -fsS http://127.0.0.1:3101/ready; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Verify the live API contract
+        working-directory: app
+        run: node scripts/verify-live-api.mjs http://127.0.0.1:3101/api/v1
+
+      # SALIS_E2E_LIVE (set by the script) swaps playwright.config.ts's
+      # webServer for the live build + proxied preview and its projects for
+      # `live` alone; the mock lane is untouched by it.
+      - name: Playwright — live project
+        working-directory: app
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+        run: npm run e2e:live -- --reporter=list,html
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-e2e-report
+          path: |
+            app/playwright-report
+            app/test-results
+            ${{ runner.temp }}/api.log
+          retention-days: 14
   server-typecheck:
     name: Server / Typecheck
     runs-on: ubuntu-latest
