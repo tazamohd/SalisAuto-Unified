@@ -215,6 +215,93 @@ jobs:
       # cannot do without a browser. playwright.config.ts owns the webServer.
       - name: Axe sweep — ratcheted against the baseline
         run: npx playwright test e2e/a11y.spec.ts
+
+  tablet:
+    # Every registered capability at eight tablet viewports — the four iPad
+    # portrait sizes and their landscape rotations — asserting no horizontal
+    # overflow, the shell the width implies, and hittable controls. Ratcheted
+    # on project-control/BASELINE.json (tabletOverflowRoutes), the same
+    # may-fall-never-rise convention the golden-path and axe jobs use.
+    #
+    # e2e/tablet.spec.ts was written for BLK-008 and nothing ever invoked it.
+    # `npm run smoke` covers four tablet routes, `npm run golden` runs only the
+    # files declaring a golden path, and the axe job names a11y.spec.ts
+    # explicitly — so the spec sat in the tree while "responsive" sat in the W4
+    # exit criteria. A gate written, reviewed, and wired to nothing.
+    #
+    # Sharded four ways because it is 3,497 tests. One runner at the CI worker
+    # count takes the better part of an hour, which is how a useful gate gets
+    # switched off; four shards put it alongside the other jobs at roughly a
+    # quarter of the wall clock, for the same total runner minutes.
+    #
+    # Pinned to one project, unlike the axe job. Every test in this spec opens
+    # its own context at an explicit tablet viewport, so the project's own
+    # viewport never applies and running both would execute the same 3,497
+    # assertions twice. `desktop` is simply the first project; the name says
+    # nothing about what the spec measures.
+    name: Tablet sweep (${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # No separate build or preview step: playwright.config.ts owns its own
+      # webServer and starts one on 4173. Starting a second here is how a run
+      # ends up testing the previous build.
+      - name: Tablet sweep — ratcheted against the baseline
+        run: npx playwright test e2e/tablet.spec.ts --project=desktop --shard=${{ matrix.shard }}/4
+
+  rtl-layout:
+    # The geometry half of RTL. `npm run audit-arabic` (in the build job) asks
+    # whether the words are Arabic; this asks whether the mirrored layout still
+    # fits, which is the half a translation pass cannot fix. 870 checks: every
+    # registered capability at desktop and phone.
+    #
+    # One runner, not sharded: it is 870 checks rather than the tablet sweep's
+    # 3,497, and it opens one context per check at a fixed viewport.
+    #
+    # Pinned to one project for the same reason as the tablet sweep — each test
+    # sets its own viewport, so running both projects would execute identical
+    # assertions twice.
+    name: RTL layout sweep
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # playwright.config.ts owns the webServer; a second one started here is
+      # how a run ends up testing the previous build.
+      - name: RTL layout — ratcheted against the baseline
+        run: npx playwright test e2e/rtl-layout.spec.ts --project=desktop
+
   server-typecheck:
     name: Server / Typecheck
     runs-on: ubuntu-latest
