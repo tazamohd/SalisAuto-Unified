@@ -43,6 +43,7 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 function def(key: 'partsNetworkQuotations' | 'partsNetworkOrders') {
   const found = collectionByKey(key)
@@ -91,6 +92,8 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       if (quotation.status !== 'pending') {
         throw ruleViolated(`Quotation ${quotation.code} is ${quotation.status} and cannot be accepted.`)
       }
+      /* The message above keeps its words; the table is the one rule. */
+      assertTransition('partsNetworkQuotation', quotation.status, 'accepted', { allowSame: false })
 
       const [req] = await tx
         .select()
@@ -103,6 +106,7 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       if (req.status === 'ordered' || req.status === 'closed' || req.status === 'cancelled') {
         throw ruleViolated(`Request ${req.code} is ${req.status} and is no longer being sourced.`)
       }
+      assertTransition('partsNetworkRequest', req.status, 'ordered')
 
       /* Default to what the request asked for; a caller may order fewer, never
        * more than the quoting member said they have. The quantity is the only
