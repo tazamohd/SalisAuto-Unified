@@ -5784,4 +5784,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Bay 3": "مسار الخدمة 3",
   "Bay 4": "مسار الخدمة 4",
   "Bay 5": "مسار الخدمة 5",
+  "Accepting places the order with this member and rejects every other quotation on the request.": "القبول يضع الطلب لدى هذا العضو ويرفض كل عرض سعر آخر على الطلب.",
+  "Approval is checked against your ceiling and the submitter, server-side. An approved amount cannot exceed the claim.": "يُتحقق من الاعتماد مقابل سقفك ومقدّم الطلب على جانب الخادم. لا يمكن أن يتجاوز المبلغ المعتمد قيمة المطالبة.",
+  "Each total below is summed by the server over your whole organization for the selected range, not from the page of rows shown here:": "كل إجمالي أدناه يجمعه الخادم على مستوى المنظمة بأكملها للنطاق المحدد، وليس من صفحة الصفوف المعروضة هنا:",
+  "Expense-side VAT is not tracked yet, so no net payable is shown — output VAT is not a filing figure on its own.": "ضريبة القيمة المضافة على جانب المصروفات غير متتبعة بعد، لذا لا يُعرض صافي مستحق — ضريبة المخرجات وحدها ليست رقم إقرار.",
+  "First-response time, resolution time and satisfaction are recorded nowhere yet: a ticket carries no reply timestamp and nothing rates one, so none of the three is shown. A thread is counted, not rendered — nothing validates the shape of its entries.": "زمن الاستجابة الأولى وزمن الحل ومستوى الرضا لا تُسجَّل في أي مكان بعد: لا تحمل التذكرة طابعًا زمنيًا للرد ولا يقيّمها شيء، لذا لا يُعرض أي من الثلاثة. تُحتسب المحادثة ولا تُعرض — ولا شيء يتحقق من شكل إدخالاتها.",
+  "Response time and satisfaction are not measured anywhere yet, and the token figure each conversation carries is a stored label rather than a number, so none of the three is totalled here.": "زمن الاستجابة ومستوى الرضا لا يُقاسان في أي مكان بعد، ورقم الرموز الذي تحمله كل محادثة هو وسم مخزَّن لا رقم، لذا لا يُجمَع أي من الثلاثة هنا.",
+  "You submitted this claim, so it needs a different approver. The server refuses an approval by the submitter.": "أنت من قدّم هذه المطالبة، لذا تحتاج إلى معتمِد آخر. يرفض الخادم اعتمادًا من مقدّم الطلب.",
 }
