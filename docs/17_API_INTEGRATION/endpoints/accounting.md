@@ -10,7 +10,7 @@
 
 # API — accounting
 
-**Status:** GENERATED · **Sources as of:** 2026-09-25 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-25 · 40 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,22 +20,24 @@
 | GET | `/api/v1/accounting/coa/export` | accounting:x | token | `chartOfAccounts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/expenses` | accounting:v | token | `expenses` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v | token | `expenses` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/accounting/expenses/:id/approve` | accounting:a | token | — | — | 2 | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e | token | — | — | — | `server/src/routes/expenses.ts` |
 | GET | `/api/v1/accounting/expenses/export` | accounting:x | token | `expenses` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries` | accounting:v | token | `journalEntries` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | token | `journalEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | token | `journalEntries` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | token | — | — | 1 | `server/src/routes/finance-reports.ts` |
-| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 3 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/bank-statements` | accounting:v | token | `bankStatements` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e | token | — | — | — | `server/src/routes/bank.ts` |
 | GET | `/api/v1/bank-statements/export` | accounting:x | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/equipment-warranties` | accounting:v | token | `equipmentWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/equipment-warranties` | accounting:c | token | `equipmentWarranties` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/equipment-warranties` | accounting:v | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/equipment-warranties` | accounting:c | token | `equipmentWarranties` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/equipment-warranties/:id` | accounting:d | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/equipment-warranties/:id` | accounting:v | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/equipment-warranties/:id` | accounting:e | token | `equipmentWarranties` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

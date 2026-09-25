@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 545,
-    "endpointsTotal": 545
+    "endpointsMapped": 553,
+    "endpointsTotal": 553
   },
   "capabilities": [
     {
@@ -525,8 +525,12 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 25,
+      "endpointCount": 31,
       "endpoints": [
+        "API-GET-CREDIT-NOTES-ID",
+        "API-POST-CREDIT-NOTES-ID-CANCEL",
+        "API-POST-CREDIT-NOTES-ID-ISSUE",
+        "API-POST-CREDIT-NOTES-ID-REFUND",
         "API-POST-ESTIMATES-ID-INVOICE",
         "API-INVOICELINES-GET-LIST",
         "API-INVOICELINES-GETID",
@@ -536,6 +540,8 @@
         "API-POST-INVOICES",
         "API-INVOICES-GETID",
         "API-PATCH-INVOICES-ID",
+        "API-GET-INVOICES-ID-CREDIT-NOTES",
+        "API-POST-INVOICES-ID-CREDIT-NOTES",
         "API-GET-INVOICES-ID-HISTORY",
         "API-POST-INVOICES-ID-ISSUE",
         "API-GET-INVOICES-ID-LINES",
@@ -592,7 +598,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 60,
+      "endpointCount": 62,
       "endpoints": [
         "API-CHARTOFACCOUNTS-GET-LIST",
         "API-CHARTOFACCOUNTS-GETID",
@@ -600,7 +606,9 @@
         "API-CHARTOFACCOUNTS-GETEXPORT",
         "API-EXPENSES-GET-LIST",
         "API-EXPENSES-GETID",
+        "API-POST-ACCOUNTING-EXPENSES-ID-APPROVE",
         "API-GET-ACCOUNTING-EXPENSES-ID-HISTORY",
+        "API-POST-ACCOUNTING-EXPENSES-ID-PAY",
         "API-EXPENSES-GETEXPORT",
         "API-JOURNALENTRIES-GET-LIST",
         "API-JOURNALENTRIES-GETID",
@@ -913,7 +921,7 @@
         "F-180",
         "F-230"
       ],
-      "dataBackedScreens": 13,
+      "dataBackedScreens": 12,
       "entities": [
         "campaigns",
         "leads",

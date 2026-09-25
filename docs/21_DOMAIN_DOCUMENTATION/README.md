@@ -19,6 +19,7 @@ One document per business domain, to a single standard.
 | [`ACCOUNTING.md`](ACCOUNTING.md) | generated |
 | [`AI.md`](AI.md) | generated |
 | [`BILLING.md`](BILLING.md) | generated |
+| [`CHART_OF_ACCOUNTS_MAPPING.md`](CHART_OF_ACCOUNTS_MAPPING.md) | authored |
 | [`CRM.md`](CRM.md) | generated |
 | [`CUSTOMERAPP.md`](CUSTOMERAPP.md) | generated |
 | [`CUSTOMERS.md`](CUSTOMERS.md) | generated |

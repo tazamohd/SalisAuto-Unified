@@ -14,29 +14,29 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 521 |
-| In the numbered architecture | 159 |
+| Documents in `docs/` | 527 |
+| In the numbered architecture | 165 |
 | In the pre-existing folders (classified, not yet migrated) | 362 |
 | Machine-generated from source | 125 |
-| Authored | 383 |
-| Substantive (> 1.2 kB) | 488 |
-| Thin — placeholder or stub | 33 |
+| Authored | 389 |
+| Substantive (> 1.2 kB) | 496 |
+| Thin — placeholder or stub | 31 |
 | Required documents present | 35 of 35 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 86 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 215 relationships |
-| API reference | the route files | 545 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 90 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 227 relationships |
+| API reference | the route files | 553 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 495 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 32 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 29 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 105 policies |
-| Test catalogue | the spec files | 285 suites |
+| Business rules | `packages/contract/src/rules/*.ts` | 40 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 31 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 116 policies |
+| Test catalogue | the spec files | 302 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
-| Capability map, requirements, traceability | all of the above | 173 requirements |
+| Capability map, requirements, traceability | all of the above | 180 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

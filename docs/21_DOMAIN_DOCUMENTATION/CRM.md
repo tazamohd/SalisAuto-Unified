@@ -95,8 +95,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/crm/segments/:id` | crm:v | generated | — | **0** |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | explicit | — | **0** |
 | GET | `/api/v1/crm/segments/export` | crm:x | generated | — | **0** |
-| GET | `/api/v1/crm/tasks` | crm:v | generated | — | 2 |
-| POST | `/api/v1/crm/tasks` | crm:c | generated | — | 2 |
+| GET | `/api/v1/crm/tasks` | crm:v | generated | — | 3 |
+| POST | `/api/v1/crm/tasks` | crm:c | generated | — | 3 |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:d | generated | — | **0** |
 | GET | `/api/v1/crm/tasks/:id` | crm:v | generated | — | **0** |
 | PATCH | `/api/v1/crm/tasks/:id` | crm:e | generated | — | **0** |
@@ -125,9 +125,19 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-### `crmTaskStatus` (crm)
+### `CRM_TASK_STATUS_TRANSITIONS` (crm)
 
-**State set only** — states: `todo`, `in_progress`, `done`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  todo --> in_progress
+  todo --> done
+  in_progress --> todo
+  in_progress --> done
+  done --> todo
+  done --> in_progress
+```
 
 
 ## Screens
@@ -141,7 +151,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerSegments | `/customer-segments` | app | yes | yes | yes | yes | verified | yes |
 | D-EmailMarketing | `/email-marketing` | app | yes | yes | yes | yes | verified | yes |
-| D-LeadDetail | `/lead-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-LeadDetail | `/lead-detail` | app | **mock** | yes | yes | yes | verified | yes |
 | D-LeadPipeline | `/lead-pipeline` | app | yes | yes | yes | yes | verified | yes |
 | D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
@@ -152,9 +162,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **3 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **44 of 57 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`crmTaskStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

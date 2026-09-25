@@ -23,7 +23,7 @@
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | token | `oemTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/subscription` | settings:v | token | — | — | 1 | `server/src/routes/subscription.ts` |
-| POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 1 | `server/src/routes/subscription.ts` |
+| POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |
 
 ## Query contract for generated collection routes
 

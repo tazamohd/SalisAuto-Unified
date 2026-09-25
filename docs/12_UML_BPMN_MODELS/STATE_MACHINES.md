@@ -12,9 +12,463 @@
 
 ## What is and is not declared
 
-29 lifecycles exist in the contract. **1 declares a machine-readable transition table**; the other 28 declare a set of states with no table of legal moves.
+31 lifecycles exist in the contract. **31 declares a machine-readable transition table**; the other 0 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
+
+## appointment — `APPOINTMENT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/appointment.ts` · 5 states, 10 legal transitions
+
+The appointment lifecycle (enforced by `checkTransition('appointment', …)` in `rules/transitions.ts`). A booking is `awaiting` or `confirmed` while it is open, and the two may swap freely. It ends one of three ways, each final: - `completed` — the booking was kept. Only `POST /appointments/:id/job-card` enters it, from either open state, because a kept booking is one with a job card behind it; a PATCH cannot set it (it is left out of the edit whitelist), so a booking is never closed with no work recorded; - `cancelled` and `no-show` — the booking was not kept; set by an edit. Nothing leaves a final state: a customer who rebooks gets a new appointment, so the history of the missed one survives. Creation is not a transition; a new booking starts where its create body says.
+
+```mermaid
+stateDiagram-v2
+  awaiting --> confirmed
+  awaiting --> cancelled
+  awaiting --> no_show
+  awaiting --> completed
+  confirmed --> awaiting
+  confirmed --> cancelled
+  confirmed --> no_show
+  confirmed --> completed
+  cancelled --> [*]
+  no_show --> [*]
+  completed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `awaiting` | `confirmed` |
+| `awaiting` | `cancelled` |
+| `awaiting` | `no-show` |
+| `awaiting` | `completed` |
+| `confirmed` | `awaiting` |
+| `confirmed` | `cancelled` |
+| `confirmed` | `no-show` |
+| `confirmed` | `completed` |
+| `completed` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `no-show`, `completed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## creditNote — `CREDIT_NOTE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/creditNote.ts` · 3 states, 4 legal transitions
+
+The credit-note lifecycle (enforced by `checkTransition('creditNote', …)` in `rules/transitions.ts`). - draft to issued is `POST /credit-notes/:id/issue`. The amounts are recomputed under the invoice row lock at that moment, the approval ceiling is applied, and the ledger reversal is posted in the same transaction. A draft reserves nothing: two drafts may each name the whole remaining quantity, and the second to issue is refused. - draft to cancelled is `POST /credit-notes/:id/cancel`. It touches neither the invoice nor the ledger, because a draft moved neither. - issued and cancelled are final. An issued credit note is a tax document and is never edited or withdrawn; a mistaken one is corrected by a new document. The refund state of an issued note lives in its money columns (`refundableHalalas`, `refundedHalalas`), not in its status, so paying a refund is not a transition.
+
+```mermaid
+stateDiagram-v2
+  draft --> issued
+  draft --> cancelled
+  issued --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `issued` |
+| `draft` | `cancelled` |
+| `issued` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `issued`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## crm — `CRM_TASK_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm.ts` · 3 states, 6 legal transitions
+
+The CRM task lifecycle (enforced by `checkTransition('crmTask', …)`). A to-do list, not a workflow: any state may move to any other, and reopening a done task is normal. The table is still declared so a status it does not recognise fails closed.
+
+```mermaid
+stateDiagram-v2
+  todo --> in_progress
+  todo --> done
+  in_progress --> todo
+  in_progress --> done
+  done --> todo
+  done --> in_progress
+```
+
+| From | To |
+| --- | --- |
+| `todo` | `in_progress` |
+| `todo` | `done` |
+| `in_progress` | `todo` |
+| `in_progress` | `done` |
+| `done` | `todo` |
+| `done` | `in_progress` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## declined-job — `DECLINED_JOB_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/declined-job.ts` · 7 states, 24 legal transitions
+
+The declined-job follow-up lifecycle (enforced by `checkTransition('declinedJob', …)` in `rules/transitions.ts`). `declined` is the birth state — only the estimate decline action enters it, so nothing moves back into it. The active follow-up states (`follow_up_scheduled`, `contacted`, `reconsidering`) move freely among themselves and on to a resolution. `approved_later` may fall back to `reconsidering` (a customer who changes their mind again). `permanently_declined` and `expired` are final.
+
+```mermaid
+stateDiagram-v2
+  declined --> follow_up_scheduled
+  declined --> contacted
+  declined --> reconsidering
+  declined --> approved_later
+  declined --> permanently_declined
+  declined --> expired
+  follow_up_scheduled --> contacted
+  follow_up_scheduled --> reconsidering
+  follow_up_scheduled --> approved_later
+  follow_up_scheduled --> permanently_declined
+  follow_up_scheduled --> expired
+  contacted --> follow_up_scheduled
+  contacted --> reconsidering
+  contacted --> approved_later
+  contacted --> permanently_declined
+  contacted --> expired
+  reconsidering --> follow_up_scheduled
+  reconsidering --> contacted
+  reconsidering --> approved_later
+  reconsidering --> permanently_declined
+  reconsidering --> expired
+  approved_later --> reconsidering
+  permanently_declined --> [*]
+  expired --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `declined` | `follow_up_scheduled` |
+| `declined` | `contacted` |
+| `declined` | `reconsidering` |
+| `declined` | `approved_later` |
+| `declined` | `permanently_declined` |
+| `declined` | `expired` |
+| `follow_up_scheduled` | `contacted` |
+| `follow_up_scheduled` | `reconsidering` |
+| `follow_up_scheduled` | `approved_later` |
+| `follow_up_scheduled` | `permanently_declined` |
+| `follow_up_scheduled` | `expired` |
+| `contacted` | `follow_up_scheduled` |
+| `contacted` | `reconsidering` |
+| `contacted` | `approved_later` |
+| `contacted` | `permanently_declined` |
+| `contacted` | `expired` |
+| `reconsidering` | `follow_up_scheduled` |
+| `reconsidering` | `contacted` |
+| `reconsidering` | `approved_later` |
+| `reconsidering` | `permanently_declined` |
+| `reconsidering` | `expired` |
+| `approved_later` | `reconsidering` |
+| `permanently_declined` | _terminal_ |
+| `expired` | _terminal_ |
+
+Terminal states: `permanently_declined`, `expired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## estimate — `ESTIMATE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/estimate.ts` · 5 states, 12 legal transitions
+
+The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined, but never approved directly: it is past the validity the customer was quoted. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.
+
+```mermaid
+stateDiagram-v2
+  draft --> sent
+  draft --> approved
+  draft --> rejected
+  draft --> expired
+  sent --> draft
+  sent --> approved
+  sent --> rejected
+  sent --> expired
+  expired --> draft
+  expired --> rejected
+  approved --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `sent` |
+| `draft` | `approved` |
+| `draft` | `rejected` |
+| `draft` | `expired` |
+| `sent` | `draft` |
+| `sent` | `approved` |
+| `sent` | `rejected` |
+| `sent` | `expired` |
+| `approved` | _terminal_ |
+| `rejected` | _terminal_ |
+| `expired` | `draft` |
+| `expired` | `rejected` |
+
+Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## fleet — `FLEET_CONTRACT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/fleet.ts` · 4 states, 9 legal transitions
+
+The fleet-contract lifecycle (enforced by `checkTransition('fleetContract', …)`, on the `contractStatus` column). `active` is entered only by `POST /fleets/:id/renew`, which moves the term forward and records the new value — a contract never becomes active again without a term to be active for. That is why an expired contract has a way out (renewal is exactly the cure for expiry) and why no state is final. An edit may flag a contract for renewal, suspend it, or record that it expired.
+
+```mermaid
+stateDiagram-v2
+  active --> renewal
+  active --> expired
+  active --> suspended
+  renewal --> active
+  renewal --> expired
+  renewal --> suspended
+  suspended --> active
+  suspended --> expired
+  expired --> active
+```
+
+| From | To |
+| --- | --- |
+| `active` | `renewal` |
+| `active` | `expired` |
+| `active` | `suspended` |
+| `renewal` | `active` |
+| `renewal` | `expired` |
+| `renewal` | `suspended` |
+| `suspended` | `active` |
+| `suspended` | `expired` |
+| `expired` | `active` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## hr — `EMPLOYMENT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 3 states, 5 legal transitions
+
+The employment lifecycle (enforced by `checkTransition('employment', …)`). An active employee may go on leave and come back, and either may be terminated. Termination is final: a rehire is a new employee record, so the first engagement's payroll and leave history stay attached to the person they were paid as.
+
+```mermaid
+stateDiagram-v2
+  active --> on_leave
+  active --> terminated
+  on_leave --> active
+  on_leave --> terminated
+  terminated --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `on_leave` |
+| `active` | `terminated` |
+| `on_leave` | `active` |
+| `on_leave` | `terminated` |
+| `terminated` | _terminal_ |
+
+Terminal states: `terminated`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## hr — `PAYROLL_RUN_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 2 states, 2 legal transitions
+
+The payroll-run lifecycle (§5b; enforced by `checkTransition('payrollRun', …)` in `rules/transitions.ts`). A draft run moves to posted only through `POST /payroll/runs/:id/post`, which freezes the totals from the lines. A posted run is never reopened.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+  posted --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `posted` |
+| `posted` | _terminal_ |
+
+Terminal states: `posted`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## hr — `TIMESHEET_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 3 states, 4 legal transitions
+
+The timesheet lifecycle (enforced by `checkTransition('timesheet', …)`). A submitted sheet is approved or rejected; a rejected one is corrected and resubmitted. Approval is final — the hours it approved are what payroll is prepared from. Approval is a plain edit today (no action route); the table is what stops an approved sheet being quietly reopened.
+
+```mermaid
+stateDiagram-v2
+  submitted --> approved
+  submitted --> rejected
+  rejected --> submitted
+  approved --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `submitted` | `approved` |
+| `submitted` | `rejected` |
+| `rejected` | `submitted` |
+| `approved` | _terminal_ |
+
+Terminal states: `approved`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## hr — `LEAVE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 3 states, 4 legal transitions
+
+The leave-request lifecycle (enforced by `checkTransition('leaveRequest', …)`). A request is born `submitted` (the writer sets it; the create body carries no status) and is decided exactly once, by `POST /leave-requests/:id/approve` or `/reject`, which record the approver for segregation of duties. Both decisions are final; nothing moves by edit.
+
+```mermaid
+stateDiagram-v2
+  submitted --> approved
+  submitted --> rejected
+  approved --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `submitted` | `approved` |
+| `submitted` | `rejected` |
+| `approved` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## inspection — `INSPECTION_MEDIA_STAGE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/inspection.ts` · 2 states, 2 legal transitions
+
+The inspection-media stage (`checkTransition('inspectionMediaStage', …)`). Fixed at upload: a photo is a before or an after photo and stays one, and `inspectionMediaUpdate` carries no stage. Declared with no moves so the registry says so, rather than listing it as an undeclared lifecycle.
+
+```mermaid
+stateDiagram-v2
+  before --> [*]
+  after --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `before` | _terminal_ |
+| `after` | _terminal_ |
+
+Terminal states: `before`, `after`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## insurance — `INSURANCE_POLICY_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/insurance.ts` · 3 states, 4 legal transitions
+
+The insurance-policy lifecycle (enforced by `checkTransition('insurancePolicy', …)` in `rules/transitions.ts`). No write route exists yet; any future one must call `assertTransition`. A lapsed or cancelled policy is final, and a renewal is a new policy.
+
+```mermaid
+stateDiagram-v2
+  active --> expired
+  active --> cancelled
+  expired --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `expired` |
+| `active` | `cancelled` |
+| `expired` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `expired`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## insurance — `INSURANCE_CLAIM_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/insurance.ts` · 5 states, 8 legal transitions
+
+The insurance-claim lifecycle (enforced by `checkTransition('insuranceClaim', …)` in `rules/transitions.ts`), matching `routes/insurance-claims.ts`: approve and reject act on a submitted claim or one under review; pay settles an approved claim. Nothing writes under_review yet (seed rows only). Rejected and paid are final.
+
+```mermaid
+stateDiagram-v2
+  submitted --> under_review
+  submitted --> approved
+  submitted --> rejected
+  under_review --> approved
+  under_review --> rejected
+  approved --> paid
+  rejected --> [*]
+  paid --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `submitted` | `under_review` |
+| `submitted` | `approved` |
+| `submitted` | `rejected` |
+| `under_review` | `approved` |
+| `under_review` | `rejected` |
+| `approved` | `paid` |
+| `rejected` | _terminal_ |
+| `paid` | _terminal_ |
+
+Terminal states: `rejected`, `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## invoice — `INVOICE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/invoice.ts` · 7 states, 15 legal transitions
+
+The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported` and `rejected`. Issue will then move draft to pending_clearance, and the clearance or reporting response will move it to cleared or reported (from which payments apply) or to rejected. That ZATCA `rejected` is a submission failure to be corrected and resubmitted; it is not a customer refusal and must not inherit terminal semantics by analogy with the estimate's `rejected`. Adding those enum members makes this Record fail to compile until their edges are declared here, which is intended.
+
+```mermaid
+stateDiagram-v2
+  draft --> unpaid
+  draft --> cancelled
+  unpaid --> partial
+  unpaid --> paid
+  unpaid --> overdue
+  unpaid --> credited
+  partial --> paid
+  partial --> overdue
+  partial --> credited
+  overdue --> partial
+  overdue --> paid
+  overdue --> credited
+  cancelled --> [*]
+  paid --> [*]
+  credited --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `unpaid` |
+| `draft` | `cancelled` |
+| `unpaid` | `partial` |
+| `unpaid` | `paid` |
+| `unpaid` | `overdue` |
+| `unpaid` | `credited` |
+| `partial` | `paid` |
+| `partial` | `overdue` |
+| `partial` | `credited` |
+| `overdue` | `partial` |
+| `overdue` | `paid` |
+| `overdue` | `credited` |
+| `paid` | _terminal_ |
+| `cancelled` | _terminal_ |
+| `credited` | _terminal_ |
+
+Terminal states: `cancelled`, `paid`, `credited`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## jobCard — `JOB_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/jobCard.ts` · 5 states, 5 legal transitions
+
+The job board status (enforced by `checkTransition('jobStatus', …)`). Not a lifecycle of its own: it is the projection of the stage machine below through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves only when the stage does (`POST /jobs/:id/transition`). The update schema carries no status, and a consistency test proves every stage edge projects onto an edge here. `delivered` is final. Nothing writes `cancelled` today; it is declared final so a cancelled job is never revived.
+
+```mermaid
+stateDiagram-v2
+  pending --> in_progress
+  in_progress --> completed
+  completed --> delivered
+  delivered --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `in_progress` |
+| `in_progress` | `completed` |
+| `completed` | `delivered` |
+| `delivered` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `delivered`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## jobCard — `JOB_STAGE_TRANSITIONS`
 
@@ -51,228 +505,403 @@ stateDiagram-v2
 
 Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## loan — `LOAN_CONTRACT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/loan.ts` · 4 states, 6 legal transitions
+
+The loan-contract lifecycle (enforced by `checkTransition('loanContract', …)` in `rules/transitions.ts`). No write route exists yet; any future one must call `assertTransition`. Deliberately conservative: a defaulted contract may still be settled, but there is no cure path from defaulted back to active until a route and a test exist for one. Settled and cancelled are final.
+
+```mermaid
+stateDiagram-v2
+  active --> settled
+  active --> defaulted
+  active --> cancelled
+  defaulted --> settled
+  settled --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `settled` |
+| `active` | `defaulted` |
+| `active` | `cancelled` |
+| `settled` | _terminal_ |
+| `defaulted` | `settled` |
+| `cancelled` | _terminal_ |
+
+Terminal states: `settled`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## loan — `LOAN_REPAYMENT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/loan.ts` · 3 states, 4 legal transitions
+
+The loan-repayment lifecycle (enforced by `checkTransition('loanRepayment', …)` in `rules/transitions.ts`). No write route exists yet; any future one must call `assertTransition`. An instalment falls due, may go overdue, and is paid; a paid instalment is final.
+
+```mermaid
+stateDiagram-v2
+  due --> paid
+  due --> overdue
+  overdue --> paid
+  paid --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `due` | `paid` |
+| `due` | `overdue` |
+| `paid` | _terminal_ |
+| `overdue` | `paid` |
+
+Terminal states: `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## parts-network — `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 3 states, 4 legal transitions
+
+The network-member lifecycle (enforced by `checkTransition('partsNetworkMember', …)` in `rules/transitions.ts`). A directory status. A `pending` member is activated or suspended; an active one may be suspended and a suspended one reinstated. Nothing goes back to `pending` — once the workshop has decided about a member, "not yet decided" is no longer true. No state is final, but every state is declared, so a status the table does not recognise fails closed.
+
+```mermaid
+stateDiagram-v2
+  pending --> active
+  pending --> suspended
+  active --> suspended
+  suspended --> active
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `active` |
+| `pending` | `suspended` |
+| `active` | `suspended` |
+| `suspended` | `active` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## parts-network — `PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 5 states, 10 legal transitions
+
+The network-request lifecycle (enforced by `checkTransition('partsNetworkRequest', …)`). `quoted` and `ordered` are entered only by what they describe: the first quotation arriving (the quotation writer) and a quotation being accepted (`POST /parts-network/quotations/:id/accept`, which also raises the order). Neither is in the edit whitelist, so a PATCH cannot mark a request ordered with no order behind it. An edit may cancel an open or quoted request and close an ordered one — the actions the Parts Network screen offers. `closed` and `cancelled` are final: a need that comes back is a new request, so the quotations the closed one gathered stay attached to it.
+
+```mermaid
+stateDiagram-v2
+  open --> quoted
+  open --> ordered
+  open --> closed
+  open --> cancelled
+  quoted --> ordered
+  quoted --> closed
+  quoted --> cancelled
+  ordered --> closed
+  closed --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `open` | `quoted` |
+| `open` | `ordered` |
+| `open` | `closed` |
+| `open` | `cancelled` |
+| `quoted` | `ordered` |
+| `quoted` | `closed` |
+| `quoted` | `cancelled` |
+| `ordered` | `closed` |
+| `closed` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `closed`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## parts-network — `PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 4 states, 6 legal transitions
+
+The quotation lifecycle (enforced by `checkTransition('partsNetworkQuotation', …)`). A quotation is born `pending` and leaves it exactly once. `accepted` is entered only by the accept action, which rejects the siblings and raises the order in the same transaction; `rejected` and `withdrawn` are edits (the edit whitelist mirrors `partsNetworkQuotationUpdate`). All three are final, so an accepted quotation — one an order was raised against — can no longer be edited to rejected.
+
+```mermaid
+stateDiagram-v2
+  pending --> accepted
+  pending --> rejected
+  pending --> withdrawn
+  accepted --> [*]
+  rejected --> [*]
+  withdrawn --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `accepted` |
+| `pending` | `rejected` |
+| `pending` | `withdrawn` |
+| `accepted` | _terminal_ |
+| `rejected` | _terminal_ |
+| `withdrawn` | _terminal_ |
+
+Terminal states: `accepted`, `rejected`, `withdrawn`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## parts-network — `PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 4 states, 7 legal transitions
+
+The network-order lifecycle (enforced by `checkTransition('partsNetworkOrder', …)`). An order is born `placed` by the accept action. It may ship and then be received, be received directly (a counter collection), or be cancelled until it arrives. `received` and `cancelled` are final.
+
+```mermaid
+stateDiagram-v2
+  placed --> shipped
+  placed --> received
+  placed --> cancelled
+  shipped --> received
+  shipped --> cancelled
+  received --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `placed` | `shipped` |
+| `placed` | `received` |
+| `placed` | `cancelled` |
+| `shipped` | `received` |
+| `shipped` | `cancelled` |
+| `received` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `received`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## procurement — `SUPPLIER_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/procurement.ts` · 2 states, 2 legal transitions
+
+The supplier lifecycle (enforced by `checkTransition('supplier', …)`). A directory status, not a workflow: a supplier is switched off and on again as the relationship changes, so neither state is final. The table still names both, so a stored status it does not recognise (a legacy import) fails closed rather than being edited around.
+
+```mermaid
+stateDiagram-v2
+  active --> inactive
+  inactive --> active
+```
+
+| From | To |
+| --- | --- |
+| `active` | `inactive` |
+| `inactive` | `active` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## procurement — `REQUISITION_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/procurement.ts` · 5 states, 7 legal transitions
+
+The requisition lifecycle (F-022; enforced by `checkTransition('requisition', …)` in `rules/transitions.ts`). Every move is a named action; the requisition PATCH carries no status. Submit takes a draft to submitted. Approve takes a submitted requisition to approved, behind the procurement ceiling and segregation of duties. Reject (with a reason) takes a draft or a submitted one to rejected. Raising a purchase order from an approved requisition marks it ordered, so it cannot be raised twice. Rejected and ordered are final.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  draft --> rejected
+  submitted --> approved
+  submitted --> rejected
+  approved --> ordered
+  rejected --> [*]
+  ordered --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `draft` | `rejected` |
+| `submitted` | `approved` |
+| `submitted` | `rejected` |
+| `approved` | `ordered` |
+| `rejected` | _terminal_ |
+| `ordered` | _terminal_ |
+
+Terminal states: `rejected`, `ordered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## procurement — `PURCHASE_ORDER_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/procurement.ts` · 6 states, 9 legal transitions
+
+The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes sent or closed yet; both are declared so the lifecycle is complete, and closed is the only final state.
+
+```mermaid
+stateDiagram-v2
+  draft --> approved
+  approved --> sent
+  approved --> receiving
+  approved --> received
+  sent --> receiving
+  sent --> received
+  receiving --> received
+  received --> closed
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `approved` |
+| `approved` | `sent` |
+| `approved` | `receiving` |
+| `approved` | `received` |
+| `sent` | `receiving` |
+| `sent` | `received` |
+| `receiving` | `received` |
+| `received` | `closed` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## subscription — `SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/subscription.ts` · 3 states, 4 legal transitions
+
+The subscription-request lifecycle (enforced by `checkTransition('subscriptionRequest', …)` in `rules/transitions.ts`). A request is filed `pending` and decided once by the platform. No write path decides it today; the platform review endpoint, when it is built, must call `assertTransition('subscriptionRequest', …)` rather than re-derive this. Both decisions are final: a tenant who wants a different plan files a new request.
+
+```mermaid
+stateDiagram-v2
+  pending --> approved
+  pending --> rejected
+  approved --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `approved` |
+| `pending` | `rejected` |
+| `approved` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## training — `TRAINING_COURSE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/training.ts` · 3 states, 5 legal transitions
+
+The course lifecycle (enforced by `checkTransition('trainingCourse', …)`). A catalogue status, so nothing is final: a draft is published (`active`), a published course may be taken back to draft or retired (`archived`), and a retired one may be published again — the Training screen's Publish button — or taken back to draft. The one refusal is retiring a draft: a course that was never published is deleted, not archived, so `archivedAt` always means "was in the catalogue and was withdrawn".
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  active --> draft
+  active --> archived
+  archived --> active
+  archived --> draft
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `active` |
+| `active` | `draft` |
+| `active` | `archived` |
+| `archived` | `active` |
+| `archived` | `draft` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## training — `TRAINING_ENROLMENT_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/training.ts` · 4 states, 7 legal transitions
+
+The enrolment lifecycle (enforced by `checkTransition('trainingEnrolment', …)`). Enrolled, in progress and completed move forward; any of them may be withdrawn, completed included (a completion recorded in error is withdrawn rather than rewritten). `withdrawn` is final. Re-enrolling a withdrawn employee on the same course means deleting the withdrawn row first: the enrolment writer's duplicate check counts withdrawn rows, so a second enrolment beside one is a 409, and a withdrawn row cannot be revived.
+
+```mermaid
+stateDiagram-v2
+  enrolled --> in_progress
+  enrolled --> completed
+  enrolled --> withdrawn
+  in_progress --> completed
+  in_progress --> withdrawn
+  completed --> withdrawn
+  withdrawn --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `enrolled` | `in_progress` |
+| `enrolled` | `completed` |
+| `enrolled` | `withdrawn` |
+| `in_progress` | `completed` |
+| `in_progress` | `withdrawn` |
+| `completed` | `withdrawn` |
+| `withdrawn` | _terminal_ |
+
+Terminal states: `withdrawn`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## vehicle — `VEHICLE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/vehicle.ts` · 3 states, 6 legal transitions
+
+The vehicle lifecycle (enforced by `checkTransition('vehicle', …)`). A directory status: a car is on the road, in for service, or no longer serviced here, and any may become any other. The table is declared so a status it does not recognise fails closed.
+
+```mermaid
+stateDiagram-v2
+  active --> service
+  active --> inactive
+  service --> active
+  service --> inactive
+  inactive --> active
+  inactive --> service
+```
+
+| From | To |
+| --- | --- |
+| `active` | `service` |
+| `active` | `inactive` |
+| `service` | `active` |
+| `service` | `inactive` |
+| `inactive` | `active` |
+| `inactive` | `service` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## warehouse — `WAREHOUSE_ZONE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/warehouse.ts` · 3 states, 5 legal transitions
+
+The zone lifecycle (enforced by `checkTransition('warehouseZone', …)`). A zone goes out of service (`maintenance`) and comes back, or is closed. `closed` is final: a bay that is reopened is a new zone, so the history of what was put away in the closed one is not rewritten.
+
+```mermaid
+stateDiagram-v2
+  active --> maintenance
+  active --> closed
+  maintenance --> active
+  maintenance --> closed
+  closed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `maintenance` |
+| `active` | `closed` |
+| `maintenance` | `active` |
+| `maintenance` | `closed` |
+| `closed` | _terminal_ |
+
+Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## warranty — `WARRANTY_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/warranty.ts` · 3 states, 5 legal transitions
+
+The warranty lifecycle (enforced by `checkTransition('warranty', …)`). An active warranty is claimed against or lapses. A claim may be withdrawn, which returns the warranty to active (and clears `claimedAt`). `expired` is final: cover that has run out is not reinstated by an edit.
+
+```mermaid
+stateDiagram-v2
+  active --> claimed
+  active --> expired
+  claimed --> active
+  claimed --> expired
+  expired --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `claimed` |
+| `active` | `expired` |
+| `claimed` | `active` |
+| `claimed` | `expired` |
+| `expired` | _terminal_ |
+
+Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## Lifecycles with states but no declared transition table
-
-### appointment — `appointmentStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/appointment.ts`
-
-States: `confirmed` · `awaiting` · `no-show` · `cancelled` · `completed`
-
-Guarded by: `overlaps` (packages/contract/src/rules/workshop.ts).
-
-### crm — `crmTaskStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/crm.ts`
-
-States: `todo` · `in_progress` · `done`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### declined-job — `declinedJobStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/declined-job.ts`
-
-States: `declined` · `follow_up_scheduled` · `contacted` · `reconsidering` · `approved_later` · `permanently_declined` · `expired`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### estimate — `estimateStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/estimate.ts`
-
-States: `draft` · `sent` · `approved` · `rejected` · `expired`
-
-Guarded by: `requisitionEstimatedTotalHalalas` (packages/contract/src/rules/procurement.ts), `checkEstimateFresh` (packages/contract/src/rules/workshop.ts).
-
-### fleet — `fleetContractStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/fleet.ts`
-
-States: `active` · `renewal` · `expired` · `suspended`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### hr — `employmentStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/hr.ts`
-
-States: `active` · `on_leave` · `terminated`
-
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `quantityToMilli` (packages/contract/src/rules/money.ts).
-
-### hr — `payrollRunStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/hr.ts`
-
-States: `draft` · `posted`
-
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `quantityToMilli` (packages/contract/src/rules/money.ts).
-
-### hr — `timesheetStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/hr.ts`
-
-States: `submitted` · `approved` · `rejected`
-
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `quantityToMilli` (packages/contract/src/rules/money.ts).
-
-### inspection — `inspectionMediaStage`
-
-**STATE SET ONLY** · `packages/contract/src/entities/inspection.ts`
-
-States: `before` · `after`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### insurance — `insurancePolicyStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
-
-States: `active` · `expired` · `cancelled`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### insurance — `insuranceClaimStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/insurance.ts`
-
-States: `submitted` · `under_review` · `approved` · `rejected` · `paid`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### invoice — `invoiceStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/invoice.ts`
-
-States: `draft` · `unpaid` · `partial` · `paid` · `overdue` · `cancelled`
-
-Guarded by: `checkPayment` (packages/contract/src/rules/money.ts), `computeInvoiceTotals` (packages/contract/src/rules/money.ts), `lineAmountHalalas` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts).
-
-### jobCard — `jobStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/jobCard.ts`
-
-States: `pending` · `in_progress` · `completed` · `delivered` · `cancelled`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### loan — `loanContractStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/loan.ts`
-
-States: `active` · `settled` · `defaulted` · `cancelled`
-
-Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `roundHalfUp` (packages/contract/src/rules/money.ts).
-
-### loan — `loanRepaymentStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/loan.ts`
-
-States: `due` · `paid` · `overdue`
-
-Guarded by: `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `roundHalfUp` (packages/contract/src/rules/money.ts).
-
-### parts-network — `partsNetworkMemberStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/parts-network.ts`
-
-States: `active` · `pending` · `suspended`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### parts-network — `partsNetworkRequestStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/parts-network.ts`
-
-States: `open` · `quoted` · `ordered` · `closed` · `cancelled`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### parts-network — `partsNetworkQuotationStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/parts-network.ts`
-
-States: `pending` · `accepted` · `rejected` · `withdrawn`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### parts-network — `partsNetworkOrderStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/parts-network.ts`
-
-States: `placed` · `shipped` · `received` · `cancelled`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### procurement — `supplierStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/procurement.ts`
-
-States: `active` · `inactive`
-
-Guarded by: `checkPurchaseOrderApprovable` (packages/contract/src/rules/procurement.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `purchaseOrderTotals` (packages/contract/src/rules/procurement.ts), `requisitionEstimatedTotalHalalas` (packages/contract/src/rules/procurement.ts).
-
-### procurement — `requisitionStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/procurement.ts`
-
-States: `draft` · `submitted` · `approved` · `rejected` · `ordered`
-
-Guarded by: `checkPurchaseOrderApprovable` (packages/contract/src/rules/procurement.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `purchaseOrderTotals` (packages/contract/src/rules/procurement.ts), `requisitionEstimatedTotalHalalas` (packages/contract/src/rules/procurement.ts).
-
-### procurement — `purchaseOrderStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/procurement.ts`
-
-States: `draft` · `approved` · `sent` · `receiving` · `received` · `closed`
-
-Guarded by: `checkPurchaseOrderApprovable` (packages/contract/src/rules/procurement.ts), `checkReceive` (packages/contract/src/rules/procurement.ts), `purchaseOrderTotals` (packages/contract/src/rules/procurement.ts), `requisitionEstimatedTotalHalalas` (packages/contract/src/rules/procurement.ts).
-
-### subscription — `subscriptionRequestStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/subscription.ts`
-
-States: `pending` · `approved` · `rejected`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### training — `trainingCourseStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/training.ts`
-
-States: `draft` · `active` · `archived`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### training — `trainingEnrolmentStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/training.ts`
-
-States: `enrolled` · `in_progress` · `completed` · `withdrawn`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### vehicle — `vehicleStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/vehicle.ts`
-
-States: `active` · `service` · `inactive`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### warehouse — `warehouseZoneStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/warehouse.ts`
-
-States: `active` · `maintenance` · `closed`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
-
-### warranty — `warrantyStatus`
-
-**STATE SET ONLY** · `packages/contract/src/entities/warranty.ts`
-
-States: `active` · `claimed` · `expired`
-
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.

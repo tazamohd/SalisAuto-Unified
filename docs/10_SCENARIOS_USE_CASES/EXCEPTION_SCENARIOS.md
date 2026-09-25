@@ -11,7 +11,7 @@
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-16 guards, each returning a named failure with a message intended for the user.
+18 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -22,15 +22,17 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | "Receiving more than was ordered needs an approval." | `packages/contract/src/rules/inventory.ts` |
 | SCN-INVENTORY-checkReservation | `Reserved ≤ Available`. | "Cannot reserve more than is on hand." | `packages/contract/src/rules/inventory.ts` |
 | SCN-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | "Cannot release more than is reserved." | `packages/contract/src/rules/inventory.ts` |
+| SCN-MONEY-checkCreditQuantity | A requested credit quantity against one invoice line: positive, and at most what is left after the credit notes already issued. Compared in integer thousandths, so `0.1 + 0.2` is never "more than 0.3". The failure names `lines.<index>.qty`, the field in the request body. | "A credited quantity must be greater than zero." / "${what} has already been credited in full." / "${what} has ${milliToText(remaining)} left to credit; ${milliToText(requested)} was requested." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | "A journal entry needs at least two lines." / "Journal entry debits must equal credits." | `packages/contract/src/rules/money.ts` |
-| SCN-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | "A cancelled invoice cannot take a payment." / "An invoice must be issued before it can take a payment." / "A payment must be greater than zero." / "A payment cannot exceed the outstanding balance." | `packages/contract/src/rules/money.ts` |
-| SCN-MONEY-checkRefund | `Refund ≤ amount collected`. | "A refund cannot exceed the amount collected." | `packages/contract/src/rules/money.ts` |
+| SCN-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | "A cancelled invoice cannot take a payment." / "A fully credited invoice cannot take a payment." / "An invoice must be issued before it can take a payment." / "A payment must be greater than zero." | `packages/contract/src/rules/money.ts` |
+| SCN-MONEY-checkRefund | `Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`. | "A refund cannot exceed the amount collected." | `packages/contract/src/rules/money.ts` |
 | SCN-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | "This purchase order is already approved." / "A ${status} purchase order can no longer be approved." | `packages/contract/src/rules/procurement.ts` |
 | SCN-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | "Receive a positive whole number of units." / "Receiving ${incomingQty} takes this line to ${after} of ${orderedQty} ordered — ${" | `packages/contract/src/rules/procurement.ts` |
+| SCN-TRANSITIONS-checkTransition | The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table. | "string): RuleFailure => ({" | `packages/contract/src/rules/transitions.ts` |
 | SCN-WORKSHOP-checkBayFree | `checkBayFree` | "${candidate.bay} is already booked for that time." | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkEstimateFresh | An expired estimate cannot be approved. | "This estimate has expired and cannot be approved." | `packages/contract/src/rules/workshop.ts` |
 | SCN-WORKSHOP-checkInvoiceable | A completed job card is required before invoicing. | "A job must reach delivery before it can be invoiced." | `packages/contract/src/rules/workshop.ts` |
-| SCN-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. | "The job is already at ${to}." / "A job at ${from} cannot move to ${to}." | `packages/contract/src/rules/workshop.ts` |
+| SCN-WORKSHOP-checkStageTransition | A stage gate cannot be skipped. The table is consulted through the shared lifecycle framework (`rules/transitions.ts`), but the job keeps its own sentences and its `to` field: `POST /jobs/:id/transition` and the app's workshop screens pin these exact messages, and routing them through `checkTransition` would append " closed is final." to the closed case. | "The job is already at ${to}." / "A job at ${from} cannot move to ${to}." | `packages/contract/src/rules/workshop.ts` |
 
 ## Authorization refusals
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -11,9 +11,9 @@
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 0,
+    "mockOnly": 1,
     "noBackend": 115,
-    "dataBacked": 194,
+    "dataBacked": 193,
     "e2eCovered": 435,
     "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 172,
+    "crudRead": 171,
     "crudUpdate": 39,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -4474,7 +4474,6 @@
       "dataBacked": true,
       "dataSource": [
         "customers",
-        "fleets",
         "vehicles"
       ],
       "crud": {
@@ -6133,13 +6132,11 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "leads"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": false
       },
@@ -6164,7 +6161,8 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING"
+        "TABLET_MISSING",
+        "MOCK_ONLY"
       ]
     },
     {
@@ -12810,8 +12808,7 @@
       "dataBacked": true,
       "dataSource": [
         "invoiceLines",
-        "invoices",
-        "jobs"
+        "invoices"
       ],
       "crud": {
         "create": false,

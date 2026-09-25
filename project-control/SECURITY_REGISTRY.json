@@ -20,6 +20,9 @@
       "canned_jobs",
       "chart_of_accounts",
       "conversations",
+      "credit_note_lines",
+      "credit_note_refunds",
+      "credit_notes",
       "crm_tasks",
       "customer_feedback",
       "customers",
@@ -57,6 +60,7 @@
       "leave_requests",
       "loan_contracts",
       "loan_repayments",
+      "login_throttle",
       "notifications",
       "obd_devices",
       "obd_dtc_readings",
@@ -104,6 +108,9 @@
       "canned_jobs",
       "chart_of_accounts",
       "conversations",
+      "credit_note_lines",
+      "credit_note_refunds",
+      "credit_notes",
       "crm_tasks",
       "customer_feedback",
       "customers",
@@ -141,6 +148,7 @@
       "leave_requests",
       "loan_contracts",
       "loan_repayments",
+      "login_throttle",
       "notifications",
       "obd_devices",
       "obd_dtc_readings",
@@ -1121,6 +1129,105 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0029_document_sequences.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "credit_notes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "credit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "credit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "credit_note_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "credit_note_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "credit_note_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "credit_note_refunds",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "credit_note_refunds",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "credit_note_refunds",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "p_platform",
+        "appliesTo": "login_throttle",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0033_login_throttle.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "login_throttle",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0033_login_throttle.sql"
       }
     ],
     "triggers": [
@@ -1388,6 +1495,24 @@
         "table": "document_sequences",
         "function": "document_sequences_no_delete",
         "file": "server/drizzle/0029_document_sequences.sql"
+      },
+      {
+        "name": "credit_notes_bump_version",
+        "table": "credit_notes",
+        "function": "bump_version",
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "credit_note_lines_bump_version",
+        "table": "credit_note_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "credit_note_refunds_bump_version",
+        "table": "credit_note_refunds",
+        "function": "bump_version",
+        "file": "server/drizzle/0032_credit_notes.sql"
       }
     ],
     "contextFunctions": [
@@ -1397,9 +1522,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 81,
-      "rlsEnabled": 82,
-      "forced": 82,
+      "tenantScopedTables": 84,
+      "rlsEnabled": 86,
+      "forced": 86,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1435,7 +1560,10 @@
       "server/drizzle/0028_dashboard_widget_prefs.sql",
       "server/drizzle/0029_document_sequences.sql",
       "server/drizzle/0030_line_quantity_numeric.sql",
-      "server/drizzle/0031_ledger_invariants.sql"
+      "server/drizzle/0031_ledger_invariants.sql",
+      "server/drizzle/0032_credit_notes.sql",
+      "server/drizzle/0033_login_throttle.sql",
+      "server/drizzle/0034_org_coa_and_bound_otp.sql"
     ]
   },
   "authenticationSurface": [

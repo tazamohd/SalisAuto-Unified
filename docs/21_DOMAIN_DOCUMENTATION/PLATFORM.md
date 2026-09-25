@@ -106,8 +106,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | **0** |
 | GET | `/api/v1/organization` | — | explicit | — | 2 |
-| GET | `/api/v1/parts-network/members` | network:v | generated | — | 1 |
-| POST | `/api/v1/parts-network/members` | network:c | generated | — | 1 |
+| GET | `/api/v1/parts-network/members` | network:v | generated | — | 2 |
+| POST | `/api/v1/parts-network/members` | network:c | generated | — | 2 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/members/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/members/:id` | network:e | generated | — | **0** |
@@ -115,8 +115,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/members/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/members/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/members/export` | network:x | generated | — | **0** |
-| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 4 |
-| POST | `/api/v1/parts-network/orders` | network:c | generated | — | 4 |
+| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 5 |
+| POST | `/api/v1/parts-network/orders` | network:c | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/orders/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/orders/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/orders/:id` | network:e | generated | — | **0** |
@@ -124,8 +124,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/orders/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/orders/export` | network:x | generated | — | **0** |
-| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 4 |
-| POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 4 |
+| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 5 |
+| POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/quotations/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/quotations/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/quotations/:id` | network:e | generated | — | **0** |
@@ -134,8 +134,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/quotations/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/quotations/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/quotations/export` | network:x | generated | — | **0** |
-| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 4 |
-| POST | `/api/v1/parts-network/requests` | network:c | generated | — | 4 |
+| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 5 |
+| POST | `/api/v1/parts-network/requests` | network:c | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/requests/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/requests/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/requests/:id` | network:e | generated | — | **0** |
@@ -146,8 +146,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 1 |
-| GET | `/health` | — | explicit | — | 2 |
+| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
+| GET | `/health` | — | explicit | — | 3 |
 | GET | `/ready` | — | explicit | — | 1 |
 
 ## Business rules

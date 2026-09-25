@@ -14,7 +14,12 @@ ADRs for the decisions the code actually reflects.
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+| Document | Kind |
+| --- | --- |
+| [`ADR_009_FOREIGN_KEY_POSITION.md`](ADR_009_FOREIGN_KEY_POSITION.md) | authored |
+| [`ADR_010_PLATFORM_TABLES_OUTSIDE_TENANT_RLS.md`](ADR_010_PLATFORM_TABLES_OUTSIDE_TENANT_RLS.md) | authored |
+| [`ADR_011_INVOICE_WITHOUT_JOB_CARD.md`](ADR_011_INVOICE_WITHOUT_JOB_CARD.md) | authored |
+| [`ADR_012_PAYROLL_POSTING_APPROVAL.md`](ADR_012_PAYROLL_POSTING_APPROVAL.md) | authored |
 
 ## Related material not yet migrated
 
