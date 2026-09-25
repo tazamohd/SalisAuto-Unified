@@ -13,10 +13,51 @@
  *      the writer's own refusals.
  *
  *  Route-level behaviour (every legal move succeeds over HTTP, illegal ones are
- *  422) is `money-transitions.test.ts`.
+ *  422) is `money-transitions.test.ts` for the money lifecycles and
+ *  `lifecycle-transitions.test.ts` for the rest.
  */
 import { describe, expect, it } from 'vitest'
 import {
+  APPOINTMENT_STATUS_TRANSITIONS,
+  CRM_TASK_STATUS_TRANSITIONS,
+  DECLINED_JOB_STATUS_TRANSITIONS,
+  EMPLOYMENT_STATUS_TRANSITIONS,
+  FLEET_CONTRACT_STATUS_TRANSITIONS,
+  INSPECTION_MEDIA_STAGE_TRANSITIONS,
+  JOB_STATUS_TRANSITIONS,
+  LEAVE_STATUS_TRANSITIONS,
+  PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS,
+  PARTS_NETWORK_ORDER_STATUS_TRANSITIONS,
+  PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS,
+  PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS,
+  SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS,
+  SUPPLIER_STATUS_TRANSITIONS,
+  TIMESHEET_STATUS_TRANSITIONS,
+  TRAINING_COURSE_STATUS_TRANSITIONS,
+  TRAINING_ENROLMENT_STATUS_TRANSITIONS,
+  VEHICLE_STATUS_TRANSITIONS,
+  WAREHOUSE_ZONE_STATUS_TRANSITIONS,
+  WARRANTY_STATUS_TRANSITIONS,
+  appointmentStatus,
+  crmTaskStatus,
+  declinedJobStatus,
+  employmentStatus,
+  fleetContractStatus,
+  inspectionMediaStage,
+  jobStatus,
+  leaveStatus,
+  partsNetworkMemberStatus,
+  partsNetworkOrderStatus,
+  partsNetworkQuotationStatus,
+  partsNetworkRequestStatus,
+  subscriptionRequestStatus,
+  supplierStatus,
+  timesheetStatus,
+  trainingCourseStatus,
+  trainingEnrolmentStatus,
+  vehicleStatus,
+  warehouseZoneStatus,
+  warrantyStatus,
   ESTIMATE_STATUS_TRANSITIONS,
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -49,6 +90,7 @@ import {
   type LifecycleKey,
 } from '@salis/contract/rules'
 import { ApiError } from '../src/http/errors'
+import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 import { WRITERS } from '../src/writers'
 
 type Table = Readonly<Record<string, readonly string[]>>
@@ -114,12 +156,105 @@ const CASES: readonly {
     states: loanRepaymentStatus.options,
     terminal: ['paid'],
   },
+  /* The remaining lifecycles (S3-T3). An empty `terminal` is a directory-style
+   * status with no final state — the table still names every state, so an
+   * unknown one fails closed. */
+  { key: 'jobStatus', table: JOB_STATUS_TRANSITIONS, states: jobStatus.options, terminal: ['delivered', 'cancelled'] },
+  {
+    key: 'appointment',
+    table: APPOINTMENT_STATUS_TRANSITIONS,
+    states: appointmentStatus.options,
+    terminal: ['completed', 'cancelled', 'no-show'],
+  },
+  {
+    key: 'inspectionMediaStage',
+    table: INSPECTION_MEDIA_STAGE_TRANSITIONS,
+    states: inspectionMediaStage.options,
+    terminal: ['before', 'after'],
+  },
+  {
+    key: 'declinedJob',
+    table: DECLINED_JOB_STATUS_TRANSITIONS,
+    states: declinedJobStatus.options,
+    terminal: ['permanently_declined', 'expired'],
+  },
+  { key: 'supplier', table: SUPPLIER_STATUS_TRANSITIONS, states: supplierStatus.options, terminal: [] },
+  {
+    key: 'employment',
+    table: EMPLOYMENT_STATUS_TRANSITIONS,
+    states: employmentStatus.options,
+    terminal: ['terminated'],
+  },
+  { key: 'timesheet', table: TIMESHEET_STATUS_TRANSITIONS, states: timesheetStatus.options, terminal: ['approved'] },
+  {
+    key: 'leaveRequest',
+    table: LEAVE_STATUS_TRANSITIONS,
+    states: leaveStatus.options,
+    terminal: ['approved', 'rejected'],
+  },
+  {
+    key: 'partsNetworkMember',
+    table: PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS,
+    states: partsNetworkMemberStatus.options,
+    terminal: [],
+  },
+  {
+    key: 'partsNetworkRequest',
+    table: PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS,
+    states: partsNetworkRequestStatus.options,
+    terminal: ['closed', 'cancelled'],
+  },
+  {
+    key: 'partsNetworkQuotation',
+    table: PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS,
+    states: partsNetworkQuotationStatus.options,
+    terminal: ['accepted', 'rejected', 'withdrawn'],
+  },
+  {
+    key: 'partsNetworkOrder',
+    table: PARTS_NETWORK_ORDER_STATUS_TRANSITIONS,
+    states: partsNetworkOrderStatus.options,
+    terminal: ['received', 'cancelled'],
+  },
+  {
+    key: 'trainingCourse',
+    table: TRAINING_COURSE_STATUS_TRANSITIONS,
+    states: trainingCourseStatus.options,
+    terminal: [],
+  },
+  {
+    key: 'trainingEnrolment',
+    table: TRAINING_ENROLMENT_STATUS_TRANSITIONS,
+    states: trainingEnrolmentStatus.options,
+    terminal: ['withdrawn'],
+  },
+  { key: 'warranty', table: WARRANTY_STATUS_TRANSITIONS, states: warrantyStatus.options, terminal: ['expired'] },
+  {
+    key: 'warehouseZone',
+    table: WAREHOUSE_ZONE_STATUS_TRANSITIONS,
+    states: warehouseZoneStatus.options,
+    terminal: ['closed'],
+  },
+  { key: 'crmTask', table: CRM_TASK_STATUS_TRANSITIONS, states: crmTaskStatus.options, terminal: [] },
+  {
+    key: 'subscriptionRequest',
+    table: SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS,
+    states: subscriptionRequestStatus.options,
+    terminal: ['approved', 'rejected'],
+  },
+  {
+    key: 'fleetContract',
+    table: FLEET_CONTRACT_STATUS_TRANSITIONS,
+    states: fleetContractStatus.options,
+    terminal: [],
+  },
+  { key: 'vehicle', table: VEHICLE_STATUS_TRANSITIONS, states: vehicleStatus.options, terminal: [] },
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
 
 describe('checkTransition · every declared lifecycle table is well-formed', () => {
-  it('covers exactly the ten declared lifecycles', () => {
+  it('covers every declared lifecycle', () => {
     expect(sorted(Object.keys(LIFECYCLES))).toEqual(sorted(CASES.map((c) => c.key)))
   })
 
@@ -142,7 +277,7 @@ describe('checkTransition · every declared lifecycle table is well-formed', () 
         }
       })
 
-      it(`is final at exactly ${c.terminal.join(', ')}`, () => {
+      it(c.terminal.length ? `is final at exactly ${c.terminal.join(', ')}` : 'has no final state', () => {
         const terminal = c.states.filter((s) => isTerminalStatus(c.key, s))
         expect(sorted(terminal)).toEqual(sorted(c.terminal))
         for (const final of c.terminal) {
@@ -312,6 +447,92 @@ describe('checkTransition · the generic collection writer guard', () => {
   })
 
   it('leaves writers without a lifecycle untouched', () => {
-    expect(WRITERS.suppliers!.lifecycle).toBeUndefined()
+    expect(WRITERS.customers!.lifecycle).toBeUndefined()
+  })
+})
+
+describe('checkTransition · the remaining lifecycles are wired to their writers (S3-T3)', () => {
+  const WIRED: Record<string, LifecycleKey> = {
+    vehicles: 'vehicle',
+    jobs: 'jobStatus',
+    appointments: 'appointment',
+    warehouseZones: 'warehouseZone',
+    crmTasks: 'crmTask',
+    employees: 'employment',
+    timesheets: 'timesheet',
+    leaveRequests: 'leaveRequest',
+    trainingCourses: 'trainingCourse',
+    trainingEnrolments: 'trainingEnrolment',
+    suppliers: 'supplier',
+    equipmentWarranties: 'warranty',
+    partsNetworkMembers: 'partsNetworkMember',
+    partsNetworkRequests: 'partsNetworkRequest',
+    partsNetworkQuotations: 'partsNetworkQuotation',
+    partsNetworkOrders: 'partsNetworkOrder',
+    declinedJobs: 'declinedJob',
+  }
+  for (const [writer, lifecycle] of Object.entries(WIRED)) {
+    it(`${writer} declares the ${lifecycle} lifecycle`, () => {
+      expect(WRITERS[writer]!.lifecycle).toBe(lifecycle)
+    })
+  }
+
+  it('every lifecycle field is status, except the fleet contract and the media stage', () => {
+    for (const [key, lifecycle] of Object.entries(LIFECYCLES)) {
+      if (key === 'fleetContract') expect(lifecycle.field).toBe('contractStatus')
+      else if (key === 'jobStage') expect(lifecycle.field).toBe('to')
+      else if (key === 'inspectionMediaStage') expect(lifecycle.field).toBe('stage')
+      else expect(lifecycle.field, key).toBe('status')
+    }
+  })
+
+  it('every editable target is a declared state', () => {
+    for (const [key, lifecycle] of Object.entries(LIFECYCLES)) {
+      for (const state of lifecycle.editable) {
+        expect(Object.keys(lifecycle.table), `${key}: ${state}`).toContain(state)
+      }
+    }
+  })
+
+  it("guards the fleet contract inline on 'contractStatus', because the wrapper reads 'status'", async () => {
+    expect(WRITERS.fleets!.lifecycle).toBeUndefined()
+    await expect(
+      WRITERS.fleets!.toColumns({ contractStatus: 'active' }, {} as never, { contractStatus: 'suspended' }),
+    ).rejects.toMatchObject({ code: 'rule_violated', status: 422, field: 'contractStatus' })
+    await expect(
+      WRITERS.fleets!.toColumns({ contractStatus: 'suspended' }, {} as never, { contractStatus: 'active' }),
+    ).resolves.toEqual({ contractStatus: 'suspended' })
+    // A create is not a transition.
+    await expect(WRITERS.fleets!.toColumns({ contractStatus: 'expired' }, {} as never, null)).resolves.toEqual({
+      contractStatus: 'expired',
+    })
+  })
+
+  it('refuses a job card created past check-in, before any database read', async () => {
+    await expect(
+      WRITERS.jobs!.toColumns({ stage: 'delivery', status: 'completed' }, {} as never, null),
+    ).rejects.toMatchObject({ code: 'rule_violated', status: 422, field: 'stage' })
+    await expect(
+      WRITERS.jobs!.toColumns({ stage: 'checkin', status: 'completed' }, {} as never, null),
+    ).rejects.toMatchObject({ field: 'stage' })
+  })
+})
+
+describe('JOB_STATUS_TRANSITIONS · the board status is a projection of the stage machine', () => {
+  const stages = jobStage.options as readonly JobStage[]
+  it('maps every stage onto a declared status', () => {
+    for (const stage of stages) {
+      expect(jobStatus.options, stage).toContain(STATUS_FOR_STAGE[stage])
+    }
+  })
+
+  it('projects every stage edge onto a same-status move or a declared status edge', () => {
+    for (const from of stages) {
+      for (const to of JOB_STAGE_TRANSITIONS[from]) {
+        const a = STATUS_FOR_STAGE[from]!
+        const b = STATUS_FOR_STAGE[to]!
+        expect(a === b || isTransitionAllowed('jobStatus', a, b), `${from} -> ${to} (${a} -> ${b})`).toBe(true)
+      }
+    }
   })
 })

@@ -135,6 +135,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   vehicles: {
     create: vehicleCreate,
     update: vehicleUpdate,
+    lifecycle: 'vehicle',
     async toColumns(input, _ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!value.ownerName && !existing) value.ownerName = ''
@@ -145,9 +146,29 @@ const RAW_WRITERS: Record<string, Writer> = {
   jobs: {
     create: jobCardCreate,
     update: jobCardUpdate,
+    /* `jobCardUpdate` omits `status` and `stage`, so over HTTP zod strips
+     * them; the board-status guard is the backstop should that ever change. */
+    lifecycle: 'jobStatus',
     async toColumns(input, _ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) value.code = jobCode()
+      if (!existing) {
+        /* A job card opens at the start of the stage machine, always. The
+         * create schema still defaults `stage`/`status` (the app pins those
+         * defaults), but accepting any other value let `POST /jobs
+         * {stage:'delivery'}` open a job already past QC — skipping the stage
+         * machine, the QC approval gate and segregation of duties, and
+         * satisfying `checkInvoiceable` at once. Opening is not a transition,
+         * so the only legal opening position is the first one; every later
+         * position is reached through `POST /jobs/:id/transition`. The same
+         * rule `POST /appointments/:id/job-card` already follows. */
+        if (value.stage !== 'checkin' || value.status !== 'pending') {
+          throw ruleViolated(
+            'A job card opens at check-in; its stage moves only through POST /jobs/:id/transition.',
+            'stage',
+          )
+        }
+        value.code = jobCode()
+      }
       return value
     },
   },
@@ -155,6 +176,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   appointments: {
     create: appointmentCreate,
     update: appointmentUpdate,
+    lifecycle: 'appointment',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (typeof value.timeLabel === 'string' && value.startMinute === undefined) {
@@ -238,6 +260,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   warehouseZones: {
     create: warehouseZoneCreate,
     update: warehouseZoneUpdate,
+    lifecycle: 'warehouseZone',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing && !value.code) value.code = await nextZoneCode(ctx.tx)
@@ -273,13 +296,27 @@ const RAW_WRITERS: Record<string, Writer> = {
   crmTasks: {
     create: crmTaskCreate,
     update: crmTaskUpdate,
+    lifecycle: 'crmTask',
     toColumns: passthrough,
   },
 
+  /* Fleet contracts. The lifecycle lives on `contractStatus`, not `status`,
+   * so the generic `guardLifecycles` wrapper (which reads `input.status`)
+   * cannot see it; the check runs inline here instead, as an edit, so a PATCH
+   * may flag renewal, suspend or expire a contract but never set it `active` —
+   * that is `POST /fleets/:id/renew`, which always carries a new term.
+   * `lifecycle` is deliberately left unset for the same reason. */
   fleets: {
     create: fleetCreate,
     update: fleetUpdate,
-    toColumns: passthrough,
+    async toColumns(input, _ctx, existing) {
+      if (existing && typeof input.contractStatus === 'string') {
+        assertTransition('fleetContract', String(existing.contractStatus), input.contractStatus, {
+          via: 'edit',
+        })
+      }
+      return { ...input }
+    },
   },
 
   /* F-039: departments had no writer at all — the generic router's
@@ -320,6 +357,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   employees: {
     create: employeeCreate,
     update: employeeUpdate,
+    lifecycle: 'employment',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       /* The server assigns the employee number when one is not supplied, so a
@@ -391,6 +429,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   timesheets: {
     create: timesheetCreate,
     update: timesheetUpdate,
+    lifecycle: 'timesheet',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing && value.employeeId) {
@@ -403,6 +442,10 @@ const RAW_WRITERS: Record<string, Writer> = {
   leaveRequests: {
     create: leaveRequestCreate,
     update: leaveRequestUpdate,
+    /* `leaveRequestUpdate` carries no status (a decision is
+     * `/leave-requests/:id/approve|reject`), so over HTTP zod strips it; the
+     * guard is the backstop should the schema ever grow one. */
+    lifecycle: 'leaveRequest',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) {
@@ -427,6 +470,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   trainingCourses: {
     create: trainingCourseCreate,
     update: trainingCourseUpdate,
+    lifecycle: 'trainingCourse',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing && !value.code) value.code = await nextCourseCode(ctx.tx)
@@ -470,6 +514,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   trainingEnrolments: {
     create: trainingEnrolmentCreate,
     update: trainingEnrolmentUpdate,
+    lifecycle: 'trainingEnrolment',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
 
@@ -526,6 +571,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   suppliers: {
     create: supplierCreate,
     update: supplierUpdate,
+    lifecycle: 'supplier',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing && !value.code) {
@@ -548,6 +594,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   equipmentWarranties: {
     create: warrantyCreate,
     update: warrantyUpdate,
+    lifecycle: 'warranty',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing && !value.warrantyNumber) {
@@ -598,6 +645,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   partsNetworkMembers: {
     create: partsNetworkMemberCreate,
     update: partsNetworkMemberUpdate,
+    lifecycle: 'partsNetworkMember',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) value.code = await nextPartsNetworkCode(ctx.tx, 'member')
@@ -620,6 +668,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   partsNetworkRequests: {
     create: partsNetworkRequestCreate,
     update: partsNetworkRequestUpdate,
+    lifecycle: 'partsNetworkRequest',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) value.code = await nextPartsNetworkCode(ctx.tx, 'request')
@@ -646,6 +695,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   partsNetworkQuotations: {
     create: partsNetworkQuotationCreate,
     update: partsNetworkQuotationUpdate,
+    lifecycle: 'partsNetworkQuotation',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) {
@@ -654,6 +704,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         if (request.status === 'closed' || request.status === 'cancelled') {
           throw ruleViolated(`Request ${request.code} is ${request.status} and takes no more quotations.`)
         }
+        /* The one writer of the request's `quoted` state, so it consults the
+         * request lifecycle like every other mover does. A request already
+         * past `open` (quoted, ordered) keeps its status and only counts. */
+        if (request.status === 'open') assertTransition('partsNetworkRequest', request.status, 'quoted')
         /* A quotation arriving is what moves a request from `open` to
          * `quoted`, and the count is maintained here rather than posted — the
          * same reason a purchase order's total is summed server-side. Kept in
@@ -685,6 +739,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   partsNetworkOrders: {
     create: partsNetworkOrderCreate,
     update: partsNetworkOrderUpdate,
+    lifecycle: 'partsNetworkOrder',
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) value.code = await nextPartsNetworkCode(ctx.tx, 'order')
@@ -717,6 +772,7 @@ const RAW_WRITERS: Record<string, Writer> = {
   declinedJobs: {
     create: declinedJobCreate,
     update: declinedJobUpdate,
+    lifecycle: 'declinedJob',
     async toColumns(input) {
       const value = { ...input } as Record<string, unknown>
       if ('status' in value) {

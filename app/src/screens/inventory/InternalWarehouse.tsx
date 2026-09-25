@@ -177,6 +177,9 @@ export function InternalWarehouse() {
   const actionCell = (zone: ZoneUtilisation) => {
     const id = rowId(zone)
     const busy = movingId === id
+    /* A closed zone is final (`WAREHOUSE_ZONE_STATUS_TRANSITIONS`): the server
+     * refuses any move out of it, so offering one would only earn a toast. */
+    if (zone.status === 'closed') return null
     return zone.status === 'maintenance' ? (
       <Button size="sm" variant="subtle" disabled={busy} onClick={() => void moveTo(zone, 'active')}>
         <Icon name="CheckCircle" size={13} />
