@@ -494,15 +494,30 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       }
       const seller = { name: orgRow.name, vatNumber: orgRow.vatNumber }
 
+      /* The tax point, read once. The row's issued_at and the QR's tag 3 are
+       * the same instant because they are this one value: they used to be two
+       * clock reads (SQL now() at transaction start, and a JS new Date()
+       * inside the encoder), so the timestamp a verification app decoded was
+       * not the invoice's issue time. Taken after `lockInvoiceChain`, so under
+       * concurrency issued_at order follows chain order. A JS Date carries
+       * millisecond precision, which timestamptz stores exactly, so the value
+       * read back and presented (`toISOString()` in registry.ts) is
+       * byte-for-byte the string in the QR. */
+      const issuedAt = new Date()
+
+      /* `zatcaQr` refuses a seller name over 255 UTF-8 bytes with a 422. It
+       * throws while these `.set()` arguments are evaluated — before the
+       * UPDATE runs — and withTenant rolls the transaction back: the invoice
+       * stays a draft, the chain head does not move and nothing is posted. */
       const [after] = await tx
         .update(invoices)
         .set({
           status: 'unpaid',
-          issuedAt: sql`now()`,
+          issuedAt,
           hashPrev: previous,
           hashSelf,
           sellerVatNumber: seller.vatNumber,
-          qrCode: zatcaQr(before, seller),
+          qrCode: zatcaQr(before, seller, issuedAt),
           updatedBy: principal.userId,
         })
         .where(and(eq(invoices.id, before.id), eq(invoices.version, before.version)))
@@ -806,24 +821,64 @@ function invoiceHash(invoice: InvoiceRow, previous: string | null): string {
     .digest('hex')
 }
 
-/** ZATCA phase-2 TLV payload, base64-encoded — seller, VAT number, timestamp,
- *  total and VAT amount, in that tag order.
+/** One TLV value's ceiling: ZATCA Phase-1 gives the length a single byte. */
+const ZATCA_TLV_MAX_VALUE_BYTES = 255
+
+/** ZATCA **Phase-1** (simplified tax invoice) QR payload, base64-encoded: the
+ *  five tags — 1 seller name, 2 seller VAT number, 3 timestamp (ISO-8601),
+ *  4 invoice total with VAT, 5 VAT total — in that order. Phase 2 adds tags
+ *  6–9 (hash, signature, public key, stamp); none of those are written here.
  *
- *  Tag 1 is the *seller's* name. It read `invoice.customerName` until this
- *  fix — the buyer's name, in the seller's slot, on every QR this endpoint
- *  ever issued. A verification app trusts this payload over what the printed
- *  page says, so a wrong tag 1 is not cosmetic: it misidentifies who issued
- *  the invoice to whatever reads the code. */
-function zatcaQr(invoice: InvoiceRow, seller: { name: string; vatNumber: string }): string {
+ *  Format per field: a 1-byte tag, a 1-byte length, then the value. The length
+ *  is the value's **UTF-8 byte length**, not its character count — an Arabic
+ *  letter is two bytes — so a value can be at most 255 bytes.
+ *
+ *  A value over 255 bytes is *refused*, not truncated and not given a
+ *  multi-byte length:
+ *  - A long-form (BER-style 0x81/0x82) length is outside the Phase-1 format,
+ *    and verification apps that read one length byte would misparse the rest
+ *    of the payload — the defect this replaced wrote `len & 0xFF`, which did
+ *    exactly that for any seller name past 255 bytes.
+ *  - Truncating would silently change the seller's legal name on a tax
+ *    document, and can split a UTF-8 sequence mid-character.
+ *  Only tag 1 can realistically overflow (organizations.name is varchar(200)
+ *  *characters*, up to ~400 bytes in Arabic), so it is a 422 the owner can
+ *  act on. Any other tag overflowing is an internal invariant breaking (the VAT
+ *  number is varchar(20), the timestamp and amounts are short), so it is a
+ *  plain Error and surfaces as a 500 with a request id.
+ *
+ *  Tag 1 is the *seller's* name. It read `invoice.customerName` until an
+ *  earlier fix — the buyer's name, in the seller's slot. A verification app
+ *  trusts this payload over what the printed page says, so a wrong tag 1 is
+ *  not cosmetic: it misidentifies who issued the invoice.
+ *
+ *  Tag 3 is `issuedAt` — the same instant stored as the row's issued_at — never
+ *  a fresh clock read. Amounts are formatted from integer halalas with
+ *  `(h / 100).toFixed(2)`, which is exact for any integer below 2^53. */
+function zatcaQr(
+  invoice: InvoiceRow,
+  seller: { name: string; vatNumber: string },
+  issuedAt: Date,
+): string {
   const fields: [number, string][] = [
     [1, seller.name],
     [2, seller.vatNumber],
-    [3, new Date().toISOString()],
+    [3, issuedAt.toISOString()],
     [4, (invoice.totalHalalas / 100).toFixed(2)],
     [5, (invoice.taxHalalas / 100).toFixed(2)],
   ]
   const parts = fields.map(([tag, value]) => {
     const bytes = Buffer.from(value, 'utf8')
+    if (bytes.length > ZATCA_TLV_MAX_VALUE_BYTES) {
+      if (tag === 1) {
+        throw ruleViolated(
+          `The organization name is ${bytes.length} bytes in UTF-8; the ZATCA QR code carries at most ${ZATCA_TLV_MAX_VALUE_BYTES}. Shorten it in organization settings before issuing invoices.`,
+          'sellerName',
+        )
+      }
+      throw new Error(`ZATCA QR tag ${tag} is ${bytes.length} bytes; the TLV length byte holds at most ${ZATCA_TLV_MAX_VALUE_BYTES}.`)
+    }
+    /* Safe as one byte now: the length is guaranteed ≤ 255 above. */
     return Buffer.concat([Buffer.from([tag, bytes.length]), bytes])
   })
   return Buffer.concat(parts).toString('base64')
