@@ -2009,6 +2009,30 @@ export const otpChallenges = pgTable(
   (t) => ({ byDestination: index('otp_destination_idx').on(t.destination, t.createdAt) }),
 )
 
+/** Failed sign-in counters shared by every API instance (migration 0033).
+ *
+ *  Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only
+ *  policy confines every read and write to `withAuthPlane`. `kind` is
+ *  `account` (keyed on the normalised email string, never the user id, so a
+ *  lockout does not enumerate accounts) or `ip`. `subject_hash` is
+ *  `sha256(kind:value)` — no raw address at rest. See `LoginThrottle` in
+ *  `src/auth/service.ts`. */
+export const loginThrottle = pgTable(
+  'login_throttle',
+  {
+    kind: varchar('kind', { length: 8 }).notNull(),
+    subjectHash: varchar('subject_hash', { length: 64 }).notNull(),
+    failures: integer('failures').notNull().default(0),
+    windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull().defaultNow(),
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.kind, t.subjectHash] }),
+    byUpdated: index('login_throttle_updated_idx').on(t.updatedAt),
+  }),
+)
+
 /* ------------------------------------------------------- audit & idempotency */
 
 /** Append-only. A trigger refuses UPDATE and DELETE, so an application user

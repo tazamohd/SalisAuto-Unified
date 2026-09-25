@@ -16,7 +16,7 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { ROLE_IDS, roleId, scopeOf, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
@@ -182,39 +182,138 @@ export interface RequestFacts {
   requestId?: string
 }
 
-/** Brute-force throttle.
+/** What a sign-in attempt is counted against. `account` is the normalised
+ *  email string; `ip` is the source address when the request has one. */
+export interface ThrottleKeys {
+  account: string
+  ip?: string
+}
+
+/** Brute-force lockout, shared by every API instance through `login_throttle`
+ *  (migration 0033). It replaced an in-process Map keyed on `email|ip`, which
+ *  granted `LOGIN_MAX_ATTEMPTS` per instance, forgot everything on restart,
+ *  and was reset for the same account simply by rotating the source IP.
  *
- *  In-process, and honestly so: with more than one API instance an attacker
- *  gets `LOGIN_MAX_ATTEMPTS` per instance rather than in total. It is a
- *  speed bump on top of the per-IP rate limiter, not a distributed lockout;
- *  moving it to the database or to Redis is a deliberate future step, recorded
- *  rather than implied. */
+ *  Two independent counters per attempt:
+ *
+ *  - **account** — the normalised email *string*, never `users.id`. If only
+ *    existing users could be locked, a 429 would tell an attacker which
+ *    addresses exist, which is exactly what the identical-failure rule in the
+ *    header comment refuses to do. An unknown address locks exactly like a
+ *    known one. The lock holds regardless of source IP.
+ *  - **ip** — a separate, larger budget (`LOGIN_IP_MAX_ATTEMPTS`) across all
+ *    emails, so spraying many accounts from one host is throttled too.
+ *
+ *  A successful sign-in clears the *account* counter only. Clearing the IP one
+ *  too would let an attacker holding one valid account reset their own IP
+ *  bucket between guesses at other people's.
+ *
+ *  Trade-off, stated: anyone can lock a known address out for
+ *  `LOGIN_LOCKOUT_SECONDS` by failing against it. That denial is bounded by the
+ *  lockout length and is the price of a lock that cannot be dodged by changing
+ *  IP; the per-route rate limiter still caps how fast anyone can do it.
+ *
+ *  Every read and write happens on the auth plane: the table is FORCE RLS with
+ *  a platform-scope-only policy, so no tenant route can see or clear it. Time
+ *  comes from the database's `now()`, never the app instance's clock, so clock
+ *  skew between instances cannot shorten or stretch a lock. Keys are stored as
+ *  `sha256(kind:value)`. Both queries run identically for known and unknown
+ *  addresses, before the user lookup, so they add no timing signal. */
 export class LoginThrottle {
-  private readonly failures = new Map<string, { count: number; until: number }>()
+  /** Failures older than this stop counting. The in-process version forgot on
+   *  restart; now that state persists, occasional typos spread over days must
+   *  not accumulate into a lockout. At least the lockout length, so a window
+   *  never closes before the lock it produced expires. */
+  private readonly windowSeconds: number
 
-  constructor(private readonly config: AuthConfig) {}
-
-  check(key: string, now = Date.now()): void {
-    const entry = this.failures.get(key)
-    if (!entry) return
-    if (entry.until > now) {
-      throw new LockedOut(Math.ceil((entry.until - now) / 1000))
-    }
-    if (entry.until !== 0 && entry.until <= now) this.failures.delete(key)
+  constructor(
+    private readonly db: Database,
+    private readonly config: AuthConfig,
+  ) {
+    this.windowSeconds = Math.max(900, config.LOGIN_LOCKOUT_SECONDS)
   }
 
-  fail(key: string, now = Date.now()): void {
-    const entry = this.failures.get(key) ?? { count: 0, until: 0 }
-    entry.count += 1
-    if (entry.count >= this.config.LOGIN_MAX_ATTEMPTS) {
-      entry.until = now + this.config.LOGIN_LOCKOUT_SECONDS * 1000
-      entry.count = 0
+  private subjects(keys: ThrottleKeys): { kind: 'account' | 'ip'; hash: string; max: number }[] {
+    const out: { kind: 'account' | 'ip'; hash: string; max: number }[] = [
+      { kind: 'account', hash: hashSecret(`account:${keys.account}`), max: this.config.LOGIN_MAX_ATTEMPTS },
+    ]
+    if (keys.ip) {
+      out.push({ kind: 'ip', hash: hashSecret(`ip:${keys.ip}`), max: this.config.LOGIN_IP_MAX_ATTEMPTS })
     }
-    this.failures.set(key, entry)
+    return out
   }
 
-  succeed(key: string): void {
-    this.failures.delete(key)
+  /** Throws `LockedOut` if either the account or the IP is currently locked. */
+  async check(keys: ThrottleKeys): Promise<void> {
+    const account = hashSecret(`account:${keys.account}`)
+    /* An absent IP hashes to a value no row can carry, so the query shape —
+     * and its cost — is the same with or without one. */
+    const ip = keys.ip ? hashSecret(`ip:${keys.ip}`) : ''
+    const rows = await withAuthPlane(this.db, (tx) =>
+      tx.execute(sql`
+        select max(ceil(extract(epoch from (locked_until - now()))))::int as retry_after
+          from login_throttle
+         where ((kind = 'account' and subject_hash = ${account})
+             or (kind = 'ip' and subject_hash = ${ip}))
+           and locked_until > now()
+      `),
+    )
+    const retryAfter = (rows as unknown as { retry_after: number | null }[])[0]?.retry_after
+    if (retryAfter !== null && retryAfter !== undefined) {
+      throw new LockedOut(Math.max(1, Number(retryAfter)))
+    }
+  }
+
+  /** Counts one failure against every key, atomically. One upsert per key: two
+   *  instances failing the same account at the same moment serialise on the
+   *  primary key's row lock and both increments land. A row whose lock has
+   *  expired, or whose window has closed, starts again from 1. */
+  async fail(keys: ThrottleKeys): Promise<void> {
+    const window = this.windowSeconds
+    const lockout = this.config.LOGIN_LOCKOUT_SECONDS
+    await withAuthPlane(this.db, async (tx) => {
+      for (const subject of this.subjects(keys)) {
+        /* postgres-js sends parameters untyped, hence the explicit casts. */
+        const fresh = sql`((t.locked_until is not null and t.locked_until <= now())
+          or t.window_started_at <= now() - ${window}::int * interval '1 second')`
+        await tx.execute(sql`
+          insert into login_throttle as t
+            (kind, subject_hash, failures, window_started_at, locked_until, updated_at)
+          values (
+            ${subject.kind}, ${subject.hash}, 1, now(),
+            case when 1 >= ${subject.max}::int then now() + ${lockout}::int * interval '1 second' end,
+            now())
+          on conflict (kind, subject_hash) do update set
+            failures = case when ${fresh} then 1 else t.failures + 1 end,
+            window_started_at = case when ${fresh} then now() else t.window_started_at end,
+            locked_until = case
+              when (case when ${fresh} then 1 else t.failures + 1 end) >= ${subject.max}::int
+                then now() + ${lockout}::int * interval '1 second'
+              when ${fresh} then null
+              else t.locked_until end,
+            updated_at = now()
+        `)
+      }
+      /* Opportunistic pruning, so the table does not grow without bound under
+       * a spray of one-off addresses. Probabilistic rather than on every
+       * failure: it is housekeeping, not a correctness property. */
+      if (Math.random() < 0.01) {
+        await tx.execute(sql`
+          delete from login_throttle
+           where updated_at < now() - interval '1 day'
+             and (locked_until is null or locked_until < now())
+        `)
+      }
+    })
+  }
+
+  /** A successful sign-in clears the account counter — never the IP one (see
+   *  the class comment). */
+  async succeed(keys: ThrottleKeys): Promise<void> {
+    const account = hashSecret(`account:${keys.account}`)
+    await withAuthPlane(this.db, (tx) =>
+      tx.execute(sql`delete from login_throttle where kind = 'account' and subject_hash = ${account}`),
+    )
   }
 }
 
@@ -367,8 +466,10 @@ export function createAuthService(deps: AuthDeps) {
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
       const email = input.email.trim().toLowerCase()
-      const throttleKey = `${email}|${facts.ip ?? 'no-ip'}`
-      throttle.check(throttleKey)
+      /* Checked before the user lookup and identically for every address, so
+       * the lockout adds no signal about which addresses exist. */
+      const throttleKeys: ThrottleKeys = { account: email, ip: facts.ip }
+      await throttle.check(throttleKeys)
 
       /* The one query that genuinely spans tenants: an email address does not
        * say which organization it belongs to. Everything after this runs under
@@ -400,7 +501,7 @@ export function createAuthService(deps: AuthDeps) {
          * exist in two tenants. Guessing which one is meant would sign the user
          * into the wrong organization, which is a tenancy breach dressed as a
          * convenience. */
-        throttle.fail(throttleKey)
+        await throttle.fail(throttleKeys)
         throw new AuthFailure(
           'invalid_credentials',
           'That email address exists in more than one organization. Sign in from your organization’s address.',
@@ -410,16 +511,16 @@ export function createAuthService(deps: AuthDeps) {
       const row = matched[0]
       const ok = await verifyPassword(input.password, row?.passwordHash ?? null, config)
       if (!row || !ok) {
-        throttle.fail(throttleKey)
+        await throttle.fail(throttleKeys)
         throw new AuthFailure('invalid_credentials', 'That email or password is not correct.')
       }
       if (row.status !== 'active') {
-        throttle.fail(throttleKey)
+        await throttle.fail(throttleKeys)
         throw new AuthFailure('account_disabled', 'This account is not active.')
       }
 
       const user = toUser(row)
-      throttle.succeed(throttleKey)
+      await throttle.succeed(throttleKeys)
 
       /* Cost parameters can be raised without a migration: a hash made under
        * weaker settings is upgraded the moment its owner proves they know the
