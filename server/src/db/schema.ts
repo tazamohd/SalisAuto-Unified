@@ -31,6 +31,7 @@ import {
   numeric,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -528,6 +529,13 @@ export const invoices = pgTable(
     /** Sum of cleared payments — maintained by the payment route, never by a
      *  client-supplied figure. */
     paidHalalas: money('paid_halalas').notNull().default(0),
+    /** Σ issued credit-note totals (`drizzle/0032`), and the part of that
+     *  which reduced the receivable rather than becoming refundable. Both are
+     *  maintained by `POST /credit-notes/:id/issue` only. The balance is
+     *  `total − paid − creditApplied`; the database holds
+     *  `paid + creditApplied ≤ total` and `creditApplied ≤ credited ≤ total`. */
+    creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
     /* ZATCA phase-2 fields (`DATA_MODEL.md` §INVOICES). */
     sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
     buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
@@ -589,6 +597,95 @@ export const receipts = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('pending'),
   },
   (t) => ({ codePerOrg: uniqueIndex('receipts_org_code_idx').on(t.orgId, t.code) }),
+)
+
+/** Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is
+ *  reduced. Served by `routes/invoices.ts`, not the generic registry. The
+ *  amounts are computed by the server from the original invoice's lines and
+ *  header (`computeCreditNoteTotals`) and re-computed under the invoice lock
+ *  at issue. `appliedToReceivableHalalas + refundableHalalas = totalHalalas`
+ *  once issued. The ZATCA fields (type 381, billing reference, reason code and
+ *  text) are stored for Batch 6; `hashPrev`/`hashSelf` are reserved, NULL. */
+export const creditNotes = pgTable(
+  'credit_notes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** ZATCA BG-3: the original invoice's number and issue date. */
+    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** ZATCA KSA-10, as a code and as mandatory text. */
+    reasonCode: varchar('reason_code', { length: 32 }).notNull(),
+    reason: text('reason').notNull(),
+    zatcaTypeCode: smallint('zatca_type_code').notNull().default(381),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    appliedToReceivableHalalas: money('applied_to_receivable_halalas').notNull().default(0),
+    refundableHalalas: money('refundable_halalas').notNull().default(0),
+    refundedHalalas: money('refunded_halalas').notNull().default(0),
+    sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
+    buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    hashPrev: varchar('hash_prev', { length: 64 }),
+    hashSelf: varchar('hash_self', { length: 64 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
+    byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+  }),
+)
+
+export const creditNoteLines = pgTable(
+  'credit_note_lines',
+  {
+    ...tenant,
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoiceLines.id, { onDelete: 'restrict' }),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    byNote: index('credit_note_lines_note_idx').on(t.orgId, t.creditNoteId),
+    byInvoiceLine: index('credit_note_lines_invoice_line_idx').on(t.orgId, t.invoiceLineId),
+    oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
+      .on(t.creditNoteId, t.invoiceLineId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+export const creditNoteRefunds = pgTable(
+  'credit_note_refunds',
+  {
+    ...tenant,
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId) }),
 )
 
 /* --------------------------------------------------------- parts & purchase */
@@ -2045,6 +2142,9 @@ export const TENANT_TABLES = [
   'invoice_lines',
   'payments',
   'receipts',
+  'credit_notes',
+  'credit_note_lines',
+  'credit_note_refunds',
   'parts',
   'inventory_movements',
   'suppliers',

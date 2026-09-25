@@ -10,9 +10,12 @@
  *  advances it.
  *
  *  FORMATS — unchanged from before, now guaranteed unique per org:
- *    INV-YYYY-NNNN, RCP-YYYY-NNNN, JE-YYYY-NNNN   yearly. The number restarts at
- *        0001 each calendar year, by the UTC year (as `getUTCFullYear` always
- *        decided it), because the year is already in the code.
+ *    INV-YYYY-NNNN, RCP-YYYY-NNNN, JE-YYYY-NNNN, CN-YYYY-NNNN   yearly. The
+ *        number restarts at 0001 each calendar year, by the UTC year (as
+ *        `getUTCFullYear` always decided it), because the year is already in
+ *        the code. CN (credit notes, S3-T4) is allocated at draft creation,
+ *        as INV is, so a cancelled draft leaves a gap in the CN series;
+ *        Batch 6 may move allocation to issue if ZATCA requires it.
  *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-NNNN   never reset: the
  *        format carries no year, and adding one would change visible codes.
  *    NNNN is zero-padded to four digits and widens naturally past 9999.
@@ -44,7 +47,19 @@
  *      → the JE sequence row.
  *  No transaction takes a document-type sequence row after the JE row. Checked
  *  against every postJournalEntry caller (invoice issue, payment, procurement
- *  receiving). A deadlock would surface as 40P01 → 500, not as a wrong number.
+ *  receiving, credit-note issue and refund). A deadlock would surface as
+ *  40P01 → 500, not as a wrong number.
+ *
+ *  Credit notes (S3-T4) keep that order:
+ *    create      the CN sequence row only (the invoice is read, not locked —
+ *                a draft reserves nothing and is re-validated at issue);
+ *    issue       invoice FOR UPDATE → credit_note FOR UPDATE
+ *                  → chart_of_accounts (the 2300 provisioning insert, then
+ *                    postJournalEntry's lock) → the JE sequence row;
+ *    refund      the same order as issue;
+ *    cancel      the credit_note row only.
+ *  A credit note does not touch the INV-CHAIN row: its place in the ZATCA
+ *  chain is Batch 6's decision.
  */
 import { and, eq, sql } from 'drizzle-orm'
 import { documentSequences } from './schema'
@@ -55,6 +70,7 @@ import type { Tx } from './tenant'
 export type SequencePrefix =
   | 'INV'
   | 'RCP'
+  | 'CN'
   | 'JE'
   | 'EST'
   | 'REQ'
