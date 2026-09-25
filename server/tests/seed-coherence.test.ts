@@ -138,8 +138,12 @@ describe('INV-2026-0142 agrees with itself', () => {
       from invoices where org_id = ${SEED.orgId} and code = 'INV-2026-0142'
     `)
     expect(invoice).toBeDefined()
+    /* qty is numeric(12,3) since drizzle/0030, so the product prints with
+     * three decimals ('160000.000'). trim_scale drops only trailing zeros: a
+     * fractional net would still print as '160000.5' and fail the string
+     * comparison below, exactly as it did when qty was a float. */
     const lines = await query<{ net: string }>(sql`
-      select (sum(qty * unit_price_halalas))::text as net
+      select trim_scale(sum(qty * unit_price_halalas))::text as net
       from invoice_lines where org_id = ${SEED.orgId} and invoice_id = ${invoice!.id}
     `)
     // SAR 1,600 net + SAR 240 VAT = SAR 1,840 — the figure the invoice list

@@ -3,12 +3,16 @@
  *  Called from the server handler — that is the enforcement point — and from
  *  the form for the inline message, which is the courtesy. A rule that lives
  *  only in a component is a rule a second component will contradict. */
+import { QTY_SCALE } from '../primitives'
 
 /** ZATCA standard rate. Stored as basis points so the rate itself is exact. */
 export const VAT_RATE_BPS = 1500
 const BPS_DIVISOR = 10_000
 
-/** Half-up rounding at the last halala, applied once — never per line. */
+/** Half-up rounding at the last halala, applied once — never per line. (The
+ *  invoice subtotal itself is rounded in integer arithmetic by `divHalfUp`
+ *  below, with the same away-from-zero rule; this float form remains for the
+ *  loan schedule and other callers whose inputs are already fractional.) */
 export function roundHalfUp(value: number): number {
   return Math.sign(value) * Math.round(Math.abs(value))
 }
@@ -25,20 +29,72 @@ export interface InvoiceTotals {
   totalHalalas: number
 }
 
+/** A line quantity as an integer count of thousandths. Quantities are exact
+ *  to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless
+ *  change of unit for every stored value; it also removes the float noise a
+ *  decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A
+ *  finer input is rounded to the thousandth here — the boundary schema has
+ *  already refused one, so that only happens for a caller that skipped it. */
+export function quantityToMilli(qty: number): number {
+  if (!Number.isFinite(qty)) throw new RangeError('qty must be a finite number')
+  return Math.round(qty * QTY_SCALE)
+}
+
+/** `n / d` rounded half away from zero — the integer twin of `roundHalfUp`,
+ *  so a negative amount rounds as the mirror of its positive. `d > 0`. */
+function divHalfUp(n: bigint, d: bigint): bigint {
+  const negative = n < 0n
+  const abs = negative ? -n : n
+  const q = (abs + d / 2n) / d
+  return negative ? -q : q
+}
+
+/** A BigInt result back to a JS number, refusing one that a `number` cannot
+ *  hold exactly — a silently rounded total is worse than an error. */
+function toSafeNumber(value: bigint): number {
+  if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < -BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new RangeError('money total exceeds the safe-integer range')
+  }
+  return Number(value)
+}
+
+function lineMilliHalalas(line: LineInput): bigint {
+  if (!Number.isSafeInteger(line.unitPriceHalalas)) {
+    throw new RangeError('unitPriceHalalas must be an integer count of halalas')
+  }
+  return BigInt(quantityToMilli(line.qty)) * BigInt(line.unitPriceHalalas)
+}
+
+/** One line's value in halalas — `qty × unit price`, exact, rounded half-up
+ *  once. For displaying a line or valuing a single line on its own; an
+ *  invoice subtotal is NOT the sum of these (see `computeInvoiceTotals`). */
+export function lineAmountHalalas(line: LineInput): number {
+  return toSafeNumber(divHalfUp(lineMilliHalalas(line), BigInt(QTY_SCALE)))
+}
+
 /** `total = subtotal + tax − discount`, with tax computed on the discounted
  *  net. Rounding happens at the subtotal and at the tax, not on every line, so
- *  a 500-line invoice does not drift by 500 halalas. */
+ *  a 500-line invoice does not drift by 500 halalas.
+ *
+ *  The arithmetic is exact: each line contributes `qty in thousandths × unit
+ *  price in halalas` as a BigInt count of milli-halalas, and the sum is
+ *  divided by 1000 once, half-up. The float version this replaced summed
+ *  `0.7 × 45` three times to 94.4999… and rounded to 94; the exact sum is
+ *  94.5, which rounds to 95. BigInt because `100,000 × 1000 × price` passes
+ *  2^53 long before any single total does. */
 export function computeInvoiceTotals(
   lines: readonly LineInput[],
   discountHalalas = 0,
   vatRateBps: number = VAT_RATE_BPS,
 ): InvoiceTotals {
-  const subtotal = roundHalfUp(
-    lines.reduce((sum, line) => sum + line.qty * line.unitPriceHalalas, 0),
-  )
-  const discount = Math.min(Math.max(discountHalalas, 0), subtotal)
+  let milli = 0n
+  for (const line of lines) milli += lineMilliHalalas(line)
+  const subtotal = toSafeNumber(divHalfUp(milli, BigInt(QTY_SCALE)))
+  if (!Number.isFinite(discountHalalas)) throw new RangeError('discountHalalas must be finite')
+  if (!Number.isSafeInteger(vatRateBps)) throw new RangeError('vatRateBps must be an integer')
+  const discount = Math.round(Math.min(Math.max(discountHalalas, 0), subtotal))
   const net = subtotal - discount
-  const tax = roundHalfUp((net * vatRateBps) / BPS_DIVISOR)
+  const tax = toSafeNumber(divHalfUp(BigInt(net) * BigInt(vatRateBps), BigInt(BPS_DIVISOR)))
   return {
     subtotalHalalas: subtotal,
     taxHalalas: tax,
