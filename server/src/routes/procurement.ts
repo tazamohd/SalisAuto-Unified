@@ -38,6 +38,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
+import { nextDocumentCode } from '../db/document-sequences'
 import {
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
@@ -115,7 +116,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           id,
           orgId: principal.orgId,
           branchId: principal.branchId,
-          code: await nextCode(tx, requisitions, 'REQ'),
+          code: await nextCode(tx, 'REQ'),
           requesterName: input.requesterName,
           department: input.department ?? null,
           priority: input.priority ?? 'normal',
@@ -344,7 +345,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           id,
           orgId: principal.orgId,
           branchId: principal.branchId,
-          code: await nextCode(tx, purchaseOrders, 'PO'),
+          code: await nextCode(tx, 'PO'),
           supplierId: input.supplierId ?? null,
           supplierName,
           requisitionId,
@@ -898,13 +899,10 @@ async function updateRow<T extends { id: string; version: number }>(
   return after as unknown as T
 }
 
-/** The next `PREFIX-0001` within the tenant. Counted so two rows never collide
- *  on the unique `(org_id, code)` index. */
-async function nextCode(
-  tx: Tx,
-  table: typeof requisitions | typeof purchaseOrders,
-  prefix: string,
-): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(table)
-  return `${prefix}-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+/** The next `REQ-NNNN` / `PO-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter, so two rows never collide on the unique
+ *  `(org_id, code)` index — which a branch-narrowed `count(*)` under RLS, or
+ *  two concurrent requests, used to make them do. */
+async function nextCode(tx: Tx, prefix: 'REQ' | 'PO'): Promise<string> {
+  return nextDocumentCode(tx, prefix, { yearly: false })
 }

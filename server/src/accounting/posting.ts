@@ -17,6 +17,7 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { checkJournalBalanced } from '@salis/contract/rules'
+import { nextDocumentCode } from '../db/document-sequences'
 import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { ruleViolated } from '../http/errors'
@@ -207,8 +208,12 @@ export async function alreadyPosted(
   return !!row
 }
 
+/** The next `JE-YYYY-NNNN` in the organization. From the org-wide
+ *  `document_sequences` counter, not `count(*)`: under RLS a branch-scoped
+ *  poster counted only its branch's entries and collided on
+ *  `journal_org_code_idx`, which aborted the invoice issue or payment the
+ *  entry was posted inside. The year is today's UTC year, as it always was —
+ *  not `entryDate`'s — so a backdated entry is numbered in the current year. */
 async function nextJournalCode(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(journalEntries)
-  const year = new Date().getUTCFullYear()
-  return `JE-${year}-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'JE', { yearly: true })
 }

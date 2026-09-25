@@ -35,6 +35,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { acceptQuotationBody } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
+import { nextDocumentCode } from '../db/document-sequences'
 import { partsNetworkOrders, partsNetworkQuotations, partsNetworkRequests } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, notFound, ruleViolated } from '../http/errors'
@@ -66,11 +67,12 @@ async function loadQuotation(tx: Tx, ref: string) {
   return row
 }
 
-/** The next `NOR-0001` within the tenant, counted the same way
- *  `writers.ts` counts every other parts-network code. */
+/** The next `NOR-NNNN` in the organization. The same org-wide
+ *  `document_sequences` counter `writers.ts` nextPartsNetworkCode('order')
+ *  draws from — both number `parts_network_orders`, so they must share one
+ *  series or they collide on its `(org_id, code)` index. */
 async function nextOrderCode(tx: Tx): Promise<string> {
-  const rows = await tx.select({ id: partsNetworkOrders.id }).from(partsNetworkOrders)
-  return `NOR-${String(rows.length + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'NOR', { yearly: false })
 }
 
 export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps): void {

@@ -31,6 +31,7 @@ import {
   payments,
   receipts,
 } from '../db/schema'
+import { nextDocumentCode } from '../db/document-sequences'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -762,15 +763,17 @@ async function loadInvoice(
   return row
 }
 
-/** Per-organization sequential document numbers. The count is taken inside the
- *  request's transaction and under RLS, so one tenant's numbering never sees
- *  or skips because of another's. */
+/** The next `INV-YYYY-NNNN` / `RCP-YYYY-NNNN`, unique within the organization.
+ *
+ *  This used to be `count(*) + 1` over the table, under RLS — which for a
+ *  branch-scoped caller counted only that branch's rows against an org-wide
+ *  `(org_id, code)` unique index, so the second branch reissued the first
+ *  branch's numbers and got a 409; concurrent creates raced on the same count;
+ *  and the number never restarted with the year the code carries. It is now
+ *  the org's `document_sequences` counter for (prefix, UTC year), advanced in
+ *  this same transaction (`src/db/document-sequences.ts`). */
 async function nextCode(tx: Tx, prefix: 'INV' | 'RCP'): Promise<string> {
-  const table = prefix === 'INV' ? invoices : receipts
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(table)
-  const year = new Date().getUTCFullYear()
-  const sequence = String((row?.value ?? 0) + 1).padStart(4, '0')
-  return `${prefix}-${year}-${sequence}`
+  return nextDocumentCode(tx, prefix, { yearly: true })
 }
 
 /** The previous invoice's hash, forming the ZATCA hash chain. */
@@ -822,5 +825,7 @@ function zatcaQr(invoice: InvoiceRow, seller: { name: string; vatNumber: string 
   return Buffer.concat(parts).toString('base64')
 }
 
-/** Exported so the estimate router reuses the same per-tenant numbering. */
+/** Exported for the numbering tests (`tests/document-numbering.test.ts`). The
+ *  estimate router numbers its own EST- series through the same sequence
+ *  module, not through this function. */
 export { nextCode }

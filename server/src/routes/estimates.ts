@@ -11,6 +11,7 @@ import { ulid } from 'ulid'
 import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
 import { checkEstimateFresh, computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
+import { nextDocumentCode } from '../db/document-sequences'
 import { declinedJobs, estimateLines, estimates } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
@@ -439,7 +440,9 @@ async function loadEstimate(
   return row
 }
 
+/** The next `EST-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter (never resets: the format carries no year).
+ *  A branch-narrowed `count(*)` used to reissue another branch's code. */
 async function nextEstimateCode(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(estimates)
-  return `EST-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'EST', { yearly: false })
 }

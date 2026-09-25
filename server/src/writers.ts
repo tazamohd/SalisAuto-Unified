@@ -9,6 +9,7 @@
 import { randomBytes } from 'node:crypto'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
+import { nextDocumentCode } from './db/document-sequences'
 import {
   appointmentCreate,
   appointmentUpdate,
@@ -82,8 +83,6 @@ import {
   employees,
   equipmentWarranties,
   partsNetworkMembers,
-  partsNetworkOrders,
-  partsNetworkQuotations,
   partsNetworkRequests,
   payrollRuns,
   suppliers,
@@ -758,23 +757,23 @@ async function nextSupplierCode(tx: Tx): Promise<string> {
   return `SUP-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
 }
 
-/** The next parts-network code within the tenant (`NWM-0001`, `NRQ-0001`,
- *  `NQT-0001`, `NOR-0001`). Counted, not a placeholder, so two rows never
- *  collide on their table's unique `(org_id, code)` index. */
+/** The next parts-network code in the organization (`NWM-0001`, `NRQ-0001`,
+ *  `NQT-0001`, `NOR-0001`), from the org-wide `document_sequences` counter so
+ *  two rows never collide on their table's unique `(org_id, code)` index. NOR
+ *  is shared with routes/parts-network.ts nextOrderCode: both number
+ *  `parts_network_orders`, so both draw from the one series. */
 const PARTS_NETWORK_CODE = {
-  member: { prefix: 'NWM', table: partsNetworkMembers },
-  request: { prefix: 'NRQ', table: partsNetworkRequests },
-  quotation: { prefix: 'NQT', table: partsNetworkQuotations },
-  order: { prefix: 'NOR', table: partsNetworkOrders },
+  member: { prefix: 'NWM' },
+  request: { prefix: 'NRQ' },
+  quotation: { prefix: 'NQT' },
+  order: { prefix: 'NOR' },
 } as const
 
 async function nextPartsNetworkCode(
   tx: Tx,
   kind: keyof typeof PARTS_NETWORK_CODE,
 ): Promise<string> {
-  const { prefix, table } = PARTS_NETWORK_CODE[kind]
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(table)
-  return `${prefix}-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, PARTS_NETWORK_CODE[kind].prefix, { yearly: false })
 }
 
 /** A member of *this* tenant's network directory. RLS already hides another

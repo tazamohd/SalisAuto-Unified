@@ -24,6 +24,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { insuranceClaimApproveBody, insuranceClaimCreate } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
+import { nextDocumentCode } from '../db/document-sequences'
 import { insuranceClaims, insurancePolicies } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound } from '../http/errors'
@@ -273,7 +274,8 @@ async function loadPolicy(tx: Tx, ref: string): Promise<PolicyRow> {
   return row
 }
 
+/** The next `INS-CLM-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter rather than a branch-narrowed `count(*)`. */
 async function nextClaimNumber(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(insuranceClaims)
-  return `INS-CLM-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'INS-CLM', { yearly: false })
 }
