@@ -1,0 +1,107 @@
+# ADR-009 — Foreign-key position: which references the database must enforce
+
+**Status:** NORMATIVE · **Owner:** Solution architect · **Date:** 2026-09-25
+
+**Decision status:** ACCEPTED
+
+Continues the series in [`docs/system/adr/`](../system/adr/) (ADR-001 … ADR-008), which is immutable by convention. The numbering carries on from there so it does not collide with the separate ADR-001 … ADR-005 in `docs/unification/`.
+
+## Context
+
+Most relationships in the data model have no database foreign key. The live proportion is in [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) (`enforcement: DECLARED` against `INFERRED`) and in the `relationships-without-fk` warning `docs:check` prints; this document deliberately does not repeat the number, because it moves with the schema.
+
+What the registry does not make obvious is *which* references are enforced. Queried from a fully migrated database on 2026-09-25 (`pg_constraint`, `contype = 'f'`), the foreign keys other than the `org_id → organizations` and `branch_id → branches` scope keys are exactly these:
+
+| Reference | Shape | Migration |
+|---|---|---|
+| `parts (org_id, zone_code) → warehouse_zones (org_id, code)` | composite, tenant-scoped | [0025](../../server/drizzle/0025_warehouse_zones.sql) |
+| `training_enrolments (org_id, course_code) → training_courses (org_id, code)` | composite, tenant-scoped | [0026](../../server/drizzle/0026_training_lms.sql) |
+| `training_enrolments (org_id, employee_id) → employees (org_id, id)` | composite, tenant-scoped | [0026](../../server/drizzle/0026_training_lms.sql) |
+| `parts_network_members (supplier_id) → suppliers (id)` | single column | [0024](../../server/drizzle/0024_parts_network.sql) |
+| `parts_network_quotations (request_id) → parts_network_requests (id)` | single column | [0024](../../server/drizzle/0024_parts_network.sql) |
+
+So every money document's lines, every payment, every ledger line and every ownership link (a vehicle's customer, a portal user's customer) is held together by application code alone. An orphaned reference is possible and the database will not refuse it: a line can outlive its invoice, a payment can name an invoice that was never written, and nothing below the application stops it.
+
+Two properties of this codebase shape the answer:
+
+1. **Tenant isolation is FORCE row-level security** ([ADR-007](../system/adr/adr-007-multi-tenant-orgid.md), [`0001_rls.sql`](../../server/drizzle/0001_rls.sql)). Foreign-key checks run as the table owner and **ignore RLS**. A single-column key `x_id REFERENCES t(id)` therefore accepts an id that belongs to *another* tenant, and a violation on it reveals whether that id exists anywhere in the database — an existence oracle across the tenant boundary, the exact fact a cross-tenant 404 exists to hide.
+2. **Nothing is hard-deleted.** Rows carry `deleted_at`; the application never issues a `DELETE` on business data. A foreign key here is not about cascades — it is about refusing a *write* that names something that is not there (or is not this tenant's), and about guarding a future purge.
+
+## Decision
+
+### The rule
+
+A reference that carries **money, stock or ownership** must be enforced by a foreign key, and that key must be **composite and tenant-scoped**:
+
+```sql
+-- target: make (org_id, id) a legal foreign-key target
+ALTER TABLE t ADD CONSTRAINT t_org_id_key UNIQUE (org_id, id);
+-- referencing side: same-tenant by construction
+ALTER TABLE child ADD CONSTRAINT child_t_fk
+  FOREIGN KEY (org_id, t_id) REFERENCES t (org_id, id) ON DELETE RESTRICT;
+```
+
+This is the pattern [0026](../../server/drizzle/0026_training_lms.sql) established for training enrolments. Because `org_id` is part of the key, a row in one organization can never point at another organization's row, whatever a writer does — and the check can never confirm the existence of a foreign tenant's id, because it only ever looks inside the caller's own `org_id`. `ON DELETE RESTRICT` is the default: with soft delete it only fires on a purge, which is exactly when it should.
+
+Writers keep their own existence checks (they return the ordinary 404/422 a client can act on). The foreign key is the backstop that holds when a writer is wrong, a migration is wrong, or a script writes below the API.
+
+### Tier 1 — money and stock (must be enforced)
+
+| Reference | Why |
+|---|---|
+| `invoice_lines.invoice_id` | an invoice's total is the sum of its lines; an orphan line is money in no document |
+| `payments.invoice_id` | a payment against no invoice cannot be reconciled |
+| `invoices.estimate_id` | the approved estimate is the invoice's authority to charge |
+| `estimate_lines.estimate_id` | the approved total is the sum of its lines |
+| `journal_lines.journal_entry_id`, `journal_lines.account_id` | a ledger line outside an entry, or against no account, unbalances the books |
+| `payroll_lines.payroll_run_id`, `payroll_lines.employee_id` | a posted run's totals are frozen from its lines |
+| `purchase_order_lines.purchase_order_id`, `requisition_lines.requisition_id` | committed spend |
+| `loan_repayments.loan_contract_id`, `insurance_claims.policy_id` | a repayment or a claim with no contract behind it |
+| `inventory_movements.part_id` | stock on hand is the sum of movements |
+| `declined_jobs.estimate_id` | the declined value is taken from the estimate line |
+| `parts_network_orders.quotation_id`, `parts_network_orders.request_id` | an order's price comes from the accepted quotation |
+| `bank_statements.matched_receipt_id` | reconciliation |
+| `canned_job_lines.canned_job_id` | a template's lines price every job opened from it |
+
+### Tier 2 — ownership and scope (must be enforced)
+
+These decide who may see or act on a row, so a dangling or foreign value is an authorization defect, not a data-quality one.
+
+| Reference | Why |
+|---|---|
+| `users.customer_id` | the identity the `r_self` customer policy narrows on |
+| `user_sessions.user_id`, `technicians.user_id` | a session or a technician for no user |
+| `vehicles.customer_id`, `customers.fleet_id` | what a customer, or a fleet, owns |
+| `job_cards.customer_id`, `job_cards.vehicle_id` | whose car is on the ramp |
+| `timesheets.employee_id`, `leave_requests.employee_id`, `leave_requests.approver_id` | whose hours and leave; who decided it (segregation of duties) |
+
+### Convention-only, deliberately
+
+| Reference | Why it stays without a foreign key |
+|---|---|
+| every `*.branch_id` | a scope attribute, already enforced by the restrictive branch policy; a composite key would need `(org_id, branch_id)` on every table for no additional guarantee |
+| `audit_log.*`, `idempotency_keys.*` | append-only history must outlive what it describes, and `audit_log.entity_id` is polymorphic (it names a row in whichever table `entity` says) |
+| `journal_entries.source_id` | polymorphic: the invoice, payment or receipt that caused the posting |
+| soft cross-context links — `leads.converted_opportunity_id`, `job_cards.appointment_id` | a navigational link between contexts, not an ownership or money link; `job_cards.appointment_id` is already guarded by the partial unique index `job_cards_appointment_once_idx` |
+| optional display snapshots on documents (a denormalised `customer_name`, `vehicle_label`, `member_name`) | the stored text is authoritative for the document; it is what was printed, whatever the directory says now |
+
+## Consequences
+
+- A write that names a missing or foreign-tenant row fails at the database even when the writer's own check is wrong. The failure is a constraint error, so the writer's check must stay in front of it to keep the client-facing 404/422.
+- Adding a composite key needs `UNIQUE (org_id, id)` on each target. `id` is already the primary key, so this adds an index and no new uniqueness.
+- Existing data may contain orphans (seed data and older writers were never checked). Constraints must be added `NOT VALID` first and validated only after an orphan report is clean, or the migration fails in production.
+- The single-column keys from [0024](../../server/drizzle/0024_parts_network.sql) are the weaker pattern: they accept a foreign tenant's id and can confirm its existence. They are listed for conversion below.
+
+## Follow-up
+
+1. **Per-domain migrations** (money, stock, ownership), each adding its constraints `NOT VALID` together with an orphan-report query, then `VALIDATE CONSTRAINT` once the report is empty. Migration numbers are reserved by the integrator so parallel work stays ordered.
+2. **Convert the 0024 single-column keys** (`parts_network_members.supplier_id`, `parts_network_quotations.request_id`) to composite `(org_id, …)` keys.
+3. **Fix the relationship extractor** (`tools/docs/lib/`) to read foreign keys declared in the SQL migrations as well as in `schema.ts`. Today a key added only in SQL is reported as `INFERRED` or missed entirely — `parts (org_id, zone_code)`, `parts_network_quotations.request_id` and both `training_enrolments` keys are real constraints the registry does not show as declared — so the registry under-states enforcement.
+
+## Evidence
+
+- [`RELATIONSHIP_REGISTRY.json`](../../project-control/RELATIONSHIP_REGISTRY.json) — the per-reference enforcement column; `docs:check` warning `relationships-without-fk`.
+- [`0026_training_lms.sql`](../../server/drizzle/0026_training_lms.sql) — the composite, tenant-scoped pattern and its reasoning.
+- [`0024_parts_network.sql`](../../server/drizzle/0024_parts_network.sql) — the single-column keys to convert.
+- [`0001_rls.sql`](../../server/drizzle/0001_rls.sql) and [ADR-007](../system/adr/adr-007-multi-tenant-orgid.md) — tenant isolation by FORCE RLS.
+- The foreign-key inventory above was read from `pg_constraint` in a database migrated by the server test harness on 2026-09-25. It is a point-in-time reading; re-run the query before relying on it.
