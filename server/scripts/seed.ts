@@ -27,7 +27,7 @@ import {
 import * as T from '../../app/src/data/generated/tables'
 import { createDb } from '../src/db/client'
 import * as s from '../src/db/schema'
-import { loadEnv } from '../src/env'
+import { loadDotEnvFile, loadEnv } from '../src/env'
 import { parseDisplayDate, parseKilometres } from '../src/present'
 import type { Tx } from '../src/db/tenant'
 
@@ -2046,7 +2046,32 @@ export async function seedAll(tx: Tx): Promise<void> {
   })
 }
 
+/** Refuses to seed a production database (S0-T5).
+ *
+ *  The seed writes the demo tenants and every demo account, including the
+ *  all-access `test@salisauto.sa` whose role switch is the escalation surface
+ *  S0-T4 closed. It sets no password itself, but `set-demo-passwords` exists
+ *  precisely to give those accounts a shared, committed one. A fixture for a
+ *  development or test database; never for a real deployment.
+ *
+ *  A pure function of `NODE_ENV`, called only from `main()` — not from
+ *  `seedAll()`, which the test harness imports and runs. `main()` calls it
+ *  after `loadDotEnvFile()` (so `NODE_ENV=production` set only in
+ *  `server/.env` is still caught) and *before* `loadEnv()`, whose own
+ *  production checks would otherwise fail first with an unrelated message. */
+export function assertSeedAllowed(nodeEnv: string | undefined): void {
+  if (nodeEnv === 'production') {
+    throw new Error(
+      'seed refuses to run with NODE_ENV=production. It writes the demo tenants and demo ' +
+        'accounts (including the all-access test@salisauto.sa) — a fixture for a development ' +
+        'or test database, never for a real deployment.',
+    )
+  }
+}
+
 async function main(): Promise<void> {
+  loadDotEnvFile()
+  assertSeedAllowed(process.env.NODE_ENV)
   const config = loadEnv()
   const handle = createDb(config.DATABASE_ADMIN_URL ?? config.DATABASE_URL, 1)
   try {

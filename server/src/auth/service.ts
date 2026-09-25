@@ -18,7 +18,7 @@
  */
 import { and, asc, eq, isNull, ne } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { roleId, type RoleId } from '@salis/contract'
+import { ROLE_IDS, roleId, scopeOf, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { branches, customers, organizations, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
@@ -95,6 +95,19 @@ export interface AuthenticatedUser {
 
 /** The only role permitted to act as another one. */
 const SWITCHABLE_BASE_ROLE: RoleId = 'test'
+
+/** Roles the test account may act as: every role in the matrix whose data
+ *  scope stays inside one tenant. Derived from `ROLE_META`, not listed by hand,
+ *  so a role later given `platform` scope drops out automatically rather than
+ *  waiting for someone to remember this list. `superadmin` is also named
+ *  explicitly, as a second and independent reason to refuse it: acting as it
+ *  used to mint a `platform`-scope token, and `app_scope() = 'platform'` is the
+ *  branch every row-level policy bypasses on — the test account became a
+ *  cross-tenant reader (S0-T4). `test` itself stays in the list (scope `all`),
+ *  because acting as `test` is how the account returns to itself. */
+export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
+  (role) => role !== 'superadmin' && scopeOf(role) !== 'platform',
+)
 
 export class RegistrationRefused extends Error {
   readonly code: 'email_taken' | 'weak_password' | 'unknown_garage'
@@ -211,6 +224,11 @@ export interface AuthDeps {
   signer: TokenSigner
   transport: OtpTransport
   throttle: LoginThrottle
+  /** Whether `POST /auth/switch-role` is served at all. Off in production
+   *  (`buildAuth` passes `NODE_ENV !== 'production'`): the test account is a
+   *  development and QA instrument, and a deployment that happens to carry one
+   *  must not also carry the means to change what it is. */
+  allowRoleSwitch: boolean
 }
 
 type UserRow = typeof users.$inferSelect
@@ -230,10 +248,20 @@ function toUser(row: UserRow): AuthenticatedUser {
    * value is a data defect, and the safe reading of a defect is the account's
    * own role rather than a guess. A stored acting role is honoured only for the
    * one account allowed to have set it, so a value written into this column for
-   * any other user grants nothing. */
+   * any other user grants nothing. And only when it is still an allowed target:
+   * a stored acting role outside `SWITCHABLE_TARGET_ROLES` — `superadmin`
+   * written before that rule existed, or a row restored from another database —
+   * is read as the account's own role. Not honoured, and not thrown on either:
+   * the same safe reading of a defect. Without this, fixing `switchRole` alone
+   * would leave such a row minting platform-scope tokens on every login and
+   * refresh. */
   const acting = row.actingRole ? roleId.safeParse(row.actingRole) : null
   const effective =
-    acting?.success && parsed.data === SWITCHABLE_BASE_ROLE ? acting.data : parsed.data
+    acting?.success &&
+    parsed.data === SWITCHABLE_BASE_ROLE &&
+    SWITCHABLE_TARGET_ROLES.includes(acting.data)
+      ? acting.data
+      : parsed.data
   return {
     id: row.id,
     email: row.email,
@@ -283,7 +311,7 @@ async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<strin
 }
 
 export function createAuthService(deps: AuthDeps) {
-  const { db, config, signer, transport, throttle } = deps
+  const { db, config, signer, transport, throttle, allowRoleSwitch } = deps
 
   /** Issues a token pair and the session row behind it. */
   async function openSession(
@@ -345,16 +373,27 @@ export function createAuthService(deps: AuthDeps) {
       /* The one query that genuinely spans tenants: an email address does not
        * say which organization it belongs to. Everything after this runs under
        * the user's own tenant context. */
-      const candidates = await withAuthPlane(db, async (tx) =>
-        tx
+      const matched = await withAuthPlane(db, async (tx) => {
+        const rows = await tx
           .select()
           .from(users)
-          .where(and(eq(users.email, email), isNull(users.deletedAt))),
-      )
-
-      const matched = input.orgSlug
-        ? candidates.filter((row) => row.orgId === input.orgSlug)
-        : candidates
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+        if (!input.orgSlug) return rows
+        /* The hint is the organization's public slug (`organizations.slug`),
+         * never its id. It was
+         * once compared against `org_id`, so it could never match and a user
+         * whose address exists in two tenants could never sign in at all.
+         * Slugs are stored lower-case (`uniqueSlug`), so the hint is too. A
+         * slug that names nothing leaves no candidate, which falls through to
+         * the same timing-equal `invalid_credentials` as an unknown address. */
+        const slug = input.orgSlug.trim().toLowerCase()
+        const orgs = await tx
+          .select({ id: organizations.id })
+          .from(organizations)
+          .where(and(eq(organizations.slug, slug), isNull(organizations.deletedAt)))
+        const ids = new Set(orgs.map((org) => org.id))
+        return rows.filter((row) => ids.has(row.orgId))
+      })
 
       if (matched.length > 1) {
         /* The unique index is (org_id, email), so one address can legitimately
@@ -1108,15 +1147,32 @@ export function createAuthService(deps: AuthDeps) {
      *  The acting role is written to the user row rather than minted into a
      *  token, so every later request re-reads it: the switch survives a refresh
      *  and is revoked by one, and the audit log records who switched, from what
-     *  to what, and when. */
+     *  to what, and when.
+     *
+     *  Two further rules bound it. The target must be a tenant-scoped role
+     *  (`SWITCHABLE_TARGET_ROLES`): `superadmin`, or any role whose data scope
+     *  is `platform`, is refused, because its scope is the one every row-level
+     *  policy bypasses on. And the endpoint is off entirely in production
+     *  (`allowRoleSwitch`), refused before the request is even parsed. Both
+     *  refusals are `RoleSwitchRefused`, so both are a 403. */
     async switchRole(
       principal: Principal,
       role: string,
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      if (!allowRoleSwitch) {
+        throw new RoleSwitchRefused('Role switching is disabled in production.')
+      }
       const target = roleId.safeParse(role)
       if (!target.success) {
         throw new RoleSwitchRefused(`"${role}" is not a role this system defines.`)
+      }
+      if (!SWITCHABLE_TARGET_ROLES.includes(target.data)) {
+        /* Refused on the target before the account is even read: whoever is
+         * asking, no account may act as a role that reaches past its tenant. */
+        throw new RoleSwitchRefused(
+          `Acting as "${target.data}" is not permitted: its data scope reaches beyond this organization.`,
+        )
       }
 
       const [row] = await withTenant(db, { ...principal, scope: 'own' }, async (tx) =>

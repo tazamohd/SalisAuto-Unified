@@ -182,9 +182,14 @@ declare module 'fastify' {
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: loggerOptions(deps.env.LOG_LEVEL),
-    /** Trust the proxy only for the client IP, which the rate limiter and the
-     *  audit log need. */
-    trustProxy: true,
+    /** Whose `X-Forwarded-For` to believe — `env.TRUST_PROXY`, false unless
+     *  configured. With false, `request.ip` is the socket peer, so a spoofed
+     *  header can neither mint a fresh rate-limit bucket per request nor forge
+     *  the IP the audit log and session rows record. A deployment behind a
+     *  reverse proxy MUST set it to the proxy's address(es)/CIDR(s) (a hop
+     *  count is refused at boot — see `env.ts`); otherwise every client shares the proxy's IP, and with it one
+     *  rate-limit bucket per organization. */
+    trustProxy: deps.env.TRUST_PROXY,
   })
 
   /** This process serves JSON and nothing else — no HTML, no static files, no

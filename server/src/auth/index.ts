@@ -60,6 +60,9 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     signer,
     transport,
     throttle: new LoginThrottle(config),
+    /* The test account's role switch is a development and QA instrument; a
+     * production process refuses it outright (S0-T4). */
+    allowRoleSwitch: options.env.NODE_ENV !== 'production',
   })
   return { service, config, signer, transport, providers }
 }
