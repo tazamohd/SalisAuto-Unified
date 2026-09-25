@@ -22,7 +22,7 @@
 import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
-import { chartOfAccounts, invoices, journalEntries, journalLines } from '../db/schema'
+import { chartOfAccounts, creditNotes, invoices, journalEntries, journalLines } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -130,7 +130,14 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
 
       /* One pass for the headline totals. Each `sum` is a bigint cast so the
        * figure is exact integer halalas, never a float. `coalesce(...,0)` turns
-       * the empty-scope null into a zero. */
+       * the empty-scope null into a zero.
+       *
+       * Outstanding is `total − paid − credit_applied` (S3-T4), the same
+       * balance the invoice presenter shows: a credit note against an unpaid
+       * portion reduces what the customer owes with no money moving, so
+       * `total − paid` would keep reporting a fully credited invoice as owed.
+       * `credited_halalas` is reported beside it so `invoiced` (gross, as
+       * issued) can be read net of credits without a second request. */
       const [totals] = await rows<{
         count: number
         invoiced: number
@@ -138,6 +145,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         vat: number
         discount: number
         paid: number
+        credited: number
         outstanding: number
       }>(tx, sql`
         select
@@ -147,7 +155,8 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
           coalesce(sum(${invoices.taxHalalas}), 0)::bigint                as vat,
           coalesce(sum(${invoices.discountHalalas}), 0)::bigint           as discount,
           coalesce(sum(${invoices.paidHalalas}), 0)::bigint               as paid,
-          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas}), 0)::bigint as outstanding
+          coalesce(sum(${invoices.creditedHalalas}), 0)::bigint           as credited,
+          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
         from ${invoices}
         where ${where}
       `)
@@ -166,7 +175,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
           ${invoices.status}                                              as status,
           count(*)::int                                                   as count,
           coalesce(sum(${invoices.totalHalalas}), 0)::bigint              as invoiced,
-          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas}), 0)::bigint as outstanding
+          coalesce(sum(${invoices.totalHalalas} - ${invoices.paidHalalas} - ${invoices.creditAppliedHalalas}), 0)::bigint as outstanding
         from ${invoices}
         where ${where}
         group by ${invoices.status}
@@ -181,6 +190,7 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         vatHalalas: num(totals?.vat),
         discountHalalas: num(totals?.discount),
         paidHalalas: num(totals?.paid),
+        creditedHalalas: num(totals?.credited),
         outstandingHalalas: num(totals?.outstanding),
         byStatus: byStatus.map((row) => ({
           status: row.status,
@@ -213,6 +223,19 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
    *   as "nothing to reclaim" and overstate the net payable; null with a reason
    *   is the truth, and the net payable is null with it because it cannot be
    *   computed without input VAT.
+   * - **Credit notes net off at their own tax point** (S3-T4). An issued
+   *   credit note (ZATCA type 381) is a tax document in its own right: its
+   *   VAT is subtracted in the period its `issued_at` falls in — not the
+   *   original invoice's — and the invoice's own figures stay in the period
+   *   the invoice was issued in, whatever its status became. So an invoice
+   *   issued in March and credited in April reports its VAT in March and the
+   *   reversal in April, which is how the adjustment is filed and how the GL
+   *   posted it (Dr 2100 on the note's date). A period holding only credits
+   *   therefore reports a NEGATIVE output VAT; that is the true adjustment,
+   *   not an error, and it is not clamped. Only `issued` notes count: a draft
+   *   has reversed nothing and a cancelled note never issued (issued is
+   *   terminal). The gross invoice figures and the credit figures are both
+   *   echoed so the netting is auditable.
    * Gated on `accounting:v`. */
   app.get('/accounting/tax/return', async (request) => {
     const principal = principalOf(request)
@@ -247,6 +270,29 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         where ${where}
       `)
 
+      /* The same period's issued credit notes, by the NOTE's tax point. The
+       * note stores its own subtotal/discount/tax/total, computed under the
+       * invoice lock at issue with the contract's exact money rules, so the
+       * subtraction is of what was actually reversed — never re-derived. */
+      const [credit] = await rows<{
+        count: number
+        taxable: number
+        output_vat: number
+        gross: number
+      }>(tx, sql`
+        select
+          count(*)::int                                                                  as count,
+          coalesce(sum(${creditNotes.subtotalHalalas} - ${creditNotes.discountHalalas}), 0)::bigint as taxable,
+          coalesce(sum(${creditNotes.taxHalalas}), 0)::bigint                            as output_vat,
+          coalesce(sum(${creditNotes.totalHalalas}), 0)::bigint                          as gross
+        from ${creditNotes}
+        where ${whereFrom([
+          sql`${creditNotes.deletedAt} is null`,
+          sql`${creditNotes.status} = 'issued'`,
+          ...taxPointRange(creditNotes.issuedAt, range),
+        ])}
+      `)
+
       return {
         range,
         taxPoint: 'issuedAt' as const,
@@ -256,9 +302,17 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         rateBps: VAT_RATE_BPS,
         rateSource: 'contract-standard-rate' as const,
         invoiceCount: num(row?.count),
-        taxableSalesHalalas: num(row?.taxable),
-        grossSalesHalalas: num(row?.gross),
-        outputVatHalalas: num(row?.output_vat),
+        /* Net of issued credit notes in the period (see the doc comment). */
+        taxableSalesHalalas: num(row?.taxable) - num(credit?.taxable),
+        grossSalesHalalas: num(row?.gross) - num(credit?.gross),
+        outputVatHalalas: num(row?.output_vat) - num(credit?.output_vat),
+        /* The two halves the net figures above are made of. */
+        invoicedTaxableSalesHalalas: num(row?.taxable),
+        invoicedOutputVatHalalas: num(row?.output_vat),
+        creditNoteCount: num(credit?.count),
+        creditNoteTaxableHalalas: num(credit?.taxable),
+        creditNoteGrossHalalas: num(credit?.gross),
+        creditNoteVatHalalas: num(credit?.output_vat),
         /* Kept for existing clients: input VAT is still not modelled. */
         inputVatModelled: false,
         inputVatStatus: 'not_recorded' as const,
