@@ -576,9 +576,15 @@ function migrationAudit() {
   return { ran: true, migrations: files.length, foreignKeys, cascades, destructive, softDeleteColumns }
 }
 
-/** The nearest thing this repository has to a defect list. Neither file uses
- *  P0/P1, which is the whole reason gates 1 and 2 cannot be decided here. */
+/** The defect ledger gates 1 and 2 read. DEFECTS.json carries the ratified
+ *  P0–P3 scale and the defects graded on it; FINDINGS.json is folded in through
+ *  the mapping that ledger records (CRITICAL→P0, HIGH→P1). BLOCKERS.json is
+ *  scope that is not built yet, not a defect, and is reported but never graded.
+ *  Without a ratified policy the gates stay UNCHECKABLE rather than guess. */
+const FINDING_TO_P = { CRITICAL: 'P0', HIGH: 'P1', MEDIUM: 'P2', LOW: 'P3' }
+
 function defectArtefacts() {
+  const ledger = readJson(join(HERE, 'DEFECTS.json'))
   const blockers = readJson(join(HERE, 'BLOCKERS.json'))
   const findings = readJson(join(HERE, 'FINDINGS.json'))
   const openBlockers = (blockers?.blockers ?? []).map((b) => ({ id: b.id, severity: b.severity, title: b.title }))
@@ -590,15 +596,27 @@ function defectArtefacts() {
     for (const item of list) counts[item.severity] = (counts[item.severity] ?? 0) + 1
     return Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(', ') || 'none'
   }
+  const ratified = Boolean(ledger?.policy?.ratifiedAt && ledger?.policy?.scale)
+  const graded = [
+    ...(ledger?.defects ?? [])
+      .filter((d) => String(d.status).toLowerCase() === 'open')
+      .map((d) => ({ id: d.id, level: String(d.severity).toUpperCase(), title: d.title, source: 'DEFECTS.json' })),
+    ...openFindings
+      .map((f) => ({ id: f.id, level: FINDING_TO_P[String(f.severity).toUpperCase()] ?? null, title: f.title, source: 'FINDINGS.json' }))
+      .filter((f) => f.level),
+  ]
   return {
-    ran: Boolean(blockers || findings),
+    ran: Boolean(ledger || blockers || findings),
+    ratified,
+    ratifiedAt: ledger?.policy?.ratifiedAt ?? null,
+    ledgerFile: 'project-control/DEFECTS.json',
     blockersFile: 'project-control/BLOCKERS.json',
     findingsFile: 'project-control/FINDINGS.json',
     openBlockers,
     openFindings,
+    openAt: (level) => graded.filter((d) => d.level === level),
     blockerSeverities: severities(openBlockers),
     findingSeverities: severities(openFindings),
-    usesP0P1: [...openBlockers, ...openFindings].some((item) => /^P[01]$/i.test(String(item.severity))),
   }
 }
 
@@ -676,7 +694,14 @@ function rotationRecord() {
   const risks = readJson(join(HERE, 'RISK_REGISTER.json'))?.risks ?? []
   const blocker = blockers.find((b) => /PAT|token|secret/i.test(`${b.title}`)) ?? null
   const risk = risks.find((r) => /PAT/i.test(`${r.title}`)) ?? null
+  /* A leaked credential that has not been rotated yet is recorded as pending
+   * in the rotation log; any pending entry fails the gate however clean the
+   * tree scan is, because the secret is already out. */
+  const pending = (readJson(join(HERE, 'SECRET_ROTATION_LOG.json'))?.pending ?? [])
+    .filter((p) => !p.rotatedAt)
+    .map((p) => ({ id: p.id, what: p.what }))
   return {
+    pending,
     blocker: blocker ? { id: blocker.id, severity: blocker.severity, title: blocker.title } : null,
     risk: risk ? { id: risk.id, status: risk.status, title: risk.title } : null,
     rotationRecorded: Boolean(blocker === null && (risk === null || risk.status === 'closed' || risk.status === 'mitigated')),
@@ -713,27 +738,34 @@ async function main() {
   const gate = (id, title, result) => gates.push({ id, title, ...result })
 
   /* ── 1 & 2 — P0 and P1 defects ─────────────────────────────────────────── */
-  const defectReason = (level) =>
-    `No defect tracker exists in this repository, and no artefact in it uses ${level} severity. ` +
-    `The nearest two are project-control/BLOCKERS.json (${defects.openBlockers.length} open: ` +
-    `${defects.blockerSeverities}) and project-control/FINDINGS.json (${defects.openFindings.length} ` +
-    `unresolved: ${defects.findingSeverities}). BLOCKERS.json is computed from the registry rather ` +
-    `than being a defect log, and neither file grades anything ${level}, so calling this gate either ` +
-    `way would mean inventing a severity mapping nobody has ratified. A human must either point this ` +
-    `gate at the real tracker (Jira/Linear/GitHub Issues) or ratify a mapping — e.g. BLOCKER→P0, ` +
-    `CRITICAL→P1 — and record it, at which point this becomes checkable. Open blockers today: ` +
-    `${defects.openBlockers.map((b) => `${b.id} (${b.severity})`).join(', ') || 'none'}.`
-
-  gate('RB-01', 'No P0 defect open', {
-    status: UNCHECKABLE,
-    evidence: defectReason('P0'),
-    checkedBy: 'no source of truth in repo',
-  })
-  gate('RB-02', 'No P1 defect open', {
-    status: UNCHECKABLE,
-    evidence: defectReason('P1'),
-    checkedBy: 'no source of truth in repo',
-  })
+  const defectGate = (id, level) => {
+    const title = `No ${level} defect open`
+    if (!defects.ratified) {
+      gate(id, title, {
+        status: UNCHECKABLE,
+        evidence:
+          `${defects.ledgerFile} is missing or carries no ratified severity policy, so nothing here is ` +
+          `graded ${level}. Record the scale and the defects in that ledger to make this checkable.`,
+        checkedBy: 'no source of truth in repo',
+      })
+      return
+    }
+    const open = defects.openAt(level)
+    const scope =
+      `Scope still to build is not a defect and is not graded: ${defects.openBlockers.length} open in ` +
+      `${defects.blockersFile} (${defects.openBlockers.map((b) => b.id).join(', ') || 'none'}).`
+    gate(id, title, {
+      status: open.length ? FAIL : PASS,
+      evidence: open.length
+        ? `${open.length} open ${level} defect(s) under the policy ratified ${defects.ratifiedAt}: ` +
+          `${open.map((d) => `${d.id} [${d.source}] ${d.title}`).join('; ')}. ${scope}`
+        : `No open ${level} defect in ${defects.ledgerFile} (policy ratified ${defects.ratifiedAt}) and no ` +
+          `unresolved finding mapping to ${level} in ${defects.findingsFile}. ${scope}`,
+      checkedBy: defects.ledgerFile,
+    })
+  }
+  defectGate('RB-01', 'P0')
+  defectGate('RB-02', 'P1')
 
   /* ── 3 — golden paths ──────────────────────────────────────────────────── */
   if (golden.results) {
@@ -907,7 +939,16 @@ async function main() {
       `Rotation of the three chat-exposed PATs is not recorded as done: ` +
       `${rotation.blocker ? `${rotation.blocker.id} (${rotation.blocker.severity}) "${rotation.blocker.title}" is open in BLOCKERS.json` : 'no blocker is open'}; ` +
       `${rotation.risk ? `RISK_REGISTER.json ${rotation.risk.id} "${rotation.risk.title}" is status=${rotation.risk.status}` : 'the risk register carries no PAT entry'}.`
-    if (secrets.findings.length) {
+    if (rotation.pending.length) {
+      gate('RB-10', 'No exposed secret (three chat-exposed PATs rotated)', {
+        status: FAIL,
+        evidence:
+          `${scanLine} ${rotation.pending.length} leaked credential(s) are recorded as not yet rotated in ` +
+          `project-control/SECRET_ROTATION_LOG.json: ${rotation.pending.map((p) => `${p.id} (${p.what})`).join('; ')}. ` +
+          `Rotate each, then set rotatedAt and confirmedBy on its entry.`,
+        checkedBy: 'secret-scan + rotation log',
+      })
+    } else if (secrets.findings.length) {
       gate('RB-10', 'No exposed secret (three chat-exposed PATs rotated)', {
         status: FAIL,
         evidence: `${scanLine} ${rotationLine}`,

@@ -1,0 +1,30 @@
+{
+  "updatedAt": "2026-09-25",
+  "policy": {
+    "ratifiedAt": "2026-09-25",
+    "ratifiedBy": "repository owner (instruction of 2026-09-25 to adopt standard practice for the release-gate severity mapping)",
+    "purpose": "The defect ledger release gates RB-01 and RB-02 read. A defect is something wrong with what exists. Scope that is not built yet (BLOCKERS.json, e.g. BLK-013) is not a defect and is not graded here.",
+    "scale": {
+      "P0": "Critical. Personal-data exposure or breach, cross-tenant access, authentication bypass, financial or inventory corruption, data loss, or production down. Stop-ship; fix or contain immediately.",
+      "P1": "High. A core workflow broken with no workaround, a security weakness that is exploitable but not yet exploited, or a wrong financial or tax figure. Blocks release.",
+      "P2": "Medium. Degraded behaviour with a workaround, or a non-core feature broken. Does not block release; scheduled.",
+      "P3": "Low. Cosmetic, copy, or minor UX. Backlog."
+    },
+    "mapping": {
+      "FINDINGS.json": "CRITICAL→P0, HIGH→P1, MEDIUM→P2, LOW→P3. Only unresolved findings count.",
+      "BLOCKERS.json": "Not mapped. It is computed scope, not a defect log."
+    },
+    "howToRecord": "Add an entry with id DEF-NNN, severity P0–P3, status open|closed, opened date, a title, the evidence path, and closeWhen (the observable condition that closes it). Closing requires closedAt and closedBy. Never delete an entry."
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "P0",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository",
+      "evidence": "docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
+      "closeWhen": "The repository is private or the file is purged from every ref, GitHub Support has confirmed cached views and PR refs are cleared, the source database's affected credentials are reset, and the PDPL notification decision is recorded."
+    }
+  ]
+}
