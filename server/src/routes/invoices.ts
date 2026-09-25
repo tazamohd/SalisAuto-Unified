@@ -41,6 +41,7 @@ import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
 import { requireApproval, requirePermission } from '../security/permissions'
+import { assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
 
 const INVOICES = () => must('invoices')
@@ -275,6 +276,14 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadInvoice(tx, id)
+      /* A status move by edit is checked against the lifecycle first. The only
+       * edit moves are draft to cancelled (and the no-op of repeating the
+       * current status); a cancelled invoice used to come back to draft here,
+       * because only `issuedAt` was checked. An edit that moves no status on
+       * an issued invoice is still the 409 below. */
+      if (parsed.data.status && parsed.data.status !== before.status) {
+        assertTransition('invoice', before.status, parsed.data.status, { via: 'edit' })
+      }
       if (before.issuedAt) {
         throw conflict('An issued invoice is immutable. Raise a credit note instead.')
       }
@@ -517,8 +526,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadInvoice(tx, id)
+      /* Issuing twice is a 409 (it already happened; reload). Any other state
+       * that cannot reach `unpaid` — cancelled, or a row with no issuedAt that
+       * is somehow past draft — is a 422 from the lifecycle table. Both stay
+       * ahead of the ceiling and the chain lock, so a refused issue never
+       * queues on the org's chain. */
       if (before.issuedAt) throw conflict('This invoice has already been issued.')
-      if (before.status === 'cancelled') throw conflict('A cancelled invoice cannot be issued.')
+      assertTransition('invoice', before.status, 'unpaid', { allowSame: false })
 
       /* Issuing commits the amount, so the amount must be within the issuer's
        * ceiling — the same rule the approval inbox applies, applied here so
@@ -824,6 +838,15 @@ async function settleInvoice(
   })
   if (failure) throw ruleViolated(failure.message, failure.field)
 
+  const paid = invoice.paidHalalas + amount
+  /* The status the payment leaves, checked against the lifecycle before any
+   * write. `checkPayment` above has already refused a draft, a cancelled
+   * invoice, a zero amount and an over-payment with its own words, so this is
+   * a backstop that legal data cannot trip; a partial payment on a partial
+   * invoice is a same-state move and passes. */
+  const next = paid >= invoice.totalHalalas ? 'paid' : 'partial'
+  assertTransition('invoice', invoice.status, next)
+
   const paymentId = ulid()
   const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
   const [payment] = await tx
@@ -845,12 +868,11 @@ async function settleInvoice(
     .returning()
   if (!payment) throw notFound('Payment')
 
-  const paid = invoice.paidHalalas + amount
   const [updated] = await tx
     .update(invoices)
     .set({
       paidHalalas: paid,
-      status: paid >= invoice.totalHalalas ? 'paid' : 'partial',
+      status: next,
       updatedBy: principal.userId,
     })
     .where(eq(invoices.id, invoice.id))

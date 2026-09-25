@@ -36,6 +36,7 @@ import {
   requirePermission,
 } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const CLAIM_MODULE = 'insurance'
 
@@ -116,9 +117,11 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadClaim(tx, id, { forUpdate: true })
+      /* Approving twice is a 409 (it already happened; reload). Paid and
+       * rejected cannot reach approved and are a 422 from the lifecycle table
+       * (`INSURANCE_CLAIM_STATUS_TRANSITIONS`). */
       if (before.status === 'approved') throw conflict('This claim is already approved.')
-      if (before.status === 'paid') throw conflict('This claim has already been paid.')
-      if (before.status === 'rejected') throw conflict('This claim was rejected.')
+      assertTransition('insuranceClaim', before.status, 'approved', { allowSame: false })
 
       /* The adjuster may approve less than was claimed; omitting the figure
        * approves the claimed amount in full. Never more than was claimed. */
@@ -172,9 +175,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadClaim(tx, id, { forUpdate: true })
-      if (before.status === 'approved') throw conflict('An approved claim cannot be rejected.')
-      if (before.status === 'paid') throw conflict('A paid claim cannot be rejected.')
+      /* Rejecting twice is a 409; approved and paid cannot reach rejected
+       * and are a 422 from the lifecycle table. */
       if (before.status === 'rejected') throw conflict('This claim is already rejected.')
+      assertTransition('insuranceClaim', before.status, 'rejected', { allowSame: false })
 
       const [after] = await tx
         .update(insuranceClaims)
@@ -208,10 +212,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadClaim(tx, id, { forUpdate: true })
+      /* Paying twice is a 409; only an approved claim can reach paid, and
+       * every other state is a 422 from the lifecycle table. */
       if (before.status === 'paid') throw conflict('This claim has already been paid.')
-      if (before.status !== 'approved') {
-        throw conflict('A claim must be approved before it can be paid.')
-      }
+      assertTransition('insuranceClaim', before.status, 'paid', { allowSame: false })
 
       const [after] = await tx
         .update(insuranceClaims)

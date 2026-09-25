@@ -27,6 +27,7 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const PAYROLL_MODULE = 'hr'
 
@@ -49,9 +50,10 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): vo
       if (before.status === 'posted') {
         throw conflict('This payroll run is already posted and cannot be reopened.')
       }
-      if (before.status !== 'draft') {
-        throw conflict(`A ${before.status} payroll run cannot be posted.`)
-      }
+      /* Any other state is a 422 from the lifecycle table
+       * (`PAYROLL_RUN_STATUS_TRANSITIONS`) — a backstop, since draft and
+       * posted are the only states the enum has. */
+      assertTransition('payrollRun', before.status, 'posted', { allowSame: false })
 
       /* Totals are the column sums of the run's live lines, in SQL over the
        * tenant — integer halalas throughout, no client-supplied figure. */
