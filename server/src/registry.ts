@@ -490,7 +490,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       discountHalalas: count(row.discountHalalas),
       totalHalalas: count(row.totalHalalas),
       paidHalalas: count(row.paidHalalas),
-      balanceHalalas: count(row.totalHalalas) - count(row.paidHalalas),
+      /* Issued credit notes (`drizzle/0032`): the total credited, and the part
+       * of it that reduced the receivable. The balance is net of the latter —
+       * the rest of a credit was already paid and is refundable instead. */
+      creditedHalalas: count(row.creditedHalalas),
+      creditAppliedHalalas: count(row.creditAppliedHalalas),
+      balanceHalalas:
+        count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
       issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
       qrCode: row.qrCode,
       jobCardId: row.jobCardId ?? null,
