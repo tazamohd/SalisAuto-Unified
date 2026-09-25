@@ -131,9 +131,9 @@ The registries under `project-control/` are each generated at their own time by 
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/BASELINE.json` | 2026-09-03 | 22 |
+| `project-control/BASELINE.json` | 2026-09-03 | 23 |
 | `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 6 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 3 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 4 |
 
 _No cross-register contradictions detected._
 

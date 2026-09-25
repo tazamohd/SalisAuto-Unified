@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-25T09:10:00.975Z",
+  "generatedAt": "2026-09-25T12:32:32.523Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,8 +8,8 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 10,
-    "FAIL": 3,
+    "PASS": 11,
+    "FAIL": 2,
     "UNCHECKABLE": 1
   },
   "certifiable": false,
@@ -18,14 +18,14 @@
       "id": "RB-01",
       "title": "No P0 defect open",
       "status": "FAIL",
-      "evidence": "1 open P0 defect(s) under the policy ratified 2026-09-25: DEF-001 [DEFECTS.json] Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository. Scope still to build is not a defect and is not graded: 1 open in project-control/BLOCKERS.json (BLK-013).",
+      "evidence": "1 open P0 defect(s) under the policy ratified 2026-09-25: DEF-001 [DEFECTS.json] Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository. Scope still to build is not a defect and is not graded: 2 open in project-control/BLOCKERS.json (BLK-004, BLK-013).",
       "checkedBy": "project-control/DEFECTS.json"
     },
     {
       "id": "RB-02",
       "title": "No P1 defect open",
-      "status": "FAIL",
-      "evidence": "1 open P1 defect(s) under the policy ratified 2026-09-25: DEF-002 [DEFECTS.json] Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found after a reload (CustomerDetail, JobCardDetail, useJobStage, Customers search). Scope still to build is not a defect and is not graded: 1 open in project-control/BLOCKERS.json (BLK-013).",
+      "status": "PASS",
+      "evidence": "No open P1 defect in project-control/DEFECTS.json (policy ratified 2026-09-25) and no unresolved finding mapping to P1 in project-control/FINDINGS.json. Scope still to build is not a defect and is not graded: 2 open in project-control/BLOCKERS.json (BLK-004, BLK-013).",
       "checkedBy": "project-control/DEFECTS.json"
     },
     {
@@ -39,35 +39,35 @@
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 36 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.ts, tests/finance-reports.test.ts, tests/history-read.test.ts, tests/isolation.test.ts, tests/rbac-lab.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 36 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.ts, tests/finance-reports.test.ts, tests/history-read.test.ts, tests/isolation.test.ts, tests/rbac-lab.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
       "checkedBy": "server-suite"
     },
     {
@@ -81,22 +81,22 @@
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
       "status": "FAIL",
-      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5212 files, 69.2 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). 4 leaked credential(s) are recorded as not yet rotated in project-control/SECRET_ROTATION_LOG.json: ROT-001 (SALIS-GMS SESSION_SECRET (tracked .env in the imported GMS history)); ROT-002 (Other values in the SALIS-GMS tracked .env (database URL / API keys, if any)); ROT-003 (Passwords of the 7 demo accounts listed in user_credentials.csv); ROT-004 (Neon database owner credentials and the password hashes of 370 users in audits/slsdb.sql (see DEF-001)). Rotate each, then set rotatedAt and confirmedBy on its entry.",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5247 files, 70 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). 4 leaked credential(s) are recorded as not yet rotated in project-control/SECRET_ROTATION_LOG.json: ROT-001 (SALIS-GMS SESSION_SECRET (tracked .env in the imported GMS history)); ROT-002 (Other values in the SALIS-GMS tracked .env (database URL / API keys, if any)); ROT-003 (Passwords of the 7 demo accounts listed in user_credentials.csv); ROT-004 (Neon database owner credentials and the password hashes of 370 users in audits/slsdb.sql (see DEF-001)). Rotate each, then set rotatedAt and confirmedBy on its entry.",
       "checkedBy": "secret-scan + rotation log"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (32 migrations): 83 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 101 deleted_at references. Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (35 migrations): 83 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 105 deleted_at references. Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
       "checkedBy": "server-suite + schema-scan"
     },
     {
       "id": "RB-12",
       "title": "Backup restore drill passed",
       "status": "UNCHECKABLE",
-      "evidence": "A restore drill is an operation against real infrastructure — take a backup of the production database, restore it into a clean instance, and verify the restored data — and no part of it can be decided from source. No drill record exists either: looked for project-control/BACKUP_RESTORE_DRILL.json, project-control/RESTORE_DRILL.json, docs/restore-drill.md, docs/backup-restore-drill.md and found none. There is no backup configuration in the repository to point at, and this environment has no production database. A human must run the drill against the real system and record the result — backup timestamp, restore target, row counts or checksums compared, and time to restore — in project-control/BACKUP_RESTORE_DRILL.json, which this gate then reads. W5/G14b owns this in the release plan. Note that docs/certification-report.md and docs/release-blockers.md contain prose assertions about certification; they are a previous agent's claims, they are stale, and they are deliberately not read here.",
-      "checkedBy": "requires infrastructure — human"
+      "evidence": "No drill record: looked for project-control/BACKUP_RESTORE_DRILL.json, project-control/RESTORE_DRILL.json, docs/restore-drill.md, docs/backup-restore-drill.md. Run the drill against the database to be certified — `cd server && PG_BIN=/usr/lib/postgresql/16/bin DATABASE_ADMIN_URL=<owner or backup role with BYPASSRLS> DATABASE_URL=<app role> npm run ops:restore-drill` — which dumps it, restores it into a scratch database, checks row counts, FORCE RLS, application-role isolation and the migration journal, and writes project-control/BACKUP_RESTORE_DRILL.json. Procedure and roles: docs/29_OPERATIONS_DEVOPS/BACKUP_RESTORE_DRILL.md.",
+      "checkedBy": "no drill record"
     },
     {
       "id": "RB-13",
@@ -109,7 +109,7 @@
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
       "status": "PASS",
-      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 1006/1006 passed, 0 failed, 0 skipped in 181.6s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. It does not prove a person can drive that flow through the UI: the \"New customer to paid invoice\" golden path is unwritten (RB-03), so no browser has walked it.",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 1381/1381 passed, 0 failed, 0 skipped in 212.1s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. It does not prove a person can drive that flow through the UI: the \"New customer to paid invoice\" golden path is unwritten (RB-03), so no browser has walked it.",
       "checkedBy": "server-suite + registry"
     }
   ],
@@ -117,12 +117,12 @@
     "serverSuite": {
       "ran": true,
       "command": "npx vitest run --reporter=json --outputFile=<tmp> (in server/)",
-      "files": 70,
-      "total": 1006,
-      "passed": 1006,
+      "files": 83,
+      "total": 1381,
+      "passed": 1381,
       "failed": 0,
       "skipped": 0,
-      "durationSeconds": 181.6,
+      "durationSeconds": 212.1,
       "exitCode": 0,
       "rowLevelSecurity": {
         "applicationRole": "salis_app",
@@ -176,7 +176,7 @@
       "tool": "built-in prefix rules (gitleaks is not installed here)",
       "command": "node project-control/release-gates.mjs — internal scanner",
       "scope": "working tree only, not git history",
-      "filesScanned": 5212,
+      "filesScanned": 5247,
       "findings": [],
       "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
       "ciScanning": {
@@ -186,11 +186,11 @@
     },
     "schemaScan": {
       "ran": true,
-      "migrations": 32,
+      "migrations": 35,
       "foreignKeys": 83,
       "cascades": [],
       "destructive": [],
-      "softDeleteColumns": 101
+      "softDeleteColumns": 105
     },
     "defectArtefacts": {
       "ran": true,
@@ -201,13 +201,18 @@
       "findingsFile": "project-control/FINDINGS.json",
       "openBlockers": [
         {
+          "id": "BLK-004",
+          "severity": "CRITICAL",
+          "title": "1 rendered capabilities are mock-only"
+        },
+        {
           "id": "BLK-013",
           "severity": "HIGH",
           "title": "115 rendered capabilities have no backend collection yet"
         }
       ],
       "openFindings": [],
-      "blockerSeverities": "1 HIGH",
+      "blockerSeverities": "1 CRITICAL, 1 HIGH",
       "findingSeverities": "none"
     },
     "goldenPaths": {
@@ -241,13 +246,20 @@
       "resultFile": "project-control/GOLDEN_PATHS.json"
     },
     "restoreDrill": {
-      "found": null,
+      "found": false,
+      "recordFile": null,
       "searched": [
         "project-control/BACKUP_RESTORE_DRILL.json",
         "project-control/RESTORE_DRILL.json",
         "docs/restore-drill.md",
         "docs/backup-restore-drill.md"
-      ]
+      ],
+      "legacyFound": null,
+      "parseError": false,
+      "ranAt": null,
+      "passed": null,
+      "source": null,
+      "ageDays": null
     },
     "mobile": {
       "mobileSuite": {

@@ -35,7 +35,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
-| Release gates passing | 10 of 14 | `RELEASE_GATES.json` |
+| Release gates passing | 11 of 14 | `RELEASE_GATES.json` |
 
 ## The one number that matters most
 
@@ -67,7 +67,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Gate | Status | Evidence |
 | --- | --- | --- |
 | RB-01 — No P0 defect open | **FAIL** | 1 open P0 defect(s) under the policy ratified 2026-09-25: DEF-001 [DEFECTS.json] Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository. Scope |
-| RB-02 — No P1 defect open | **FAIL** | 1 open P1 defect(s) under the policy ratified 2026-09-25: DEF-002 [DEFECTS.json] Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found af |
+| RB-02 — No P1 defect open | pass | No open P1 defect in project-control/DEFECTS.json (policy ratified 2026-09-25) and no unresolved finding mapping to P1 in project-control/FINDINGS.json. Scope still to build is not a defect and is not graded: 2 open in p |
 | RB-03 — No critical golden-path failure | pass | project-control/GOLDEN_PATHS.json reports all 23 golden paths PASSING. |
 | RB-04 — No cross-tenant access in the RBAC lab | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 36 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.t |
 | RB-05 — No unauthorized financial operation | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test. |
@@ -75,9 +75,9 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | RB-07 — No inventory corruption | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test |
 | RB-08 — No authentication bypass | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run  |
 | RB-09 — No critical security vulnerability | pass | `npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 0 high, 8 moderate, 0 low; server: 0 critical, 0 high, 4 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critica |
-| RB-10 — No exposed secret (three chat-exposed PATs rotated) | **FAIL** | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5212 files, 69.2 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, goog |
-| RB-11 — No major data loss path | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 1006/1006 passed, 0  |
-| RB-12 — Backup restore drill passed | _uncheckable_ | A restore drill is an operation against real infrastructure — take a backup of the production database, restore it into a clean instance, and verify the restored data — and no part of it can be decided from source. No dr |
+| RB-10 — No exposed secret (three chat-exposed PATs rotated) | **FAIL** | built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5247 files, 70 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google |
+| RB-11 — No major data loss path | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 1381/1381 passed, 0  |
+| RB-12 — Backup restore drill passed | _uncheckable_ | No drill record: looked for project-control/BACKUP_RESTORE_DRILL.json, project-control/RESTORE_DRILL.json, docs/restore-drill.md, docs/backup-restore-drill.md. Run the drill against the database to be certified — `cd ser |
 | RB-13 — No broken critical mobile workflow | pass | All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control/GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phon |
 | RB-14 — Invoice and payment workflows intact | pass | `npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, t |
 
