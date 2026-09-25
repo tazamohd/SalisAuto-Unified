@@ -1516,8 +1516,18 @@ interface ErrorBody {
 
 async function request<TResult>(
   url: string,
-  init: RequestInit & { idempotencyKey?: string; version?: number } = {},
+  init: RequestInit & {
+    idempotencyKey?: string
+    version?: number
+    /** For the few endpoints that carry a verdict, not a failure, on a non-2xx
+     *  status (the OTP verify answers a wrong code with 401 and a dead
+     *  challenge with 410, each with a `{ verified: false, reason }` body
+     *  rather than the error envelope). Returning true hands that body back
+     *  as the result instead of throwing. Stripped before `fetch`. */
+    acceptBody?: (status: number, body: unknown) => boolean
+  } = {},
 ): Promise<TResult> {
+  const { acceptBody, ...fetchInit } = init
   const headers = new Headers(init.headers)
   headers.set('accept', 'application/json')
   if (init.body) headers.set('content-type', 'application/json')
@@ -1528,7 +1538,7 @@ async function request<TResult>(
 
   let response: Response
   try {
-    response = await fetch(url, { ...init, headers, credentials: 'include' })
+    response = await fetch(url, { ...fetchInit, headers, credentials: 'include' })
   } catch (cause) {
     throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
   }
@@ -1538,6 +1548,8 @@ async function request<TResult>(
   const body = text ? (JSON.parse(text) as unknown) : null
 
   if (!response.ok) {
+    // A status some endpoints use to carry a verdict rather than a failure.
+    if (acceptBody?.(response.status, body)) return body as TResult
     const envelope = (body ?? {}) as ErrorBody
     throw new RepositoryError(
       (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
@@ -2132,7 +2144,13 @@ export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
 /** The customer-approval OTP e-signature over an estimate (F-029). Live only,
  *  and SMS is an external dependency: `request` refuses with a 503
  *  (`external_dependency_unavailable`) until a messaging provider is set — it
- *  never reports a code as sent that was not. `destination` comes back masked. */
+ *  never reports a code as sent that was not. `destination` comes back masked.
+ *
+ *  `verify` RESOLVES with the server's verdict on a wrong code (401) or a dead
+ *  challenge (410, `expired` / `exhausted` / `no_challenge`): those responses
+ *  carry `{ verified: false, reason }`, not the error envelope, and are the
+ *  answer to the question asked. A 401 carrying the error envelope (no or
+ *  expired session) still rejects as `unauthenticated`. */
 export interface EstimateOtpApi {
   request(estimateId: string): Promise<{ challengeId: string; expiresAt: string; destination: string }>
   verify(
@@ -2152,6 +2170,11 @@ export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
       return request(`${estimate(estimateId)}/verify-approval-otp`, {
         method: 'POST',
         body: JSON.stringify({ code }),
+        acceptBody: (status, body) =>
+          (status === 401 || status === 410) &&
+          typeof body === 'object' &&
+          body !== null &&
+          (body as { verified?: unknown }).verified === false,
       })
     },
   }
