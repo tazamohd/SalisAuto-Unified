@@ -31,7 +31,7 @@ const wire = vi.hoisted(() => ({
   diagCommand: null as null | ((deviceId: string) => Promise<unknown>),
   diagReadings: null as null | ((deviceId: string) => Promise<unknown>),
   otpRequest: null as null | ((id: string) => Promise<unknown>),
-  otpVerify: null as null | ((id: string, code: string) => Promise<unknown>),
+  otpVerify: null as null | ((id: string, challengeId: string, code: string) => Promise<unknown>),
   estimateRows: null as null | Record<string, unknown>[],
   estimateGet: null as null | ((id: string) => Promise<unknown>),
   purchaseOrderRows: null as null | Record<string, unknown>[],
@@ -55,7 +55,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     },
     estimateOtp: {
       request: (id: string) => wire.otpRequest!(id),
-      verify: (id: string, code: string) => wire.otpVerify!(id, code),
+      verify: (id: string, challengeId: string, code: string) => wire.otpVerify!(id, challengeId, code),
     },
     repository: {
       ...mod.repository,
@@ -391,7 +391,8 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     const user = userEvent.setup()
     wire.otpRequest = () =>
       Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
-    wire.otpVerify = () => Promise.resolve({ verified: true })
+    const verify = vi.fn(() => Promise.resolve({ verified: true }))
+    wire.otpVerify = verify
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9001',
@@ -401,6 +402,9 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     await user.type(input, '123456')
     await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
     expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+    /* The code is sent with the challenge the request returned: the server
+     * binds each approval code to one estimate and checks the pair (DEF-004). */
+    expect(verify).toHaveBeenCalledWith(expect.any(String), 'c1', '123456')
   })
 
   /* The server answers a wrong code with 401 and a dead challenge with 410,

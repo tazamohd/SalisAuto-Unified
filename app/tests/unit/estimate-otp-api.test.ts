@@ -56,23 +56,23 @@ describe('estimate OTP — request', () => {
 })
 
 describe('estimate OTP — verify', () => {
-  it('POSTs the code', async () => {
+  it('POSTs the challenge id with the code (DEF-004)', async () => {
     respond = () => json({ verified: true, challengeId: 'c1' }, 200)
-    await api.verify('EST-1', '123456')
+    await api.verify('EST-1', 'c1', '123456')
     expect(calls[0]!.url).toBe('https://api.test/estimates/EST-1/verify-approval-otp')
     expect(calls[0]!.init.method).toBe('POST')
-    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ code: '123456' })
+    expect(JSON.parse(String(calls[0]!.init.body))).toEqual({ challengeId: 'c1', code: '123456' })
     expect('acceptBody' in calls[0]!.init).toBe(false)
   })
 
   it('resolves a 200 verification', async () => {
     respond = () => json({ verified: true, challengeId: 'c1' }, 200)
-    await expect(api.verify('EST-1', '123456')).resolves.toEqual({ verified: true, challengeId: 'c1' })
+    await expect(api.verify('EST-1', 'c1', '123456')).resolves.toEqual({ verified: true, challengeId: 'c1' })
   })
 
   it('resolves a wrong-code 401 verdict instead of throwing', async () => {
     respond = () => json({ verified: false, reason: 'wrong_code', attemptsLeft: 2 }, 401)
-    await expect(api.verify('EST-1', '000000')).resolves.toEqual({
+    await expect(api.verify('EST-1', 'c1', '000000')).resolves.toEqual({
       verified: false,
       reason: 'wrong_code',
       attemptsLeft: 2,
@@ -81,12 +81,12 @@ describe('estimate OTP — verify', () => {
 
   it('resolves a dead-challenge 410 verdict instead of throwing', async () => {
     respond = () => json({ verified: false, reason: 'expired' }, 410)
-    await expect(api.verify('EST-1', '123456')).resolves.toEqual({ verified: false, reason: 'expired' })
+    await expect(api.verify('EST-1', 'c1', '123456')).resolves.toEqual({ verified: false, reason: 'expired' })
   })
 
   it('still rejects a 401 that carries the error envelope (no session)', async () => {
     respond = () => json({ error: { code: 'unauthenticated', message: 'x' } }, 401)
-    const failure = await api.verify('EST-1', '123456').catch((e: unknown) => e)
+    const failure = await api.verify('EST-1', 'c1', '123456').catch((e: unknown) => e)
     expect(failure).toBeInstanceOf(RepositoryError)
     expect((failure as RepositoryError).code).toBe('unauthenticated')
   })

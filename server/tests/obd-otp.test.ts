@@ -179,7 +179,7 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
 
     // A wrong code refuses with attemptsLeft, never verifying — on the same
     // challenge, so the 60s resend throttle is not in play.
-    const wrong = await post(mockApp, `/estimates/${estimateWithCustomer}/verify-approval-otp`, advisor, { code: '000000' })
+    const wrong = await post(mockApp, `/estimates/${estimateWithCustomer}/verify-approval-otp`, advisor, { challengeId: body.challengeId, code: '000000' })
     expect(wrong.statusCode).toBe(401)
     const wrongBody = wrong.json() as { verified: boolean; reason: string; attemptsLeft: number }
     expect(wrongBody.verified).toBe(false)
@@ -188,7 +188,7 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
 
     const code = codes.codeFor(customerPhone)
     expect(code).toBeTruthy()
-    const verified = await post(mockApp, `/estimates/${estimateWithCustomer}/verify-approval-otp`, advisor, { code })
+    const verified = await post(mockApp, `/estimates/${estimateWithCustomer}/verify-approval-otp`, advisor, { challengeId: body.challengeId, code })
     expect(verified.statusCode, verified.body).toBe(200)
     expect((verified.json() as { verified: boolean }).verified).toBe(true)
   })
@@ -248,7 +248,8 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
     const requested = await post(mockApp, `/estimates/${target.code}/request-approval-otp`, advisor)
     expect(requested.statusCode, requested.body).toBe(202)
     const code = codes.codeFor(target.phone)
-    const verified = await post(mockApp, `/estimates/${target.code}/verify-approval-otp`, advisor, { code })
+    const { challengeId } = requested.json() as { challengeId: string }
+    const verified = await post(mockApp, `/estimates/${target.code}/verify-approval-otp`, advisor, { challengeId, code })
     expect(verified.statusCode, verified.body).toBe(200)
     const body = verified.json() as {
       verified: boolean
@@ -278,7 +279,8 @@ describe('customer-approval OTP — §40 SMS as EXTERNAL_DEPENDENCY', () => {
 
     const requested = await post(mockApp, `/estimates/${target.code}/request-approval-otp`, advisor)
     expect(requested.statusCode, requested.body).toBe(202)
-    const refused = await post(mockApp, `/estimates/${target.code}/verify-approval-otp`, advisor, { code: '000000' })
+    const { challengeId } = requested.json() as { challengeId: string }
+    const refused = await post(mockApp, `/estimates/${target.code}/verify-approval-otp`, advisor, { challengeId, code: '000000' })
     expect(refused.statusCode).toBe(401)
 
     const after = await signatureOf(target.code)
