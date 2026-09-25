@@ -8,7 +8,8 @@
  *     `deleted_at` and an optimistic-concurrency `version`.
  *  2. **Money is an integer count of halalas.** Any column holding money is
  *     `bigint` and named `*_halalas`, so a `numeric` rounding surprise cannot
- *     reach a ledger.
+ *     reach a ledger. A quantity that multiplies money (estimate, invoice and
+ *     canned-job lines) is `numeric(12,3)` via `quantity`, never a float.
  *  3. **`org_id` on every tenant-owned table**, because row-level security
  *     anchors on it. Isolation must not depend on a `WHERE` clause someone
  *     remembers to write.
@@ -27,6 +28,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -74,6 +76,14 @@ const tenant = {
 }
 
 const money = (name: string) => bigint(name, { mode: 'number' })
+
+/** A line quantity that multiplies money: exact decimal to three places,
+ *  never a binary float (`drizzle/0030`). `mode: 'number'` makes drizzle map
+ *  the driver's numeric string (`'0.700'`) back to a JS number, so the API
+ *  keeps returning a JSON number and no route changes. A raw `db.execute` read
+ *  bypasses that mapping and sees the string. The money arithmetic itself is
+ *  done on thousandths in `@salis/contract/rules` `computeInvoiceTotals`. */
+const quantity = (name: string) => numeric(name, { precision: 12, scale: 3, mode: 'number' })
 
 /* ------------------------------------------------------------------ tenancy */
 
@@ -320,7 +330,7 @@ export const estimateLines = pgTable(
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
-    qty: doublePrecision('qty').notNull(),
+    qty: quantity('qty').notNull(),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
@@ -486,7 +496,7 @@ export const cannedJobLines = pgTable(
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
-    qty: doublePrecision('qty').notNull(),
+    qty: quantity('qty').notNull(),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
@@ -542,7 +552,7 @@ export const invoiceLines = pgTable(
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
-    qty: doublePrecision('qty').notNull(),
+    qty: quantity('qty').notNull(),
     /** Net unit price. VAT is computed at the invoice level, never per line. */
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),

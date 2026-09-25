@@ -1,7 +1,7 @@
 /** Estimates. An approved estimate becomes invoice lines; a total above the
  *  approver's ceiling escalates instead of approving (`RBAC.md` §ceilings). */
 import { z } from 'zod'
-import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
+import { halalas, isoDateTime, lineQuantity, nonEmpty, ulid } from '../primitives'
 import { appRow } from './common'
 
 export const estimateStatus = z.enum(['draft', 'sent', 'approved', 'rejected', 'expired'])
@@ -11,7 +11,8 @@ export const estimateLine = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
   kind: z.enum(['part', 'labour']),
-  qty: z.number().min(0.01).max(100_000),
+  /** Exact to three decimals — see `lineQuantity` and `drizzle/0030`. */
+  qty: lineQuantity,
   unitPriceHalalas: halalas,
   partSku: z.string().max(64).optional(),
 })

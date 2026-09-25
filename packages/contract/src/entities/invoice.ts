@@ -3,7 +3,7 @@
  *  `total = subtotal + tax − discount`, with VAT computed at the ZATCA rate by
  *  the server. The client may display a total; the server decides it. */
 import { z } from 'zod'
-import { halalas, isoDate, isoDateTime, nonEmpty, ulid, vatNumber } from '../primitives'
+import { halalas, isoDate, isoDateTime, lineQuantity, nonEmpty, ulid, vatNumber } from '../primitives'
 import { appRow } from './common'
 
 export const invoiceStatus = z.enum(['draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'])
@@ -15,7 +15,8 @@ export const invoiceLineCreate = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
   kind: invoiceLineKind,
-  qty: z.number().min(0.01).max(100_000),
+  /** Exact to three decimals — see `lineQuantity` and `drizzle/0030`. */
+  qty: lineQuantity,
   /** Net unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: halalas,
   partSku: z.string().max(64).optional(),
