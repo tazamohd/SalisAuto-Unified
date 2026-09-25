@@ -5,6 +5,37 @@
  *  `entities/*.ts` (`JOB_STAGE_TRANSITIONS`, `ESTIMATE_STATUS_TRANSITIONS`, …)
  *  — the same place the docs registry reads them from, so the rule the server
  *  enforces and the state machine the documentation prints are one object.
+ *
+ *  Declared lifecycles:
+ *
+ *   - workshop — the job stage machine and its board-status projection, the
+ *     appointment, the inspection-media stage (fixed at upload), the declined
+ *     job follow-up;
+ *   - money — estimate, invoice, requisition, purchase order, payroll run,
+ *     insurance policy and claim, loan contract and repayment;
+ *   - people — employment, timesheet, leave request, training course and
+ *     enrolment;
+ *   - supply — supplier, warehouse zone, warranty, and the parts network's
+ *     member, request, quotation and order;
+ *   - customers — vehicle, fleet contract (on `contractStatus`), CRM task, and
+ *     the tenant's subscription request.
+ *
+ *  Four rules shape every table:
+ *
+ *   R1 a terminal state has no way out: resurrection is refused with 422 and
+ *      "… X is final.";
+ *   R2 a state only a named action may enter is left out of the lifecycle's
+ *      `editable` whitelist, so a PATCH gets 422 and the `editHint`;
+ *   R3 among non-terminal operational states, every move the app, a route or
+ *      an existing test performs is kept, so no form breaks;
+ *   R4 a directory-style status (supplier, vehicle, CRM task, network member,
+ *      course, fleet contract) may have no terminal state, but the table still
+ *      names every state, so an unknown or legacy stored status fails closed.
+ *
+ *  Deliberately not declared: `receipts.status` (no write path), the free-text
+ *  CRM `campaigns.status`, `leads.stage` and `opportunities.stage`, and
+ *  `users.status`, which the auth service guards with compare-and-set
+ *  predicates.
  *  This module is the single function that consults those tables, so a route,
  *  the generic collection writer and a test all refuse the same moves with the
  *  same words.
@@ -24,14 +55,39 @@
  *
  *  Pure: no I/O and no clock. Creation is not a transition — the initial state
  *  is decided by the create path, not checked here. */
-import { JOB_STAGE_TRANSITIONS } from '../entities/jobCard'
+import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCard'
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
 import { INVOICE_STATUS_TRANSITIONS } from '../entities/invoice'
 import {
   PURCHASE_ORDER_STATUS_TRANSITIONS,
   REQUISITION_STATUS_TRANSITIONS,
+  SUPPLIER_STATUS_TRANSITIONS,
 } from '../entities/procurement'
-import { PAYROLL_RUN_STATUS_TRANSITIONS } from '../entities/hr'
+import {
+  EMPLOYMENT_STATUS_TRANSITIONS,
+  LEAVE_STATUS_TRANSITIONS,
+  PAYROLL_RUN_STATUS_TRANSITIONS,
+  TIMESHEET_STATUS_TRANSITIONS,
+} from '../entities/hr'
+import { APPOINTMENT_STATUS_TRANSITIONS } from '../entities/appointment'
+import { INSPECTION_MEDIA_STAGE_TRANSITIONS } from '../entities/inspection'
+import { DECLINED_JOB_STATUS_TRANSITIONS } from '../entities/declined-job'
+import {
+  PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS,
+  PARTS_NETWORK_ORDER_STATUS_TRANSITIONS,
+  PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS,
+  PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS,
+} from '../entities/parts-network'
+import {
+  TRAINING_COURSE_STATUS_TRANSITIONS,
+  TRAINING_ENROLMENT_STATUS_TRANSITIONS,
+} from '../entities/training'
+import { WARRANTY_STATUS_TRANSITIONS } from '../entities/warranty'
+import { WAREHOUSE_ZONE_STATUS_TRANSITIONS } from '../entities/warehouse'
+import { CRM_TASK_STATUS_TRANSITIONS } from '../entities/crm'
+import { SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS } from '../entities/subscription'
+import { FLEET_CONTRACT_STATUS_TRANSITIONS } from '../entities/fleet'
+import { VEHICLE_STATUS_TRANSITIONS } from '../entities/vehicle'
 import {
   INSURANCE_CLAIM_STATUS_TRANSITIONS,
   INSURANCE_POLICY_STATUS_TRANSITIONS,
@@ -53,6 +109,26 @@ export type LifecycleKey =
   | 'insuranceClaim'
   | 'loanContract'
   | 'loanRepayment'
+  | 'jobStatus'
+  | 'appointment'
+  | 'inspectionMediaStage'
+  | 'declinedJob'
+  | 'supplier'
+  | 'employment'
+  | 'timesheet'
+  | 'leaveRequest'
+  | 'partsNetworkMember'
+  | 'partsNetworkRequest'
+  | 'partsNetworkQuotation'
+  | 'partsNetworkOrder'
+  | 'trainingCourse'
+  | 'trainingEnrolment'
+  | 'warranty'
+  | 'warehouseZone'
+  | 'crmTask'
+  | 'subscriptionRequest'
+  | 'fleetContract'
+  | 'vehicle'
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -129,6 +205,156 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     label: 'A loan repayment',
     field: 'status',
     editable: [],
+  },
+
+  /* ------------------------------------------------------------- workshop */
+  jobStatus: {
+    table: JOB_STATUS_TRANSITIONS,
+    label: 'A job status',
+    field: 'status',
+    editable: [],
+    editHint: 'It follows the stage; use POST /jobs/:id/transition.',
+  },
+  appointment: {
+    table: APPOINTMENT_STATUS_TRANSITIONS,
+    label: 'An appointment',
+    field: 'status',
+    /* `completed` means "kept, with a job card behind it" — only the
+     * open-a-job-card action enters it. */
+    editable: ['awaiting', 'confirmed', 'cancelled', 'no-show'],
+    editHint: 'Open a job card from it, which marks it completed.',
+  },
+  inspectionMediaStage: {
+    table: INSPECTION_MEDIA_STAGE_TRANSITIONS,
+    label: 'An inspection photo',
+    field: 'stage',
+    editable: [],
+  },
+  declinedJob: {
+    table: DECLINED_JOB_STATUS_TRANSITIONS,
+    label: 'A declined job',
+    field: 'status',
+    /* Every state; the table alone decides. `declined` is in the list but no
+     * edge enters it, so an edit back to it is still refused. */
+    editable: [
+      'declined',
+      'follow_up_scheduled',
+      'contacted',
+      'reconsidering',
+      'approved_later',
+      'permanently_declined',
+      'expired',
+    ],
+  },
+
+  /* --------------------------------------------------------------- people */
+  employment: {
+    table: EMPLOYMENT_STATUS_TRANSITIONS,
+    label: 'An employee',
+    field: 'status',
+    editable: ['active', 'on_leave', 'terminated'],
+  },
+  timesheet: {
+    table: TIMESHEET_STATUS_TRANSITIONS,
+    label: 'A timesheet',
+    field: 'status',
+    /* Approval is a plain edit today; there is no action route. */
+    editable: ['submitted', 'approved', 'rejected'],
+  },
+  leaveRequest: {
+    table: LEAVE_STATUS_TRANSITIONS,
+    label: 'A leave request',
+    field: 'status',
+    editable: [],
+    editHint: 'Approve or reject it.',
+  },
+  trainingCourse: {
+    table: TRAINING_COURSE_STATUS_TRANSITIONS,
+    label: 'A training course',
+    field: 'status',
+    editable: ['draft', 'active', 'archived'],
+  },
+  trainingEnrolment: {
+    table: TRAINING_ENROLMENT_STATUS_TRANSITIONS,
+    label: 'An enrolment',
+    field: 'status',
+    editable: ['enrolled', 'in_progress', 'completed', 'withdrawn'],
+  },
+
+  /* --------------------------------------------------------------- supply */
+  supplier: {
+    table: SUPPLIER_STATUS_TRANSITIONS,
+    label: 'A supplier',
+    field: 'status',
+    editable: ['active', 'inactive'],
+  },
+  warehouseZone: {
+    table: WAREHOUSE_ZONE_STATUS_TRANSITIONS,
+    label: 'A warehouse zone',
+    field: 'status',
+    editable: ['active', 'maintenance', 'closed'],
+  },
+  warranty: {
+    table: WARRANTY_STATUS_TRANSITIONS,
+    label: 'A warranty',
+    field: 'status',
+    editable: ['active', 'claimed', 'expired'],
+  },
+  partsNetworkMember: {
+    table: PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS,
+    label: 'A network member',
+    field: 'status',
+    editable: ['pending', 'active', 'suspended'],
+  },
+  partsNetworkRequest: {
+    table: PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS,
+    label: 'A network request',
+    field: 'status',
+    editable: ['open', 'closed', 'cancelled'],
+    editHint: 'A request is quoted when a quotation arrives and ordered when one is accepted.',
+  },
+  partsNetworkQuotation: {
+    table: PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS,
+    label: 'A quotation',
+    field: 'status',
+    /* Mirrors `partsNetworkQuotationUpdate.status`. */
+    editable: ['pending', 'rejected', 'withdrawn'],
+    editHint: 'Accept it, which also rejects the others and raises the order.',
+  },
+  partsNetworkOrder: {
+    table: PARTS_NETWORK_ORDER_STATUS_TRANSITIONS,
+    label: 'A network order',
+    field: 'status',
+    editable: ['placed', 'shipped', 'received', 'cancelled'],
+  },
+
+  /* ------------------------------------------------------------ customers */
+  vehicle: {
+    table: VEHICLE_STATUS_TRANSITIONS,
+    label: 'A vehicle',
+    field: 'status',
+    editable: ['active', 'service', 'inactive'],
+  },
+  fleetContract: {
+    table: FLEET_CONTRACT_STATUS_TRANSITIONS,
+    label: 'A fleet contract',
+    field: 'contractStatus',
+    /* `active` is renewal's alone: a reactivation always carries a new term. */
+    editable: ['renewal', 'expired', 'suspended'],
+    editHint: 'Renew it, which moves the term forward and sets it active.',
+  },
+  crmTask: {
+    table: CRM_TASK_STATUS_TRANSITIONS,
+    label: 'A CRM task',
+    field: 'status',
+    editable: ['todo', 'in_progress', 'done'],
+  },
+  subscriptionRequest: {
+    table: SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS,
+    label: 'A subscription request',
+    field: 'status',
+    editable: [],
+    editHint: 'The platform approves or rejects it.',
   },
 }
 

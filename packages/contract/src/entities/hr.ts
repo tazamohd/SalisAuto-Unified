@@ -23,6 +23,18 @@ import { appRow } from './common'
 export const employmentStatus = z.enum(['active', 'on_leave', 'terminated'])
 export type EmploymentStatus = z.infer<typeof employmentStatus>
 
+/** The employment lifecycle (enforced by `checkTransition('employment', …)`).
+ *
+ *  An active employee may go on leave and come back, and either may be
+ *  terminated. Termination is final: a rehire is a new employee record, so the
+ *  first engagement's payroll and leave history stay attached to the person
+ *  they were paid as. */
+export const EMPLOYMENT_STATUS_TRANSITIONS: Readonly<Record<EmploymentStatus, readonly EmploymentStatus[]>> = {
+  active: ['on_leave', 'terminated'],
+  on_leave: ['active', 'terminated'],
+  terminated: [],
+}
+
 export const payrollRunStatus = z.enum(['draft', 'posted'])
 export type PayrollRunStatus = z.infer<typeof payrollRunStatus>
 
@@ -38,11 +50,35 @@ export const PAYROLL_RUN_STATUS_TRANSITIONS: Readonly<Record<PayrollRunStatus, r
 export const timesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
 export type TimesheetStatus = z.infer<typeof timesheetStatus>
 
+/** The timesheet lifecycle (enforced by `checkTransition('timesheet', …)`).
+ *
+ *  A submitted sheet is approved or rejected; a rejected one is corrected and
+ *  resubmitted. Approval is final — the hours it approved are what payroll is
+ *  prepared from. Approval is a plain edit today (no action route); the table
+ *  is what stops an approved sheet being quietly reopened. */
+export const TIMESHEET_STATUS_TRANSITIONS: Readonly<Record<TimesheetStatus, readonly TimesheetStatus[]>> = {
+  submitted: ['approved', 'rejected'],
+  rejected: ['submitted'],
+  approved: [],
+}
+
 export const leaveType = z.enum(['annual', 'sick', 'unpaid', 'other'])
 export type LeaveType = z.infer<typeof leaveType>
 
 export const leaveStatus = z.enum(['submitted', 'approved', 'rejected'])
 export type LeaveStatus = z.infer<typeof leaveStatus>
+
+/** The leave-request lifecycle (enforced by `checkTransition('leaveRequest', …)`).
+ *
+ *  A request is born `submitted` (the writer sets it; the create body carries
+ *  no status) and is decided exactly once, by `POST /leave-requests/:id/approve`
+ *  or `/reject`, which record the approver for segregation of duties. Both
+ *  decisions are final; nothing moves by edit. */
+export const LEAVE_STATUS_TRANSITIONS: Readonly<Record<LeaveStatus, readonly LeaveStatus[]>> = {
+  submitted: ['approved', 'rejected'],
+  approved: [],
+  rejected: [],
+}
 
 /** `YYYY-MM` — a payroll period is a calendar month. */
 export const payrollPeriod = z.string().regex(/^\d{4}-\d{2}$/, 'expected YYYY-MM')

@@ -21,6 +21,17 @@ import { appRow } from './common'
 export const supplierStatus = z.enum(['active', 'inactive'])
 export type SupplierStatus = z.infer<typeof supplierStatus>
 
+/** The supplier lifecycle (enforced by `checkTransition('supplier', …)`).
+ *
+ *  A directory status, not a workflow: a supplier is switched off and on again
+ *  as the relationship changes, so neither state is final. The table still
+ *  names both, so a stored status it does not recognise (a legacy import)
+ *  fails closed rather than being edited around. */
+export const SUPPLIER_STATUS_TRANSITIONS: Readonly<Record<SupplierStatus, readonly SupplierStatus[]>> = {
+  active: ['inactive'],
+  inactive: ['active'],
+}
+
 export const requisitionStatus = z.enum([
   'draft',
   'submitted',
