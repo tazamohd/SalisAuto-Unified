@@ -12,13 +12,18 @@ import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
-const json = (token: string, body?: unknown) => ({
+const json = (token: string, body?: unknown, idempotencyKey?: string) => ({
   headers: {
     authorization: `Bearer ${token}`,
     ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    ...(idempotencyKey === undefined ? {} : { 'idempotency-key': idempotencyKey }),
   },
   ...(body === undefined ? {} : { payload: body as object }),
 })
+
+/** A fresh key per payment call: `POST /invoices/:id/payments` requires one,
+ *  and each call here is a distinct user action, not a replay. */
+const payKey = () => `api-pay-${crypto.randomUUID()}`
 
 beforeAll(async () => {
   harness = await startHarness()
@@ -396,7 +401,7 @@ describe('invoices and payments', () => {
     const early = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoice._id}/payments`,
-      ...json(token, { amountHalalas: 1_000, method: 'Mada' }),
+      ...json(token, { amountHalalas: 1_000, method: 'Mada' }, payKey()),
     })
     expect(early.statusCode).toBe(422)
 
@@ -412,7 +417,7 @@ describe('invoices and payments', () => {
     const paid = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoice._id}/payments`,
-      ...json(token, { amountHalalas: 115_000, method: 'Mada', reference: 'TXN-1' }),
+      ...json(token, { amountHalalas: 115_000, method: 'Mada', reference: 'TXN-1' }, payKey()),
     })
     expect(paid.statusCode, paid.body).toBe(201)
     expect(paid.json().invoice.status).toBe('paid')
@@ -492,7 +497,7 @@ describe('invoices and payments', () => {
     const response = await harness.app.inject({
       method: 'POST',
       url: `/api/v1/invoices/${invoice._id}/payments`,
-      ...json(token, { amountHalalas: 115_001, method: 'Cash' }),
+      ...json(token, { amountHalalas: 115_001, method: 'Cash' }, payKey()),
     })
     expect(response.statusCode).toBe(422)
     expect(response.json().error.code).toBe('rule_violated')
@@ -538,9 +543,10 @@ describe('invoices and payments', () => {
   })
 
   it('lets only one of two simultaneous payments take the last of the balance', async () => {
-    /* No Idempotency-Key here on purpose: this is the race the row lock has to
-     * win, not the replay the key protects against. Both requests read the
-     * balance, both would pass `amount ≤ balance` without the lock. */
+    /* Distinct keys on purpose: this is two different payments racing for the
+     * balance, which the row lock must decide, not a replay the key would
+     * absorb. Both requests read the balance, both would pass
+     * `amount ≤ balance` without the lock. */
     const token = await harness.token('accountant')
     const invoice = await createInvoice(token)
     await harness.app.inject({
@@ -553,7 +559,7 @@ describe('invoices and payments', () => {
       harness.app.inject({
         method: 'POST',
         url: `/api/v1/invoices/${invoice._id}/payments`,
-        ...json(token, { amountHalalas: 115_000, method: 'Cash' }),
+        ...json(token, { amountHalalas: 115_000, method: 'Cash' }, payKey()),
       })
     const [first, second] = await Promise.all([attempt(), attempt()])
     const codes = [first.statusCode, second.statusCode].sort()

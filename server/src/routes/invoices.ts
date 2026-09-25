@@ -3,8 +3,9 @@
  *  Everything financial is decided here. The client sends line descriptions,
  *  quantities and net unit prices; the subtotal, the VAT and the total are
  *  computed server-side from those, and an issued invoice becomes immutable.
- *  Creation and payment both accept an `Idempotency-Key`, so a retried request
- *  returns the first result instead of billing twice.
+ *  Creation accepts an `Idempotency-Key`; recording a payment and raising a
+ *  receipt *require* one (400 without it), because those move money and a
+ *  retried request must return the first result instead of collecting twice.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
@@ -16,6 +17,8 @@ import {
   invoiceCreate,
   invoiceUpdate,
   paymentCreate,
+  paymentMethod,
+  type PaymentMethod,
 } from '@salis/contract'
 import { checkInvoiceable, checkPayment, computeInvoiceTotals } from '@salis/contract/rules'
 import { z } from 'zod'
@@ -55,32 +58,91 @@ const estimateInvoiceBody = z.object({
   notes: z.string().max(2000).optional(),
 })
 
+/** What `POST /receipts` accepts. Local rather than the contract's
+ *  `receiptCreate`, which wants a ULID invoice id, a customer name and an
+ *  amount: the client sends `{ invoiceId, method }`, the id may be the INV
+ *  code, and the amount is the balance the server reads under lock. The method
+ *  is the contract's enum, so a value the payment path would refuse is refused
+ *  here too. */
+const receiptBody = z.object({
+  invoiceId: z
+    .string({
+      required_error: 'A receipt must name the invoice it settles.',
+      invalid_type_error: 'A receipt must name the invoice it settles.',
+    })
+    .trim()
+    .min(1, 'A receipt must name the invoice it settles.')
+    .max(64),
+  method: paymentMethod,
+})
+
 function must(key: string) {
   const def = collectionByKey(key)
   if (!def) throw new Error(`collection "${key}" is not registered`)
   return def
 }
 
+/** The validated `Idempotency-Key`, or undefined when the caller sent none
+ *  and none is required. `requiredFor` names the action in the refusal, so the
+ *  400 says what needed the key rather than only that one was missing.
+ *
+ *  All header parsing lives here and nowhere else. Anything that is not one
+ *  non-empty string counts as missing — including a duplicated header, which
+ *  Node hands over as `string[]`: two keys on one request is not a key the
+ *  server can honour, and guessing which one was meant would make a replay
+ *  depend on header order. The refusals carry `field: 'Idempotency-Key'`,
+ *  the same machine-readable discriminator procurement's receive route uses,
+ *  because `ErrorCode` is a closed enum in the contract. */
+function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): string | undefined {
+  const raw = request.headers[IDEMPOTENCY_HEADER]
+  const key = typeof raw === 'string' && raw.length > 0 ? raw : undefined
+  if (key === undefined) {
+    if (requiredFor) {
+      throw badRequest(
+        `${requiredFor} requires an Idempotency-Key header of 8–128 characters, so a retry cannot take the money twice.`,
+        'Idempotency-Key',
+      )
+    }
+    return undefined
+  }
+  const parsed = idempotencyKeySchema.safeParse(key)
+  if (!parsed.success) throw badRequest('Idempotency-Key must be 8–128 characters.', 'Idempotency-Key')
+  return parsed.data
+}
+
 /** Runs `fn` once per `Idempotency-Key`. A replay returns the stored response;
- *  the same key with a different body is a caller bug and gets 409. */
+ *  the same key with a different body — or against a different record — is a
+ *  caller bug and gets 409.
+ *
+ *  The key arrives already validated (`idempotencyKeyOf`), so whether a route
+ *  *requires* one is decided at the route, before the transaction opens. With
+ *  no key `fn` simply runs: that path is kept for invoice creation
+ *  (`POST /invoices`, `POST /estimates/:id/invoice`) only, where a duplicate is
+ *  a visible draft rather than money taken twice. Payment and receipt refuse a
+ *  missing key with 400 and never reach here without one. */
 async function once<T>(
   tx: Tx,
   request: FastifyRequest,
-  args: { principal: Principal; endpoint: string; status: number },
+  args: { principal: Principal; endpoint: string; status: number; key: string | undefined },
   fn: () => Promise<T>,
 ): Promise<{ status: number; body: unknown }> {
-  const raw = request.headers[IDEMPOTENCY_HEADER]
-  const key = typeof raw === 'string' ? raw : undefined
-  if (!key) {
+  if (!args.key) {
     return { status: args.status, body: await fn() }
   }
-  const parsed = idempotencyKeySchema.safeParse(key)
-  if (!parsed.success) throw badRequest('Idempotency-Key must be 8–128 characters.')
 
-  const requestHash = hashBody(request.body)
+  /* The route params are part of the hash, not only the body. `endpoint` is
+   * the route *template* (`POST /invoices/:id/payments`), so without the id
+   * in the hash the same key and the same body sent against a second invoice
+   * matched the first invoice's stored response: a 201 that paid nothing on
+   * the second invoice and looked like success. procurement.ts hashes
+   * `{ id, body }` for the same reason. For create routes the params are `{}`
+   * and nothing changes in practice; a key stored before this change will now
+   * 409 if replayed, which is acceptable because keys are request-scoped —
+   * a client mints one per user action and does not hold it across deploys. */
+  const requestHash = hashBody({ params: request.params ?? null, body: request.body ?? null })
   const replay = await findReplay(tx, {
     orgId: args.principal.orgId,
-    key: parsed.data,
+    key: args.key,
     endpoint: args.endpoint,
     requestHash,
   })
@@ -89,7 +151,7 @@ async function once<T>(
   const body = await fn()
   await recordResult(tx, {
     orgId: args.principal.orgId,
-    key: parsed.data,
+    key: args.key,
     endpoint: args.endpoint,
     requestHash,
     status: args.status,
@@ -109,9 +171,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       throw badRequest(issue?.message ?? 'Invalid invoice.', issue?.path.join('.'))
     }
     const input = parsed.data
+    const key = idempotencyKeyOf(request, null)
 
     const result = await withTenant(deps.db, principal, async (tx) =>
-      once(tx, request, { principal, endpoint: 'POST /invoices', status: 201 }, async () => {
+      once(tx, request, { principal, endpoint: 'POST /invoices', status: 201, key }, async () => {
         /* DF-002: `checkInvoiceable` existed, was unit-tested, and was called
          * by nothing — so an invoice could be raised against a job card at any
          * stage, including one still on the ramp. It runs here, where the link
@@ -310,9 +373,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       throw badRequest(issue?.message ?? 'Invalid request.', issue?.path.join('.'))
     }
     const { id } = request.params as { id: string }
+    const key = idempotencyKeyOf(request, null)
 
     const result = await withTenant(deps.db, principal, async (tx) =>
-      once(tx, request, { principal, endpoint: 'POST /estimates/:id/invoice', status: 201 }, async () => {
+      once(tx, request, { principal, endpoint: 'POST /estimates/:id/invoice', status: 201, key }, async () => {
         const [estimate] = await tx
           .select()
           .from(estimates)
@@ -593,112 +657,29 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
     }
     const input = parsed.data
     const { id } = request.params as { id: string }
+    /* Required, and checked before the transaction opens: permission 403 →
+     * body 400 → key 400, the same order as procurement's receive route. A
+     * payment without a key is one a timed-out retry can take twice. */
+    const key = idempotencyKeyOf(request, 'Recording a payment')
 
     const result = await withTenant(deps.db, principal, async (tx) =>
       once(
         tx,
         request,
-        { principal, endpoint: `POST /invoices/:id/payments`, status: 201 },
+        { principal, endpoint: `POST /invoices/:id/payments`, status: 201, key },
         async () => {
-          /* Locking the invoice row is what makes two simultaneous payments
-           * safe: the second waits, then re-reads a balance that already
-           * includes the first. Without it both would see the old balance and
-           * both would pass the `amount ≤ balance` check. */
-          const invoice = await loadInvoice(tx, id, { forUpdate: true })
-          const balance = invoice.totalHalalas - invoice.paidHalalas
-
-          const failure = checkPayment({
+          const settled = await settleInvoice(tx, request, principal, id, {
             amountHalalas: input.amountHalalas,
-            balanceHalalas: balance,
-            invoiceStatus: invoice.status,
-          })
-          if (failure) throw ruleViolated(failure.message, failure.field)
-
-          const paymentId = ulid()
-          const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
-          const [payment] = await tx
-            .insert(payments)
-            .values({
-              id: paymentId,
-              orgId: principal.orgId,
-              branchId: principal.branchId,
-              invoiceId: invoice.id,
-              paidOn,
-              method: input.method,
-              methodAr: null,
-              reference: input.reference ?? null,
-              amountHalalas: input.amountHalalas,
-              note: input.note ?? null,
-              createdBy: principal.userId,
-              updatedBy: principal.userId,
-            })
-            .returning()
-          if (!payment) throw notFound('Payment')
-
-          const paid = invoice.paidHalalas + input.amountHalalas
-          const [updated] = await tx
-            .update(invoices)
-            .set({
-              paidHalalas: paid,
-              status: paid >= invoice.totalHalalas ? 'paid' : 'partial',
-              updatedBy: principal.userId,
-            })
-            .where(eq(invoices.id, invoice.id))
-            .returning()
-
-          await tx.insert(receipts).values({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            code: await nextCode(tx, 'RCP'),
-            receiptDate: paidOn,
-            customerName: invoice.customerName,
-            invoiceCode: invoice.code,
             method: input.method,
-            amountHalalas: input.amountHalalas,
-            status: 'cleared',
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
+            paidOn: input.paidOn,
+            reference: input.reference,
+            note: input.note,
+            via: 'payment',
           })
-
-          /* DF-001: collecting turns a receivable into cash. Dr cash for what
-           * arrived, Cr receivables for the same — revenue is untouched,
-           * because it was recognised when the invoice was issued and
-           * recognising it again here would double the month's sales.
-           *
-           * No `alreadyPosted` guard: `paymentId` was minted a few lines above
-           * and so cannot already be posted. What stops a retried payment
-           * posting twice is the `Idempotency-Key` this route requires — a
-           * replay returns the stored response without reaching here. The
-           * guard does belong on invoice issue, where the source id is the
-           * invoice's own and a second issue attempt really can arrive. */
-          await postJournalEntry(tx, principal, {
-            entryDate: paidOn,
-            ref: invoice.code,
-            narration: `Payment received against ${invoice.code}`,
-            source: 'payment',
-            sourceId: paymentId,
-            lines: [
-              { accountCode: ACCOUNT.cash, debitHalalas: input.amountHalalas },
-              { accountCode: ACCOUNT.accountsReceivable, creditHalalas: input.amountHalalas },
-            ],
-          })
-
-          await writeAudit(tx, {
-            actor: principal,
-            action: 'pay',
-            entity: 'invoice',
-            entityId: invoice.id,
-            before: { paidHalalas: invoice.paidHalalas, status: invoice.status },
-            after: { paidHalalas: paid, status: updated?.status, paymentId },
-            reason: input.note ?? null,
-            ...metaOf(request),
-          })
-
           return {
-            payment: presentRow(PAYMENTS(), principal, payment as Record<string, unknown>),
-            invoice: updated
-              ? presentRow(INVOICES(), principal, updated as Record<string, unknown>)
+            payment: presentRow(PAYMENTS(), principal, settled.payment as Record<string, unknown>),
+            invoice: settled.invoice
+              ? presentRow(INVOICES(), principal, settled.invoice as Record<string, unknown>)
               : null,
           }
         },
@@ -726,46 +707,55 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
     })
   })
 
+  /** `POST /receipts` — raise a receipt for an invoice's outstanding balance.
+   *
+   *  A receipt is money in. It settles the whole balance through
+   *  `settleInvoice` — the same function, in the same transaction, as
+   *  `POST /invoices/:id/payments` — so a payment row is written, paid/status
+   *  move, a *cleared* receipt is written, and the ledger posts Dr cash /
+   *  Cr receivables exactly once.
+   *
+   *  It used to write a *pending* receipt for the balance and nothing else: no
+   *  payment row, no change to paid_halalas, no posting. Posting Dr cash /
+   *  Cr AR from that shape (the obvious fix) would have been worse: the GL's
+   *  receivable would drop while the invoice still said the balance was owed,
+   *  so the subledger and the ledger would stop reconciling, and the customer's
+   *  later payment through /payments would post the same money a second time.
+   *  Going through the payment path is the only shape where the ledger and
+   *  paid_halalas cannot disagree. A "pending until it clears" receipt would
+   *  need a clearing route that posts on clearance; none exists, so that
+   *  behaviour was removed rather than half-kept.
+   *
+   *  The body is validated (a local schema: the contract's `receiptCreate`
+   *  wants a ULID invoice id, a customer name and an amount, while the client
+   *  sends `{ invoiceId, method }` and the id may be the INV code), and an
+   *  `Idempotency-Key` is required. A replay returns the stored receipt without
+   *  a second payment or entry; two different keys racing for one balance are
+   *  decided by the invoice row lock — one 201, the other 422. */
   app.post('/receipts', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
-    const body = request.body as Record<string, unknown> | undefined
-    const invoiceRef = typeof body?.invoiceId === 'string' ? body.invoiceId : null
-    if (!invoiceRef) throw badRequest('A receipt must name the invoice it settles.', 'invoiceId')
+    const parsed = receiptBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid receipt.', issue?.path.join('.'))
+    }
+    const input = parsed.data
+    const key = idempotencyKeyOf(request, 'Raising a receipt')
 
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const invoice = await loadInvoice(tx, invoiceRef)
-      const [row] = await tx
-        .insert(receipts)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          code: await nextCode(tx, 'RCP'),
-          receiptDate: new Date().toISOString().slice(0, 10),
-          customerName: invoice.customerName,
-          invoiceCode: invoice.code,
-          method: String(body?.method ?? 'Cash'),
-          amountHalalas: invoice.totalHalalas - invoice.paidHalalas,
-          status: 'pending',
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
+    const result = await withTenant(deps.db, principal, async (tx) =>
+      once(tx, request, { principal, endpoint: 'POST /receipts', status: 201, key }, async () => {
+        const settled = await settleInvoice(tx, request, principal, input.invoiceId, {
+          amountHalalas: 'balance',
+          method: input.method,
+          via: 'receipt',
         })
-        .returning()
-      if (!row) throw notFound('Receipt')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'receipt',
-        entityId: row.id,
-        after: row,
-        ...metaOf(request),
-      })
-      return presentRow(RECEIPTS(), principal, row as Record<string, unknown>)
-    })
+        return presentRow(RECEIPTS(), principal, settled.receipt as Record<string, unknown>)
+      }),
+    )
 
-    reply.code(201)
-    return created
+    reply.code(result.status)
+    return result.body
   })
 }
 
@@ -791,6 +781,151 @@ async function loadInvoice(
   const row = rows[0]
   if (!row) throw notFound('Invoice')
   return row
+}
+
+type PaymentRecord = typeof payments.$inferSelect
+type ReceiptRecord = typeof receipts.$inferSelect
+
+/** Money in against one invoice — the single path both `POST
+ *  /invoices/:id/payments` and `POST /receipts` take, so the two cannot drift
+ *  apart in what they write or post. Runs inside the caller's transaction and
+ *  its `once()`; a throw anywhere rolls every write below back together.
+ *
+ *  `amountHalalas: 'balance'` settles whatever is outstanding, decided *after*
+ *  the row lock, so a payment committed a moment earlier cannot leave the
+ *  figure stale. On a settled invoice that is zero and checkPayment refuses it
+ *  ("must be greater than zero"); on a draft it refuses "must be issued". */
+async function settleInvoice(
+  tx: Tx,
+  request: FastifyRequest,
+  principal: Principal,
+  invoiceRef: string,
+  input: {
+    amountHalalas: number | 'balance'
+    method: PaymentMethod
+    paidOn?: string
+    reference?: string
+    note?: string
+    via: 'payment' | 'receipt'
+  },
+): Promise<{ payment: PaymentRecord; invoice: InvoiceRow | undefined; receipt: ReceiptRecord }> {
+  /* Locking the invoice row is what makes two simultaneous payments safe: the
+   * second waits, then re-reads a balance that already includes the first.
+   * Without it both would see the old balance and both would pass the
+   * `amount ≤ balance` check. */
+  const invoice = await loadInvoice(tx, invoiceRef, { forUpdate: true })
+  const balance = invoice.totalHalalas - invoice.paidHalalas
+  const amount = input.amountHalalas === 'balance' ? balance : input.amountHalalas
+
+  const failure = checkPayment({
+    amountHalalas: amount,
+    balanceHalalas: balance,
+    invoiceStatus: invoice.status,
+  })
+  if (failure) throw ruleViolated(failure.message, failure.field)
+
+  const paymentId = ulid()
+  const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+  const [payment] = await tx
+    .insert(payments)
+    .values({
+      id: paymentId,
+      orgId: principal.orgId,
+      branchId: principal.branchId,
+      invoiceId: invoice.id,
+      paidOn,
+      method: input.method,
+      methodAr: null,
+      reference: input.reference ?? null,
+      amountHalalas: amount,
+      note: input.note ?? null,
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    })
+    .returning()
+  if (!payment) throw notFound('Payment')
+
+  const paid = invoice.paidHalalas + amount
+  const [updated] = await tx
+    .update(invoices)
+    .set({
+      paidHalalas: paid,
+      status: paid >= invoice.totalHalalas ? 'paid' : 'partial',
+      updatedBy: principal.userId,
+    })
+    .where(eq(invoices.id, invoice.id))
+    .returning()
+
+  const [receipt] = await tx
+    .insert(receipts)
+    .values({
+      id: ulid(),
+      orgId: principal.orgId,
+      branchId: principal.branchId,
+      code: await nextCode(tx, 'RCP'),
+      receiptDate: paidOn,
+      customerName: invoice.customerName,
+      invoiceCode: invoice.code,
+      method: input.method,
+      amountHalalas: amount,
+      status: 'cleared',
+      createdBy: principal.userId,
+      updatedBy: principal.userId,
+    })
+    .returning()
+  if (!receipt) throw notFound('Receipt')
+
+  /* DF-001: collecting turns a receivable into cash. Dr cash for what arrived,
+   * Cr receivables for the same — revenue is untouched, because it was
+   * recognised when the invoice was issued and recognising it again here would
+   * double the month's sales.
+   *
+   * No `alreadyPosted` guard: `paymentId` was minted a few lines above and so
+   * cannot already be posted. What stops a retried payment or receipt posting
+   * twice is the `Idempotency-Key` both routes now *require* — refused with
+   * 400 by `idempotencyKeyOf` before the transaction opens, and a replay
+   * returns the stored response from `once()` without reaching here. The guard
+   * does belong on invoice issue, where the source id is the invoice's own and
+   * a second issue attempt really can arrive. */
+  await postJournalEntry(tx, principal, {
+    entryDate: paidOn,
+    ref: invoice.code,
+    narration:
+      input.via === 'receipt'
+        ? `Receipt ${receipt.code} against ${invoice.code}`
+        : `Payment received against ${invoice.code}`,
+    source: 'payment',
+    sourceId: paymentId,
+    lines: [
+      { accountCode: ACCOUNT.cash, debitHalalas: amount },
+      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: amount },
+    ],
+  })
+
+  await writeAudit(tx, {
+    actor: principal,
+    action: 'pay',
+    entity: 'invoice',
+    entityId: invoice.id,
+    before: { paidHalalas: invoice.paidHalalas, status: invoice.status },
+    after: { paidHalalas: paid, status: updated?.status, paymentId },
+    reason: input.note ?? null,
+    ...metaOf(request),
+  })
+  if (input.via === 'receipt') {
+    /* The receipt keeps its own trail entry, as it had when it was raised
+     * separately from the payment. */
+    await writeAudit(tx, {
+      actor: principal,
+      action: 'create',
+      entity: 'receipt',
+      entityId: receipt.id,
+      after: receipt,
+      ...metaOf(request),
+    })
+  }
+
+  return { payment, invoice: updated, receipt }
 }
 
 /** The next `INV-YYYY-NNNN` / `RCP-YYYY-NNNN`, unique within the organization.
