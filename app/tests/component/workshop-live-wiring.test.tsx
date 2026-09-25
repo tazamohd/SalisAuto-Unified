@@ -68,8 +68,14 @@ vi.mock('@/data/repository', async (importOriginal) => {
                 page: { page: 1, pageSize: 50, total: wire.estimateRows.length, totalPages: 1 },
               })
             : mod.repository.estimates.list(query as never),
-        get: (id: string) =>
-          wire.estimateGet ? wire.estimateGet(id) : mod.repository.estimates.get(id),
+        /* EstimateDetail fetches its record by id (DEF-002), so a row the
+         * test serves through `estimateRows` must be gettable too — as the
+         * server's GET /estimates/:id resolves a code or a ULID. */
+        get: (id: string) => {
+          if (wire.estimateGet) return wire.estimateGet(id)
+          const served = wire.estimateRows?.find((r) => r.id === id || r._id === id)
+          return served ? Promise.resolve(served) : mod.repository.estimates.get(id)
+        },
       },
       purchaseOrders: {
         ...mod.repository.purchaseOrders,
