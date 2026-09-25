@@ -310,7 +310,10 @@ describe('insurance claim approve / pay → ledger', () => {
     })
 
     expect((await post(`/insurance-claims/${claimId}/pay`, accountant)).statusCode).toBe(409)
-    expect((await post(`/insurance-claims/${claimId}/approve`, owner, {})).statusCode).toBe(409)
+    /* Paying again repeats the state the claim is already in (409); approving a
+     * paid claim is a move backwards the claim lifecycle forbids (422
+     * rule_violated on status). Neither may post. */
+    expect((await post(`/insurance-claims/${claimId}/approve`, owner, {})).statusCode).toBe(422)
     expect(await entries('insurance_claim_approval', claimId)).toHaveLength(1)
     expect(await entries('insurance_claim_settlement', claimId)).toHaveLength(1)
 
