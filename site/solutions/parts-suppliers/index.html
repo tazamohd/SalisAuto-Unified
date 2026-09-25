@@ -3,6 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // Arabic is the default experience; a visit with no explicit "en" choice
+    // is sent to the Arabic twin of this page before anything else loads.
+    // hreflang/canonical above are untouched, so this never affects how
+    // crawlers see the page — only real browsers redirect.
+    (function () {
+      try {
+        if (localStorage.getItem('salisco-lang') !== 'en') {
+          location.replace('/ar' + location.pathname + location.search + location.hash);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <title>SalisAuto for Parts &amp; Suppliers · Salisco</title>
   <meta name="description" content="Receive workshop purchase orders, manage your catalog and track fulfilment through the SalisAuto supplier portal." />
   <link rel="canonical" href="https://www.saleisco.com/solutions/parts-suppliers/" />
