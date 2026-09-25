@@ -61,6 +61,14 @@ jobs:
       - name: Service worker is generated and safe
         run: npm run check-sw
 
+      # The CSP and the other response headers are defined once in
+      # app/security-headers.mjs and written into vercel.json and nginx.conf by
+      # gen-headers. This is part of `npm run gates` but never ran here, so a
+      # hand edit to a deploy config — or a policy change never regenerated —
+      # would ship a header the source does not say, with the build green.
+      - name: Deploy security headers match app/security-headers.mjs
+        run: npm run check-headers
+
       - name: Registry is current
         run: |
           npm run registry
@@ -73,6 +81,18 @@ jobs:
 
       - name: Design tokens and brand palette
         run: npm run check-tokens
+
+      # Two failures a build cannot see. A physical utility (`pl-`, `left-`,
+      # `ml-`…) does not error under Arabic — it quietly puts the margin on the
+      # wrong side of a mirrored layout. And a literal aria-label that skips
+      # t() reads English to an Arabic screen reader while every visible string
+      # on the screen is translated. Both leave typecheck, tests and build green,
+      # which is why they are gates and not review comments.
+      - name: Logical CSS properties (RTL)
+        run: npm run lint:css
+
+      - name: Screen-reader copy goes through t()
+        run: npm run lint:a11y
 
       # The manifest against the icon files it names. Catches a declared size
       # that is not the file's real size, a missing maskable icon, and an icon
@@ -239,6 +259,9 @@ jobs:
   server-test:
     name: Server / Unit Tests
     runs-on: ubuntu-latest
+    # release-gates caps the suite at 20 minutes internally; the rest is npm
+    # audit over three lockfiles and the static scans.
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -287,15 +310,95 @@ jobs:
       - run: npm ci
         working-directory: server
 
-      # The postgres image makes POSTGRES_USER a superuser, and a superuser
-      # bypasses row-level security even where the migrations set FORCE ROW
-      # LEVEL SECURITY. Connecting the app as one silently disabled every
-      # tenant boundary, so the ~48 isolation assertions failed on every run.
-      # Demote it: still the database owner (so migrations and the per-run test
-      # database it creates keep working), no longer exempt from RLS.
+      # The server suite runs once, through release-gates, because this is the
+      # only job with a database — and seven release blockers (RB-04..08, and
+      # RB-11 and RB-14 together with a static check) are decided by that suite
+      # and were otherwise never decided anywhere. release-gates runs `vitest --reporter=json` in
+      # server/, refuses outright if DATABASE_URL turns out to be a superuser or
+      # BYPASSRLS role, and writes project-control/RELEASE_GATES.json.
+      #
+      # `--report-only` is deliberate. Without it the script exits 1 on ANY gate
+      # FAIL, which would couple this job to static gates it has no business
+      # judging — npm audit (RB-09) is already gated by the security job. With
+      # it alone, though, a failing test would pass green: the script's exit
+      # code ignores the suite's. The next step closes that, and is stricter
+      # than the plain `vitest run` it replaces: a suite that did not run —
+      # no database, a refused superuser, no JSON — now fails instead of
+      # passing vacuously.
+      #
+      # TMPDIR points the script's mkdtemp at runner.temp, so the vitest JSON
+      # lands at a known path. The trade-off is the log: no verbose per-test
+      # listing. The failure step prints every failing test, and the full
+      # per-test JSON is uploaded below. The regenerated RELEASE_GATES.json is
+      # an artifact of the run, never committed from CI.
+      - name: Server suite and release gates
+        id: gates
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: node project-control/release-gates.mjs --report-only
 
-      - run: npx vitest run --reporter=verbose
-        working-directory: server
+      - name: Fail on any server test failure
+        run: |
+          node --input-type=module -e '
+          import { readFileSync, readdirSync, existsSync } from "node:fs"
+          import { join, relative } from "node:path"
+          const report = JSON.parse(readFileSync("project-control/RELEASE_GATES.json", "utf8"))
+          const s = report.runs.serverSuite
+          if (!s.ran) {
+            console.log(`::error::The server suite did not run. ${s.reason}`)
+            process.exit(1)
+          }
+          if (s.exitCode !== 0 || s.failed > 0) {
+            const tmp = process.env.RUNNER_TEMP
+            const dirs = readdirSync(tmp).filter((d) => d.startsWith("release-gates-"))
+            for (const dir of dirs) {
+              const file = join(tmp, dir, "vitest.json")
+              if (!existsSync(file)) continue
+              const vitest = JSON.parse(readFileSync(file, "utf8"))
+              for (const suite of vitest.testResults ?? []) {
+                if (suite.status !== "failed") continue
+                const path = relative(process.cwd(), suite.name)
+                // A file that failed to load has no assertions; its message is the only evidence.
+                if (suite.message) console.log(`::error file=${path}::${suite.message.split("\n").slice(0, 5).join(" / ")}`)
+                for (const test of suite.assertionResults ?? []) {
+                  if (test.status !== "failed") continue
+                  const why = String(test.failureMessages?.[0] ?? "").split("\n").slice(0, 5).join(" / ")
+                  console.log(`::error file=${path}::${test.fullName} — ${why}`)
+                }
+              }
+            }
+            console.log(`::error::Server suite: ${s.failed} failed of ${s.total}, vitest exit ${s.exitCode}.`)
+            process.exit(1)
+          }
+          console.log(`Server suite: ${s.passed}/${s.total} passed, ${s.failed} failed, ${s.skipped} skipped, ${s.files} files.`)
+          for (const gate of report.gates) {
+            if (!["RB-04", "RB-05", "RB-06", "RB-07", "RB-08", "RB-11", "RB-14"].includes(gate.id)) continue
+            console.log(`${gate.id}  ${gate.status}  ${gate.title}`)
+            // With the suite green, UNCHECKABLE here means a gate selector matched
+            // no test — a stale mapping in release-gates.mjs, not a pass — and a
+            // FAIL can only come from the static half of RB-11 (schema scan) or
+            // RB-14 (registry). Neither is a test failure, so both warn.
+            if (gate.status !== "PASS") console.log(`::warning::${gate.id} is ${gate.status}: ${gate.evidence}`)
+          }
+          '
+
+      - name: Upload the release gates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gates
+          path: project-control/RELEASE_GATES.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload the server test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-results
+          path: ${{ runner.temp }}/release-gates-*/vitest.json
+          retention-days: 14
+          if-no-files-found: warn
 
   apps-v2:
     name: apps-v2 / Typecheck and build
@@ -502,6 +605,10 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Default rules plus the database-dump rule; see the file's header.
+          # gitleaks would auto-load it from the checkout root anyway — named
+          # here so nobody deletes it thinking it is unused.
+          GITLEAKS_CONFIG: .gitleaks.toml
 
       - uses: actions/setup-node@v4
         with:
@@ -544,6 +651,82 @@ jobs:
         if: always()
         working-directory: packages/contract
         run: npm audit --audit-level=high
+
+      # A pg_dump of a live database — real user rows, real password hashes —
+      # was committed to this tree (audits/slsdb.sql) and nothing flagged it: no
+      # default gitleaks rule reads a bcrypt hash as a secret. This step keeps a
+      # second one out.
+      #
+      # Content signatures, not file extensions: many legitimate *.sql files are
+      # tracked (Prisma, legacy and platform migrations), and a dump can be
+      # named anything. What identifies a dump is what pg_dump and mysqldump
+      # write — their banner, and `COPY … FROM stdin;` table-data blocks — and,
+      # for dumps written as plain INSERTs or credential exports, density:
+      #   - 10+ bcrypt or 10+ argon2 hashes in one file. The most any tracked
+      #     file holds outside a dump today is 1 (a fixture), so 10 is margin,
+      #     not a tuned-to-pass number.
+      #   - 50+ lines starting INSERT INTO in one file. Today's maximum is 4.
+      # server/drizzle/ is excluded: generated schema DDL, the one place SQL is
+      # expected to live, and never data.
+      #
+      # Tree only, on purpose. `git grep` reads tracked files at this commit, so
+      # it never sees history — gitleaks covers history, with a rule for the
+      # same banners in .gitleaks.toml. A history-wide check would fail on the
+      # removed dump until the owner purges it; this one can be strict today.
+      # Paths and counts only are printed, never matched text.
+      #
+      # `if: always()` like the audits above: a gitleaks or audit failure must
+      # not hide a committed dump.
+      - name: No database dumps in the tracked tree
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          # git grep exits 1 on no match, which is the good outcome here; anything
+          # above 1 is a real error and must not read as a clean tree.
+          tree_grep() {
+            local out rc=0
+            out=$(git grep -I "$@" -- . ':(exclude)server/drizzle/') || rc=$?
+            if [ "$rc" -gt 1 ]; then echo "git grep failed (exit $rc)" >&2; exit "$rc"; fi
+            printf '%s' "$out"
+          }
+          advice='Remove it with git rm, rotate every credential it exposed, and ask the repository owner to purge it from history: deleting it here leaves it in every earlier commit.'
+          flag_files() { # $1 = what was found; stdin = one path per line
+            local path
+            while IFS= read -r path; do
+              [ -n "$path" ] || continue
+              echo "::error file=${path}::${1}. ${advice}"
+              failed=1
+            done
+          }
+          flag_counts() { # $1 = threshold, $2 = what was counted; stdin = path:count
+            local line
+            while IFS= read -r line; do
+              [ -n "$line" ] || continue
+              if [ "${line##*:}" -ge "$1" ]; then
+                echo "::error file=${line%:*}::${line##*:} ${2} in one file (threshold ${1}). ${advice}"
+                failed=1
+              fi
+            done
+          }
+
+          # Assigned first: `set -e` aborts on a failed assignment, but not on a
+          # failed substitution inside a here-string.
+          headers=$(tree_grep -l -E '^-- (PostgreSQL database dump|Dumped (from database version|by pg_dump)|MySQL dump)')
+          copies=$(tree_grep -l -E '^COPY [^ ]+ \(.*\) FROM stdin;')
+          bcrypt=$(tree_grep -c -E '\$2[abxy]\$[0-9]{2}\$[./A-Za-z0-9]{53}')
+          argon2=$(tree_grep -c -E '\$argon2(id|i|d)\$v=[0-9]+\$')
+          inserts=$(tree_grep -c -E '^INSERT INTO')
+
+          flag_files 'Database dump header (pg_dump/mysqldump)' <<< "$headers"
+          flag_files 'COPY ... FROM stdin data block (pg_dump table data)' <<< "$copies"
+          flag_counts 10 'bcrypt hashes' <<< "$bcrypt"
+          flag_counts 10 'argon2 hashes' <<< "$argon2"
+          flag_counts 50 'lines starting INSERT INTO' <<< "$inserts"
+
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          echo 'No database dumps or credential-hash dumps in the tracked tree.'
 
   docs:
     name: Documentation matches the implementation
