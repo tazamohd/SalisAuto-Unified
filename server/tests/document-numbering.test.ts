@@ -112,17 +112,8 @@ beforeAll(async () => {
   harness = await startHarness()
   mA = await harness.token('manager', { sub: managerA.userId })
   mB = await harness.token('manager', { sub: managerB.userId, branchId: SEED.secondBranchId })
-
-  /* Fixture, not a behaviour under test. The seed writes chart_of_accounts
-   * with branch_id = the main branch, and chart_of_accounts carries r_branch,
-   * so a branch-2 manager cannot see the CoA and postJournalEntry refuses with
-   * "no account 1100". That is a seed defect (the CoA is org-level) outside
-   * this suite's subject; lifting the rows to org level here is what lets a
-   * branch-2 manager issue at all, so the numbering and the chain can be
-   * exercised across both branches. */
-  await withAuthPlane(harness.handle.db, async (tx) => {
-    await tx.execute(sql`update chart_of_accounts set branch_id = null where org_id = ${SEED.orgId}`)
-  })
+  /* No chart-of-accounts fixture here any more: the seed writes the CoA at
+   * org level (0034, DEF-005), so a branch-2 manager issues as-is. */
 }, 120_000)
 
 afterAll(async () => {
