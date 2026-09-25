@@ -9,7 +9,7 @@
 
 # Business capability map
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24 · 18 capabilities
+**Status:** GENERATED · **Sources as of:** 2026-09-25 · 18 capabilities
 
 ## How capabilities are defined here
 
@@ -103,7 +103,7 @@ flowchart LR
 
 ## Reading the "data-backed" column
 
-194 of 435 screens are wired to the live API; the remainder render from the ported design fixtures. That is the single largest fact about the product's current state, and it is measured in `project-control/STATUS.json` rather than asserted here.
+194 of 435 screens are wired to the live API. Of the rest, 115 have no backend collection yet, 0 read design fixtures, and 126 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
 
 ## Per-capability detail
 

@@ -10,13 +10,13 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24 · 5 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-25 · 5 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/organization` | — | token | — | — | 1 | `server/src/routes/organization.ts` |
+| GET | `/api/v1/organization` | — | token | — | — | 2 | `server/src/routes/organization.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 2 | `server/src/routes/public.ts` |
-| GET | `/api/v1/security/summary` | — | token | — | — | 1 | `server/src/routes/security.ts` |
+| GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
 | GET | `/health` | — | public | — | — | 2 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 

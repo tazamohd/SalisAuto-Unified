@@ -1,33 +1,39 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "suites": {
     "unit": {
       "runner": "vitest",
-      "present": false,
-      "covered": 0,
-      "of": 435,
-      "note": "W1 — Agent 07"
+      "present": true,
+      "files": 37,
+      "cases": 675,
+      "covered": null,
+      "of": null,
+      "note": "app/tests/**/*.test.ts. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null."
     },
     "component": {
-      "runner": "vitest+RTL",
-      "present": false,
-      "covered": 0,
-      "of": 435,
-      "note": "W1 — Agent 07"
+      "runner": "vitest+RTL (jsdom)",
+      "present": true,
+      "files": 128,
+      "cases": 937,
+      "covered": null,
+      "of": null,
+      "note": "app/tests/**/*.test.tsx. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null."
     },
     "integration": {
       "runner": "vitest+MSW",
       "present": false,
       "covered": 0,
       "of": 435,
-      "note": "W1 — Agent 07"
+      "note": "No MSW layer. HTTP-seam tests stub fetch inside the unit/component files; the server suite (api) is the integration layer, against a real PostgreSQL with FORCE RLS."
     },
     "api": {
-      "runner": "supertest",
-      "present": false,
-      "covered": 0,
-      "of": 0,
-      "note": "W1 — Agent 05"
+      "runner": "vitest+fastify.inject",
+      "present": true,
+      "files": 64,
+      "cases": 763,
+      "covered": null,
+      "of": null,
+      "note": "server/tests/**/*.test.ts against PostgreSQL with FORCE RLS. Endpoint-level linkage lives in the docs traceability matrix (tools/docs), not here."
     },
     "routeSmoke": {
       "runner": "playwright",

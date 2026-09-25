@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -3775,11 +3775,14 @@
         "TS-APP-E2E-REDUCED-MOTION-SPEC-TS",
         "TS-APP-E2E-SAFE-AREA-SPEC-TS",
         "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
+        "TS-APP-TESTS-LOGIN-DEMO-PASSWORD-TEST-TSX",
+        "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
         "TS-APP-TESTS-PUBLIC-SHELL-TEST-TSX",
         "TS-APP-TESTS-TEST-ACCOUNT-TEST-TSX",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-SUMMARY-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-TEST-TS"
       ]
@@ -3828,7 +3831,9 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
     },
     {
@@ -3852,7 +3857,9 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
     },
     {
@@ -3900,7 +3907,8 @@
       "tests": [
         "TS-APP-E2E-OFFLINE-SPEC-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
     },
     {
@@ -4130,7 +4138,8 @@
       "validates": false,
       "capability": "CAP-IDENTITY",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
     },
     {
@@ -12082,7 +12091,8 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
-        "TS-SERVER-TESTS-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
     {
@@ -12113,7 +12123,8 @@
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
-        "TS-SERVER-TESTS-WRITES-TEST-TS"
+        "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
     {
@@ -14150,7 +14161,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS"
+        "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
     },
     {
@@ -18023,6 +18035,7 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
+        "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-SUMMARY-TEST-TS"
       ]
     },

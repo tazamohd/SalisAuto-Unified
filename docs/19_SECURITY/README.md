@@ -8,7 +8,7 @@
 
 # Security
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-25
 
 Authentication, authorization, isolation, audit, threat model.
 
@@ -16,6 +16,7 @@ Authentication, authorization, isolation, audit, threat model.
 
 | Document | Kind |
 | --- | --- |
+| [`INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md`](INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md) | authored |
 | [`RBAC_MATRIX.md`](RBAC_MATRIX.md) | generated |
 | [`SECURITY_ARCHITECTURE.md`](SECURITY_ARCHITECTURE.md) | authored |
 | [`TENANT_ISOLATION.md`](TENANT_ISOLATION.md) | generated |

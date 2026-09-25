@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 517,
-    "inNumberedArchitecture": 157,
-    "legacy": 360,
+    "documents": 521,
+    "inNumberedArchitecture": 159,
+    "legacy": 362,
     "generated": 125,
-    "authored": 379,
+    "authored": 383,
     "archived": 14,
-    "substantive": 484,
+    "substantive": 488,
     "thin": 33,
     "requiredTotal": 35,
     "requiredPresent": 35,
@@ -285,8 +285,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCS_INDEX.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 7488,
-      "lines": 110,
+      "bytes": 7514,
+      "lines": 111,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -296,7 +296,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 17498,
+      "bytes": 18064,
       "lines": 208,
       "type": "GENERATED",
       "archived": false,
@@ -318,8 +318,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 164833,
-      "lines": 5963,
+      "bytes": 166023,
+      "lines": 6007,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -439,7 +439,7 @@
     {
       "path": "03_PRINCE2_GOVERNANCE/PRINCE2_REGISTER_VIEWS.md",
       "section": "03_PRINCE2_GOVERNANCE",
-      "bytes": 17798,
+      "bytes": 17819,
       "lines": 112,
       "type": "GENERATED",
       "archived": false,
@@ -461,8 +461,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/PROJECT_DASHBOARD.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 7066,
-      "lines": 87,
+      "bytes": 7119,
+      "lines": 88,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -505,7 +505,7 @@
     {
       "path": "07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md",
       "section": "07_BUSINESS_ANALYSIS",
-      "bytes": 14772,
+      "bytes": 14914,
       "lines": 361,
       "type": "GENERATED",
       "archived": false,
@@ -1033,7 +1033,7 @@
     {
       "path": "17_API_INTEGRATION/endpoints/invoices.md",
       "section": "17_API_INTEGRATION",
-      "bytes": 2932,
+      "bytes": 2934,
       "lines": 40,
       "type": "GENERATED",
       "archived": false,
@@ -1152,6 +1152,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
+      "section": "19_SECURITY",
+      "bytes": 6116,
+      "lines": 104,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "19_SECURITY/RBAC_MATRIX.md",
       "section": "19_SECURITY",
       "bytes": 7174,
@@ -1165,8 +1176,8 @@
     {
       "path": "19_SECURITY/README.md",
       "section": "19_SECURITY",
-      "bytes": 1032,
-      "lines": 32,
+      "bytes": 1128,
+      "lines": 33,
       "type": "GENERATED",
       "archived": false,
       "substantive": false,
@@ -1209,8 +1220,8 @@
     {
       "path": "20_UI_UX_EXPERIENCE/SCREEN_REGISTRY.md",
       "section": "20_UI_UX_EXPERIENCE",
-      "bytes": 3224,
-      "lines": 79,
+      "bytes": 3325,
+      "lines": 80,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1242,7 +1253,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/BILLING.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 6977,
+      "bytes": 6979,
       "lines": 132,
       "type": "GENERATED",
       "archived": false,
@@ -1506,8 +1517,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 23423,
-      "lines": 314,
+      "bytes": 24129,
+      "lines": 323,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1548,6 +1559,17 @@
       "status": "DRAFT"
     },
     {
+      "path": "29_OPERATIONS_DEVOPS/BRANCH_PROTECTION.md",
+      "section": "29_OPERATIONS_DEVOPS",
+      "bytes": 3539,
+      "lines": 75,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "29_OPERATIONS_DEVOPS/ENVIRONMENTS_AND_DEPLOYMENT.md",
       "section": "29_OPERATIONS_DEVOPS",
       "bytes": 17625,
@@ -1572,8 +1594,8 @@
     {
       "path": "29_OPERATIONS_DEVOPS/README.md",
       "section": "29_OPERATIONS_DEVOPS",
-      "bytes": 1088,
-      "lines": 33,
+      "bytes": 1150,
+      "lines": 34,
       "type": "GENERATED",
       "archived": false,
       "substantive": false,
@@ -1605,7 +1627,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/KNOWN_LIMITATIONS.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 1957,
+      "bytes": 2009,
       "lines": 25,
       "type": "GENERATED",
       "archived": false,
@@ -1616,7 +1638,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 2721,
+      "bytes": 2822,
       "lines": 39,
       "type": "GENERATED",
       "archived": false,
@@ -1638,7 +1660,7 @@
     {
       "path": "30_RELEASE_CERTIFICATION/RELEASE_GATES.md",
       "section": "30_RELEASE_CERTIFICATION",
-      "bytes": 5581,
+      "bytes": 5476,
       "lines": 36,
       "type": "GENERATED",
       "archived": false,
@@ -2045,8 +2067,8 @@
     {
       "path": "DEPLOYMENT.md",
       "section": "(root)",
-      "bytes": 5867,
-      "lines": 160,
+      "bytes": 7031,
+      "lines": 175,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2265,8 +2287,8 @@
     {
       "path": "OPERATIONS.md",
       "section": "(root)",
-      "bytes": 5941,
-      "lines": 153,
+      "bytes": 6580,
+      "lines": 161,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2309,8 +2331,30 @@
     {
       "path": "brand-guidelines.md",
       "section": "(root)",
-      "bytes": 18572,
-      "lines": 377,
+      "bytes": 19018,
+      "lines": 384,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "brand-kit/README.md",
+      "section": "brand-kit",
+      "bytes": 1829,
+      "lines": 23,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
+      "path": "brand-kit/colour/salis-auto_colours.json",
+      "section": "brand-kit",
+      "bytes": 5430,
+      "lines": 337,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5290,8 +5334,8 @@
     {
       "path": "system/operations/environment-setup.md",
       "section": "system",
-      "bytes": 9839,
-      "lines": 226,
+      "bytes": 10296,
+      "lines": 228,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5675,8 +5719,8 @@
     {
       "path": "unification/DOCUMENTATION_REVIEW_2026-09-20.md",
       "section": "unification",
-      "bytes": 16960,
-      "lines": 185,
+      "bytes": 17105,
+      "lines": 186,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -5697,7 +5741,7 @@
     {
       "path": "unification/FINAL_VERIFICATION.md",
       "section": "unification",
-      "bytes": 9957,
+      "bytes": 10020,
       "lines": 170,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
