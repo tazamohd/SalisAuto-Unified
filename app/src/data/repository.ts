@@ -1841,8 +1841,13 @@ export interface TaxReturn {
   grossSalesHalalas: number
   outputVatHalalas: number
   inputVatModelled: boolean
-  inputVatHalalas: number
-  netVatPayableHalalas: number
+  /** `not_recorded` until purchases carry a supplier tax-invoice VAT amount;
+   *  the two figures below are then null rather than a zero that would read
+   *  as "nothing to reclaim". */
+  inputVatStatus?: 'not_recorded' | 'recorded'
+  inputVatReason?: string
+  inputVatHalalas: number | null
+  netVatPayableHalalas: number | null
 }
 
 export interface TrialBalanceAccount {
