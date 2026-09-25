@@ -1,0 +1,337 @@
+{
+  "Primary": [
+    {
+      "name": "SALIS Blue",
+      "token": "--salis-blue",
+      "hex": "#0A5ED7",
+      "rgb": [
+        10,
+        94,
+        215
+      ],
+      "cmyk_approx": [
+        95,
+        56,
+        0,
+        16
+      ],
+      "use": "Primary actions, active state, success, progress"
+    },
+    {
+      "name": "SALIS Blue Bright",
+      "token": "--salis-blue-bright",
+      "hex": "#0BB3FF",
+      "rgb": [
+        11,
+        179,
+        255
+      ],
+      "cmyk_approx": [
+        96,
+        30,
+        0,
+        0
+      ],
+      "use": "Information, dark-mode success, focus ring"
+    },
+    {
+      "name": "SALIS Navy",
+      "token": "--salis-navy",
+      "hex": "#0B1F3B",
+      "rgb": [
+        11,
+        31,
+        59
+      ],
+      "cmyk_approx": [
+        81,
+        47,
+        0,
+        77
+      ],
+      "use": "Sidebar, dark surfaces, formal print, wordmark"
+    },
+    {
+      "name": "SALIS Orange",
+      "token": "--salis-orange",
+      "hex": "#F97316",
+      "rgb": [
+        249,
+        115,
+        22
+      ],
+      "cmyk_approx": [
+        0,
+        54,
+        91,
+        2
+      ],
+      "use": "Warnings and critical CTAs only"
+    }
+  ],
+  "Interaction": [
+    {
+      "name": "Blue Hover",
+      "token": "--salis-blue-hover",
+      "hex": "#0952C0",
+      "rgb": [
+        9,
+        82,
+        192
+      ],
+      "cmyk_approx": [
+        95,
+        57,
+        0,
+        25
+      ],
+      "use": "Hover on primary"
+    },
+    {
+      "name": "Blue Bright Hover",
+      "token": "--salis-blue-bright-hover",
+      "hex": "#0AA3EE",
+      "rgb": [
+        10,
+        163,
+        238
+      ],
+      "cmyk_approx": [
+        96,
+        32,
+        0,
+        7
+      ],
+      "use": "Hover on informational"
+    },
+    {
+      "name": "Orange Hover",
+      "token": "--salis-orange-hover",
+      "hex": "#EA580C",
+      "rgb": [
+        234,
+        88,
+        12
+      ],
+      "cmyk_approx": [
+        0,
+        62,
+        95,
+        8
+      ],
+      "use": "Hover on orange"
+    },
+    {
+      "name": "Orange Light",
+      "token": "--orange-light",
+      "hex": "#FB923C",
+      "rgb": [
+        251,
+        146,
+        60
+      ],
+      "cmyk_approx": [
+        0,
+        42,
+        76,
+        2
+      ],
+      "use": "Orange tint fills"
+    }
+  ],
+  "Surfaces": [
+    {
+      "name": "Navy Dark",
+      "token": "--navy-dark",
+      "hex": "#1E3A5F",
+      "rgb": [
+        30,
+        58,
+        95
+      ],
+      "cmyk_approx": [
+        68,
+        39,
+        0,
+        63
+      ],
+      "use": "Raised navy surfaces"
+    },
+    {
+      "name": "Ring Light",
+      "token": "--ring-light",
+      "hex": "#D7E5FA",
+      "rgb": [
+        215,
+        229,
+        250
+      ],
+      "cmyk_approx": [
+        14,
+        8,
+        0,
+        2
+      ],
+      "use": "Focus ring, light mode"
+    },
+    {
+      "name": "Ring Dark",
+      "token": "--ring-dark",
+      "hex": "#173963",
+      "rgb": [
+        23,
+        57,
+        99
+      ],
+      "cmyk_approx": [
+        77,
+        42,
+        0,
+        61
+      ],
+      "use": "Focus ring, dark mode"
+    },
+    {
+      "name": "White",
+      "token": "--white",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "cmyk_approx": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "use": "Page, light mode"
+    }
+  ],
+  "Neutrals": [
+    {
+      "name": "Neutral 300",
+      "token": "--neutral-300",
+      "hex": "#CBD5E1",
+      "rgb": [
+        203,
+        213,
+        225
+      ],
+      "cmyk_approx": [
+        10,
+        5,
+        0,
+        12
+      ],
+      "use": "Dividers"
+    },
+    {
+      "name": "Neutral 400",
+      "token": "--neutral-400",
+      "hex": "#94A3B8",
+      "rgb": [
+        148,
+        163,
+        184
+      ],
+      "cmyk_approx": [
+        20,
+        11,
+        0,
+        28
+      ],
+      "use": "Muted text, light mode"
+    },
+    {
+      "name": "Page Dark",
+      "token": "--page-dark",
+      "hex": "#0E1117",
+      "rgb": [
+        14,
+        17,
+        23
+      ],
+      "cmyk_approx": [
+        39,
+        26,
+        0,
+        91
+      ],
+      "use": "Page, dark mode"
+    },
+    {
+      "name": "Card Dark",
+      "token": "--card-dark",
+      "hex": "#151A23",
+      "rgb": [
+        21,
+        26,
+        35
+      ],
+      "cmyk_approx": [
+        40,
+        26,
+        0,
+        86
+      ],
+      "use": "Card surface, dark mode"
+    },
+    {
+      "name": "Border Dark",
+      "token": "--border-dark",
+      "hex": "#232A36",
+      "rgb": [
+        35,
+        42,
+        54
+      ],
+      "cmyk_approx": [
+        35,
+        22,
+        0,
+        79
+      ],
+      "use": "Borders, dark mode"
+    },
+    {
+      "name": "Body Dark",
+      "token": "--body-dark",
+      "hex": "#E6EAF0",
+      "rgb": [
+        230,
+        234,
+        240
+      ],
+      "cmyk_approx": [
+        4,
+        3,
+        0,
+        6
+      ],
+      "use": "Body text, dark mode"
+    },
+    {
+      "name": "Muted Dark",
+      "token": "--muted-dark",
+      "hex": "#9BA4B0",
+      "rgb": [
+        155,
+        164,
+        176
+      ],
+      "cmyk_approx": [
+        12,
+        7,
+        0,
+        31
+      ],
+      "use": "Muted text, dark mode"
+    }
+  ],
+  "gradient": {
+    "token": "--salis-gradient",
+    "css": "linear-gradient(135deg,#0A5ED7 0%,#0BB3FF 100%)"
+  }
+}

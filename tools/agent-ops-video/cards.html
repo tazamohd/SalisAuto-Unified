@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SalisAuto cards</title>
+<style>
+:root{--bg:#0B1F3B;--bg2:#0A1A30;--card:#12294A;--line:#22406B;--b1:#0A5ED7;--b2:#0BB3FF;--ink:#F3F7FC;--muted:#9DAEC7;--bink:#7EC1FF;--or:#F97316;
+--fa:'IBM Plex Sans Arabic',sans-serif;--fl:'Inter','IBM Plex Sans',sans-serif;--fm:'IBM Plex Mono',monospace}
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;background:var(--bg2)}
+body{color:var(--ink);font-family:var(--fl);overflow:hidden}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;
+  background:radial-gradient(ellipse 70% 60% at 50% 42%,#123A6E 0%,var(--bg) 45%,var(--bg2) 100%)}
+.gridbg{position:absolute;inset:0;background-image:linear-gradient(rgba(126,193,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(126,193,255,.05) 1px,transparent 1px);background-size:4vmin 4vmin;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+.wm{position:absolute;top:4.2vmin;inset-inline-start:4.6vmin;display:flex;align-items:center;gap:1.4vmin;font-family:var(--fm);font-size:1.7vmin;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.wm .lg{width:3.6vmin;height:3.6vmin;border-radius:1vmin;background:linear-gradient(135deg,var(--b1),var(--b2));display:grid;place-items:center;color:#fff;font-family:var(--fl);font-weight:800;font-size:2vmin;letter-spacing:0}
+.foot{position:absolute;bottom:4.2vmin;inset-inline:4.6vmin;display:flex;justify-content:space-between;font-family:var(--fm);font-size:1.5vmin;letter-spacing:.12em;color:#5E7093;text-transform:uppercase}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 7vmin;gap:2.2vmin}
+.eyebrow{font-family:var(--fm);font-size:1.9vmin;letter-spacing:.22em;color:var(--bink);text-transform:uppercase}
+.ar{font-family:var(--fa);direction:rtl;font-weight:700;line-height:1.35}
+.en{font-family:var(--fl);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.muted{color:var(--muted)}
+.grad{background:linear-gradient(90deg,var(--b1),var(--b2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rule{width:12vmin;height:.5vmin;border-radius:1vmin;background:linear-gradient(90deg,var(--b1),var(--b2))}
+/* constellation */
+.orbit{position:relative;width:46vmin;height:46vmin;margin-bottom:1vmin}
+.orbit svg{width:100%;height:100%;overflow:visible}
+.stacks{display:flex;gap:1.4vmin;flex-wrap:wrap;justify-content:center;margin-top:1.2vmin}
+.stk{background:var(--card);border:1px solid var(--line);border-radius:1.2vmin;padding:1.4vmin 2vmin;min-width:17vmin;text-align:start}
+.stk b{display:block;font-size:4vmin;font-weight:800;font-variant-numeric:tabular-nums}
+.stk span{display:block;font-size:1.6vmin;color:var(--muted);margin-top:.4vmin}
+.stk i{display:block;font-style:normal;font-family:var(--fa);font-size:1.6vmin;color:var(--bink);direction:rtl}
+.big{font-size:22vmin;font-weight:800;letter-spacing:-.04em;line-height:.9}
+.eq{display:flex;align-items:center;gap:4vmin}
+.eq .op{font-size:8vmin;color:var(--muted);font-weight:300}
+.lbl{font-family:var(--fm);font-size:1.7vmin;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-top:1vmin}
+.badges{display:flex;gap:1.2vmin;flex-wrap:wrap;justify-content:center}
+.badge{font-family:var(--fm);font-size:1.6vmin;letter-spacing:.08em;color:var(--bink);border:1px solid var(--line);background:rgba(18,41,74,.7);padding:.9vmin 1.6vmin;border-radius:.9vmin}
+.tall .stk{min-width:26vmin}
+</style></head>
+<body><div class="stage" id="stage"><div class="gridbg"></div>
+<div class="wm"><span class="lg">S</span>SalisAuto · SAHEL</div>
+<div id="c"></div>
+<div class="foot"><span>Agent Ops</span><span>salisauto</span></div>
+</div>
+<script>
+const p=new URLSearchParams(location.search);const card=p.get("card");
+if(innerHeight>innerWidth)document.body.classList.add("tall");
+const tall=innerHeight>innerWidth;
+function constellation(){
+  // 54 agent nodes on rings around SAHEL, grouped by six stacks
+  const stacks=[7,14,10,12,8,3];const cols=["#0BB3FF","#7EC1FF","#0BB3FF","#7EC1FF","#0BB3FF","#7EC1FF"];
+  let nodes=[],idx=0;const total=54;
+  stacks.forEach((n,s)=>{for(let i=0;i<n;i++){const a=(idx/total)*Math.PI*2-Math.PI/2+s*0.035;const r=(idx%2?42:36);nodes.push({x:50+r*Math.cos(a),y:50+r*Math.sin(a),s});idx++;}});
+  let svg='<svg viewBox="0 0 100 100"><defs><radialGradient id="g"><stop offset="0" stop-color="#0BB3FF" stop-opacity=".55"/><stop offset="1" stop-color="#0A5ED7" stop-opacity="0"/></radialGradient><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#0A5ED7"/><stop offset="1" stop-color="#0BB3FF"/></linearGradient></defs>';
+  svg+='<circle cx="50" cy="50" r="22" fill="url(#g)"/>';
+  nodes.forEach((n,i)=>{if(i%3===0)svg+=`<line x1="50" y1="50" x2="${n.x.toFixed(2)}" y2="${n.y.toFixed(2)}" stroke="#7EC1FF" stroke-opacity=".22" stroke-width=".25"/>`;});
+  nodes.forEach((n,i)=>{svg+=`<circle cx="${n.x.toFixed(2)}" cy="${n.y.toFixed(2)}" r="${i%5===0?1.5:1.1}" fill="${cols[n.s]}" fill-opacity="${i%4===0?1:.7}"/>`;});
+  svg+='<circle cx="50" cy="50" r="9" fill="#12294A" stroke="url(#lg)" stroke-width=".8"/><text x="50" y="51.6" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="4" fill="#F3F7FC" letter-spacing=".6">SAHEL</text></svg>';
+  return '<div class="orbit">'+svg+'</div>';
+}
+const S=[["7","Market Foundation","الأساس السوقي"],["14","Content Engine","محرك المحتوى"],["10","Social Distribution","التوزيع الاجتماعي"],["12","Demand & Conversion","الطلب والتحويل"],["8","Product & Ops","المنتج والعمليات"],["3","Customer Experience","تجربة العميل"]];
+let h="";
+if(card==="intro"){
+  h='<div class="center">'+constellation()+
+  '<div class="eyebrow">Agent Ops · مركز العمليات</div>'+
+  '<div class="ar" style="font-size:'+(tall?5.2:6)+'vmin">مركز عمليات وكلاء SalisAuto</div>'+
+  '<div class="en" style="font-size:'+(tall?4.6:5.2)+'vmin">SalisAuto <span class="grad">Agent Ops</span></div>'+
+  '<div class="rule"></div>'+
+  '<div class="muted ar" style="font-size:2.8vmin;font-weight:500">54 وكيلاً، يقودهم ساهل</div><div class="muted" style="font-size:2.4vmin;margin-top:-1.4vmin">54 agents, led by SAHEL</div></div>';
+}else if(card==="payoff"){
+  h='<div class="center"><div class="eyebrow">Leverage · Moat — رافعة · مَنعة</div>'+
+  '<div class="eq"><div><div class="big grad">54</div><div class="lbl">agents · وكيلاً</div></div><div class="op">→</div><div><div class="big">1</div><div class="lbl">operator · مشغّل</div></div></div>'+
+  '<div class="ar" style="font-size:'+(tall?4.4:4.6)+'vmin;margin-top:1.4vmin">فريق من 54 بتكلفة واحد</div>'+
+  '<div class="en muted" style="font-size:'+(tall?3.2:3.4)+'vmin;font-weight:600">A 54-strong team at the cost of one.</div>'+
+  '<div class="stacks">'+S.map(s=>'<div class="stk"><b class="grad">'+s[0]+'</b><span>'+s[1]+'</span><i>'+s[2]+'</i></div>').join("")+'</div></div>';
+}else{
+  h='<div class="center">'+
+  '<div class="eyebrow">SalisAuto · SAHEL</div>'+
+  '<div class="ar" style="font-size:'+(tall?6.4:7)+'vmin">شركةٌ من شخصٍ واحد،<br>تعمل كخمسين.</div>'+
+  '<div class="rule"></div>'+
+  '<div class="en" style="font-size:'+(tall?3.8:4.2)+'vmin;font-weight:700">A one-person company<br><span class="grad">that operates like fifty.</span></div>'+
+  '<div class="badges" style="margin-top:2vmin"><span class="badge">ZATCA Phase 1 · 2</span><span class="badge">PDPL · SDAIA</span><span class="badge">AR / EN · RTL</span><span class="badge">141+ modules</span></div></div>';
+}
+document.getElementById("c").innerHTML=h;
+</script></body></html>
