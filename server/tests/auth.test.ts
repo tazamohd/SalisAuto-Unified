@@ -8,7 +8,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { decodeJwt } from 'jose'
-import { and, eq } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { PERMS, type RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
@@ -176,6 +176,12 @@ describe('POST /auth/login', () => {
   })
 
   it('locks out after repeated failures', async () => {
+    /* The lockout lives in `login_throttle` now (S4-T6), shared by every app
+     * on this database — so locking `owner@` here would leave every later
+     * owner sign-in in this file answering 429. A probe address is used
+     * instead (which also exercises the unknown-address path), and the table
+     * is cleared in `finally` so the 127.0.0.1 IP row does not linger either.
+     * `login-lockout.test.ts` covers the lockout in depth. */
     process.env.LOGIN_MAX_ATTEMPTS = '3'
     const isolated = await buildApp({ db: handle.db, env, otpTransport: memoryTransport() })
     await isolated.ready()
@@ -185,7 +191,7 @@ describe('POST /auth/login', () => {
           method: 'POST',
           url: '/api/v1/auth/login',
           headers: { 'content-type': 'application/json' },
-          payload: JSON.stringify({ email: 'owner@salisauto.sa', password: 'wrong' }),
+          payload: JSON.stringify({ email: 'lockout-probe@salisauto.sa', password: 'wrong' }),
         })
       expect((await attempt()).statusCode).toBe(401)
       expect((await attempt()).statusCode).toBe(401)
@@ -196,6 +202,7 @@ describe('POST /auth/login', () => {
     } finally {
       await isolated.close()
       delete process.env.LOGIN_MAX_ATTEMPTS
+      await withAuthPlane(handle.db, (tx) => tx.execute(sql`delete from login_throttle`))
     }
   })
 })
