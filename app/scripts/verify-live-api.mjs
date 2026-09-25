@@ -184,9 +184,11 @@ async function main() {
     `status ${readRes.status} ${readBack?.status} balance ${readBack?.balanceHalalas}`,
   )
 
+  // A fresh key: the route refuses a keyless payment with 400 before any rule
+  // runs, so without one this would test the header, not the settled invoice.
   const overRes = await fetch(`${BASE}/invoices/${created?._id}/payments`, {
     method: 'POST',
-    headers: jsonHeaders(),
+    headers: jsonHeaders({ 'idempotency-key': `verify-over-${stamp}` }),
     body: JSON.stringify({ amountHalalas: 1, method: 'Cash' }),
   })
   const over = await json(overRes)
@@ -195,6 +197,13 @@ async function main() {
     overRes.status === 422 && over?.error?.code === 'rule_violated',
     `status ${overRes.status} ${over?.error?.code}`,
   )
+
+  const keylessRes = await fetch(`${BASE}/invoices/${created?._id}/payments`, {
+    method: 'POST',
+    headers: jsonHeaders(),
+    body: JSON.stringify({ amountHalalas: 1, method: 'Cash' }),
+  })
+  check('a payment without an Idempotency-Key is refused 400', keylessRes.status === 400, `status ${keylessRes.status}`)
 
   // 6) Validation is enforced server-side: a malformed body is 400 bad_request
   //    naming the offending field (the invoice route's own parse).
