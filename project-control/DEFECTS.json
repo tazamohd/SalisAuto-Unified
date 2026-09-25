@@ -85,6 +85,33 @@
       "closedAt": "2026-09-25",
       "closedBy": "Batch 3 pack DX",
       "resolution": "Fixed in cbc905e9. app/e2e/live/invoice-paid.spec.ts reads the invoice back through GET /api/v1/invoices/:code (status 'paid', balanceHalalas 0), asserts 'Unpaid' (status badge and status stat) is absent, and keeps the no-'Record payment' check. Negative run with the payment step removed (not committed) failed as required: \"Error: the server status / Expected: \\\"paid\\\" / Received: \\\"unpaid\\\"\" at expectSettled (invoice-paid.spec.ts:32)."
+    },
+    {
+      "id": "DEF-007",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "POST /estimates/:id/invoice copies the estimate's jobCardId but never runs checkInvoiceable, and POST /invoices/:id/issue does not check the job stage, so an invoice can be raised from an estimate against a job that has not reached delivery (the DF-002 rule is bypassed on that path)",
+      "evidence": "server/src/routes/estimates.ts (estimate→invoice), server/src/routes/invoices.ts create-path DF-002 block; reported by Batch 3 pack K, cited in ADR-011",
+      "closeWhen": "The estimate→invoice path runs the same checkInvoiceable guard as invoice create when a job card is linked, with a test that refuses a pre-delivery job."
+    },
+    {
+      "id": "DEF-008",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Vehicles, Estimates, Technicians and Fleets registries still search client-side over the first page, and the vehicle-owner and invoice-customer pickers cover only the newest 200 customers, so older records cannot be found by search in larger shops",
+      "evidence": "Batch 3 pack DX deferred list (useSearch over page 1; createdAt:desc limit 200)",
+      "closeWhen": "Those registries search server-side (q param) with pagination, and the pickers are server-searched comboboxes; tests with more rows than one page."
+    },
+    {
+      "id": "DEF-009",
+      "severity": "P3",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "journal_entries has no database unique index on (org_id, source, source_id); replay protection for GL postings is application-level only (row lock + status guard + existing-entry check)",
+      "evidence": "Batch 3 pack M deferred list; proposed partial unique index in docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
+      "closeWhen": "A migration adds the partial unique index (WHERE source IS NOT NULL AND deleted_at IS NULL) after verifying existing data, with a test that a duplicate posting is refused by the database."
     }
   ]
 }
