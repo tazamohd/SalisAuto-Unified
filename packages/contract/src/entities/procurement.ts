@@ -30,6 +30,23 @@ export const requisitionStatus = z.enum([
 ])
 export type RequisitionStatus = z.infer<typeof requisitionStatus>
 
+/** The requisition lifecycle (F-022; enforced by
+ *  `checkTransition('requisition', …)` in `rules/transitions.ts`).
+ *
+ *  Every move is a named action; the requisition PATCH carries no status.
+ *  Submit takes a draft to submitted. Approve takes a submitted requisition to
+ *  approved, behind the procurement ceiling and segregation of duties. Reject
+ *  (with a reason) takes a draft or a submitted one to rejected. Raising a
+ *  purchase order from an approved requisition marks it ordered, so it cannot
+ *  be raised twice. Rejected and ordered are final. */
+export const REQUISITION_STATUS_TRANSITIONS: Readonly<Record<RequisitionStatus, readonly RequisitionStatus[]>> = {
+  draft: ['submitted', 'rejected'],
+  submitted: ['approved', 'rejected'],
+  approved: ['ordered'],
+  rejected: [],
+  ordered: [],
+}
+
 export const requisitionPriority = z.enum(['low', 'normal', 'high', 'urgent'])
 export type RequisitionPriority = z.infer<typeof requisitionPriority>
 
@@ -42,6 +59,24 @@ export const purchaseOrderStatus = z.enum([
   'closed',
 ])
 export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatus>
+
+/** The purchase-order lifecycle (F-022; enforced by
+ *  `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`).
+ *
+ *  Approve takes a draft to approved, behind the ceiling and segregation of
+ *  duties. Receiving books quantities against the lines and moves the order to
+ *  receiving (some lines short) or received (every line met). A further partial
+ *  receipt of a receiving order is a same-state repeat, which the guard allows.
+ *  No route writes sent or closed yet; both are declared so the lifecycle is
+ *  complete, and closed is the only final state. */
+export const PURCHASE_ORDER_STATUS_TRANSITIONS: Readonly<Record<PurchaseOrderStatus, readonly PurchaseOrderStatus[]>> = {
+  draft: ['approved'],
+  approved: ['sent', 'receiving', 'received'],
+  sent: ['receiving', 'received'],
+  receiving: ['received'],
+  received: ['closed'],
+  closed: [],
+}
 
 /* ---------------------------------------------------------------- suppliers */
 

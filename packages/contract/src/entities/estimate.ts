@@ -7,6 +7,34 @@ import { appRow } from './common'
 export const estimateStatus = z.enum(['draft', 'sent', 'approved', 'rejected', 'expired'])
 export type EstimateStatus = z.infer<typeof estimateStatus>
 
+/** The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by
+ *  `checkTransition('estimate', …)` in `rules/transitions.ts`).
+ *
+ *  `approved` and `rejected` are reached only through the named actions,
+ *  `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of
+ *  duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and
+ *  every line captured as a declined job). A plain edit, `PATCH /estimates/:id`,
+ *  may move only among draft, sent and expired: letting it write `approved`
+ *  was an approval bypass, and letting it write `rejected` skipped the reason
+ *  and the declined-job capture.
+ *
+ *  Both decisions are final. A changed quote after approval or rejection is a
+ *  new estimate, never a resurrected one. An expired estimate may be revised
+ *  back to a draft (and then re-sent and approved, which re-runs every
+ *  approval control) or declined, but never approved directly: it is past the
+ *  validity the customer was quoted.
+ *
+ *  Derived from what the routes already allowed: PATCH moved draft and sent
+ *  both ways and to expired; approve accepted draft and sent (the approvals
+ *  inbox approves fresh drafts); reject accepted draft, sent and expired. */
+export const ESTIMATE_STATUS_TRANSITIONS: Readonly<Record<EstimateStatus, readonly EstimateStatus[]>> = {
+  draft: ['sent', 'approved', 'rejected', 'expired'],
+  sent: ['draft', 'approved', 'rejected', 'expired'],
+  approved: [],
+  rejected: [],
+  expired: ['draft', 'rejected'],
+}
+
 export const estimateLine = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),

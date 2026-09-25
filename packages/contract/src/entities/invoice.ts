@@ -9,6 +9,37 @@ import { appRow } from './common'
 export const invoiceStatus = z.enum(['draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'])
 export type InvoiceStatus = z.infer<typeof invoiceStatus>
 
+/** The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by
+ *  `checkTransition('invoice', …)` in `rules/transitions.ts`).
+ *
+ *  - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the
+ *    QR and the ledger posting all happen there, so no edit may perform it.
+ *  - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft
+ *    by patching its status). Once issued, an invoice is never cancelled here:
+ *    that is a credit note, and the issued row stays immutable.
+ *  - unpaid, partial and overdue to partial or paid are the payment moves made
+ *    by `settleInvoice` (payments and receipts), after `checkPayment`.
+ *  - to overdue is reserved for an ageing job. No route performs it yet;
+ *    seeded overdue rows exist, and payments against them must keep working.
+ *  - paid and cancelled are final.
+ *
+ *  ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported`
+ *  and `rejected`. Issue will then move draft to pending_clearance, and the
+ *  clearance or reporting response will move it to cleared or reported (from
+ *  which payments apply) or to rejected. That ZATCA `rejected` is a submission
+ *  failure to be corrected and resubmitted; it is not a customer refusal and
+ *  must not inherit terminal semantics by analogy with the estimate's
+ *  `rejected`. Adding those enum members makes this Record fail to compile
+ *  until their edges are declared here, which is intended. */
+export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly InvoiceStatus[]>> = {
+  draft: ['unpaid', 'cancelled'],
+  unpaid: ['partial', 'paid', 'overdue'],
+  partial: ['paid', 'overdue'],
+  overdue: ['partial', 'paid'],
+  paid: [],
+  cancelled: [],
+}
+
 export const invoiceLineKind = z.enum(['part', 'labour', 'fee'])
 
 export const invoiceLineCreate = z.object({
