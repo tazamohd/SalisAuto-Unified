@@ -33,6 +33,16 @@ export const ACCOUNT = {
   vatPayable: '2100',
   revenue: '4000',
   operatingExpenses: '6000',
+  /* The five below are not in the seeded chart. They are provisioned on first
+   * use from `PROVISIONED_ACCOUNTS` (see `ensureProvisionedAccounts`), so an
+   * organization that has never run payroll or settled a claim does not carry
+   * empty accounts for them — and an organization created before these
+   * postings existed gains them the first time it needs them. */
+  insuranceClaimsReceivable: '1150',
+  insuranceSettlementsHeld: '2150',
+  salariesPayable: '2200',
+  payrollDeductionsPayable: '2210',
+  salariesExpense: '6100',
 } as const
 
 /** Which side increases an account, by its class.
@@ -206,6 +216,158 @@ export async function alreadyPosted(
     )
     .limit(1)
   return !!row
+}
+
+export interface ProvisionedAccount {
+  code: string
+  name: string
+  /** Exactly the class strings the seeded chart uses. `DEBIT_POSITIVE` above
+   *  and the trial balance's CASE in `routes/finance-reports.ts` match on these
+   *  literals, so `'Asset'` or `'Liability'` would post without error and then
+   *  sit on the wrong side of every report. */
+  type: 'Assets' | 'Liabilities' | 'Expense'
+}
+
+/** Accounts the code, not the seed, owns: created in an organization the first
+ *  time a posting needs one.
+ *
+ *  Why not add them to `scripts/seed.ts`:
+ *
+ *   - The seed never runs in production. An account that exists only because
+ *     the seed wrote it exists in the demo organization and nowhere else, and
+ *     the first real payroll run would fail with "no account 2200".
+ *   - `seed-fidelity.test.ts` and `repository-swap.test.ts` compare the
+ *     `chartOfAccounts` collection row-by-row, by index, against the fixture
+ *     it was generated from, sorted by code. Any new code sorts between two
+ *     fixture rows and shifts every comparison after it.
+ *
+ *  So the catalogue lives next to the rules that use it. A provisioned account
+ *  opens at a zero balance — it has no history, and only postings move it — and
+ *  at `branch_id NULL`: an account is the organization's, not a branch's, and a
+ *  NULL-branch row is visible to every branch under `r_branch`, which is what
+ *  lets a branch-scoped poster in any branch find it again.
+ *
+ *  Only these codes are ever auto-created. A missing *core* account (1000,
+ *  1100, 2000, 6000, …) still fails the posting loudly in `postJournalEntry`:
+ *  a chart that has lost its cash account is a data problem to be looked at,
+ *  not something to paper over with an empty replacement. */
+export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
+  { code: '1150', name: 'Insurance Claims Receivable', type: 'Assets' },
+  { code: '2150', name: 'Insurance Settlements Held', type: 'Liabilities' },
+  { code: '2200', name: 'Salaries Payable', type: 'Liabilities' },
+  { code: '2210', name: 'Payroll Deductions Payable', type: 'Liabilities' },
+  { code: '6100', name: 'Salaries & Wages', type: 'Expense' },
+]
+
+/** Creates whichever of `codes` are catalogue accounts and do not yet exist.
+ *
+ *  `INSERT … ON CONFLICT (org_id, code) DO NOTHING` against `coa_org_code_idx`,
+ *  inside the caller's transaction and under its RLS context (`org_id` is the
+ *  principal's, `branch_id` is NULL, so both `p_tenant` and the `r_branch`
+ *  WITH CHECK pass without any scope being raised). Three cases worth naming:
+ *
+ *   (i)   Two first postings race. The second insert waits on the first's
+ *         uncommitted row, then does nothing; `postJournalEntry`'s
+ *         `SELECT … FOR UPDATE` runs as a new READ COMMITTED statement and
+ *         sees the committed account.
+ *   (ii)  A soft-deleted account holds the code. The insert conflicts and
+ *         inserts nothing, and `postJournalEntry` refuses with "no account" —
+ *         correct: someone retired that account on purpose, and resurrecting
+ *         it silently would undo their decision.
+ *   (iii) An account with the code exists under a branch the poster cannot
+ *         see (the branch-scoped seed chart, DEF-005). Same outcome as (ii):
+ *         nothing is inserted and the posting fails loudly. That is today's
+ *         behaviour for every seeded account, and the DEF-005 fix removes it.
+ *
+ *  No audit row: the `created_by`/`updated_by` stamps say who caused it, and
+ *  the journal entry that needed the account is the trail. (It also keeps the
+ *  audit history of the documents that trigger postings exactly as it was —
+ *  `insurance-loans.test.ts` pins a claim's audit actions list exactly.) */
+export async function ensureProvisionedAccounts(
+  tx: Tx,
+  principal: Principal,
+  codes: readonly string[],
+): Promise<void> {
+  const wanted = PROVISIONED_ACCOUNTS.filter((account) => codes.includes(account.code))
+  if (wanted.length === 0) return
+  await tx
+    .insert(chartOfAccounts)
+    .values(
+      wanted.map((account) => ({
+        id: ulid(),
+        orgId: principal.orgId,
+        branchId: null,
+        code: account.code,
+        name: account.name,
+        type: account.type,
+        balanceHalalas: 0,
+        childrenCount: 0,
+        parentId: null,
+        createdBy: principal.userId,
+        updatedBy: principal.userId,
+      })),
+    )
+    .onConflictDoNothing({ target: [chartOfAccounts.orgId, chartOfAccounts.code] })
+}
+
+/** Posts `input` unless this (source, sourceId) is already in the ledger.
+ *
+ *  The entry point for every posting route added after invoices, payments and
+ *  goods receipts (payroll, insurance claims, expenses). Those three keep their
+ *  direct `postJournalEntry` calls; their replay protection is the idempotency
+ *  key and the issue status guard, documented at each call site.
+ *
+ *  Returns the new entry id, or `null` when nothing was posted:
+ *
+ *   1. Replay. The primary defence is the caller's — the document row is taken
+ *      FOR UPDATE and its status machine refuses a second transition with 409.
+ *      This check is the belt: a document whose status was reset by hand, or a
+ *      future route that forgets the guard, still cannot post the same event
+ *      twice. The lookup runs inside the same transaction, after that row lock,
+ *      so two concurrent requests for one document serialise on the lock and
+ *      the second sees the first's entry.
+ *   2. A zero-value event — an empty payroll run, a claim approved at SAR 0.
+ *      Nothing moved, so nothing is posted. Without this, `postJournalEntry`
+ *      would drop every zero line and `checkJournalBalanced` would refuse "at
+ *      least two lines", turning a legitimate event into a 422.
+ *
+ *  Otherwise it provisions any catalogue account the lines name and posts
+ *  through `postJournalEntry`, which is still the only writer. */
+export async function postOnce(
+  tx: Tx,
+  principal: Principal,
+  input: PostingInput,
+): Promise<string | null> {
+  if (await alreadyPosted(tx, input.source, input.sourceId)) return null
+  const moves = input.lines.some(
+    (line) => (line.debitHalalas ?? 0) !== 0 || (line.creditHalalas ?? 0) !== 0,
+  )
+  if (!moves) return null
+  await ensureProvisionedAccounts(
+    tx,
+    principal,
+    input.lines.map((line) => line.accountCode),
+  )
+  return postJournalEntry(tx, principal, input)
+}
+
+/** The entry date of a payroll run: the last day of its period, in UTC.
+ *
+ *  Accrual — the salary expense belongs to the month worked, not to the day
+ *  someone pressed "post". It matters at a year end: December's payroll posted
+ *  on 3 January still belongs to December's net income.
+ *
+ *  `payrollPeriod` in the contract only checks `\d{4}-\d{2}`, so a period
+ *  such as `2026-13` is storable (and `hr.test.ts` creates them). Rather than
+ *  throw and make that run unpostable, an unparseable period falls back to
+ *  today. */
+export function payrollEntryDate(period: string, today: Date = new Date()): string {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period)
+  if (!match) return today.toISOString().slice(0, 10)
+  const year = Number(match[1])
+  const month = Number(match[2])
+  /* Day 0 of the next month is the last day of this one. */
+  return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
 }
 
 /** The next `JE-YYYY-NNNN` in the organization. From the org-wide
