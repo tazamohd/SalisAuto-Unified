@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-25",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 268,
-    "cases": 2726,
+    "suites": 277,
+    "cases": 2793,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 306,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 229,
-      "UNIT_OR_API": 1598,
+      "SECURITY": 248,
+      "UNIT_OR_API": 1646,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1489,10 +1489,11 @@
       ],
       "cases": [
         "collects the strings the screens translate",
-        "every override is actually used by a screen, so the file cannot rot",
+        "no new override lands without a source that asks for it (ratchet)",
+        "every supplement key still appears in source (the ar-supplement.ts header rule)",
         "reports the outstanding gap without failing the build"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -1540,7 +1541,7 @@
         "http repository — reading",
         "http repository — collections the contract does not cover",
         "http repository — writing",
-        "mock repository — refuses to fake persistence"
+        "mock repository — writes are session-local, never a claimed save"
       ],
       "cases": [
         "exposes exactly the collections the Repository interface declares",
@@ -1559,8 +1560,8 @@
         "url-encodes an id so a slash or space cannot escape its path segment",
         "writes to a namespaced collection use its namespaced path",
         "writing a collection with no contract route rejects loudly",
-        "create/update/delete all throw RepositoryError instead of pretending to save",
-        "the error names the operation",
+        "create lands in the session copy; update/delete of an unknown id throw RepositoryError",
+        "the error names the failure",
         "reads still work on the mock"
       ],
       "caseCount": 19,
@@ -2269,6 +2270,23 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-DEMO-TEST-TSX",
+      "file": "app/tests/component/customer-approval-demo.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerApproval — demo build refuses to sign"
+      ],
+      "cases": [
+        "shows a disabled send button and the no-API note, and never calls the OTP endpoints"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -3430,6 +3448,9 @@
         "shows the per-device DTC readings from diagnostics.readings",
         "handles the SMS 503 as the honest not-connected state",
         "completes the sign-off when the code verifies",
+        "a wrong code keeps the input and says how many attempts remain",
+        "an expired challenge says so and offers a new code",
+        "keeps Verify and sign disabled for a code shorter than the server accepts",
         "keeps the Not connected gap when no estimate is linked",
         "shows the real customer, vehicle and server-computed total for the linked estimate",
         "refuses to sign an already-decided estimate, regardless of OTP configuration",
@@ -3438,7 +3459,7 @@
         "renders the real supplier, amount and status for an open order",
         "excludes draft and closed orders from the owed total"
       ],
-      "caseCount": 21,
+      "caseCount": 24,
       "touchesPaths": [],
       "touchesRoles": [
         "owner",
@@ -4360,6 +4381,44 @@
       "touchesRoles": [
         "frontdesk"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-LOGIN-DEMO-PASSWORD-TEST-TSX",
+      "file": "app/tests/login-demo-password.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — demo build keeps the shared demo password"
+      ],
+      "cases": [
+        "shows the shared-password notice and the demo badge",
+        "a role card fills the demo password into the form"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/login"
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-LOGIN-LIVE-TEST-TSX",
+      "file": "app/tests/login-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Login — live API never exposes the demo password"
+      ],
+      "cases": [
+        "renders no demo password, role cards or demo badge (${language})",
+        "a failed sign-in goes to the API and still shows no demo password or demo hint"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/login"
+      ],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-MONEY-F007-TEST-TS",
@@ -5664,6 +5723,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-ESTIMATE-OTP-API-TEST-TS",
+      "file": "app/tests/unit/estimate-otp-api.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "estimate OTP — request",
+        "estimate OTP — verify"
+      ],
+      "cases": [
+        "POSTs {} to the encoded estimate path",
+        "rejects the SMS 503 as a RepositoryError carrying the status",
+        "POSTs the code",
+        "resolves a 200 verification",
+        "resolves a wrong-code 401 verdict instead of throwing",
+        "resolves a dead-challenge 410 verdict instead of throwing",
+        "still rejects a 401 that carries the error envelope (no session)"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-FORMAT-TEST-TS",
       "file": "app/tests/unit/format.test.ts",
       "kind": "UNIT_OR_API",
@@ -6329,7 +6410,7 @@
         "is one of the demo identities, in the same tenant as the rest",
         "carries the organization scope, not the platform one",
         "is granted every module the matrix defines, at every action",
-        "lets the test account act as any role in the matrix, and back again",
+        "lets the test account act as any tenant-scoped role in the matrix, and back again",
         "issues a token that carries the acting role and its data scope",
         "enforces the acting role on a real request, not just in the response",
         "refuses an account that is not the test one",
@@ -6356,12 +6437,12 @@
       ],
       "touchesRoles": [
         "test",
+        "superadmin",
         "technician",
         "customer",
         "accountant",
         "manager",
-        "owner",
-        "superadmin"
+        "owner"
       ]
     },
     {
@@ -7018,6 +7099,45 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ENV-HARDENING-TEST-TS",
+      "file": "server/tests/env-hardening.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "JWT_SECRET strength in production",
+        "PUBLIC_LEAD_ORG_ID in production",
+        "TRUST_PROXY parsing",
+        "TRUST_PROXY reaches request.ip"
+      ],
+      "cases": [
+        "refuses a secret shorter than 32 bytes",
+        "accepts exactly 32 bytes",
+        "counts bytes, not characters",
+        "still reports a missing secret as missing, before its length",
+        "leaves development and test alone, so CI’s short secret still boots",
+        "is required: production refuses to boot without it",
+        "refuses the demo organization",
+        "accepts a real organization id",
+        "defaults to the demo organization outside production, unset or empty",
+        "refuses a value that is not an organization id, in any environment",
+        "is false when unset, empty, \"false\" or \"0\" — in every environment",
+        "accepts \"true\"",
+        "accepts a comma-separated list of addresses, CIDRs and presets",
+        "refuses anything else by name, rather than trusting the wrong peer",
+        "refuses a hop count: Fastify would ignore it and trust nothing, silently",
+        "ignores a spoofed X-Forwarded-For by default",
+        "honours it from a configured proxy address",
+        "ignores it from a peer that is not the configured proxy"
+      ],
+      "caseCount": 18,
+      "touchesPaths": [
+        "/api/v1/auth/me"
+      ],
+      "touchesRoles": [
+        "test"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ENV-TEST-TS",
       "file": "server/tests/env.test.ts",
       "kind": "UNIT_OR_API",
@@ -7469,6 +7589,38 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOBS-ASSIGN-TEST-TS",
+      "file": "server/tests/jobs-assign.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /jobs/:id/assign · happy path",
+        "POST /jobs/:id/assign · RBAC refusal",
+        "POST /jobs/:id/assign · cross-tenant isolation (404, never 403)"
+      ],
+      "cases": [
+        "assigns a technician, persists it, and audits the change",
+        "lets an advisor reassign by job code, and the audit records who it was before",
+        "refuses a malformed body with 400, and an unknown technician or job with 404",
+        "answers 403 before looking at the body, so a refused caller learns nothing about the schema",
+        "does not let a neighbour's owner assign a job in this organization",
+        "does not let this organization assign its job to the neighbour's technician by id",
+        "does not let the neighbour assign its own job to this organization's technician",
+        "keeps a branch-scoped manager out of another branch's job"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "qc",
+        "accountant",
+        "frontdesk",
+        "hr"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
       "file": "server/tests/ledger-posting.test.ts",
       "kind": "UNIT_OR_API",
@@ -7496,6 +7648,21 @@
         "accountant",
         "procurement"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MIGRATE-GUARD-TEST-TS",
+      "file": "server/tests/migrate-guard.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "migrate --reset in production"
+      ],
+      "cases": [
+        "refuses before connecting"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
@@ -7891,6 +8058,57 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS",
+      "file": "server/tests/security-hardening.test.ts",
+      "kind": "SECURITY",
+      "surface": "server",
+      "describes": [
+        "POST /auth/switch-role cannot leave the tenant (S0-T4)",
+        "POST /auth/switch-role is off in production (S0-T4)",
+        "the seed refuses production (S0-T5)",
+        "login orgSlug is the organization slug (S0-T12)",
+        "GET /organization is readable by every member (S0-T13)",
+        "GET /security/summary (S0-T13)"
+      ],
+      "cases": [
+        "refuses superadmin, and leaves the account exactly as it was",
+        "refuses every platform-scoped role in the matrix",
+        "derives the allow-list from the matrix: every non-platform role, and no other",
+        "still switches into every allowed role, never minting a platform-scope token",
+        "does not honour a stale acting_role of superadmin already on the row",
+        "still refuses an account that is not the test account",
+        "refuses even a tenant-scoped target, while sign-in keeps working",
+        "throws for NODE_ENV=production and nothing else",
+        "is wired into the script’s entry point, ahead of any database work",
+        "refuses to guess between two tenants without a hint",
+        "signs in to the tenant the slug names",
+        "matches the slug case-insensitively",
+        "does not accept the organization id as the hint",
+        "refuses a slug that names no organization",
+        "answers 200 with the caller’s own organization for every role in the matrix",
+        "stays inside the caller’s tenant",
+        "answers every role with the same policy figures",
+        "counts the organization’s sessions for a role holding settings:v",
+        "counts only the caller’s own sessions for an all-scope role without it"
+      ],
+      "caseCount": 19,
+      "touchesPaths": [
+        "/auth/login",
+        "/auth/switch-role",
+        "/auth/me",
+        "/auth/refresh",
+        "/organization",
+        "/security/summary"
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "test",
+        "technician",
+        "owner",
+        "callcenter"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SECURITY-SUMMARY-TEST-TS",
       "file": "server/tests/security-summary.test.ts",
       "kind": "SECURITY",
@@ -8272,6 +8490,29 @@
         "/api/v1/public/leads"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
+      "file": "server/tests/zatca-qr.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "ZATCA Phase-1 QR on issued invoices (5-tag TLV)"
+      ],
+      "cases": [
+        "encodes seller, VAT number, timestamp, total and VAT in tag order with exact lengths",
+        "persists the QR on the row, and a second issue neither succeeds nor re-encodes it",
+        "round-trips an Arabic seller name under 255 UTF-8 bytes",
+        "S2-T5: a seller name over 255 UTF-8 bytes is encoded without corruption",
+        "S2-T5: tag 3 is the invoice issuedAt, not the wall clock at encode time"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [
+        "/api/v1/invoices"
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
     }
   ]
 }

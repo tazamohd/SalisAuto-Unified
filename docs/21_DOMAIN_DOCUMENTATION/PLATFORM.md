@@ -12,7 +12,7 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-25
 
 ## Purpose and scope
 
@@ -105,7 +105,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:d | generated | — | **0** |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | **0** |
-| GET | `/api/v1/organization` | — | explicit | — | 1 |
+| GET | `/api/v1/organization` | — | explicit | — | 2 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 1 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 1 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | **0** |
@@ -144,7 +144,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | **0** |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
-| GET | `/api/v1/security/summary` | — | explicit | — | 1 |
+| GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 1 |
 | GET | `/health` | — | explicit | — | 2 |
