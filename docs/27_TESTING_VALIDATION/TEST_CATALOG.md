@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-301 spec files containing 3291 test cases.
+302 spec files containing 3294 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 217 | 2074 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 218 | 2077 | Handler behaviour, repository seam, presentation |
 | E2E | 34 | 308 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 16 | 235 | Stock movement, reservation, procurement receipt arithmetic |
 | FINANCIAL_INTEGRITY | 14 | 224 | Money arithmetic, VAT, invoice and payment consistency |
@@ -35,7 +35,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 77 | 1111 |
+| server | 78 | 1114 |
 | app | 180 | 1801 |
 | browser | 44 | 379 |
 
@@ -308,6 +308,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `server/tests/insurance-loans.test.ts` | UNIT_OR_API | 14 | accountant, technician, owner |
 | `server/tests/inventory-enforcement.test.ts` | INVENTORY_INTEGRITY | 21 | owner, parts, supplier |
 | `server/tests/isolation.test.ts` | SECURITY | 21 | owner, accountant, manager, superadmin, advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement, supplier, customer |
+| `server/tests/job-tech-tenant.test.ts` | UNIT_OR_API | 3 | owner |
 | `server/tests/ledger-posting.test.ts` | UNIT_OR_API | 7 | accountant, procurement |
 | `server/tests/mobility-services.test.ts` | UNIT_OR_API | 26 | owner, advisor, frontdesk, parts, hr, procurement, supplier, technician, qc, accountant, callcenter, customer, manager |
 | `server/tests/net-income-by-year.test.ts` | UNIT_OR_API | 9 | owner, accountant, test, technician, frontdesk, parts |

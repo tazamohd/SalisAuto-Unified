@@ -96,6 +96,7 @@ import {
   payrollRuns,
   reorderRules,
   suppliers,
+  technicians,
   trainingCourses,
   trainingEnrolments,
   warehouseZones,
@@ -149,9 +150,22 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
   jobs: {
     create: jobCardCreate,
     update: jobCardUpdate,
-    async toColumns(input, _ctx, existing) {
+    async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
       if (!existing) value.code = jobCode()
+      /* The same check `POST /jobs/:id/assign` makes: `assigned_tech_id` has
+       * no foreign key, so without this a create or PATCH could store any id,
+       * including another organization's technician. Looked up under the
+       * caller's RLS context, so a technician outside the tenant reads as
+       * absent. */
+      if (typeof value.assignedTechId === 'string') {
+        const [tech] = await ctx.tx
+          .select({ id: technicians.id })
+          .from(technicians)
+          .where(and(eq(technicians.id, value.assignedTechId), isNull(technicians.deletedAt)))
+          .limit(1)
+        if (!tech) throw badRequest('No such technician in this organization.', 'assignedTechId')
+      }
       return value
     },
   },

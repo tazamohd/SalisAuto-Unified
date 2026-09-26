@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 301,
-    "cases": 3291,
+    "suites": 302,
+    "cases": 3294,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 235,
       "FINANCIAL_INTEGRITY": 224,
       "SECURITY": 229,
-      "UNIT_OR_API": 2074,
+      "UNIT_OR_API": 2077,
       "CONTRACT": 204,
       "DATA_FIDELITY": 15
     }
@@ -8417,6 +8417,25 @@
         "procurement",
         "supplier",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-TECH-TENANT-TEST-TS",
+      "file": "server/tests/job-tech-tenant.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "job card technician assignment stays inside the tenant"
+      ],
+      "cases": [
+        "refuses a PATCH naming another organization's technician",
+        "accepts the organization's own technician",
+        "refuses the same foreign id through the dedicated assign route"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
