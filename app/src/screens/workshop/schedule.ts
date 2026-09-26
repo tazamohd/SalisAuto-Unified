@@ -52,18 +52,19 @@ export function labelOfMinute(minute: number): string {
 
 /** The design tints an appointment block by service. Only brand-legal colours
  *  appear — blue, sky, navy, slate, orange — keyed off the service label so a
- *  row picks its own colour deterministically. */
+ *  row picks its own colour deterministically. `fg` is text, so it uses the
+ *  AA-safe text shades rather than the brand fills (2.1–2.8:1 on these tints). */
 export function serviceTint(service: string): { bg: string; fg: string } {
   const key = service.trim().toLowerCase()
   const TINTS: Record<string, { bg: string; fg: string }> = {
-    maintenance: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-    inspection: { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-blue-bright)' },
-    'oil change': { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-blue-bright)' },
-    repair: { bg: 'rgba(249,115,22,.12)', fg: 'var(--salis-orange)' },
-    diagnostics: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue)' },
-    'tire service': { bg: 'rgba(100,116,139,.12)', fg: 'var(--text-muted)' },
+    maintenance: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue-text)' },
+    inspection: { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-bright-text)' },
+    'oil change': { bg: 'rgba(11,179,255,.15)', fg: 'var(--salis-bright-text)' },
+    repair: { bg: 'rgba(249,115,22,.12)', fg: 'var(--salis-orange-text)' },
+    diagnostics: { bg: 'rgba(10,94,215,.15)', fg: 'var(--salis-blue-text)' },
+    'tire service': { bg: 'rgba(100,116,139,.12)', fg: 'var(--text-body)' },
   }
-  return TINTS[key] ?? { bg: 'rgba(100,116,139,.12)', fg: 'var(--text-muted)' }
+  return TINTS[key] ?? { bg: 'rgba(100,116,139,.12)', fg: 'var(--text-body)' }
 }
 
 /** Minutes an appointment lasts, defaulting to a 30-minute slot when unknown. */

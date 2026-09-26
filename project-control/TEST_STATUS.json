@@ -1,33 +1,37 @@
 {
-  "generatedAt": "2026-09-02",
+  "generatedAt": "2026-09-23",
   "suites": {
     "unit": {
       "runner": "vitest",
-      "present": false,
+      "present": true,
       "covered": 0,
       "of": 424,
-      "note": "W1 — Agent 07"
+      "files": 23,
+      "note": "tests/unit plus colocated src/**/*.test.ts — 23 files. Per-capability coverage unmeasured."
     },
     "component": {
       "runner": "vitest+RTL",
-      "present": false,
-      "covered": 0,
+      "present": true,
+      "covered": 422,
       "of": 424,
-      "note": "W1 — Agent 07"
+      "files": 44,
+      "note": "tests/component — 44 files. covered = capabilities whose route tests/component/registry-sweep.test.tsx mounts and asserts a heading on (2 routes skipped there, each with a reason)."
     },
     "integration": {
       "runner": "vitest+MSW",
-      "present": false,
+      "present": true,
       "covered": 0,
       "of": 424,
-      "note": "W1 — Agent 07"
+      "files": 3,
+      "note": "3 files import msw and hit a real HTTP repository through tests/msw/server.ts (onUnhandledRequest: error). Per-capability coverage unmeasured. The 52 top-level tests/*.test.ts(x) files stub the seam instead and are not counted here."
     },
     "api": {
-      "runner": "supertest",
-      "present": false,
+      "runner": "vitest",
+      "present": true,
       "covered": 0,
       "of": 0,
-      "note": "W1 — Agent 05"
+      "files": 34,
+      "note": "server/tests — 34 files against a real PostgreSQL rebuilt from the committed migrations. Runner is vitest, not supertest."
     },
     "routeSmoke": {
       "runner": "playwright",
@@ -45,10 +49,10 @@
     },
     "mobile": {
       "runner": "playwright",
-      "present": false,
+      "present": true,
       "covered": 0,
       "of": 424,
-      "note": "W3 — Agent 18"
+      "note": "e2e/mobile-customer-booking.spec.ts — one journey at phone width, not a sweep. BLK-006 is unaffected by it."
     },
     "tablet": {
       "runner": "playwright",
@@ -59,31 +63,31 @@
     },
     "rtl": {
       "runner": "playwright",
-      "present": false,
-      "covered": 0,
+      "present": true,
+      "covered": 11,
       "of": 424,
-      "note": "W3 — Agent 19"
+      "note": "e2e/rtl.spec.ts — a sample. The inventory-wide RTL guard is the static one, scripts/check-logical-css.mjs, in the gates chain."
     },
     "a11y": {
       "runner": "axe",
-      "present": false,
-      "covered": 0,
+      "present": true,
+      "covered": 424,
       "of": 424,
-      "note": "W3 — Agent 20"
+      "note": "e2e/a11y-sweep.spec.ts runs axe (wcag2a/aa, critical+serious) on every IMPLEMENTED route. covered = visited, not clean: known violations are ratcheted in e2e/a11y-baseline.json and only new ones fail."
     },
     "visual": {
       "runner": "playwright",
-      "present": false,
+      "present": true,
       "covered": 0,
       "of": 424,
-      "note": "W3 — Agent 23"
+      "note": "e2e/visual.spec.ts exists but no baseline is committed, so nothing has been compared. Seed it by dispatching .github/workflows/visual.yml with update=true and committing the visual-baseline artifact."
     },
     "security": {
       "runner": "rbac-lab",
-      "present": false,
+      "present": true,
       "covered": 0,
       "of": 392,
-      "note": "W3 — Agent 21"
+      "note": "server/scripts/rbac-lab.ts exists, and server/tests/authz-sod and isolation pin separation-of-duties and tenant isolation against a real database. The full RBAC sweep has not been run into this ledger."
     }
   }
 }

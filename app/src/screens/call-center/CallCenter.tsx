@@ -62,7 +62,7 @@ type DispositionKey = 'status' | 'book' | 'quote' | 'complaint' | 'invoice' | 'o
 
 const FIXTURE_KPIS: Kpi[] = [
   { icon: 'PhoneCall', label: 'Calls Today', value: '34', iconBg: 'rgba(10,94,215,.09)', iconColor: 'var(--salis-blue)', sub: '28 inbound / 6 outbound', subColor: 'var(--text-muted)' },
-  { icon: 'Timer', label: 'Avg Handle Time', value: '4:12', iconBg: 'rgba(11,179,255,.09)', iconColor: 'var(--salis-blue-bright)', sub: '-0:18 vs Last Period', subColor: 'var(--salis-blue)' },
+  { icon: 'Timer', label: 'Avg Handle Time', value: '4:12', iconBg: 'rgba(11,179,255,.09)', iconColor: 'var(--salis-blue-bright)', sub: '-0:18 vs Last Period', subColor: 'var(--salis-blue-text)' },
   { icon: 'Gauge', label: 'Service Level', value: '92%', iconBg: 'rgba(11,31,59,.09)', iconColor: 'var(--salis-navy)', sub: 'answered within 30s', subColor: 'var(--text-muted)' },
   { icon: 'PhoneMissed', label: 'Abandoned', value: '3.1%', iconBg: 'rgba(249,115,22,.09)', iconColor: 'var(--salis-orange)', sub: 'target under 5%', subColor: 'var(--text-muted)' },
 ]

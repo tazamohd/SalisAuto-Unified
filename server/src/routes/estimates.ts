@@ -29,6 +29,10 @@ import {
 import { loadJob } from './workshop'
 import { presentRow, type RouteDeps } from './collections'
 
+/** The only states an edit may move an estimate between: back to the drawing
+ *  board, or forward into the approval queue. */
+const PATCHABLE_STATUSES: ReadonlySet<string> = new Set(['draft', 'sent'])
+
 function def() {
   const found = collectionByKey('estimates')
   if (!found) throw new Error('collection "estimates" is not registered')
@@ -255,11 +259,24 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
         throw conflict('An approved estimate cannot be edited. Raise a revision instead.')
       }
 
+      /* A decision is not an edit. `approved` and `rejected` are written only by
+       * the approve/reject routes and the customer's signed link, which run the
+       * ceiling, segregation-of-duties and evidence checks this route does not;
+       * `expired` is a fact about time. Letting a PATCH set any of them would
+       * make every one of those checks — and the repair gate that trusts
+       * `approved` — optional for anyone holding `estimates:e`. */
+      const status = parsed.data.status
+      if (status && !PATCHABLE_STATUSES.has(status)) {
+        throw ruleViolated(
+          `An estimate cannot be set to "${status}" by editing it. Use the approval flow.`,
+        )
+      }
+
       const patch: Record<string, unknown> = { updatedBy: principal.userId }
       if (parsed.data.customerName) patch.customerName = parsed.data.customerName
       if (parsed.data.vehicleLabel) patch.vehicleLabel = parsed.data.vehicleLabel
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
-      if (parsed.data.status) patch.status = parsed.data.status
+      if (status) patch.status = status
 
       if (parsed.data.lines) {
         const totals = computeInvoiceTotals(

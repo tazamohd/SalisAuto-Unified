@@ -215,12 +215,20 @@ export interface LoadedLink {
   createdBy: string | null
 }
 
-/** Loads a link by its plaintext token. Throws `LinkNotFound` for an unknown
- *  hash (so a probed URL is indistinguishable from a real one that expired);
- *  `LinkExpired` for a token past its `expires_at`; `LinkUsed` for a token
- *  that has already been consumed; and `LinkVersionStale` when the estimate
- *  has been revised past the version bound at issue. */
-export async function loadByToken(
+/** The first hop: finds the link by token hash and applies every check that
+ *  reads nothing but `approval_links`.
+ *
+ *  This is split out because the public route runs it under `scope:
+ *  'external'`, which the RLS policy on `approval_links` opens for exactly
+ *  this lookup — the org is not known until the row is in hand. No other
+ *  table grants `external`, so the estimate-version check cannot run here;
+ *  that is `assertVersionCurrent`, which the caller runs once it has switched
+ *  the transaction to the link's own org.
+ *
+ *  Throws `LinkNotFound` for an unknown hash (so a probed URL is
+ *  indistinguishable from a real one that expired), `LinkExpired` past
+ *  `expires_at`, and `LinkUsed` for a consumed token. */
+export async function loadLinkRow(
   tx: Tx,
   token: string,
   now = new Date(),
@@ -247,19 +255,40 @@ export async function loadByToken(
   if (row.usedAt) throw new LinkUsed(row.usedAt, row.consumedByAction)
   if (row.expiresAt.getTime() <= now.getTime()) throw new LinkExpired(row.expiresAt)
 
-  /* Version check against the live estimate — the customer's sign must agree
-   * with what they were shown, not with a snapshot taken at issue time. */
+  return row
+}
+
+/** The second hop: checks the link against the live estimate — the customer's
+ *  sign must agree with what they were shown, not with a snapshot taken at
+ *  issue time.
+ *
+ *  `tx` must be scoped to `link.orgId`. Under any other context the estimate
+ *  is invisible and this reports `LinkNotFound`, which is the truthful answer
+ *  for a caller that cannot see the row. */
+export async function assertVersionCurrent(tx: Tx, link: LoadedLink): Promise<void> {
   const [est] = await tx
     .select({ version: estimates.version })
     .from(estimates)
-    .where(and(eq(estimates.id, row.estimateId), isNull(estimates.deletedAt)))
+    .where(and(eq(estimates.id, link.estimateId), isNull(estimates.deletedAt)))
     .limit(1)
   if (!est) throw new LinkNotFound()
-  if (est.version !== row.estimateVersion) {
-    throw new LinkVersionStale(row.estimateVersion, est.version)
+  if (est.version !== link.estimateVersion) {
+    throw new LinkVersionStale(link.estimateVersion, est.version)
   }
+}
 
-  return row
+/** Both hops in one call, for a caller already inside the estimate's own
+ *  tenant context (every staff-side path, and the service tests). The public
+ *  route cannot use this: it has to change the transaction's scope between
+ *  the two hops. */
+export async function loadByToken(
+  tx: Tx,
+  token: string,
+  now = new Date(),
+): Promise<LoadedLink> {
+  const link = await loadLinkRow(tx, token, now)
+  await assertVersionCurrent(tx, link)
+  return link
 }
 
 /** Atomically consumes a link. The caller (the public `/sign` route) has
@@ -352,11 +381,16 @@ export const hashToken = sha256
  *  routes' `withTenant` so an RLS `FORCE`-d table is still addressable. The
  *  scope is `external` — the strictest restrictive policy — and the row-level
  *  `p_tenant` permissive policy is what gives the read access. */
-export function publicPrincipal(orgId: string): Principal {
+export function publicPrincipal(orgId: string, branchId: string | null = null): Principal {
   return {
     userId: 'public-approval',
     orgId,
-    branchId: null,
+    /* The link's own branch, not null. `external` is one of the scopes the
+     * restrictive `r_branch` policy narrows on every tenant table, so a
+     * principal with no branch matches only branch-less rows — the customer
+     * could not read the estimate their own link points at. The link row
+     * carries `branch_id` for exactly this hand-off. */
+    branchId,
     role: 'customer',
     scope: 'external',
     name: 'public approval',

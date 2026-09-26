@@ -112,7 +112,7 @@ export function RoleSelection() {
                 <p className="text-xs leading-[1.4] opacity-75">
                   {rtl ? role.descriptionAr : t(role.description)}
                 </p>
-                <div className="flex items-center gap-1.5 text-[11px] opacity-60">
+                <div className="flex items-center gap-1.5 text-[11px] opacity-80">
                   <Icon name="Users" size={12} />
                   <span>
                     {role.users} {t('Users')}

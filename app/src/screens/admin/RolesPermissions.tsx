@@ -82,7 +82,7 @@ export function RolesPermissions() {
     {
       label: t('Data scope'),
       value: scopeLabel ? (rtl ? scopeLabel[1] : scopeLabel[0]) : '—',
-      color: 'var(--salis-blue)',
+      color: 'var(--salis-blue-text)',
     },
     {
       label: t('Approval limit'),
@@ -92,7 +92,7 @@ export function RolesPermissions() {
           : selectedRole.limit === 0
             ? t('No approval rights')
             : `SAR ${selectedRole.limit.toLocaleString('en-US')}`,
-      color: selectedRole.limit === 0 ? 'var(--text-muted)' : 'var(--salis-blue-bright)',
+      color: selectedRole.limit === 0 ? 'var(--text-muted)' : 'var(--salis-bright-text)',
     },
     {
       label: t('Modules visible'),

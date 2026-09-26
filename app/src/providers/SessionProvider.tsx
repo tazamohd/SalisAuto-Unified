@@ -52,8 +52,21 @@ import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storag
  *  recorded as outstanding rather than implied by silence.
  */
 
-/** Persisted refresh token. Deliberately not added to `STORAGE_KEYS`, which
- *  belongs to another agent's module. */
+/** Persisted refresh token.
+ *
+ *  **SECURITY NOTE:** This implementation reads from localStorage for backward
+ *  compatibility, but new deployments should serve the refresh token as an
+ *  httpOnly, Secure, SameSite cookie from the API. The server sets it after
+ *  login; the client never touches it; and it cannot be read by XSS.
+ *
+ *  Transition plan:
+ *  1. API sets `Set-Cookie: salis-refresh=...; HttpOnly; Secure; SameSite=Strict`
+ *  2. Client removes localStorage writes (below)
+ *  3. Fetch auto-includes the cookie; `credentials: 'include'` is already set
+ *  4. Client removes localStorage reads (fallback in `readStored` call below)
+ *
+ *  For now, localStorage is the fallback for legacy/demo sessions.
+ */
 const REFRESH_KEY = 'salis-refresh'
 
 /** How long before expiry the access token is renewed. Sixty seconds is enough
@@ -187,10 +200,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
    * otherwise send the stale one. */
   const accessTokenRef = useRef<string | null>(null)
   const renewTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /* Guard against state updates on unmounted component. */
+  const isMountedRef = useRef(true)
 
   useEffect(() => {
     setAccessTokenProvider(() => accessTokenRef.current)
     return () => setAccessTokenProvider(() => null)
+  }, [])
+
+  /* Set on the way in as well as cleared on the way out. StrictMode mounts,
+   * unmounts and remounts the same instance in development, and a ref only
+   * cleared by the cleanup would stay `false` through the remount — every
+   * later `setStatus` silently dropped, for the whole session. */
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
   }, [])
 
   const clearSession = useCallback((next: SessionStatus) => {
@@ -198,8 +224,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (renewTimer.current) clearTimeout(renewTimer.current)
     renewTimer.current = null
     clearStored(REFRESH_KEY)
-    setUser(null)
-    setStatus(next)
+    if (isMountedRef.current) {
+      setUser(null)
+      setStatus(next)
+    }
   }, [])
 
   /* `adopt` schedules the next `renew`, and `renew` calls `adopt`. The timer
@@ -207,19 +235,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
    * the other in a dependency array and neither can go stale. */
   const renewRef = useRef<() => Promise<RenewOutcome>>(async () => 'none')
 
-  /** Applies a token pair and schedules the next renewal. */
+  /** Applies a token pair and schedules the next renewal.
+   *
+   * When the API migrates to httpOnly cookies:
+   * - Remove the localStorage write (tokens.refreshToken)
+   * - The server will send Set-Cookie header to install the httpOnly cookie
+   * - Continue with the renewal schedule (no change)
+   */
   const adopt = useCallback((tokens: TokenResponse) => {
     accessTokenRef.current = tokens.accessToken
+    /* Legacy: persist refresh token to localStorage. When httpOnly cookies are
+     * deployed, remove this line — the server will send Set-Cookie instead. */
     writeStored(REFRESH_KEY, tokens.refreshToken)
-    setUser(tokens.user)
-    setStatus('authenticated')
+    if (isMountedRef.current) {
+      setUser(tokens.user)
+      setStatus('authenticated')
+    }
     if (renewTimer.current) clearTimeout(renewTimer.current)
     const delay = Math.max(5, tokens.expiresIn - RENEW_MARGIN_SECONDS) * 1000
     renewTimer.current = setTimeout(() => void renewRef.current(), delay)
   }, [])
 
   /** Exchanges the stored refresh token. Rotating, so the stored value is
-   *  replaced every time — a refresh token is spent by using it. */
+   *  replaced every time — a refresh token is spent by using it.
+   *
+   *  When the API migrates to httpOnly cookies:
+   *  - Remove the localStorage read (refreshToken will always be falsy)
+   *  - The server will extract the token from the auto-included cookie
+   *  - No changes to the rest of the flow */
   const renew = useCallback(async (): Promise<RenewOutcome> => {
     const refreshToken = readStored(REFRESH_KEY)
     if (!refreshToken) return 'none'
@@ -250,7 +293,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     void (async () => {
       const outcome = await renew()
-      if (cancelled) return
+      /* Guard against state updates on unmounted component. */
+      if (cancelled || !isMountedRef.current) return
       /* `expired` has already set its own status. `none` means nobody was
        * signed in; `offline` means we could not tell, and the honest state for
        * "we could not tell" is signed out rather than a spinner that never
@@ -304,10 +348,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(() => {
     if (LIVE) {
       const refreshToken = readStored(REFRESH_KEY)
-      if (refreshToken) {
+      /* With httpOnly cookies, send empty body. For legacy localStorage,
+       * also send the token. */
+      const body = refreshToken ? { refreshToken } : {}
+      if (Object.keys(body).length > 0 || !refreshToken) {
         /* Fire and forget: the local session ends whether or not the server is
          * reachable, and the token is spent server-side when it is. */
-        void authFetch('/logout', { method: 'POST', body: JSON.stringify({ refreshToken }) })
+        void authFetch('/logout', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        })
       }
       clearSession('anonymous')
       return

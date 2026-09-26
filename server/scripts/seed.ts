@@ -292,6 +292,10 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       return row({
         code: e.id,
         jobCardId: jobIdByCustomer.get(e.cust) ?? null,
+        /* The customer row, not just the name. The public approval route
+         * reads the phone off this relation to send the OTP; without it a
+         * seeded estimate can be issued a link the customer can never sign. */
+        customerId: customerIdByName.get(e.cust) ?? null,
         customerName: e.cust,
         vehicleLabel: e.veh,
         subtotalHalalas: subtotal,

@@ -624,6 +624,46 @@ describe('estimates and approval', () => {
     })
     expect(second.statusCode).toBe(409)
   })
+
+  it.each(['approved', 'rejected', 'expired'] as const)(
+    'will not let a PATCH set the estimate to %s around the approval route',
+    async (status) => {
+      // The approve route checks the permission, the ceiling and segregation of
+      // duties, and the repair gate trusts the `approved` it writes. A PATCH
+      // needs only `estimates:e`, so if it can set the status itself every one
+      // of those checks is optional.
+      const advisor = await harness.token('advisor')
+      const estimate = await createEstimate(advisor, 100_000)
+
+      const patched = await harness.app.inject({
+        method: 'PATCH',
+        url: `/api/v1/estimates/${estimate._id}`,
+        ...json(advisor, { status }),
+      })
+      expect(patched.statusCode, patched.body).toBe(422)
+
+      const reread = await harness.app.inject({
+        method: 'GET',
+        url: `/api/v1/estimates/${estimate._id}`,
+        ...json(advisor),
+      })
+      expect(reread.statusCode, reread.body).toBe(200)
+      expect(reread.json().status).toBe('draft')
+      expect(reread.json().approvedBy).toBeNull()
+    },
+  )
+
+  it('still lets a PATCH put a draft forward as sent', async () => {
+    const advisor = await harness.token('advisor')
+    const estimate = await createEstimate(advisor, 100_000)
+    const patched = await harness.app.inject({
+      method: 'PATCH',
+      url: `/api/v1/estimates/${estimate._id}`,
+      ...json(advisor, { status: 'sent' }),
+    })
+    expect(patched.statusCode, patched.body).toBe(200)
+    expect(patched.json().status).toBe('sent')
+  })
 })
 
 describe('workshop stage machine', () => {

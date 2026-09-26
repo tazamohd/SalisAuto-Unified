@@ -16,6 +16,8 @@ export default {
           navy: 'var(--salis-navy)',
           orange: 'var(--salis-orange)',
           'orange-hover': 'var(--salis-orange-hover)',
+          // Orange behind white text: the brand orange is 2.8:1 there.
+          'orange-deep': 'var(--salis-orange-deep)',
         },
         page: 'var(--bg-page)',
         'page-alt': 'var(--bg-page-alt)',
@@ -47,6 +49,16 @@ export default {
           3: 'var(--chart-3)',
           4: 'var(--chart-4)',
           5: 'var(--chart-5)',
+        },
+      },
+      // `text-salis-*` resolves to the AA-safe text shade; `bg-`/`border-`
+      // keep the brand fill. Same class names, so no call site changes.
+      textColor: {
+        salis: {
+          orange: 'var(--salis-orange-text)',
+          'orange-hover': 'var(--salis-orange-text)',
+          bright: 'var(--salis-bright-text)',
+          blue: 'var(--salis-blue-text)',
         },
       },
       fontFamily: {

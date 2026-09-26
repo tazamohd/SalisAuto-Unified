@@ -29,7 +29,7 @@ export function CtaBanner({ title, description, primaryCta, secondaryCta }: CtaB
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             to={primaryCta.to}
-            className="inline-flex h-12 items-center justify-center rounded-[10px] bg-white px-7 font-action text-[15px] font-semibold text-salis-blue no-underline shadow-[0_8px_24px_rgba(0,0,0,.15)] hover:no-underline"
+            className="inline-flex h-12 items-center justify-center rounded-[10px] bg-white px-7 font-action text-[15px] font-semibold text-salis-blue-hover no-underline dark:text-salis-blue-hover shadow-[0_8px_24px_rgba(0,0,0,.15)] hover:no-underline"
           >
             {t(primaryCta.label)}
           </Link>

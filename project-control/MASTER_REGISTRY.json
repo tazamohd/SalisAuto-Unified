@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-04",
+  "generatedAt": "2026-09-23",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -9,16 +9,16 @@
     "externalDependency": 12,
     "rendered": 424,
     "placeholder": 0,
-    "designedMobileOwed": 7,
+    "designedMobileOwed": 8,
     "untested": 0,
     "mockOnly": 174,
     "dataBacked": 158,
     "e2eCovered": 424,
     "contentAsserted": 424,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 200,
-    "hasErrorState": 169,
-    "hasEmptyState": 231,
+    "hasLoadingState": 201,
+    "hasErrorState": 171,
+    "hasEmptyState": 232,
     "hasSuccessState": 109,
     "redirects": 7,
     "tabletVerified": 4,
@@ -2596,13 +2596,11 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "approvalLines"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -2628,6 +2626,7 @@
       "evidence": [],
       "flags": [
         "ARABIC_MISSING",
+        "MOCK_ONLY",
         "SUCCESS_MISSING"
       ]
     },
@@ -14292,21 +14291,23 @@
       "mobileType": "A-designed",
       "purpose": "Draft estimate for customer approval",
       "desktop": "DONE",
-      "tablet": "MISSING",
-      "mobile": "DONE",
-      "responsive": "DONE",
+      "tablet": "PARTIAL",
+      "mobile": "MISSING",
+      "responsive": "MISSING",
       "arabic": "PARTIAL",
       "rtl": "PARTIAL",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "DONE",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "estimates"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -14331,12 +14332,9 @@
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "TABLET_MISSING",
-        "ARABIC_MISSING",
-        "MOCK_ONLY",
-        "LOADING_MISSING",
-        "EMPTY_MISSING",
-        "ERROR_MISSING"
+        "MOBILE_MISSING",
+        "DESKTOP_ONLY",
+        "ARABIC_MISSING"
       ]
     },
     {
@@ -14378,7 +14376,7 @@
       "rtl": "PARTIAL",
       "loadingState": "MISSING",
       "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "DONE",
       "accessibility": "MISSING",
       "dataBacked": false,
@@ -14415,8 +14413,7 @@
         "ARABIC_MISSING",
         "MOCK_ONLY",
         "LOADING_MISSING",
-        "EMPTY_MISSING",
-        "ERROR_MISSING"
+        "EMPTY_MISSING"
       ]
     },
     {

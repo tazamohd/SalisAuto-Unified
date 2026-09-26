@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { Button } from './Button'
 import { Icon } from './Icon'
+import { useT } from '@/providers/PreferencesProvider'
 
 export interface SignaturePadProps {
   /** Called whenever the captured path changes (including `''` when cleared). */
@@ -42,6 +43,7 @@ export function SignaturePad({
   disabled = false,
   className,
 }: SignaturePadProps) {
+  const t = useT()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const [isDrawing, setIsDrawing] = useState(false)
   const [path, setPath] = useState<string>('')
@@ -72,7 +74,12 @@ export function SignaturePad({
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'
       ctx.lineWidth = 2.2
-      ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--salis-blue').trim() || '#0A5ED7'
+      /* The canvas carries `text-salis-blue`, so its computed `color` is the
+       * brand token resolved by the cascade — including whichever theme is
+       * active. A 2D context cannot read a CSS variable itself, and spelling
+       * the hex here as a fallback would fork the palette in a file the token
+       * gate cannot keep honest. */
+      ctx.strokeStyle = getComputedStyle(canvas).color
       ctx.beginPath()
       ctx.moveTo(from.x, from.y)
       ctx.lineTo(to.x, to.y)
@@ -203,9 +210,9 @@ export function SignaturePad({
       >
         <canvas
           ref={canvasRef}
-          aria-label="Signature pad"
+          aria-label={t('Signature pad')}
           role="img"
-          className="absolute inset-0 h-full w-full touch-none"
+          className="absolute inset-0 h-full w-full touch-none text-salis-blue"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}

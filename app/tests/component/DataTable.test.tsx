@@ -96,7 +96,9 @@ describe('DataTable — keyboard reachable rows', () => {
     const onRowClick = vi.fn()
     renderWithProviders(table(JOBS, { onRowClick }))
 
-    const rows = screen.getAllByRole('button')
+    // Rows keep their native row role (a role="button" row would nest its own
+    // controls inside a button), so they are found by test id, not by role.
+    const rows = screen.getAllByTestId('data-table-row')
     expect(rows).toHaveLength(JOBS.length)
     expect(rows[0]).toHaveAttribute('tabindex', '0')
 

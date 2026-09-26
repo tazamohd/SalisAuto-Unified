@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-03'
+export const REGISTRY_GENERATED_AT = '2026-09-23'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -864,6 +864,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "status": "IMPLEMENTED",
     "flags": [
       "ARABIC_MISSING",
+      "MOCK_ONLY",
       "SUCCESS_MISSING"
     ],
     "inNav": true,
@@ -4611,12 +4612,9 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "mobileType": "A-designed",
     "status": "IMPLEMENTED",
     "flags": [
-      "TABLET_MISSING",
-      "ARABIC_MISSING",
-      "MOCK_ONLY",
-      "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY",
+      "ARABIC_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopEstimate.dc.html",
@@ -4642,8 +4640,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
       "ARABIC_MISSING",
       "MOCK_ONLY",
       "LOADING_MISSING",
-      "EMPTY_MISSING",
-      "ERROR_MISSING"
+      "EMPTY_MISSING"
     ],
     "inNav": false,
     "designSource": "project/WorkshopInspection.dc.html",

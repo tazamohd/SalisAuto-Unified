@@ -44,8 +44,10 @@ import {
   LinkNotFound,
   LinkUsed,
   LinkVersionStale,
+  assertVersionCurrent,
   consume,
   loadByToken,
+  loadLinkRow,
   publicPrincipal,
 } from '../services/approval-link-service'
 import { computeInvoiceTotals } from '@salis/contract/rules'
@@ -106,13 +108,25 @@ async function loadAndContext(db: Database, token: string): Promise<
   | { kind: 'used' }
   | { kind: 'stale'; boundVersion: number; currentVersion: number }
 > {
-  /* First hop: find which org this token belongs to. Uses a transaction with
-   * `scope: 'external'` so the cross-tenant hash lookup is allowed by the
-   * RLS policy on `approval_links`. */
+  /* Two hops in one transaction, because they need different scopes.
+   *
+   * The first finds which org the token belongs to: `scope: 'external'` is
+   * what the RLS policy on `approval_links` opens for the hash lookup, and
+   * `approval_links` is the only table that grants it. The second checks the
+   * link against the live estimate, which is only visible once the context
+   * has moved to the link's own org — running it under the lookup scope
+   * reports every valid link as `LinkNotFound`.
+   *
+   * Both `set_config` calls are transaction-local, so the narrower context
+   * replaces the lookup one for the rest of the transaction and nothing
+   * afterwards runs cross-tenant. */
   const result = await db.transaction(async (tx) => {
     await applyTenantContext(tx as Tx, lookupPrincipal)
     try {
-      return { kind: 'ok' as const, link: await loadByToken(tx, token) }
+      const link = await loadLinkRow(tx, token)
+      await applyTenantContext(tx as Tx, publicPrincipal(link.orgId, link.branchId))
+      await assertVersionCurrent(tx, link)
+      return { kind: 'ok' as const, link }
     } catch (error) {
       if (error instanceof LinkNotFound) return { kind: 'not_found' as const }
       if (error instanceof LinkExpired) return { kind: 'expired' as const }
@@ -162,7 +176,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
     /* From here on, every read is under the link's own tenant context. */
-    const principal = publicPrincipal(found.orgId)
+    const principal = publicPrincipal(found.orgId, found.link.branchId)
     return withTenant(deps.db, principal, async (tx) => {
       const [est] = await tx
         .select({
@@ -274,7 +288,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
     try {
-      const result = await withTenant(deps.db, publicPrincipal(found.orgId), async (tx) => {
+      const result = await withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), async (tx) => {
         const phone = await customerPhone(tx, found.link.estimateId)
         if (!phone) {
           throw badRequest(
@@ -285,7 +299,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         const challenge = await issueChallenge(tx, { channel: 'sms', destination: phone }, app.auth.config)
         await app.auth.transport.send({ channel: 'sms', destination: phone, code: challenge.code })
         await writeAudit(tx, {
-          actor: publicPrincipal(found.orgId),
+          actor: publicPrincipal(found.orgId, found.link.branchId),
           action: 'command',
           entity: 'approval_link',
           entityId: found.link.id,
@@ -314,7 +328,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     const found = await loadAndContext(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
-    return withTenant(deps.db, publicPrincipal(found.orgId), async (tx) => {
+    return withTenant(deps.db, publicPrincipal(found.orgId, found.link.branchId), async (tx) => {
       const phone = await customerPhone(tx, found.link.estimateId)
       if (!phone) throw badRequest('This estimate has no customer phone on record.', 'customerId')
 
@@ -355,7 +369,7 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
     const found = await loadAndContext(deps.db, parsed.data.token)
     if (found.kind !== 'ok') return sendLinkError(reply, request.id, found.kind)
 
-    const principal = publicPrincipal(found.orgId)
+    const principal = publicPrincipal(found.orgId, found.link.branchId)
 
     return withTenant(deps.db, principal, async (tx) => {
       /* Refresh the link under the tenant context so the `consume` call sees

@@ -91,10 +91,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* The mobile designs use their own 56px header composition, not a
             narrowed Topbar — no search box, user chip instead. */}
         {isMobile ? <MobileHeader onOpenNav={() => setDrawerOpen(true)} /> : <Topbar />}
-        {/* `tabIndex={-1}` so the skip link's target takes focus in every
-         * browser, and so the scroll container is reachable from the keyboard
-         * on a screen whose mobile layout has no focusable content of its own. */}
-        <main id="main-content" tabIndex={-1} className="relative flex-1 overflow-auto">
+        {/* `tabIndex={0}`: the skip link's target takes focus, and the scroll
+         * container is in the Tab order, so a screen with no focusable
+         * content of its own can still be scrolled from the keyboard. `-1`
+         * only allowed programmatic focus (axe: scrollable-region-focusable). */}
+        <main id="main-content" tabIndex={0} className="relative flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-salis-blue">
           <PageBackdrop />
           <div
             className={cn(

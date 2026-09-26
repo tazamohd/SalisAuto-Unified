@@ -63,7 +63,7 @@ export function SuppliersList() {
     { header: 'Contact', cell: (s) => s.contact },
     { header: 'Phone', cell: (s) => <span className="font-mono text-xs text-muted" dir="ltr">{s.phone}</span> },
     { header: 'Category', cell: (s) => t(s.category) },
-    { header: 'Rating', cell: (s) => <span className="text-amber-500">{s.rating}</span> },
+    { header: 'Rating', cell: (s) => <span className="text-[color:var(--amber-text)]">{s.rating}</span> },
     { header: 'Orders', cell: (s) => <span className="font-mono text-heading" dir="ltr">{s.ordersCount}</span> },
     { header: 'Status', cell: (s) => <Badge {...statusColor(s.status)}>{t(s.status)}</Badge> },
   ]
@@ -92,7 +92,7 @@ export function SuppliersList() {
           <MobileCardRow label={t('Contact')} value={s.contact} />
           <MobileCardRow label={t('Phone')} value={<span dir="ltr">{s.phone}</span>} />
           <MobileCardRow label={t('Category')} value={t(s.category)} />
-          <MobileCardRow label={t('Rating')} value={<span className="text-amber-500">{s.rating}</span>} />
+          <MobileCardRow label={t('Rating')} value={<span className="text-[color:var(--amber-text)]">{s.rating}</span>} />
           <MobileCardRow label={t('Orders')} value={String(s.ordersCount)} />
         </>
       )}

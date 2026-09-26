@@ -32,7 +32,7 @@ const TIER_STYLES: Record<string, { bg: string; fg: string }> = {
   Platinum: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   Gold: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
   Silver: { bg: 'rgba(107,114,128,.15)', fg: 'var(--text-muted)' },
-  Bronze: { bg: 'rgba(180,130,80,.1)', fg: 'rgb(180,130,80)' },
+  Bronze: { bg: 'rgba(180,130,80,.1)', fg: 'var(--bronze-text)' },
 }
 
 export function LoyaltyProgram() {

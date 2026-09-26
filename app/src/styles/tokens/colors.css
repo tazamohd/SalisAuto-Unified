@@ -11,7 +11,20 @@
 --bg-page:#F8FAFC;--bg-page-alt:#E6E9ED;
 --surface-card:#FFFFFF;--surface-inset:#F8FAFC;--surface-sidebar:#FFFFFF;
 --border-default:#E2E8F0;--border-strong:#C9D1DA;
---text-primary:#0F172A;--text-heading:#0B1F3B;--text-body:#2A2F3A;--text-muted:#64748B;--text-faint:#9BA4B0;
+/* muted/faint were #64748B/#9BA4B0: 3.9:1 on page-alt and 2.4:1 on white,
+   both under WCAG AA 4.5:1 for body text. Same slate hue, one step darker. */
+--text-primary:#0F172A;--text-heading:#0B1F3B;--text-body:#2A2F3A;--text-muted:#5B6778;--text-faint:#657183;
+/* Brand colours used AS TEXT. The fills stay on-brand; these are the shades
+   that clear 4.5:1 on white and on their own 10 % tints (orange 2.8→6.8,
+   bright 2.1→7.6). Dark mode maps them back to the brand values, which
+   already pass on dark surfaces. */
+--salis-orange-text:#A3360A;--salis-bright-text:#075985;--salis-blue-text:#0952C0;--salis-navy-text:var(--salis-navy);
+/* Fills behind white text, both themes: white on the brand orange/bright is
+   2.8/2.35:1. Not overridden in .dark on purpose. */
+--salis-orange-deep:#A3360A;--salis-bright-deep:#075985;
+/* Accent text that must flip per theme: the dark shades that pass on white
+   are ~3.5:1 on the dark surfaces, where the original accents pass. */
+--amber-text:var(--amber-dark);--bronze-text:rgb(130,85,45);
 /* Semantic — BLUE means success (green is forbidden) */
 --success:var(--salis-blue);--success-fg:#FFFFFF;
 --info:var(--salis-blue-bright);--info-fg:#FFFFFF;
@@ -35,6 +48,10 @@
 --surface-card:#151A23;--surface-inset:#0E1117;--surface-sidebar:#0B1F3B;
 --border-default:#232A36;--border-strong:#232A36;
 --text-primary:#FFFFFF;--text-heading:#FFFFFF;--text-body:#E6EAF0;--text-muted:#9BA4B0;--text-faint:#9BA4B0;
+--salis-orange-text:var(--salis-orange);--salis-bright-text:var(--salis-blue-bright);
+/* Brand blue is 2.8–3.2:1 on the dark surfaces; bright blue is what dark links already use. */
+--salis-blue-text:var(--salis-blue-bright);--salis-navy-text:var(--text-heading);
+--amber-text:var(--amber);--bronze-text:rgb(180,130,80);
 --success:var(--salis-blue-bright);--info:var(--salis-blue);
 --ring:var(--salis-blue-bright);
 }

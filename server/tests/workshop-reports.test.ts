@@ -107,6 +107,12 @@ describe('GET /reports/workshop', () => {
         insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
         values (${jobId}, ${SEED.orgId}, ${SEED.mainBranchId}, 'WR-QC-1', 'Report Job', 'Toyota Camry', 'general', 'pending', 'checkin')
       `)
+      /* The repair leg is gated on an approved estimate; seed one so the walk
+       *  reaches the QC leg this test counts. */
+      await tx.execute(sql`
+        insert into estimates (id, org_id, branch_id, code, job_card_id, customer_name, vehicle_label, total_halalas, status, submitted_by)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'EST-WRQC1', ${jobId}, 'Report Job', 'Toyota Camry', 100000, 'approved', ${SEED.systemUserId})
+      `)
     })
     const manager = await token('manager', MANAGER)
     for (const to of ['inspection', 'estimate', 'repair', 'qc'] as const) {

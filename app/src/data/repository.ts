@@ -837,8 +837,17 @@ export function getAccessToken(): string | null | undefined {
   return accessToken()
 }
 
+/** True when the API base is a path (`/api/v1`) rather than an origin — the
+ *  same-origin container deploy, where nginx proxies `/api/` to the server and
+ *  the page's own origin is the only correct host. `new URL` cannot parse a
+ *  bare path, so relative bases are parsed against a placeholder origin and
+ *  only the path + query are kept. */
+function isRelativeBase(base: string): boolean {
+  return !/^[a-z][a-z0-9+.-]*:\/\//i.test(base)
+}
+
 function buildUrl(base: string, path: string, query: Query = {}): string {
-  const url = new URL(`${base.replace(/\/$/, '')}/${path}`)
+  const url = new URL(`${base.replace(/\/$/, '')}/${path}`, 'http://salis.invalid')
   if (query.page !== undefined) url.searchParams.set('page', String(query.page))
   if (query.pageSize !== undefined) url.searchParams.set('pageSize', String(query.pageSize))
   if (query.sort) url.searchParams.set('sort', query.sort)
@@ -847,7 +856,7 @@ function buildUrl(base: string, path: string, query: Query = {}): string {
   for (const [field, value] of Object.entries(query.filter ?? {})) {
     url.searchParams.set(`filter[${field}]`, String(value))
   }
-  return url.toString()
+  return isRelativeBase(base) ? `${url.pathname}${url.search}` : url.toString()
 }
 
 interface ErrorBody {
@@ -1165,11 +1174,11 @@ function reportUrl(
   path: string,
   query: Record<string, string | undefined> = {},
 ): string {
-  const url = new URL(`${base.replace(/\/$/, '')}/${path}`)
+  const url = new URL(`${base.replace(/\/$/, '')}/${path}`, 'http://salis.invalid')
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined && value !== '') url.searchParams.set(key, value)
   }
-  return url.toString()
+  return isRelativeBase(base) ? `${url.pathname}${url.search}` : url.toString()
 }
 
 export function createFinanceReports(baseUrl: string): FinanceReportsApi {

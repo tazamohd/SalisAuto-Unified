@@ -24,9 +24,14 @@ function sourceFiles(dir: string): string[] {
  *  for an Arabic user. This measures the gap instead of leaving it unseen. */
 describe('Arabic coverage', () => {
   const used = new Set<string>()
+  /* Both quote styles. A string containing an apostrophe — "Couldn't load this
+   * approval" — has to be written with double quotes, and a single-quote-only
+   * matcher reads its override as rot even though a `t()` call renders it. */
+  const CALL = /\bt\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*\)/g
   for (const file of scannedDirs.flatMap(sourceFiles)) {
-    for (const [, key] of readFileSync(file, 'utf8').matchAll(/\bt\('((?:[^'\\]|\\.)*)'\)/g)) {
-      used.add(key)
+    for (const [, single, double] of readFileSync(file, 'utf8').matchAll(CALL)) {
+      const key = single ?? double
+      if (key !== undefined) used.add(key.replace(/\\(['"])/g, '$1'))
     }
   }
   const untranslated = [...used].filter((key) => !AR_OVERRIDES[key] && !AR[key])
@@ -46,7 +51,7 @@ describe('Arabic coverage', () => {
      *  it may only shrink. Adding a new override nothing reads fails here. */
     // eslint-disable-next-line no-console
     console.info(`Override rot: ${unused.length} overrides no direct t() call reaches`)
-    expect(unused.length).toBeLessThanOrEqual(1533)
+    expect(unused.length).toBeLessThanOrEqual(1482)
   })
 
   it('reports the outstanding gap without failing the build', () => {

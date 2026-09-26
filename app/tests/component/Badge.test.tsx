@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
-import { Badge, PriorityBadge, ServiceBadge, StatusBadge } from '@/components/ui/Badge'
+import { Badge, PriorityBadge, ServiceBadge, StatusBadge, textSafe } from '@/components/ui/Badge'
 import { PR_BADGE, ST_BADGE, SVC_BADGE } from '@/data/generated/badges'
 import { renderWithProviders } from '../helpers/render'
 
@@ -58,10 +58,18 @@ describe('palette-driven badges', () => {
         <PriorityBadge value="high" />
       </>
     )
-    expect(screen.getByText('maintenance')).toHaveStyle({ color: SVC_BADGE.maintenance[1] })
-    expect(screen.getByText('pending')).toHaveStyle({ color: ST_BADGE.pending[1] })
+    // Palette colours are rendered through their AA-safe text shade.
+    expect(screen.getByText('maintenance')).toHaveStyle({ color: textSafe(SVC_BADGE.maintenance[1]) })
+    expect(screen.getByText('pending')).toHaveStyle({ color: textSafe(ST_BADGE.pending[1]) })
     // Priority pills are a solid fill with white text.
     expect(screen.getByText('high')).toHaveStyle({ color: 'rgb(255, 255, 255)' })
+  })
+
+  it('swaps brand fills for their AA text shades and leaves everything else alone', () => {
+    expect(textSafe('var(--salis-orange)')).toBe('var(--salis-orange-text)')
+    expect(textSafe('var(--salis-blue-bright)')).toBe('var(--salis-bright-text)')
+    expect(textSafe('var(--salis-blue)')).toBe('var(--salis-blue-text)')
+    expect(textSafe('var(--text-muted)')).toBe('var(--text-muted)')
   })
 
   it('humanises a snake_case value and accepts an explicit label', () => {

@@ -1,0 +1,123 @@
+# SALIS AUTO — visual regression (hero + layout-family routes).
+#
+# Screenshot snapshots must be produced on this Linux CI image, not locally —
+# font rasterisation differs on Windows and macOS, so a baseline captured off
+# this image would fail on every subsequent run here. There are two ways in:
+#
+#   1. Seeding/refreshing baselines: workflow_dispatch with `update: true`.
+#      This runs `--update-snapshots` and uploads the resulting PNGs as the
+#      `visual-baseline` artifact. No baseline exists yet, so this must be run
+#      once by a maintainer before the compare job below can pass on a PR.
+#      Download the artifact and commit it under
+#      `app/e2e/visual.spec.ts-snapshots/` (kept simple, matching this repo's
+#      convention elsewhere of uploading artifacts rather than opening bot
+#      PRs — see the `gap-report`, `golden-paths` and `playwright-report`
+#      artifacts in ci.yml).
+#   2. Compare on PRs that touch app/src/**: runs the same spec without
+#      `--update-snapshots`. Skips cleanly (does not fail) if no snapshot
+#      directory has been committed yet. On failure, the diff images are
+#      uploaded so a reviewer can see exactly what moved.
+name: Visual regression
+
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'Update snapshots (seed/refresh baselines) instead of comparing against them'
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'app/src/**'
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  update:
+    if: github.event_name == 'workflow_dispatch' && inputs.update
+    name: Update snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Capture baseline screenshots
+        run: VISUAL=1 npx playwright test e2e/visual.spec.ts --update-snapshots
+
+      - name: Upload baseline snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-baseline
+          path: app/e2e/**/*-snapshots/**
+          retention-days: 14
+
+  compare:
+    if: github.event_name == 'pull_request'
+    name: Compare against baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Check for a committed baseline
+        id: baseline
+        run: |
+          # Playwright writes baselines to e2e/<spec>-snapshots/*.png; bash has no
+          # globstar here, so `**` would mean `*` and never match that depth.
+          if compgen -G "e2e/*-snapshots/*.png" > /dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No visual baseline committed yet — skipping the compare. Run this workflow with 'update: true' once to seed one."
+          fi
+
+      - name: Visual regression — routes x theme x language
+        if: steps.baseline.outputs.exists == 'true'
+        run: VISUAL=1 npx playwright test e2e/visual.spec.ts
+
+      - name: Upload diffs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: |
+            app/test-results
+            app/playwright-report
+          retention-days: 7

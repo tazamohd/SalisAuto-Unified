@@ -258,7 +258,7 @@ export function AccountLocked() {
         </Link>
         <Link
           to="/support"
-          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded border-none bg-salis-orange font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(249,115,22,.3)] hover:text-white hover:no-underline"
+          className="inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded border-none bg-salis-orange-deep font-action text-sm font-semibold text-white no-underline shadow-[0_4px_12px_rgba(249,115,22,.3)] hover:text-white hover:no-underline dark:text-white"
         >
           <Icon name="Headphones" size={16} />
           {t('Contact Support')}
@@ -318,7 +318,7 @@ export function LogoutConfirmation() {
             <button
               type="button"
               onClick={confirm}
-              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded border-none bg-salis-orange font-action text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
+              className="inline-flex h-11 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded border-none bg-salis-orange-deep font-action text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
             >
               {t('Logout')}
             </button>

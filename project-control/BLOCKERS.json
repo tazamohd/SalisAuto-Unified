@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-03",
+  "generatedAt": "2026-09-23",
   "open": 4,
   "blockers": [
     {
@@ -21,7 +21,7 @@
     {
       "id": "BLK-006",
       "severity": "HIGH",
-      "title": "7 built screens owe their designed mobile layout",
+      "title": "8 built screens owe their designed mobile layout",
       "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
       "owner": "18",
       "wave": "W3"

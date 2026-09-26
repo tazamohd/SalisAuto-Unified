@@ -52,12 +52,18 @@ const listAll = process.argv.includes('--list')
 
 // ── File walk ────────────────────────────────────────────────────────────────
 
+/** Tests are not product surface. A test renders throwaway JSX to drive an
+ *  assertion — an unlabelled `<input>` exists to be queried, a bare `<button>`
+ *  to be clicked — and holding that markup to the shipped UI's standard
+ *  reports the suite as an accessibility regression. */
+const isTest = (name) => /\.(test|spec)\.tsx$/.test(name)
+
 function tsxFiles(dir) {
   const out = []
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) out.push(...tsxFiles(full))
-    else if (entry.name.endsWith('.tsx')) out.push(full)
+    else if (entry.name.endsWith('.tsx') && !isTest(entry.name)) out.push(full)
   }
   return out
 }
@@ -184,6 +190,17 @@ function readInner(src, from, name) {
 const has = (attrs, attr) => new RegExp(`(^|\\s)${attr}(=|\\s|$)`).test(attrs)
 const hasSpread = (attrs) => attrs.includes('{...')
 
+/** The literal value of `name`, for the rules that care *which* value it is and
+ *  not merely that it is present. Reads `name="x"`, `name='x'` and `name={x}`;
+ *  returns undefined when absent, and the raw inner text for a JSX expression
+ *  (so `tabIndex={-1}` yields `-1` and `role={dynamic}` yields `dynamic`, which
+ *  matches no literal and is therefore treated as unknown by the callers). */
+const attr = (attrs, name) => {
+  const m = new RegExp(`(^|\\s)${name}=(?:"([^"]*)"|'([^']*)'|\\{([^}]*)\\})`).exec(attrs)
+  if (!m) return undefined
+  return (m[2] ?? m[3] ?? m[4] ?? '').trim()
+}
+
 /** Is the control at `offset` wrapped by a `<label>`? A field nested in a label
  *  is named implicitly by that label's text (the Checklist/Chip pattern), so it
  *  needs no `id` or `aria-label`. Labels don't nest, so the last unmatched
@@ -233,8 +250,20 @@ const RULES = {
       if (!NON_INTERACTIVE.has(tag.name)) return false
       const handler = has(tag.attrs, 'onClick') || has(tag.attrs, 'onKeyDown')
       if (!handler) return false
+      /* `role="presentation"` (and its synonym `none`) removes the element
+       * from the accessibility tree entirely: it is a delegating wrapper, and
+       * the keyboard path belongs to the real control inside it. Demanding a
+       * `tabIndex` here asks for a second tab stop in front of that control,
+       * which is worse than none — see `Popover`, whose wrapper is
+       * `display: contents` and whose disclosure state is set on the trigger's
+       * own focusable element. */
+      const role = attr(tag.attrs, 'role')
+      if (role === 'presentation' || role === 'none') return false
       // A handler needs *both* a role announcing what it is and a tabIndex
       // putting it in the tab order — missing either makes it keyboard-dead.
+      // `tabIndex={-1}` counts: it is the roving-tabindex and
+      // focus-for-announcement pattern (see `TabList` and `Toast`), not an
+      // absence of one.
       return !(has(tag.attrs, 'role') && has(tag.attrs, 'tabIndex'))
     },
   },

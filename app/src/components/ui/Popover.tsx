@@ -59,6 +59,18 @@ export function Popover({
     }
   }, [open, close])
 
+  /* The disclosure state belongs on the control a screen reader lands on, not
+   * on the presentational wrapper (ARIA forbids aria-expanded there). The
+   * trigger is wrapped rather than cloned, so the state is set on the first
+   * focusable element inside it. */
+  useEffect(() => {
+    const control = triggerRef.current?.querySelector<HTMLElement>('button, [href], [tabindex]')
+    if (!control) return
+    control.setAttribute('aria-expanded', String(open))
+    control.setAttribute('aria-controls', panelId)
+    control.setAttribute('aria-haspopup', 'true')
+  }, [open, panelId])
+
   const alignClass =
     align === 'center'
       ? 'start-1/2 -translate-x-1/2'
@@ -88,9 +100,6 @@ export function Popover({
           }
         }}
         role="presentation"
-        tabIndex={-1}
-        aria-expanded={open}
-        aria-controls={panelId}
       >
         {trigger}
       </span>

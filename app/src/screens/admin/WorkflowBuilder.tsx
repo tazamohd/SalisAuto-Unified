@@ -153,8 +153,14 @@ export function WorkflowBuilder() {
               </Badge>
             </div>
 
-            {/* Steps flow */}
-            <div className="flex items-center gap-2 overflow-x-auto rounded-[10px] border border-border bg-inset p-3">
+            {/* Steps flow — scrolls sideways when long, so it must be
+                reachable by keyboard (axe: scrollable-region-focusable). */}
+            <div
+              role="region"
+              aria-label={wf.name}
+              tabIndex={0}
+              className="flex items-center gap-2 overflow-x-auto rounded-[10px] border border-border bg-inset p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            >
               {wf.steps.map((s) => (
                 <div key={s.label} className="flex flex-shrink-0 items-center gap-1.5">
                   <span

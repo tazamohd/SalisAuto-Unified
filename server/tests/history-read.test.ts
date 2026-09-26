@@ -147,6 +147,14 @@ describe('GET /jobs/:id/history', () => {
 
   it('annotates the repair and QC transitions with their SOD activities', async () => {
     const jobId = await freshJob('HIST-JOB-1')
+    /* The repair leg is gated on an approved estimate; seed one so the walk
+     *  reaches the stages this test is about. */
+    await asOrg(async (tx) => {
+      await tx.execute(sql`
+        insert into estimates (id, org_id, branch_id, code, job_card_id, customer_name, vehicle_label, total_halalas, status, submitted_by)
+        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'EST-HIST1', ${jobId}, 'History Job', 'Toyota Camry', 100000, 'approved', ${SEED.systemUserId})
+      `)
+    })
     const manager = await token('manager', MANAGER)
     for (const to of ['inspection', 'estimate', 'repair', 'qc'] as const) {
       const step = await post(`/jobs/${jobId}/transition`, manager, { to })

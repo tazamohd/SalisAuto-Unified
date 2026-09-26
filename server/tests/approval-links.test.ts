@@ -31,7 +31,7 @@ import {
   publicPrincipal,
   revokeLink,
 } from '../src/services/approval-link-service'
-import { systemPrincipal } from '../src/db/tenant'
+import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
 
 let harness: Harness
 
@@ -43,22 +43,45 @@ afterAll(async () => {
   await harness?.close()
 })
 
+/** The demo org's own principal. `PUBLIC_LEAD_ORG_ID` is the seeded org, so
+ *  this is the context the seeded rows live under. */
+function seedPrincipal() {
+  return systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test')
+}
+
+/** Every statement here runs inside the demo org's tenant transaction.
+ *
+ *  RLS is FORCE-d, so a query issued off the bare pool carries no
+ *  `app.org_id` and silently matches nothing — a read returns no rows and a
+ *  write updates none. The services take an already-scoped `tx` for the same
+ *  reason: scoping is the caller's job, and in a test the caller is this. */
+function inTenant<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return withTenant(harness.handle.db, seedPrincipal(), fn)
+}
+
 async function seedEstimate() {
   /* EST-0230 is the seeded `sent` estimate in the demo org. Using it means
    * the test does not need to write its own estimate and trips no trigger
-   * discipline. */
-  const [est] = await harness.handle.db
-    .select({ id: estimates.id, version: estimates.version })
-    .from(estimates)
-    .where(eq(estimates.code, 'EST-0230'))
-    .limit(1)
+   * discipline.
+   *
+   * RLS is FORCE-d, so a bare `db.select()` carries no `app.org_id` and every
+   * row is filtered out — the read has to happen inside a tenant transaction
+   * like any other. */
+  const est = await inTenant(async (tx) => {
+    const [row] = await tx
+      .select({ id: estimates.id, version: estimates.version })
+      .from(estimates)
+      .where(eq(estimates.code, 'EST-0230'))
+      .limit(1)
+    return row
+  })
   if (!est) throw new Error('seeded EST-0230 not found')
   return est
 }
 
-async function issueForSeed(principal = systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test')) {
+async function issueForSeed(principal = seedPrincipal()) {
   const est = await seedEstimate()
-  return harness.handle.db.transaction(async (tx) => {
+  return inTenant(async (tx) => {
     const issued = await issueLink(tx, principal, est.id)
     return { est, issued }
   })
@@ -77,34 +100,40 @@ describe('issueLink', () => {
 
   it('stores only the SHA-256 hash, never the plaintext', async () => {
     const { issued } = await issueForSeed()
-    const [row] = await harness.handle.db
-      .select({ tokenHash: approvalLinks.tokenHash })
-      .from(approvalLinks)
-      .where(eq(approvalLinks.id, issued.id))
+    const [row] = await inTenant((tx) =>
+      tx
+        .select({ tokenHash: approvalLinks.tokenHash })
+        .from(approvalLinks)
+        .where(eq(approvalLinks.id, issued.id))
+    )
     expect(row?.tokenHash).toBe(hashToken(issued.token))
     expect(row?.tokenHash).not.toContain(issued.token)
   })
 
   it('invalidates any prior active link for the same estimate', async () => {
-    const principal = systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test')
+    const principal = seedPrincipal()
     const est = await seedEstimate()
-    const first = await harness.handle.db.transaction(async (tx) => issueLink(tx, principal, est.id))
-    const second = await harness.handle.db.transaction(async (tx) => issueLink(tx, principal, est.id))
+    const first = await inTenant(async (tx) => issueLink(tx, principal, est.id))
+    const second = await inTenant(async (tx) => issueLink(tx, principal, est.id))
 
     expect(first.id).not.toBe(second.id)
 
-    const [firstRow] = await harness.handle.db
-      .select({ usedAt: approvalLinks.usedAt, consumedByAction: approvalLinks.consumedByAction })
-      .from(approvalLinks)
-      .where(eq(approvalLinks.id, first.id))
+    const [firstRow] = await inTenant((tx) =>
+      tx
+        .select({ usedAt: approvalLinks.usedAt, consumedByAction: approvalLinks.consumedByAction })
+        .from(approvalLinks)
+        .where(eq(approvalLinks.id, first.id))
+    )
     expect(firstRow?.usedAt).not.toBeNull()
     expect(firstRow?.consumedByAction).toBe('superseded')
 
     /* Second link is alive. */
-    const [secondRow] = await harness.handle.db
-      .select({ usedAt: approvalLinks.usedAt })
-      .from(approvalLinks)
-      .where(eq(approvalLinks.id, second.id))
+    const [secondRow] = await inTenant((tx) =>
+      tx
+        .select({ usedAt: approvalLinks.usedAt })
+        .from(approvalLinks)
+        .where(eq(approvalLinks.id, second.id))
+    )
     expect(secondRow?.usedAt).toBeNull()
   })
 })
@@ -112,63 +141,71 @@ describe('issueLink', () => {
 describe('loadByToken', () => {
   it('returns the link for a valid token', async () => {
     const { issued } = await issueForSeed()
-    const loaded = await harness.handle.db.transaction(async (tx) => loadByToken(tx, issued.token))
+    const loaded = await inTenant(async (tx) => loadByToken(tx, issued.token))
     expect(loaded.id).toBe(issued.id)
     expect(loaded.estimateVersion).toBe(issued.estimateVersion)
   })
 
   it('throws LinkNotFound for an unknown token', async () => {
     await expect(
-      harness.handle.db.transaction(async (tx) => loadByToken(tx, 'totally-not-a-real-token-1234567890')),
+      inTenant(async (tx) => loadByToken(tx, 'totally-not-a-real-token-1234567890')),
     ).rejects.toBeInstanceOf(LinkNotFound)
   })
 
   it('throws LinkExpired for a token whose expires_at is in the past', async () => {
     const { issued } = await issueForSeed()
-    await harness.handle.db
-      .update(approvalLinks)
-      .set({ expiresAt: new Date(Date.now() - 60_000) })
-      .where(eq(approvalLinks.id, issued.id))
+    await inTenant((tx) =>
+      tx
+        .update(approvalLinks)
+        .set({ expiresAt: new Date(Date.now() - 60_000) })
+        .where(eq(approvalLinks.id, issued.id))
+    )
     await expect(
-      harness.handle.db.transaction(async (tx) => loadByToken(tx, issued.token)),
+      inTenant(async (tx) => loadByToken(tx, issued.token)),
     ).rejects.toBeInstanceOf(LinkExpired)
   })
 
   it('throws LinkUsed for a token that has been consumed', async () => {
     const { issued } = await issueForSeed()
-    await harness.handle.db
-      .update(approvalLinks)
-      .set({ usedAt: new Date(), consumedByAction: 'approve' })
-      .where(eq(approvalLinks.id, issued.id))
+    await inTenant((tx) =>
+      tx
+        .update(approvalLinks)
+        .set({ usedAt: new Date(), consumedByAction: 'approve' })
+        .where(eq(approvalLinks.id, issued.id))
+    )
     await expect(
-      harness.handle.db.transaction(async (tx) => loadByToken(tx, issued.token)),
+      inTenant(async (tx) => loadByToken(tx, issued.token)),
     ).rejects.toBeInstanceOf(LinkUsed)
   })
 
   it('throws LinkVersionStale when the estimate has been revised past the bound version', async () => {
     const { est, issued } = await issueForSeed()
     /* Bump the estimate's version out from under the link. */
-    await harness.handle.db
-      .update(estimates)
-      .set({ version: est.version + 1 })
-      .where(eq(estimates.id, est.id))
+    await inTenant((tx) =>
+      tx
+        .update(estimates)
+        .set({ version: est.version + 1 })
+        .where(eq(estimates.id, est.id))
+    )
     await expect(
-      harness.handle.db.transaction(async (tx) => loadByToken(tx, issued.token)),
+      inTenant(async (tx) => loadByToken(tx, issued.token)),
     ).rejects.toBeInstanceOf(LinkVersionStale)
     /* Roll back so subsequent tests are unaffected. */
-    await harness.handle.db
-      .update(estimates)
-      .set({ version: est.version })
-      .where(eq(estimates.id, est.id))
+    await inTenant((tx) =>
+      tx
+        .update(estimates)
+        .set({ version: est.version })
+        .where(eq(estimates.id, est.id))
+    )
   })
 })
 
 describe('consume', () => {
   it('flips used_at and writes the evidence row atomically', async () => {
     const { issued } = await issueForSeed()
-    const link = await harness.handle.db.transaction(async (tx) => loadByToken(tx, issued.token))
+    const link = await inTenant(async (tx) => loadByToken(tx, issued.token))
 
-    const { evidenceId } = await harness.handle.db.transaction(async (tx) =>
+    const { evidenceId } = await inTenant(async (tx) =>
       consume(tx, link, {
         action: 'approve',
         signatureShape: 'typed',
@@ -178,25 +215,27 @@ describe('consume', () => {
         reason: null,
         ip: '127.0.0.1',
         userAgent: 'test',
-        challengeId: '01JCHALLENGE00000000000000A',
+        challengeId: '01JCHALLENGE0000000000000A',
         actorUserId: null,
       }),
     )
 
     expect(evidenceId).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/)
 
-    const [linkRow] = await harness.handle.db
-      .select({ usedAt: approvalLinks.usedAt, consumedByAction: approvalLinks.consumedByAction })
-      .from(approvalLinks)
-      .where(eq(approvalLinks.id, issued.id))
+    const [linkRow] = await inTenant((tx) =>
+      tx
+        .select({ usedAt: approvalLinks.usedAt, consumedByAction: approvalLinks.consumedByAction })
+        .from(approvalLinks)
+        .where(eq(approvalLinks.id, issued.id))
+    )
     expect(linkRow?.usedAt).not.toBeNull()
     expect(linkRow?.consumedByAction).toBe('approve')
   })
 
   it('refuses a second consume with LinkUsed', async () => {
     const { issued } = await issueForSeed()
-    const link = await harness.handle.db.transaction(async (tx) => loadByToken(tx, issued.token))
-    await harness.handle.db.transaction(async (tx) =>
+    const link = await inTenant(async (tx) => loadByToken(tx, issued.token))
+    await inTenant(async (tx) =>
       consume(tx, link, {
         action: 'approve',
         signatureShape: 'typed',
@@ -206,12 +245,12 @@ describe('consume', () => {
         reason: null,
         ip: null,
         userAgent: null,
-        challengeId: '01JCHALLENGE00000000000000B',
+        challengeId: '01JCHALLENGE0000000000000B',
         actorUserId: null,
       }),
     )
     await expect(
-      harness.handle.db.transaction(async (tx) =>
+      inTenant(async (tx) =>
         consume(tx, link, {
           action: 'reject',
           signatureShape: 'typed',
@@ -221,7 +260,7 @@ describe('consume', () => {
           reason: 'too late',
           ip: null,
           userAgent: null,
-          challengeId: '01JCHALLENGE00000000000000C',
+          challengeId: '01JCHALLENGE0000000000000C',
           actorUserId: null,
         }),
       ),
@@ -231,39 +270,43 @@ describe('consume', () => {
 
 describe('revokeLink', () => {
   it('marks the active link as revoked and writes an evidence row', async () => {
-    const principal = systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test')
+    const principal = seedPrincipal()
     const est = await seedEstimate()
-    const { id } = await harness.handle.db.transaction(async (tx) => issueLink(tx, principal, est.id))
-    const revoked = await harness.handle.db.transaction(async (tx) =>
+    const { id } = await inTenant(async (tx) => issueLink(tx, principal, est.id))
+    const revoked = await inTenant(async (tx) =>
       revokeLink(tx, principal, est.id, 'estimate withdrawn'),
     )
     expect(revoked?.id).toBe(id)
 
-    const [linkRow] = await harness.handle.db
-      .select({ usedAt: approvalLinks.usedAt, consumedByAction: approvalLinks.consumedByAction })
-      .from(approvalLinks)
-      .where(eq(approvalLinks.id, id))
+    const [linkRow] = await inTenant((tx) =>
+      tx
+        .select({ usedAt: approvalLinks.usedAt, consumedByAction: approvalLinks.consumedByAction })
+        .from(approvalLinks)
+        .where(eq(approvalLinks.id, id))
+    )
     expect(linkRow?.usedAt).not.toBeNull()
     expect(linkRow?.consumedByAction).toBe('revoked')
 
-    const evidence = await harness.handle.db
-      .select({ action: sql<string>`action` })
-      .from(sql`approval_evidence`)
-      .where(sql`approval_link_id = ${id}`)
+    const evidence = await inTenant((tx) =>
+      tx
+        .select({ action: sql<string>`action` })
+        .from(sql`approval_evidence`)
+        .where(sql`approval_link_id = ${id}`)
+    )
     expect(evidence.length).toBe(1)
     expect(evidence[0]?.action).toBe('revoked')
   })
 
   it('returns null when there is no active link to revoke', async () => {
-    const principal = systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test')
+    const principal = seedPrincipal()
     /* Pick an estimate without any active links. EST-0230 will have several
      * prior active ones from earlier tests; for this assertion we issue one,
      * revoke it, then revoke again and expect null. */
     const est = await seedEstimate()
-    const { id } = await harness.handle.db.transaction(async (tx) => issueLink(tx, principal, est.id))
-    await harness.handle.db.transaction(async (tx) => revokeLink(tx, principal, est.id, 'first'))
+    const { id } = await inTenant(async (tx) => issueLink(tx, principal, est.id))
+    await inTenant(async (tx) => revokeLink(tx, principal, est.id, 'first'))
     void id
-    const second = await harness.handle.db.transaction(async (tx) => revokeLink(tx, principal, est.id, 'second'))
+    const second = await inTenant(async (tx) => revokeLink(tx, principal, est.id, 'second'))
     expect(second).toBeNull()
   })
 })
@@ -281,10 +324,12 @@ describe('public read scope', () => {
 describe('reminder shape', () => {
   it('starts at reminder_count = 0 with no last_reminder_at', async () => {
     const { issued } = await issueForSeed()
-    const [row] = await harness.handle.db
-      .select({ reminderCount: approvalLinks.reminderCount, lastReminderAt: approvalLinks.lastReminderAt })
-      .from(approvalLinks)
-      .where(eq(approvalLinks.id, issued.id))
+    const [row] = await inTenant((tx) =>
+      tx
+        .select({ reminderCount: approvalLinks.reminderCount, lastReminderAt: approvalLinks.lastReminderAt })
+        .from(approvalLinks)
+        .where(eq(approvalLinks.id, issued.id))
+    )
     expect(row?.reminderCount).toBe(0)
     expect(row?.lastReminderAt).toBeNull()
   })
@@ -294,14 +339,18 @@ describe('reminder shape', () => {
      * `used_at IS NULL` and `expires_at > now()`. The migration's
      * `approval_links_active_idx` is `WHERE used_at IS NULL` — covered. */
     const { issued } = await issueForSeed()
-    await harness.handle.db
-      .update(approvalLinks)
-      .set({ usedAt: new Date() })
-      .where(eq(approvalLinks.id, issued.id))
-    const [row] = await harness.handle.db
-      .select({ usedAt: approvalLinks.usedAt })
-      .from(approvalLinks)
-      .where(and(eq(approvalLinks.id, issued.id), isNull(approvalLinks.usedAt)))
+    await inTenant((tx) =>
+      tx
+        .update(approvalLinks)
+        .set({ usedAt: new Date() })
+        .where(eq(approvalLinks.id, issued.id))
+    )
+    const [row] = await inTenant((tx) =>
+      tx
+        .select({ usedAt: approvalLinks.usedAt })
+        .from(approvalLinks)
+        .where(and(eq(approvalLinks.id, issued.id), isNull(approvalLinks.usedAt)))
+    )
     expect(row).toBeUndefined()
   })
 })

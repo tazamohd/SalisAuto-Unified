@@ -624,16 +624,22 @@ const SMOKE_TABLET_ROUTES = new Set(
 /** Routes the smoke suite actually renders right-to-left, read the same way.
  *  A route qualifies only where the run asserts `documentElement.dir`, so the
  *  set is what a browser has confirmed flips, not a list I keep by hand. */
-const RTL_VERIFIED_ROUTES = new Set(
-  [...smokeSrc.matchAll(/BASE\s*\+\s*'([^']+)'/g)]
+/** Routes smoke.mjs navigates to whose block (up to the next navigation) matches
+ *  `assertion`. A navigation is either a literal `BASE + '/x'` or a call to the
+ *  `rtlCheck('/x')` helper — reading only the first form saw one route of eleven. */
+const smokeRoutesWhere = (assertion) => new Set(
+  [...smokeSrc.matchAll(/(?:BASE\s*\+\s*|rtlCheck\(\s*)'([^']+)'/g)]
+    // A navigation quoted in a comment is prose, not a run.
+    .filter((m) => !/^\s*(\/\/|\*)/.test(smokeSrc.slice(smokeSrc.lastIndexOf('\n', m.index) + 1, m.index)))
     .filter((m, i, all) => {
       /* Look only as far as the next navigation: an assertion after that one
        * belongs to the route it loaded, not to this one. */
       const end = all[i + 1]?.index ?? smokeSrc.length
-      return /documentElement\.dir/.test(smokeSrc.slice(m.index, end))
+      return assertion.test(smokeSrc.slice(m.index, end))
     })
     .map((m) => m[1])
 )
+const RTL_VERIFIED_ROUTES = smokeRoutesWhere(/documentElement\.dir/)
 
 /** Per-screen layout facts — whether the file hard-codes a physical direction,
  *  and whether it carries a breakpoint in the tablet range — keyed by component
@@ -744,14 +750,7 @@ const tabletStateOf = (name, route, built) => {
  *  block waits for real Arabic letters in the <h1> and fails the route if the
  *  English source leaks through. That is a browser-confirmed translation, so
  *  it outranks the static dictionary sniff for those routes. */
-const ARABIC_VERIFIED_ROUTES = new Set(
-  [...smokeSrc.matchAll(/BASE\s*\+\s*'([^']+)'/g)]
-    .filter((m, i, all) => {
-      const end = all[i + 1]?.index ?? smokeSrc.length
-      return /arabicHeading/.test(smokeSrc.slice(m.index, end))
-    })
-    .map((m) => m[1])
-)
+const ARABIC_VERIFIED_ROUTES = smokeRoutesWhere(/arabicHeading/)
 const arabicStateOf = (name, route, built) => {
   if (!built) return 'MISSING'
   if (ARABIC_VERIFIED_ROUTES.has(route)) return 'VERIFIED'
@@ -1121,6 +1120,75 @@ const tabletSweep = (() => {
   return { present: portrait > 0, viewports: portrait * 2, screens }
 })()
 
+/** Which vitest and Playwright suites exist on disk.
+ *
+ *  These were hardcoded `present: false` with a "W1 — Agent 07" note, and
+ *  stayed that way long after the suites landed — the ledger claimed there
+ *  were no unit tests while 3,600 of them ran green. A count typed into this
+ *  file is a count that rots; this counts files instead.
+ *
+ *  `covered` is NOT inferred. It means "registered capabilities this suite
+ *  reaches", and nobody has mapped these cases onto the registry, so it stays
+ *  0 and the note says so. An unmeasured suite is not a covered one. */
+const countFiles = (dir, match) => {
+  const abs = path.join(APP, dir)
+  if (!fs.existsSync(abs)) return 0
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => {
+    const full = path.join(d, e.name)
+    if (e.isDirectory()) return n + walk(full)
+    return n + (match.test(e.name) ? 1 : 0)
+  }, 0)
+  return walk(abs)
+}
+
+const suiteFiles = {
+  unit: countFiles('tests/unit', /\.test\.tsx?$/) + countFiles('src', /\.test\.tsx?$/),
+  component: countFiles('tests/component', /\.test\.tsx?$/),
+  integration: (() => {
+    const dir = path.join(APP, 'tests')
+    if (!fs.existsSync(dir)) return 0
+    return fs.readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isFile() && /\.test\.tsx?$/.test(e.name)).length
+  })(),
+  api: countFiles('../server/tests', /\.test\.ts$/),
+}
+
+const e2eSpec = (name) => fs.existsSync(path.join(APP, 'e2e', name))
+
+/** Files that actually import msw. The integration runner is "vitest+MSW", so
+ *  a file that never reaches the network boundary does not count toward it. */
+const mswFiles = (() => {
+  const hits = []
+  const walk = (d) => {
+    if (!fs.existsSync(d)) return
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const full = path.join(d, e.name)
+      if (e.isDirectory()) walk(full)
+      else if (/\.test\.tsx?$/.test(e.name) && /from\s+['"]msw['"]/.test(fs.readFileSync(full, 'utf8'))) hits.push(full)
+    }
+  }
+  walk(path.join(APP, 'tests'))
+  return hits
+})()
+
+/** Routes the registry-driven sweeps visit. Both iterate every IMPLEMENTED
+ *  route without a `:param`; the component sweep also names a SKIP map, read
+ *  here so a skipped route is not counted as covered. */
+const sweepRoutes = new Set(entries.filter((e) => e.status === 'IMPLEMENTED' && !e.route.includes(':')).map((e) => e.route))
+const componentSkips = (() => {
+  const f = path.join(APP, 'tests/component/registry-sweep.test.tsx')
+  if (!fs.existsSync(f)) return null
+  const block = fs.readFileSync(f, 'utf8').match(/const SKIP[^{]*\{([\s\S]*?)\n\}/)?.[1] ?? ''
+  return new Set([...block.matchAll(/^\s*'([^']+)'\s*:/gm)].map((m) => m[1]))
+})()
+const coveredBy = (routes) => count(entries, (e) => routes.has(e.route))
+const componentRoutes = componentSkips
+  ? new Set([...sweepRoutes].filter((r) => !componentSkips.has(r)))
+  : new Set()
+const a11yRoutes = e2eSpec('a11y-sweep.spec.ts') ? sweepRoutes : new Set()
+/** A screenshot spec with no committed baseline has compared nothing. */
+const visualBaseline = fs.existsSync(path.join(APP, 'e2e/visual.spec.ts-snapshots'))
+
 // ── rollups ──────────────────────────────────────────────────────────────────
 
 const product = entries.filter((e) => e.category === 'PRODUCT')
@@ -1225,10 +1293,28 @@ outputs.push(write(path.join(CONTROL, 'STATUS.json'), JSON.stringify({
 outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
   generatedAt: stamp,
   suites: {
-    unit:        { runner: 'vitest',     present: false, covered: 0, of: entries.length, note: 'W1 — Agent 07' },
-    component:   { runner: 'vitest+RTL', present: false, covered: 0, of: entries.length, note: 'W1 — Agent 07' },
-    integration: { runner: 'vitest+MSW', present: false, covered: 0, of: entries.length, note: 'W1 — Agent 07' },
-    api:         { runner: 'supertest',  present: false, covered: 0, of: 0,              note: 'W1 — Agent 05' },
+    unit:        { runner: 'vitest', present: suiteFiles.unit > 0, covered: 0, of: entries.length,
+                   files: suiteFiles.unit,
+                   note: suiteFiles.unit > 0
+                     ? `tests/unit plus colocated src/**/*.test.ts — ${suiteFiles.unit} files. Per-capability coverage unmeasured.`
+                     : 'no unit suite on disk' },
+    component:   { runner: 'vitest+RTL', present: suiteFiles.component > 0, covered: coveredBy(componentRoutes), of: entries.length,
+                   files: suiteFiles.component,
+                   note: componentSkips
+                     ? `tests/component — ${suiteFiles.component} files. covered = capabilities whose route tests/component/registry-sweep.test.tsx mounts and asserts a heading on (${componentSkips.size} routes skipped there, each with a reason).`
+                     : suiteFiles.component > 0
+                       ? `tests/component — ${suiteFiles.component} files, mounted through tests/helpers/render.tsx. Per-capability coverage unmeasured.`
+                       : 'no component suite on disk' },
+    integration: { runner: 'vitest+MSW', present: mswFiles.length > 0, covered: 0, of: entries.length,
+                   files: mswFiles.length,
+                   note: mswFiles.length > 0
+                     ? `${mswFiles.length} files import msw and hit a real HTTP repository through tests/msw/server.ts (onUnhandledRequest: error). Per-capability coverage unmeasured. The ${suiteFiles.integration} top-level tests/*.test.ts(x) files stub the seam instead and are not counted here.`
+                     : 'no file imports msw' },
+    api:         { runner: 'vitest', present: suiteFiles.api > 0, covered: 0, of: 0,
+                   files: suiteFiles.api,
+                   note: suiteFiles.api > 0
+                     ? `server/tests — ${suiteFiles.api} files against a real PostgreSQL rebuilt from the committed migrations. Runner is vitest, not supertest.`
+                     : 'no API suite on disk' },
     routeSmoke:  { runner: 'playwright', present: true,  covered: totals.e2eCovered, of: entries.length,
                    note: 'scripts/smoke.mjs — route checks parsed from the spec' },
     goldenPaths: goldenRun
@@ -1236,16 +1322,38 @@ outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
           note: `scripts/golden-paths.mjs — ${goldenFailing} failing, ${goldenUnwritten} unwritten` }
       : { runner: 'playwright', present: false, covered: null, of: GOLDEN_PATH_NAMES.length,
           note: 'never run — no project-control/GOLDEN_PATHS.json, so nothing is known, not zero passing' },
-    mobile:      { runner: 'playwright', present: false, covered: 0, of: entries.length, note: 'W3 — Agent 18' },
+    mobile:      { runner: 'playwright', present: e2eSpec('mobile-customer-booking.spec.ts'), covered: 0, of: entries.length,
+                   note: e2eSpec('mobile-customer-booking.spec.ts')
+                     ? 'e2e/mobile-customer-booking.spec.ts — one journey at phone width, not a sweep. BLK-006 is unaffected by it.'
+                     : 'W3 — Agent 18' },
     tablet:      { runner: 'playwright', present: tabletSweep.present,
                    covered: tabletSweep.screens, of: entries.length,
                    note: tabletSweep.present
                      ? `e2e/tablet.spec.ts — ${tabletSweep.viewports} viewports x ${tabletSweep.screens} screens, one per layout family, plus a rotation across the 860px breakpoint`
                      : 'W3 — Agent 18' },
-    rtl:         { runner: 'playwright', present: false, covered: 0, of: entries.length, note: 'W3 — Agent 19' },
-    a11y:        { runner: 'axe',        present: false, covered: 0, of: entries.length, note: 'W3 — Agent 20' },
-    visual:      { runner: 'playwright', present: false, covered: 0, of: entries.length, note: 'W3 — Agent 23' },
-    security:    { runner: 'rbac-lab',   present: false, covered: 0, of: 14 * 28,        note: 'W3 — Agent 21' },
+    rtl:         { runner: 'playwright', present: e2eSpec('rtl.spec.ts'),
+                   covered: count(entries, (e) => e.rtl === 'VERIFIED'), of: entries.length,
+                   note: e2eSpec('rtl.spec.ts')
+                     ? 'e2e/rtl.spec.ts — a sample. The inventory-wide RTL guard is the static one, scripts/check-logical-css.mjs, in the gates chain.'
+                     : 'W3 — Agent 19' },
+    a11y:        { runner: 'axe', present: e2eSpec('a11y.spec.ts') || e2eSpec('axe.spec.ts') || e2eSpec('a11y-sweep.spec.ts'),
+                   covered: coveredBy(a11yRoutes), of: entries.length,
+                   note: e2eSpec('a11y-sweep.spec.ts')
+                     ? 'e2e/a11y-sweep.spec.ts runs axe (wcag2a/aa, critical+serious) on every IMPLEMENTED route. covered = visited, not clean: known violations are ratcheted in e2e/a11y-baseline.json and only new ones fail.'
+                     : (e2eSpec('a11y.spec.ts') || e2eSpec('axe.spec.ts'))
+                       ? 'e2e/a11y.spec.ts and e2e/axe.spec.ts — samples. The inventory-wide checks are the static ones, scripts/check-a11y.mjs and check-a11y-copy, both in the gates chain.'
+                       : 'W3 — Agent 20' },
+    visual:      { runner: 'playwright', present: e2eSpec('visual.spec.ts'), covered: 0, of: entries.length,
+                   note: !e2eSpec('visual.spec.ts')
+                     ? 'W3 — Agent 23'
+                     : visualBaseline
+                       ? 'e2e/visual.spec.ts — hero and layout-family routes compared against committed baselines. Per-capability coverage unmeasured.'
+                       : 'e2e/visual.spec.ts exists but no baseline is committed, so nothing has been compared. Seed it by dispatching .github/workflows/visual.yml with update=true and committing the visual-baseline artifact.' },
+    security:    { runner: 'rbac-lab', present: fs.existsSync(path.join(APP, '../server/scripts/rbac-lab.ts')),
+                   covered: 0, of: 14 * 28,
+                   note: fs.existsSync(path.join(APP, '../server/scripts/rbac-lab.ts'))
+                     ? 'server/scripts/rbac-lab.ts exists, and server/tests/authz-sod and isolation pin separation-of-duties and tenant isolation against a real database. The full RBAC sweep has not been run into this ledger.'
+                     : 'W3 — Agent 21' },
   },
 }, null, 2) + '\n'))
 

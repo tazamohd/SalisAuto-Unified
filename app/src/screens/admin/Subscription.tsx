@@ -45,7 +45,7 @@ export function Subscription() {
         </div>
         <Button
           variant="outline"
-          className="border-white/30 bg-white text-salis-blue hover:bg-white/90"
+          className="border-white/30 bg-white text-salis-blue-hover hover:bg-white/90 dark:text-salis-blue-hover"
           disabled={!isLive}
           onClick={() => toast.show({ title: t('Manage Plan') })}
         >

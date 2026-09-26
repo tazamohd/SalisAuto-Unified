@@ -81,10 +81,44 @@ function files(dir, out = []) {
   return out
 }
 
+/** Blanks out comments, keeping line and column count intact so a finding's
+ *  reported line stays right.
+ *
+ *  A hex in a comment is not a colour in the UI. Prose explaining *why* a
+ *  spelling is banned would otherwise be reported as that spelling — the gate
+ *  failing on its own documentation, which is how a gate teaches people to
+ *  stop writing comments. Block comments cover `.css` too; `//` is only
+ *  treated as a comment in `.tsx`, since in CSS it is not one. */
+const stripComments = (src, isCss) => {
+  let out = ''
+  let i = 0
+  const blank = (s) => s.replace(/[^\n]/g, ' ')
+  while (i < src.length) {
+    const two = src.slice(i, i + 2)
+    if (two === '/*') {
+      const end = src.indexOf('*/', i + 2)
+      const stop = end === -1 ? src.length : end + 2
+      out += blank(src.slice(i, stop))
+      i = stop
+      continue
+    }
+    if (two === '//' && !isCss) {
+      const end = src.indexOf('\n', i)
+      const stop = end === -1 ? src.length : end
+      out += blank(src.slice(i, stop))
+      i = stop
+      continue
+    }
+    out += src[i]
+    i += 1
+  }
+  return out
+}
+
 const forbidden = [], drift = [], inline = []
 for (const abs of files(path.join(APP, 'src'))) {
   const rel = path.relative(APP, abs).replace(/\\/g, '/')
-  fs.readFileSync(abs, 'utf8').split('\n').forEach((line, i) => {
+  stripComments(fs.readFileSync(abs, 'utf8'), rel.endsWith('.css')).split('\n').forEach((line, i) => {
     for (const m of line.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)) {
       const hex = m[0].toUpperCase()
       const where = { file: rel, line: i + 1, hex, text: line.trim().slice(0, 90) }
@@ -134,6 +168,12 @@ if (drift.length) {
   console.log(`\ncolours outside the token set (${drift.length}):`)
   const byHex = drift.reduce((a, d) => ((a[d.hex] ??= []).push(`${d.file}:${d.line}`), a), {})
   for (const [hex, at] of Object.entries(byHex).slice(0, 20)) console.log(`  ${hex}  ${at.slice(0, 3).join(', ')}${at.length > 3 ? ` +${at.length - 3}` : ''}`)
+}
+
+if (inline.length) {
+  console.log(`
+token values written as literals (${inline.length}) — use the CSS variable:`)
+  for (const i of inline.slice(0, 20)) console.log(`  ${i.file}:${i.line}  ${i.hex}  ${i.text}`)
 }
 
 const problems = Object.entries(current).filter(([k, v]) => v > limit[k])

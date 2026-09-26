@@ -27,7 +27,7 @@ export function TrustBand({ headline, logos }: TrustBandProps) {
                 className="hidden h-1 w-1 rounded-full bg-salis-blue/[.25] sm:block"
               />
             )}
-            <span className="text-[14px] font-semibold text-salis-navy/[.35] dark:text-white/[.3]">
+            <span className="text-[14px] font-semibold text-salis-navy/[.35] dark:text-white/[.6]">
               {name}
             </span>
           </span>

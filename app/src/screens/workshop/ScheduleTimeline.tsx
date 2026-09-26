@@ -100,7 +100,7 @@ export function ScheduleTimeline({
                 const body = (
                   <>
                     <span className="block truncate text-[11px] font-semibold">{appt.cust}</span>
-                    <span className="block truncate text-[11px] opacity-80">
+                    <span className="block truncate text-[11px]">
                       {appt.svc}
                       {appt.bay ? ` · ${appt.bay}` : ''}
                     </span>

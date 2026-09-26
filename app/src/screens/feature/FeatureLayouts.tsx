@@ -162,7 +162,9 @@ export function BoardView({
     const buckets = board.columns.map((column) => ({
       id: column.id,
       title: `${t(column.label)}`,
-      color: column.tone === 'warning' ? 'var(--salis-orange)' : 'var(--salis-blue)',
+      // KanbanView paints `color` as the whole column background, so this is
+      // the tint; the solid brand fill put heading text on blue at 2.8:1.
+      color: column.tone === 'warning' ? 'var(--tint-orange)' : 'var(--tint-blue)',
       cards: [] as { id: string; content: ReactNode }[],
     }))
     for (const row of rows) {

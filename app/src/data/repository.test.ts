@@ -49,6 +49,27 @@ describe('createRepository', () => {
     expect(live.API_URL).toBe('https://api.test')
   })
 
+  it('builds same-origin relative request URLs from a path-only base', async () => {
+    /* The container deploy sets VITE_API_URL=/api/v1 and lets nginx proxy
+     * /api/ to the server, so the page's own origin is the only correct
+     * host. `new URL` cannot parse a bare path — this pins the fix. */
+    const { repository } = await loadRepository({ VITE_API_URL: '/api/v1' })
+    const calls: string[] = []
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      calls.push(String(input))
+      return new Response(
+        JSON.stringify({ rows: [], page: { page: 1, pageSize: 50, total: 0, totalPages: 0 } }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      )
+    })
+    try {
+      await repository.customers.list()
+      expect(calls[0]).toBe('/api/v1/customers')
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   /** The mock branch is the "test and dev with no server" story. If someone
    *  changed it to return a new fixture object every call, screens would
    *  re-render on every provider swap and react-query's cache key wouldn't

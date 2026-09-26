@@ -82,8 +82,18 @@ async function freshJob(code: string, stage = 'checkin'): Promise<string> {
   return id
 }
 
-/** Manager-driven legs to qc; the QC gate itself is what each test varies. */
+/** Manager-driven legs to qc; the QC gate itself is what each test varies.
+ *
+ *  The repair leg is gated on an approved estimate for the card, so the walk
+ *  seeds one first — the gate is not what these tests vary, and its refusals
+ *  are covered by `inspection-findings.test.ts`. */
 async function driveToQc(jobId: string, driver: string): Promise<void> {
+  await asOrg(async (tx) => {
+    await tx.execute(sql`
+      insert into estimates (id, org_id, branch_id, code, job_card_id, customer_name, vehicle_label, total_halalas, status, submitted_by)
+      values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, ${'EST-' + jobId.slice(-6)}, ${jobId}, 'QC Fixture', 'Toyota Camry', 100000, 'approved', ${SEED.systemUserId})
+    `)
+  })
   for (const stage of ['inspection', 'estimate', 'repair', 'qc'] as const) {
     const response = await post(`/jobs/${jobId}/transition`, driver, { to: stage })
     expect(response.statusCode, `${stage}: ${response.body}`).toBe(200)

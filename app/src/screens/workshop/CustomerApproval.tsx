@@ -350,7 +350,7 @@ function SignedView({ estimate, result }: { estimate: PublicEstimate; result: Pu
           </span>
           <p className="font-display text-xl font-bold text-heading">{title}</p>
           <p className="text-[13px] leading-relaxed text-muted">{description}</p>
-          <div className="mt-2 grid w-full grid-cols-2 gap-3 text-left">
+          <div className="mt-2 grid w-full grid-cols-2 gap-3 text-start">
             <Stat label={t('Estimate')} value={estimate.estimate.code} />
             <Stat label={t('Vehicle')} value={estimate.vehicle.label} />
             <Stat label={t('Total')} value={<Money sar={estimate.estimate.totalHalalas / 100} />} />

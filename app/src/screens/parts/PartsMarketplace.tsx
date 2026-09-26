@@ -57,7 +57,7 @@ export function PartsMarketplace() {
               }
             />
             <MobileCardRow label={t('Price')}><Money sar={listing.price} /></MobileCardRow>
-            <MobileCardRow label={t('Rating')} value={<span className="text-amber-500">{renderStars(listing.rating)} {listing.rating}</span>} />
+            <MobileCardRow label={t('Rating')} value={<span className="text-[color:var(--amber-text)]">{renderStars(listing.rating)} {listing.rating}</span>} />
             <MobileCardRow label={t('Delivery')} value={t(`${listing.deliveryDays} days`)} />
             <MobileCardRow label={t('Min Order')} value={String(listing.minOrder)} />
           </MobileCard>
@@ -93,7 +93,7 @@ export function PartsMarketplace() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted">{t('Rating')}</span>
-                <span className="text-amber-500">{renderStars(listing.rating)} {listing.rating}</span>
+                <span className="text-[color:var(--amber-text)]">{renderStars(listing.rating)} {listing.rating}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted">{t('Delivery')}</span>

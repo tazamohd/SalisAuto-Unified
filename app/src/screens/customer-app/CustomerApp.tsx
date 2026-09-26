@@ -773,7 +773,7 @@ export function CustomerAppProfile() {
     <>
       <div className="flex flex-col items-center gap-2 py-3">
         <Avatar name={userName} size={64} />
-        <p className="text-sm font-bold text-heading">{userName}</p>
+        <h1 className="text-sm font-bold text-heading">{userName}</h1>
         <p className="text-xs text-muted">{roleLabel}</p>
       </div>
 

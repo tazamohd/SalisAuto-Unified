@@ -414,8 +414,11 @@ export function DataTable<TRow>({
                           }
                         : undefined
                     }
+                    /* Focusable and Enter/Space-activated, but it stays a row:
+                     * role="button" would nest the row's own checkbox and
+                     * action buttons inside a button (nested-interactive) and
+                     * make aria-selected invalid. */
                     tabIndex={onRowClick ? 0 : undefined}
-                    role={onRowClick ? 'button' : undefined}
                     className={cn(
                       rowHeight,
                       'transition-colors duration-150',

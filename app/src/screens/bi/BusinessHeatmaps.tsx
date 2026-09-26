@@ -34,8 +34,10 @@ const STATUS_COLORS: Record<string, readonly [string, string]> = {
   Low: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
+/** White digits only sit on the solid fill (5.8:1); the lighter steps carry
+ *  heading-coloured digits, since white on them is 1.1–4.0:1. */
 function intensityColor(value: number): string {
-  if (value >= 75) return 'rgba(10,94,215,.8)'
+  if (value >= 75) return 'var(--salis-blue)'
   if (value >= 50) return 'rgba(10,94,215,.5)'
   if (value >= 25) return 'rgba(10,94,215,.25)'
   return 'rgba(10,94,215,.08)'
@@ -130,8 +132,8 @@ export function BusinessHeatmaps() {
                     return (
                       <td key={hour} className="p-0.5">
                         <div
-                          className="flex h-8 items-center justify-center rounded text-[10px] font-bold text-white"
-                          style={{ background: intensityColor(cell?.value ?? 0) }}
+                          className="flex h-8 items-center justify-center rounded text-[10px] font-bold"
+                          style={{ background: intensityColor(cell?.value ?? 0), color: (cell?.value ?? 0) >= 75 ? 'white' : 'var(--text-heading)' }}
                           title={`${t(day)} ${hour}: ${cell?.value ?? 0}%`}
                         >
                           {cell?.value ?? 0}

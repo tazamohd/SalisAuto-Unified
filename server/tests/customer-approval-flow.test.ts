@@ -17,27 +17,74 @@
  *  service level; this suite takes the HTTP path.
  */
 import { eq } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { memoryTransport, type MemoryTransport } from '../src/auth/otp'
-import { estimates } from '../src/db/schema'
-import { startHarness, type Harness } from './harness'
+import { customers, estimates } from '../src/db/schema'
+import { systemPrincipal, withTenant, type Tx } from '../src/db/tenant'
+import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 let transport: MemoryTransport
-let seededEstimateId: string
+/** The template the fresh estimates are cut from, read once at startup. */
+let template: { orgId: string; branchId: string | null; customerId: string; customerName: string; vehicleLabel: string; phone: string }
 
 beforeAll(async () => {
   transport = memoryTransport()
   harness = await startHarness({ otpTransport: transport })
 
-  const [row] = await harness.handle.db
-    .select({ id: estimates.id })
-    .from(estimates)
-    .where(eq(estimates.code, 'EST-0230'))
-    .limit(1)
-  if (!row) throw new Error('seeded EST-0230 not found')
-  seededEstimateId = row.id
+  /* RLS is FORCE-d, so this read has to carry the demo org's context — off
+   * the bare pool it matches nothing and the suite fails at setup. */
+  const row = await inSeedOrg(async (tx) => {
+    const [found] = await tx
+      .select({
+        orgId: estimates.orgId,
+        branchId: estimates.branchId,
+        customerId: estimates.customerId,
+        customerName: estimates.customerName,
+        vehicleLabel: estimates.vehicleLabel,
+        phone: customers.phone,
+      })
+      .from(estimates)
+      .innerJoin(customers, eq(customers.id, estimates.customerId))
+      .where(eq(estimates.code, 'EST-0230'))
+      .limit(1)
+    return found
+  })
+  if (!row?.customerId) throw new Error('seeded EST-0230 not found, or it names no customer')
+  template = { ...row, customerId: row.customerId }
 }, 120_000)
+
+function inSeedOrg<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
+  return withTenant(harness.handle.db, systemPrincipal(harness.env.PUBLIC_LEAD_ORG_ID, 'test'), fn)
+}
+
+/** A brand-new estimate in `sent`, for one test's exclusive use.
+ *
+ *  Signing flips an estimate to `approved`, and an approved estimate refuses
+ *  a fresh approval link — so a suite that shared one seeded row would pass
+ *  or fail on test order. Each test gets its own. */
+async function freshSentEstimate(): Promise<{ id: string; code: string }> {
+  const id = ulid()
+  const code = `EST-${id.slice(-10)}`
+  await inSeedOrg(async (tx) => {
+    await tx.insert(estimates).values({
+      id,
+      orgId: template.orgId,
+      branchId: template.branchId,
+      code,
+      customerId: template.customerId,
+      customerName: template.customerName,
+      vehicleLabel: template.vehicleLabel,
+      subtotalHalalas: 313_044,
+      taxHalalas: 46_956,
+      totalHalalas: 360_000,
+      status: 'sent',
+      submittedBy: SEED.systemUserId,
+    })
+  })
+  return { id, code }
+}
 
 afterAll(async () => {
   await harness?.close()
@@ -45,10 +92,11 @@ afterAll(async () => {
 
 describe('POST /estimates/:id/issue-approval-link + public sign', () => {
   it('issues a link, runs the full public flow, then refuses a second sign', async () => {
+    const estimate = await freshSentEstimate()
     const advisor = await harness.token('advisor')
     const issue = await harness.app.inject({
       method: 'POST',
-      url: `/api/v1/estimates/${encodeURIComponent(seededEstimateId)}/issue-approval-link`,
+      url: `/api/v1/estimates/${encodeURIComponent(estimate.id)}/issue-approval-link`,
       headers: { authorization: `Bearer ${advisor}` },
     })
     expect(issue.statusCode, issue.body).toBe(201)
@@ -64,9 +112,9 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
       url: `/api/v1/public/estimates/${encodeURIComponent(issued.token)}`,
     })
     expect(load.statusCode, load.body).toBe(200)
-    const estimate = load.json() as { estimate: { id: string; code: string }; customer: { phone: string } }
-    expect(estimate.estimate.code).toBe('EST-0230')
-    expect(estimate.customer.phone).toMatch(/^\+?\d/)
+    const loaded = load.json() as { estimate: { id: string; code: string }; customer: { phone: string } }
+    expect(loaded.estimate.code).toBe(estimate.code)
+    expect(loaded.customer.phone).toMatch(/^\+?\d/)
 
     /* 3. Request an OTP — the SMS transport is the in-memory one wired above,
      *    so the test can read the code off the store. */
@@ -77,7 +125,10 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     })
     expect(otpRequest.statusCode, otpRequest.body).toBe(202)
     const { challengeId, destination } = otpRequest.json() as { challengeId: string; destination: string }
-    const code = transport.codeFor(destination)
+    /* `destination` is masked — the route must not echo a full phone number to
+     * an unauthenticated caller — so the transport is keyed on the real one. */
+    expect(template.phone).toContain(destination.replace(/\D/g, ''))
+    const code = transport.codeFor(template.phone)
     expect(code).toMatch(/^\d{6}$/)
 
     /* 4. Verify the code. */
@@ -125,11 +176,21 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     const error = second.json() as { error: { code: string } }
     expect(error.error.code).toBe('link_used')
 
-    /* 7. A fresh link from the same advisor supersedes the prior one — the
-     *    prior token is now consumed and refuses with `link_used`, not 200. */
+    /* 7. Re-issuing supersedes the prior link. This runs on its own estimate:
+     *    the one above is `approved` now, and an approved estimate refuses a
+     *    fresh link — which is the product rule, not a bug to work around. */
+    const supersede = await freshSentEstimate()
+    const first = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/estimates/${encodeURIComponent(supersede.id)}/issue-approval-link`,
+      headers: { authorization: `Bearer ${advisor}` },
+    })
+    expect(first.statusCode, first.body).toBe(201)
+    const firstToken = (first.json() as { token: string }).token
+
     const issue2 = await harness.app.inject({
       method: 'POST',
-      url: `/api/v1/estimates/${encodeURIComponent(seededEstimateId)}/issue-approval-link`,
+      url: `/api/v1/estimates/${encodeURIComponent(supersede.id)}/issue-approval-link`,
       headers: { authorization: `Bearer ${advisor}` },
     })
     expect(issue2.statusCode, issue2.body).toBe(201)
@@ -142,7 +203,7 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
     /* The prior token is now consumed (the new issuance invalidated it). */
     const loadPrior = await harness.app.inject({
       method: 'GET',
-      url: `/api/v1/public/estimates/${encodeURIComponent(issued.token)}`,
+      url: `/api/v1/public/estimates/${encodeURIComponent(firstToken)}`,
     })
     expect(loadPrior.statusCode, loadPrior.body).toBe(410)
     const priorError = loadPrior.json() as { error: { code: string } }
@@ -150,10 +211,11 @@ describe('POST /estimates/:id/issue-approval-link + public sign', () => {
   })
 
   it('refuses a sign without a verified OTP challenge', async () => {
+    const estimate = await freshSentEstimate()
     const advisor = await harness.token('advisor')
     const issue = await harness.app.inject({
       method: 'POST',
-      url: `/api/v1/estimates/${encodeURIComponent(seededEstimateId)}/issue-approval-link`,
+      url: `/api/v1/estimates/${encodeURIComponent(estimate.id)}/issue-approval-link`,
       headers: { authorization: `Bearer ${advisor}` },
     })
     expect(issue.statusCode, issue.body).toBe(201)

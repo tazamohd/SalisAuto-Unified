@@ -90,8 +90,16 @@ export function WelcomePage() {
           {QUICK_ACTIONS.map((a) => (
             <Card
               key={a.label}
-              className={`flex flex-col items-center gap-3 rounded-2xl p-6 shadow-sm transition-shadow ${isLive ? 'cursor-pointer hover:shadow-md' : 'opacity-60'}`}
+              /* It navigates whether or not the API is live, so it is not
+               * dimmed as if disabled (that put its label at 4.4:1), and it
+               * is reachable and operable from the keyboard like any link. */
+              className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl p-6 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+              role="link"
+              tabIndex={0}
               onClick={() => navigate(a.route)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') navigate(a.route)
+              }}
             >
               <span className="flex rounded-xl bg-tint-blue p-3 text-salis-blue" aria-hidden>
                 <Icon name={a.icon} size={24} />

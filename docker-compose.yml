@@ -1,6 +1,96 @@
+# SALIS AUTO — the whole stack, same-origin.
+#
+# `web` serves the built SPA and proxies `/api/` to `api`, so the browser only
+# ever talks to one origin. That is why the app is built with
+# `VITE_API_URL=/api/v1`: a path, not a URL, resolved against whatever host the
+# page was served from. `app/src/data/repository.ts` handles the relative base.
+#
+# Secrets are not defaulted. `JWT_SECRET` and `POSTGRES_PASSWORD` have to come
+# from the environment (or a `.env` beside this file) — a compose file that
+# ships a working default is a compose file someone deploys unchanged.
 services:
-  salisauto:
-    build: .
+  db:
+    image: postgres:16-alpine
+    container_name: salisauto-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: salis_auto
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      TZ: UTC
+    volumes:
+      - salisauto-db:/var/lib/postgresql/data
+    healthcheck:
+      # `pg_isready` alone returns true while the init scripts are still
+      # running, which is long enough for the API's first migration to fail.
+      test: ["CMD-SHELL", "pg_isready -U postgres -d salis_auto"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - salisauto-network
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: salisauto-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      # The app role and the migration role are deliberately different: RLS is
+      # FORCE-d, and migrations must own the tables they create.
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/salis_auto
+      DATABASE_ADMIN_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/salis_auto
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      JWT_ISSUER: salis-auto
+      JWT_AUDIENCE: salis-auto-api
+      # Same-origin deploy: the browser calls the page's own host, so no
+      # cross-origin request is ever made and no origin needs allowing.
+      CORS_ORIGINS: ""
+      # Refuses to send rather than returning 200 for a message nobody got.
+      # Set to a real transport before relying on customer approval links.
+      OTP_TRANSPORT: ${OTP_TRANSPORT:-unconfigured}
+      TZ: UTC
+    networks:
+      - salisauto-network
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Baked in at build time — Vite inlines `import.meta.env` into the
+        # bundle, so this cannot be changed by restarting the container.
+        VITE_API_URL: /api/v1
+    container_name: salisauto
+    restart: unless-stopped
+    depends_on:
+      - api
     ports:
       - "3000:80"
-    restart: unless-stopped
+    environment:
+      - TZ=UTC
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - salisauto-network
+    labels:
+      com.docker.compose.project: "salisauto"
+
+networks:
+  salisauto-network:
+    driver: bridge
+
+volumes:
+  salisauto-db:

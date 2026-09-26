@@ -9,12 +9,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SignJWT } from 'jose'
 import { and, eq } from 'drizzle-orm'
+import { ulid } from 'ulid'
 import type { FastifyInstance } from 'fastify'
 import type { RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
-import { auditLog, jobCards } from '../src/db/schema'
+import { auditLog, estimates, jobCards } from '../src/db/schema'
 import type { Env } from '../src/env'
 import { resetDatabase, SEED } from './harness'
 
@@ -55,8 +56,28 @@ function post(url: string, bearer: string, body: unknown) {
 /** Walks a fresh job to `qc`, with `driver` performing the repair leg.
  *
  *  The check-in and estimate legs are not SOD activities — no signature matches
- *  them — so who performs them is irrelevant and Bob does them throughout. */
+ *  them — so who performs them is irrelevant and Bob does them throughout. The
+ *  repair leg is gated on an approved estimate, so the walk seeds one first;
+ *  the gate's own refusals are covered by `inspection-findings.test.ts`. */
 async function driveToQc(jobId: string, driver: string): Promise<void> {
+  /* The code is derived from the estimate's own id, not the job's. Seeded job
+   * ids are zero-padded and their last six characters collide, which trips
+   * `estimates_org_code_idx` the second time the walk runs. */
+  const estimateId = ulid()
+  await withAuthPlane(handle.db, async (tx) => {
+    await tx.insert(estimates).values({
+      id: estimateId,
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      code: `EST-${estimateId.slice(-10)}`,
+      jobCardId: jobId,
+      customerName: 'SOD Fixture',
+      vehicleLabel: 'Toyota Camry',
+      totalHalalas: 100000,
+      status: 'approved',
+      submittedBy: SEED.systemUserId,
+    })
+  })
   const opener = await token('manager', BOB)
   for (const stage of ['inspection', 'estimate'] as const) {
     const response = await post(`/jobs/${jobId}/transition`, opener, { to: stage })

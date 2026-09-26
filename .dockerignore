@@ -1,11 +1,37 @@
+# Both images build from this root context:
+#   Dockerfile         → the SPA, needs app/ and packages/
+#   server/Dockerfile  → the API, needs server/ and packages/
+#
+# `packages/` and `server/` are therefore NOT excluded, though they were when
+# only the SPA was built here. Installed dependencies and build output are,
+# because each image runs its own install against the lockfile.
 node_modules
 app/node_modules
 app/dist
+server/node_modules
+packages/*/node_modules
+
 .git
-*.md
 .github
 .claude
-project-control
+.codex
+.agents
+
+# Documentation and working material — none of it is served or executed.
+*.md
 docs
-server
-packages
+project-control
+audits
+chats
+sites
+legacy
+tools
+_ARCHIVE
+obsidian-starter-kit
+
+# Never bake a secret into an image layer.
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
