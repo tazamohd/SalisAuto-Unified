@@ -20,7 +20,7 @@ import { createS3MediaStore, mediaStoreFor } from '../src/storage/media'
 import { SEED, startHarness, type Harness } from './harness'
 import { startS3Mock, type S3Mock } from './provider-mocks'
 
-const ACCESS_KEY = 'AKIATESTCONTRACT0001'
+const ACCESS_KEY = 'contract-test-access-key'
 const OTHER_ORG = '01JZZZZZZZZZZZZZZZZZZZZZZ9'
 const TECH_USER = '01JS3STORAGETECHUSER00001'
 
