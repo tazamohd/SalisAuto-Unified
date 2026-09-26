@@ -16,9 +16,9 @@ This report exists to be read before anything else in the set is relied on. It i
 
 | Measure | Value |
 | --- | --- |
-| Required documents | 35 present of 35 |
-| Documents generated from source | 126 |
-| Documents authored by hand | 381 |
+| Required documents | 37 present of 37 |
+| Documents generated from source | 127 |
+| Documents authored by hand | 382 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 94 of 94 |
 | Relationships documented | 238 (88 FK-backed, 150 convention only) |
@@ -153,44 +153,17 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 33 documents are thin
+### 6 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
 | Document | Bytes |
 | --- | --- |
-| `docs/01_EXECUTIVE_STRATEGY/README.md` | 979 |
-| `docs/02_MARKET_BUSINESS_RESEARCH/README.md` | 1040 |
-| `docs/03_PRINCE2_GOVERNANCE/README.md` | 945 |
-| `docs/04_PROJECT_MANAGEMENT/README.md` | 1071 |
-| `docs/05_PLANNING/README.md` | 962 |
-| `docs/06_AGILE_DELIVERY/README.md` | 901 |
-| `docs/07_BUSINESS_ANALYSIS/README.md` | 564 |
-| `docs/08_PRODUCT/README.md` | 913 |
-| `docs/10_SCENARIOS_USE_CASES/README.md` | 669 |
-| `docs/11_PROCESS_FLOW_MODELS/README.md` | 705 |
-| `docs/12_UML_BPMN_MODELS/README.md` | 537 |
-| `docs/13_DATA_MODELING/README.md` | 672 |
-| `docs/14_SOLUTION_ARCHITECTURE/README.md` | 567 |
-| `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 531 |
-| `docs/16_SYSTEM_DESIGN/README.md` | 1157 |
+| `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/admin.md` | 886 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 796 |
 | `docs/17_API_INTEGRATION/endpoints/platform.md` | 1138 |
-| `docs/18_DATABASE/README.md` | 522 |
-| `docs/19_SECURITY/README.md` | 1032 |
-| `docs/20_UI_UX_EXPERIENCE/README.md` | 932 |
-| `docs/22_PORTALS_CHANNELS/README.md` | 917 |
-| `docs/23_BUSINESS_OPERATIONS/README.md` | 1003 |
-| `docs/24_COMMERCIAL_FINANCIAL/README.md` | 966 |
-| `docs/25_SALES_MARKETING_CUSTOMER_SUCCESS/README.md` | 984 |
-| `docs/26_LEGAL_COMPLIANCE/README.md` | 1054 |
-| `docs/27_TESTING_VALIDATION/README.md` | 989 |
-| `docs/28_ITIL_SERVICE_MANAGEMENT/README.md` | 1066 |
-| `docs/29_OPERATIONS_DEVOPS/README.md` | 1088 |
-| `docs/30_RELEASE_CERTIFICATION/README.md` | 774 |
-| `docs/31_ARCHITECTURE_DECISIONS/README.md` | 876 |
-| `docs/32_METRICS_KPI_REPORTING/README.md` | 545 |
+| `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 911 |
 
 

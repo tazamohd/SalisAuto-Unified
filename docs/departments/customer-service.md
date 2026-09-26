@@ -429,9 +429,9 @@ Feature Adoption = Modules actively used / Total modules subscribed x 100
 
 | Document                                                                                 | Relevance                         |
 |------------------------------------------------------------------------------------------|-----------------------------------|
-| [Customer Success Plan](../management/customer-success-plan.md)                          | Strategic CS framework            |
-| [Customer Retention Strategies](../knowledge-base/customer-retention-strategies.md)      | Retention playbook                |
-| [Customer App Guide](../user-documentation/customer-app-guide.md)                        | End-user documentation            |
+| [Customer Success Plan](../project-management/planning/customer-success-plan.md)                          | Strategic CS framework            |
+| [Customer Retention Strategies](../knowledge-base/library/customer-retention-strategies.md)      | Retention playbook                |
+| [Customer App Guide](../user-documentation/portals/customer-app-guide.md)                        | End-user documentation            |
 | [Training Program Overview](../training/program-overview.md)                             | Customer training curriculum      |
 | [Business Rules](../MASTER_BUSINESS_RULES.md)                                           | Support-related business rules    |
 | [RBAC Matrix](../MASTER_RBAC_MATRIX.md)                                                | Role and permission definitions   |
