@@ -50,6 +50,11 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
+import { registerAiRoutes } from './routes/ai'
+import { AutomationEngine } from './ai/automation'
+import { loadAiConfig, type AiConfig } from './ai/config'
+import { anthropicModelClient, type ModelClient } from './ai/model-client'
+import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
@@ -168,7 +173,29 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the model provider. Only the test suite passes one (a scripted
+   *  mock); otherwise the client is built from `ANTHROPIC_API_KEY`, and with
+   *  no key every model call answers 503 (docs/AI_GOVERNANCE.md §3.5). */
+  modelClient?: ModelClient
+  /** Overrides the AI configuration read from the environment. */
+  aiConfig?: AiConfig
 }
+
+/** Successful writes that are automation events (AI3), and where the event's
+ *  subject id is found: the created row's `id`, or the route's `:id`. */
+const AUTOMATION_TRIGGERS: readonly {
+  method: string
+  url: string
+  event: AutomationEvent
+  subject: 'body' | 'param'
+}[] = [
+  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
+  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
+  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
+]
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -176,6 +203,9 @@ declare module 'fastify' {
      *  test can use the same service the routes use rather than a second one
      *  built from different configuration. */
     auth: AuthModule
+    /** The automation engine, so a test or a graceful shutdown can `drain()`
+     *  the evaluations queued after responses. */
+    automation: AutomationEngine
   }
 }
 
@@ -275,8 +305,36 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
   })
 
+  const aiConfig = deps.aiConfig ?? loadAiConfig()
+  const modelClient = deps.modelClient ?? anthropicModelClient(aiConfig.apiKey)
+  const automation = new AutomationEngine(deps.db, app.log)
+  app.decorate('automation', automation)
+
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
+    /* AI3: a successful write that is an automation event is queued for
+     * evaluation after this response. Never awaited, never able to fail it. */
+    if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
+      const trigger = AUTOMATION_TRIGGERS.find(
+        (t) => t.method === request.method && t.url === request.routeOptions.url,
+      )
+      if (trigger) {
+        let subjectId: string | undefined
+        if (trigger.subject === 'param') {
+          subjectId = (request.params as { id?: string } | undefined)?.id
+        } else if (typeof payload === 'string') {
+          try {
+            /* Presented rows carry the ULID as `_id`; `id` is often the
+             * human code (`EST-0001`). */
+            const body = JSON.parse(payload) as { _id?: string; id?: string }
+            subjectId = body._id ?? body.id
+          } catch {
+            subjectId = undefined
+          }
+        }
+        if (subjectId) automation.emit(request.principal, trigger.event, subjectId)
+      }
+    }
     return payload
   })
 
@@ -421,6 +479,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
+      registerAiRoutes(api, { db: deps.db, config: aiConfig, model: modelClient, automation, root: app })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
     },
