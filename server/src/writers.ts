@@ -146,7 +146,22 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
     update: jobCardUpdate,
     async toColumns(input, _ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) value.code = jobCode()
+      if (!existing) {
+        /* A job is born at checkin / pending. The update schema already keeps
+         * `stage` and `status` out of a PATCH, because a generic write that can
+         * set them makes every gate on `/jobs/:id/transition` optional; the
+         * create schema defaults them but still accepts a value, which was the
+         * same door — a role holding only `jobcards:c` could create a job
+         * already at `delivery`, past repair and the QC approval. Refused, not
+         * stripped, so the caller learns. */
+        if (value.stage !== undefined && value.stage !== 'checkin') {
+          throw badRequest('A job card starts at checkin; later stages are reached by transition.', 'stage')
+        }
+        if (value.status !== undefined && value.status !== 'pending') {
+          throw badRequest('A job card starts pending; its status moves with its work.', 'status')
+        }
+        value.code = jobCode()
+      }
       return value
     },
   },
