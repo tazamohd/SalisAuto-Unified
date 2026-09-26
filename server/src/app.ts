@@ -52,6 +52,9 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
+/* ── BLK-013 pack P: settings ── */
+import { registerOrgSettingsRoutes } from './routes/org-settings'
+/* ── end pack P ── */
 import { bearerToken, createVerifier } from './security/principal'
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
@@ -444,6 +447,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      /* ── BLK-013 pack P: settings ── */
+      registerOrgSettingsRoutes(api, { db: deps.db })
+      /* ── end pack P ── */
     },
     { prefix: '/api/v1' },
   )

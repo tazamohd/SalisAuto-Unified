@@ -2226,3 +2226,34 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+/* ── BLK-013 pack P: settings ── */
+/** Organization and branch settings (drizzle/0035_org_settings.sql). One
+ *  org-level row (`branchId` null) and at most one live override per branch —
+ *  both enforced by partial unique indexes declared in the SQL only, because
+ *  they are partial on `deleted_at`. Every value column is nullable: null on
+ *  the org row is "not configured", null on a branch row is "inherit". The
+ *  legal-entity fields (invoice text, locale, display prefixes) are org-only,
+ *  held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment
+ *  configuration, `routes/organization.ts`) and no status column (no
+ *  lifecycle). Written only by `routes/org-settings.ts`, never the generic
+ *  router — see that file's header for why. */
+export const orgSettings = pgTable('org_settings', {
+  ...tenant,
+  contactPhone: varchar('contact_phone', { length: 24 }),
+  businessHours: jsonb('business_hours').$type<
+    { day: number; closed: boolean; opensAt: string | null; closesAt: string | null }[] | null
+  >(),
+  notifyEmail: boolean('notify_email'),
+  notifySms: boolean('notify_sms'),
+  invoiceTerms: text('invoice_terms'),
+  invoiceTermsAr: text('invoice_terms_ar'),
+  invoiceFooter: text('invoice_footer'),
+  invoiceFooterAr: text('invoice_footer_ar'),
+  defaultLanguage: varchar('default_language', { length: 2 }),
+  timezone: varchar('timezone', { length: 64 }),
+  calendar: varchar('calendar', { length: 20 }),
+  /** Display labels only — never read by `document_sequences` or any code. */
+  displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
+})
+/* ── end pack P ── */
