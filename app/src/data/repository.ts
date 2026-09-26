@@ -13,6 +13,20 @@
  *  back.
  */
 import * as T from './generated/tables'
+import type {
+  CalibrationEquipmentRow,
+  CalibrationRecordRow,
+  CalibrationStatus,
+  ComplianceObligationRow,
+  ComplianceSummary,
+  ContractRow,
+  ContractsSummary,
+  NonconformityRow,
+  QualitySummary,
+  SafetyIncidentRow,
+  SafetySummary,
+  WasteDisposalRow,
+} from './compliance-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -955,6 +969,14 @@ export interface Repository {
   diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
   diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
   diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
+  /* Compliance registers (BLK-013 wave 2, pack AF) — `./compliance-types`. */
+  complianceObligations: Collection<ComplianceObligationRow>
+  qualityNonconformities: Collection<NonconformityRow>
+  wasteDisposals: Collection<WasteDisposalRow>
+  safetyIncidents: Collection<SafetyIncidentRow>
+  calibrationEquipment: Collection<CalibrationEquipmentRow>
+  calibrationRecords: Collection<CalibrationRecordRow>
+  contracts: Collection<ContractRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1031,6 +1053,13 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   diagParts: 'diagnostics/parts',
   diagLabour: 'diagnostics/labour',
   diagCopies: 'diagnostics/copies',
+  complianceObligations: 'compliance/obligations',
+  qualityNonconformities: 'quality/nonconformities',
+  wasteDisposals: 'environment/waste-disposals',
+  safetyIncidents: 'safety/incidents',
+  calibrationEquipment: 'quality/calibration/equipment',
+  calibrationRecords: 'quality/calibration/records',
+  contracts: 'contracts',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1468,6 +1497,21 @@ export const mockRepository: Repository = {
   diagParts: fixture(T.DIAG_PARTS),
   diagLabour: fixture(T.DIAG_LABOUR),
   diagCopies: fixture(T.DIAG_COPIES),
+  /* No design fixture — the compliance registers are new (BLK-013 wave 2,
+   * pack AF) and the server seeds none of them, because every row is a record
+   * a person makes and a seeded one would be an invented compliance history.
+   * Empty, for the reason `notifications` is: `tests/repository-swap.test.ts`
+   * compares these with the live rows. The generic create/update genuinely
+   * works against them in a demo build (session-local), which is what the
+   * component tests exercise; the derived flags and the summaries need the
+   * server, and the screens say so rather than computing them here. */
+  complianceObligations: fixture<ComplianceObligationRow>([]),
+  qualityNonconformities: fixture<NonconformityRow>([]),
+  wasteDisposals: fixture<WasteDisposalRow>([]),
+  safetyIncidents: fixture<SafetyIncidentRow>([]),
+  calibrationEquipment: fixture<CalibrationEquipmentRow>([]),
+  calibrationRecords: fixture<CalibrationRecordRow>([]),
+  contracts: fixture<ContractRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -2967,6 +3011,50 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
 /** Null on the fixtures, with no mock: a configured value with no organization
  *  behind it is the invented business value this seam exists to refuse. */
 export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
+
+/* ---------------------------------------------- compliance reports (AF) */
+
+/** The compliance registers' server-side aggregates (BLK-013 wave 2, pack AF),
+ *  one per permission module: `compliance`, `quality`, `safety` and
+ *  `accounting`. Every figure is a count or a sum over every record in scope,
+ *  and "overdue", "next due" and "expiring" are derived from recorded dates on
+ *  the server — so a screen shows these, never a tally of the page it holds. */
+export interface ComplianceReportsApi {
+  complianceSummary(): Promise<ComplianceSummary>
+  qualitySummary(): Promise<QualitySummary>
+  calibrationStatus(): Promise<CalibrationStatus>
+  safetySummary(): Promise<SafetySummary>
+  contractsSummary(): Promise<ContractsSummary>
+}
+
+export function createComplianceReportsApi(baseUrl: string): ComplianceReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async complianceSummary() {
+      return request<ComplianceSummary>(`${root}/compliance/summary`)
+    },
+    async qualitySummary() {
+      return request<QualitySummary>(`${root}/quality/summary`)
+    },
+    async calibrationStatus() {
+      return request<CalibrationStatus>(`${root}/quality/calibration/status`)
+    },
+    async safetySummary() {
+      return request<SafetySummary>(`${root}/safety/summary`)
+    },
+    async contractsSummary() {
+      return request<ContractsSummary>(`${root}/contracts/summary`)
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: an overdue count or a next calibration
+ *  date computed from a demo build's session rows would be presented as the
+ *  organization's compliance position, which is the fabrication this seam
+ *  refuses. The screens show the register and say the totals need the server. */
+export const complianceReports: ComplianceReportsApi | null = API_URL
+  ? createComplianceReportsApi(API_URL)
+  : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
