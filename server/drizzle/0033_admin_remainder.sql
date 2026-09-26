@@ -377,44 +377,152 @@ CREATE INDEX IF NOT EXISTS "sales_playbook_entries_org_idx" ON "sales_playbook_e
 
 --> statement-breakpoint
 -- ─── RLS: the same set on all six tables ────────────────────────────────────
-DO $$
-DECLARE
-  t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY[
-    'document_templates',
-    'documents',
-    'franchise_units',
-    'workshop_tools',
-    'workshop_tool_checkouts',
-    'sales_playbook_entries'
-  ] LOOP
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
-    EXECUTE format('DROP POLICY IF EXISTS p_tenant ON %I', t);
-    EXECUTE format($p$CREATE POLICY p_tenant ON %I AS PERMISSIVE FOR ALL
-      USING (app_scope() = 'platform' OR org_id = app_org())
-      WITH CHECK (app_scope() = 'platform' OR org_id = app_org())$p$, t);
-    EXECUTE format('DROP POLICY IF EXISTS r_branch ON %I', t);
-    EXECUTE format($p$CREATE POLICY r_branch ON %I AS RESTRICTIVE FOR ALL
-      USING (
-        app_scope() NOT IN ('branch','own','self','assigned','external')
-        OR branch_id IS NULL
-        OR branch_id = app_branch()
-      )
-      WITH CHECK (
-        app_scope() NOT IN ('branch','own','self','assigned','external')
-        OR branch_id IS NULL
-        OR branch_id = app_branch()
-      )$p$, t);
-    -- Deny-by-default for the `self` scope (0014's discipline): none of these
-    -- is a customer's own record, so there is no predicate to narrow by.
-    EXECUTE format('DROP POLICY IF EXISTS r_self ON %I', t);
-    EXECUTE format($p$CREATE POLICY r_self ON %I AS RESTRICTIVE FOR ALL
-      USING (app_scope() <> 'self')
-      WITH CHECK (app_scope() <> 'self')$p$, t);
-  END LOOP;
-END $$;
+-- Written out per table rather than generated in a DO loop, so each table's
+-- policies are readable here and visible to the docs extractor.
+-- None is a customer's own record, so `self` is denied outright (0014).
+ALTER TABLE "document_templates" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "document_templates" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "document_templates" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "document_templates" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "document_templates" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+ALTER TABLE "documents" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "documents" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "documents" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "documents" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "documents" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+ALTER TABLE "franchise_units" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "franchise_units" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "franchise_units" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "franchise_units" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "franchise_units" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+ALTER TABLE "workshop_tools" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "workshop_tools" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "workshop_tools" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "workshop_tools" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "workshop_tools" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+ALTER TABLE "workshop_tool_checkouts" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "workshop_tool_checkouts" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "workshop_tool_checkouts" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "workshop_tool_checkouts" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "workshop_tool_checkouts" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+ALTER TABLE "sales_playbook_entries" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "sales_playbook_entries" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "sales_playbook_entries" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "sales_playbook_entries" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "sales_playbook_entries" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
 --> statement-breakpoint
 -- Version bump on every table a row of which can be updated. The checkout log
 -- gets none: it cannot be updated at all.

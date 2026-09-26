@@ -101,6 +101,10 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 **State set only** — states: `draft`, `unpaid`, `partial`, `paid`, `overdue`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `paymentTokenStatus` (payment-token)
+
+**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -116,7 +120,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **17 of 25 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`invoiceStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **2 lifecycles (`invoiceStatus`, `paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

@@ -23,6 +23,10 @@ erDiagram
     varchar vat_number
     varchar plan
     varchar status
+    varchar default_language
+    varchar timezone
+    varchar calendar
+    varchar number_format
   }
   branches {
     varchar id PK

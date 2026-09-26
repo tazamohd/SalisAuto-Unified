@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations.
+PostgreSQL, accessed through Drizzle ORM. 121 tables, 2080 columns, 34 migrations.
 
 ## Migrations
 
@@ -45,24 +45,29 @@ PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations
 | `server/drizzle/0026_training_lms.sql` | — |
 | `server/drizzle/0027_money_and_quantity_invariants.sql` | — |
 | `server/drizzle/0028_dashboard_widget_prefs.sql` | — |
+| `server/drizzle/0029_workshop_ops_a.sql` | — |
+| `server/drizzle/0030_workshop_ops_b.sql` | — |
+| `server/drizzle/0031_crm_loyalty.sql` | — |
+| `server/drizzle/0032_customer_app.sql` | — |
+| `server/drizzle/0033_admin_remainder.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 81 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 81 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 117 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 117 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 11 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 81 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 117 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 78 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 36 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 114 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 42 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **79 of 214** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 135 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **115 of 316** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 201 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -169,3 +174,51 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+| `payment_tokens` | `payment_tokens_org_ref_idx` | yes | orgId, provider, tokenRef |
+| `payment_tokens` | `payment_tokens_customer_idx` | no | orgId, customerId, status |
+| `customer_notifications` | `customer_notifications_inbox_idx` | no | orgId, customerId, readAt, createdAt |
+| `backup_drill_results` | `backup_drill_results_org_idx` | no | orgId, drilledAt |
+| `loyalty_settings` | `loyalty_settings_org_idx` | yes | orgId |
+| `loyalty_tiers` | `loyalty_tiers_org_threshold_idx` | yes | orgId, minLifetimePoints |
+| `loyalty_entries` | `loyalty_entries_customer_idx` | no | orgId, customerId, createdAt |
+| `referral_codes` | `referral_codes_org_code_idx` | yes | orgId, code |
+| `referrals` | `referrals_org_status_idx` | no | orgId, status |
+| `marketing_automation_rules` | `marketing_automation_rules_org_idx` | no | orgId, enabled |
+| `marketing_automation_runs` | `marketing_automation_runs_rule_idx` | no | orgId, ruleId, createdAt |
+| `appointment_reminders` | `appointment_reminders_org_status_idx` | no | orgId, status, sendAt |
+| `chat_threads` | `chat_threads_org_idx` | no | orgId, status, lastMessageAt |
+| `chat_messages` | `chat_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `vin_decodes` | `vin_decodes_org_idx` | no | orgId, branchId, createdAt |
+| `tow_providers` | `tow_providers_org_idx` | no | orgId, branchId, status |
+| `tow_trucks` | `tow_trucks_provider_idx` | no | orgId, providerId |
+| `tow_trucks` | `tow_trucks_org_plate_idx` | yes | orgId, plate |
+| `tow_requests` | `tow_requests_org_code_idx` | yes | orgId, code |
+| `tow_requests` | `tow_requests_org_idx` | no | orgId, branchId, status |
+| `estimate_videos` | `estimate_videos_estimate_idx` | no | orgId, estimateId |
+| `document_templates` | `document_templates_org_kind_locale_name_idx` | yes | orgId, kind, locale, name |
+| `document_templates` | `document_templates_org_idx` | no | orgId, kind, status |
+| `documents` | `documents_org_idx` | no | orgId, branchId, category |
+| `documents` | `documents_entity_idx` | no | orgId, entityType, entityId |
+| `franchise_units` | `franchise_units_org_code_idx` | yes | orgId, code |
+| `franchise_units` | `franchise_units_org_branch_idx` | yes | orgId, branchId |
+| `workshop_tools` | `workshop_tools_org_code_idx` | yes | orgId, code |
+| `workshop_tools` | `workshop_tools_org_idx` | no | orgId, branchId, status |
+| `workshop_tool_checkouts` | `workshop_tool_checkouts_tool_idx` | no | orgId, toolId, recordedAt |
+| `sales_playbook_entries` | `sales_playbook_entries_org_idx` | no | orgId, locale, position |
+| `service_bays` | `service_bays_org_code_idx` | yes | orgId, code |
+| `service_bays` | `service_bays_org_idx` | no | orgId, branchId, status |
+| `workshop_photos` | `workshop_photos_job_idx` | no | orgId, jobCardId |
+| `workshop_photos` | `workshop_photos_walkaround_idx` | no | orgId, walkaroundId |
+| `checklist_templates` | `checklist_templates_org_idx` | no | orgId, branchId, active |
+| `vehicle_checklists` | `vehicle_checklists_org_idx` | no | orgId, branchId, status |
+| `vehicle_checklists` | `vehicle_checklists_job_idx` | no | orgId, jobCardId |
+| `vehicle_walkarounds` | `vehicle_walkarounds_org_idx` | no | orgId, branchId, createdAt |
+| `vehicle_walkarounds` | `vehicle_walkarounds_job_idx` | no | orgId, jobCardId |
+| `tyre_sets` | `tyre_sets_vehicle_idx` | no | orgId, vehicleId |
+| `tyres` | `tyres_set_idx` | no | orgId, tyreSetId |
+| `tyre_measurements` | `tyre_measurements_tyre_idx` | no | orgId, tyreId, measuredAt |
+| `storage_slots` | `storage_slots_org_code_idx` | yes | orgId, code |
+| `storage_slots` | `storage_slots_org_idx` | no | orgId, branchId, status |
+| `stored_items` | `stored_items_slot_idx` | no | orgId, slotId, status |
+| `loaner_vehicles` | `loaner_vehicles_org_plate_idx` | yes | orgId, plate |
+| `loaner_agreements` | `loaner_agreements_loaner_idx` | no | orgId, loanerId, status |

@@ -25,6 +25,7 @@ erDiagram
     integer reorder_level
     boolean backorderable
     varchar zone_code
+    boolean customer_visible
   }
   inventory_movements {
     varchar id PK

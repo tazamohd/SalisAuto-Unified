@@ -10,18 +10,24 @@
 
 # API — settings
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 10 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 16 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| PUT | `/api/v1/crm/loyalty/settings` | settings:e | token | — | — | 3 | `server/src/routes/loyalty.ts` |
 | GET | `/api/v1/integrations` | settings:v | token | `integrations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id` | settings:v | token | `integrations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/:id/history` | settings:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/integrations/export` | settings:x | token | `integrations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/integrations/oem-tools` | settings:v | token | `oemTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/integrations/oem-subscriptions` | settings:c | token | — | — | 1 | `server/src/routes/oem-subscriptions.ts` |
+| PATCH | `/api/v1/integrations/oem-subscriptions/:id` | settings:e | token | — | — | — | `server/src/routes/oem-subscriptions.ts` |
+| GET | `/api/v1/integrations/oem-subscriptions/summary` | settings:v | token | — | — | 1 | `server/src/routes/oem-subscriptions.ts` |
+| GET | `/api/v1/integrations/oem-tools` | settings:v | token | `oemTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | token | `oemTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | token | `oemTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/organization/locale` | settings:v | token | — | — | 1 | `server/src/routes/org-locale.ts` |
+| PATCH | `/api/v1/organization/locale` | settings:e | token | — | — | 1 | `server/src/routes/org-locale.ts` |
 | GET | `/api/v1/subscription` | settings:v | token | — | — | 1 | `server/src/routes/subscription.ts` |
 | POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 1 | `server/src/routes/subscription.ts` |
 

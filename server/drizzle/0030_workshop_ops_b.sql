@@ -221,27 +221,140 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 
 -- ── RLS for the five new tables ────────────────────────────────────────────
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['vin_decodes','tow_providers','tow_trucks','tow_requests','estimate_videos'] LOOP
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
-    EXECUTE format(
-      'CREATE POLICY p_tenant ON %I AS PERMISSIVE FOR ALL '
-      'USING (app_scope() = ''platform'' OR org_id = app_org()) '
-      'WITH CHECK (app_scope() = ''platform'' OR org_id = app_org())', t);
-    EXECUTE format(
-      'CREATE POLICY r_branch ON %I AS RESTRICTIVE FOR ALL '
-      'USING (app_scope() NOT IN (''branch'',''own'',''self'',''assigned'',''external'') OR branch_id IS NULL OR branch_id = app_branch()) '
-      'WITH CHECK (app_scope() NOT IN (''branch'',''own'',''self'',''assigned'',''external'') OR branch_id IS NULL OR branch_id = app_branch())', t);
-    -- Deny-by-default for the customer `self` scope: no portal screen reads
-    -- these, so there is no self predicate to write.
-    EXECUTE format(
-      'CREATE POLICY r_self ON %I AS RESTRICTIVE FOR ALL '
-      'USING (app_scope() <> ''self'') WITH CHECK (app_scope() <> ''self'')', t);
-    EXECUTE format(
-      'CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION bump_version()',
-      t || '_bump_version', t);
-  END LOOP;
-END $$;
+-- Written out per table rather than generated in a DO loop, so each table's
+-- policies are readable here and visible to the docs extractor.
+-- Customer `self` scope is denied outright: no portal screen reads these.
+ALTER TABLE "vin_decodes" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "vin_decodes" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "vin_decodes" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "vin_decodes" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "vin_decodes" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER vin_decodes_bump_version BEFORE UPDATE ON "vin_decodes"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+ALTER TABLE "tow_providers" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "tow_providers" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "tow_providers" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "tow_providers" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "tow_providers" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER tow_providers_bump_version BEFORE UPDATE ON "tow_providers"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+ALTER TABLE "tow_trucks" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "tow_trucks" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "tow_trucks" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "tow_trucks" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "tow_trucks" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER tow_trucks_bump_version BEFORE UPDATE ON "tow_trucks"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+ALTER TABLE "tow_requests" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "tow_requests" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "tow_requests" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "tow_requests" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "tow_requests" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER tow_requests_bump_version BEFORE UPDATE ON "tow_requests"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+ALTER TABLE "estimate_videos" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "estimate_videos" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "estimate_videos" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "estimate_videos" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "estimate_videos" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER estimate_videos_bump_version BEFORE UPDATE ON "estimate_videos"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();

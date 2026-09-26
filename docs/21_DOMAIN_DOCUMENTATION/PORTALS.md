@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 0 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 15 screens, 4 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -48,7 +48,12 @@ _No entity is owned exclusively by this domain._
 
 ## API surface
 
-_No API endpoints. This domain is presentation-only._
+| Method | Path | Permission | Kind | Idempotent | Tests |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | **0** |
+| GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -62,6 +67,10 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-CustomerApp.Marketplace | `/customer-app/marketplace` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Notifications | `/customer-app/notifications` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
+| D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | — | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
@@ -76,7 +85,9 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **2 of 11 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 4 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
@@ -84,7 +95,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | — |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |
