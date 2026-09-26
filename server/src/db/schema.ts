@@ -2081,6 +2081,12 @@ export const oemTools = pgTable('oem_tools', {
    *  the label beside the date means "no expiry" renders as the product wrote
    *  it rather than as an empty cell. */
   expiresLabel: varchar('expires_label', { length: 32 }),
+  /* BLK-013 wave 2, pack AC (drizzle/0034): the licence facts OEM Software
+   * Subscriptions shows, read off the subscription by a person. Null means not
+   * recorded — never zero seats or a free licence. */
+  seats: integer('seats'),
+  seatsInUse: integer('seats_in_use'),
+  annualCostHalalas: money('annual_cost_halalas'),
 })
 
 export const integrations = pgTable('integrations', {
@@ -2368,6 +2374,107 @@ export const purchaseOrderRelations = relations(purchaseOrders, ({ many }) => ({
 export const customerRelations = relations(customers, ({ many }) => ({
   vehicles: many(vehicles),
 }))
+
+/* ------------------------------------- workshop service operations (AC) */
+
+/** The workshop's own register of service bays (BLK-013 wave 2, pack AC,
+ *  drizzle/0034). `code` is the label appointments book the bay by
+ *  (`appointments.bay`), matched exactly; a bay only appointments name still
+ *  shows on the board, marked unregistered. Gated on `appointments`. */
+export const serviceBays = pgTable(
+  'service_bays',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 120 }),
+    /** `active` · `out_of_service` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('service_bays_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** A rota entry a manager records: one employee, one date, wall-clock start
+ *  and end minutes (the appointments convention, so no time zone is assumed).
+ *  The employee reference is composite in 0034 — same-tenant by construction.
+ *  Gated on `hr`. */
+export const staffShifts = pgTable(
+  'staff_shifts',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    /** Read from the employee, never posted. */
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    shiftDate: date('shift_date').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    endMinute: integer('end_minute').notNull(),
+    assignment: varchar('assignment', { length: 120 }),
+    notes: text('notes'),
+    /** `planned` · `published` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('planned'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byDate: index('staff_shifts_org_date_idx').on(t.orgId, t.branchId, t.shiftDate),
+    byEmployee: index('staff_shifts_employee_idx').on(t.orgId, t.employeeId, t.shiftDate),
+  }),
+)
+
+/** A performance review of one employee over one period. `draft → submitted →
+ *  acknowledged`; `submittedAt` / `acknowledgedAt` come from the transition and
+ *  the reviewer from the principal. `ratingMax` captures the organization's
+ *  scale (D-102) at the time the rating was given. Gated on `hr`. */
+export const performanceReviews = pgTable(
+  'performance_reviews',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    reviewerId: varchar('reviewer_id', { length: ULID_LENGTH }),
+    reviewerName: varchar('reviewer_name', { length: 200 }),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    rating: integer('rating'),
+    ratingMax: integer('rating_max'),
+    strengths: text('strengths'),
+    improvements: text('improvements'),
+    goals: text('goals'),
+    employeeComment: text('employee_comment'),
+    /** `draft` · `submitted` · `acknowledged`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('performance_reviews_org_code_idx').on(t.orgId, t.code),
+    byEmployee: index('performance_reviews_employee_idx').on(t.orgId, t.employeeId, t.periodEnd),
+  }),
+)
+
+/** One reminder the messaging transport accepted for one appointment. Nothing
+ *  is written when the transport refuses, so a row here is never a message
+ *  that did not go out; `mock` marks one the development transport accepted
+ *  without calling any provider. The recipient is stored masked. Gated on
+ *  `appointments`. */
+export const appointmentReminders = pgTable(
+  'appointment_reminders',
+  {
+    ...tenant,
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).notNull(),
+    /** `sms` · `whatsapp`. */
+    channel: varchar('channel', { length: 16 }).notNull(),
+    recipientMasked: varchar('recipient_masked', { length: 32 }).notNull(),
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }).notNull(),
+    dispatchedBy: varchar('dispatched_by', { length: ULID_LENGTH }),
+    mock: boolean('mock').notNull().default(false),
+  },
+  (t) => ({
+    byAppointment: index('appointment_reminders_appointment_idx').on(t.orgId, t.appointmentId),
+  }),
+)
 
 /** Every tenant-owned table, in the order RLS is applied to them. Kept beside
  *  the definitions so a new table cannot be added without deciding whether it

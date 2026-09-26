@@ -169,6 +169,36 @@ export const ORG_SETTINGS = {
     decision: 'D-071',
     description: 'The most of each waste type the permit allows to be disposed of per calendar month.',
   },
+  // BLK-013 wave 2 — pack AC
+  /** How many days before an appointment its reminder falls due. Appointment
+   *  Reminders marks an upcoming booking "due" once today is within this many
+   *  days of it; unset, bookings are listed with no due state and the screen
+   *  names the decision. Governed by `settings` (owner, manager) because it is
+   *  customer-contact policy; the reminders endpoint echoes it to the front
+   *  desk that works the queue. */
+  'appointments.reminderLeadDays': {
+    schema: z.number().int().min(0).max(30),
+    module: 'settings',
+    decision: 'D-100',
+    description: 'Days before an appointment that its reminder falls due (0 = on the day).',
+  },
+  /** How many days before an OEM subscription's recorded expiry it counts as
+   *  expiring soon. Unset, OEM Software Subscriptions shows expired and active
+   *  only. */
+  'oem.renewalNoticeDays': {
+    schema: z.number().int().min(1).max(365),
+    module: 'settings',
+    decision: 'D-101',
+    description: 'Days before an OEM subscription’s expiry that it counts as expiring soon.',
+  },
+  /** The top of the performance-review rating scale (5 = ratings 1–5). Unset,
+   *  a review carries no rating at all rather than one on an assumed scale. */
+  'hr.performanceRatingMax': {
+    schema: z.number().int().min(2).max(100),
+    module: 'hr',
+    decision: 'D-102',
+    description: 'The highest rating on the performance-review scale; ratings run from 1 to it.',
+  },
 } as const satisfies Record<string, OrgSettingDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */
