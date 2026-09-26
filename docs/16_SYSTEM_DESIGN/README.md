@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # System design
@@ -14,20 +15,45 @@ High- and low-level design of each cross-cutting mechanism.
 
 ## In this section
 
-| Document | Kind |
-| --- | --- |
-| [`DATA_ACCESS_DESIGN.md`](DATA_ACCESS_DESIGN.md) | generated |
-| [`FRONTEND_DESIGN.md`](FRONTEND_DESIGN.md) | generated |
-| [`MONEY_AND_RULES_DESIGN.md`](MONEY_AND_RULES_DESIGN.md) | generated |
-| [`REQUEST_PIPELINE_DESIGN.md`](REQUEST_PIPELINE_DESIGN.md) | generated |
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`DATA_ACCESS_DESIGN.md`](DATA_ACCESS_DESIGN.md) | Data access design | generated |
+| [`FRONTEND_DESIGN.md`](FRONTEND_DESIGN.md) | Frontend design | generated |
+| [`MONEY_AND_RULES_DESIGN.md`](MONEY_AND_RULES_DESIGN.md) | Money and business-rule design | generated |
+| [`REQUEST_PIPELINE_DESIGN.md`](REQUEST_PIPELINE_DESIGN.md) | Request pipeline design | generated |
 
-## Related material not yet migrated
+## Canonical registers
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/system/architecture/` | Frontend, backend, auth, data-flow and database design |
-| `docs/system/coding-standards.md` | Coding standards |
+The documents here are views; these are the sources. When a number disagrees, the register wins.
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+- [`project-control/API_REGISTRY.json`](../../project-control/API_REGISTRY.json)
+- [`project-control/SECURITY_REGISTRY.json`](../../project-control/SECURITY_REGISTRY.json)
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Pre-existing material destined for this section
+
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/developer/codebase-tour.md`](../developer/codebase-tour.md) | SALIS AUTO -- Codebase Tour | `KEEP` |
+| [`docs/developer/contributing-guide.md`](../developer/contributing-guide.md) | SALIS AUTO -- Contributing Guide | `KEEP` |
+| [`docs/developer/debugging-guide.md`](../developer/debugging-guide.md) | SALIS AUTO -- Debugging Guide | `KEEP` |
+| [`docs/developer/local-development.md`](../developer/local-development.md) | SALIS AUTO -- Local Development Guide | `KEEP` |
+| [`docs/developer/onboarding-guide.md`](../developer/onboarding-guide.md) | SALIS AUTO -- New Developer Onboarding Guide | `KEEP` |
+| [`docs/developer/release-process.md`](../developer/release-process.md) | SALIS AUTO -- Release Process | `KEEP` |
+| [`docs/development.md`](../development.md) | SALIS AUTO — Development Guide | `MERGE` |
+| [`docs/ERROR_HANDLING.md`](../ERROR_HANDLING.md) | Error Handling | `MOVE` |
+| [`docs/FILES_STORAGE.md`](../FILES_STORAGE.md) | Files and Storage | `MOVE` |
+| [`docs/NOTIFICATIONS.md`](../NOTIFICATIONS.md) | Notifications and Message Delivery | `MOVE` |
+| [`docs/system/architecture/auth-architecture.md`](../system/architecture/auth-architecture.md) | Auth Architecture | `MOVE` |
+| [`docs/system/architecture/backend-architecture.md`](../system/architecture/backend-architecture.md) | Backend Architecture | `MOVE` |
+| [`docs/system/architecture/data-flow.md`](../system/architecture/data-flow.md) | Data Flow | `MOVE` |
+| [`docs/system/architecture/frontend-architecture.md`](../system/architecture/frontend-architecture.md) | Frontend Architecture | `MOVE` |
+| [`docs/system/architecture/supplier-tenancy-design.md`](../system/architecture/supplier-tenancy-design.md) | External-Partner Tenancy Design (Supplier, Fleet, Insurance) | `MOVE` |
+| [`docs/system/coding-standards.md`](../system/coding-standards.md) | SALIS AUTO -- Coding Standards | `MOVE` |
+
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
+
+## Around this section
+
+- Previous: [C4 architecture diagrams](../15_C4_ARCHITECTURE_DIAGRAMS/README.md)
+- Next: [API and integration](../17_API_INTEGRATION/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)
