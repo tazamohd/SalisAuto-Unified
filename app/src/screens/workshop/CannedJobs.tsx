@@ -169,6 +169,11 @@ export function CannedJobs() {
                     {t('Inactive')}
                   </Badge>
                 )}
+                {job.active && job.customerVisible ? (
+                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+                    {t('In customer app')}
+                  </Badge>
+                ) : null}
               </div>
               <Money sar={job.priceHalalas / 100} className="text-lg font-extrabold text-heading" />
               <p className="text-[11px] text-muted">
@@ -188,6 +193,20 @@ export function CannedJobs() {
                     <Icon name={job.active ? 'EyeOff' : 'Eye'} size={12} />
                     {t(job.active ? 'Retire' : 'Reactivate')}
                   </Button>
+                  {/* BLK-013 wave 2, pack AG: offering a package in the
+                    * customer app is the workshop's own decision per package;
+                    * unpublished is the default and RLS hides it from customers. */}
+                  {job.active ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-pressed={Boolean(job.customerVisible)}
+                      onClick={() => void togglePublished(job, toast, t, invalidate)}
+                    >
+                      <Icon name="ShoppingBag" size={12} />
+                      {t(job.customerVisible ? 'Hide from customer app' : 'Offer in customer app')}
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
             </Card>
@@ -196,6 +215,28 @@ export function CannedJobs() {
       )}
     </div>
   )
+}
+
+async function togglePublished(
+  job: CannedJob,
+  toast: ReturnType<typeof useToast>,
+  t: (key: string) => string,
+  onDone: () => void
+) {
+  try {
+    await updateCannedJob(job._id!, { customerVisible: !job.customerVisible })
+    toast.show({
+      title: t(job.customerVisible ? 'Package hidden from the customer app' : 'Package offered in the customer app'),
+      description: job.name,
+    })
+    onDone()
+  } catch (cause) {
+    toast.show({
+      title: t('Could not update'),
+      description: cause instanceof RepositoryError ? cause.message : t('Something went wrong. Nothing was saved.'),
+      error: true,
+    })
+  }
 }
 
 async function toggleActive(

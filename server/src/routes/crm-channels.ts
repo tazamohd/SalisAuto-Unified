@@ -820,7 +820,26 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
       const found = await rows<RuleRow>(tx, sql`${RULE_SELECT(sql``)} order by r.created_at desc, r.id desc limit 200`)
       const interval = await readOrgSetting(tx, principal.orgId, 'portal.serviceIntervalDays')
       const lapse = await readOrgSetting(tx, principal.orgId, 'crm.lapsedCustomerDays')
+      /* Over every rule and every message, not the rows listed above. */
+      const [totals] = await rows<{ rules: number; active: number; delivered: number; queued: number; dispatched: number; failed: number }>(
+        tx,
+        sql`select (select count(*)::int from ${automationRules} where deleted_at is null) as rules,
+                   (select count(*)::int from ${automationRules} where deleted_at is null and status = 'active') as active,
+                   count(*) filter (where status = 'delivered')::int as delivered,
+                   count(*) filter (where status = 'queued')::int as queued,
+                   count(*) filter (where status = 'dispatched')::int as dispatched,
+                   count(*) filter (where status = 'failed')::int as failed
+              from ${customerMessages} where deleted_at is null and rule_id is not null`,
+      )
       return {
+        totals: {
+          rules: num(totals?.rules),
+          active: num(totals?.active),
+          delivered: num(totals?.delivered),
+          queued: num(totals?.queued),
+          dispatched: num(totals?.dispatched),
+          failed: num(totals?.failed),
+        },
         triggers: {
           service_due: setting('portal.serviceIntervalDays', 'D-050', interval as number | null),
           lapsed: setting('crm.lapsedCustomerDays', 'D-017', lapse as number | null),

@@ -263,6 +263,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Customers-List',
     'Customer-Reviews-Ratings',
     'Customer-LTV-Analysis',
+    'Customer-Loyalty',
+    'Referral-Program',
   ]),
   parts: lazyBarrel(() => import('@/screens/domains/parts'), [
     'InventoryReports',
@@ -317,6 +319,7 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    'Refund-Management',
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
   ai: lazyBarrel(() => import('@/screens/domains/ai'), [
