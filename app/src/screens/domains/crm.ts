@@ -18,6 +18,7 @@ import { LeadDetail } from '../crm/LeadDetail'
 import { CRMCalendar } from '../crm/CRMCalendar'
 import { CustomersList } from '../crm/CustomersList'
 import { CustomerReviews } from '../crm/CustomerReviews'
+import { CustomerLtvAnalysis } from '../crm/CustomerLtvAnalysis'
 
 export const SCREENS: DomainScreens = {
   CustomerDetail,
@@ -28,4 +29,5 @@ export const SCREENS: DomainScreens = {
   CRMCalendar,
   'Customers-List': CustomersList,
   'Customer-Reviews-Ratings': CustomerReviews,
+  'Customer-LTV-Analysis': CustomerLtvAnalysis,
 }

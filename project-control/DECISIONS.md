@@ -16,3 +16,11 @@ answer should also become product policy.
 | ID | Decision needed | Setting key | Governs (module) | Raised by | Status |
 |---|---|---|---|---|---|
 | D-001 | Which month does the financial year start in? Fiscal-period filters ("this fiscal year", YTD) on the finance and BI screens are computed from it; unset, those screens offer calendar periods only. | `finance.fiscalYearStartMonth` | accounting | BLK-013 wave 2 (foundation) | OPEN |
+| D-010 | What revenue should the ledger recognise in a month? The KPI Dashboard compares the month's posted revenue against it; unset, the actual is shown with no target. | `kpi.monthlyRevenueTargetHalalas` | settings | BLK-013 wave 2 (pack AA, KPI-Dashboard) | OPEN |
+| D-011 | How many job cards should the workshop open in a month? | `kpi.monthlyJobsOpenedTarget` | settings | BLK-013 wave 2 (pack AA, KPI-Dashboard) | OPEN |
+| D-012 | What is the target average value of an invoice raised in a month? | `kpi.averageInvoiceTargetHalalas` | settings | BLK-013 wave 2 (pack AA, KPI-Dashboard) | OPEN |
+| D-013 | What share of a month's invoiced value should be collected (basis points)? | `kpi.collectionRateTargetBps` | settings | BLK-013 wave 2 (pack AA, KPI-Dashboard) | OPEN |
+| D-014 | What average customer rating should a month reach (tenths of a star)? | `kpi.customerRatingTargetTenths` | settings | BLK-013 wave 2 (pack AA, KPI-Dashboard) | OPEN |
+| D-015 | What net margin (net income over revenue, basis points) should a month reach? | `kpi.netMarginTargetBps` | settings | BLK-013 wave 2 (pack AA, KPI-Dashboard) | OPEN |
+| D-016 | Which time zone are weekday and hour reports read in? Timestamps are stored in UTC; unset, Business Heatmaps draws the weekday × hour grid in UTC and says so. | `bi.reportingTimeZone` | settings | BLK-013 wave 2 (pack AA, Business-Heatmaps) | OPEN |
+| D-017 | After how many days without an invoice does a customer count as lapsing? Unset, Customer LTV Analysis labels nobody at risk. | `crm.lapsedCustomerDays` | settings | BLK-013 wave 2 (pack AA, Customer-LTV-Analysis) | OPEN |
