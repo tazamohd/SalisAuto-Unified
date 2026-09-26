@@ -432,10 +432,10 @@ MTTR:                 Target < 4h → measure incident open → resolved timesta
 
 | Document                                                                    | Relevance                         |
 |-----------------------------------------------------------------------------|-----------------------------------|
-| [DevOps Guide](../knowledge-base/devops-guide.md)                          | CI/CD pipeline configuration      |
+| [DevOps Guide](../system/operations/devops-guide.md)                          | CI/CD pipeline configuration      |
 | [Coding Standards](../development.md)                                      | Code style and conventions        |
 | [Testing Strategy](../MASTER_TEST_STRATEGY.md)                             | Test framework and coverage       |
-| [Incident Response](../knowledge-base/incident-response.md)                | Incident handling procedures      |
+| [Incident Response](../system/incident-response.md)                | Incident handling procedures      |
 | [Architecture](../MASTER_ARCHITECTURE.md)                                  | System architecture reference     |
 | [RBAC Matrix](../MASTER_RBAC_MATRIX.md)                                   | Role and permission definitions   |
 | [Dependency Graph](../MASTER_DEPENDENCY_GRAPH.md)                          | Module dependencies               |
