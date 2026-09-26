@@ -59,6 +59,8 @@ export const REQUIRED = [
   { path: '00_DOCUMENT_CONTROL/TRACEABILITY_MODEL.md', generated: false },
   { path: '00_DOCUMENT_CONTROL/MASTER_GLOSSARY.md', generated: false },
   { path: '00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md', generated: false },
+  { path: '00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md', generated: true },
+  { path: '03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md', generated: false },
   { path: '01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md', generated: false },
   { path: '07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md', generated: true },
   { path: '09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md', generated: true },
