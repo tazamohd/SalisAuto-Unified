@@ -178,7 +178,7 @@ function SettingEditor({ spec, refresh }: { spec: SettingSpec; refresh: readonly
           className={spec.kind === 'number' ? 'w-28 font-mono' : 'w-64'}
         />
       )}
-      <Button size="sm" onClick={() => void save()} disabled={!valid || saving}>
+      <Button size="sm" onClick={() => void save()} disabled={!valid || saving} aria-label={`${t('Save Setting')} · ${t(spec.label)}`}>
         {saving ? t('Saving...') : t('Save Setting')}
       </Button>
     </div>
