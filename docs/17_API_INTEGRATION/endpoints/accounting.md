@@ -31,7 +31,7 @@
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/accounting/reports/payables` | accounting:v | token | — | — | 1 | `server/src/routes/finance-statements.ts` |
 | GET | `/api/v1/accounting/reports/statements` | accounting:v | token | — | — | 1 | `server/src/routes/finance-statements.ts` |
-| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 3 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | token | — | — | 4 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/bank-statements` | accounting:v | token | `bankStatements` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

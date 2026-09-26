@@ -14,8 +14,8 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/canned-jobs` | estimates:v | token | `cannedJobs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/canned-jobs` | estimates:c | token | — | — | 1 | `server/src/routes/canned-jobs.ts` |
+| GET | `/api/v1/canned-jobs` | estimates:v | token | `cannedJobs` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/canned-jobs` | estimates:c | token | — | — | 2 | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/:id` | estimates:v | token | `cannedJobs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/canned-jobs/:id` | estimates:e | token | — | — | — | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/:id/history` | estimates:v | token | — | — | — | `server/src/routes/history.ts` |

@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>661 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>862 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>97 tables<br/>Row-level security on 93<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>122 tables<br/>Row-level security on 118<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>428 generated routes<br/>from registry.ts"]
-    explicit["233 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>548 generated routes<br/>from registry.ts"]
+    explicit["314 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -120,31 +120,32 @@ sequenceDiagram
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
 | accounting | 56 | CAP-ACCOUNTING |
-| admin | 2 | CAP-PLATFORM |
-| ai | 9 | CAP-AI |
-| appointments | 9 | CAP-WORKSHOP |
+| admin | 23 | CAP-PLATFORM |
+| ai | 27 | CAP-AI |
+| aiadmin | 15 | CAP-AI |
+| appointments | 41 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 1 | CAP-GOVERNANCE |
 | auth | 28 | CAP-IDENTITY |
-| callcenter | 5 | CAP-CRM |
+| callcenter | 8 | CAP-CRM |
 | compliance | 19 | CAP-GOVERNANCE |
-| crm | 55 | CAP-CRM |
-| customers | 20 | CAP-CUSTOMERS |
+| crm | 66 | CAP-CRM |
+| customers | 21 | CAP-CUSTOMERS |
 | dashboard | 18 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
 | estimates | 29 | CAP-WORKSHOP |
-| execreports | 4 | CAP-REPORTING |
-| hr | 68 | CAP-HR |
+| execreports | 5 | CAP-REPORTING |
+| hr | 86 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
-| inventory | 34 | CAP-INVENTORY |
+| inventory | 39 | CAP-INVENTORY |
 | invoices | 14 | CAP-BILLING |
-| jobcards | 90 | CAP-WORKSHOP |
+| jobcards | 91 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
-| payments | 11 | CAP-BILLING |
-| platform | 21 | CAP-PLATFORM |
+| payments | 13 | CAP-BILLING |
+| platform | 35 | CAP-PLATFORM |
 | procurement | 31 | CAP-PROCUREMENT |
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
-| settings | 11 | CAP-PLATFORM |
-| technicians | 4 | CAP-HR |
-| vehicles | 9 | CAP-VEHICLES |
+| settings | 18 | CAP-PLATFORM |
+| technicians | 5 | CAP-HR |
+| vehicles | 60 | CAP-VEHICLES |

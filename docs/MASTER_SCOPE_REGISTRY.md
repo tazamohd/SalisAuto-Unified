@@ -14,17 +14,17 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | external dependency | 27 |
 | rendered | 435 |
 | placeholder | 0 |
-| designed mobile owed | 0 |
+| designed mobile owed | 5 |
 | untested | 0 |
 | mock only | 0 |
-| no backend | 71 |
-| data backed | 238 |
+| no backend | 4 |
+| data backed | 304 |
 | e2e covered | 435 |
 | content asserted | 435 |
 | rendered without assertion | 0 |
-| has loading state | 266 |
-| has error state | 211 |
-| has empty state | 262 |
+| has loading state | 326 |
+| has error state | 269 |
+| has empty state | 280 |
 | tablet verified | 435 |
 | arabic verified | 407 |
 | rtl hazards | 0 |
@@ -33,9 +33,9 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 48 |
-| crud read | 181 |
-| crud update | 47 |
+| crud create | 60 |
+| crud read | 206 |
+| crud update | 59 |
 | crud delete | 34 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
@@ -46,7 +46,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Surface | Total | Rendering | Placeholder | Mobile owed | Route-tested |
 |---|---|---|---|---|---|
 | auth | 29 | 29 | 0 | 0 | 29 |
-| app | 315 | 315 | 0 | 0 | 315 |
+| app | 315 | 315 | 0 | 5 | 315 |
 | call-center | 2 | 2 | 0 | 0 | 2 |
 | customer-app | 11 | 11 | 0 | 0 | 11 |
 | portal | 8 | 8 | 0 | 0 | 8 |
@@ -79,37 +79,37 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | Module | Capabilities | Rendering |
 |---|---|---|
 | accounting | 20 | 20 |
-| admin | 4 | 4 |
+| admin | 5 | 5 |
 | ai | 14 | 14 |
 | aiadmin | 5 | 5 |
-| appointments | 3 | 3 |
+| appointments | 8 | 8 |
 | approvals | 1 | 1 |
 | audit | 1 | 1 |
 | callcenter | 3 | 3 |
 | compliance | 2 | 2 |
-| crm | 13 | 13 |
-| customers | 4 | 4 |
+| crm | 18 | 18 |
+| customers | 5 | 5 |
 | dashboard | 4 | 4 |
-| estimates | 6 | 6 |
-| execreports | 10 | 10 |
-| hr | 12 | 12 |
+| estimates | 8 | 8 |
+| execreports | 11 | 11 |
+| hr | 14 | 14 |
 | insurance | 1 | 1 |
-| inventory | 4 | 4 |
+| inventory | 10 | 10 |
 | invoices | 4 | 4 |
-| jobcards | 16 | 16 |
+| jobcards | 23 | 23 |
 | kiosk | 1 | 1 |
 | network | 4 | 4 |
-| payments | 2 | 2 |
-| portalcustomer | 7 | 7 |
+| payments | 3 | 3 |
+| portalcustomer | 11 | 11 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 3 | 3 |
 | portaltech | 10 | 10 |
 | procurement | 9 | 9 |
-| quality | 2 | 2 |
+| quality | 3 | 3 |
 | reports | 6 | 6 |
 | safety | 1 | 1 |
-| settings | 6 | 6 |
+| settings | 9 | 9 |
 | superadmin | 3 | 3 |
 | technicians | 3 | 3 |
 | ungated | 16 | 16 |
-| vehicles | 5 | 5 |
+| vehicles | 11 | 11 |

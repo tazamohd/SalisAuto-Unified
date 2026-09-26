@@ -10,7 +10,7 @@
 
 # API — execreports
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 5 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,6 +18,7 @@
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/bi/reports/overview` | execreports:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/bi/reports/profit` | execreports:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
+| GET | `/api/v1/enterprise/branch-rollup` | execreports:v | token | — | — | 1 | `server/src/routes/org-admin.ts` |
 
 ## Query contract for generated collection routes
 

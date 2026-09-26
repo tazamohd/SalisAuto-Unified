@@ -72,7 +72,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/accounting/reports/payables` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/reports/statements` | accounting:v | explicit | — | 1 |
-| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 4 |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/bank-statements` | accounting:v | generated | — | 1 |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | generated | — | **0** |

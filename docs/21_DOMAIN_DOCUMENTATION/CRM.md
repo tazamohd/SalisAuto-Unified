@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 16 screens, 60 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 21 screens, 74 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -61,6 +61,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/callcenter/calls` | callcenter:v | explicit | — | 1 |
+| POST | `/api/v1/callcenter/calls` | callcenter:c | explicit | — | 1 |
+| GET | `/api/v1/callcenter/calls/summary` | callcenter:v | explicit | — | 1 |
+| GET | `/api/v1/crm/automation/rules` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/automation/rules` | crm:c | explicit | — | 1 |
+| POST | `/api/v1/crm/automation/rules/:id/run` | crm:e | explicit | — | **0** |
+| POST | `/api/v1/crm/automation/rules/:id/transition` | crm:e | explicit | — | **0** |
 | GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 3 |
 | POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 3 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:d | generated | — | **0** |
@@ -81,6 +88,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/leads/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/crm/leads/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/crm/leads/export` | crm:x | generated | — | **0** |
+| GET | `/api/v1/crm/loyalty/customers/:id` | crm:v | explicit | — | **0** |
+| POST | `/api/v1/crm/loyalty/expire` | crm:e | explicit | — | 1 |
+| GET | `/api/v1/crm/loyalty/summary` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/opportunities` | crm:v | generated | — | 2 |
 | POST | `/api/v1/crm/opportunities` | crm:c | generated | — | 2 |
 | DELETE | `/api/v1/crm/opportunities/:id` | crm:d | generated | — | **0** |
@@ -90,7 +100,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/crm/opportunities/export` | crm:x | generated | — | **0** |
-| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 1 |
+| POST | `/api/v1/crm/portal-messages` | crm:c | explicit | — | 2 |
+| GET | `/api/v1/crm/portal-messages/threads` | crm:v | explicit | — | 1 |
+| GET | `/api/v1/crm/referrals` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/crm/referrals` | crm:c | explicit | — | 1 |
+| POST | `/api/v1/crm/referrals/:id/transition` | crm:e | explicit | — | **0** |
 | GET | `/api/v1/crm/reports/customer-value` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/reports/feedback-summary` | crm:v | explicit | — | 1 |
 | GET | `/api/v1/crm/segments` | crm:v | generated | — | 1 |
@@ -115,7 +129,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customer-feedback/bulk-delete` | crm:d | generated | — | **0** |
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:e | generated | — | **0** |
 | GET | `/api/v1/customer-feedback/export` | crm:x | generated | — | **0** |
-| POST | `/api/v1/portal/customer/messages` | crm:v | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/messages` | crm:v | explicit | — | 2 |
 | GET | `/api/v1/support-tickets` | callcenter:v | generated | — | **0** |
 | GET | `/api/v1/support-tickets/:id` | callcenter:v | generated | — | **0** |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | explicit | — | **0** |
@@ -137,8 +151,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CallCenter | `/call-center` | call-center | **mock** | — | — | yes | verified | yes |
-| D-CallCenter.Logs | `/call-center/logs` | call-center | **mock** | — | — | yes | verified | yes |
+| D-CallCenter | `/call-center` | call-center | yes | yes | yes | — | verified | yes |
+| D-CallCenter.Logs | `/call-center/logs` | call-center | yes | yes | yes | — | verified | yes |
 | D-Campaigns | `/campaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-CRMCalendar | `/crmcalendar` | app | yes | yes | yes | yes | verified | yes |
 | D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | verified | yes |
@@ -149,26 +163,29 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
+| F-006 | `/customer-loyalty` | app | yes | yes | yes | yes | verified | yes |
+| F-008 | `/referral-program` | app | yes | yes | yes | yes | verified | yes |
+| F-010 | `/loyalty-program` | app | yes | yes | yes | — | verified | yes |
 | F-011 | `/customer-ltv-analysis` | app | yes | yes | — | yes | verified | yes |
+| F-173 | `/marketing-automation` | app | yes | yes | yes | — | verified | yes |
 | F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | verified | yes |
+| F-179 | `/chat` | app | yes | yes | yes | yes | verified | yes |
 | F-180 | `/support-chat-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-230 | `/tasks` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 16 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **44 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **48 of 74 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`crmTaskStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts`, `server/src/routes/portal.ts` |
+| Endpoints and guards | `server/src/routes/crm-channels.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

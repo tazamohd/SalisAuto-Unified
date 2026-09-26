@@ -14,29 +14,29 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 525 |
-| In the numbered architecture | 163 |
+| Documents in `docs/` | 526 |
+| In the numbered architecture | 164 |
 | In the pre-existing folders (classified, not yet migrated) | 362 |
-| Machine-generated from source | 130 |
+| Machine-generated from source | 131 |
 | Authored | 382 |
-| Substantive (> 1.2 kB) | 519 |
-| Thin — placeholder or stub | 6 |
+| Substantive (> 1.2 kB) | 522 |
+| Thin — placeholder or stub | 4 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 97 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 250 relationships |
-| API reference | the route files | 661 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 122 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 321 relationships |
+| API reference | the route files | 862 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 540 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 30 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 38 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 159 policies |
-| Test catalogue | the spec files | 284 suites |
+| Business rules | `packages/contract/src/rules/*.ts` | 49 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 54 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 260 policies |
+| Test catalogue | the spec files | 301 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
-| Capability map, requirements, traceability | all of the above | 187 requirements |
+| Capability map, requirements, traceability | all of the above | 212 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

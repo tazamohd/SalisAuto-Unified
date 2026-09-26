@@ -31,6 +31,8 @@ erDiagram
     integer message_count
     date conversation_date
     varchar tokens_label
+    varchar channel
+    varchar user_id FK
   }
   garage_applications {
     varchar id PK

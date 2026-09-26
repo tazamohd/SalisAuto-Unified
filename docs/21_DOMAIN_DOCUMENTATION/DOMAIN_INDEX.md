@@ -18,21 +18,21 @@ One document per domain, all to the same standard: purpose, actors and their dat
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 25 | 128 | 18 | 25 of 25 |
-| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 20 | 2 | 4 of 4 |
-| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 5 | 9 | 1 | 5 of 5 |
-| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 10 | 34 | 3 | 10 of 10 |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 39 | 161 | 21 | 39 of 39 |
+| Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 5 | 21 | 2 | 5 of 5 |
+| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 11 | 60 | 6 | 11 of 11 |
+| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 16 | 39 | 3 | 16 of 16 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 9 | 31 | 3 | 9 of 9 |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 6 | 25 | 4 | 6 of 6 |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 7 | 27 | 4 | 7 of 7 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 21 | 78 | 11 | 21 of 21 |
-| HR and payroll | [CAP-HR](HR.md) | 15 | 72 | 8 | 15 of 15 |
-| CRM and sales | [CAP-CRM](CRM.md) | 16 | 60 | 7 | 14 of 16 |
-| Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 16 | 4 | 0 | 16 of 16 |
-| Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 7 | 64 | 7 | 7 of 7 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 25 | 0 | 0 | 23 of 25 |
-| AI and automation | [CAP-AI](AI.md) | 19 | 9 | 2 | 5 of 19 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 37 | 99 | 10 | 14 of 37 |
+| HR and payroll | [CAP-HR](HR.md) | 17 | 91 | 10 | 17 of 17 |
+| CRM and sales | [CAP-CRM](CRM.md) | 21 | 74 | 7 | 21 of 21 |
+| Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 17 | 5 | 0 | 17 of 17 |
+| Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 64 | 7 | 8 of 8 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 29 | 0 | 0 | 27 of 29 |
+| AI and automation | [CAP-AI](AI.md) | 19 | 42 | 5 | 18 of 19 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 41 | 141 | 12 | 24 of 41 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 28 | 0 | 1 of 19 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 39 | 0 | 0 | 0 of 39 |
-| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 0 | 0 | 6 of 11 |
-| Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 151 | 0 | 0 | 57 of 151 |
+| Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 7 | 0 | 0 | 6 of 7 |
+| Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 110 | 0 | 0 | 57 of 110 |

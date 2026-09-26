@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 6 screens, 25 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 7 screens, 27 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -70,8 +70,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | **0** |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 9 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | — | 9 |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 11 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | — | 11 |
 | GET | `/api/v1/invoices/:id` | invoices:v | generated | — | **0** |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | **0** |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | **0** |
@@ -90,6 +90,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/receipts/:id` | payments:v | generated | — | **0** |
 | GET | `/api/v1/receipts/:id/history` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/receipts/export` | payments:x | generated | — | **0** |
+| POST | `/api/v1/refunds` | payments:c | explicit | — | 1 |
+| POST | `/api/v1/refunds/:id/transition` | payments:v | explicit | — | **0** |
 
 ## Business rules
 
@@ -112,10 +114,11 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
+| F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **17 of 25 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **18 of 27 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`invoiceStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

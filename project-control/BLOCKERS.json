@@ -1,13 +1,21 @@
 {
   "generatedAt": "2026-09-26",
-  "open": 1,
+  "open": 2,
   "blockers": [
     {
       "id": "BLK-013",
       "severity": "HIGH",
-      "title": "71 rendered capabilities have no backend collection yet",
+      "title": "4 rendered capabilities have no backend collection yet",
       "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
+      "wave": "W3"
+    },
+    {
+      "id": "BLK-006",
+      "severity": "HIGH",
+      "title": "5 built screens owe their designed mobile layout",
+      "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
+      "owner": "18",
       "wave": "W3"
     }
   ]
