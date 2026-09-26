@@ -262,6 +262,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'CRMCalendar',
     'Customers-List',
     'Customer-Reviews-Ratings',
+    // ── BLK-013 wave 2 · pack AG ──
+    'Appointment-Reminders',
   ]),
   parts: lazyBarrel(() => import('@/screens/domains/parts'), [
     'InventoryReports',
@@ -487,6 +489,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Social-Media-Integration',
     'Social-Media-Monitoring',
     'Email-Marketing-Campaigns',
+    // ── BLK-013 wave 2 · pack AG ──
+    'Customer-Loyalty',
+    'Referral-Program',
   ]),
   notifications: lazyBarrel(() => import('@/screens/domains/notifications'), ['Notifications']),
   tasks: lazyBarrel(() => import('@/screens/domains/tasks'), ['Tasks', 'Task-Management']),

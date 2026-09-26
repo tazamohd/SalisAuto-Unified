@@ -237,48 +237,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
 
   // ── Customer experience ───────────────────────────────────────────────────
   {
-    id: '006',
-    route: '/customer-loyalty',
-    title: 'Customer Loyalty',
-    subtitle: 'Points, tiers and rewards across the customer base',
-    icon: 'Award',
-    action: { label: 'New Reward', icon: 'Plus' },
-    stats: [
-      { label: 'Enrolled Members', value: 0, caption: 'Active accounts', highlight: true },
-      { label: 'Points Issued', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Points Redeemed', value: 0, caption: 'This month' },
-      { label: 'Expiring Soon', value: 0, caption: 'Within 30 days', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Members',
-        searchable: true,
-        columns: ['Customer', 'Tier', 'Points', 'Joined'],
-        empty: { icon: 'Award', title: 'No loyalty members yet' },
-      },
-    ],
-  },
-  {
-    id: '008',
-    route: '/referral-program',
-    title: 'Referral Program',
-    subtitle: 'Track customer referrals and reward payouts',
-    icon: 'Share2',
-    stats: [
-      { label: 'Referrals', value: 0, caption: 'All time', highlight: true },
-      { label: 'Converted', value: 0, caption: 'Became customers', tone: 'info' },
-      { label: 'Pending Reward', value: 0, caption: 'Awaiting payout', tone: 'warning' },
-      { label: 'Rewards Paid', value: 'SAR 0.00', caption: 'All time' },
-    ],
-    sections: [
-      {
-        title: 'Referrals',
-        columns: ['Referrer', 'Referred', 'Status', 'Reward', 'Date'],
-        empty: { icon: 'Share2', title: 'No referrals yet' },
-      },
-    ],
-  },
-  {
     id: '007',
     route: '/customer-reviews-ratings',
     title: 'Customer Reviews & Ratings',
@@ -321,27 +279,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
   },
 
   // ── Scheduling ────────────────────────────────────────────────────────────
-  {
-    id: '013',
-    route: '/appointment-reminders',
-    title: 'Appointment Reminders',
-    subtitle: 'Automated SMS and WhatsApp reminders before a booking',
-    icon: 'BellRing',
-    action: { label: 'New Reminder Rule', icon: 'Plus' },
-    stats: [
-      { label: 'Scheduled', value: 0, caption: 'Queued to send', highlight: true },
-      { label: 'Sent Today', value: 0, caption: 'Delivered', tone: 'info' },
-      { label: 'Failed', value: 0, caption: 'Delivery errors', tone: 'warning' },
-      { label: 'No-Show Rate', value: '0%', caption: 'After reminder' },
-    ],
-    sections: [
-      {
-        title: 'Reminder Queue',
-        columns: ['Customer', 'Appointment', 'Channel', 'Send At', 'Status'],
-        empty: { icon: 'BellRing', title: 'No reminders queued' },
-      },
-    ],
-  },
   {
     id: '016',
     route: '/ai-scheduling',
