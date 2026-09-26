@@ -10,10 +10,13 @@
 
 # API — callcenter
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 5 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 8 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/callcenter/calls` | callcenter:v | token | — | — | 1 | `server/src/routes/crm-channels.ts` |
+| POST | `/api/v1/callcenter/calls` | callcenter:c | token | — | — | 1 | `server/src/routes/crm-channels.ts` |
+| GET | `/api/v1/callcenter/calls/summary` | callcenter:v | token | — | — | 1 | `server/src/routes/crm-channels.ts` |
 | GET | `/api/v1/support-tickets` | callcenter:v | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support-tickets/:id` | callcenter:v | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | token | — | — | — | `server/src/routes/history.ts` |

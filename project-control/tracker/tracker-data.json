@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-24",
+  "generatedAt": "2026-09-26",
   "domains": [
     {
       "id": "workshop",
@@ -744,7 +744,7 @@
           "route": "/ai-automation",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -753,7 +753,7 @@
           "route": "/ai-chatbot",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -762,7 +762,7 @@
           "route": "/ai-chatbot-assistant",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -771,7 +771,7 @@
           "route": "/ai-service-advisor",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -789,7 +789,7 @@
           "route": "/aiassistant",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -798,7 +798,7 @@
           "route": "/automation-rules",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -825,7 +825,7 @@
           "route": "/model-settings",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -834,7 +834,7 @@
           "route": "/prompt-library",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -843,7 +843,7 @@
           "route": "/workflow-builder",
           "status": "built",
           "mobile": "designed",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -941,7 +941,7 @@
           "route": "/ml-fraud-detection",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1013,7 +1013,7 @@
           "route": "/smart-damage-assessment",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1031,7 +1031,7 @@
           "route": "/super-admin",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": false,
+          "mobileDone": true,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1067,7 +1067,7 @@
           "route": "/voice-command-interface",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },
@@ -1076,7 +1076,7 @@
           "route": "/voice-commands",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         }
@@ -1362,7 +1362,7 @@
           "route": "/call-center",
           "status": "built",
           "mobile": "responsive",
-          "mobileDone": true,
+          "mobileDone": false,
           "source": "design",
           "category": "PRODUCT"
         },

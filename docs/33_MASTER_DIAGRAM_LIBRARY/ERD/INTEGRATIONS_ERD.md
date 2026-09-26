@@ -59,6 +59,9 @@ erDiagram
     varchar licence
     date expires_on
     varchar expires_label
+    integer seats
+    integer seats_in_use
+    bigint annual_cost_halalas
   }
   integrations {
     varchar id PK

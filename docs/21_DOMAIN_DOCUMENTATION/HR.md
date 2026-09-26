@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 15 screens, 72 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 17 screens, 91 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
 
 
 ## Actors
@@ -74,7 +74,25 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
+| GET | `/api/v1/hr/performance-reviews` | hr:v | generated | — | 1 |
+| POST | `/api/v1/hr/performance-reviews` | hr:c | generated | — | 1 |
+| DELETE | `/api/v1/hr/performance-reviews/:id` | hr:d | generated | — | **0** |
+| GET | `/api/v1/hr/performance-reviews/:id` | hr:v | generated | — | **0** |
+| PATCH | `/api/v1/hr/performance-reviews/:id` | hr:e | generated | — | **0** |
+| GET | `/api/v1/hr/performance-reviews/:id/history` | hr:v | explicit | — | **0** |
+| POST | `/api/v1/hr/performance-reviews/bulk-delete` | hr:d | generated | — | **0** |
+| POST | `/api/v1/hr/performance-reviews/bulk-update` | hr:e | generated | — | **0** |
+| GET | `/api/v1/hr/performance-reviews/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/hr/shifts` | hr:v | generated | — | 1 |
+| POST | `/api/v1/hr/shifts` | hr:c | generated | — | 1 |
+| DELETE | `/api/v1/hr/shifts/:id` | hr:d | generated | — | **0** |
+| GET | `/api/v1/hr/shifts/:id` | hr:v | generated | — | **0** |
+| PATCH | `/api/v1/hr/shifts/:id` | hr:e | generated | — | **0** |
+| GET | `/api/v1/hr/shifts/:id/history` | hr:v | explicit | — | **0** |
+| POST | `/api/v1/hr/shifts/bulk-delete` | hr:d | generated | — | **0** |
+| POST | `/api/v1/hr/shifts/bulk-update` | hr:e | generated | — | **0** |
+| GET | `/api/v1/hr/shifts/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
 | POST | `/api/v1/leave-requests` | hr:c | generated | — | 4 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
@@ -105,6 +123,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | **0** |
+| GET | `/api/v1/predictive/assignment/:jobId` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/technicians` | technicians:v | generated | — | 4 |
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
@@ -170,6 +189,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | F-134 | `/productivity-tracker` | app | yes | yes | yes | — | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
 | F-136 | `/staff-directory` | app | yes | yes | yes | yes | verified | yes |
+| F-137 | `/staff-scheduling` | app | yes | yes | yes | yes | verified | yes |
+| F-138 | `/staff-performance-review` | app | yes | yes | yes | yes | verified | yes |
 | F-139 | `/timesheet-management` | app | yes | yes | yes | yes | verified | yes |
 | F-140 | `/timeclock-payroll` | app | yes | yes | yes | yes | verified | yes |
 | F-141 | `/payroll-management` | app | yes | yes | yes | yes | verified | yes |
@@ -178,7 +199,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Known gaps in this domain
 
-- **53 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **68 of 91 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`trainingCourseStatus`, `trainingEnrolmentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

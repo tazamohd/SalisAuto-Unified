@@ -10,7 +10,7 @@
 
 # API — payments
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 11 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -25,6 +25,8 @@
 | GET | `/api/v1/receipts/:id` | payments:v | token | `receipts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/receipts/:id/history` | payments:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/receipts/export` | payments:x | token | `receipts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/refunds` | payments:c | token | — | — | 1 | `server/src/routes/refunds.ts` |
+| POST | `/api/v1/refunds/:id/transition` | payments:v | token | — | — | — | `server/src/routes/refunds.ts` |
 
 ## Query contract for generated collection routes
 

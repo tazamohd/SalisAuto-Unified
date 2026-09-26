@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 284,
-    "cases": 2956,
+    "suites": 301,
+    "cases": 3291,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 235,
       "FINANCIAL_INTEGRITY": 224,
       "SECURITY": 229,
-      "UNIT_OR_API": 1761,
-      "CONTRACT": 182,
+      "UNIT_OR_API": 2074,
+      "CONTRACT": 204,
       "DATA_FIDELITY": 15
     }
   },
@@ -1741,7 +1741,7 @@
         "Tools"
       ],
       "cases": [
-        "shows an honest gap rather than fabricated tool status"
+        "shows the empty tool register rather than fabricated tool status"
       ],
       "caseCount": 1,
       "touchesPaths": [],
@@ -1867,6 +1867,44 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-AI-PLATFORM-TEST-TSX",
+      "file": "app/tests/component/ai-platform.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AIAssistant",
+        "ModelSettings",
+        "MLFraudDetection",
+        "PromptLibrary",
+        "AutomationRules and WorkflowBuilder",
+        "the recorded-context screens"
+      ],
+      "cases": [
+        "with no API, says the provider state needs the API",
+        "live and unconfigured: shows the state first, and a refused send shows no reply",
+        "labels a mock reply as a mock",
+        "an advisor may read but gets no composer",
+        "never renders the API key, and names the missing secret storage when saving one is refused",
+        "with no API, invents no configuration",
+        "is labelled rule-based, lists what it flags, and names an unset threshold",
+        "writes a draft and publishes it through the transition table",
+        "offers no write controls to an advisor",
+        "writes a rule as a draft and offers exactly the draft’s moves",
+        "draws a workflow as trigger → conditions → ordered steps",
+        "AI Automation shows the engine’s counts, and says it runs rules, not a model",
+        "AI Service Advisor keeps the record apart from the refused AI recommendation",
+        "Smart Damage Assessment shows recorded findings and never an estimated severity"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "manager",
+        "owner",
+        "advisor",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-BADGE-TEST-TSX",
       "file": "app/tests/component/Badge.test.tsx",
       "kind": "UNIT_OR_API",
@@ -1914,7 +1952,7 @@
         "BarcodeScanner"
       ],
       "cases": [
-        "shows the honest gap naming the missing collection",
+        "names its endpoint on a build with no API rather than resolving anything",
         "no longer renders the invented scan log, KPIs or a scanner that does not exist"
       ],
       "caseCount": 2,
@@ -2619,6 +2657,43 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-MOBILITY-SERVICES-TEST-TSX",
+      "file": "app/tests/component/mobility-services.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "LoanerVehicles",
+        "Towing",
+        "VehicleStorage",
+        "TireManagement",
+        "VehicleHealthMonitoring",
+        "VinDecoder"
+      ],
+      "cases": [
+        "adds a loaner, reserves it, and hands it over with the readings the move needs",
+        "live: shows the server-derived availability counts",
+        "gives a technician no write controls",
+        "Towing Assistance: offers dispatch first, never an ETA",
+        "Towing Services: keeps the operator directory, with no rates",
+        "refuses writes to a role without appointments:c",
+        "names the unset fee decisions instead of assuming a rate",
+        "shows the configured accrual in SAR from integer halalas",
+        "judges no tread until D-122 is set, and says rotation is not tracked",
+        "fixture build names the endpoint; live shows recorded signals and no score",
+        "decodes structurally, names a manufacturer only from the cited table, and looks the VIN up",
+        "refuses a malformed VIN rather than decoding part of it"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor",
+        "manager",
+        "technician",
+        "callcenter",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-MODAL-TEST-TSX",
       "file": "app/tests/component/Modal.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2764,6 +2839,99 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PACK-AG-CHANNELS-TEST-TSX",
+      "file": "app/tests/component/pack-ag-channels.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fixture build — every screen names its endpoint instead of inventing data",
+        "Loyalty Program",
+        "Customer Loyalty",
+        "Referral Program",
+        "Marketing Automation",
+        "Live Chat",
+        "Call centre",
+        "Refund Management",
+        "Customer app",
+        "Sales Guide — content only"
+      ],
+      "cases": [
+        "staff screens",
+        "customer app screens",
+        "says no points are earned while the earn rate is unset, and shows no invented value",
+        "shows the server’s totals and tier distribution once configured",
+        "shows a member’s ledger and records a redemption with exactly the form’s values",
+        "cannot mark a referral rewarded while no reward is configured",
+        "reports an unconfigured transport as not sent, never as sent",
+        "lists threads waiting on a reply and sends a reply to that customer",
+        "the console logs what the agent entered, with the duration in seconds",
+        "a role that only reads the log is not offered the form",
+        "the log shows the server’s totals for the filter",
+        "approval sends the transition; rejection demands a reason",
+        "a role without payment authority sees no approval buttons",
+        "Wallet: shows the ledger balance and withholds a money value the workshop has not set",
+        "Marketplace: only published packages, booked through an appointment",
+        "Notifications: the customer’s own in-app messages and service-desk replies",
+        "renders the guidance and its tabs with no data call"
+      ],
+      "caseCount": 17,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "customer",
+        "manager",
+        "advisor",
+        "callcenter"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PACK-AH-ADMIN-TEST-TSX",
+      "file": "app/tests/component/pack-ah-admin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Advanced Settings — the [D] settings editor",
+        "Settings — the organization profile",
+        "Organizations and Super Admin — the platform console",
+        "Templates",
+        "Document Management",
+        "Backup and Data Backup",
+        "Data Import / Export",
+        "Franchise Management and Globalization Layer"
+      ],
+      "cases": [
+        "fixture: says it needs the live API rather than showing invented settings",
+        "live: shows each key with its decision id and \"Not configured\", and saves SAR as halalas",
+        "live: a month key is a month picker that stores the month number, and a configured key can be cleared",
+        "live: refuses an out-of-range value before sending it",
+        "fixture: live-only notice, no invented workshop name",
+        "live: warns that invoicing is blocked without a VAT number, and the owner records one",
+        "live: a branch manager sees the profile read-only",
+        "shows a tenant account why the console is closed, instead of an error",
+        "lists organizations with the server’s counts",
+        "approves a pending plan request through the review endpoint",
+        "flags a placeholder the purpose does not allow and will not save it",
+        "offers only the moves the transition table allows, with the row version",
+        "a manager reads templates but gets no write controls",
+        "lists stored documents with the server’s expiry flag and downloads through the gated route",
+        "a manager sees no upload form",
+        "fixture: no invented backup history",
+        "live, nothing recorded: says so and names the retention decision",
+        "live: lists what ops tooling recorded, failures included",
+        "commits only after a clean dry run of the same text",
+        "shows each branch’s recorded activity and says franchise agreements are not modelled",
+        "shows the build-time translation coverage and an unset time zone as not configured"
+      ],
+      "caseCount": 21,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "test",
+        "manager",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
       "file": "app/tests/component/parts-catalog-seam.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2896,6 +3064,50 @@
         "customer",
         "supplier",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-PREDICTIVE-SCREENS-TEST-TSX",
+      "file": "app/tests/component/predictive-screens.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fixture build: every screen names its endpoint instead of inventing figures",
+        "Routing Optimizer",
+        "Smart Inventory Forecasting",
+        "Smart Parts Recommendations",
+        "Smart Parts Recommender",
+        "Predictive Maintenance",
+        "Predictive Diagnostics",
+        "Smart Assignment",
+        "AI Scheduling",
+        "Dynamic Pricing",
+        "Intelligent Price Optimizer"
+      ],
+      "cases": [
+        "stays an honest gap and says why: no location is recorded and no maps service is connected",
+        "says the method is not configured, names the decision, and forecasts nothing",
+        "shows the recorded weekly series, the forecast and the server’s totals",
+        "lists each pairing with the invoice counts it rests on",
+        "recommends nothing until the thresholds are configured",
+        "asks for the chosen job and shows each suggestion’s reasons",
+        "labels each projection by its method and says mileage is not used",
+        "is a frequency count, labelled as one, with no likelihood",
+        "ranks on request and assigns through the ordinary job-card update",
+        "suggests nothing until bays and hours are configured",
+        "lists the free slots and who is free for them",
+        "shows cost, sell and margin with the server’s counts, and withholds cost from a hidden role",
+        "suggests nothing until the band is configured",
+        "applies a suggestion only through a person’s part update"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "advisor",
+        "qc",
+        "manager"
       ]
     },
     {
@@ -3311,19 +3523,28 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
+        "the voice grammar",
         "VoiceCommands",
         "VoiceCommandInterface"
       ],
       "cases": [
-        "shows the honest gap naming the missing collection",
-        "no longer renders the invented vocabulary, toggles or sensitivity slider",
-        "shows the honest gap naming the missing collection",
-        "no longer attributes invented transcripts to named staff"
+        "parses the job commands in English and Arabic",
+        "parses navigation and customer search, and refuses to guess anything else",
+        "matches a navigation target only among the items given",
+        "shows the real command set and the open job cards, with no invented vocabulary",
+        "runs a typed command and reports what it did",
+        "searches customers by voice command and lists the real matches",
+        "lists only the screens the role can already navigate to"
       ],
-      "caseCount": 4,
-      "touchesPaths": [],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/appointments",
+        "/job-cards"
+      ],
       "touchesRoles": [
-        "owner"
+        "qc",
+        "owner",
+        "technician"
       ]
     },
     {
@@ -3677,6 +3898,53 @@
       "touchesPaths": [],
       "touchesRoles": [
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-OPS-TEST-TSX",
+      "file": "app/tests/component/workshop-ops.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "fixture build: every report screen names its endpoint instead of inventing figures",
+        "Service Bay Dashboard",
+        "Live Service Tracking",
+        "Quality Control",
+        "Inspection views",
+        "Diagnostics & OBD Hub",
+        "Appointment Reminders",
+        "OEM Software Subscriptions",
+        "Barcode Scanner",
+        "Register screens on the fixture build"
+      ],
+      "cases": [
+        "shows the server’s bay states and totals, marking a bay only bookings name",
+        "offers no register write to a role without appointment create",
+        "names D-051 and shows no behind-schedule figure while the time zone is unset",
+        "shows the server’s rates and no rate when nothing was checked first time",
+        "Vehicle Checklist shows each job’s points and result",
+        "Walkaround and Video Estimates say what is not recorded",
+        "shows the bridge as not configured and never offers a scan",
+        "names D-100 and refuses to claim a send the provider refused",
+        "offers no send button to a role without appointment create",
+        "shows recorded licence facts and says what is not recorded",
+        "resolves a typed code through the server and shows only what matched",
+        "Staff Scheduling shows an empty rota and lets hr add a shift",
+        "Staff Scheduling is read-only for a manager (hr view only)",
+        "Staff Performance Review shows no reviews and invents no rating",
+        "Tools shows the equipment register filtered by type, empty on the fixtures"
+      ],
+      "caseCount": 15,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "advisor",
+        "qc",
+        "frontdesk",
+        "parts",
+        "hr"
       ]
     },
     {
@@ -4104,19 +4372,16 @@
       "kind": "UNIT_OR_API",
       "surface": "app",
       "describes": [
-        "the honest fixture gap",
-        "GAP: HR feature-map screens with no backend collection"
+        "the honest fixture gap"
       ],
       "cases": [
         "StaffDirectory names the employees collection and renders no table",
         "PayrollManagement names the payrollRuns collection",
         "Timesheets names the timesheets collection",
         "LeaveRequests names the leaveRequests collection",
-        "HRPayroll names all three source collections and still links onward",
-        "Staff-Scheduling declares its missing staffSchedules source",
-        "Staff-Performance-Review declares its missing performanceReviews source"
+        "HRPayroll names all three source collections and still links onward"
       ],
-      "caseCount": 7,
+      "caseCount": 5,
       "touchesPaths": [
         "/staff-directory"
       ],
@@ -5552,6 +5817,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-ADMIN-TYPES-PARITY-TEST-TS",
+      "file": "app/tests/unit/admin-types-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "admin-types mirrors @salis/contract"
+      ],
+      "cases": [
+        "has the same subscription-request transitions",
+        "has the same template transitions and placeholder lists",
+        "finds placeholders the same way",
+        "accepts the same document types and size"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-CONTRACT-PRIMITIVES-TEST-TS",
       "file": "app/tests/unit/contract-primitives.test.ts",
       "kind": "CONTRACT",
@@ -5962,6 +6245,22 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-I18N-COVERAGE-TEST-TS",
+      "file": "app/tests/unit/i18n-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "generated i18n coverage"
+      ],
+      "cases": [
+        "matches a fresh measurement of the source",
+        "reports every literal key as covered, as check-i18n requires"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-MONEY-TEST-TS",
       "file": "app/tests/unit/money.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -6343,6 +6642,148 @@
       "touchesPaths": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+      "file": "server/tests/admin-platform.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "org settings editor support",
+        "PATCH /organization",
+        "platform console",
+        "message templates",
+        "documents",
+        "backup status",
+        "GET /enterprise/branch-rollup",
+        "POST /import/customers"
+      ],
+      "cases": [
+        "describes each key’s input from its schema and says whether the caller may edit it",
+        "returns a key to \"not configured\" on DELETE, audited, and only with the module’s edit grant",
+        "cannot clear another organization’s value",
+        "lets the owner record the VAT and CR numbers, and GET /organization reads them back",
+        "refuses a malformed VAT number rather than stamping it on invoices",
+        "refuses a branch manager (admin view only) and a technician",
+        "changes only the caller’s own organization",
+        "lists every organization with counts over live rows, for the platform administrator",
+        "refuses a tenant owner even though the owner role holds the superadmin module",
+        "approves a request: the plan moves, the review is stamped by the server, and it cannot be reviewed twice",
+        "refuses to approve a stale request filed against a plan the organization has left",
+        "never shows one tenant another tenant’s requests through the tenant route",
+        "creates a draft with a server code and derived placeholders",
+        "refuses a placeholder the purpose does not allow, and a subject on an SMS",
+        "activates one template per purpose, channel and language; edits need draft",
+        "lets a manager read but not write, refuses a technician, and hides templates across organizations",
+        "stores a PDF, records its hash, and streams the same bytes back as an attachment",
+        "refuses a file whose bytes do not match its declared type, and a type outside the list",
+        "lets a manager read but not upload, and a technician do neither",
+        "edits metadata but never accepts a create through the generic router",
+        "says plainly that no backup is recorded, and that automation is not in this repository",
+        "shows what ops tooling recorded",
+        "refuses a role without settings, and a tenant transaction cannot write the log",
+        "groups recorded job cards, invoices and customers by branch, with totals equal to the whole",
+        "refuses a role without executive reports",
+        "dry-runs with per-line errors and writes nothing",
+        "refuses a commit with any bad row, writing nothing",
+        "commits a clean file through the customer writer, audited as an import",
+        "refuses a role that cannot create customers"
+      ],
+      "caseCount": 29,
+      "touchesPaths": [
+        "/org-settings",
+        "/organization",
+        "/platform/organizations",
+        "/platform/subscription-requests",
+        "/subscription/requests",
+        "/subscription",
+        "/templates",
+        "/documents",
+        "/system/backups",
+        "/enterprise/branch-rollup"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "manager",
+        "technician",
+        "superadmin",
+        "test",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+      "file": "server/tests/ai-platform.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the AI provider seam",
+        "model settings",
+        "prompt library",
+        "the automation engine",
+        "rule-based transaction review",
+        "recorded context, separate from any AI output",
+        "the app’s transcribed catalogs match the contract",
+        "the new tables are fenced for the portal personas"
+      ],
+      "cases": [
+        "reports itself unconfigured, and names what is missing",
+        "refuses a chat message with 503 and records nothing",
+        "refuses the service-advisor recommendation and the damage assessment with 503",
+        "with the mock, records the exchange and labels the reply a mock in its flag and its text",
+        "says when a conversation predates the transcript table rather than inventing one",
+        "gates sending on ai:c — an advisor may read conversations but not start one",
+        "keeps another organization’s conversations out: 404, not 403",
+        "is aiadmin: a Branch Manager, an advisor and an accountant are refused",
+        "starts unconfigured, with no default filled in",
+        "refuses to store an API key when secret storage is not configured",
+        "saves settings, and rejects an unknown field and a non-https endpoint",
+        "encrypts the API key at rest and never returns or audits it",
+        "is per organization",
+        "versions a prompt: draft → published, a new version, publishing it archives the old one",
+        "runs only a published prompt",
+        "lets an advisor read the library but not write it; keeps other organizations out",
+        "evaluates conditions and renders templates as pure functions",
+        "is aiadmin: a Branch Manager cannot read or write rules",
+        "validates the definition against the trigger catalog",
+        "fires an enabled rule on the real write path and records the run; a draft does not fire",
+        "fires on a job stage change with the from/to stages as fields",
+        "records a failed run and never fails the triggering write",
+        "keeps rules per organization: another org’s events do not fire them, and their rules are 404",
+        "serves the overview to ai:v holders, with counts and the recent runs",
+        "flags what the recorded data shows, labelled rule-based, not ML",
+        "runs the thresholded checks once configured",
+        "is refused to a role without invoice and payment view, and a Branch Manager cannot set the thresholds",
+        "shows another organization none of these flags",
+        "serves a vehicle’s recorded history and says service due is unconfigured until D-050 is set",
+        "serves a job’s recorded findings; the mock assessment is labelled",
+        "trigger catalog, operators and both transition tables",
+        "carries r_self and r_external on every new table",
+        "refuses a portal customer every AI route"
+      ],
+      "caseCount": 33,
+      "touchesPaths": [
+        "/ai/status",
+        "/ai/chat",
+        "/ai/model-settings",
+        "/ai/prompts",
+        "/ai/automation/rules",
+        "/ai/automation/runs",
+        "/jobs",
+        "/customers",
+        "/ai/automation/summary",
+        "/ai/fraud/review"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "manager",
+        "technician",
+        "accountant",
+        "hr",
+        "customer"
       ]
     },
     {
@@ -7111,6 +7552,89 @@
         "technician",
         "manager",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CRM-LOYALTY-CHANNELS-TEST-TS",
+      "file": "server/tests/crm-loyalty-channels.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "loyalty — unconfigured, nothing is earned and the API says so",
+        "loyalty — the ledger once configured",
+        "the customer wallet reads only the customer’s own ledger",
+        "referrals",
+        "marketing automation",
+        "staff chat threads over the customer portal messages",
+        "call logs — recorded by the agent, never captured",
+        "customer marketplace — only what the workshop published"
+      ],
+      "cases": [
+        "reports every setting unconfigured with its decision id",
+        "a paid invoice earns nothing while no rate is configured",
+        "a fully paid invoice earns floor(total ÷ rate) points, automatically, once",
+        "an earlier paid invoice can be earned by hand, and the balance is the ledger sum",
+        "refuses a redemption until a point value is configured, then values it server-side",
+        "refuses to redeem more than the balance, or to adjust below zero",
+        "two simultaneous redemptions of the whole balance: exactly one succeeds",
+        "the ledger is append-only, even on the platform plane",
+        "expires only points older than the configured period, oldest first",
+        "shows tiers only once configured, by lifetime earned points",
+        "refuses RBAC-less roles with 403 and other tenants with 404",
+        "Ahmed and Fatima each see their own balance",
+        "a bare select under the customer principal returns only their rows (r_self, not a WHERE)",
+        "staff previewing the customer app are refused",
+        "records a referral for a person who is not a customer yet",
+        "refuses a self-referral",
+        "converting needs the customer record they became; rewarding needs a configured reward",
+        "a person can be referred only once",
+        "reports totals from the server",
+        "refuses RBAC-less roles with 403 and other tenants with 404",
+        "creates rules as drafts and refuses to run one that is not active",
+        "refuses to run while the trigger threshold is unconfigured, naming the decision",
+        "an in-app rule reaches exactly the customers whose service is due, once per due date",
+        "the customer sees their own in-app message, and a neighbour does not",
+        "an SMS rule never claims a send the transport refused",
+        "through the mock transport, queued messages are dispatched and flagged as mock",
+        "enforces the rule lifecycle and the grants",
+        "lists one thread per customer, flagging the ones waiting on a reply",
+        "refuses roles without crm and other tenants see no threads",
+        "logs a call with a follow-up task in one transaction",
+        "logs an outbound call to a non-customer with no duration",
+        "summarises on the server, averaging only the durations that were recorded",
+        "refuses a caller with no name, roles without the grant, and foreign references",
+        "shows nothing until a package is published, then only that package",
+        "RLS, not the route, is what hides the unpublished package"
+      ],
+      "caseCount": 35,
+      "touchesPaths": [
+        "/invoices",
+        "/crm/loyalty/summary",
+        "/crm/loyalty/entries",
+        "/crm/loyalty/expire",
+        "/portal/customer/wallet",
+        "/crm/referrals",
+        "/crm/automation/rules",
+        "/portal/customer/notifications",
+        "/crm/automation/messages",
+        "/portal/customer/messages",
+        "/crm/portal-messages/threads",
+        "/crm/portal-messages",
+        "/callcenter/calls",
+        "/callcenter/calls/summary",
+        "/canned-jobs",
+        "/portal/customer/marketplace"
+      ],
+      "touchesRoles": [
+        "customer",
+        "owner",
+        "manager",
+        "callcenter",
+        "accountant",
+        "advisor",
+        "test",
+        "technician",
+        "frontdesk"
       ]
     },
     {
@@ -7925,6 +8449,80 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MOBILITY-SERVICES-TEST-TS",
+      "file": "server/tests/mobility-services.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "loaner vehicles and loans",
+        "tow requests and operators",
+        "vehicle storage",
+        "tires and tread readings",
+        "vehicle health — recorded signals, no score",
+        "VIN lookup"
+      ],
+      "cases": [
+        "registers a loaner active, whatever the body claims",
+        "reserves a loaner for a real customer, reads the name, and holds one active loan per loaner",
+        "walks reserved → out → returned only with the readings, dated and named by the server",
+        "derives overdue from the due-back date while out",
+        "will not take a held loaner out of service, nor lend one that is",
+        "holds the invariants in the database whatever a writer does",
+        "keeps another organization's loaners out of reach: 404, never 403",
+        "refuses the roles the matrix does not grant, and the portals",
+        "narrows a branch manager to their own branch's loaners",
+        "records a request with names read from the customer, vehicle and branch rows",
+        "needs a caller and a vehicle description when neither is on file",
+        "dispatches only with an operator, dates every move, and counts the month on the server",
+        "refuses an inactive or foreign operator",
+        "keeps another organization's requests out of reach, and refuses roles without appointments",
+        "narrows a branch-scoped advisor to their own branch's requests",
+        "stores a vehicle once, reads its plate and owner, and derives the days",
+        "reports no chargeable days and no fee until D-120 and D-121 are set, then derives them",
+        "releases on the day of the move, and a release is final",
+        "is isolated per organization and gated on vehicles",
+        "records a fitted tire, derives its manufacture week, and holds one per position",
+        "judges tread only against configured thresholds (D-122, D-123)",
+        "is isolated per organization and refuses roles without vehicles",
+        "flags a vehicle from an urgent inspection finding on its latest inspected job card",
+        "attributes DTCs only through a device recorded against the vehicle, excluding mock and cleared readings",
+        "is for staff holding vehicles, and isolated per organization",
+        "finds the organization's own vehicle by VIN, whatever the spacing, and nobody else's"
+      ],
+      "caseCount": 26,
+      "touchesPaths": [
+        "/vehicles",
+        "/loaners/vehicles",
+        "/loaners/loans",
+        "/loaners/status",
+        "/towing/providers",
+        "/towing/requests",
+        "/towing/summary",
+        "/vehicle-storage/records",
+        "/vehicle-storage/summary",
+        "/tires/records",
+        "/tires/readings",
+        "/tires/status",
+        "/jobs",
+        "/vehicle-health"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "frontdesk",
+        "parts",
+        "hr",
+        "procurement",
+        "supplier",
+        "technician",
+        "qc",
+        "accountant",
+        "callcenter",
+        "customer",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
       "file": "server/tests/net-income-by-year.test.ts",
       "kind": "UNIT_OR_API",
@@ -8327,6 +8925,117 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PREDICTIVE-RULES-TEST-TS",
+      "file": "server/tests/predictive-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "demand forecast",
+        "association rules",
+        "next service due",
+        "technician ranking",
+        "bay slots",
+        "margins"
+      ],
+      "cases": [
+        "moving average counts a week with no issues as a zero",
+        "simple exponential smoothing starts at the first value and moves by alpha of each error",
+        "dispatches on the configured method and refuses smoothing with no alpha",
+        "builds the weekly series oldest first, zero-filled, ignoring buckets outside the window",
+        "days of cover rounds down, is zero with nothing available and null with no demand",
+        "projected need and reorder point round up, without a float overshoot on exact products",
+        "keeps a rule only at or above both thresholds, confidence in basis points rounded down",
+        "a rare pair can still be a confident one-way rule",
+        "counts a part twice on one document once",
+        "segment frequency is the share of the segment’s documents carrying the part",
+        "share of an empty whole is zero, not a division by zero",
+        "sorts and de-duplicates dates and averages the intervals to whole days",
+        "uses the vehicle’s own average once it has enough recorded intervals",
+        "falls back to the configured interval below the minimum, and to nothing when neither is set",
+        "counts days to a due date across a month boundary",
+        "puts qualifying specialties first, then fewest open jobs, then experience, then name",
+        "without a configured mapping, ranks on workload and experience and says skill was not used",
+        "lists earliest-fit gaps long enough for the job, in start order, never one the booking route refuses",
+        "clips booked minutes to working hours for utilisation",
+        "gross margin on the sell price, in basis points",
+        "finds the lowest whole-halala price that reaches a target margin",
+        "suggests the nearest band edge and nothing inside the band"
+      ],
+      "caseCount": 22,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+      "file": "server/tests/predictive.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /predictive/inventory-forecast",
+        "GET /predictive/parts-associations",
+        "GET /predictive/parts-recommendations/:jobId",
+        "GET /predictive/maintenance",
+        "GET /predictive/diagnostics",
+        "smart assignment",
+        "GET /predictive/scheduling",
+        "pricing and margins"
+      ],
+      "cases": [
+        "reports every unset parameter with its decision id and forecasts nothing",
+        "forecasts a moving average of recorded out-movements only, within the window",
+        "uses exponential smoothing when configured, and needs its alpha",
+        "never writes a reorder rule or a requisition",
+        "leaves the parameters to the people who run the business",
+        "refuses a role without inventory and a portal principal",
+        "shows the neighbouring organization none of this organization’s parts",
+        "is not configured until both thresholds are set",
+        "derives support and confidence from live invoices only",
+        "suggests parts that co-occur with the job’s own parts, citing support counts",
+        "is a 404 for another organization’s job, and refused to a role without job cards",
+        "projects nothing when no interval is configured, and says why",
+        "uses the vehicle’s own average interval once it has enough, else the configured interval",
+        "refuses a role without vehicles and a customer",
+        "counts recorded trouble codes, excluding mock readings, and non-ok findings per make/model",
+        "shows the neighbour none of it, and refuses a role without job cards",
+        "ranks on workload alone until specialties are configured",
+        "puts qualifying specialties first once configured, then fewest open jobs, with reasons",
+        "accepting a recommendation is the ordinary job-card update",
+        "refuses a technician’s own scope, a role without job cards, and is a 404 across tenants",
+        "withholds the ranking from a role that may not see technicians",
+        "needs bays and working hours configured",
+        "suggests earliest-fit gaps around recorded appointments and reports utilisation",
+        "validates its inputs and refuses a role without appointments",
+        "reports cost, sell and margin, and no suggestion until the band is configured",
+        "suggests the nearest band edge, and changes no price",
+        "withholds cost and margin from a role the field rule hides them from",
+        "lists a part’s invoiced price history, a 404 across tenants, and refuses a role without inventory"
+      ],
+      "caseCount": 28,
+      "touchesPaths": [
+        "/api/v1",
+        "/inventory",
+        "/predictive/inventory-forecast",
+        "/predictive/parts-associations",
+        "/predictive/maintenance",
+        "/predictive/diagnostics",
+        "/predictive/assignment",
+        "/predictive/pricing"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts",
+        "procurement",
+        "hr",
+        "supplier",
+        "advisor",
+        "customer",
+        "qc",
+        "technician",
+        "callcenter"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
       "file": "server/tests/procurement.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -8396,6 +9105,48 @@
       "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REFUNDS-TEST-TS",
+      "file": "server/tests/refunds.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the refundable remainder",
+        "approval and payment",
+        "isolation and grants"
+      ],
+      "cases": [
+        "lists the payment with its whole amount refundable",
+        "refuses more than the payment",
+        "holds a requested refund against the remainder, and two racing requests cannot both take the rest",
+        "a rejected refund frees its share again",
+        "the requester may not approve their own refund; an advisor may not approve at all",
+        "cannot be paid before it is approved",
+        "a different person with authority approves; the server stamps who and when",
+        "paying posts a balanced reversing entry and the trial balance still balances as before",
+        "paid is terminal, and the DB refuses a self-approved row whatever a writer does",
+        "reports totals by status from the server",
+        "refuses roles without payments, and 404s the neighbouring organization",
+        "a customer sees their own refunds in the wallet, never a neighbour’s"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/invoices",
+        "/accounting/reports/trial-balance",
+        "/refunds",
+        "/portal/customer/wallet"
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "customer",
+        "advisor",
+        "manager",
+        "technician",
+        "hr",
+        "callcenter"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
@@ -8822,6 +9573,36 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-VIN-DECODE-TEST-TS",
+      "file": "server/tests/vin-decode.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "check digit (49 CFR 565.15)",
+        "decodeVin",
+        "model-year candidates",
+        "DOT week-year"
+      ],
+      "cases": [
+        "computes the published worked example, including the X remainder",
+        "computes a digit for a VIN of all ones (weights sum to 89, 89 mod 11 = 1)",
+        "is undefined for a character outside the VIN alphabet or a wrong length",
+        "splits WMI / VDS / VIS and validates a North American check digit as required",
+        "reports a North American check-digit mismatch",
+        "names a manufacturer only from the cited WMI table, and does not require the check digit outside North America",
+        "resolves the 2010+ cycle from an alphabetic position 7 in North America",
+        "refuses a malformed VIN rather than decoding part of it",
+        "flags an impossible year code",
+        "marks a small manufacturer (WMI ending in 9)",
+        "normalizes spacing, hyphens and case",
+        "repeat every 30 years and stop at next year",
+        "is the Monday of that ISO week"
+      ],
+      "caseCount": 13,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",
       "file": "server/tests/warehouse-zones.test.ts",
       "kind": "UNIT_OR_API",
@@ -8860,6 +9641,89 @@
         "parts",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
+      "file": "server/tests/workshop-ops.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "service bays and the bay board",
+        "live service tracking",
+        "quality control summary",
+        "checklists, walkarounds and video estimates",
+        "diagnostics hub",
+        "appointment reminders",
+        "OEM software subscriptions",
+        "staff shifts",
+        "performance reviews",
+        "scan resolve"
+      ],
+      "cases": [
+        "starts a bay active whatever the body says, and walks its transition table",
+        "refuses a second live bay with the same label in one branch",
+        "refuses roles without appointment grants, and portal principals",
+        "shows occupied, free, blocked and unregistered bays from recorded bookings and job cards",
+        "hides another organization’s bays: 404 on read and write, absent from its board",
+        "narrows a branch manager to their own branch's bays",
+        "lists open jobs with their stage age, and withholds \"behind schedule\" until D-051 is set",
+        "refuses hr (no job-card grant) and the customer portal",
+        "shows another organization none of our jobs",
+        "counts QC decisions, reworks, right-first-time and repair-to-sign-off from the trail",
+        "reports no rate, not 0%, over a period with no decisions",
+        "refuses hr, and shows another organization none of our decisions",
+        "summarises a job’s findings as one checklist, in progress while the job is at check-in",
+        "shows the intake photos and video as a walkaround, with the damage found",
+        "lists only estimates whose job carries a video, and never claims a view",
+        "refuses hr on all three, and another organization sees none of it",
+        "reports the device register, open codes and the bridge state — never a scan",
+        "refuses hr, and another organization sees none of our devices",
+        "lists upcoming bookings with no due state until the lead time (D-100) is set",
+        "refuses to send while the provider is unconfigured, and records nothing",
+        "records a reminder the transport accepted, flagged mock, with the number masked",
+        "refuses an appointment with no customer phone on record",
+        "is 404 across organizations and 403 without the grant",
+        "records licence facts on the existing tools and sums them on the server",
+        "creates a new subscription as pending, owner only",
+        "refuses a negative cost",
+        "reads the name from the employee, starts planned, and refuses an overlap",
+        "publishes (stamping the time), cancels, and refuses illegal moves",
+        "refuses roles the matrix does not grant, and a foreign employee",
+        "is 404 across organizations, and narrows a branch manager to their own branch",
+        "refuses a rating until the scale (D-102) is set, then keeps it on that scale",
+        "walks draft → submitted → acknowledged, freezing content once submitted",
+        "refuses a period that ends before it starts",
+        "is 403 without hr, 404 across organizations",
+        "matches a part by SKU, a vehicle by plate, a job card by code — ignoring case and spaces",
+        "searches only what the caller may read, and refuses portals and empty codes",
+        "never resolves another organization’s codes"
+      ],
+      "caseCount": 37,
+      "touchesPaths": [
+        "/appointments",
+        "/jobs",
+        "/workshop/bays",
+        "/workshop/bays/board",
+        "/workshop/live-tracking",
+        "/workshop/qc/summary",
+        "/workshop/checklists",
+        "/workshop/walkarounds",
+        "/workshop/video-estimates",
+        "/diagnostics/hub",
+        "/appointments/reminders",
+        "/integrations/oem-tools",
+        "/hr/shifts",
+        "/hr/performance-reviews"
+      ],
+      "touchesRoles": [
+        "owner",
+        "hr",
+        "manager",
+        "technician",
+        "qc",
+        "customer",
+        "frontdesk"
       ]
     },
     {

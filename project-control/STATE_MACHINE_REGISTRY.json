@@ -8,11 +8,163 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 38,
-    "withDeclaredTransitions": 10,
-    "stateSetOnly": 28
+    "machines": 54,
+    "withDeclaredTransitions": 25,
+    "stateSetOnly": 29
   },
   "machines": [
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ADMIN-PLATFORM-SUBSCRIPTION_REQUEST_TRANSITIONS",
+      "entity": "admin-platform",
+      "name": "SUBSCRIPTION_REQUEST_TRANSITIONS",
+      "statement": "A filed plan change is reviewed once, by the platform. Approved and rejected are final: a tenant that wants another change files another request, so the history stays a history.",
+      "states": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "approved"
+        },
+        {
+          "from": "pending",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "approved",
+        "rejected"
+      ],
+      "evidence": "packages/contract/src/entities/admin-platform.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ADMIN-PLATFORM-MESSAGE_TEMPLATE_TRANSITIONS",
+      "entity": "admin-platform",
+      "name": "MESSAGE_TEMPLATE_TRANSITIONS",
+      "statement": "Draft → active → archived; an active template can be taken back to draft for editing and an archived one revived as a draft. Only a draft's text may change: an active template is what goes out, so it is edited by taking it back to draft first.",
+      "states": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "active"
+        },
+        {
+          "from": "draft",
+          "to": "archived"
+        },
+        {
+          "from": "active",
+          "to": "draft"
+        },
+        {
+          "from": "active",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": "draft"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/admin-platform.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-AI-AI_PROMPT_TRANSITIONS",
+      "entity": "ai",
+      "name": "AI_PROMPT_TRANSITIONS",
+      "statement": "A draft is edited and then published or abandoned; a published version is retired by archiving it (or by publishing a newer version of the same prompt, which archives it for you). Archived is final — to revive a prompt, start a new version from it, so the history keeps what was live when.",
+      "states": [
+        "draft",
+        "published",
+        "archived"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "published"
+        },
+        {
+          "from": "draft",
+          "to": "archived"
+        },
+        {
+          "from": "published",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "archived"
+      ],
+      "evidence": "packages/contract/src/entities/ai.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-AI-AUTOMATION_RULE_TRANSITIONS",
+      "entity": "ai",
+      "name": "AUTOMATION_RULE_TRANSITIONS",
+      "statement": "A rule is written as a draft, enabled, and paused/resumed as often as needed; it is archived from draft or from paused — never straight from enabled, so retiring a live rule is two deliberate steps.",
+      "states": [
+        "draft",
+        "enabled",
+        "archived",
+        "disabled"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "enabled"
+        },
+        {
+          "from": "draft",
+          "to": "archived"
+        },
+        {
+          "from": "enabled",
+          "to": "disabled"
+        },
+        {
+          "from": "disabled",
+          "to": "enabled"
+        },
+        {
+          "from": "disabled",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "archived"
+      ],
+      "evidence": "packages/contract/src/entities/ai.ts"
+    },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
@@ -316,6 +468,144 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-CRM-CHANNELS-REFERRAL_TRANSITIONS",
+      "entity": "crm-channels",
+      "name": "REFERRAL_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "invited",
+        "converted",
+        "cancelled",
+        "rewarded"
+      ],
+      "transitions": [
+        {
+          "from": "invited",
+          "to": "converted"
+        },
+        {
+          "from": "invited",
+          "to": "cancelled"
+        },
+        {
+          "from": "converted",
+          "to": "rewarded"
+        },
+        {
+          "from": "converted",
+          "to": "cancelled"
+        },
+        {
+          "from": "rewarded",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "rewarded"
+      ],
+      "evidence": "packages/contract/src/entities/crm-channels.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-CRM-CHANNELS-MARKETING_AUTOMATION_RULE_TRANSITIONS",
+      "entity": "crm-channels",
+      "name": "MARKETING_AUTOMATION_RULE_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "draft",
+        "active",
+        "archived",
+        "paused"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "active"
+        },
+        {
+          "from": "draft",
+          "to": "archived"
+        },
+        {
+          "from": "active",
+          "to": "paused"
+        },
+        {
+          "from": "active",
+          "to": "archived"
+        },
+        {
+          "from": "paused",
+          "to": "active"
+        },
+        {
+          "from": "paused",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "archived"
+      ],
+      "evidence": "packages/contract/src/entities/crm-channels.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-CRM-CHANNELS-REFUND_TRANSITIONS",
+      "entity": "crm-channels",
+      "name": "REFUND_TRANSITIONS",
+      "statement": "requested → approved → paid, or → rejected from requested or approved.",
+      "states": [
+        "requested",
+        "approved",
+        "rejected",
+        "paid"
+      ],
+      "transitions": [
+        {
+          "from": "requested",
+          "to": "approved"
+        },
+        {
+          "from": "requested",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": "paid"
+        },
+        {
+          "from": "approved",
+          "to": "rejected"
+        },
+        {
+          "from": "paid",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "rejected",
+        "paid"
+      ],
+      "evidence": "packages/contract/src/entities/crm-channels.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-HR-TIMESHEET_TRANSITIONS",
       "entity": "hr",
       "name": "TIMESHEET_TRANSITIONS",
@@ -426,6 +716,205 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-MOBILITY-LOANER_VEHICLE_TRANSITIONS",
+      "entity": "mobility",
+      "name": "LOANER_VEHICLE_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "active",
+        "out_of_service",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "out_of_service"
+        },
+        {
+          "from": "active",
+          "to": "retired"
+        },
+        {
+          "from": "out_of_service",
+          "to": "active"
+        },
+        {
+          "from": "out_of_service",
+          "to": "retired"
+        },
+        {
+          "from": "retired",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "retired"
+      ],
+      "evidence": "packages/contract/src/entities/mobility.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-MOBILITY-LOANER_LOAN_TRANSITIONS",
+      "entity": "mobility",
+      "name": "LOANER_LOAN_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "reserved",
+        "out",
+        "cancelled",
+        "returned"
+      ],
+      "transitions": [
+        {
+          "from": "reserved",
+          "to": "out"
+        },
+        {
+          "from": "reserved",
+          "to": "cancelled"
+        },
+        {
+          "from": "out",
+          "to": "returned"
+        },
+        {
+          "from": "returned",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "returned"
+      ],
+      "evidence": "packages/contract/src/entities/mobility.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-MOBILITY-TOW_REQUEST_TRANSITIONS",
+      "entity": "mobility",
+      "name": "TOW_REQUEST_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "requested",
+        "dispatched",
+        "cancelled",
+        "en_route",
+        "delivered"
+      ],
+      "transitions": [
+        {
+          "from": "requested",
+          "to": "dispatched"
+        },
+        {
+          "from": "requested",
+          "to": "cancelled"
+        },
+        {
+          "from": "dispatched",
+          "to": "en_route"
+        },
+        {
+          "from": "dispatched",
+          "to": "cancelled"
+        },
+        {
+          "from": "en_route",
+          "to": "delivered"
+        },
+        {
+          "from": "en_route",
+          "to": "cancelled"
+        },
+        {
+          "from": "delivered",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "delivered"
+      ],
+      "evidence": "packages/contract/src/entities/mobility.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-MOBILITY-STORAGE_TRANSITIONS",
+      "entity": "mobility",
+      "name": "STORAGE_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "stored",
+        "released"
+      ],
+      "transitions": [
+        {
+          "from": "stored",
+          "to": "released"
+        },
+        {
+          "from": "released",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "released"
+      ],
+      "evidence": "packages/contract/src/entities/mobility.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-MOBILITY-TIRE_TRANSITIONS",
+      "entity": "mobility",
+      "name": "TIRE_TRANSITIONS",
+      "statement": null,
+      "states": [
+        "fitted",
+        "stored",
+        "removed"
+      ],
+      "transitions": [
+        {
+          "from": "fitted",
+          "to": "stored"
+        },
+        {
+          "from": "fitted",
+          "to": "removed"
+        },
+        {
+          "from": "stored",
+          "to": "fitted"
+        },
+        {
+          "from": "stored",
+          "to": "removed"
+        },
+        {
+          "from": "removed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "removed"
+      ],
+      "evidence": "packages/contract/src/entities/mobility.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-REORDER-REORDER_RULE_TRANSITIONS",
       "entity": "reorder",
       "name": "REORDER_RULE_TRANSITIONS",
@@ -446,6 +935,131 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/reorder.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-OPS-SERVICE_BAY_TRANSITIONS",
+      "entity": "workshop-ops",
+      "name": "SERVICE_BAY_TRANSITIONS",
+      "statement": "Out of service and back; retired for good.",
+      "states": [
+        "active",
+        "out_of_service",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "out_of_service"
+        },
+        {
+          "from": "active",
+          "to": "retired"
+        },
+        {
+          "from": "out_of_service",
+          "to": "active"
+        },
+        {
+          "from": "out_of_service",
+          "to": "retired"
+        },
+        {
+          "from": "retired",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "retired"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-OPS-STAFF_SHIFT_TRANSITIONS",
+      "entity": "workshop-ops",
+      "name": "STAFF_SHIFT_TRANSITIONS",
+      "statement": "A planned shift is published to the team or dropped; a published one can still be cancelled. A cancelled shift stays on record.",
+      "states": [
+        "planned",
+        "published",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "planned",
+          "to": "published"
+        },
+        {
+          "from": "planned",
+          "to": "cancelled"
+        },
+        {
+          "from": "published",
+          "to": "cancelled"
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WORKSHOP-OPS-PERFORMANCE_REVIEW_TRANSITIONS",
+      "entity": "workshop-ops",
+      "name": "PERFORMANCE_REVIEW_TRANSITIONS",
+      "statement": "Written, submitted, and acknowledged by the employee (recorded by HR on their behalf). A submitted review can be reopened to draft; an acknowledged one is final.",
+      "states": [
+        "draft",
+        "submitted",
+        "acknowledged"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "to": "acknowledged"
+        },
+        {
+          "from": "submitted",
+          "to": "draft"
+        },
+        {
+          "from": "acknowledged",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "acknowledged"
+      ],
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-AI-automationRunStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ai",
+      "name": "automationRunStatus",
+      "statement": "How one run went: every action's outcome is recorded, and the run failed as a whole when any action failed (the actions are rolled back together).",
+      "states": [
+        "succeeded",
+        "failed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ai.ts"
     },
     {
       "id": "SM-APPOINTMENT-appointmentStatus",

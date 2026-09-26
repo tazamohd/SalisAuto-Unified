@@ -23,16 +23,16 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 435 | `STATUS.json` |
 | Rendering | 435 of 435 | `STATUS.json` |
-| Wired to the API | 238 of 435 | `STATUS.json` |
+| Wired to the API | 304 of 435 | `STATUS.json` |
 | Reading design fixtures | 0 of 435 | `STATUS.json` |
 | End-to-end covered | 435 of 435 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 661 | the route files |
-| Test cases | 2956 | the spec files |
+| API endpoints | 862 | the route files |
+| Test cases | 3291 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
-| Open blockers | 1 | `BLOCKERS.json` |
+| Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
 | Release gates passing | 4 of 14 | `RELEASE_GATES.json` |
 
@@ -44,7 +44,8 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
-| BLK-013 | HIGH | 71 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 4 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-006 | HIGH | 5 built screens owe their designed mobile layout | A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables. | 18 |
 
 ## Open risks
 

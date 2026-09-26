@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 76 collections once. `server/src/routes/collections.ts` generates 428 endpoints from those descriptions — list, export, detail, and for the 40 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 91 collections once. `server/src/routes/collections.ts` generates 548 endpoints from those descriptions — list, export, detail, and for the 55 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 90 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 114 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -112,13 +112,23 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | calibrationEquipment | `/quality/calibration/equipment` | quality | yes | 5 | 5 | 2 |
 | calibrationRecords | `/quality/calibration/records` | quality | yes | 3 | 4 | 2 |
 | contracts | `/contracts` | accounting | yes | 3 | 8 | 3 |
+| loanerVehicles | `/loaners/vehicles` | vehicles | yes | 4 | 5 | 1 |
+| loanerLoans | `/loaners/loans` | vehicles | yes | 4 | 5 | 3 |
+| towProviders | `/towing/providers` | appointments | yes | 3 | 3 | 1 |
+| towRequests | `/towing/requests` | appointments | yes | 7 | 4 | 3 |
+| vehicleStorage | `/vehicle-storage/records` | vehicles | yes | 5 | 6 | 3 |
+| tireRecords | `/tires/records` | vehicles | yes | 4 | 6 | 3 |
+| tireTreadReadings | `/tires/readings` | vehicles | yes | 1 | 3 | 1 |
 | aiAgents | `/ai/agents` | ai | read-only | 3 | 3 | 1 |
-| conversations | `/ai/conversations` | ai | read-only | 2 | 3 | 0 |
+| conversations | `/ai/conversations` | ai | read-only | 2 | 4 | 1 |
+| aiPrompts | `/ai/prompts` | ai | yes | 4 | 6 | 3 |
+| automationRules | `/ai/automation/rules` | aiadmin | yes | 3 | 5 | 2 |
+| automationRuns | `/ai/automation/runs` | aiadmin | read-only | 3 | 3 | 3 |
 | supportTickets | `/support-tickets` | callcenter | read-only | 2 | 4 | 2 |
 | obdDevices | `/diagnostics/devices` | jobcards | read-only | 4 | 3 | 2 |
 | obdReadings | `/diagnostics/readings` | jobcards | read-only | 2 | 3 | 4 |
 | dtcCodes | `/kb/dtc` | jobcards | read-only | 2 | 2 | 2 |
-| oemTools | `/integrations/oem-tools` | settings | read-only | 3 | 3 | 1 |
+| oemTools | `/integrations/oem-tools` | settings | yes | 3 | 3 | 1 |
 | integrations | `/integrations` | settings | read-only | 2 | 2 | 2 |
 | kbProcedures | `/kb/procedures` | jobcards | read-only | 4 | 4 | 2 |
 | approvalLines | `/approvals/lines` | approvals | read-only | 1 | 1 | 2 |
@@ -131,3 +141,8 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | requisitions | `/procurement/requisitions` | procurement | read-only | 3 | 6 | 2 |
 | purchaseOrders | `/procurement/purchase-orders` | procurement | read-only | 2 | 6 | 3 |
 | reorderRules | `/reorder-rules` | inventory | yes | 1 | 4 | 3 |
+| serviceBays | `/workshop/bays` | appointments | yes | 2 | 3 | 1 |
+| staffShifts | `/hr/shifts` | hr | yes | 2 | 5 | 3 |
+| performanceReviews | `/hr/performance-reviews` | hr | yes | 3 | 4 | 2 |
+| messageTemplates | `/templates` | admin | yes | 3 | 6 | 4 |
+| documents | `/documents` | admin | yes | 4 | 6 | 2 |

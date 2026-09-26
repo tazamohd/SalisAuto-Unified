@@ -12,9 +12,107 @@
 
 ## What is and is not declared
 
-38 lifecycles exist in the contract. **10 declares a machine-readable transition table**; the other 28 declare a set of states with no table of legal moves.
+54 lifecycles exist in the contract. **25 declares a machine-readable transition table**; the other 29 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
+
+## admin-platform — `SUBSCRIPTION_REQUEST_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/admin-platform.ts` · 3 states, 4 legal transitions
+
+A filed plan change is reviewed once, by the platform. Approved and rejected are final: a tenant that wants another change files another request, so the history stays a history.
+
+```mermaid
+stateDiagram-v2
+  pending --> approved
+  pending --> rejected
+  approved --> [*]
+  rejected --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `pending` | `approved` |
+| `pending` | `rejected` |
+| `approved` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## admin-platform — `MESSAGE_TEMPLATE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/admin-platform.ts` · 3 states, 5 legal transitions
+
+Draft → active → archived; an active template can be taken back to draft for editing and an archived one revived as a draft. Only a draft's text may change: an active template is what goes out, so it is edited by taking it back to draft first.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  draft --> archived
+  active --> draft
+  active --> archived
+  archived --> draft
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `active` |
+| `draft` | `archived` |
+| `active` | `draft` |
+| `active` | `archived` |
+| `archived` | `draft` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## ai — `AI_PROMPT_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/ai.ts` · 3 states, 4 legal transitions
+
+A draft is edited and then published or abandoned; a published version is retired by archiving it (or by publishing a newer version of the same prompt, which archives it for you). Archived is final — to revive a prompt, start a new version from it, so the history keeps what was live when.
+
+```mermaid
+stateDiagram-v2
+  draft --> published
+  draft --> archived
+  published --> archived
+  archived --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `published` |
+| `draft` | `archived` |
+| `published` | `archived` |
+| `archived` | _terminal_ |
+
+Terminal states: `archived`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## ai — `AUTOMATION_RULE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/ai.ts` · 4 states, 6 legal transitions
+
+A rule is written as a draft, enabled, and paused/resumed as often as needed; it is archived from draft or from paused — never straight from enabled, so retiring a live rule is two deliberate steps.
+
+```mermaid
+stateDiagram-v2
+  draft --> enabled
+  draft --> archived
+  enabled --> disabled
+  disabled --> enabled
+  disabled --> archived
+  archived --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `enabled` |
+| `draft` | `archived` |
+| `enabled` | `disabled` |
+| `disabled` | `enabled` |
+| `disabled` | `archived` |
+| `archived` | _terminal_ |
+
+Terminal states: `archived`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## budget — `BUDGET_TRANSITIONS`
 
@@ -201,6 +299,89 @@ stateDiagram-v2
 
 Terminal states: `expired`, `terminated`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## crm-channels — `REFERRAL_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm-channels.ts` · 4 states, 6 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  invited --> converted
+  invited --> cancelled
+  converted --> rewarded
+  converted --> cancelled
+  cancelled --> [*]
+  rewarded --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `invited` | `converted` |
+| `invited` | `cancelled` |
+| `converted` | `rewarded` |
+| `converted` | `cancelled` |
+| `rewarded` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `rewarded`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## crm-channels — `MARKETING_AUTOMATION_RULE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm-channels.ts` · 4 states, 7 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  draft --> archived
+  active --> paused
+  active --> archived
+  paused --> active
+  paused --> archived
+  archived --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `active` |
+| `draft` | `archived` |
+| `active` | `paused` |
+| `active` | `archived` |
+| `paused` | `active` |
+| `paused` | `archived` |
+| `archived` | _terminal_ |
+
+Terminal states: `archived`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## crm-channels — `REFUND_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm-channels.ts` · 4 states, 6 legal transitions
+
+requested → approved → paid, or → rejected from requested or approved.
+
+```mermaid
+stateDiagram-v2
+  requested --> approved
+  requested --> rejected
+  approved --> paid
+  approved --> rejected
+  rejected --> [*]
+  paid --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `requested` | `approved` |
+| `requested` | `rejected` |
+| `approved` | `paid` |
+| `approved` | `rejected` |
+| `paid` | _terminal_ |
+| `rejected` | _terminal_ |
+
+Terminal states: `rejected`, `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## hr — `TIMESHEET_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/hr.ts` · 4 states, 7 legal transitions
@@ -265,6 +446,131 @@ stateDiagram-v2
 
 Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## mobility — `LOANER_VEHICLE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 3 states, 5 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  active --> out_of_service
+  active --> retired
+  out_of_service --> active
+  out_of_service --> retired
+  retired --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `out_of_service` |
+| `active` | `retired` |
+| `out_of_service` | `active` |
+| `out_of_service` | `retired` |
+| `retired` | _terminal_ |
+
+Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## mobility — `LOANER_LOAN_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 4 states, 5 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  reserved --> out
+  reserved --> cancelled
+  out --> returned
+  cancelled --> [*]
+  returned --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `reserved` | `out` |
+| `reserved` | `cancelled` |
+| `out` | `returned` |
+| `returned` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `returned`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## mobility — `TOW_REQUEST_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 5 states, 8 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  requested --> dispatched
+  requested --> cancelled
+  dispatched --> en_route
+  dispatched --> cancelled
+  en_route --> delivered
+  en_route --> cancelled
+  cancelled --> [*]
+  delivered --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `requested` | `dispatched` |
+| `requested` | `cancelled` |
+| `dispatched` | `en_route` |
+| `dispatched` | `cancelled` |
+| `en_route` | `delivered` |
+| `en_route` | `cancelled` |
+| `delivered` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `delivered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## mobility — `STORAGE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 2 states, 2 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  stored --> released
+  released --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `stored` | `released` |
+| `released` | _terminal_ |
+
+Terminal states: `released`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## mobility — `TIRE_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 3 states, 5 legal transitions
+
+
+
+```mermaid
+stateDiagram-v2
+  fitted --> stored
+  fitted --> removed
+  stored --> fitted
+  stored --> removed
+  removed --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `fitted` | `stored` |
+| `fitted` | `removed` |
+| `stored` | `fitted` |
+| `stored` | `removed` |
+| `removed` | _terminal_ |
+
+Terminal states: `removed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## reorder — `REORDER_RULE_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/reorder.ts` · 2 states, 2 legal transitions
@@ -284,7 +590,86 @@ stateDiagram-v2
 
 Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## workshop-ops — `SERVICE_BAY_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-ops.ts` · 3 states, 5 legal transitions
+
+Out of service and back; retired for good.
+
+```mermaid
+stateDiagram-v2
+  active --> out_of_service
+  active --> retired
+  out_of_service --> active
+  out_of_service --> retired
+  retired --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `active` | `out_of_service` |
+| `active` | `retired` |
+| `out_of_service` | `active` |
+| `out_of_service` | `retired` |
+| `retired` | _terminal_ |
+
+Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## workshop-ops — `STAFF_SHIFT_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-ops.ts` · 3 states, 4 legal transitions
+
+A planned shift is published to the team or dropped; a published one can still be cancelled. A cancelled shift stays on record.
+
+```mermaid
+stateDiagram-v2
+  planned --> published
+  planned --> cancelled
+  published --> cancelled
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `planned` | `published` |
+| `planned` | `cancelled` |
+| `published` | `cancelled` |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## workshop-ops — `PERFORMANCE_REVIEW_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-ops.ts` · 3 states, 4 legal transitions
+
+Written, submitted, and acknowledged by the employee (recorded by HR on their behalf). A submitted review can be reopened to draft; an acknowledged one is final.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  submitted --> acknowledged
+  submitted --> draft
+  acknowledged --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `submitted` | `acknowledged` |
+| `submitted` | `draft` |
+| `acknowledged` | _terminal_ |
+
+Terminal states: `acknowledged`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## Lifecycles with states but no declared transition table
+
+### ai — `automationRunStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ai.ts`
+
+States: `succeeded` · `failed`
+
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `associationRules` (packages/contract/src/rules/predictive.ts), `daysOfCover` (packages/contract/src/rules/predictive.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `projectedNeed` (packages/contract/src/rules/predictive.ts), `weeklySeries` (packages/contract/src/rules/predictive.ts).
 
 ### appointment — `appointmentStatus`
 
@@ -332,7 +717,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `active` · `on_leave` · `terminated`
 
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts).
+Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `segmentItemFrequency` (packages/contract/src/rules/predictive.ts).
 
 ### hr — `payrollRunStatus`
 
@@ -340,7 +725,7 @@ Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPay
 
 States: `draft` · `posted`
 
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts).
+Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `segmentItemFrequency` (packages/contract/src/rules/predictive.ts).
 
 ### hr — `hrTimesheetStatus`
 
@@ -348,7 +733,7 @@ Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPay
 
 States: `submitted` · `approved` · `rejected`
 
-Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts).
+Guarded by: `payrollLineNetHalalas` (packages/contract/src/rules/hr.ts), `sumPayrollLines` (packages/contract/src/rules/hr.ts), `segmentItemFrequency` (packages/contract/src/rules/predictive.ts).
 
 ### inspection — `inspectionMediaStage`
 
@@ -492,7 +877,7 @@ No rule guard in `packages/contract/src/rules` names this lifecycle. Any transit
 
 States: `active` · `service` · `inactive`
 
-No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+Guarded by: `projectNextService` (packages/contract/src/rules/predictive.ts).
 
 ### warehouse — `warehouseZoneStatus`
 

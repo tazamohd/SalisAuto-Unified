@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-97 tables. 92 are tenant-scoped (carry `org_id`) and 93 have row-level security enabled and forced.
+122 tables. 116 are tenant-scoped (carry `org_id`) and 118 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -40,7 +40,7 @@
 | ENT-INSPECTION-FINDINGS | `inspection_findings` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-INSPECTION-MEDIA | `inspection_media` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DELIVERY-SIGNOFFS | `delivery_signoffs` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CANNED-JOBS | `canned_jobs` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-CANNED-JOBS | `canned_jobs` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INVOICES | `invoices` | 29 | yes | yes | yes | yes | yes | yes | 5 | 3 |
 | ENT-INVOICE-LINES | `invoice_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -99,10 +99,26 @@
 | ENT-CALIBRATION-EQUIPMENT | `calibration_equipment` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CALIBRATION-RECORDS | `calibration_records` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CONTRACTS | `contracts` | 26 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-LOANER-VEHICLES | `loaner_vehicles` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-LOANER-LOANS | `loaner_loans` | 30 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TOW-PROVIDERS | `tow_providers` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TOW-REQUESTS | `tow_requests` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-VEHICLE-STORAGE-RECORDS | `vehicle_storage_records` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TIRE-RECORDS | `tire_records` | 22 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TIRE-TREAD-READINGS | `tire_tread_readings` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-MESSAGE-TEMPLATES | `message_templates` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-DOCUMENTS | `documents` | 20 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-BACKUP-RUNS | `backup_runs` | 12 | no | no | no | yes | no | yes | — | 0 |
+| ENT-LOYALTY-ENTRIES | `loyalty_entries` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-REFERRALS | `referrals` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-MARKETING-AUTOMATION-RULES | `marketing_automation_rules` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CUSTOMER-MESSAGES | `customer_messages` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CALL-LOGS | `call_logs` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-REFUNDS | `refunds` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-OBD-DEVICES | `obd_devices` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-OBD-DTC-READINGS | `obd_dtc_readings` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DTC-CODES | `dtc_codes` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-OEM-TOOLS | `oem_tools` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-OEM-TOOLS | `oem_tools` | 20 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-INTEGRATIONS | `integrations` | 16 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-KB-PROCEDURES | `kb_procedures` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPROVAL-LINES | `approval_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
@@ -112,7 +128,12 @@
 | ENT-DIAG-LABOUR | `diag_labour` | 13 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DIAG-COPIES | `diag_copies` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AI-AGENTS | `ai_agents` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CONVERSATIONS | `conversations` | 14 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-CONVERSATIONS | `conversations` | 16 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-AI-PROMPTS | `ai_prompts` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AUTOMATION-RULES | `automation_rules` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AUTOMATION-RUNS | `automation_runs` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-MODEL-SETTINGS | `ai_model_settings` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-MESSAGES | `ai_messages` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-GARAGE-APPLICATIONS | `garage_applications` | 15 | no | no | no | no | no | **no** | — | 0 |
 | ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | **no** | — | 0 |
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
@@ -121,6 +142,10 @@
 | ENT-OTP-CHALLENGES | `otp_challenges` | 8 | no | no | no | no | no | **no** | — | 0 |
 | ENT-AUDIT-LOG | `audit_log` | 16 | yes | yes | no | no | no | yes | — | 0 |
 | ENT-IDEMPOTENCY-KEYS | `idempotency_keys` | 8 | yes | no | no | no | no | yes | — | 0 |
+| ENT-SERVICE-BAYS | `service_bays` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-STAFF-SHIFTS | `staff_shifts` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-APPOINTMENT-REMINDERS | `appointment_reminders` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 
@@ -129,6 +154,7 @@ Not a defect in every case — `dtc_codes` is a reference table and has no tenan
 | Table | Missing universal columns |
 | --- | --- |
 | `organizations` | `org_id`, `branch_id`, `created_by`, `updated_by` |
+| `backup_runs` | `org_id`, `branch_id`, `created_by`, `updated_by`, `deleted_at` |
 | `garage_applications` | `org_id`, `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `supplier_applications` | `org_id`, `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `subscription_requests` | `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |

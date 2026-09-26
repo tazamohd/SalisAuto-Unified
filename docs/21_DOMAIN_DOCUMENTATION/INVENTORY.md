@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 10 screens, 34 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 16 screens, 39 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -54,8 +54,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 12 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 12 |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 13 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 13 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | **0** |
 | GET | `/api/v1/inventory/:id` | inventory:v | generated | — | **0** |
 | PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | **0** |
@@ -68,6 +68,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | **0** |
 | GET | `/api/v1/inventory/export` | inventory:x | generated | — | **0** |
 | GET | `/api/v1/inventory/reports/availability` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/inventory-forecast` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/parts-associations` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/parts-recommendations/:jobId` | inventory:v | explicit | — | **0** |
+| GET | `/api/v1/predictive/pricing` | inventory:v | explicit | — | 1 |
+| GET | `/api/v1/predictive/pricing/:partId/history` | inventory:v | explicit | — | **0** |
 | POST | `/api/v1/procurement/reorder/evaluate` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/procurement/reorder/status` | inventory:v | explicit | — | 1 |
 | GET | `/api/v1/reorder-rules` | inventory:v | generated | — | 1 |
@@ -128,12 +133,18 @@ stateDiagram-v2
 | D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | yes | yes | yes | yes | verified | yes |
+| F-057 | `/smart-parts-recommender` | app | yes | yes | yes | yes | verified | yes |
+| F-058 | `/smart-parts-recommendations` | app | yes | yes | yes | yes | verified | yes |
+| F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
+| F-062 | `/barcode-scanner` | app | yes | — | yes | yes | verified | yes |
 | F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
 | F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-066 | `/dynamic-pricing` | app | yes | yes | yes | yes | verified | yes |
+| F-067 | `/intelligent-price-optimizer` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **24 of 34 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **26 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`warehouseZoneStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
