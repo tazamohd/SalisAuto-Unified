@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-31 lifecycles exist in the contract. **31 declares a machine-readable transition table**; the other 0 declare a set of states with no table of legal moves.
+36 lifecycles exist in the contract. **36 declares a machine-readable transition table**; the other 0 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -51,6 +51,29 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 
 Terminal states: `cancelled`, `no-show`, `completed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## call-log — `CALL_LOG_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/call-log.ts` · 3 states, 4 legal transitions
+
+The call-log lifecycle (enforced by `checkTransition('callLog', …)` in `rules/transitions.ts`). A logged call either needs nothing more (`resolved`) or somebody owes the caller a follow-up (`follow_up_required`), which is resolved when it is made. `resolved` is final (R1): a callback that turns up something new is a new logged call, with its own time, agent and notes, rather than an old record reopened and rewritten. Rescheduling a follow-up is a PATCH of `followUpDue` with no status move.
+
+```mermaid
+stateDiagram-v2
+  logged --> follow_up_required
+  logged --> resolved
+  follow_up_required --> resolved
+  resolved --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `logged` | `follow_up_required` |
+| `logged` | `resolved` |
+| `follow_up_required` | `resolved` |
+| `resolved` | _terminal_ |
+
+Terminal states: `resolved`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## creditNote — `CREDIT_NOTE_STATUS_TRANSITIONS`
 
@@ -555,6 +578,25 @@ stateDiagram-v2
 
 Terminal states: `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## organization — `ORGANIZATION_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/organization.ts` · 2 states, 2 legal transitions
+
+The organization lifecycle (enforced by `checkTransition('organization', …)` in `rules/transitions.ts`, and by the CHECK constraint in `drizzle/0036_platform_admin.sql`). R4 directory-style: both moves are reversible and nothing is final — a suspension is a lever, not an ending. Closing a tenant for good (`deleted_at`) is deliberately not exposed. Every state is still named, so a legacy or corrupt stored value fails closed rather than moving.
+
+```mermaid
+stateDiagram-v2
+  active --> suspended
+  suspended --> active
+```
+
+| From | To |
+| --- | --- |
+| `active` | `suspended` |
+| `suspended` | `active` |
+
+Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## parts-network — `PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/parts-network.ts` · 3 states, 4 legal transitions
@@ -750,6 +792,27 @@ stateDiagram-v2
 
 Terminal states: `closed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## staff — `PERFORMANCE_REVIEW_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/staff.ts` · 3 states, 3 legal transitions
+
+The review lifecycle (enforced by `checkTransition('performanceReview', …)`). Forward only. A submitted review is frozen — it is what the employee is shown — and `acknowledged` is final: the employee has read it. There is no "return to draft": nothing asked for one, and a review quietly rewritten after the employee saw it is the thing a frozen submission prevents.
+
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  submitted --> acknowledged
+  acknowledged --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `submitted` |
+| `submitted` | `acknowledged` |
+| `acknowledged` | _terminal_ |
+
+Terminal states: `acknowledged`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## subscription — `SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/subscription.ts` · 3 states, 4 legal transitions
@@ -772,6 +835,68 @@ stateDiagram-v2
 | `rejected` | _terminal_ |
 
 Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## supplierBill — `SUPPLIER_BILL_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/supplierBill.ts` · 5 states, 8 legal transitions
+
+The supplier-bill lifecycle (enforced by `checkTransition('supplierBill', …)` in `rules/transitions.ts`). Each move is one action: - draft → posted is **post** (`POST /accounting/supplier-bills/:id/post`): `accounting:a`, the approval ceiling on the gross, segregation of duties against whoever recorded it, and the ledger entry (expense-or-accrual + input VAT against accounts payable) in the same transaction. - posted → partially_paid / paid, and partially_paid → paid, are **pay** (`POST …/:id/payments`, `Idempotency-Key` required): Dr accounts payable / Cr cash for the amount, under a cumulative-per-bill ceiling. - draft → void and posted → void are **void** (`POST …/:id/void`, a reason required). A posted bill may be voided only while nothing has been paid against it — which the table enforces on its own, because a posted bill has `paid = 0` by CHECK (`supplier_bills_paid_matches_status`), and the moment money moves it is partially_paid or paid, neither of which lists void. Voiding a posted bill posts the exact mirror of its entry. - paid and void are final. A mistaken paid bill is corrected by a new document (a supplier credit), not by moving this one.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+  draft --> void
+  posted --> partially_paid
+  posted --> paid
+  posted --> void
+  partially_paid --> paid
+  void --> [*]
+  paid --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `posted` |
+| `draft` | `void` |
+| `posted` | `partially_paid` |
+| `posted` | `paid` |
+| `posted` | `void` |
+| `partially_paid` | `paid` |
+| `paid` | _terminal_ |
+| `void` | _terminal_ |
+
+Terminal states: `void`, `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## time-clock — `TIME_CLOCK_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/time-clock.ts` · 4 states, 8 legal transitions
+
+The shift lifecycle (enforced by `checkTransition('timeClockEntry', …)`). Breaks toggle `open` ⇄ `on_break`; either live state closes. Any non-voided entry may be voided. `voided` is final: a voided punch is never revived by a correction — a new, correct entry is recorded instead, so the ledger keeps the history of what was thrown away.
+
+```mermaid
+stateDiagram-v2
+  open --> on_break
+  open --> closed
+  open --> voided
+  on_break --> open
+  on_break --> closed
+  on_break --> voided
+  closed --> voided
+  voided --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `open` | `on_break` |
+| `open` | `closed` |
+| `open` | `voided` |
+| `on_break` | `open` |
+| `on_break` | `closed` |
+| `on_break` | `voided` |
+| `closed` | `voided` |
+| `voided` | _terminal_ |
+
+Terminal states: `voided`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## training — `TRAINING_COURSE_STATUS_TRANSITIONS`
 

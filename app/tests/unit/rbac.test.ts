@@ -47,14 +47,11 @@ const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
 const UNLIMITED: RoleId[] = ['owner', 'superadmin']
 
 describe('matrix shape', () => {
-  /* 32 + BLK-013 pack T's `timeclock`. MERGE HOTSPOT: sum with any other
-   * pack's new module. */
-  it('is the documented 15 roles × 33 modules × 5 actions', () => {
+  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance`. MERGE
+   * HOTSPOT: sum with any other pack's new module. */
+  it('is the documented 15 roles × 34 modules × 5 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
-  it('is the documented 15 roles × 33 modules × 5 actions', () => {
-    expect(ROLE_IDS).toHaveLength(15)
-    /* 33 since BLK-013 pack U added `performance`. */
-    expect(MODULES).toHaveLength(33)
+    expect(MODULES).toHaveLength(34)
     expect(ACTIONS).toHaveLength(5)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })

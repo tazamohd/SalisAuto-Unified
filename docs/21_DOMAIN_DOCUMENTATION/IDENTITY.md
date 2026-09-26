@@ -43,12 +43,12 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/forgot-password` | — | explicit | — | 2 |
 | GET | `/api/v1/auth/invite/:token` | — | explicit | — | **0** |
 | POST | `/api/v1/auth/invite/:token/accept` | — | explicit | — | **0** |
-| POST | `/api/v1/auth/login` | — | explicit | — | 20 |
+| POST | `/api/v1/auth/login` | — | explicit | — | 21 |
 | POST | `/api/v1/auth/logout` | — | explicit | — | 3 |
 | GET | `/api/v1/auth/me` | — | explicit | — | 5 |
 | PATCH | `/api/v1/auth/me` | — | explicit | — | 5 |
 | GET | `/api/v1/auth/providers` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/refresh` | — | explicit | — | 7 |
+| POST | `/api/v1/auth/refresh` | — | explicit | — | 8 |
 | POST | `/api/v1/auth/register` | — | explicit | — | 6 |
 | POST | `/api/v1/auth/request-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/auth/reset-password` | — | explicit | — | 1 |
@@ -58,7 +58,7 @@ _No entity is owned exclusively by this domain._
 | POST | `/api/v1/auth/social/:provider` | — | explicit | — | **0** |
 | POST | `/api/v1/auth/sso/callback` | — | explicit | — | 1 |
 | POST | `/api/v1/auth/sso/start` | — | explicit | — | 1 |
-| POST | `/api/v1/auth/switch-role` | — | explicit | — | 3 |
+| POST | `/api/v1/auth/switch-role` | — | explicit | — | 4 |
 | POST | `/api/v1/auth/verify-otp` | — | explicit | — | 2 |
 | POST | `/api/v1/public/customers/register` | — | explicit | — | 6 |
 | POST | `/api/v1/public/customers/resend-otp` | — | explicit | — | 1 |

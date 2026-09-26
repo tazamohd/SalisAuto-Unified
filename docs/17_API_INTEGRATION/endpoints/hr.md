@@ -10,12 +10,12 @@
 
 # API — hr
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 68 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 77 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | token | `employees` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/employees` | hr:c | token | `employees` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/employees` | hr:v | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/employees` | hr:c | token | `employees` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/employees/:id` | hr:d | token | `employees` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/employees/:id` | hr:v | token | `employees` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/employees/:id` | hr:e | token | `employees` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -54,6 +54,15 @@
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | token | `payrollRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | token | `payrollRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payroll/runs/export` | hr:x | token | `payrollRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance/criteria` | hr:v | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/performance/criteria` | hr:c | token | `performanceCriteria` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/performance/criteria/:id` | hr:d | token | `performanceCriteria` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance/criteria/:id` | hr:v | token | `performanceCriteria` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/performance/criteria/:id` | hr:e | token | `performanceCriteria` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance/criteria/:id/history` | hr:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/performance/criteria/bulk-delete` | hr:d | token | `performanceCriteria` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/performance/criteria/bulk-update` | hr:e | token | `performanceCriteria` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/performance/criteria/export` | hr:x | token | `performanceCriteria` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | token | — | — | 1 | `server/src/routes/technician-leaderboard.ts` |
 | GET | `/api/v1/timesheets` | hr:v | token | `timesheets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/timesheets` | hr:c | token | `timesheets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -94,5 +103,6 @@
 | leaveRequests | `/leave-requests` | `employeeName`, `type` | `startDate`, `employeeName`, `status`, `createdAt` | `employeeId`, `status`, `type` | startDate desc | yes |
 | trainingCourses | `/training/courses` | `code`, `title`, `titleAr` | `code`, `title`, `category`, `durationMinutes`, `status`, `createdAt` | `status`, `category` | code asc | yes |
 | trainingEnrolments | `/training/enrolments` | `employeeName`, `courseCode` | `employeeName`, `courseCode`, `status`, `completedAt`, `createdAt` | `courseCode`, `employeeId`, `status` | createdAt asc | yes |
+| performanceCriteria | `/performance/criteria` | `code`, `label`, `labelAr` | `sort`, `code`, `createdAt` | `active` | sort asc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

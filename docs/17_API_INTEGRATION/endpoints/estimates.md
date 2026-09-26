@@ -30,8 +30,8 @@
 | POST | `/api/v1/declined-jobs/bulk-delete` | estimates:d | token | `declinedJobs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/declined-jobs/bulk-update` | estimates:e | token | `declinedJobs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/declined-jobs/export` | estimates:x | token | `declinedJobs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 13 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/estimates` | estimates:c | token | — | — | 13 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/estimates` | estimates:c | token | — | — | 14 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | — | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 4 | `server/src/routes/estimates.ts` |

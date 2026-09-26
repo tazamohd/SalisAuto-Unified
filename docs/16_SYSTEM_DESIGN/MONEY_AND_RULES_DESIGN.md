@@ -12,7 +12,7 @@
 
 ## Money is an integer count of halalas
 
-Every money column is `bigint` named `*_halalas`. 39 tables carry money; 71 columns in total. There is no `numeric` money column and no floating-point money anywhere.
+Every money column is `bigint` named `*_halalas`. 41 tables carry money; 77 columns in total. There is no `numeric` money column and no floating-point money anywhere.
 
 The reason is narrow and sufficient: a `numeric` rounding surprise must not be able to reach a ledger. An integer count of the smallest unit has no rounding behaviour to be surprised by.
 
@@ -40,6 +40,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-APPROVALS-checkQcIndependence | A technician cannot pass QC on a repair they performed. | GUARD | approvals | `approvals.ts` |
 | BR-APPROVALS-checkSelfApproval | The approver must not be the submitter — the first and most-broken SOD pair, and the one that lets a single person move money on their own say-so. | GUARD | approvals | `approvals.ts` |
 | BR-APPROVALS-SOD_PAIRS | The declared conflicting-duty pairs, exposed so a screen can explain one. | CONSTANT | approvals | `approvals.ts` |
+| BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | GUARD | hr | `hr.ts` |
 | BR-HR-payrollLineNetHalalas | A payroll line's net pay: earnings plus allowances, less deductions. Every input is integer halalas, so the result is too — no rounding, no float. | HELPER | hr | `hr.ts` |
 | BR-HR-sumPayrollLines | `sumPayrollLines` | HELPER | hr | `hr.ts` |
 | BR-INVENTORY-checkMovement | No negative stock unless the part is explicitly backorderable, and never a consumption larger than what is unreserved — unless it consumes a reservation, in which case the reservation is the bound. | GUARD | inventory | `inventory.ts` |
@@ -63,10 +64,21 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-MONEY-quantityToMilli | A line quantity as an integer count of thousandths. Quantities are exact to three decimals (`lineQuantity`, `numeric(12,3)`), so this is a lossless change of unit for every stored value; it also removes the float noise a decimal quantity carries in IEEE-754 (`0.7` → `700`, not `699.999…`). A finer input is rounded to the thousandth here — the boundary schema has already refused one, so that only happens for a caller that skipped it. | HELPER | money | `money.ts` |
 | BR-MONEY-roundHalfUp | Half-up rounding at the last halala, applied once — never per line. (The invoice subtotal itself is rounded in integer arithmetic by `divHalfUp` below, with the same away-from-zero rule; this float form remains for the loan schedule and other callers whose inputs are already fractional.) | HELPER | money | `money.ts` |
 | BR-MONEY-VAT_RATE_BPS | ZATCA standard rate. Stored as basis points so the rate itself is exact. | CONSTANT | money | `money.ts` |
+| BR-PAYABLES-apAgingBucket | The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures. | HELPER | payables | `payables.ts` |
+| BR-PAYABLES-checkBillPayment | A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`. | GUARD | payables | `payables.ts` |
 | BR-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | GUARD | procurement | `procurement.ts` |
 | BR-PROCUREMENT-purchaseOrderTotals | `subtotal + VAT`, summed from the lines by the server. Never sent by the client — a purchase order's total is decided here. | HELPER | procurement | `procurement.ts` |
 | BR-PROCUREMENT-requisitionEstimatedTotalHalalas | The VAT-exclusive estimated value of a requisition's lines. | HELPER | procurement | `procurement.ts` |
+| BR-TIME-CLOCK-addDays | `isoDate` moved by `days` (may be negative). | HELPER | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-daysInclusive | Inclusive day count of `[from, to]`; 1 for a single day. | HELPER | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-isLate | Was the first clock-in of a day late? `null` when the org has not set a shift start — "not tracked", which a screen must not show as "on time". | HELPER | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-MAX_CORRECTED_SHIFT_MINUTES | A sanity cap on a manager correction: a corrected shift longer than a day is a typing mistake (a wrong date), not a shift. | CONSTANT | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-needsCorrection | An open shift older than the policy's maximum needs a manager to correct it. It is flagged, never auto-closed: closing it would invent a clock-out time. | HELPER | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-overtimeMinutes | Minutes worked beyond the standard day, or `null` when no standard day is configured — never a `0` that reads as a measurement. | HELPER | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-TIME_CLOCK_POLICY_DEFAULTS | The policy an org gets before it configures one. Lateness and overtime are `null` here on purpose: neither is computed until the org says what a shift start or a standard day is. Asia/Riyadh with a Sunday week start is the KSA working week; both are org-configurable. | CONSTANT | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-weekStartOf | The first day of the week `isoDate` falls in, for a week starting on `weekStartsOn` (0 = Sunday … 6 = Saturday). Calendar arithmetic on the date alone, in UTC, so no time zone can move it. | HELPER | time-clock | `time-clock.ts` |
+| BR-TIME-CLOCK-workedMinutes | Worked minutes of one closed shift: whole minutes between the punches, less the break unless breaks are paid. Never negative. | HELPER | time-clock | `time-clock.ts` |
 | BR-TRANSITIONS-allowedTransitions | The states `from` may move to; empty for a terminal or unknown state. | HELPER | transitions | `transitions.ts` |
 | BR-TRANSITIONS-checkTransition | The one transition guard. Checks, in order: the target is a known state; the current state is known (a legacy or corrupt row fails closed — nothing may move from a state the table does not recognise); same-state handling; the edit whitelist; the table. | GUARD | transitions | `transitions.ts` |
 | BR-TRANSITIONS-isTerminalStatus | A declared state with no way out. | HELPER | transitions | `transitions.ts` |
@@ -97,4 +109,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-0 of 31 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+0 of 36 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.

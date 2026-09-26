@@ -50,12 +50,10 @@ describe('RBAC data integrity', () => {
     expect(ROLES).toHaveLength(15)
   })
 
-  /* 32 + BLK-013 pack T's `timeclock`. MERGE HOTSPOT: a parallel pack adding
-   * its own module adds its own one here too. */
-  it('defines exactly 33 modules', () => {
-  it('defines exactly 33 modules', () => {
-    /* 33 since BLK-013 pack U added `performance`. */
-    expect(Object.keys(PERMS)).toHaveLength(33)
+  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance`. MERGE
+   * HOTSPOT: a parallel pack adding its own module adds its own one here too. */
+  it('defines exactly 34 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(34)
   })
 
   it('ROLES ids match the expected list', () => {

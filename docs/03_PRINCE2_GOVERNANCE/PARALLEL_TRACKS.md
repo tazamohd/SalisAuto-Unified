@@ -158,6 +158,8 @@ docs/03_PRINCE2_GOVERNANCE/PARALLEL_TRACKS.md and your batch section in it befor
 Commit trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ```
 
+**Ledger ids.** DEF-090..099 are the integrator's. DEF-090 is taken: Batch 4 pack U found that Workshop-Calendar renders invented bay slots (P2, open). Tracks never use this range.
+
 #### WAVE A: start together, right after Batch 4 is pushed
 | Track | Branch suffix | Scope | Migrations | DEF ids | PG port |
 |---|---|---|---|---|---|
@@ -268,6 +270,8 @@ resolution, plus a test that fails before the fix.
 - DEF-009: partial unique index on journal_entries(org_id, source, source_id) WHERE source IS NOT
   NULL AND deleted_at IS NULL; verify the existing data first; test that the DB refuses a
   duplicate posting.
+- DEF-090 (P2): Workshop-Calendar renders invented bay slots. Derive the grid from appointments/job cards
+  that carry a bay and a time, or show an honest gap state; a component test pins that no literal slot renders.
 Also fix these Batch 4 minors:
 - AdvancedSettings modal description untranslated.
 - The superadmin branch picker must pin org.
