@@ -28,13 +28,13 @@ describe('sitemap.xml', () => {
   it('lists every ungated public route the website barrel declares', () => {
     expect(PUBLIC_ROUTES.length).toBe(Object.keys(WEBSITE_SCREENS).length)
     for (const route of PUBLIC_ROUTES) {
-      expect(sitemap).toContain(`<loc>https://salisauto.sa${route}</loc>`)
+      expect(sitemap).toContain(`<loc>https://salisauto.app${route}</loc>`)
     }
   })
 
   it('lists nothing but those public routes — no authenticated URL leaks in', () => {
     const locs = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1])
-    const expected = PUBLIC_ROUTES.map((r) => `https://salisauto.sa${r}`).sort()
+    const expected = PUBLIC_ROUTES.map((r) => `https://salisauto.app${r}`).sort()
     expect(locs.sort()).toEqual(expected)
   })
 })
@@ -47,7 +47,7 @@ describe('robots.txt', () => {
     expect(robots).toContain('Allow: /terms-conditions')
     expect(robots).toContain('Allow: /cookie-policy')
     expect(robots).toContain('Disallow: /')
-    expect(robots).toContain('Sitemap: https://salisauto.sa/sitemap.xml')
+    expect(robots).toContain('Sitemap: https://salisauto.app/sitemap.xml')
   })
 })
 
@@ -83,9 +83,9 @@ describe('usePageMeta', () => {
   it('sets a canonical URL and matching og:url from the current route', () => {
     renderHead(<Head title="Pricing — SALIS AUTO" description="d" />, '/public-portal/pricing')
     const canonical = document.head.querySelector('link[rel="canonical"]')
-    expect(canonical?.getAttribute('href')).toBe('https://salisauto.sa/public-portal/pricing')
+    expect(canonical?.getAttribute('href')).toBe('https://salisauto.app/public-portal/pricing')
     const ogUrl = document.head.querySelector('meta[property="og:url"]')
-    expect(ogUrl?.getAttribute('content')).toBe('https://salisauto.sa/public-portal/pricing')
+    expect(ogUrl?.getAttribute('content')).toBe('https://salisauto.app/public-portal/pricing')
   })
 
   it('sets Open Graph and Twitter title/description alongside the meta description', () => {

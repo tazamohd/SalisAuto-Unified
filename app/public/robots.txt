@@ -11,4 +11,4 @@ Allow: /terms-conditions
 Allow: /cookie-policy
 Disallow: /
 
-Sitemap: https://salisauto.sa/sitemap.xml
+Sitemap: https://salisauto.app/sitemap.xml
