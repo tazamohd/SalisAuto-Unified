@@ -47,9 +47,11 @@ const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
 const UNLIMITED: RoleId[] = ['owner', 'superadmin']
 
 describe('matrix shape', () => {
-  it('is the documented 15 roles × 32 modules × 5 actions', () => {
+  /* 32 + BLK-013 pack T's `timeclock`. MERGE HOTSPOT: sum with any other
+   * pack's new module. */
+  it('is the documented 15 roles × 33 modules × 5 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
-    expect(MODULES).toHaveLength(32)
+    expect(MODULES).toHaveLength(33)
     expect(ACTIONS).toHaveLength(5)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
   })
@@ -212,6 +214,50 @@ describe('canScreen()', () => {
     expect(canScreen('Support-Chat-Dashboard', 'technician')).toBe(false)
     expect(canScreen('Support-Chat-Dashboard', 'callcenter')).toBe(true)
   })
+
+  /* ── BLK-013 pack T: time & attendance ── */
+  it('gates the three clock screens on timeclock, and the two profiles on portaltech', () => {
+    /* The clock screens read `GET /time-clock/current|summary` and the
+     * `timeClockEntries` collection, all gated server-side on `timeclock:v`;
+     * the profiles read `GET /technician-profile/me`, gated on `portaltech:v`.
+     * Each mapping is exactly as wide as the grant behind it. */
+    const clock = ['Technician-Portal-Time-Clock', 'Technician-App-Clock', 'Technician-Portal-Attendance']
+    for (const screen of clock) {
+      expect(SCREEN_MODULE[screen], screen).toBe('timeclock')
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen}/${role.id}`).toBe(
+          can('timeclock', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+      expect(canScreen(screen, 'technician')).toBe(true)
+      expect(canScreen(screen, 'advisor')).toBe(false)
+      expect(canScreen(screen, 'customer')).toBe(false)
+    }
+    for (const screen of ['Technician-Portal-Profile', 'Technician-App-Profile']) {
+      expect(SCREEN_MODULE[screen], screen).toBe('portaltech')
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen}/${role.id}`).toBe(
+          can('portaltech', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+    }
+  })
+
+  it('gives technician punch rights on timeclock and still no hr at all', () => {
+    /* The reason `timeclock` exists: a technician must punch without being
+     * handed `hr` (employees, payroll lines, leave). If the second assertion
+     * ever flips, that decision was made by accident. No `e` (no
+     * self-correction) and no `x` (technician export stays on portaltech). */
+    expect(can('timeclock', 'v', 'technician')).toBe(true)
+    expect(can('timeclock', 'c', 'technician')).toBe(true)
+    expect(can('timeclock', 'e', 'technician')).toBe(false)
+    expect(can('timeclock', 'x', 'technician')).toBe(false)
+    expect(can('hr', 'v', 'technician')).toBe(false)
+    expect(can('timeclock', 'e', 'manager')).toBe(true)
+    expect(can('timeclock', 'e', 'hr')).toBe(true)
+    expect(can('timeclock', 'v', 'advisor')).toBe(false)
+  })
+  /* ── end pack T ── */
 
   it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
     // An ungated screen that also carried a module mapping would be gated after

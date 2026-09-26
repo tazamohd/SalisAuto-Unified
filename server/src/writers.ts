@@ -106,6 +106,16 @@ import { customers, jobCards, vehicles } from './db/schema'
 import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
 import { chartOfAccounts, purchaseOrders } from './db/schema'
 /* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { timeClockCorrection, timeClockEntryCreate } from '@salis/contract'
+import {
+  MAX_CORRECTED_SHIFT_MINUTES,
+  TIME_CLOCK_POLICY_DEFAULTS,
+  workedMinutes,
+  type TimeClockPolicyValues,
+} from '@salis/contract/rules'
+import { timeClockPolicies } from './db/schema'
+/* ── end pack T ── */
 
 export interface WriteContext {
   tx: Tx
@@ -951,6 +961,132 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
   /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* The manager correction of a time entry. Unreachable through the generic
+   * router — `timeClockEntries` is not `writable`, and `create` is
+   * `z.never()` — and called only by `POST /time-clock/entries/:id/correct`
+   * (`routes/time-clock.ts`), so the lifecycle and the arithmetic live in one
+   * place however many routes grow around them. The route has already
+   * authorised (`timeclock:e`), loaded the row under RLS and refused a
+   * correction of one's own entry. */
+  timeClockEntries: {
+    create: timeClockEntryCreate,
+    update: timeClockCorrection,
+    lifecycle: 'timeClockEntry',
+    async toColumns(input, ctx, existing) {
+      if (!existing) throw badRequest('A time entry is created only by clocking in.')
+      const status = String(existing.status)
+      /* R1: a voided punch is never revived. Asked of the table rather than
+       * special-cased, so the refusal reads like every other final state. */
+      if (status === 'voided') assertTransition('timeClockEntry', 'voided', 'closed', { via: 'edit' })
+
+      const correction = input as {
+        clockInAt?: string
+        clockOutAt?: string
+        breakMinutes?: number
+        reason: string
+      }
+      const policy = await loadTimeClockPolicy(ctx.tx)
+      /* The database's clock, not this process's: every other time on the row
+       * came from it, so "in the future" is judged against the same clock. */
+      const clock = (await ctx.tx.execute(
+        sql`select (extract(epoch from now()) * 1000)::float8 as now_ms`,
+      )) as unknown as Array<{ now_ms: number | string }>
+      const nowMs = Number(clock[0]?.now_ms)
+
+      const inMs = correction.clockInAt ? Date.parse(correction.clockInAt) : instantMs(existing.clockInAt)
+      const outMs = correction.clockOutAt
+        ? Date.parse(correction.clockOutAt)
+        : existing.clockOutAt
+          ? instantMs(existing.clockOutAt)
+          : null
+
+      if (inMs > nowMs) throw ruleViolated('A clock-in cannot be in the future.', 'clockInAt')
+      if (outMs !== null && outMs > nowMs) throw ruleViolated('A clock-out cannot be in the future.', 'clockOutAt')
+      if (outMs !== null && outMs <= inMs) throw ruleViolated('The clock-out must be after the clock-in.', 'clockOutAt')
+      if (outMs !== null && outMs - inMs > MAX_CORRECTED_SHIFT_MINUTES * 60_000) {
+        throw ruleViolated(
+          `A corrected shift cannot be longer than ${MAX_CORRECTED_SHIFT_MINUTES / 60} hours; check the dates.`,
+          'clockOutAt',
+        )
+      }
+
+      /* No two counted shifts of one technician may overlap. A range with no
+       * upper bound (`tstzrange(x, NULL)`) is an open shift. Read under the
+       * caller's RLS: a manager's view is their branch, which is where the
+       * technician's shifts are recorded. */
+      const overlap = (await ctx.tx.execute(sql`
+        select 1 from time_clock_entries
+         where technician_id = ${String(existing.technicianId)}
+           and id <> ${String(existing.id)}
+           and status <> 'voided'
+           and deleted_at is null
+           and tstzrange(clock_in_at, coalesce(clock_out_at, 'infinity'::timestamptz))
+               && tstzrange(${new Date(inMs).toISOString()}::timestamptz,
+                            ${outMs === null ? null : new Date(outMs).toISOString()}::timestamptz)
+         limit 1
+      `)) as unknown as unknown[]
+      if (overlap.length > 0) {
+        throw ruleViolated('This would overlap another shift recorded for the same technician.', 'clockInAt')
+      }
+
+      const values: Record<string, unknown> = {}
+      let nextStatus = status
+      /* Giving a live shift its clock-out closes it: the one edit-shaped move
+       * the lifecycle whitelists. */
+      if (outMs !== null && (status === 'open' || status === 'on_break')) {
+        assertTransition('timeClockEntry', status, 'closed', { via: 'edit' })
+        nextStatus = 'closed'
+        values.status = 'closed'
+        values.breakStartedAt = null
+      }
+
+      let breakMinutes = correction.breakMinutes ?? Number(existing.breakMinutes ?? 0)
+      /* A break still running when the manager closes the shift is folded in
+       * up to the corrected clock-out, unless the correction states the break
+       * outright. */
+      if (
+        correction.breakMinutes === undefined &&
+        status === 'on_break' &&
+        nextStatus === 'closed' &&
+        existing.breakStartedAt &&
+        outMs !== null
+      ) {
+        breakMinutes += Math.max(0, Math.floor((outMs - instantMs(existing.breakStartedAt)) / 60_000))
+      }
+      if (outMs !== null && breakMinutes > Math.floor((outMs - inMs) / 60_000)) {
+        throw ruleViolated('The break cannot be longer than the shift.', 'breakMinutes')
+      }
+
+      const [day] = (await ctx.tx.execute(sql`
+        select ((${new Date(inMs).toISOString()}::timestamptz) at time zone ${policy.timeZone})::date::text as d
+      `)) as unknown as Array<{ d: string }>
+
+      values.clockInAt = new Date(inMs)
+      if (outMs !== null) values.clockOutAt = new Date(outMs)
+      values.breakMinutes = breakMinutes
+      values.workDate = day?.d
+      values.workedMinutes =
+        nextStatus === 'closed' && outMs !== null
+          ? workedMinutes(inMs, outMs, breakMinutes, policy.paidBreaks)
+          : null
+
+      /* Who, when and why — the CHECK refuses a correction stamp without all
+       * three. The first correction captures the punch as recorded; later ones
+       * leave it alone, so the original survives any number of corrections. */
+      const priorCorrections = Number(existing.correctionCount ?? 0)
+      values.correctedAt = new Date(nowMs)
+      values.correctedBy = ctx.principal.userId
+      values.correctionReason = correction.reason
+      values.correctionCount = priorCorrections + 1
+      if (priorCorrections === 0) {
+        values.originalClockInAt = existing.clockInAt
+        values.originalClockOutAt = existing.clockOutAt ?? null
+      }
+      return values
+    },
+  },
+  /* ── end pack T ── */
 }
 
 /** Throws the 422 `rule_violated` (`field: 'status'`, or `'to'` for jobs) for a
@@ -1332,3 +1468,37 @@ async function callLogWrite(
 }
 
 /* ── end pack R ── */
+/* ── BLK-013 pack T: time & attendance ── */
+/** Epoch milliseconds of a `timestamptz` read back through drizzle (a `Date`)
+ *  or handed in as an ISO string. */
+function instantMs(value: unknown): number {
+  return value instanceof Date ? value.getTime() : Date.parse(String(value))
+}
+
+/** The org's attendance policy, or the defaults when it has configured none
+ *  (`configured: false`). Read under the caller's RLS: `time_clock_policies`
+ *  is org-level (`branch_id IS NULL`), so every staff scope in the org sees the
+ *  one row. */
+export async function loadTimeClockPolicy(
+  tx: Tx,
+): Promise<TimeClockPolicyValues & { configured: boolean; id: string | null; version: number | null }> {
+  const [row] = await tx
+    .select()
+    .from(timeClockPolicies)
+    .where(isNull(timeClockPolicies.deletedAt))
+    .limit(1)
+  if (!row) return { ...TIME_CLOCK_POLICY_DEFAULTS, configured: false, id: null, version: null }
+  return {
+    timeZone: row.timeZone,
+    weekStartsOn: Number(row.weekStartsOn),
+    shiftStartMinute: row.shiftStartMinute == null ? null : Number(row.shiftStartMinute),
+    lateGraceMinutes: Number(row.lateGraceMinutes),
+    standardDayMinutes: row.standardDayMinutes == null ? null : Number(row.standardDayMinutes),
+    paidBreaks: row.paidBreaks,
+    maxShiftMinutes: Number(row.maxShiftMinutes),
+    configured: true,
+    id: row.id,
+    version: row.version,
+  }
+}
+/* ── end pack T ── */

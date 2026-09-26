@@ -80,6 +80,15 @@ export const moduleId = z.enum([
   'superadmin',
   'audit',
   'network',
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* Technician time clock and attendance (`time_clock_entries`). A module of
+   * its own because none of the existing ones fits without widening
+   * something: `hr` would hand technicians employees, payroll lines and leave;
+   * `portaltech` holds `v` for advisor and so would open branch attendance to
+   * advisors, and it would need c/e cells; `technicians` would carry punch and
+   * correct letters onto the roster grants advisor/qc/frontdesk hold. */
+  'timeclock',
+  /* ── end pack T ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -171,6 +180,21 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   'superadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '', 'test': 'vcedax' },
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* v = read (RLS decides WHICH rows: own for a technician, the branch for a
+   * manager, the org for hr/owner); c = punch — clock in/out and break
+   * start/end on one's OWN shift; e = correct or void SOMEONE ELSE's entry,
+   * with a reason (segregation of duties refuses one's own); x = export;
+   * d = soft delete (owner/test; no route exposes it yet).
+   *
+   * Technician holds `vc` and nothing more: no `e` (no self-correction — a
+   * mistaken punch is corrected by a manager) and no `x` (technician export
+   * stays pinned to `portaltech`). This is explicitly NOT an `hr` grant to
+   * technician. qc and accountant are '' by default; changing either is one
+   * cell. The policy (`PUT /time-clock/policy`) is org configuration and is
+   * gated on `settings:e`, so no settings cell moves either. */
+  'timeclock': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcex', 'advisor': '', 'technician': 'vc', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vex', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end pack T ── */
 }
 
 export interface RoleMeta {

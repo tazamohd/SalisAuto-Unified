@@ -476,6 +476,33 @@ export interface SupportTicketRow extends EntityMeta {
   messages: number
 }
 
+/* ── BLK-013 pack T: time & attendance ── */
+/** A technician punch, as `GET /time-clock/entries` presents it
+ *  (`server/src/registry.ts`, `timeClockEntries`). Read-only through the
+ *  collection: every time on it came from the server's clock
+ *  (`timeClockApi.clockIn()` and friends), and only a manager correction —
+ *  audited, with a reason — writes any other value. Integer minutes only;
+ *  `workedMinutes` is null while the shift is open. */
+export interface TimeClockEntryRow extends EntityMeta {
+  technicianId: string
+  technicianName: string
+  /** `YYYY-MM-DD`: the clock-in's local date in the org's policy time zone. */
+  workDate: string
+  clockInAt: string
+  clockOutAt: string | null
+  onBreakSince: string | null
+  breakMinutes: number
+  workedMinutes: number | null
+  status: 'open' | 'on_break' | 'closed' | 'voided'
+  note: string
+  corrected: boolean
+  correctedAt: string | null
+  correctionReason: string | null
+  originalClockInAt: string | null
+  originalClockOutAt: string | null
+}
+/* ── end pack T ── */
+
 export interface ObdReadingRow extends EntityMeta {
   deviceId: string
   deviceCode: string
@@ -998,6 +1025,9 @@ export interface Repository {
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   supplierBills: Collection<SupplierBillRow>
   /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntries: Collection<TimeClockEntryRow>
+  /* ── end pack T ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -1080,6 +1110,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   supplierBills: 'accounting/supplier-bills',
   /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntries: 'time-clock/entries',
+  /* ── end pack T ── */
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1536,6 +1569,14 @@ export const mockRepository: Repository = {
    * state, not rows. */
   supplierBills: fixture<SupplierBillRow>([]),
   /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* Empty, and it stays empty in a build with no API: a punch is stamped by
+   * the server's clock, so there is nothing a demo build could honestly hold
+   * here. The clock screens show a read-only notice instead of a live Clock In
+   * button. Component tests seed it through `repository.timeClockEntries
+   * .create(...)`, the fixture's generic write. */
+  timeClockEntries: fixture<TimeClockEntryRow>([]),
+  /* ── end pack T ── */
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3429,6 +3470,116 @@ export function createPayablesApi(baseUrl: string): PayablesApi {
     },
     async void(id, reason) {
       return request<SupplierBillRow>(`${root}/accounting/supplier-bills/${encodeURIComponent(id)}/void`, {
+/* ── BLK-013 pack T: time & attendance ── */
+
+/** The org's attendance policy as the time-clock routes report it. `null` on
+ *  the shift start or the standard day means lateness or overtime is not
+ *  tracked, and a screen says "Not configured" rather than showing a zero. */
+export interface TimeClockPolicy {
+  timeZone: string
+  weekStartsOn: number
+  shiftStartMinute: number | null
+  lateGraceMinutes: number
+  standardDayMinutes: number | null
+  paidBreaks: boolean
+  maxShiftMinutes: number
+  configured: boolean
+}
+
+/** `GET /time-clock/current` — the caller's live shift, if any, read with the
+ *  server's own clock beside it so a running timer is anchored to it. */
+export interface TimeClockCurrent {
+  serverNow: string
+  linked: boolean
+  technician: { id: string; name: string } | null
+  entry: TimeClockEntryRow | null
+  needsCorrection: boolean
+  policy: TimeClockPolicy
+}
+
+export interface TimeClockSummaryDay {
+  date: string
+  technicianId: string
+  technicianName: string
+  shifts: number
+  firstInAt: string
+  lastOutAt: string | null
+  workedMinutes: number
+  breakMinutes: number
+  openShift: boolean
+  late: boolean | null
+  overtimeMinutes: number | null
+}
+
+/** `GET /time-clock/summary` — attendance aggregated on the server (§A10), so a
+ *  screen never sums the page of entries it happens to hold. Minutes only. */
+export interface TimeClockSummary {
+  from: string
+  to: string
+  timeZone: string
+  weekStartsOn: number
+  lateTracked: boolean
+  overtimeTracked: boolean
+  days: TimeClockSummaryDay[]
+  weeks: { weekStart: string; technicianId: string; workedMinutes: number; overtimeMinutes: number | null }[]
+  totals: {
+    presentDays: number
+    workedMinutes: number
+    breakMinutes: number
+    lateDays: number | null
+    overtimeMinutes: number | null
+    openShifts: number
+    needsCorrection: number
+  }
+}
+
+export interface TimeClockCorrectionInput {
+  clockInAt?: string
+  clockOutAt?: string
+  breakMinutes?: number
+  reason: string
+}
+
+export interface TimeClockApi {
+  current(): Promise<TimeClockCurrent>
+  clockIn(note?: string): Promise<TimeClockEntryRow>
+  clockOut(note?: string): Promise<TimeClockEntryRow>
+  startBreak(): Promise<TimeClockEntryRow>
+  endBreak(): Promise<TimeClockEntryRow>
+  correct(id: string, input: TimeClockCorrectionInput, version?: number): Promise<TimeClockEntryRow>
+  voidEntry(id: string, reason: string): Promise<TimeClockEntryRow>
+  summary(q?: { from?: string; to?: string; technicianId?: string }): Promise<TimeClockSummary>
+  policy(): Promise<TimeClockPolicy>
+}
+
+export function createTimeClockApi(baseUrl: string): TimeClockApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const punch = (note?: string) => JSON.stringify(note ? { note } : {})
+  return {
+    async current() {
+      return request<TimeClockCurrent>(`${root}/time-clock/current`)
+    },
+    async clockIn(note) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/clock-in`, { method: 'POST', body: punch(note) })
+    },
+    async clockOut(note) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/clock-out`, { method: 'POST', body: punch(note) })
+    },
+    async startBreak() {
+      return request<TimeClockEntryRow>(`${root}/time-clock/break/start`, { method: 'POST', body: '{}' })
+    },
+    async endBreak() {
+      return request<TimeClockEntryRow>(`${root}/time-clock/break/end`, { method: 'POST', body: '{}' })
+    },
+    async correct(id, input, version) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/correct`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        version,
+      })
+    },
+    async voidEntry(id, reason) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/void`, {
         method: 'POST',
         body: JSON.stringify({ reason }),
       })
@@ -3437,6 +3588,13 @@ export function createPayablesApi(baseUrl: string): PayablesApi {
       /* The query is appended outside the template so the registry reads this
        * method's endpoint as `accounting/payables/summary`. */
       return request<PayablesSummary>(`${root}/accounting/payables/summary?` + (asOf ? `asOf=${encodeURIComponent(asOf)}` : ''))
+    async summary(q = {}) {
+      const params = new URLSearchParams()
+      for (const [key, value] of Object.entries(q)) if (value) params.set(key, value)
+      return request<TimeClockSummary>(`${root}/time-clock/summary?${params.toString()}`)
+    },
+    async policy() {
+      return request<TimeClockPolicy>(`${root}/time-clock/policy`)
     },
   }
 }
@@ -3568,3 +3726,64 @@ export function createCreditNotesApi(baseUrl: string): CreditNotesApi {
 /** Null on the fixtures, and deliberately with no mock (see `CreditNotesApi`). */
 export const creditNotesApi: CreditNotesApi | null = API_URL ? createCreditNotesApi(API_URL) : null
 /* ── end pack S ── */
+/** The technician time clock (BLK-013), live only. Null on the fixtures and
+ *  with no mock: an invented punch or an invented "hours today" is exactly the
+ *  defect the gap state refused, and a demo Clock In that "worked" would be a
+ *  false success. The clock screens show a read-only notice when this is null. */
+export const timeClockApi: TimeClockApi | null = API_URL ? createTimeClockApi(API_URL) : null
+
+/** `GET /technician-profile/me`. `linked: false` when the account maps to no
+ *  technician row. `profile` is null until the technician first saves one. */
+export interface TechnicianProfileMe {
+  linked: boolean
+  technician: {
+    id: string
+    name: string
+    specialty: string | null
+    rating: number | null
+    activeJobs: number
+  } | null
+  profile: TechnicianProfileFields | null
+}
+
+export interface TechnicianProfileFields {
+  phone: string | null
+  emergencyContactName: string | null
+  emergencyContactPhone: string | null
+  updatedAt: string
+}
+
+/** The self-editable whitelist, and nothing else: the server refuses any
+ *  other key with a 400. */
+export interface TechnicianProfileInput {
+  phone?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+}
+
+export interface TechnicianProfileApi {
+  me(): Promise<TechnicianProfileMe>
+  update(input: TechnicianProfileInput): Promise<TechnicianProfileFields>
+}
+
+export function createTechnicianProfileApi(baseUrl: string): TechnicianProfileApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async me() {
+      return request<TechnicianProfileMe>(`${root}/technician-profile/me`)
+    },
+    async update(input) {
+      return request<TechnicianProfileFields>(`${root}/technician-profile/me`, {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+/** The technician's own profile (BLK-013), live only. Null on the fixtures and
+ *  with no mock: an invented phone number is still an invented phone number. */
+export const technicianProfileApi: TechnicianProfileApi | null = API_URL
+  ? createTechnicianProfileApi(API_URL)
+  : null
+/* ── end pack T ── */

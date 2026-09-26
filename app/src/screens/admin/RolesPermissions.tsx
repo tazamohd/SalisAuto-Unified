@@ -53,6 +53,9 @@ const MODULE_LABELS: Record<string, string> = {
   portalsupplier: 'Supplier Portal',
   portaltech: 'Technician Portal',
   portalprocure: 'Procurement Portal',
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeclock: 'Time Clock',
+  /* ── end pack T ── */
 }
 
 /** Every module the matrix enforces, in the curated reading order above, with

@@ -14,7 +14,7 @@
  *   - money — estimate, invoice, requisition, purchase order, payroll run,
  *     insurance policy and claim, loan contract and repayment;
  *   - people — employment, timesheet, leave request, training course and
- *     enrolment;
+ *     enrolment, and time & attendance (the technician punch ledger);
  *   - supply — supplier, warehouse zone, warranty, and the parts network's
  *     member, request, quotation and order;
  *   - customers — vehicle, fleet contract (on `contractStatus`), CRM task, and
@@ -98,6 +98,9 @@ import {
   LOAN_CONTRACT_STATUS_TRANSITIONS,
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
 } from '../entities/loan'
+/* ── BLK-013 pack T: time & attendance ── */
+import { TIME_CLOCK_STATUS_TRANSITIONS } from '../entities/time-clock'
+/* ── end pack T ── */
 import type { RuleFailure } from './money'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
@@ -150,6 +153,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack S: accounts payable & refunds ── */
   | 'supplierBill'
   /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  | 'timeClockEntry'
+  /* ── end pack T ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -424,6 +430,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Post it, record a payment against it, or void it.',
   },
   /* ── end pack S ── */
+
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntry: {
+    table: TIME_CLOCK_STATUS_TRANSITIONS,
+    label: 'A time entry',
+    field: 'status',
+    /* Clock-out, break start/end and void are actions on
+     * `routes/time-clock.ts`. The one edit-shaped move is a manager correction
+     * that adds a clock-out to a live shift, which closes it. */
+    editable: ['closed'],
+    editHint: 'Clock in, clock out and breaks are punches; a manager voids an entry with a reason.',
+  },
+  /* ── end pack T ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

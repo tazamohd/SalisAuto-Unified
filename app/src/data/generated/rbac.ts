@@ -76,6 +76,28 @@
 // were hand-applied here. A future full regeneration will fold them in and
 // this note can go.
 //
+// ── BLK-013 pack T: time & attendance ──
+// Also hand-applied: the "timeclock" module in PERMS below (packages/contract's
+// PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
+// two in step) and five SCREEN_MODULE entries. The three clock screens —
+// "Technician-Portal-Time-Clock", "Technician-App-Clock",
+// "Technician-Portal-Attendance" — read `timeClockEntries`
+// (`GET /time-clock/entries`) and `GET /time-clock/current|summary`, all gated
+// server-side on `timeclock:v`, so the screens are gated on the same module:
+// owner/test `vcedax`, manager `vcex`, hr `vex`, technician `vc`, superadmin
+// `v`. A new module rather than a reuse, and a narrowing that widens nothing
+// else: it is emphatically NOT `hr` for technician (which would hand over
+// employees, payroll lines and leave), not `portaltech` (which advisor holds,
+// and which would open branch attendance to advisors), and not `technicians`
+// (whose roster grants advisor/qc/frontdesk would inherit punch and correct
+// letters). Technician gets `vc` — punch their own shift — with no `e` (no
+// self-correction) and no `x` (technician export stays pinned to
+// `portaltech`). The two profile screens — "Technician-Portal-Profile",
+// "Technician-App-Profile" — read `GET /technician-profile/me`, which the
+// server gates on `portaltech:v`, so they are mapped to `portaltech`, a module
+// and grants that already existed; they were ungated before.
+// ── end pack T ──
+//
 // Also hand-applied: `e`/`d` added to every role already holding `v` on
 // "dashboard" below (BLK-004, Notification Center — packages/contract's
 // PERMS carries the matching change and server/tests/rbac-parity.test.ts
@@ -668,6 +690,14 @@ export const PERMS: PermissionMatrix = {
     "supplier": "vce",
     "superadmin": "v",
     "test": "vcedax"
+  },
+  "timeclock": {
+    "owner": "vcedax",
+    "manager": "vcex",
+    "technician": "vc",
+    "hr": "vex",
+    "superadmin": "v",
+    "test": "vcedax"
   }
 }
 
@@ -864,6 +894,11 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Customers-List": "customers",
   "Accounts-Payable": "accounting",
   "Refund-Management": "invoices"
+  "Technician-Portal-Time-Clock": "timeclock",
+  "Technician-App-Clock": "timeclock",
+  "Technician-Portal-Attendance": "timeclock",
+  "Technician-Portal-Profile": "portaltech",
+  "Technician-App-Profile": "portaltech"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

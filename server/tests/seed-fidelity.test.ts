@@ -158,6 +158,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  starts empty. Exercised end to end in tests/supplier-bills.test.ts. */
   supplierBills: [],
   /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /** No design fixture, and deliberately not seeded: attendance nobody punched
+   *  would be fabrication. Every row is born from `POST /time-clock/clock-in`
+   *  (server clock only), so the collection serves an empty set until someone
+   *  clocks in. Exercised end to end in tests/time-clock.test.ts. */
+  timeClockEntries: [],
+  /* ── end pack T ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -258,6 +265,11 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * tests/supplier-bills.test.ts. */
       if (def.key === 'supplierBills') continue
       /* ── end pack S ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      /* timeClockEntries starts empty for the bespoke-route reason: every row
+       * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
+      if (def.key === 'timeClockEntries') continue
+      /* ── end pack T ── */
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
