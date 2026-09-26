@@ -14,14 +14,14 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 531 |
-| In the numbered architecture | 169 |
+| Documents in `docs/` | 533 |
+| In the numbered architecture | 171 |
 | In the pre-existing folders (classified, not yet migrated) | 362 |
-| Machine-generated from source | 128 |
-| Authored | 390 |
-| Substantive (> 1.2 kB) | 500 |
-| Thin — placeholder or stub | 31 |
-| Required documents present | 35 of 35 |
+| Machine-generated from source | 129 |
+| Authored | 391 |
+| Substantive (> 1.2 kB) | 527 |
+| Thin — placeholder or stub | 6 |
+| Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
@@ -54,6 +54,8 @@
 | `00_DOCUMENT_CONTROL/TRACEABILITY_MODEL.md` | authored | yes | yes |
 | `00_DOCUMENT_CONTROL/MASTER_GLOSSARY.md` | authored | yes | yes |
 | `00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md` | authored | yes | yes |
+| `00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md` | generated | yes | yes |
+| `03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md` | authored | yes | yes |
 | `01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` | authored | yes | yes |
 | `07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md` | generated | yes | yes |
 | `09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md` | generated | yes | yes |
