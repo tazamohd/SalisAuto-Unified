@@ -347,10 +347,10 @@ All calibration records are maintained in the platform's equipment management mo
 
 | Document                                                                                   | Relevance                        |
 |--------------------------------------------------------------------------------------------|----------------------------------|
-| [Job Lifecycle](../knowledge-base/job-lifecycle.md)                                        | Detailed job card state machine  |
-| [Workshop Efficiency Best Practices](../knowledge-base/workshop-efficiency-best-practices.md) | Optimization guidelines       |
-| [Quality Control Standards](../knowledge-base/quality-control-standards.md)                | QC checklist specifications      |
-| [Inventory Management](../management/inventory-management-plan.md)                         | Parts requisition procedures     |
+| [Job Lifecycle](../user-documentation/workflows/job-lifecycle.md)                                        | Detailed job card state machine  |
+| [Workshop Efficiency Best Practices](../knowledge-base/library/workshop-efficiency-best-practices.md) | Optimization guidelines       |
+| [Quality Control Standards](../knowledge-base/library/quality-control-standards.md)                | QC checklist specifications      |
+| [Inventory Management](../knowledge-base/how-to/manage-inventory.md)                         | Parts requisition procedures     |
 | [RBAC Matrix](../MASTER_RBAC_MATRIX.md)                                                   | Role-permission definitions      |
 | [Business Rules](../MASTER_BUSINESS_RULES.md)                                             | SOD and workflow rules           |
 
