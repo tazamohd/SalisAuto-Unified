@@ -52,6 +52,16 @@ question below is tracked here instead.
 7. **Formal legal sign-off.** None of the above has been reviewed by qualified counsel.
    Treat all legal-page copy as an operationally-honest draft aligned to PDPL structure,
    not as reviewed legal advice, until counsel confirms it.
+8. **AI sub-processor and PDPL basis (batch 8).** The AI platform (docs/AI_GOVERNANCE.md)
+   sends minimised workshop data to a model provider — by default Anthropic, PBC, United
+   States (`AI_SUB_PROCESSOR`, `AI_SUB_PROCESSOR_REGION`) — only after an organization's
+   administrator turns AI on and records a PDPL opt-in and a sub-processor
+   acknowledgement in Model Settings. Every organization is **off** by default. Needed
+   before any organization turns it on in production: (a) a signed data processing
+   agreement with the provider that excludes training on customer data; (b) counsel's
+   confirmation that an org-level opt-in is the right legal basis per data class, and
+   whether the cross-border transfer needs further safeguards; (c) the provider named in
+   the Privacy Policy's sub-processor clause (item 3).
 
 ## Related: promotions
 

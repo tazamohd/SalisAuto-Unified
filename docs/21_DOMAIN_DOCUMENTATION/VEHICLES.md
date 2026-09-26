@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 5 screens, 9 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 6 screens, 10 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -57,6 +57,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:v | generated | — | 7 |
 | POST | `/api/v1/vehicles` | vehicles:c | generated | — | 7 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
@@ -86,11 +87,12 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-039 | `/predictive-maintenance` | app | yes | yes | yes | yes | verified | yes |
 | F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **6 of 9 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **6 of 10 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`vehicleStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -100,7 +102,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

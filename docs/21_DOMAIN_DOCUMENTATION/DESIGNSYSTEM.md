@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 195 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 188 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -80,8 +80,6 @@ _No lifecycle in the contract belongs to this domain._
 | F-011 | `/customer-ltv-analysis` | app | **mock** | — | — | — | verified | yes |
 | F-013 | `/appointment-reminders` | app | **mock** | — | — | — | verified | yes |
 | F-014 | `/calendar` | app | yes | yes | yes | — | verified | yes |
-| F-016 | `/ai-scheduling` | app | **mock** | — | — | — | verified | yes |
-| F-017 | `/smart-assignment` | app | **mock** | — | — | — | verified | yes |
 | F-018 | `/routing-optimizer` | app | **mock** | — | — | — | verified | yes |
 | F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
 | F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
@@ -100,8 +98,6 @@ _No lifecycle in the contract belongs to this domain._
 | F-035 | `/digital-vehicle-walkaround` | app | **mock** | — | — | — | verified | yes |
 | F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
 | F-037 | `/diagnostics-obd-hub` | app | **mock** | — | — | — | verified | yes |
-| F-038 | `/predictive-diagnostics` | app | **mock** | — | — | — | verified | yes |
-| F-039 | `/predictive-maintenance` | app | **mock** | — | — | — | verified | yes |
 | F-040 | `/oem-software-subscriptions` | app | **mock** | — | — | — | verified | yes |
 | F-042 | `/service-templates` | app | **mock** | — | — | — | verified | yes |
 | F-043 | `/service-bay-dashboard` | app | **mock** | — | — | — | verified | yes |
@@ -115,9 +111,6 @@ _No lifecycle in the contract belongs to this domain._
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | **mock** | — | — | — | verified | yes |
 | F-056 | `/parts-auto-reorder` | app | **mock** | — | — | — | verified | yes |
-| F-057 | `/smart-parts-recommender` | app | **mock** | — | — | — | verified | yes |
-| F-058 | `/smart-parts-recommendations` | app | **mock** | — | — | yes | verified | yes |
-| F-059 | `/smart-inventory-forecasting` | app | **mock** | — | — | — | verified | yes |
 | F-060 | `/automated-reordering` | app | **mock** | — | — | yes | verified | yes |
 | F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
 | F-062 | `/barcode-scanner` | app | **mock** | — | — | yes | verified | yes |
@@ -246,8 +239,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **138 of 195 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **118 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **131 of 188 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **111 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

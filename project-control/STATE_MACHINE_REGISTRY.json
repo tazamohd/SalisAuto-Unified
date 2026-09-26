@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 29,
+    "machines": 30,
     "withDeclaredTransitions": 1,
-    "stateSetOnly": 28
+    "stateSetOnly": 29
   },
   "machines": [
     {
@@ -76,6 +76,24 @@
         "closed"
       ],
       "evidence": "packages/contract/src/entities/jobCard.ts"
+    },
+    {
+      "id": "SM-AI-pendingActionStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "ai",
+      "name": "pendingActionStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "confirmed",
+        "rejected",
+        "failed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/ai.ts"
     },
     {
       "id": "SM-APPOINTMENT-appointmentStatus",
