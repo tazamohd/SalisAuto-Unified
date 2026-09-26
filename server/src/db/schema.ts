@@ -474,6 +474,10 @@ export const cannedJobs = pgTable(
     active: boolean('active').notNull().default(true),
     priceHalalas: money('price_halalas').notNull().default(0),
     lineCount: integer('line_count').notNull().default(0),
+    /** The workshop has chosen to offer this package in the customer app's
+     *  marketplace (`drizzle/0036`). Default false: an unpublished package
+     *  stays invisible to a customer under `r_self`. */
+    customerVisible: boolean('customer_visible').notNull().default(false),
   },
   (t) => ({
     byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
@@ -2013,6 +2017,167 @@ export const contracts = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('contracts_org_code_idx').on(t.orgId, t.code),
     byOrg: index('contracts_org_idx').on(t.orgId, t.branchId, t.status, t.endDate),
+  }),
+)
+
+/* ------------------------------------ CRM, loyalty and customer channels */
+/* BLK-013 wave 2, pack AG — `drizzle/0036_crm_loyalty_channels.sql`. */
+
+/** The loyalty points ledger. Append-only (a trigger refuses UPDATE, DELETE
+ *  and TRUNCATE); a balance is the SUM of a customer's `points`, derived on
+ *  read and never stored. Organization-wide rows (`branch_id` NULL), because a
+ *  balance summed under a branch-narrowed view would be a different balance. */
+export const loyaltyEntries = pgTable(
+  'loyalty_entries',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    /** `earn` · `redeem` · `adjust` · `expire`. */
+    kind: varchar('kind', { length: 8 }).notNull(),
+    /** Signed by kind (CHECK): earn > 0, redeem/expire < 0, adjust ≠ 0. */
+    points: integer('points').notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
+    /** A redemption's worth at the configured point value when it happened. */
+    valueHalalas: money('value_halalas'),
+    reason: text('reason'),
+    actorName: varchar('actor_name', { length: 200 }),
+  },
+  (t) => ({
+    byCustomer: index('loyalty_entries_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+  }),
+)
+
+export const referrals = pgTable(
+  'referrals',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    referrerCustomerId: varchar('referrer_customer_id', { length: ULID_LENGTH }).notNull(),
+    referredCustomerId: varchar('referred_customer_id', { length: ULID_LENGTH }),
+    referredName: varchar('referred_name', { length: 200 }).notNull(),
+    referredPhone: varchar('referred_phone', { length: 32 }),
+    /** `invited` · `converted` · `rewarded` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('invited'),
+    convertedAt: timestamp('converted_at', { withTimezone: true }),
+    rewardedAt: timestamp('rewarded_at', { withTimezone: true }),
+    rewardedBy: varchar('rewarded_by', { length: ULID_LENGTH }),
+    /** The configured reward (`crm.referralRewardHalalas`) when it was given. */
+    rewardHalalas: money('reward_halalas'),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('referrals_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('referrals_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const automationRules = pgTable(
+  'automation_rules',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    /** `service_due` · `lapsed`. */
+    trigger: varchar('trigger', { length: 24 }).notNull(),
+    /** `in_app` · `sms` · `whatsapp`. */
+    channel: varchar('channel', { length: 16 }).notNull(),
+    campaignId: varchar('campaign_id', { length: ULID_LENGTH }),
+    message: text('message').notNull(),
+    /** `draft` · `active` · `paused` · `archived`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('automation_rules_org_code_idx').on(t.orgId, t.code),
+  }),
+)
+
+/** A message a rule addressed to one customer, with the state the transport
+ *  actually reported: `delivered` only for the in-app channel (the message is
+ *  in the customer's own feed), at most `dispatched` for SMS/WhatsApp. */
+export const customerMessages = pgTable(
+  'customer_messages',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    ruleId: varchar('rule_id', { length: ULID_LENGTH }),
+    campaignId: varchar('campaign_id', { length: ULID_LENGTH }),
+    /** Which occurrence of the trigger this answers (a due date, a lapse
+     *  date), so a rule reaches a customer once per occurrence. */
+    triggerKey: varchar('trigger_key', { length: 64 }),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    body: text('body').notNull(),
+    /** `delivered` (in_app) · `queued` · `dispatched` · `failed`. */
+    status: varchar('status', { length: 16 }).notNull(),
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }),
+    transportMock: boolean('transport_mock'),
+    failureReason: text('failure_reason'),
+  },
+  (t) => ({
+    byCustomer: index('customer_messages_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+  }),
+)
+
+/** A call as the agent recorded it. No telephony integration exists, so
+ *  direction, outcome and duration are what the agent entered. */
+export const callLogs = pgTable(
+  'call_logs',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    callerName: varchar('caller_name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    /** `inbound` · `outbound`. */
+    direction: varchar('direction', { length: 8 }).notNull(),
+    /** `resolved` · `follow_up` · `booked` · `no_answer` · `voicemail` · `wrong_number`. */
+    outcome: varchar('outcome', { length: 16 }).notNull(),
+    subject: varchar('subject', { length: 200 }).notNull(),
+    notes: text('notes'),
+    calledAt: timestamp('called_at', { withTimezone: true }).notNull(),
+    durationSeconds: integer('duration_seconds'),
+    followUpTaskId: varchar('follow_up_task_id', { length: ULID_LENGTH }),
+    supportTicketId: varchar('support_ticket_id', { length: ULID_LENGTH }),
+    agentUserId: varchar('agent_user_id', { length: ULID_LENGTH }).notNull(),
+    agentName: varchar('agent_name', { length: 200 }).notNull(),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('call_logs_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('call_logs_org_idx').on(t.orgId, t.branchId, t.calledAt),
+  }),
+)
+
+/** Money given back against a recorded payment. `requested → approved → paid`
+ *  or `rejected`; on `paid` the reversing journal entry is posted and linked. */
+export const refunds = pgTable(
+  'refunds',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    paymentId: varchar('payment_id', { length: ULID_LENGTH }).notNull(),
+    /** The invoice's customer, derived — never accepted from a client. */
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    amountHalalas: money('amount_halalas').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reason: text('reason').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    requestedBy: varchar('requested_by', { length: ULID_LENGTH }).notNull(),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    rejectedBy: varchar('rejected_by', { length: ULID_LENGTH }),
+    rejectedAt: timestamp('rejected_at', { withTimezone: true }),
+    rejectionReason: text('rejection_reason'),
+    paidBy: varchar('paid_by', { length: ULID_LENGTH }),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    journalEntryId: varchar('journal_entry_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('refunds_org_code_idx').on(t.orgId, t.code),
+    byPayment: index('refunds_payment_idx').on(t.orgId, t.paymentId, t.status),
+    byOrg: index('refunds_org_idx').on(t.orgId, t.branchId, t.status),
   }),
 )
 

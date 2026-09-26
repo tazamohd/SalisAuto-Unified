@@ -239,6 +239,13 @@
       "when": 1790949400000,
       "tag": "0033_compliance_registers",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1791208600000,
+      "tag": "0036_crm_loyalty_channels",
+      "breakpoints": true
     }
   ]
 }
