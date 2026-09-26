@@ -108,6 +108,11 @@ export interface Writer {
     ctx: WriteContext,
     existing: Record<string, unknown> | null,
   ): Promise<Record<string, unknown>>
+  /** Refuses a delete the collection's invariants forbid. The generic DELETE
+   *  and bulk-delete routes soft-delete without calling `toColumns`, so a rule
+   *  enforced only there (a posted payroll run is frozen) is bypassed by
+   *  deleting instead of editing unless it is restated here. */
+  beforeDelete?(ctx: WriteContext, existing: Record<string, unknown>): Promise<void>
 }
 
 const passthrough = async (input: Record<string, unknown>) => input
@@ -337,6 +342,13 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       }
       return { ...input, status: 'draft' }
     },
+    /* Terminal means terminal (STATE_MACHINES.md): deleting a posted run is
+     * reopening it by other means — its period becomes free for a new run. */
+    async beforeDelete(_ctx, existing) {
+      if (existing.status === 'posted') {
+        throw conflict('A posted payroll run cannot be deleted.')
+      }
+    },
   },
 
   /* A payroll line's net is computed on the server as gross + allowances −
@@ -371,6 +383,20 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       const deductions = Number(value.deductionsHalalas ?? existing.deductionsHalalas ?? 0)
       value.netHalalas = payrollLineNetHalalas(gross, allowances, deductions)
       return value
+    },
+    /* A posted run's totals are the sums of its lines, frozen at posting;
+     * deleting a line would leave the run's net disagreeing with its detail.
+     * The run is read whether or not it is itself soft-deleted, so an orphaned
+     * draft line stays deletable. */
+    async beforeDelete(ctx, existing) {
+      const [run] = await ctx.tx
+        .select({ status: payrollRuns.status })
+        .from(payrollRuns)
+        .where(eq(payrollRuns.id, String(existing.payrollRunId)))
+        .limit(1)
+      if (run?.status === 'posted') {
+        throw conflict('A posted payroll run cannot have its lines changed.')
+      }
     },
   },
 
