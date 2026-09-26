@@ -31,7 +31,7 @@ const wire = vi.hoisted(() => ({
   diagCommand: null as null | ((deviceId: string) => Promise<unknown>),
   diagReadings: null as null | ((deviceId: string) => Promise<unknown>),
   otpRequest: null as null | ((id: string) => Promise<unknown>),
-  otpVerify: null as null | ((id: string, code: string) => Promise<unknown>),
+  otpVerify: null as null | ((id: string, challengeId: string, code: string) => Promise<unknown>),
   estimateRows: null as null | Record<string, unknown>[],
   estimateGet: null as null | ((id: string) => Promise<unknown>),
   purchaseOrderRows: null as null | Record<string, unknown>[],
@@ -55,7 +55,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
     },
     estimateOtp: {
       request: (id: string) => wire.otpRequest!(id),
-      verify: (id: string, code: string) => wire.otpVerify!(id, code),
+      verify: (id: string, challengeId: string, code: string) => wire.otpVerify!(id, challengeId, code),
     },
     repository: {
       ...mod.repository,
@@ -68,8 +68,14 @@ vi.mock('@/data/repository', async (importOriginal) => {
                 page: { page: 1, pageSize: 50, total: wire.estimateRows.length, totalPages: 1 },
               })
             : mod.repository.estimates.list(query as never),
-        get: (id: string) =>
-          wire.estimateGet ? wire.estimateGet(id) : mod.repository.estimates.get(id),
+        /* EstimateDetail fetches its record by id (DEF-002), so a row the
+         * test serves through `estimateRows` must be gettable too — as the
+         * server's GET /estimates/:id resolves a code or a ULID. */
+        get: (id: string) => {
+          if (wire.estimateGet) return wire.estimateGet(id)
+          const served = wire.estimateRows?.find((r) => r.id === id || r._id === id)
+          return served ? Promise.resolve(served) : mod.repository.estimates.get(id)
+        },
       },
       purchaseOrders: {
         ...mod.repository.purchaseOrders,
@@ -391,7 +397,8 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     const user = userEvent.setup()
     wire.otpRequest = () =>
       Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
-    wire.otpVerify = () => Promise.resolve({ verified: true })
+    const verify = vi.fn(() => Promise.resolve({ verified: true }))
+    wire.otpVerify = verify
     renderWithProviders(<CustomerApproval />, {
       role: 'customer',
       route: '/customer-approval?estimate=EST-9001',
@@ -401,6 +408,66 @@ describe('CustomerApproval — live OTP e-signature (estimateOtp)', () => {
     await user.type(input, '123456')
     await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
     expect(await screen.findByText('Signed and authorised')).toBeInTheDocument()
+    /* The code is sent with the challenge the request returned: the server
+     * binds each approval code to one estimate and checks the pair (DEF-004). */
+    expect(verify).toHaveBeenCalledWith(expect.any(String), 'c1', '123456')
+  })
+
+  /* The server answers a wrong code with 401 and a dead challenge with 410,
+   * each carrying `{ verified: false, reason }`; estimateOtp.verify resolves
+   * with that verdict (tests/unit/estimate-otp-api.test.ts pins the
+   * transport). These pin what the customer then sees. */
+  it('a wrong code keeps the input and says how many attempts remain', async () => {
+    const user = userEvent.setup()
+    wire.otpRequest = () =>
+      Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    wire.otpVerify = () => Promise.resolve({ verified: false, reason: 'wrong_code', attemptsLeft: 2 })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9001',
+    })
+    await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '000000')
+    await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
+    expect(await screen.findByText(/The code did not match\. Attempts left: 2/)).toBeInTheDocument()
+    // Never the raw machine token.
+    expect(screen.queryByText(/wrong_code/)).toBeNull()
+    expect(screen.getByPlaceholderText('One-time code')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Send one-time code/ })).toBeNull()
+  })
+
+  it('an expired challenge says so and offers a new code', async () => {
+    const user = userEvent.setup()
+    wire.otpRequest = () =>
+      Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    wire.otpVerify = () => Promise.resolve({ verified: false, reason: 'expired' })
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9001',
+    })
+    await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123456')
+    await user.click(screen.getByRole('button', { name: /Verify and sign/ }))
+    expect(await screen.findByText('This code has expired. Send a new one.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Send one-time code/ })).toBeEnabled()
+    expect(screen.queryByPlaceholderText('One-time code')).toBeNull()
+  })
+
+  it('keeps Verify and sign disabled for a code shorter than the server accepts', async () => {
+    const user = userEvent.setup()
+    wire.otpRequest = () =>
+      Promise.resolve({ challengeId: 'c1', expiresAt: '2026-08-16', destination: '••• 4471' })
+    wire.otpVerify = vi.fn(() => Promise.resolve({ verified: true }))
+    renderWithProviders(<CustomerApproval />, {
+      role: 'customer',
+      route: '/customer-approval?estimate=EST-9001',
+    })
+    await user.click(await screen.findByRole('button', { name: /Send one-time code/ }))
+    await user.type(await screen.findByPlaceholderText('One-time code'), '123')
+    expect(screen.getByRole('button', { name: /Verify and sign/ })).toBeDisabled()
+    await user.type(screen.getByPlaceholderText('One-time code'), '4')
+    expect(screen.getByRole('button', { name: /Verify and sign/ })).toBeEnabled()
+    expect(wire.otpVerify).not.toHaveBeenCalled()
   })
 
   it('keeps the Not connected gap when no estimate is linked', async () => {

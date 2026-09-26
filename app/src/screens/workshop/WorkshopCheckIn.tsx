@@ -7,12 +7,12 @@ import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { Textarea } from '@/components/ui/Textarea'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
 import { WalkaroundPhotos } from './WalkaroundPhotos'
@@ -36,15 +36,21 @@ export function WorkshopCheckIn() {
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const stage = useJobStage()
-  const customers = useCollection('customers')
-  const vehicles = useCollection('vehicles')
+  /* The job names its customer and vehicle rather than linking them, so both
+   * are searched on the server by the customer's name, at the page-size
+   * ceiling, once the job is known — and matched exactly below. Not page 1 of
+   * each list, where a customer past row 25 simply was not (DEF-002). */
+  const byCustomer = { q: stage.job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
+  const ready = { enabled: Boolean(stage.job?.cust) }
+  const customers = useCollection('customers', byCustomer, ready)
+  const vehicles = useCollection('vehicles', byCustomer, ready)
 
   const [odometer, setOdometer] = useState('')
   const [fuel, setFuel] = useState<string>('1/2')
   const [issues, setIssues] = useState('')
   const [belongings, setBelongings] = useState<readonly string[]>([])
 
-  const isLoading = customers.isLoading || vehicles.isLoading
+  const isLoading = stage.loading || customers.isLoading || vehicles.isLoading
   const loadError = customers.error || vehicles.error
   const refetch = () => { void customers.refetch(); void vehicles.refetch() }
   if (isLoading) return <Loading label="Loading check-in..." />
@@ -102,6 +108,16 @@ export function WorkshopCheckIn() {
               />
               <ReadField label={t('Total Visits')} value={customer?.vehicles ?? '—'} />
             </FieldGrid>
+            {/* The job names its customer rather than linking one, so a name
+              * with no exact match on file is a real case — said here rather
+              * than left as a row of dashes (BLK-013 pack U). */}
+            {job && !customer ? (
+              <EmptyState
+                icon="UserSearch"
+                title={t('No customer record matches this job')}
+                description={t('No customer on file has exactly this name, so no contact details are shown.')}
+              />
+            ) : null}
           </Panel>
 
           <Panel icon="Car" title={t('Vehicle Information')}>
@@ -115,6 +131,13 @@ export function WorkshopCheckIn() {
                 code
               />
             </FieldGrid>
+            {job && !vehicle ? (
+              <EmptyState
+                icon="Car"
+                title={t('No vehicle record matches this job')}
+                description={t("No vehicle on file matches this job's make, model and owner, so no plate or VIN is shown.")}
+              />
+            ) : null}
           </Panel>
         </div>
 

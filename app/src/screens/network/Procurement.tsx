@@ -205,12 +205,19 @@ export function procurementUnavailableReason(): string {
 /** Turns a rejected write into what the form system shows: a named field keeps
  *  its message on the control; a refusal — the ceiling (`approval_required`),
  *  segregation of duties or a broken rule (`forbidden` / `rule_violated`) —
- *  becomes the form-level line, in the server's own words. */
+ *  becomes the form-level line, in the server's own words.
+ *
+ *  `field: 'status'` is the lifecycle guard's refusal (a rejected requisition
+ *  cannot be approved, a received order cannot receive again). No procurement
+ *  form has a status control, so pinning it to a field would highlight nothing
+ *  and swallow the sentence; it is a form-level refusal instead. */
 export function asProcurementFormError(error: unknown): Error {
   if (!(error instanceof RepositoryError)) {
     return error instanceof Error ? error : new Error('The request failed.')
   }
-  if (error.field) return new ServerValidationError({ [error.field]: error.message })
+  if (error.field && error.field !== 'status') {
+    return new ServerValidationError({ [error.field]: error.message })
+  }
   if (
     error.code === 'forbidden' ||
     error.code === 'rule_violated' ||

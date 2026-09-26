@@ -6,6 +6,17 @@ import { appRow } from './common'
 export const vehicleStatus = z.enum(['active', 'service', 'inactive'])
 export type VehicleStatus = z.infer<typeof vehicleStatus>
 
+/** The vehicle lifecycle (enforced by `checkTransition('vehicle', …)`).
+ *
+ *  A directory status: a car is on the road, in for service, or no longer
+ *  serviced here, and any may become any other. The table is declared so a
+ *  status it does not recognise fails closed. */
+export const VEHICLE_STATUS_TRANSITIONS: Readonly<Record<VehicleStatus, readonly VehicleStatus[]>> = {
+  active: ['service', 'inactive'],
+  service: ['active', 'inactive'],
+  inactive: ['active', 'service'],
+}
+
 export const vehicleCreate = z.object({
   plate,
   /** `"Toyota Camry 2022"` as the design carries it. */
