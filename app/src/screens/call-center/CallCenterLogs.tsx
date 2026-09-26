@@ -16,7 +16,6 @@ import { useSession } from '@/providers/SessionProvider'
 import { usePagedCollection, useUpdate } from '@/data/useCollection'
 import { API_URL, ENDPOINTS, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
 import {
-  allowedCallLogStatuses,
   CALL_DIRECTIONS,
   CALL_DIRECTION_LABEL,
   CALL_DISPOSITIONS,
@@ -25,6 +24,7 @@ import {
   CALL_STATUS_LABEL,
   CALL_STATUS_STYLE,
   formatDuration,
+  rowStatusOptions,
 } from './call-log'
 
 const PAGE_SIZE = 25
@@ -62,7 +62,10 @@ function exportUrl(q: string, filter: Readonly<Record<string, string>>): string 
  * No recordings and no wait/handle times, because no telephony system is
  * integrated to produce them. A row's status select offers only the moves the
  * lifecycle allows (`call-log.ts`, pinned to the contract by a parity test);
- * the server enforces the same table and would refuse anything else.
+ * the server enforces the same table and would refuse anything else. It also
+ * drops "Follow-up required" from a row with no saved follow-up date: the
+ * writer 422s that move without one, and this screen PATCHes status alone
+ * (`rowStatusOptions`).
  */
 export function CallCenterLogs() {
   const { t, rtl } = usePreferences()
@@ -197,7 +200,7 @@ export function CallCenterLogs() {
   }
 
   const statusCell = (row: CallLogRow) => {
-    const options = allowedCallLogStatuses(row.status)
+    const options = rowStatusOptions(row)
     if (!canEdit || !row._id || options.length <= 1) return statusBadge(row.status)
     return (
       <Select
@@ -346,7 +349,7 @@ export function CallCenterLogs() {
             <MobileCardRow label={t('Duration')} value={formatDuration(r.durationSeconds)} />
             <MobileCardRow label={t('Agent')} value={r.agentName || '—'} />
             {r.followUpDue ? <MobileCardRow label={t('Follow-up due')} value={r.followUpDue} /> : null}
-            {canEdit && allowedCallLogStatuses(r.status).length > 1 ? (
+            {canEdit && rowStatusOptions(r).length > 1 ? (
               <MobileCardRow label={t('Status')} value={statusCell(r)} />
             ) : null}
           </>

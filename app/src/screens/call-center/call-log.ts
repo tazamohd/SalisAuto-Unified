@@ -43,6 +43,22 @@ export function allowedCallLogStatuses(from: string): readonly string[] {
   return [from, ...targets]
 }
 
+/** What a row-level select on the Logs screen may offer: the lifecycle's
+ *  moves, less the one the server would refuse for want of a date.
+ *
+ *  The `callLogs` writer requires a follow-up date on any row that is (or is
+ *  becoming) `follow_up_required`, from the body or the saved row, and 422s on
+ *  `followUpDue` otherwise (`server/tests/call-logs.test.ts`). The Logs screen
+ *  PATCHes `{ status }` alone and has no date field, so on a row with no saved
+ *  `followUpDue` the move can never succeed; offering it would be a control
+ *  that always fails. Escalating a call with a date is the Agent Console's
+ *  job, which asks for one. */
+export function rowStatusOptions(row: { status: string; followUpDue?: string | null }): readonly string[] {
+  return allowedCallLogStatuses(row.status).filter(
+    (value) => value === row.status || value !== 'follow_up_required' || row.followUpDue != null,
+  )
+}
+
 /** English source labels, translated through `t()` at the call site. */
 export const CALL_STATUS_LABEL: Readonly<Record<CallLogStatus, string>> = {
   logged: 'Logged',
