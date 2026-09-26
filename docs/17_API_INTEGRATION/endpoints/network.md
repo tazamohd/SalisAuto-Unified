@@ -14,43 +14,43 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/parts-network/members` | network:v | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/members` | network:c | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/parts-network/members/:id` | network:d | token | `partsNetworkMembers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/members/:id` | network:v | token | `partsNetworkMembers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/parts-network/members/:id` | network:e | token | `partsNetworkMembers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/members` | network:v | token | `partsNetworkMembers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/members` | network:c | token | `partsNetworkMembers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/parts-network/members/:id` | network:d | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/members/:id` | network:v | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/parts-network/members/:id` | network:e | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/members/:id/history` | network:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/parts-network/members/bulk-delete` | network:d | token | `partsNetworkMembers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/members/bulk-update` | network:e | token | `partsNetworkMembers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/members/export` | network:x | token | `partsNetworkMembers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/orders` | network:v | token | `partsNetworkOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/orders` | network:c | token | `partsNetworkOrders` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/parts-network/orders/:id` | network:d | token | `partsNetworkOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/orders/:id` | network:v | token | `partsNetworkOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/parts-network/orders/:id` | network:e | token | `partsNetworkOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/members/bulk-delete` | network:d | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/members/bulk-update` | network:e | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/members/export` | network:x | token | `partsNetworkMembers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/orders` | network:v | token | `partsNetworkOrders` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/orders` | network:c | token | `partsNetworkOrders` | — | 5 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/parts-network/orders/:id` | network:d | token | `partsNetworkOrders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/orders/:id` | network:v | token | `partsNetworkOrders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/parts-network/orders/:id` | network:e | token | `partsNetworkOrders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/orders/:id/history` | network:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | token | `partsNetworkOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/orders/bulk-update` | network:e | token | `partsNetworkOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/orders/export` | network:x | token | `partsNetworkOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/quotations` | network:v | token | `partsNetworkQuotations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/quotations` | network:c | token | `partsNetworkQuotations` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/parts-network/quotations/:id` | network:d | token | `partsNetworkQuotations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/quotations/:id` | network:v | token | `partsNetworkQuotations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/parts-network/quotations/:id` | network:e | token | `partsNetworkQuotations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/quotations/:id/accept` | network:a | token | — | — | — | `server/src/routes/parts-network.ts` |
+| POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | token | `partsNetworkOrders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/orders/bulk-update` | network:e | token | `partsNetworkOrders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/orders/export` | network:x | token | `partsNetworkOrders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/quotations` | network:v | token | `partsNetworkQuotations` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/quotations` | network:c | token | `partsNetworkQuotations` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/parts-network/quotations/:id` | network:d | token | `partsNetworkQuotations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/quotations/:id` | network:v | token | `partsNetworkQuotations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/parts-network/quotations/:id` | network:e | token | `partsNetworkQuotations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/quotations/:id/accept` | network:a | token | — | — | 2 | `server/src/routes/parts-network.ts` |
 | GET | `/api/v1/parts-network/quotations/:id/history` | network:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/parts-network/quotations/bulk-delete` | network:d | token | `partsNetworkQuotations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/quotations/bulk-update` | network:e | token | `partsNetworkQuotations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/quotations/export` | network:x | token | `partsNetworkQuotations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/requests` | network:v | token | `partsNetworkRequests` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/requests` | network:c | token | `partsNetworkRequests` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/parts-network/requests/:id` | network:d | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/requests/:id` | network:v | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/parts-network/requests/:id` | network:e | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/quotations/bulk-delete` | network:d | token | `partsNetworkQuotations` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/quotations/bulk-update` | network:e | token | `partsNetworkQuotations` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/quotations/export` | network:x | token | `partsNetworkQuotations` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/requests` | network:v | token | `partsNetworkRequests` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/requests` | network:c | token | `partsNetworkRequests` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/parts-network/requests/:id` | network:d | token | `partsNetworkRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/requests/:id` | network:v | token | `partsNetworkRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/parts-network/requests/:id` | network:e | token | `partsNetworkRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/requests/:id/history` | network:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/parts-network/requests/bulk-update` | network:e | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/parts-network/requests/export` | network:x | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | token | `partsNetworkRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/parts-network/requests/bulk-update` | network:e | token | `partsNetworkRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/parts-network/requests/export` | network:x | token | `partsNetworkRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
