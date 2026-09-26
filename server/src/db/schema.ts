@@ -1268,7 +1268,9 @@ export const deviceTokens = pgTable(
   'device_tokens',
   {
     ...tenant,
-    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
     /** `ios` · `android`. */
     platform: varchar('platform', { length: 16 }).notNull(),
     /** `apns` · `fcm` — derived from the platform, never accepted. */
@@ -1279,7 +1281,10 @@ export const deviceTokens = pgTable(
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
-    userToken: uniqueIndex('device_tokens_user_token_idx').on(t.orgId, t.userId, t.token),
+    /** One row per device per tenant — a handed-over phone is claimed by its
+     *  new user, not duplicated (`drizzle/0029`, `r_user`). */
+    orgToken: uniqueIndex('device_tokens_org_token_idx').on(t.orgId, t.token),
+    byUser: index('device_tokens_user_idx').on(t.orgId, t.userId),
   }),
 )
 
@@ -1290,7 +1295,9 @@ export const notificationPreferences = pgTable(
   'notification_preferences',
   {
     ...tenant,
-    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
     category: varchar('category', { length: 16 }).notNull(),
     push: boolean('push').notNull().default(true),
   },

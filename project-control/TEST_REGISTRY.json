@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 271,
-    "cases": 2768,
+    "cases": 2770,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 229,
-      "UNIT_OR_API": 1638,
+      "UNIT_OR_API": 1640,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -7806,6 +7806,7 @@
         "device tokens",
         "notification preferences",
         "POST /notifications/events",
+        "a phone that changes hands without signing out",
         "integration status",
         "live adapters (no network)"
       ],
@@ -7832,12 +7833,14 @@
         "removes a token the provider reports dead",
         "unconfigured: the inbox row is written and every push is reported skipped, never delivered",
         "unregistering on sign-out stops the pushes",
+        "is claimed by the new user, and the previous user’s pushes stop reaching it",
+        "holding the token lets a user claim the row only for themselves, never hand it to someone else",
         "reports push honestly on /diagnostics/integrations",
         "live without a platform’s credentials leaves that platform unconfigured, not mocked",
         "FCM v1: mints an OAuth token from the service account and posts to messages:send",
         "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
       ],
-      "caseCount": 26,
+      "caseCount": 28,
       "touchesPaths": [
         "/devices/push-token",
         "/devices/push-tokens",

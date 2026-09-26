@@ -84,6 +84,18 @@ recipient's rows in a transaction whose principal *is* that recipient.
 platform-scoped connection all see none of them, and that a forged insert for
 another user is refused by the database.
 
+A token names a **phone, not a person**, so it is unique per organization.
+When a shared workshop tablet changes hands without a sign-out, the new user's
+registration *claims* the row rather than adding a second one. That leaves the
+previous user's pushes no longer reaching a screen someone else is holding.
+`r_user` allows exactly this: it also matches the row whose token equals
+`app.device_token`, a transaction-local setting that only
+`POST /devices/push-token` sets, to the token the device just sent. Its
+`WITH CHECK` stays own-only, so a claim can move the row to the caller and to
+nobody else. Claims are audited with the previous holder. `user_id` references
+`users` with `ON DELETE CASCADE`, so erasing a user takes their tokens and
+preferences with them.
+
 ### 2.4 No personal data in the payload
 
 `buildPushPayload(category, locale, notificationId)` does not accept the
@@ -142,7 +154,7 @@ Google or Apple**; that needs the credentials in §6.2.
 | Limit | Note |
 | --- | --- |
 | No delivery record or retry | Counts are returned and logged; a failed push is not retried. `docs/NOTIFICATIONS.md` §5 lists this. |
-| Shared device, no sign-out | If a phone changes hands without signing out, both users' rows exist until one is removed. Sign-out handles the normal case. |
+| Handover across tenants | A token is unique per organization. A phone moved between two *different* workshops without signing out keeps a row in each until the first reports it dead. |
 | Staff-only recipients | Follows from the current inbox (§2.1). |
 | One producer | `POST /notifications/events` (system grant `dashboard:c`). Wiring business events (job ready, invoice due) to `notify()` belongs with the AH inbox work. |
 

@@ -14,7 +14,7 @@ Properties of the system as it stands. Each is a deliberate position or a known 
 
 | # | Limitation | Consequence | Evidence |
 | --- | --- | --- | --- |
-| L-01 | 139 of 220 relationships have no foreign key | Orphaned references are possible; no cascade; integrity depends on application code | `server/src/db/schema.ts` |
+| L-01 | 137 of 220 relationships have no foreign key | Orphaned references are possible; no cascade; integrity depends on application code | `server/src/db/schema.ts` |
 | L-02 | 0 of 435 screens read design fixtures, not the API | Behaviour under real data, latency and error conditions is unproven for those screens | `project-control/STATUS.json` |
 | L-03 | 28 of 29 lifecycles declare states but no legal transitions | An illegal status move is refused only where a handler happens to check | `packages/contract/src/entities/*.ts` |
 | L-04 | Only 435 of 435 screens are tablet-verified | Tablet is the primary device on a workshop floor; layout regressions would not be caught | `project-control/STATUS.json` |

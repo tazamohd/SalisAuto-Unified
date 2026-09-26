@@ -17388,7 +17388,10 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": null,
+          "references": {
+            "table": "users",
+            "column": "id"
+          },
           "money": false,
           "presentational": false
         },
@@ -17470,12 +17473,19 @@
       ],
       "indexes": [
         {
-          "name": "device_tokens_user_token_idx",
+          "name": "device_tokens_org_token_idx",
           "unique": true,
           "columns": [
             "orgId",
-            "userId",
             "token"
+          ]
+        },
+        {
+          "name": "device_tokens_user_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "userId"
           ]
         }
       ],
@@ -17488,6 +17498,12 @@
           "referencesProperty": "organizations",
           "referencesColumn": "id",
           "referencesTable": "organizations"
+        },
+        {
+          "column": "user_id",
+          "referencesProperty": "users",
+          "referencesColumn": "id",
+          "referencesTable": "users"
         }
       ],
       "tenantScoped": true,
@@ -17664,7 +17680,10 @@
           "unique": false,
           "hasDefault": false,
           "default": null,
-          "references": null,
+          "references": {
+            "table": "users",
+            "column": "id"
+          },
           "money": false,
           "presentational": false
         },
@@ -17719,6 +17738,12 @@
           "referencesProperty": "organizations",
           "referencesColumn": "id",
           "referencesTable": "organizations"
+        },
+        {
+          "column": "user_id",
+          "referencesProperty": "users",
+          "referencesColumn": "id",
+          "referencesTable": "users"
         }
       ],
       "tenantScoped": true,

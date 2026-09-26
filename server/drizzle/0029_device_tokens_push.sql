@@ -46,9 +46,19 @@ DO $$ BEGIN
     FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
--- The register upsert's conflict target, and the dispatcher's lookup
--- (org_id, user_id) is its prefix.
-CREATE UNIQUE INDEX IF NOT EXISTS "device_tokens_user_token_idx" ON "device_tokens" ("org_id","user_id","token");
+-- One row per device within a tenant: a token names a phone, not a person, so
+-- when a phone changes hands the row moves to the new user (see r_user below)
+-- instead of a second row leaving the previous user's pushes on this screen.
+CREATE UNIQUE INDEX IF NOT EXISTS "device_tokens_org_token_idx" ON "device_tokens" ("org_id","token");
+--> statement-breakpoint
+-- Who a push goes to: the dispatcher reads by the recipient.
+CREATE INDEX IF NOT EXISTS "device_tokens_user_idx" ON "device_tokens" ("org_id","user_id");
+--> statement-breakpoint
+-- A user's tokens and preferences go when the user row does.
+DO $$ BEGIN
+  ALTER TABLE "device_tokens" ADD CONSTRAINT "device_tokens_user_id_users_id_fk"
+    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "notification_preferences" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,
@@ -73,6 +83,11 @@ DO $$ BEGIN
     FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "notification_preferences" ADD CONSTRAINT "notification_preferences_user_id_users_id_fk"
+    FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "notification_preferences_user_category_idx"
   ON "notification_preferences" ("org_id","user_id","category");
 --> statement-breakpoint
@@ -84,8 +99,18 @@ CREATE POLICY p_tenant ON "device_tokens" AS PERMISSIVE FOR ALL
   USING (app_scope() = 'platform' OR org_id = app_org())
   WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
 --> statement-breakpoint
+-- The one reach past the caller's own rows: the row for the device the
+-- caller is registering *from*. `app.device_token` is set transaction-locally
+-- by POST /devices/push-token alone, to the token the device just submitted,
+-- so a phone that changed hands without signing out is claimed by its new
+-- user rather than duplicated. WITH CHECK stays own-only: the claim can only
+-- move the row to the caller, never read it out or hand it to someone else.
+CREATE OR REPLACE FUNCTION app_device_token() RETURNS text
+  LANGUAGE sql STABLE PARALLEL SAFE SET search_path = pg_catalog AS
+$$ SELECT nullif(current_setting('app.device_token', true), '') $$;
+--> statement-breakpoint
 CREATE POLICY r_user ON "device_tokens" AS RESTRICTIVE FOR ALL
-  USING (user_id = app_user())
+  USING (user_id = app_user() OR token = app_device_token())
   WITH CHECK (user_id = app_user());
 --> statement-breakpoint
 -- The explicit self-scope decision every RLS table carries since 0014
@@ -94,7 +119,7 @@ CREATE POLICY r_user ON "device_tokens" AS RESTRICTIVE FOR ALL
 -- restates r_user for `self` rather than widening anything -- restrictive
 -- policies AND together, so r_user still decides.
 CREATE POLICY r_self ON "device_tokens" AS RESTRICTIVE FOR ALL
-  USING (app_scope() <> 'self' OR user_id = app_user())
+  USING (app_scope() <> 'self' OR user_id = app_user() OR token = app_device_token())
   WITH CHECK (app_scope() <> 'self' OR user_id = app_user());
 --> statement-breakpoint
 CREATE TRIGGER device_tokens_bump_version BEFORE UPDATE ON "device_tokens"

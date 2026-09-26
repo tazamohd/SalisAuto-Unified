@@ -9,8 +9,8 @@
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
     "relationships": 220,
-    "declared": 81,
-    "inferred": 139,
+    "declared": 83,
+    "inferred": 137,
     "orphanReferenceColumns": 20
   },
   "orphanReferences": [
@@ -2384,8 +2384,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,
@@ -2429,8 +2429,8 @@
       "toColumn": "id",
       "cardinality": "many-to-one",
       "optionality": "mandatory",
-      "enforcement": "INFERRED",
-      "onDelete": "application-enforced; no database cascade",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": true,

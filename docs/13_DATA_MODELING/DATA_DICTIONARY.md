@@ -1458,7 +1458,7 @@ Device tokens (MB2) — the push address of one user's phone. **Own-scope, for e
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | FK → users | — | — |
 | `platform` | varchar(16) | NOT NULL | — | — | — |
 | `provider` | varchar(16) | NOT NULL | — | — | — |
 | `token` | text | NOT NULL | — | — | — |
@@ -1467,7 +1467,8 @@ Device tokens (MB2) — the push address of one user's phone. **Own-scope, for e
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `device_tokens_user_token_idx` | yes | orgId, userId, token |
+| `device_tokens_org_token_idx` | yes | orgId, token |
+| `device_tokens_user_idx` | no | orgId, userId |
 
 ## `notification_preferences`
 
@@ -1484,7 +1485,7 @@ Push preference per user per notification category (MB2). A category with no row
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | FK → users | — | — |
 | `category` | varchar(16) | NOT NULL | — | — | — |
 | `push` | boolean | NOT NULL | — | true | — |
 

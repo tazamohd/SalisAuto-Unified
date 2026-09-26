@@ -1120,7 +1120,7 @@
         "appliesTo": "device_tokens",
         "type": "RESTRICTIVE",
         "command": "ALL",
-        "predicate": "user_id = app_user()",
+        "predicate": "user_id = app_user() OR token = app_device_token()",
         "purpose": null,
         "file": "server/drizzle/0029_device_tokens_push.sql"
       },
@@ -1129,7 +1129,7 @@
         "appliesTo": "device_tokens",
         "type": "RESTRICTIVE",
         "command": "ALL",
-        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user() OR token = app_device_token()",
         "purpose": null,
         "file": "server/drizzle/0029_device_tokens_push.sql"
       },

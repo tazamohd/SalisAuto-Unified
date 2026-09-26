@@ -360,6 +360,63 @@ describe('POST /notifications/events', () => {
   })
 })
 
+describe('a phone that changes hands without signing out', () => {
+  const SHARED = 'fcm-token-shared-counter-tablet-000000000'
+
+  it('is claimed by the new user, and the previous user’s pushes stop reaching it', async () => {
+    const a = await tokenFor('advisor', ADVISOR_A)
+    const b = await tokenFor('advisor', ADVISOR_B)
+    expect((await req('POST', '/devices/push-token', a, { platform: 'android', token: SHARED })).statusCode).toBe(201)
+    const before = (await req('GET', '/devices/push-tokens', a)).json().rows.length
+
+    /* A never signed out. B signs in on the same tablet. */
+    const claim = await req('POST', '/devices/push-token', b, { platform: 'android', token: SHARED })
+    expect(claim.statusCode).toBe(200)
+    expect(claim.body).not.toContain(SHARED)
+
+    expect((await req('GET', '/devices/push-tokens', a)).json().rows).toHaveLength(before - 1)
+    /* The claim exposed nothing else of A's: B sees only the one device. */
+    expect((await req('GET', '/devices/push-tokens', b)).json().rows).toHaveLength(1)
+
+    mock.outbox.length = 0
+    await req('POST', '/notifications/events', await tokenFor('test', SYSTEM), {
+      category: 'stock',
+      title: 'x',
+      message: 'y',
+      recipientUserIds: [ADVISOR_A],
+    })
+    expect(mock.outbox.some((m) => m.token === SHARED)).toBe(false)
+
+    mock.outbox.length = 0
+    await req('POST', '/notifications/events', await tokenFor('test', SYSTEM), {
+      category: 'stock',
+      title: 'x',
+      message: 'y',
+      recipientUserIds: [ADVISOR_B],
+    })
+    expect(mock.outbox.map((m) => m.token)).toEqual([SHARED])
+  })
+
+  it('holding the token lets a user claim the row only for themselves, never hand it to someone else', async () => {
+    const attempt = withTenant(
+      handle.db,
+      { userId: ADVISOR_A, orgId: SEED.orgId, branchId: null, role: 'advisor', scope: 'own' },
+      async (tx) => {
+        await tx.execute(sql`select set_config('app.device_token', ${SHARED}, true)`)
+        await tx
+          .update(deviceTokens)
+          .set({ userId: OWNER })
+          .where(sql`${deviceTokens.token} = ${SHARED}`)
+      },
+    )
+    const error = await attempt.then(
+      () => null,
+      (e: Error & { cause?: Error }) => e,
+    )
+    expect(error?.cause?.message ?? error?.message).toMatch(/row-level security/)
+  })
+})
+
 describe('integration status', () => {
   it('reports push honestly on /diagnostics/integrations', async () => {
     const res = await call(bare, 'GET', '/diagnostics/integrations', await tokenFor('advisor', ADVISOR_A))

@@ -139,8 +139,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 | `p_tenant` | `device_tokens` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
-| `r_user` | `device_tokens` | RESTRICTIVE | ALL | `user_id = app_user()` |
-| `r_self` | `device_tokens` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
+| `r_user` | `device_tokens` | RESTRICTIVE | ALL | `user_id = app_user() OR token = app_device_token()` |
+| `r_self` | `device_tokens` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user() OR token = app_device_token()` |
 | `p_tenant` | `notification_preferences` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_user` | `notification_preferences` | RESTRICTIVE | ALL | `user_id = app_user()` |
 | `r_self` | `notification_preferences` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
