@@ -600,3 +600,52 @@ describe('summary · server-computed, local dates, rules only once configured', 
     expect(body.to > body.from).toBe(true)
   })
 })
+
+/* Review fix: `p_tenant` admits every org to `app_scope() = 'platform'`, so
+ * the policy singleton cannot be found by RLS alone. Before the explicit
+ * `org_id` predicate, a superadmin's PUT rewrote whichever tenant's row the
+ * planner read first. Earlier groups configured SEED.orgId's policy; it is
+ * retired first so the NEIGHBOUR's row is the only live one — the arrangement
+ * in which an unscoped `limit(1)` must return the foreign row (with both live,
+ * the planner happened to return the caller's and the bug hid). */
+describe('policy · a platform scope reads and writes only its own org', () => {
+  const policyOf = async (orgId: string) =>
+    rows<{ late_grace_minutes: number | string }>(
+      sql`select late_grace_minutes from time_clock_policies where org_id = ${orgId} and deleted_at is null`,
+      orgId,
+    )
+
+  it("never touches another tenant's policy", async () => {
+    const neighbour = await harness.token('owner', {
+      orgId: SEED.otherOrgId,
+      branchId: SEED.otherBranchId,
+      sub: ulid(),
+    })
+    const theirs = await call('PUT', '/time-clock/policy', neighbour, { lateGraceMinutes: 5 })
+    expect(theirs.statusCode, theirs.body).toBe(200)
+
+    await rows(
+      sql`update time_clock_policies set deleted_at = now() where org_id = ${SEED.orgId} and deleted_at is null`,
+    )
+
+    const superadmin = await harness.token('superadmin', { sub: ulid() })
+    const before = await call('GET', '/time-clock/policy', superadmin)
+    expect(before.json()).toMatchObject({ configured: false })
+    const ours = await call('PUT', '/time-clock/policy', superadmin, { lateGraceMinutes: 99 })
+    expect(ours.statusCode, ours.body).toBe(200)
+    expect(ours.json()).toMatchObject({ configured: true, lateGraceMinutes: 99 })
+
+    /* The neighbour's row is untouched; the write landed on the caller's org. */
+    const [other] = await policyOf(SEED.otherOrgId)
+    expect(Number(other!.late_grace_minutes)).toBe(5)
+    const own = await policyOf(SEED.orgId)
+    expect(own).toHaveLength(1)
+    expect(Number(own[0]!.late_grace_minutes)).toBe(99)
+
+    /* And each reads back its own, never the other's. */
+    const read = await call('GET', '/time-clock/policy', superadmin)
+    expect(read.json()).toMatchObject({ lateGraceMinutes: 99 })
+    const neighbourRead = await call('GET', '/time-clock/policy', neighbour)
+    expect(neighbourRead.json()).toMatchObject({ lateGraceMinutes: 5 })
+  })
+})

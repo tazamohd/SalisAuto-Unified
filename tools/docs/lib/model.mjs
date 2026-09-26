@@ -61,6 +61,14 @@ const CAPABILITIES = [
   { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], objective: 'OBJ-VISIBILITY' },
 ]
 
+/* ── BLK-013 pack T: time & attendance ── */
+// `timeclock` (the technician punch ledger, attendance summary and policy) is
+// workforce capacity, so it joins CAP-HR beside 'hr' and 'technicians'. Pushed
+// here rather than edited into the literal above so parallel packs touching the
+// map merge as appends, not as conflicting edits to one line.
+CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
+/* ── end pack T ── */
+
 const OBJECTIVES = [
   { id: 'OBJ-THROUGHPUT', name: 'Increase workshop throughput', benefit: 'More jobs completed per bay per day' },
   { id: 'OBJ-MARGIN', name: 'Protect parts and labour margin', benefit: 'Cost visibility and controlled procurement' },
