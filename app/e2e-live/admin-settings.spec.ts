@@ -7,8 +7,9 @@ import { apiGet, apiToken, signInLive } from './helpers'
  *  close: a `[D]` decision set here changes what a part-I screen computes.
  *
  *  `finance.fiscalYearStartMonth` (D-001) is governed by `accounting:e`, which
- *  the accountant and the all-access test account hold; the accountant cannot
- *  open Advanced Settings (a `settings` screen), so the test account sets it. */
+ *  the accountant and the all-access test account hold. The accountant cannot
+ *  open Advanced Settings (a `settings` screen) and sets it on Financial
+ *  Settings instead (financial-settings.spec.ts); here the test account does. */
 
 interface SettingRow {
   key: string

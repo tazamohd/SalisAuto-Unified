@@ -8001,4 +8001,5 @@ export const AR_OVERRIDES: Record<string, string> = {
   "direct method, by counter account": "الطريقة المباشرة، حسب الحساب المقابل",
   "Returned": "أُعيدت",
   "No tools found": "لم يُعثر على أدوات",
+  "Accounting decisions": "قرارات محاسبية",
 }
