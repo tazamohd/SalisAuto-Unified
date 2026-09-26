@@ -572,6 +572,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           .update(purchaseOrderLines)
           .set({ receivedQty: line.receivedQty + receipt.qty, updatedBy: principal.userId })
           .where(eq(purchaseOrderLines.id, line.id))
+        /* Keep the locked snapshot current. A body may name the same line more
+         * than once; each entry must be checked against — and added to — what
+         * the entries before it received, or 6 + 6 against 10 ordered passes
+         * the over-receipt check twice, stocks 12 and records 6. */
+        byId.set(line.id, { ...line, receivedQty: line.receivedQty + receipt.qty })
 
         const lineValue = receipt.qty * line.unitPriceHalalas
 
