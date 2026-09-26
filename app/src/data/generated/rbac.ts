@@ -84,6 +84,26 @@
 // one read or dismissing it is a personal act on a user's own feed, not a
 // business-record edit, so it rides the same broad view grant every
 // operating role already holds here.
+// ── BLK-013 wave 2 · pack AC ──
+// Workshop operations A — nine screens that were ungated feature-kit or
+// GapCard screens, each now mapped to the module its server reads enforce, so
+// a role without the grant cannot open a screen whose reads would answer 403.
+// Every one is a narrowing; none widens a cell of PERMS, and none is a grant
+// to `customer` (canScreen() refuses the `self` scope for non-portal modules,
+// and every table behind these screens denies `self` in RLS):
+//   "Service-Bay-Dashboard" / "Computer-Vision-QC" / "Vehicle-Checklist" /
+//   "Digital-Vehicle-Walkaround" / "Live-Service-Tracking": "jobcards" — the
+//   bay board, QC results and photos, checklists, walkarounds and the job
+//   stages are all gated on `jobcards:v` server-side (owner/manager/test,
+//   advisor, technician, qc, parts, accountant, frontdesk, callcenter,
+//   superadmin already hold it; hr, procurement and supplier do not).
+//   "Service-Templates": "estimates" — it reads `cannedJobs` and
+//   `GET /workshop/service-templates/summary`, both gated on `estimates:v`,
+//   the module the canned-job catalogue already belongs to.
+//   "Tire-Management" / "Vehicle-Storage" / "Loaner-Vehicles": "vehicles" —
+//   tyre sets, storage slots and stays, and the courtesy fleet are gated on
+//   `vehicles:v` (owner/manager/test, advisor, technician, qc, accountant,
+//   frontdesk, callcenter, superadmin; not parts, hr, procurement, supplier).
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -838,7 +858,16 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-My-Jobs": "jobcards",
   "Workshop-Calendar": "jobcards",
   "Email-Marketing-Campaigns": "crm",
-  "Customers-List": "customers"
+  "Customers-List": "customers",
+  "Service-Bay-Dashboard": "jobcards",
+  "Computer-Vision-QC": "jobcards",
+  "Vehicle-Checklist": "jobcards",
+  "Digital-Vehicle-Walkaround": "jobcards",
+  "Live-Service-Tracking": "jobcards",
+  "Service-Templates": "estimates",
+  "Tire-Management": "vehicles",
+  "Vehicle-Storage": "vehicles",
+  "Loaner-Vehicles": "vehicles"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

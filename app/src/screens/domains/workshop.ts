@@ -30,6 +30,15 @@ import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
 import { TowingServices } from '../fleet/TowingServices'
+// ── BLK-013 wave 2 · pack AC ──
+import { ServiceBayDashboard } from '../workshop-ops/ServiceBayDashboard'
+import { ComputerVisionQC } from '../workshop-ops/ComputerVisionQC'
+import { VehicleChecklist } from '../workshop-ops/VehicleChecklist'
+import { DigitalVehicleWalkaround } from '../workshop-ops/DigitalVehicleWalkaround'
+import { ServiceTemplates } from '../workshop-ops/ServiceTemplates'
+import { TireManagement } from '../workshop-ops/TireManagement'
+import { VehicleStorage } from '../workshop-ops/VehicleStorage'
+import { LiveServiceTracking } from '../workshop-ops/LiveServiceTracking'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -54,4 +63,15 @@ export const SCREENS: DomainScreens = {
   // real implementations, alongside the Fleet-Tracking / Towing-Assistance family.
   'Loaner-Vehicles': LoanerVehicles,
   'Towing-Services': TowingServices,
+  // ── BLK-013 wave 2 · pack AC ──
+  // Workshop operations A graduated from the feature kit to real screens
+  // (Loaner-Vehicles above was already mapped; it now reads real data too).
+  'Service-Bay-Dashboard': ServiceBayDashboard,
+  'Computer-Vision-QC': ComputerVisionQC,
+  'Vehicle-Checklist': VehicleChecklist,
+  'Digital-Vehicle-Walkaround': DigitalVehicleWalkaround,
+  'Service-Templates': ServiceTemplates,
+  'Tire-Management': TireManagement,
+  'Vehicle-Storage': VehicleStorage,
+  'Live-Service-Tracking': LiveServiceTracking,
 }
