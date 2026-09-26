@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # Executive and strategy
@@ -14,18 +15,21 @@ Why SALIS AUTO exists, what it is for, and what success is.
 
 ## In this section
 
-| Document | Kind |
-| --- | --- |
-| [`EXECUTIVE_SUMMARY.md`](EXECUTIVE_SUMMARY.md) | authored |
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`EXECUTIVE_SUMMARY.md`](EXECUTIVE_SUMMARY.md) | Executive summary | authored |
 
-## Related material not yet migrated
+## Pre-existing material destined for this section
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/management/strategic-plan.md` | Strategic plan |
-| `docs/management/business-plan.md` | Business plan |
-| `docs/management/financial-plan.md` | Financial plan |
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/management/business-plan.md`](../management/business-plan.md) | SALIS AUTO -- Business Plan | `MOVE` |
+| [`docs/management/strategic-plan.md`](../management/strategic-plan.md) | SALIS AUTO -- Strategic Plan 2026-2029 | `MOVE` |
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Around this section
+
+- Previous: [Document control](../00_DOCUMENT_CONTROL/README.md)
+- Next: [Market and business research](../02_MARKET_BUSINESS_RESEARCH/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)
