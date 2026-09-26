@@ -22,6 +22,10 @@ digital, mockups and the brand book. Vector masters are committed in
 | `icons.py` | iOS AppIcon set, Android adaptive/legacy/Play, PWA, favicons, social avatars. |
 | `sheets.py` | Swatch files (.ase/.gpl/.json/.css) and the seamless circuit-trace pattern. |
 
+## Editable Office files — `office/`
+
+PowerPoint deck (EN/AR, with brand slide masters) and Word templates. See `office/README.md`.
+
 ## Identity templates — `templates/`
 
 Every asset is an exact-size HTML page. Print pieces are in mm with 3 mm bleed;
@@ -31,7 +35,7 @@ All templates use the **original logo artwork untouched** (`assets/logo/`).
 
 ```bash
 cd templates
-python3 build.py foundations stationery printing social mockups book   # writes html/ + manifest.json
+python3 build.py foundations stationery printing social mockups book workshop   # writes html/ + manifest.json
 node render.mjs "$PWD/out"                                               # all ~500 assets
 node render.mjs "$PWD/out" "01_stationery"                               # or a subset (regex)
 ```
@@ -44,6 +48,7 @@ node render.mjs "$PWD/out" "01_stationery"                               # or a 
 | `social.py` | Profiles for 12 platforms, 12 cover types with safe-area guides, 20 post subjects × 4 formats × EN/AR, highlight covers, IAB display ads, video graphics, presentation slides |
 | `mockups.py` | 12 presentation mockups built from the rendered assets |
 | `book.py` | Brand book pages (merge with `pypdf` into one PDF) |
+| `workshop.py` | Job card, estimate, multi-point inspection, handover note, 80 mm thermal receipt, warranty and feedback cards, mirror hang-tag, appointment/loyalty cards, gift voucher, parking sign, plate-frame strip, booth back wall and counter, feather flag, table tent, event badge, SALISCO endorsement lockup |
 
 Placeholders in `[brackets]` (names, CR/VAT, quotes, statistics, dates) are
 intentional: nothing is invented, and every number must carry its baseline.
