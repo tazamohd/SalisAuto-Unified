@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-26 · 519 documents, 157 in the numbered architecture
+**Sources as of:** 2026-09-26 · 528 documents, 165 in the numbered architecture
 
 ## Start here
 
@@ -64,11 +64,11 @@ An executive or an agent should be able to understand the state of this project 
 | `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 1 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |
-| `99_ARCHIVE/` | Superseded material, retained for history. Never current truth. | 14 |
+| `99_ARCHIVE/` | Superseded material, retained for history. Never current truth. | 22 |
 
 ## Documents outside the numbered architecture
 
-362 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
+363 documents sit in the pre-existing `docs/` folders (`system/`, `requirements/`, `project-management/`, `knowledge-base/`, `mermaid/`, `visualizations/` and others). They were **not** deleted or bulk-moved: many are accurate, several are the only record of a decision, and a migration that moves 300 files in one commit destroys the ability to review any of them. `DOCUMENTATION_MIGRATION_MANIFEST.md` classifies each one and records where it is going.
 
 | Folder | Documents |
 | --- | --- |
@@ -80,7 +80,7 @@ An executive or an agent should be able to understand the state of this project 
 | `docs/knowledge-base/` | 32 |
 | `docs/project-management/` | 31 |
 | `docs/requirements/` | 19 |
-| `docs/unification/` | 15 |
+| `docs/unification/` | 16 |
 | `docs/training/` | 14 |
 | `docs/user-documentation/` | 14 |
 | `docs/management/` | 13 |

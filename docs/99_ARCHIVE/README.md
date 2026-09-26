@@ -21,6 +21,14 @@ Superseded material, retained for history. Never current truth.
 | [`architecture.md`](architecture.md) | authored |
 | [`ARCHIVE_LOG.md`](ARCHIVE_LOG.md) | authored |
 | [`certification-report.md`](certification-report.md) | authored |
+| [`design-chats/chat1.md`](design-chats/chat1.md) | authored |
+| [`design-chats/chat2.md`](design-chats/chat2.md) | authored |
+| [`design-chats/chat3.md`](design-chats/chat3.md) | authored |
+| [`design-chats/chat4.md`](design-chats/chat4.md) | authored |
+| [`design-chats/chat5.md`](design-chats/chat5.md) | authored |
+| [`design-chats/chat6.md`](design-chats/chat6.md) | authored |
+| [`design-chats/chat7.md`](design-chats/chat7.md) | authored |
+| [`design-chats/chat8.md`](design-chats/chat8.md) | authored |
 | [`documentation-index.md`](documentation-index.md) | authored |
 | [`knowledge-base/reference/data-dictionary.md`](knowledge-base/reference/data-dictionary.md) | authored |
 | [`knowledge-base/reference/screen-catalog.md`](knowledge-base/reference/screen-catalog.md) | authored |
