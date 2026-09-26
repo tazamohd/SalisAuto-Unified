@@ -175,6 +175,18 @@ export const SEED_COHERENCE_EXTRAS: Readonly<Record<string, number>> = {
   partsNetworkRequests: 4,
   partsNetworkQuotations: 3,
   partsNetworkOrders: 3,
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /** Staff schedules — no app fixture (shifts name employees, and the app's
+   *  `employees` fixture is empty by design). Six shifts over two days for the
+   *  four employees at work; Saeed is on approved leave and has none. */
+  staffSchedules: 6,
+  /** Review criteria — the demo tenant's configuration, four of them. A real
+   *  tenant starts with none. */
+  performanceCriteria: 4,
+  /** Performance reviews — one acknowledged (Saeed, the one linked login, so
+   *  the acknowledgement is coherent) and one partial draft (Ahmed). */
+  performanceReviews: 2,
+  /* ── end pack U ── */
 }
 
 /** Which warehouse zone each seeded part is racked in (BLK-004), by SKU.
@@ -1921,6 +1933,113 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
       expectedAt: '2026-08-05',
     }),
   ])
+
+  /* ── BLK-013 pack U: staff scheduling & reviews ──
+   *
+   * The demo tenant's roster and reviews. Only the five seeded employees
+   * appear, and nothing here is provisioned for a real tenant: a new
+   * organisation starts with no criteria, no shifts and no reviews.
+   *
+   *  - Saeed Al-Zahrani's employee row is linked to the demo technician login
+   *    (`tech@salisauto.sa`, the same person — F-015's own mapping), which is
+   *    what lets that login read its own reviews and what makes a review of
+   *    Saeed by Saeed refusable.
+   *  - Four review criteria, the demo tenant's configuration.
+   *  - Six shifts across the two days the design's boards depict, for the four
+   *    employees at work — Saeed is on approved leave, so he has none. Two
+   *    shifts are still drafts, so the published/draft split is visible, and
+   *    none overlap (the exclusion constraint would refuse the seed if they
+   *    did). Ahmed's pair on the 26th touch at 16:00 rather than overlap.
+   *  - Two reviews: the owner's Q2 review of Saeed, submitted with all four
+   *    criteria rated and acknowledged by Saeed — the one person who may — and
+   *    HR's draft review of Ahmed, partially rated. A review whose subject had
+   *    no login could not coherently read "acknowledged", which is why the
+   *    acknowledged one is Saeed's. */
+  const [ownerUser] = await tx
+    .select({ id: s.users.id, name: s.users.name })
+    .from(s.users)
+    .where(and(eq(s.users.orgId, orgId), eq(s.users.email, 'owner@salisauto.sa')))
+    .limit(1)
+  const [hrUser] = await tx
+    .select({ id: s.users.id, name: s.users.name })
+    .from(s.users)
+    .where(and(eq(s.users.orgId, orgId), eq(s.users.email, 'hr@salisauto.sa')))
+    .limit(1)
+  const saeedEmployee = employeeByName.get('Saeed Al-Zahrani')!
+  await tx
+    .update(s.employees)
+    .set({ userId: SEED.techUserId })
+    .where(and(eq(s.employees.orgId, orgId), eq(s.employees.id, saeedEmployee.id)))
+
+  const criteriaDefs = [
+    { code: 'QUALITY', label: 'Quality of work', labelAr: 'جودة العمل', sort: 10 },
+    { code: 'PRODUCTIVITY', label: 'Productivity', labelAr: 'الإنتاجية', sort: 20 },
+    { code: 'ATTENDANCE', label: 'Attendance and punctuality', labelAr: 'الحضور والالتزام بالمواعيد', sort: 30 },
+    { code: 'TEAMWORK', label: 'Teamwork', labelAr: 'العمل الجماعي', sort: 40 },
+  ]
+  /* Org-wide: NULL branch, so every branch rates against the same list. */
+  await tx
+    .insert(s.performanceCriteria)
+    .values(criteriaDefs.map((c) => ({ ...row(c), branchId: null })))
+
+  const shiftDefs = [
+    { employee: 'Ahmed Al-Rashid', date: '2026-07-26', start: 7 * 60, end: 11 * 60, role: 'Workshop Supervisor', bay: 'Bay 1', published: true },
+    { employee: 'Ahmed Al-Rashid', date: '2026-07-26', start: 12 * 60, end: 16 * 60, role: 'Workshop Supervisor', bay: 'Bay 1', published: true },
+    { employee: 'Fatima Al-Zahrani', date: '2026-07-26', start: 8 * 60, end: 16 * 60, role: 'Service Advisor', bay: null, published: true },
+    { employee: 'Nasser Al-Dosari', date: '2026-07-26', start: 9 * 60, end: 17 * 60, role: 'Storekeeper', bay: null, published: true },
+    { employee: 'Omar Al-Ghamdi', date: '2026-07-27', start: 8 * 60, end: 15 * 60, role: 'Accountant', bay: null, published: false },
+    { employee: 'Ahmed Al-Rashid', date: '2026-07-27', start: 7 * 60, end: 15 * 60, role: 'Workshop Supervisor', bay: 'Bay 2', published: false },
+  ]
+  await tx.insert(s.staffSchedules).values(
+    shiftDefs.map((d) => {
+      const employee = employeeByName.get(d.employee)!
+      return row({
+        employeeId: employee.id,
+        employeeName: employee.name,
+        workDate: d.date,
+        startMinute: d.start,
+        endMinute: d.end,
+        roleLabel: d.role,
+        bay: d.bay,
+        published: d.published,
+        publishedAt: d.published ? new Date('2026-07-24T12:00:00Z') : null,
+        publishedBy: d.published ? (ownerUser?.id ?? SEED.systemUserId) : null,
+      })
+    }),
+  )
+
+  const ahmed = employeeByName.get('Ahmed Al-Rashid')!
+  await tx.insert(s.performanceReviews).values([
+    row({
+      employeeId: saeedEmployee.id,
+      employeeName: saeedEmployee.name,
+      employeeUserId: SEED.techUserId,
+      reviewerId: ownerUser?.id ?? SEED.systemUserId,
+      reviewerName: ownerUser?.name ?? 'Seed',
+      periodStart: '2026-04-01',
+      periodEnd: '2026-06-30',
+      ratings: { QUALITY: 4, PRODUCTIVITY: 4, ATTENDANCE: 5, TEAMWORK: 4 },
+      comments: 'Consistent diagnostic work and a good record on comebacks this quarter.',
+      employeeComment: 'Thank you. I would like the hybrid systems course next quarter.',
+      status: 'acknowledged',
+      submittedAt: new Date('2026-07-05T09:00:00Z'),
+      submittedBy: ownerUser?.id ?? SEED.systemUserId,
+      acknowledgedAt: new Date('2026-07-07T08:30:00Z'),
+    }),
+    row({
+      employeeId: ahmed.id,
+      employeeName: ahmed.name,
+      employeeUserId: null,
+      reviewerId: hrUser?.id ?? SEED.systemUserId,
+      reviewerName: hrUser?.name ?? 'Seed',
+      periodStart: '2026-04-01',
+      periodEnd: '2026-06-30',
+      ratings: { QUALITY: 5, TEAMWORK: 4 },
+      comments: null,
+      status: 'draft',
+    }),
+  ])
+  /* ── end pack U ── */
 }
 
 /** Creates the tenants, their branches and users, then fills the primary one

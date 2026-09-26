@@ -12,6 +12,9 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
+/* ── BLK-013 pack U ── */
+import { averageRating } from '@salis/contract'
+/* ── end pack U ── */
 import * as s from './db/schema'
 import {
   count,
@@ -1388,6 +1391,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       status: row.status,
       salary: sarString(row.salaryHalalas),
       salaryHalalas: count(row.salaryHalalas),
+      /* BLK-013 pack U: the linked login, if any. */
+      userId: row.userId ?? null,
     }),
   }),
 
@@ -2074,6 +2079,66 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       'followUpDue',
     ],
     defaultSort: { column: 'startedAt', dir: 'desc' },
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+  /* Staff schedules — one shift per row, the roster `StaffScheduling.tsx`
+   * reads a day at a time (`?filter[workDate]=YYYY-MM-DD`). Gated on the
+   * existing `technicians` module: owner, manager and test schedule
+   * (`vcedax`), hr too (`vcedx`), and the floor roles read. A manager's
+   * `branch` scope confines them to their own branch's roster by RLS, which is
+   * "a branch manager edits their branch" with no code of its own. A
+   * technician (`own` scope) reads only *published* shifts — `r_published` in
+   * `drizzle/0040`.
+   *
+   * `startTime`/`endTime` are formatted here from the stored minutes;
+   * `overnight` says the end falls on the next day, so `22:00 – 06:00` is not
+   * read as a shift that ends before it starts. */
+  define({
+    key: 'staffSchedules',
+    path: 'staff-schedules',
+    table: s.staffSchedules,
+    module: 'technicians',
+    entity: 'staff_schedule',
+    search: ['employeeName', 'roleLabel', 'bay'],
+    sortable: ['workDate', 'startMinute', 'employeeName', 'createdAt'],
+    filterable: ['workDate', 'employeeId', 'published'],
+    defaultSort: { column: 'workDate', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      employeeId: row.employeeId,
+      employeeName: row.employeeName,
+      /* ISO, not `dateUS`: the day picker holds a `YYYY-MM-DD`, sends it as
+       * `filter[workDate]`, and compares rows against it — a display string
+       * here would be one more format to parse back. */
+      workDate: String(row.workDate),
+      startMinute: row.startMinute,
+      endMinute: row.endMinute,
+      startTime: minuteLabel(row.startMinute),
+      endTime: minuteLabel(row.endMinute),
+      overnight: row.endMinute > 1440,
+      roleLabel: row.roleLabel ?? null,
+      bay: row.bay ?? null,
+      published: row.published,
+      publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* The criteria a review is rated against — organisation configuration,
+   * org-wide (the writer stores `branchId` NULL, so every branch reads the same
+   * list). Under `hr`: owner and hr write, manager, accountant and superadmin
+   * read. Nothing is provisioned for a new tenant; the demo seed adds four. */
+  define({
+    key: 'performanceCriteria',
+    path: 'performance/criteria',
+    table: s.performanceCriteria,
+    module: 'hr',
+    entity: 'performance_criterion',
+    search: ['code', 'label', 'labelAr'],
+    sortable: ['sort', 'code', 'createdAt'],
+    filterable: ['active'],
+    defaultSort: { column: 'sort', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
     present: (row) => ({
@@ -2205,6 +2270,39 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
   /* ── end pack T ── */
+      code: row.code,
+      label: row.label,
+      labelAr: row.labelAr ?? null,
+      description: row.description ?? null,
+      sort: row.sort,
+      active: row.active,
+    }),
+  }),
+
+  /* Performance reviews under the new `performance` module (owner, hr and test
+   * everything; manager `vce`; nobody else). The two moves — submit and
+   * acknowledge — are `routes/performance-reviews.ts`, never a PATCH. The
+   * employee reviewed reads their own through `GET /performance-reviews/mine`,
+   * which needs no module grant; this list is the management view.
+   *
+   * `averageRating` is derived here from the stored ratings and never stored,
+   * and is null — not 0 — while nothing is rated. `employeeUserId` is not
+   * presented: it is the join the policies use, not something a screen needs. */
+  define({
+    key: 'performanceReviews',
+    path: 'performance-reviews',
+    table: s.performanceReviews,
+    module: 'performance',
+    entity: 'performance_review',
+    search: ['employeeName', 'reviewerName'],
+    sortable: ['periodEnd', 'employeeName', 'status', 'createdAt'],
+    filterable: ['status', 'employeeId', 'reviewerId'],
+    defaultSort: { column: 'periodEnd', dir: 'desc' },
+    writable: true,
+    present: (row) => presentPerformanceReview(row),
+  }),
+
+  /* ── end pack U ── */
 ]
 
 /* ── BLK-013 pack T: time & attendance ── */
@@ -2271,3 +2369,37 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
   callLogs: [{ ruleField: 'Customer contact details', rowKeys: ['phone'] }],
   /* ── end pack R ── */
 }
+
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+/** `510` → `'08:30'`; `1800` (06:00 the next day) → `'06:00'`. The row's
+ *  `overnight` flag says which day. */
+function minuteLabel(minute: number): string {
+  const m = ((minute % 1440) + 1440) % 1440
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
+
+/** One performance review as the wire carries it — shared by the collection and
+ *  the bespoke `routes/performance-reviews.ts`, so `/mine` and the management
+ *  list cannot present the same row two ways. */
+export function presentPerformanceReview(row: typeof s.performanceReviews.$inferSelect) {
+  const ratings = (row.ratings ?? {}) as Record<string, number>
+  return {
+    ...meta(row),
+    employeeId: row.employeeId,
+    employeeName: row.employeeName,
+    reviewerId: row.reviewerId,
+    reviewerName: row.reviewerName,
+    periodStart: String(row.periodStart),
+    periodEnd: String(row.periodEnd),
+    ratings,
+    averageRating: averageRating(ratings),
+    comments: row.comments ?? null,
+    employeeComment: row.employeeComment ?? null,
+    status: row.status,
+    submittedAt: row.submittedAt ? new Date(row.submittedAt as string | Date).toISOString() : null,
+    acknowledgedAt: row.acknowledgedAt ? new Date(row.acknowledgedAt as string | Date).toISOString() : null,
+  }
+}
+
+/* ── end pack U ── */

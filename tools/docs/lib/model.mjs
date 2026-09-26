@@ -42,7 +42,7 @@ const CAPABILITIES = [
   { id: 'CAP-PROCUREMENT', name: 'Procurement', modules: ['procurement'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-BILLING', name: 'Invoicing and payments', modules: ['invoices', 'payments'], objective: 'OBJ-CASH' },
   { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance'], objective: 'OBJ-CASH' },
-  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians'], objective: 'OBJ-CAPACITY' },
+  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians', 'performance'], objective: 'OBJ-CAPACITY' },
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
   { id: 'CAP-GOVERNANCE', name: 'Approvals and governance', modules: ['approvals', 'audit'], objective: 'OBJ-CONTROL' },

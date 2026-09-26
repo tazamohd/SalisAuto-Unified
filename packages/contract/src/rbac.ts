@@ -89,6 +89,19 @@ export const moduleId = z.enum([
    * correct letters onto the roster grants advisor/qc/frontdesk hold. */
   'timeclock',
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /* Performance reviews — personnel judgements about named staff. Its own
+   * module because none fits: `hr` gives the accountant view (payroll needs
+   * it; reviews must not) and gives a branch manager no create (managers
+   * review their people). Owner, HR and test hold everything; `a` means "may
+   * submit a review on another reviewer's behalf" (HR oversight). A manager
+   * authors and edits their own drafts (`vce`). Nobody else — superadmin
+   * included, since a platform operator has no business reading a tenant's
+   * personnel reviews. The employee under review reads their own submitted
+   * reviews through `GET /performance-reviews/mine`, which is authorised by
+   * identity (`employees.user_id`), not by this module. */
+  'performance',
+  /* ── end pack U ── */
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -195,6 +208,9 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * gated on `settings:e`, so no settings cell moves either. */
   'timeclock': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcex', 'advisor': '', 'technician': 'vc', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vex', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  'performance': { 'owner': 'vcedax', 'superadmin': '', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'vcedax', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  /* ── end pack U ── */
 }
 
 export interface RoleMeta {

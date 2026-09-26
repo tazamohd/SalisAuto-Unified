@@ -51,6 +51,9 @@ describe('matrix shape', () => {
    * pack's new module. */
   it('is the documented 15 roles × 33 modules × 5 actions', () => {
     expect(ROLE_IDS).toHaveLength(15)
+  it('is the documented 15 roles × 33 modules × 5 actions', () => {
+    expect(ROLE_IDS).toHaveLength(15)
+    /* 33 since BLK-013 pack U added `performance`. */
     expect(MODULES).toHaveLength(33)
     expect(ACTIONS).toHaveLength(5)
     expect(new Set(ROLE_IDS).size).toBe(ROLE_IDS.length)
@@ -258,6 +261,29 @@ describe('canScreen()', () => {
     expect(can('timeclock', 'v', 'advisor')).toBe(false)
   })
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  it('gates Staff Scheduling on technicians, and Staff Performance Review on dashboard', () => {
+    /* The roster reads `staffSchedules`, gated server-side on `technicians`. */
+    expect(SCREEN_MODULE['Staff-Scheduling']).toBe('technicians')
+    expect(canScreen('Staff-Scheduling', 'accountant')).toBe(false)
+    expect(canScreen('Staff-Scheduling', 'technician')).toBe(true)
+    expect(canScreen('Staff-Scheduling', 'customer')).toBe(false)
+    /* The review screen is also where an employee reads and acknowledges their
+     * own reviews, which `GET /performance-reviews/mine` authorises by identity
+     * — so a technician must reach it, and a portal login must not. */
+    expect(SCREEN_MODULE['Staff-Performance-Review']).toBe('dashboard')
+    expect(canScreen('Staff-Performance-Review', 'technician')).toBe(true)
+    expect(canScreen('Staff-Performance-Review', 'customer')).toBe(false)
+    expect(canScreen('Staff-Performance-Review', 'supplier')).toBe(false)
+    /* The management half is `performance`, and personnel reviews reach
+     * neither the accountant nor the platform operator. */
+    expect(can('performance', 'v', 'accountant')).toBe(false)
+    expect(can('performance', 'v', 'superadmin')).toBe(false)
+    expect(can('performance', 'c', 'manager')).toBe(true)
+    expect(can('performance', 'a', 'manager')).toBe(false)
+    expect(can('performance', 'a', 'hr')).toBe(true)
+  })
+  /* ── end pack U ── */
 
   it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
     // An ungated screen that also carried a module mapping would be gated after

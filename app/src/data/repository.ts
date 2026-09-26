@@ -615,6 +615,8 @@ export interface EmployeeRow extends EntityMeta {
   status: 'active' | 'on_leave' | 'terminated'
   salary: string | null
   salaryHalalas: number | null
+  /** BLK-013 pack U: the login this employee signs in with, or null. */
+  userId?: string | null
 }
 
 /** A payroll run, as `GET /payroll/runs` presents it (vertical B). The totals
@@ -1028,6 +1030,11 @@ export interface Repository {
   /* ── BLK-013 pack T: time & attendance ── */
   timeClockEntries: Collection<TimeClockEntryRow>
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  staffSchedules: Collection<StaffScheduleRow>
+  performanceCriteria: Collection<PerformanceCriterionRow>
+  performanceReviews: Collection<PerformanceReviewRow>
+  /* ── end pack U ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -1113,6 +1120,11 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* ── BLK-013 pack T: time & attendance ── */
   timeClockEntries: 'time-clock/entries',
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  staffSchedules: 'staff-schedules',
+  performanceCriteria: 'performance/criteria',
+  performanceReviews: 'performance-reviews',
+  /* ── end pack U ── */
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1577,6 +1589,16 @@ export const mockRepository: Repository = {
    * .create(...)`, the fixture's generic write. */
   timeClockEntries: fixture<TimeClockEntryRow>([]),
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ──
+   * No fixture for any of the three, and deliberately empty rather than
+   * invented: a shift and a review name employees, and the `employees` fixture
+   * is empty by design (the prototype had no staff records); the criteria are
+   * each tenant's own configuration. Both screens show their ConnectApi state
+   * in a build with no API rather than reading these. */
+  staffSchedules: fixture<StaffScheduleRow>([]),
+  performanceCriteria: fixture<PerformanceCriterionRow>([]),
+  performanceReviews: fixture<PerformanceReviewRow>([]),
+  /* ── end pack U ── */
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3787,3 +3809,62 @@ export const technicianProfileApi: TechnicianProfileApi | null = API_URL
   ? createTechnicianProfileApi(API_URL)
   : null
 /* ── end pack T ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+/** One shift, as `GET /staff-schedules` presents it. `startMinute`/`endMinute`
+ *  are minutes from `workDate`'s midnight; an overnight shift's end runs past
+ *  1440 and carries `overnight: true`, and `startTime`/`endTime` are the
+ *  server's `HH:MM` formatting of the two. `publishedAt` is derived from the
+ *  `published` flag server-side, never posted; the branch comes from the
+ *  employee. A technician's read returns published shifts only (RLS). */
+export interface StaffScheduleRow extends EntityMeta {
+  employeeId: string
+  employeeName: string
+  /** `YYYY-MM-DD`. */
+  workDate: string
+  startMinute: number
+  endMinute: number
+  startTime: string
+  endTime: string
+  overnight: boolean
+  roleLabel: string | null
+  bay: string | null
+  published: boolean
+  publishedAt: string | null
+  notes: string | null
+}
+
+/** A criterion reviews are rated on — organisation configuration, org-wide.
+ *  Retired with `active: false`, never renamed: `code` is the key every stored
+ *  rating uses. */
+export interface PerformanceCriterionRow extends EntityMeta {
+  code: string
+  label: string
+  labelAr: string | null
+  description: string | null
+  sort: number
+  active: boolean
+}
+
+/** One performance review, as `GET /performance-reviews` presents it.
+ *  `ratings` is `{criterionCode: 1..5}`; `averageRating` is derived from it by
+ *  the server and is null — never 0 — while nothing is rated. `status` moves
+ *  only through `POST /performance-reviews/:id/submit` and `/acknowledge`
+ *  (`screens/hr/performance-api.ts`), never a PATCH. */
+export interface PerformanceReviewRow extends EntityMeta {
+  employeeId: string
+  employeeName: string
+  reviewerId: string
+  reviewerName: string
+  periodStart: string
+  periodEnd: string
+  ratings: Record<string, number>
+  averageRating: number | null
+  comments: string | null
+  employeeComment: string | null
+  status: 'draft' | 'submitted' | 'acknowledged'
+  submittedAt: string | null
+  acknowledgedAt: string | null
+}
+
+/* ── end pack U ── */

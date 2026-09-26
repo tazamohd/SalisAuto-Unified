@@ -66,6 +66,9 @@ import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
 /* ── end pack T ── */
 import { bearerToken, createVerifier } from './security/principal'
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+/* ── end pack U ── */
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
@@ -371,6 +374,28 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* ── BLK-013 pack U: staff scheduling & reviews ── */
+    /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
+     * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
+     * one employee's shifts never overlap, across branches the writer's own
+     * check cannot see. It is a clash with an existing row, so 409 like a
+     * unique violation, not a 500. */
+    if (driverCode === '23P01') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      reply.code(409)
+      return reply.send({
+        error: {
+          code: 'conflict',
+          message:
+            name === 'staff_schedules_no_overlap'
+              ? 'That shift overlaps another shift for the same employee.'
+              : 'That conflicts with an existing record.',
+          ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
+          requestId: request.id,
+        },
+      })
+    }
+    /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate
      * limiter's 429. Only 429 used to be honoured; everything else fell
@@ -476,6 +501,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerTimeClockRoutes(api, { db: deps.db })
       registerTechnicianProfileRoutes(api, { db: deps.db })
       /* ── end pack T ── */
+      /* ── BLK-013 pack U: staff scheduling & reviews ── */
+      registerPerformanceReviewRoutes(api, { db: deps.db })
+      /* ── end pack U ── */
     },
     { prefix: '/api/v1' },
   )

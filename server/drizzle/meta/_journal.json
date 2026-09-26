@@ -281,6 +281,13 @@
       "when": 1791467800000,
       "tag": "0039_time_clock",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1791554200000,
+      "tag": "0040_staff_scheduling_reviews",
+      "breakpoints": true
     }
   ]
 }
