@@ -188,7 +188,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         {t('Skip to main content')}
       </a>
       <header className="sticky top-0 z-20 border-b border-border bg-sidebar pt-safe-top">
-        <div className="mx-auto flex w-full max-w-[960px] items-center gap-2.5 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-[960px] items-center gap-1 px-4 py-3 sm:gap-2.5">
           <NavLink
             to={config.base || '/'}
             end
@@ -249,10 +249,16 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
           <button
             type="button"
             onClick={toggleLanguage}
-            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent px-2 font-action text-xs font-medium text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            aria-label={t('Switch language')}
+            className="flex h-8 flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent px-2 font-action text-xs font-medium text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name="Globe" size={14} />
-            <span>{rtl ? 'English' : 'عربي'}</span>
+            {/* On a phone the label cost the brand its name — "SALIS A…" on a
+                393px iPhone — so below `sm` the globe alone carries the
+                control, named by its aria-label, as the public header does. */}
+            <span lang={rtl ? 'en' : 'ar'} className="hidden sm:inline">
+              {rtl ? 'English' : 'عربي'}
+            </span>
           </button>
 
           <button

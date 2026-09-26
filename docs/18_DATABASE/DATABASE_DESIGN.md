@@ -8,7 +8,7 @@
 
 # Database design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-25
+**Status:** GENERATED · **Sources as of:** 2026-09-26
 
 PostgreSQL, accessed through Drizzle ORM. 90 tables, 1544 columns, 35 migrations.
 

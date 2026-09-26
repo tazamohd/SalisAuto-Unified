@@ -12,7 +12,7 @@
 
 # Domain — Reporting and analytics
 
-**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-25
+**Status:** GENERATED · **Capability:** CAP-REPORTING · **Sources as of:** 2026-09-26
 
 ## Purpose and scope
 

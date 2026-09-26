@@ -71,8 +71,9 @@ describe('PortalShell', () => {
   it('toggles the interface language from the header', async () => {
     const user = userEvent.setup()
     mount('/customer-portal', 'customer')
-    await user.click(screen.getByRole('button', { name: 'عربي' }))
-    expect(await screen.findByRole('button', { name: 'English' })).toBeInTheDocument()
+    // Named by its aria-label: below `sm` the button shows only the globe.
+    await user.click(screen.getByRole('button', { name: 'Switch language' }))
+    expect(await screen.findByRole('button', { name: 'تبديل اللغة' })).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
   })
 
