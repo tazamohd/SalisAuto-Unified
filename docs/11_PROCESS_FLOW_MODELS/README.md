@@ -8,7 +8,7 @@
 
 # Process and flow models
 
-**Status:** GENERATED · **Sources as of:** 2026-09-25
+**Status:** GENERATED · **Sources as of:** 2026-09-26
 
 Process catalogue, user flows, system flows, data flows.
 

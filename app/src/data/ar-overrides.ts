@@ -4161,7 +4161,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Towing Requests": "طلبات السحب",
   "Towing Services": "خدمات السحب",
   "Toyota Camry": "تويوتا كامري",
-  "Toyota Camry 2022": "تويوتا كامري ٢٠٢٢",
+  "Toyota Camry 2022": "تويوتا كامري 2022",
   "Toyota Camry — maintenance, in QC": "Toyota Camry — صيانة، في ضبط الجودة",
   "Toyota Hilux": "تويوتا هايلكس",
   "Toyota Land Cruiser": "تويوتا لاند كروزر",
