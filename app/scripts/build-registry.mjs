@@ -28,6 +28,7 @@ import { execFileSync } from 'node:child_process'
 import { recordKeys, scanFile } from './lib/i18n-scan.mjs'
 import { arabicStateFrom, layoutFacts } from './lib/screen-facts.mjs'
 import { routedShells } from './lib/route-shells.mjs'
+import { computeI18nCoverage, renderI18nCoverage } from './lib/i18n-coverage.mjs'
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = path.resolve(APP, '..')
@@ -2265,6 +2266,10 @@ export const REGISTRY: readonly RegistryEntry[] = ${JSON.stringify(
     featureMapSource: e.featureMapSource,
   })), null, 2)}
 `))
+
+/* BLK-013 wave 2 — pack AH: Globalization Layer's translation coverage, which
+ * needs the source and the dictionaries and so can only be measured here. */
+outputs.push(write(path.join(APP, 'src/data/generated/i18n-coverage.ts'), renderI18nCoverage(computeI18nCoverage(APP))))
 
 // ── documents ────────────────────────────────────────────────────────────────
 
