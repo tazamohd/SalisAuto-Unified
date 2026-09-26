@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 9 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 26 screens, 9 API endpoints and 1 entities, gated by the `ai`, `aiadmin` permission modules.
 
 
 ## Actors
@@ -85,14 +85,21 @@ _No lifecycle in the contract belongs to this domain._
 | D-Voice-Command-Interface | `/voice-command-interface` | app | **mock** | — | — | yes | verified | yes |
 | D-Voice-Commands | `/voice-commands` | app | **mock** | — | — | yes | verified | yes |
 | D-WorkflowBuilder | `/workflow-builder` | app | **mock** | — | — | yes | verified | yes |
+| F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
+| F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
+| F-204 | `/io-t-dashboard` | app | **mock** | — | — | — | verified | yes |
+| F-205 | `/edge-computing` | app | **mock** | — | — | — | verified | yes |
+| F-206 | `/digital-twin-viewer` | app | **mock** | — | — | — | verified | yes |
+| F-209 | `/ar-overlay` | app | **mock** | — | — | — | verified | yes |
+| F-213 | `/quantum-computing` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **14 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **21 of 26 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **6 of 9 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **14 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **21 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

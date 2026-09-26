@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 11 screens, 0 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 16 screens, 0 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
 
 
 ## Actors
@@ -58,21 +58,27 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-BIDashboard | `/bidashboard` | app | yes | yes | yes | — | verified | yes |
+| D-BIDashboard | `/bidashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomReports | `/custom-reports` | app | yes | yes | yes | yes | verified | yes |
-| D-ExecutiveReports | `/executive-reports` | app | yes | yes | yes | — | verified | yes |
-| D-InsuranceReports | `/insurance-reports` | app | yes | yes | — | yes | verified | yes |
+| D-ExecutiveReports | `/executive-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-InsuranceReports | `/insurance-reports` | app | yes | yes | yes | yes | verified | yes |
 | D-InventoryReports | `/inventory-reports` | app | yes | yes | yes | yes | verified | yes |
-| D-LoanReports | `/loan-reports` | app | yes | yes | — | yes | verified | yes |
-| D-OperationalReports | `/operational-reports` | app | yes | yes | yes | — | verified | yes |
+| D-LoanReports | `/loan-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-OperationalReports | `/operational-reports` | app | yes | yes | yes | yes | verified | yes |
 | D-Reports | `/reports` | app | yes | yes | yes | yes | verified | yes |
 | D-ReportsAnalytics | `/reports-analytics` | app | yes | yes | yes | yes | verified | yes |
 | D-SalesReports | `/sales-reports` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopReports | `/workshop-reports` | app | yes | yes | yes | yes | verified | yes |
+| F-129 | `/business-intelligence` | app | **mock** | — | — | yes | verified | yes |
+| F-130 | `/business-intelligence-dashboard` | app | **mock** | — | — | yes | verified | yes |
+| F-131 | `/business-heatmaps` | app | **mock** | — | — | yes | verified | yes |
+| F-132 | `/profit-analysis` | app | **mock** | — | — | yes | verified | yes |
+| F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-_None identified by the generated checks. That is not the same as none existing — the checks look for absent tests, absent states, unguarded lifecycles and unenforced integrity, and cannot see a rule that was never written down._
+- **4 of 16 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **4 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

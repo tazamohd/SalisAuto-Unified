@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 25 screens, 128 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 128 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -239,25 +239,44 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | — | verified | yes |
-| D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | — | yes | verified | yes |
+| D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | — | verified | yes |
 | D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopSignature | `/workshop-signature` | app | yes | — | — | — | verified | yes |
+| D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | — | verified | yes |
+| F-013 | `/appointment-reminders` | app | **mock** | — | — | — | verified | yes |
+| F-014 | `/calendar` | app | yes | yes | yes | — | verified | yes |
 | F-015 | `/workshop-calendar` | app | yes | yes | yes | — | verified | yes |
+| F-016 | `/ai-scheduling` | app | **mock** | — | — | — | verified | yes |
+| F-017 | `/smart-assignment` | app | **mock** | — | — | — | verified | yes |
+| F-018 | `/routing-optimizer` | app | **mock** | — | — | — | verified | yes |
+| F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
+| F-022 | `/vehicle-checklist` | app | **mock** | — | — | — | verified | yes |
+| F-035 | `/digital-vehicle-walkaround` | app | **mock** | — | — | — | verified | yes |
+| F-037 | `/diagnostics-obd-hub` | app | **mock** | — | — | — | verified | yes |
+| F-038 | `/predictive-diagnostics` | app | **mock** | — | — | — | verified | yes |
+| F-039 | `/predictive-maintenance` | app | **mock** | — | — | — | verified | yes |
+| F-042 | `/service-templates` | app | **mock** | — | — | — | verified | yes |
+| F-043 | `/service-bay-dashboard` | app | **mock** | — | — | — | verified | yes |
+| F-044 | `/live-service-tracking` | app | **mock** | — | — | — | verified | yes |
+| F-045 | `/quality-control` | app | **mock** | — | — | — | verified | yes |
+| F-046 | `/computer-vision-qc` | app | **mock** | — | — | — | verified | yes |
+| F-049 | `/video-estimates` | app | **mock** | — | — | — | verified | yes |
 | F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | verified | yes |
 | F-102 | `/technician-mobile` | app | yes | yes | yes | yes | verified | yes |
 | F-104 | `/technician-app-jobs` | app | yes | yes | yes | yes | verified | yes |
 | F-110 | `/client-portal-appointments` | app | yes | yes | yes | yes | verified | yes |
+| F-207 | `/drone-inspection` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
+- **16 of 43 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **103 of 128 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`appointmentStatus`, `declinedJobStatus`, `estimateStatus`, `inspectionMediaStage`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **16 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

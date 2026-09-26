@@ -11,20 +11,46 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 269,
-    "cases": 2728,
+    "suites": 271,
+    "cases": 2741,
     "byKind": {
-      "ACCESSIBILITY": 2,
+      "INVENTORY_INTEGRITY": 203,
+      "ACCESSIBILITY": 9,
       "E2E": 308,
-      "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 229,
+      "SECURITY": 231,
       "UNIT_OR_API": 1598,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
   },
   "suites": [
+    {
+      "id": "TS-APP-E2E-A11Y-INVENTORY-SPEC-TS",
+      "file": "app/e2e/a11y-inventory.spec.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "browser",
+      "describes": [
+        "Axe inventory — ${viewport.name} ${viewport.width}x${viewport.height}",
+        "Keyboard — skip link and focus order"
+      ],
+      "cases": [
+        "Axe inventory — ${viewport.name} ${viewport.width}x${viewport.height}",
+        "${entry.route} has no serious or critical axe violations",
+        "Keyboard — skip link and focus order",
+        "${shell}: the first Tab is the skip link, and it lands on main"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [
+        "/dashboard",
+        "/technician-portal",
+        "/customer-app/home",
+        "/public-portal/landing"
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
     {
       "id": "TS-APP-E2E-A11Y-SPEC-TS",
       "file": "app/e2e/a11y.spec.ts",
@@ -1291,7 +1317,7 @@
       ],
       "cases": [
         "${viewport.name} — ${viewport.width}x${viewport.height}",
-        "${screen.path} fits the viewport",
+        "${screen.domain} ${screen.path} fits the viewport and lays out for its width",
         "renders the shell its width implies",
         "keeps primary controls thumb-sized",
         "rotation",
@@ -1819,6 +1845,30 @@
         "customer",
         "supplier"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-A11Y-REGIONS-TEST-TSX",
+      "file": "app/tests/component/a11y-regions.test.tsx",
+      "kind": "ACCESSIBILITY",
+      "surface": "app",
+      "describes": [
+        "SuccessState",
+        "ScrollRegion",
+        "MobileCard",
+        "Toast"
+      ],
+      "cases": [
+        "is a polite live region holding the confirmation",
+        "is a labelled region, translated",
+        "takes no tab stop when nothing overflows",
+        "is a button when it holds nothing interactive",
+        "drops the button role when it holds a control, so the two never nest",
+        "shows a success in the polite region that was mounted before it",
+        "sends a failure to the assertive region instead"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-ACCORDION-TEST-TSX",
@@ -5002,6 +5052,8 @@
         "ungated screens are accessible to every role",
         "screens with no SCREEN_MODULE entry are open to all roles",
         "gated screens follow module view permission",
+        "every registered screen has a module or is named ungated — none is open by omission",
+        "feature-map screens follow the module of the data they read",
         "all SCREEN_MODULE entries map to a module with at least one role that can view",
         "returns non-empty nav for every role",
         "every item in the filtered nav is viewable by that role",
@@ -5049,7 +5101,7 @@
         "customer holds exactly the modules its portal reads, and nothing more",
         "audit module is limited to owner, manager, accountant, superadmin — and the test account"
       ],
-      "caseCount": 63,
+      "caseCount": 65,
       "touchesPaths": [
         "/dashboard",
         "/super-admin",
