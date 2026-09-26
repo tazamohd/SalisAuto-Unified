@@ -11,6 +11,7 @@ import { SignJWT } from 'jose'
 import postgres from 'postgres'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_META, type RoleId } from '@salis/contract'
+import type { OtpTransport } from '../src/auth'
 import { buildApp } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import { loadEnv, loadDotEnvFile, type Env } from '../src/env'
@@ -123,10 +124,13 @@ export async function resetDatabase(): Promise<Env> {
   return env
 }
 
-export async function startHarness(): Promise<Harness> {
+/** `otpTransport` lets a suite inject `memoryTransport()` and read the code it
+ *  "sent" — the only way to drive an OTP-gated flow end to end in a test.
+ *  `AppDeps` already accepts the override; this passes it through. */
+export async function startHarness(deps: { otpTransport?: OtpTransport } = {}): Promise<Harness> {
   const env = await resetDatabase()
   const handle = createDb(env.DATABASE_URL, 5)
-  const app = await buildApp({ db: handle.db, env })
+  const app = await buildApp({ db: handle.db, env, otpTransport: deps.otpTransport })
   await app.ready()
 
   const secret = new TextEncoder().encode(env.JWT_SECRET as string)

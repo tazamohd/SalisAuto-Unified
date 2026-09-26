@@ -1901,6 +1901,91 @@ export const otpChallenges = pgTable(
   (t) => ({ byDestination: index('otp_destination_idx').on(t.destination, t.createdAt) }),
 )
 
+
+/* ---------------------------------------------------------------- approval */
+
+/** One per customer-approval session.
+ *
+ *  The customer reaches the approval page through a single-use link — a URL
+ *  that contains an opaque, hashed bearer token. The link is bound at issuance
+ *  to a specific estimate `version` so a re-issued revision cannot be approved
+ *  on a stale token; it expires (24h default); and it dies the moment a `/sign`
+ *  call consumes it. Subsequent reads of a used token are 410, not "still
+ *  good".
+ *
+ *  Like `otp_challenges`, the plaintext token is never written: only its SHA-256
+ *  digest. The plaintext is returned once at issuance, lives in the customer's
+ *  SMS/email, and is gone. */
+export const approvalLinks = pgTable(
+  'approval_links',
+  {
+    ...tenant,
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    /** The estimate `version` locked at issue time. The public route refuses a
+     *  sign against an estimate whose `version` has moved past this — the
+     *  advisor must re-issue. */
+    estimateVersion: integer('estimate_version').notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** SHA-256 of the opaque token. The plaintext lives only in the issuance
+     *  response and the customer's inbox. */
+    tokenHash: varchar('token_hash', { length: 64 }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Null until a `/sign` call succeeds. Stamped with the action that closed
+     *  the link — `approve`, `reject`, `request_changes`. */
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    consumedByAction: varchar('consumed_by_action', { length: 24 }),
+    /** Most recent reminder SMS sent (24h link, 8h cadence, capped at 2). */
+    lastReminderAt: timestamp('last_reminder_at', { withTimezone: true }),
+    reminderCount: integer('reminder_count').notNull().default(0),
+    /** The OTP challenge that proved the link belonged to the customer. Bound
+     *  here so a `/sign` cannot reuse a challenge issued against a different
+     *  estimate. */
+    signatureChallengeId: varchar('signature_challenge_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    tokenPerOrg: uniqueIndex('approval_links_token_idx').on(t.orgId, t.tokenHash),
+    byEstimate: index('approval_links_estimate_idx').on(t.orgId, t.estimateId, t.usedAt),
+    /** Partial index — the reminder worker only scans active rows. */
+    activeByExpiresAt: index('approval_links_active_idx')
+      .on(t.expiresAt)
+      .where(sql`used_at IS NULL`),
+  }),
+)
+
+/** The evidence a customer-side approval leaves behind. Append-only; the
+ *  trigger from 0011 applies so it cannot be edited after capture.
+ *
+ *  Both the drawn SVG path and the typed full-name surface use the same row —
+ *  one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which.
+ *  The audit log carries a digest of the path and the originating IP/user-agent;
+ *  the row itself holds the artifact for replay. */
+export const approvalEvidence = pgTable(
+  'approval_evidence',
+  {
+    ...tenant,
+    approvalLinkId: varchar('approval_link_id', { length: ULID_LENGTH }).notNull(),
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    estimateVersion: integer('estimate_version').notNull(),
+    /** `'drawn'` — `signatureSvgPath` carries the path. `'typed'` —
+     *  `fullName` carries the customer's name and `consent: true` was ticked. */
+    signatureShape: varchar('signature_shape', { length: 16 }).notNull(),
+    signatureSvgPath: text('signature_svg_path'),
+    fullName: varchar('full_name', { length: 200 }),
+    /** `'approve'` · `'reject'` · `'request_changes'`. */
+    action: varchar('action', { length: 24 }).notNull(),
+    acceptedLineIds: jsonb('accepted_line_ids').$type<string[] | null>(),
+    reason: text('reason'),
+    ip: varchar('ip', { length: 64 }),
+    userAgent: text('user_agent'),
+    /** Idempotency: the OTP challenge that authorised the sign. */
+    challengeId: varchar('challenge_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byLink: index('approval_evidence_link_idx').on(t.orgId, t.approvalLinkId),
+    byEstimate: index('approval_evidence_estimate_idx').on(t.orgId, t.estimateId),
+  }),
+)
+
 /* ------------------------------------------------------- audit & idempotency */
 
 /** Append-only. A trigger refuses UPDATE and DELETE, so an application user
@@ -1967,6 +2052,18 @@ export const invoiceRelations = relations(invoices, ({ many }) => ({
 
 export const estimateRelations = relations(estimates, ({ many }) => ({
   lines: many(estimateLines),
+  approvalLinks: many(approvalLinks),
+}))
+
+export const approvalLinkRelations = relations(approvalLinks, ({ many }) => ({
+  evidence: many(approvalEvidence),
+}))
+
+export const approvalEvidenceRelations = relations(approvalEvidence, ({ one }) => ({
+  link: one(approvalLinks, {
+    fields: [approvalEvidence.approvalLinkId],
+    references: [approvalLinks.id],
+  }),
 }))
 
 export const requisitionRelations = relations(requisitions, ({ many }) => ({
