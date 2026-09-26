@@ -28,8 +28,11 @@ const schema = z.object({
   OTP_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(10).default(5),
   /** `unconfigured` (default) refuses to pretend a code was delivered.
    *  `log` writes it to the server log — a development transport, and it says
-   *  so on every send. `memory` exists for the test suite. */
-  OTP_TRANSPORT: z.enum(['unconfigured', 'log', 'memory']).default('unconfigured'),
+   *  so on every send. `memory` exists for the test suite. `live` delivers
+   *  phone codes through the messaging provider (Unifonic SMS/WhatsApp) and
+   *  email codes, reset and invite links through SMTP — each channel only when
+   *  its own provider is configured, refusing with 503 otherwise. */
+  OTP_TRANSPORT: z.enum(['unconfigured', 'log', 'memory', 'live']).default('unconfigured'),
 
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
 

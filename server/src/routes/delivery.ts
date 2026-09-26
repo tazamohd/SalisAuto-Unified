@@ -129,7 +129,7 @@ export function registerDeliveryRoutes(app: FastifyInstance, deps: DeliveryRoute
     const { id } = request.params as { id: string }
 
     const row = await withTenant(deps.db, principal, (tx) => findOne(tx, signoffsDef(), id))
-    const stream = await deps.mediaStore.read(String(row.storageKey))
+    const stream = await deps.mediaStore.read(String(row.storageKey), String(row.orgId))
     reply.header('content-type', String(row.mimeType))
     reply.header('content-disposition', 'inline')
     reply.header('cache-control', 'private, max-age=3600')

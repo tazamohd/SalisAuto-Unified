@@ -34,12 +34,26 @@ export const OTP_LENGTH = 6
  *  password. */
 export type OtpChannel = 'email' | 'sms' | 'reset' | 'invite'
 
+/** Why a code is being sent — picks the wording of the message, never the
+ *  security of the code. */
+export type OtpPurpose = 'login' | 'registration' | 'approval' | 'verification'
+
+export interface OtpMessage {
+  channel: OtpChannel
+  destination: string
+  code: string
+  purpose?: OtpPurpose
+  /** The language the message goes out in; the transport's default when
+   *  absent (`MESSAGING_DEFAULT_LOCALE`). */
+  locale?: 'ar' | 'en'
+}
+
 export interface OtpTransport {
   readonly name: string
   readonly configured: boolean
   /** Delivers, or throws `TransportUnavailable`. Never returns quietly having
    *  done nothing. */
-  send(message: { channel: OtpChannel; destination: string; code: string }): Promise<void>
+  send(message: OtpMessage): Promise<void>
 }
 
 export class TransportUnavailable extends Error {
@@ -97,12 +111,18 @@ export function memoryTransport(): MemoryTransport {
   }
 }
 
-export function transportFor(config: AuthConfig, log: (line: string) => void): OtpTransport {
+/** `live` is assembled outside this module — from the messaging and email
+ *  providers (`integrations/otp-delivery.ts`) — and handed in, so the auth
+ *  module does not depend on any provider. Without one, `live` refuses exactly
+ *  like `unconfigured`. */
+export function transportFor(config: AuthConfig, log: (line: string) => void, live?: OtpTransport): OtpTransport {
   switch (config.OTP_TRANSPORT) {
     case 'log':
       return logTransport(log)
     case 'memory':
       return memoryTransport()
+    case 'live':
+      return live ?? unconfiguredTransport
     default:
       return unconfiguredTransport
   }

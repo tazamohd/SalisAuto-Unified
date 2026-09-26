@@ -9,6 +9,7 @@ import { and, eq, isNull } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { leadConvertBody } from '@salis/contract'
+import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
 import { campaigns, leads, opportunities } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
@@ -36,6 +37,19 @@ function campaignDef() {
 }
 
 const SENDABLE_CHANNELS: readonly MessagingChannel[] = ['sms', 'whatsapp']
+
+/** What a live dispatch needs that the campaign row does not carry: who to
+ *  send to and what to say. Optional because the mock needs neither; the live
+ *  transport refuses without them. Capped per request — a send is a sequence
+ *  of provider calls inside the request, and a list of thousands belongs in a
+ *  queued job this build does not have. */
+const campaignSendBody = z
+  .object({
+    recipients: z.array(z.string().trim().min(3).max(40)).max(100, 'At most 100 recipients per send.').optional(),
+    message: z.string().trim().min(1).max(600).optional(),
+    locale: z.enum(['ar', 'en']).optional(),
+  })
+  .strict()
 
 /** 503 with the messaging dependency named, matching the OTP/OBD envelopes. */
 function unavailable(reply: FastifyReply, request: FastifyRequest, error: MessagingUnavailable) {
@@ -145,6 +159,12 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'e')
     const { id } = request.params as { id: string }
+    const parsed = campaignSendBody.safeParse(request.body ?? {})
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0]
+      throw badRequest(issue?.message ?? 'Invalid send request.', issue?.path.join('.'))
+    }
+    const input = parsed.data
 
     try {
       const result = await withTenant(deps.db, principal, async (tx) => {
@@ -167,6 +187,10 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
           campaignId: campaign.id,
           campaignName: campaign.name,
           channel: campaign.type as MessagingChannel,
+          orgId: principal.orgId,
+          recipients: input.recipients,
+          message: input.message,
+          locale: input.locale,
         })
 
         const [updated] = await tx
@@ -186,11 +210,23 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
           action: 'command',
           entity: 'campaign',
           entityId: campaign.id,
-          after: { command: 'send', channel: campaign.type, mock: dispatch.mock },
+          after: {
+            command: 'send',
+            channel: campaign.type,
+            mock: dispatch.mock,
+            accepted: dispatch.accepted ?? null,
+            refused: dispatch.refused ?? null,
+          },
           ...metaOf(request),
         })
 
-        return presentRow(campaignDef(), principal, updated as Record<string, unknown>)
+        const row = presentRow(campaignDef(), principal, updated as Record<string, unknown>)
+        /* Accepted by the provider, not delivered: delivery reports land in
+         * `message_deliveries` via the Unifonic webhook, and `reach` is left
+         * alone rather than filled with a number nobody measured. */
+        return dispatch.accepted === undefined
+          ? row
+          : { ...(row as Record<string, unknown>), dispatch: { accepted: dispatch.accepted, refused: dispatch.refused ?? 0, mock: dispatch.mock } }
       })
       return result
     } catch (error) {
