@@ -26,6 +26,9 @@ import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
+import { registerFinanceStatementRoutes } from './routes/finance-statements'
+import { registerBudgetRoutes } from './routes/budgets'
+import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
@@ -392,6 +395,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCollectionRoutes(api, { db: deps.db })
       registerInvoiceRoutes(api, { db: deps.db })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
+      registerFinanceStatementRoutes(api, { db: deps.db })
+      registerBudgetRoutes(api, { db: deps.db })
+      registerBiReportRoutes(api, { db: deps.db })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
       registerAiReportRoutes(api, { db: deps.db })
