@@ -61,6 +61,10 @@ import { registerPlatformRoutes } from './routes/platform'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { registerPayablesRoutes } from './routes/payables'
 /* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { registerTimeClockRoutes } from './routes/time-clock'
+import { registerTechnicianProfileRoutes } from './routes/technician-profile'
+/* ── end pack T ── */
 import { bearerToken, createVerifier } from './security/principal'
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
@@ -468,6 +472,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack R: call center ── */
       registerCallCenterRoutes(api, { db: deps.db })
       /* ── end pack R ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      registerTimeClockRoutes(api, { db: deps.db })
+      registerTechnicianProfileRoutes(api, { db: deps.db })
+      /* ── end pack T ── */
     },
     { prefix: '/api/v1' },
   )

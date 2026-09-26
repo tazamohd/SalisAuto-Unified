@@ -2416,3 +2416,112 @@ export const supplierBillPayments = pgTable(
   (t) => ({ byBill: index('supplier_bill_payments_bill_idx').on(t.orgId, t.supplierBillId) }),
 )
 /* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+
+/** The raw punch ledger behind the technician Time Clock / Attendance screens
+ *  (`drizzle/0039_time_clock.sql`, which carries the long-form reasoning).
+ *
+ *  Deliberately NOT `timesheets`: that table is HR's approved, per-day record —
+ *  `employee_id` (no link from employees to technicians or users exists),
+ *  'HH:MM' strings on a `work_date`, a PATCH-editable approval lifecycle, and
+ *  an `hr` gate with no own-scope policy. A punch needs a server timestamp, an
+ *  open state, breaks, shifts across midnight and an own-scope read.
+ *
+ *  Every time here comes from the database's `now()` (`routes/time-clock.ts`),
+ *  never from a request body; only an audited manager correction writes
+ *  another value, and it keeps the first-recorded times in `original*`.
+ *
+ *  `(org_id, technician_id)` references `technicians (org_id, id)` through the
+ *  `technicians_org_id_key` unique constraint that lives in the migration only
+ *  — the existing `technicians` pgTable above is not edited for it. `userId`
+ *  is the punching principal and the own-scope anchor (`r_own`); it carries no
+ *  foreign key because it is the verified token's subject. */
+export const timeClockEntries = pgTable(
+  'time_clock_entries',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    /** Read from the technician row at clock-in, never posted. */
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** The clock-in's local date in the policy time zone; a shift crossing
+     *  midnight counts on the day it started. Recomputed on correction. */
+    workDate: date('work_date').notNull(),
+    clockInAt: timestamp('clock_in_at', { withTimezone: true }).notNull(),
+    clockOutAt: timestamp('clock_out_at', { withTimezone: true }),
+    /** Non-null exactly while `status = 'on_break'` (a CHECK pins it). */
+    breakStartedAt: timestamp('break_started_at', { withTimezone: true }),
+    breakMinutes: integer('break_minutes').notNull().default(0),
+    /** Null while the shift is open; computed at clock-out and on correction. */
+    workedMinutes: integer('worked_minutes'),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: text('note'),
+    correctedAt: timestamp('corrected_at', { withTimezone: true }),
+    correctedBy: varchar('corrected_by', { length: ULID_LENGTH }),
+    correctionReason: text('correction_reason'),
+    correctionCount: integer('correction_count').notNull().default(0),
+    /** Captured on the FIRST correction only, so the punch as originally
+     *  recorded survives any number of later corrections. */
+    originalClockInAt: timestamp('original_clock_in_at', { withTimezone: true }),
+    originalClockOutAt: timestamp('original_clock_out_at', { withTimezone: true }),
+  },
+  (t) => ({
+    /* The "one open shift per technician" rule, enforced by the index so two
+     * simultaneous clock-ins cannot both win. */
+    oneOpen: uniqueIndex('time_clock_entries_one_open_idx')
+      .on(t.orgId, t.technicianId)
+      .where(sql`${t.status} in ('open','on_break') and ${t.deletedAt} is null`),
+    byOrg: index('time_clock_entries_org_idx').on(t.orgId, t.branchId, t.workDate),
+    byTech: index('time_clock_entries_tech_idx').on(t.orgId, t.technicianId, t.clockInAt),
+    byUser: index('time_clock_entries_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** The org's attendance policy: every business number the attendance summary
+ *  uses. No row means `TIME_CLOCK_POLICY_DEFAULTS` (packages/contract) apply
+ *  and the API reports `configured: false`. Lateness and overtime stay
+ *  uncomputed until `shiftStartMinute` / `standardDayMinutes` are set — no
+ *  labour-law figure is hardcoded. Org-level only (`branch_id IS NULL` CHECK). */
+export const timeClockPolicies = pgTable(
+  'time_clock_policies',
+  {
+    ...tenant,
+    timeZone: varchar('time_zone', { length: 64 }).notNull().default('Asia/Riyadh'),
+    /** 0 = Sunday … 6 = Saturday. */
+    weekStartsOn: smallint('week_starts_on').notNull().default(0),
+    shiftStartMinute: integer('shift_start_minute'),
+    lateGraceMinutes: integer('late_grace_minutes').notNull().default(0),
+    standardDayMinutes: integer('standard_day_minutes'),
+    paidBreaks: boolean('paid_breaks').notNull().default(false),
+    /** An open shift older than this is flagged "needs correction" — never
+     *  auto-closed, which would invent a clock-out time. */
+    maxShiftMinutes: integer('max_shift_minutes').notNull().default(960),
+  },
+  (t) => ({
+    perOrg: uniqueIndex('time_clock_policies_org_idx').on(t.orgId).where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The fields a technician maintains about themselves — a phone and an
+ *  emergency contact, nothing else. The whitelist in
+ *  `technicianProfileSelfUpdate` is the security boundary; name, specialty and
+ *  rating stay on `technicians`. Same migration-only FK to technicians. */
+export const technicianProfiles = pgTable(
+  'technician_profiles',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    emergencyContactName: varchar('emergency_contact_name', { length: 200 }),
+    emergencyContactPhone: varchar('emergency_contact_phone', { length: 32 }),
+  },
+  (t) => ({
+    perTech: uniqueIndex('technician_profiles_org_technician_idx')
+      .on(t.orgId, t.technicianId)
+      .where(sql`${t.deletedAt} is null`),
+    byUser: index('technician_profiles_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/* ── end pack T ── */
