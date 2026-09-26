@@ -2266,3 +2266,71 @@ export const orgSettings = pgTable('org_settings', {
   displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
 })
 /* ── end pack P ── */
+/* ── BLK-013 pack R: call center ── */
+
+/** Call logs (BLK-013 pack R) — the calls a call-center agent has handled, as
+ *  the agent records them. Read and written by the Agent Console
+ *  (`CallCenter.tsx`) and listed by `CallCenterLogs.tsx`; `drizzle/0037` is the
+ *  migration, and its header is the long form of this comment.
+ *
+ *  A record an agent logs, not a telephony feed: there is no queue, no active
+ *  call, no recording and no wait/handle time here, because nothing in this
+ *  system is connected to a PBX that could measure them, and a column somebody
+ *  typed them into would be a fabricated KPI.
+ *
+ *  Server-owned, never input: `code` (CALL-YYYY-NNNN from
+ *  `nextDocumentCode`), `agentId`/`agentName` (the principal),
+ *  `durationSeconds` (ended − started), every `*Name`/`*Label`/`jobCode`
+ *  snapshot (read from the linked row), and `resolvedAt`/`resolvedBy` (from the
+ *  transition). Fixed at creation: `direction`, `phone`, `startedAt`, the agent.
+ *
+ *  `status` is the lifecycle (`logged` → `follow_up_required` → `resolved`,
+ *  guarded by `checkTransition('callLog', …)`); `disposition` is the telephony
+ *  result (answered, voicemail, …) and has no lifecycle. The link columns are
+ *  same-org by the writer's RLS-scoped lookup — see the migration for why not
+ *  by composite foreign key. Gated on `callcenter`. */
+export const callLogs = pgTable(
+  'call_logs',
+  {
+    ...tenant,
+    code: varchar('code', { length: 24 }).notNull(),
+    /** `inbound` · `outbound`. */
+    direction: varchar('direction', { length: 8 }).notNull(),
+    phone: varchar('phone', { length: 32 }).notNull(),
+    /** `answered` · `no_answer` · `voicemail` · `busy` · `wrong_number` · `other`. */
+    disposition: varchar('disposition', { length: 16 }).notNull().default('answered'),
+    /** `logged` · `follow_up_required` · `resolved`. */
+    status: varchar('status', { length: 24 }).notNull().default('logged'),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 200 }),
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    appointmentLabel: varchar('appointment_label', { length: 64 }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    jobCode: varchar('job_code', { length: 32 }),
+    agentId: varchar('agent_id', { length: ULID_LENGTH }).notNull(),
+    agentName: varchar('agent_name', { length: 200 }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    /** Null when no end time was logged — an unknown duration, not zero. */
+    durationSeconds: integer('duration_seconds'),
+    notes: text('notes'),
+    /** A calendar date, not an instant: "call them back on Tuesday". */
+    followUpDue: date('follow_up_due'),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: varchar('resolved_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('call_logs_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('call_logs_org_idx').on(t.orgId, t.branchId, t.status),
+    followUps: index('call_logs_follow_up_idx')
+      .on(t.orgId, t.status, t.followUpDue)
+      .where(sql`${t.deletedAt} is null`),
+    byStarted: index('call_logs_started_idx').on(t.orgId, t.startedAt),
+    byCustomer: index('call_logs_customer_idx').on(t.orgId, t.customerId),
+    byAgent: index('call_logs_agent_idx').on(t.orgId, t.agentId),
+  }),
+)
+
+/* ── end pack R ── */

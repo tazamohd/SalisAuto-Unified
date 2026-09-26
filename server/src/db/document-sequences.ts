@@ -80,6 +80,10 @@ export type SequencePrefix =
   | 'NRQ'
   | 'NQT'
   | 'NOR'
+  /* ── BLK-013 pack R: call center ── CALL-YYYY-NNNN, yearly, a call log's
+   * code. Allocated at creation like every other generated document here. */
+  | 'CALL'
+  /* ── end pack R ── */
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

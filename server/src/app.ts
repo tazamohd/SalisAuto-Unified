@@ -67,6 +67,9 @@ import { messagingTransportFor, type MessagingTransport } from './integrations/m
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
+/* ── BLK-013 pack R: call center ── */
+import { registerCallCenterRoutes } from './routes/call-center'
+/* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
@@ -456,6 +459,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack Q: platform administration ── */
       registerPlatformRoutes(api, { db: deps.db })
       /* ── end pack Q ── */
+      /* ── BLK-013 pack R: call center ── */
+      registerCallCenterRoutes(api, { db: deps.db })
+      /* ── end pack R ── */
     },
     { prefix: '/api/v1' },
   )

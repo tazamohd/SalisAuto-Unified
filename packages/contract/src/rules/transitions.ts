@@ -18,7 +18,8 @@
  *   - supply — supplier, warehouse zone, warranty, and the parts network's
  *     member, request, quotation and order;
  *   - customers — vehicle, fleet contract (on `contractStatus`), CRM task, and
- *     the tenant's subscription request.
+ *     the tenant's subscription request;
+ *   - call center — the call log (logged → follow-up → resolved; pack R).
  *
  *  Four rules shape every table:
  *
@@ -101,6 +102,9 @@ import type { RuleFailure } from './money'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
 /* ── end pack Q ── */
+/* ── BLK-013 pack R: call center ── */
+import { CALL_LOG_STATUS_TRANSITIONS } from '../entities/call-log'
+/* ── end pack R ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -137,6 +141,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack Q: platform administration ── */
   | 'organization'
   /* ── end pack Q ── */
+  /* ── BLK-013 pack R: call center ── */
+  | 'callLog'
+  /* ── end pack R ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -387,6 +394,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'The platform suspends or activates it.',
   },
   /* ── end pack Q ── */
+
+  /* ── BLK-013 pack R: call center ── */
+  callLog: {
+    table: CALL_LOG_STATUS_TRANSITIONS,
+    label: 'A call log',
+    field: 'status',
+    /* Every state: no call-log move has a named action of its own, the same as
+     * `crmTask`. `logged` is listed but no edge enters it, and `resolved` has
+     * no way out, so the table alone refuses a reopened call (R1). */
+    editable: ['logged', 'follow_up_required', 'resolved'],
+  },
+  /* ── end pack R ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

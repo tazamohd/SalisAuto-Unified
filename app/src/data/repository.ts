@@ -886,6 +886,43 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   approvedBy?: string | null
 }
 
+/* ── BLK-013 pack R: call center ── */
+/** A call an agent has logged, as `GET /call-logs` presents it (BLK-013 pack
+ *  R). No design fixture — the design's call log was eight invented calls — so
+ *  the shape is declared here, mirroring `callLogRow` in `packages/contract`.
+ *
+ *  `id` is the CALL-YYYY-NNNN code and `_id` the ULID. The agent, the code, the
+ *  duration and every `*Name`/`*Label`/`jobCode` snapshot are server-derived;
+ *  a create sends only the facts of the call and the links. Snapshots are `''`
+ *  for an empty link; the links, `endedAt`, `durationSeconds`, `followUpDue`
+ *  and `resolvedAt` are `null` when unknown — a call logged without an end time
+ *  has no duration, not a zero one. */
+export interface CallLogRow extends EntityMeta {
+  id: string
+  code: string
+  direction: 'inbound' | 'outbound'
+  phone: string
+  disposition: 'answered' | 'no_answer' | 'voicemail' | 'busy' | 'wrong_number' | 'other'
+  status: 'logged' | 'follow_up_required' | 'resolved'
+  customerId: string | null
+  customerName: string
+  vehicleId: string | null
+  vehicleLabel: string
+  appointmentId: string | null
+  appointmentLabel: string
+  jobCardId: string | null
+  jobCode: string
+  agentId: string
+  agentName: string
+  startedAt: string
+  endedAt: string | null
+  durationSeconds: number | null
+  notes: string
+  followUpDue: string | null
+  resolvedAt: string | null
+}
+/* ── end pack R ── */
+
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
@@ -955,6 +992,9 @@ export interface Repository {
   diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
   diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
   diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
+  /* ── BLK-013 pack R: call center ── */
+  callLogs: Collection<CallLogRow>
+  /* ── end pack R ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -1031,6 +1071,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   diagParts: 'diagnostics/parts',
   diagLabour: 'diagnostics/labour',
   diagCopies: 'diagnostics/copies',
+  /* ── BLK-013 pack R: call center ── */
+  callLogs: 'call-logs',
+  /* ── end pack R ── */
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1474,6 +1517,12 @@ export const mockRepository: Repository = {
   diagParts: fixture(T.DIAG_PARTS),
   diagLabour: fixture(T.DIAG_LABOUR),
   diagCopies: fixture(T.DIAG_COPIES),
+  /* ── BLK-013 pack R: call center ── Empty, never invented: the design's call
+   * log was eight fictional calls, and a seeded one here would be the caller
+   * the console used to make up. Every row is born from an agent logging a
+   * call against the live API. */
+  callLogs: fixture<CallLogRow>([]),
+  /* ── end pack R ── */
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3195,6 +3244,30 @@ export function createPlatformApi(baseUrl: string): PlatformApi {
     },
     async listAudit(query = {}) {
       return request<{ rows: PlatformAuditRow[] }>(`${root}/platform/audit?${platformParams({ ...query })}`)
+/* ── BLK-013 pack R: call center ── */
+
+/** `GET /call-center/follow-ups?on=YYYY-MM-DD` — the open follow-ups due on or
+ *  before `on`, oldest due first, with the overdue and due-today counts over
+ *  the whole set (the rows are capped; `truncated` says when). `on` is the
+ *  caller's own calendar date: the server assumes no organization time zone. */
+export interface CallLogFollowUps {
+  on: string
+  overdue: number
+  dueToday: number
+  total: number
+  truncated: boolean
+  rows: readonly CallLogRow[]
+}
+
+export interface CallCenterApi {
+  followUps(on: string): Promise<CallLogFollowUps>
+}
+
+export function createCallCenterApi(baseUrl: string): CallCenterApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async followUps(on) {
+      return request<CallLogFollowUps>(`${root}/call-center/follow-ups?on=${encodeURIComponent(on)}`)
     },
   }
 }
@@ -3205,3 +3278,9 @@ export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettings
  *  list invented locally is exactly what these two screens used to show. */
 export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_URL) : null
 /* ── end pack Q ── */
+/** The follow-up queue, live only. Null on the fixtures and with no mock: the
+ *  queue is a cross-record read the server owns, and an invented overdue
+ *  callback is exactly the fabricated queue the console used to show. */
+export const callCenterApi: CallCenterApi | null = API_URL ? createCallCenterApi(API_URL) : null
+
+/* ── end pack R ── */

@@ -36,3 +36,6 @@ export * from './org-settings'
 /* ── BLK-013 pack Q: platform administration ── */
 export * from './organization'
 /* ── end pack Q ── */
+/* ── BLK-013 pack R: call center ── */
+export * from './call-log'
+/* ── end pack R ── */
