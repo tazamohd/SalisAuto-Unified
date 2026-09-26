@@ -10,14 +10,14 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 108,
-    "dataBacked": 201,
+    "noBackend": 102,
+    "dataBacked": 207,
     "e2eCovered": 435,
     "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 224,
-    "hasErrorState": 184,
-    "hasEmptyState": 271,
+    "hasLoadingState": 230,
+    "hasErrorState": 190,
+    "hasEmptyState": 274,
     "tabletVerified": 435,
     "arabicVerified": 407,
     "rtlHazards": 0,
@@ -27,7 +27,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 173,
+    "crudRead": 177,
     "crudUpdate": 39,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -38,8 +38,8 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 180,
-      "DATA_BACKED": 112,
+      "IMPLEMENTED": 174,
+      "DATA_BACKED": 118,
       "TESTED": 64,
       "VISUAL_VERIFIED": 7,
       "PRODUCTION_READY": 17,
@@ -72,7 +72,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 315,
-      "dataBacked": 181
+      "dataBacked": 187
     },
     "call-center": {
       "total": 2,
@@ -242,7 +242,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 202,
-      "dataBacked": 88
+      "dataBacked": 94
     }
   },
   "byModule": {
@@ -279,12 +279,12 @@
       "dataBacked": 2
     },
     "appointments": {
-      "total": 3,
-      "rendered": 3,
+      "total": 4,
+      "rendered": 4,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 3,
-      "dataBacked": 3
+      "e2e": 4,
+      "dataBacked": 4
     },
     "approvals": {
       "total": 1,
@@ -351,20 +351,20 @@
       "dataBacked": 4
     },
     "callcenter": {
-      "total": 3,
-      "rendered": 3,
+      "total": 4,
+      "rendered": 4,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 3,
-      "dataBacked": 1
+      "e2e": 4,
+      "dataBacked": 2
     },
     "crm": {
-      "total": 12,
-      "rendered": 12,
+      "total": 16,
+      "rendered": 16,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 12,
-      "dataBacked": 12
+      "e2e": 16,
+      "dataBacked": 16
     },
     "portalcustomer": {
       "total": 6,

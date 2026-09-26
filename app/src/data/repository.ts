@@ -3235,3 +3235,472 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
 }
 
 export const dataTransferApi: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
+
+// ── BLK-013 wave 2 · pack AG ──
+/* CRM / loyalty: the loyalty ledger and its program, referrals, marketing
+ * automation, appointment reminders and chat. Every accessor below is live
+ * only and `null` on the fixtures, deliberately with no mock: a points balance,
+ * a referral count or a "message sent" invented locally is exactly the
+ * fabrication these screens used to be. Each screen explains the missing API
+ * instead. The server files are named on each block. */
+
+/** What the screens say about the SMS/WhatsApp transport. `mock` means every
+ *  dispatch is simulated; `configured` is false in every deployment today. */
+export interface MessagingState {
+  transport: string
+  configured: boolean
+  mock: boolean
+  requires: readonly string[]
+}
+
+/* ------------------------------------------- loyalty (server/src/routes/loyalty.ts) */
+
+export type LoyaltyEntryKind = 'earn' | 'redeem' | 'reversal' | 'adjust'
+
+export interface LoyaltyTierRow {
+  id: string
+  name: string
+  minLifetimePoints: number
+}
+
+export interface LoyaltySettingsView {
+  configured: boolean
+  /** Halalas of paid spend that earn one point; null until configured. */
+  earnHalalasPerPoint: number | null
+  tiers: LoyaltyTierRow[]
+  updatedAt: string | null
+}
+
+/** Whole-program totals over every entry (§A10). `expiryTracked` is false:
+ *  nothing records an expiry policy, so no "expiring soon" figure exists. */
+export interface LoyaltySummary {
+  members: number
+  entries: number
+  outstandingPoints: number
+  earnedPoints: number
+  redeemedPoints: number
+  reversals: number
+  adjustedPoints: number
+  expiryTracked: boolean
+}
+
+export interface LoyaltyMemberRow {
+  customerId: string
+  name: string
+  phone: string
+  balance: number
+  lifetime: number
+  entries: number
+  tier: string | null
+  lastEntryAt: string | null
+}
+
+export interface LoyaltyEntryRow {
+  id: string
+  kind: LoyaltyEntryKind
+  points: number
+  source: 'invoice' | 'referral' | 'staff'
+  spendHalalas: number | null
+  invoiceId: string | null
+  invoiceCode?: string | null
+  reversesEntryId: string | null
+  reversedByEntryId?: string | null
+  note: string | null
+  createdAt: string
+  createdBy: string | null
+}
+
+export interface LoyaltyTierReach {
+  tier: { name: string; minLifetimePoints: number } | null
+  nextTier: { name: string; minLifetimePoints: number; pointsToGo: number } | null
+}
+
+export interface LoyaltyEarnableInvoice {
+  id: string
+  code: string
+  status: string
+  paidHalalas: number
+  /** What the server would award right now; null with no program configured. */
+  points: number | null
+}
+
+export interface LoyaltyCustomerLedger extends LoyaltyTierReach {
+  customer: { id: string; name: string; phone: string }
+  balance: number
+  lifetime: number
+  entryCount: number
+  entries: LoyaltyEntryRow[]
+  earnableInvoices: LoyaltyEarnableInvoice[]
+}
+
+export type LoyaltyEntryInput =
+  | { kind: 'earn'; invoiceId: string; note?: string }
+  | { kind: 'redeem'; points: number; note?: string }
+  | { kind: 'adjust'; points: number; note: string }
+
+export interface LoyaltyWriteResult {
+  entry: LoyaltyEntryRow
+  balance: number
+}
+
+export interface LoyaltyApi {
+  settings(): Promise<LoyaltySettingsView>
+  saveSettings(input: { earnHalalasPerPoint: number; tiers: { name: string; minLifetimePoints: number }[] }): Promise<LoyaltySettingsView>
+  summary(): Promise<LoyaltySummary>
+  members(q?: string): Promise<{ total: number; limit: number; rows: LoyaltyMemberRow[] }>
+  customerLedger(customerId: string): Promise<LoyaltyCustomerLedger>
+  addEntry(customerId: string, input: LoyaltyEntryInput): Promise<LoyaltyWriteResult>
+  reverse(entryId: string, note?: string): Promise<LoyaltyWriteResult>
+}
+
+export function createLoyaltyApi(baseUrl: string): LoyaltyApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async settings() {
+      return request<LoyaltySettingsView>(`${root}/crm/loyalty/settings`)
+    },
+    async saveSettings(input) {
+      return request<LoyaltySettingsView>(`${root}/crm/loyalty/settings`, { method: 'PUT', body: JSON.stringify(input) })
+    },
+    async summary() {
+      return request<LoyaltySummary>(`${root}/crm/loyalty/summary`)
+    },
+    async members(q) {
+      const query = q ? `?q=${encodeURIComponent(q)}` : ''
+      return request<{ total: number; limit: number; rows: LoyaltyMemberRow[] }>(`${root}/crm/loyalty/members${query}`)
+    },
+    async customerLedger(customerId) {
+      return request<LoyaltyCustomerLedger>(`${root}/crm/loyalty/customers/${encodeURIComponent(customerId)}`)
+    },
+    async addEntry(customerId, input) {
+      return request<LoyaltyWriteResult>(`${root}/crm/loyalty/customers/${encodeURIComponent(customerId)}/entries`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async reverse(entryId, note) {
+      return request<LoyaltyWriteResult>(`${root}/crm/loyalty/entries/${encodeURIComponent(entryId)}/reverse`, {
+        method: 'POST',
+        body: JSON.stringify(note ? { note } : {}),
+      })
+    },
+  }
+}
+
+export const loyaltyApi: LoyaltyApi | null = API_URL ? createLoyaltyApi(API_URL) : null
+
+/* --------------------------------------- referrals (server/src/routes/referrals.ts) */
+
+export interface ReferralSummary {
+  codes: number
+  referrals: number
+  pending: number
+  rewarded: number
+  cancelled: number
+  rewardPoints: number
+  rewardsReversed: number
+  /** False: nothing records a conversion beyond the referral itself. */
+  conversionTracked: boolean
+}
+
+export interface ReferralCodeRow {
+  id: string
+  code: string
+  customerId: string
+  customerName: string | null
+  referrals: number
+  createdAt: string
+}
+
+export interface ReferralRow {
+  id: string
+  status: 'pending' | 'rewarded' | 'cancelled'
+  code: string
+  referrerCustomerId: string
+  referrerName: string | null
+  referredCustomerId: string
+  referredName: string | null
+  rewardEntryId: string | null
+  rewardPoints: number | null
+  rewardReversed: boolean
+  rewardedAt: string | null
+  createdAt: string
+}
+
+export interface ReferralOverview {
+  summary: ReferralSummary
+  limit: number
+  codes: ReferralCodeRow[]
+  referrals: ReferralRow[]
+}
+
+export interface ReferralsApi {
+  overview(): Promise<ReferralOverview>
+  issueCode(customerId: string): Promise<ReferralCodeRow>
+  record(input: { code: string; referredCustomerId: string }): Promise<unknown>
+  reward(referralId: string, points: number): Promise<unknown>
+  cancel(referralId: string): Promise<unknown>
+}
+
+export function createReferralsApi(baseUrl: string): ReferralsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<ReferralOverview>(`${root}/crm/referrals`)
+    },
+    async issueCode(customerId) {
+      return request<ReferralCodeRow>(`${root}/crm/referrals/codes`, { method: 'POST', body: JSON.stringify({ customerId }) })
+    },
+    async record(input) {
+      return request(`${root}/crm/referrals`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async reward(referralId, points) {
+      return request(`${root}/crm/referrals/${encodeURIComponent(referralId)}/reward`, {
+        method: 'POST',
+        body: JSON.stringify({ points }),
+      })
+    },
+    async cancel(referralId) {
+      return request(`${root}/crm/referrals/${encodeURIComponent(referralId)}/cancel`, { method: 'POST' })
+    },
+  }
+}
+
+export const referralsApi: ReferralsApi | null = API_URL ? createReferralsApi(API_URL) : null
+
+/* ------------------------ marketing automation (server/src/routes/marketing-automation.ts) */
+
+export type AutomationTriggerId = 'service_due' | 'after_visit' | 'birthday' | 'inactive_days'
+export type AutomationChannel = 'sms' | 'whatsapp'
+
+export interface AutomationRuleRow {
+  id: string
+  name: string
+  trigger: AutomationTriggerId
+  triggerDays: number | null
+  channel: AutomationChannel
+  template: string
+  enabled: boolean
+  version: number
+  createdAt: string
+  updatedAt: string
+  runs: number
+  lastRunStatus: string | null
+  lastRunAt: string | null
+}
+
+/** One run. No status is ever `delivered`: `sent_mock` is a simulation and
+ *  `accepted` means a provider took the request. */
+export interface AutomationRunRow {
+  id: string
+  ruleId: string
+  status: 'sent_mock' | 'accepted' | 'refused_unconfigured' | 'failed' | 'no_audience' | 'unsupported_trigger'
+  matched: number
+  dispatched: number
+  mock: boolean
+  detail: string | null
+  createdAt: string
+  createdBy: string | null
+}
+
+export interface AutomationOverview {
+  messaging: MessagingState
+  /** False: nothing runs a rule on a timer in this deployment. */
+  scheduler: boolean
+  rules: AutomationRuleRow[]
+}
+
+export interface AutomationRuleInput {
+  name: string
+  trigger: AutomationTriggerId
+  triggerDays: number | null
+  channel: AutomationChannel
+  template: string
+}
+
+export interface AutomationApi {
+  rules(): Promise<AutomationOverview>
+  runs(ruleId?: string): Promise<{ rows: AutomationRunRow[] }>
+  create(input: AutomationRuleInput): Promise<AutomationRuleRow>
+  setEnabled(ruleId: string, enabled: boolean): Promise<AutomationRuleRow>
+  run(ruleId: string): Promise<AutomationRunRow>
+}
+
+export function createAutomationApi(baseUrl: string): AutomationApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async rules() {
+      return request<AutomationOverview>(`${root}/crm/automation/rules`)
+    },
+    async runs(ruleId) {
+      const query = ruleId ? `?ruleId=${encodeURIComponent(ruleId)}` : ''
+      return request<{ rows: AutomationRunRow[] }>(`${root}/crm/automation/runs${query}`)
+    },
+    async create(input) {
+      return request<AutomationRuleRow>(`${root}/crm/automation/rules`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async setEnabled(ruleId, enabled) {
+      return request<AutomationRuleRow>(`${root}/crm/automation/rules/${encodeURIComponent(ruleId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ enabled }),
+      })
+    },
+    async run(ruleId) {
+      return request<AutomationRunRow>(`${root}/crm/automation/rules/${encodeURIComponent(ruleId)}/run`, { method: 'POST' })
+    },
+  }
+}
+
+export const automationApi: AutomationApi | null = API_URL ? createAutomationApi(API_URL) : null
+
+/* ---------------------- appointment reminders (server/src/routes/appointment-reminders.ts) */
+
+export type ReminderStatusId = 'queued' | 'sent_mock' | 'accepted' | 'refused_unconfigured' | 'failed'
+
+export interface ReminderRow {
+  id: string
+  appointmentId: string
+  customerId: string
+  customerName: string | null
+  channel: AutomationChannel
+  offsetMinutes: number
+  sendAt: string
+  /** Queued and past its send time. Nothing sends it on its own. */
+  due: boolean
+  status: ReminderStatusId
+  attempts: number
+  lastAttemptAt: string | null
+  mock: boolean | null
+  detail: string | null
+  createdAt: string
+  appointment: { date: string; time: string; service: string; plate: string; startsAt: string }
+}
+
+export interface ReminderSummary {
+  total: number
+  queued: number
+  due: number
+  sentMock: number
+  accepted: number
+  refusedUnconfigured: number
+  failed: number
+  /** Both false: nothing observes a delivery or records a no-show against a reminder. */
+  deliveryTracked: boolean
+  noShowTracked: boolean
+}
+
+export interface ReminderOverview {
+  messaging: MessagingState
+  scheduler: boolean
+  summary: ReminderSummary
+  limit: number
+  rows: ReminderRow[]
+}
+
+export interface RemindersApi {
+  list(): Promise<ReminderOverview>
+  schedule(appointmentId: string, input: { channel: AutomationChannel; offsetMinutes: number }): Promise<unknown>
+  send(reminderId: string): Promise<unknown>
+}
+
+export function createRemindersApi(baseUrl: string): RemindersApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<ReminderOverview>(`${root}/appointment-reminders`)
+    },
+    async schedule(appointmentId, input) {
+      return request(`${root}/appointments/${encodeURIComponent(appointmentId)}/reminders`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async send(reminderId) {
+      return request(`${root}/appointment-reminders/${encodeURIComponent(reminderId)}/send`, { method: 'POST' })
+    },
+  }
+}
+
+export const remindersApi: RemindersApi | null = API_URL ? createRemindersApi(API_URL) : null
+
+/* ----------------------------------------------------- chat (server/src/routes/chat.ts) */
+
+export interface ChatThreadRow {
+  id: string
+  customerId: string
+  customerName: string | null
+  subject: string
+  status: 'open' | 'closed'
+  messages: number
+  lastMessageAt: string | null
+  createdAt: string
+}
+
+export interface ChatMessageRow {
+  id: string
+  threadId: string
+  authorUserId: string
+  authorName: string
+  authorRole: string
+  body: string
+  createdAt: string
+}
+
+export interface ChatThreadDetail {
+  id: string
+  customerId: string
+  customerName: string | null
+  subject: string
+  status: 'open' | 'closed'
+  lastMessageAt: string | null
+  createdAt: string
+  version: number
+  messages: ChatMessageRow[]
+}
+
+export interface ChatThreadList {
+  /** False: there is no push channel, so the screen polls. */
+  realtime: boolean
+  /** False: the customer role holds no create grant, so every message is staff-authored. */
+  customerCanPost: boolean
+  summary: { open: number; closed: number }
+  limit: number
+  rows: ChatThreadRow[]
+}
+
+export interface ChatApi {
+  threads(): Promise<ChatThreadList>
+  thread(threadId: string): Promise<ChatThreadDetail>
+  open(input: { customerId: string; subject: string; body: string }): Promise<ChatThreadDetail>
+  reply(threadId: string, body: string): Promise<ChatMessageRow>
+  setStatus(threadId: string, status: 'open' | 'closed'): Promise<ChatThreadDetail>
+}
+
+export function createChatApi(baseUrl: string): ChatApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async threads() {
+      return request<ChatThreadList>(`${root}/support/chat/threads`)
+    },
+    async thread(threadId) {
+      return request<ChatThreadDetail>(`${root}/support/chat/threads/${encodeURIComponent(threadId)}`)
+    },
+    async open(input) {
+      return request<ChatThreadDetail>(`${root}/support/chat/threads`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async reply(threadId, body) {
+      return request<ChatMessageRow>(`${root}/support/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      })
+    },
+    async setStatus(threadId, status) {
+      return request<ChatThreadDetail>(`${root}/support/chat/threads/${encodeURIComponent(threadId)}/status`, {
+        method: 'POST',
+        body: JSON.stringify({ status }),
+      })
+    },
+  }
+}
+
+export const chatApi: ChatApi | null = API_URL ? createChatApi(API_URL) : null

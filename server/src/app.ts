@@ -64,6 +64,12 @@ import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payme
 import { registerCustomerAppRoutes } from './routes/customer-app'
 import { registerBackupDrillRoutes } from './routes/backup-drills'
 import { registerDataImportRoutes } from './routes/data-import'
+// ── BLK-013 wave 2 · pack AG ──
+import { registerLoyaltyRoutes } from './routes/loyalty'
+import { registerReferralRoutes } from './routes/referrals'
+import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
+import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerChatRoutes } from './routes/chat'
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
@@ -441,6 +447,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       })
       registerBackupDrillRoutes(api, { db: deps.db })
       registerDataImportRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AG ──
+      registerLoyaltyRoutes(api, { db: deps.db })
+      registerReferralRoutes(api, { db: deps.db })
+      registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerChatRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
