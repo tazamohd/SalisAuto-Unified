@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 271,
-    "cases": 2742,
+    "suites": 272,
+    "cases": 2744,
     "byKind": {
       "INVENTORY_INTEGRITY": 203,
       "ACCESSIBILITY": 9,
       "E2E": 308,
       "FINANCIAL_INTEGRITY": 196,
       "SECURITY": 231,
-      "UNIT_OR_API": 1598,
+      "UNIT_OR_API": 1600,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -2847,6 +2847,22 @@
         "keeps the honest aggregate gap on a build with no API"
       ],
       "caseCount": 8,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ROUTELOADER-TEST-TSX",
+      "file": "app/tests/component/RouteLoader.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RouteLoader"
+      ],
+      "cases": [
+        "speaks English when the document is English",
+        "speaks Arabic when the document is Arabic"
+      ],
+      "caseCount": 2,
       "touchesPaths": [],
       "touchesRoles": []
     },
