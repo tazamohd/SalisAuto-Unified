@@ -15,6 +15,7 @@
  *  the table and the settings screen read this catalog. */
 import { z } from 'zod'
 import type { ModuleId } from '../rbac'
+import { wasteMonthlyLimit } from './compliance'
 
 export interface OrgSettingDef {
   /** What a valid value is. Checked on every write. */
@@ -36,6 +37,27 @@ export const ORG_SETTINGS = {
     module: 'accounting',
     decision: 'D-001',
     description: 'The calendar month (1–12) the financial year starts in.',
+  },
+  /** How many days before a tool's derived next-calibration date it counts as
+   *  "due soon" on Equipment Calibration (BLK-013 wave 2, pack AF). Unset, the
+   *  screen shows overdue and valid only and names the decision — the next due
+   *  date itself needs no setting, it comes from each tool's own recorded
+   *  interval. */
+  'quality.calibrationDueSoonDays': {
+    schema: z.number().int().min(1).max(365),
+    module: 'quality',
+    decision: 'D-070',
+    description: 'Days before a tool’s next calibration date that it counts as due soon.',
+  },
+  /** The environmental permit's monthly limits, per waste type and unit
+   *  (BLK-013 wave 2, pack AF). Environmental Compliance compares each month's
+   *  collected quantities against them; unset, it shows the quantities with no
+   *  limit and names the decision rather than assuming one. */
+  'environment.monthlyWasteLimits': {
+    schema: z.array(wasteMonthlyLimit).max(50),
+    module: 'compliance',
+    decision: 'D-071',
+    description: 'The most of each waste type the permit allows to be disposed of per calendar month.',
   },
 } as const satisfies Record<string, OrgSettingDef>
 

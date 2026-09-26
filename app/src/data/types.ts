@@ -35,7 +35,7 @@ export type ModuleId =
   | 'accounting' | 'hr' | 'technicians' | 'crm' | 'callcenter' | 'reports'
   | 'approvals' | 'kiosk' | 'execreports' | 'portaltech' | 'portalcustomer'
   | 'portalsupplier' | 'portalprocure' | 'ai' | 'admin' | 'settings'
-  | 'audit' | 'network'
+  | 'audit' | 'network' | 'compliance' | 'quality' | 'safety'
 
 /** v=view, c=create, e=edit, d=delete, a=approve, x=export.
  *
