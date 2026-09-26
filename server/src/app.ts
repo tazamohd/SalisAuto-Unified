@@ -56,6 +56,8 @@ import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
+import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
+import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
@@ -66,7 +68,16 @@ import type { Env } from './env'
  *  list beside the handlers it describes rather than duplicating it here, where
  *  the two copies would drift. Everything else — including `/auth/me` and the
  *  device list — is authenticated by default. */
-const PUBLIC_PATHS = new Set(['/health', '/ready', '/api/v1/public/leads'])
+const PUBLIC_PATHS = new Set([
+  '/health',
+  '/ready',
+  '/api/v1/public/leads',
+  /* Provider webhooks. The provider has no access token; each handler
+   * authenticates the delivery by its signature over the raw body instead,
+   * and refuses before parsing when it does not verify. */
+  '/api/v1/webhooks/payments/moyasar',
+  '/api/v1/webhooks/messaging/unifonic',
+])
 
 const API_PREFIX = '/api/v1'
 
@@ -168,6 +179,9 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the payment gateway. Only the test suite passes one; otherwise
+   *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
+  paymentGateway?: PaymentGateway
 }
 
 declare module 'fastify' {
@@ -266,6 +280,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const integrationConfig = loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
+  const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
   const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
 
   app.addHook('onRequest', async (request) => {
@@ -409,7 +424,21 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
-      registerObdRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, config: integrationConfig })
+      registerObdRoutes(api, {
+        db: deps.db,
+        bridge: obdBridge,
+        messaging: messagingTransport,
+        config: integrationConfig,
+        extraStatuses: () => [paymentsStatus(integrationConfig, paymentGateway)],
+      })
+      registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      /* Webhooks in their own encapsulated scope: the raw-body parser they
+       * need for signature checks must not replace the JSON parser anywhere
+       * else. */
+      await api.register(async (hooks) => {
+        captureRawBody(hooks)
+        registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      })
       registerEstimateOtpRoutes(api, { db: deps.db })
       registerInventoryRoutes(api, { db: deps.db })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
