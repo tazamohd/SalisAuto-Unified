@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { Textarea } from '@/components/ui/Textarea'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -53,6 +53,12 @@ export function WorkshopCheckIn() {
   const job = stage.job
   const customer = (customers.data ?? []).find((row) => row.name === job?.cust)
   const vehicle = (vehicles.data ?? []).find((row) => row.make === job?.veh && row.owner === job?.cust)
+  /* The job card names its customer and vehicle as text; the registers are
+   * where contact details, plate and VIN live. When a register holds no row
+   * for them, every field below would read "—" with no reason given — say
+   * which record is missing instead. Check-in itself does not need either. */
+  const customerMissing = Boolean(job) && !customer
+  const vehicleMissing = Boolean(job) && !vehicle
 
   async function complete() {
     const noted = [
@@ -101,6 +107,13 @@ export function WorkshopCheckIn() {
               />
               <ReadField label={t('Total Visits')} value={customer?.vehicles ?? '—'} />
             </FieldGrid>
+            {customerMissing ? (
+              <EmptyState
+                icon="UserSearch"
+                title="Customer not in the register"
+                description="No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead."
+              />
+            ) : null}
           </Panel>
 
           <Panel icon="Car" title={t('Vehicle Information')}>
@@ -114,6 +127,13 @@ export function WorkshopCheckIn() {
                 code
               />
             </FieldGrid>
+            {vehicleMissing ? (
+              <EmptyState
+                icon="Car"
+                title="Vehicle not in the register"
+                description="No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead."
+              />
+            ) : null}
           </Panel>
         </div>
 

@@ -5,7 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -96,6 +96,19 @@ export function DashboardWidgets() {
 
   const enabledCount = widgets.filter((w) => w.enabled).length
 
+  /* The read answered with no rows: this org has never changed a widget, so
+   * every card below is the catalog default rather than a saved choice. Said
+   * once above the list, which stays fully usable — the first toggle is what
+   * creates a row. */
+  const noCustomizations =
+    !isLoading && !loadFailed && prefs.length === 0 ? (
+      <EmptyState
+        icon="LayoutGrid"
+        title="No widget changes saved yet"
+        description="Every widget below shows its default setting until one is turned on or off."
+      />
+    ) : null
+
   const handleToggle = async (widget: ResolvedWidget) => {
     if (!dashboardWidgetsApi) return
     setBusyKey(widget.key)
@@ -124,8 +137,9 @@ export function DashboardWidgets() {
         {!canWriteLive ? (
           <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
         ) : null}
+        {noCustomizations}
         {isLoading
-          ? null
+          ? <Loading label="Loading widget settings..." />
           : loadFailed
           ? <ErrorState onRetry={() => void prefsQuery.refetch()} />
           : widgets.map((widget) => (
@@ -166,10 +180,15 @@ export function DashboardWidgets() {
       {!canWriteLive ? (
         <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
       ) : null}
+      {noCustomizations}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {isLoading
-          ? null
+          ? (
+            <div className="sm:col-span-3">
+              <Loading label="Loading widget settings..." />
+            </div>
+          )
           : loadFailed
           ? (
             <div className="sm:col-span-3">

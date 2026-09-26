@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 272,
-    "cases": 2744,
+    "suites": 274,
+    "cases": 2785,
     "byKind": {
       "INVENTORY_INTEGRITY": 203,
       "ACCESSIBILITY": 9,
       "E2E": 308,
-      "FINANCIAL_INTEGRITY": 196,
-      "SECURITY": 231,
-      "UNIT_OR_API": 1600,
+      "FINANCIAL_INTEGRITY": 199,
+      "SECURITY": 233,
+      "UNIT_OR_API": 1636,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1823,12 +1823,17 @@
         "live: the seller VAT number is the recorded one, and the rate follows the server",
         "declares the integration gap and drops the fabricated status, phase and sync",
         "drops the fabricated organization TIN entirely — nothing records one",
+        "live: neither registration number recorded is said once, and the rows still name each field",
+        "live: one recorded number shows no empty state",
+        "live: a missing organization record is an empty state, not a retry",
         "fixture: shows no registration number at all rather than a stand-in",
         "declares the zakat gap and shows no invented base or amount",
         "states the statutory rate as law, not as a configured setting",
+        "live: no registration to file under is said once, beside the not-recorded rows",
+        "live: a missing organization record is an empty state, not a retry",
         "fixture: reads no registration number rather than inventing one"
       ],
-      "caseCount": 19,
+      "caseCount": 24,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant",
@@ -3811,6 +3816,8 @@
         "GeneralLedger — trialBalance accounts",
         "TrialBalance — trialBalance accounts",
         "BalanceSheet — trialBalance accounts",
+        "BalanceSheet — nothing posted",
+        "IncomeStatement — nothing posted",
         "IncomeStatement — trialBalance accounts",
         "CashFlowStatement — no activity classification exists",
         "BankReconciliation — bankStatements + match",
@@ -3832,6 +3839,9 @@
         "live: renders the server debit/credit columns and the honest imbalance",
         "fixture: names the gap, invents no line items",
         "live: sections are real accounts, and the identity is the server’s own balanceSheet block",
+        "live: says no balances are posted instead of three sections of zeros",
+        "live: an account with a balance is never hidden behind the empty state",
+        "live: says no revenue or expenses are posted instead of a statement of zeros",
         "fixture: names the gap, invents no line items",
         "live: Revenue and Expense sections are real accounts, totals are the server’s P&L",
         "fixture: names the gap, invents no line items",
@@ -3841,7 +3851,7 @@
         "fixture: honest that saved definitions need a server collection",
         "live: offers the saved-reports panel and drops the gap note"
       ],
-      "caseCount": 23,
+      "caseCount": 26,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant",
@@ -5147,6 +5157,57 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
+      "file": "app/tests/read-empty-states.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "calendars on an empty appointments read",
+        "job-backed screens on an empty jobs read",
+        "WelcomePage",
+        "HRPayroll",
+        "InvoiceCreate",
+        "workshop stage screens with a job card but empty side reads",
+        "UserProfile",
+        "DashboardWidgets",
+        "in Arabic"
+      ],
+      "cases": [
+        "AppointmentCalendar says nothing is booked and keeps the create button",
+        "AppointmentCalendar shows the grid, not the empty state, once there is a booking",
+        "Calendar replaces \"click a day\" with the empty state",
+        "WorkshopCalendar says there is nothing to schedule and drops the static bay board",
+        "ClientPortalServiceHistory explains the empty history",
+        "says nothing is on the books when all three reads are empty",
+        "does not claim an empty workshop when any one read has rows",
+        "says no employees are on file instead of four zero tiles",
+        "says the customer register is empty, and the form stays usable",
+        "WorkshopCheckIn names the missing customer and vehicle records",
+        "WorkshopCheckIn shows neither notice when the registers hold the job’s records",
+        "WorkshopInspection says no findings are recorded yet",
+        "WorkshopInspection shows no empty state while the findings read is pending",
+        "WorkshopSignature says no invoice is raised for the job",
+        "says the assigned branch is missing rather than printing \"—\"",
+        "names the branch when the read has it",
+        "says no changes are saved yet, and still lists the widgets at their defaults",
+        "shows a loading state, not a blank grid, while the read is pending",
+        "renders the empty state’s title and description translated, with no English left",
+        "translates the WelcomePage empty state the same way"
+      ],
+      "caseCount": 20,
+      "touchesPaths": [
+        "/staff-directory",
+        "/workshop-check-in",
+        "/workshop-inspection",
+        "/workshop-signature"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "hr"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-ROUTE-SMOKE-TEST-TSX",
       "file": "app/tests/route-smoke.test.tsx",
       "kind": "UNIT_OR_API",
@@ -5278,9 +5339,10 @@
         "fixture: reads no tax rate at all rather than showing a hand-picked one",
         "live: shows the rate this deployment enforces — 5%, not the old 15% literal",
         "live: shows the real invoice-numbering scheme and currency fact, not the old fixture rows",
-        "live: a failed read is an error state, never a substituted rate"
+        "live: a failed read is an error state, never a substituted rate",
+        "live: a missing organization record is an empty state, not a retry that cannot help"
       ],
-      "caseCount": 4,
+      "caseCount": 5,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
@@ -5313,9 +5375,10 @@
       ],
       "cases": [
         "lists every real role with a permission count from the matrix, not an invented one",
-        "counts staff per role from the real list, not a hardcoded number"
+        "counts staff per role from the real list, not a hardcoded number",
+        "says the staff counts are loading while the list is pending, and keeps the roles visible"
       ],
-      "caseCount": 2,
+      "caseCount": 3,
       "touchesPaths": [],
       "touchesRoles": [
         "owner",
@@ -5336,9 +5399,11 @@
         "live: shows the real active-session count, not a hardcoded zero",
         "live: no fabricated feature survives — 2FA, IP allow-listing or audit retention",
         "live: a lockout duration that is not a whole number of minutes shows in seconds",
+        "live: zero live sessions is explained, and the enforced policy still shows",
+        "live: a non-zero session count shows no empty state",
         "live: a failed read is an error state, never a substituted figure"
       ],
-      "caseCount": 6,
+      "caseCount": 8,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
@@ -5358,9 +5423,10 @@
         "live: shows the real enforced security fields, not the fabricated 2FA/policy trio",
         "live: reflects the real single notifications opt-in, not a fabricated channel",
         "live: a failed organization read is an error state, never a substituted name",
+        "live: a missing organization record is an empty state, and the security card still loads",
         "live: a failed security read is an error state, never a substituted policy"
       ],
-      "caseCount": 6,
+      "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
@@ -5835,6 +5901,29 @@
       "touchesRoles": [
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-JSX-PROPS-TEST-TS",
+      "file": "app/tests/unit/jsx-props.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "reading an element’s own props",
+        "crediting a DataTable loading state"
+      ],
+      "cases": [
+        "reads past arrow functions and nested elements to the tag’s real end",
+        "does not mistake a comment’s apostrophe for an open quote",
+        "records a bare attribute as present",
+        "credits a live flag handed to the table",
+        "does not credit a literal false",
+        "does not credit a loading prop that belongs to a nested element",
+        "does not credit another component’s loading prop",
+        "credits UsersTeams, whose staff read feeds the table’s skeleton rows"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-MONEY-TEST-TS",

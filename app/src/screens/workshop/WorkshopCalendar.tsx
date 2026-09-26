@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
@@ -47,6 +47,30 @@ export function WorkshopCalendar() {
 
   if (isLoading) return <Loading label="Loading calendar..." />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
+
+  /* The `jobs` read answered with no job cards. The bay grid and its slot
+   * KPIs come from `useSlots`, not from this read, so showing them beside
+   * "0 active jobs" would put job cards on the board that the workshop does
+   * not have. With nothing to schedule, the screen says that and stops. */
+  if (jobData.length === 0) {
+    const header = isMobile ? (
+      <MobilePageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+    ) : (
+      <PageHeader icon="CalendarDays" title={t('Workshop Calendar')} subtitle={t('Workshop')} />
+    )
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <Card className="rounded-2xl p-6 shadow-sm">
+          <EmptyState
+            icon="CalendarX"
+            title="No job cards to schedule yet"
+            description="Bays fill in as job cards are opened."
+          />
+        </Card>
+      </div>
+    )
+  }
 
   const activeJobs = jobData.length
   const occupiedSlots = slots.filter((s) => s.status === 'occupied').length

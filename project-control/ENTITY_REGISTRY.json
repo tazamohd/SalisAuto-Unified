@@ -974,6 +974,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-USER-INVITATION-RBAC-SPEC-TS",
+        "TS-APP-TESTS-UNIT-JSX-PROPS-TEST-TS",
         "TS-SERVER-TESTS-AUDIT-LOG-READ-TEST-TS"
       ]
     },
@@ -14016,6 +14017,7 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
+        "TS-APP-TESTS-FINANCE-REPORT-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
       ]
     },
@@ -19265,6 +19267,7 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
+        "TS-APP-TESTS-READ-EMPTY-STATES-TEST-TSX",
         "TS-SERVER-TESTS-HR-TEST-TS"
       ]
     },

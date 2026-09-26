@@ -3,7 +3,7 @@ import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/F
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -131,6 +131,34 @@ export function IncomeStatement() {
   }
   if (trialBalance.isError || !pnl) {
     return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
+  }
+
+  /* The read answered, and no revenue or expense account carries a balance
+   * — including the case of no such accounts. A statement of zeros with a
+   * 0.0% margin reads like a period that broke even; say that no activity
+   * has been posted instead. Both the lines and the server's own P&L totals
+   * must be zero, so a non-zero figure is never hidden behind this. */
+  const nothingPosted =
+    pnl.revenueHalalas === 0 &&
+    pnl.expenseHalalas === 0 &&
+    [...revenue, ...expenses].every((item) => item.amountHalalas === 0)
+  if (nothingPosted) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {isMobile ? (
+          <MobilePageHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Accounting')} />
+        ) : (
+          <FeatureHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Revenue, expenses and net income')} />
+        )}
+        <Card className="rounded-2xl p-6">
+          <EmptyState
+            icon="TrendingUp"
+            title="No revenue or expenses posted yet"
+            description="The income statement fills in once journal entries post to revenue or expense accounts."
+          />
+        </Card>
+      </div>
+    )
   }
 
   if (isMobile) {

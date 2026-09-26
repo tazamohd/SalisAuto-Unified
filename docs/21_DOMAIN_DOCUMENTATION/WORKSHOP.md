@@ -225,7 +225,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | — | verified | yes |
+| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | yes | verified | yes |
 | D-Appointments | `/appointments` | app | yes | yes | yes | yes | verified | yes |
 | D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
 | D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | verified | yes |
@@ -238,15 +238,15 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | yes | verified | yes |
 | F-013 | `/appointment-reminders` | app | **mock** | — | — | — | verified | yes |
-| F-014 | `/calendar` | app | yes | yes | yes | — | verified | yes |
-| F-015 | `/workshop-calendar` | app | yes | yes | yes | — | verified | yes |
+| F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
+| F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-016 | `/ai-scheduling` | app | **mock** | — | — | — | verified | yes |
 | F-017 | `/smart-assignment` | app | **mock** | — | — | — | verified | yes |
 | F-018 | `/routing-optimizer` | app | **mock** | — | — | — | verified | yes |

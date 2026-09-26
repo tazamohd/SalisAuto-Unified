@@ -3,7 +3,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { isLive, type LeaveRequestRow, type PayrollRunRow } from '@/data/repository'
@@ -50,6 +50,19 @@ export function HRPayroll() {
   const latestRun = ((runs.data ?? []) as readonly PayrollRunRow[])[0] ?? null
   const pendingRows = (pending.data ?? []) as readonly LeaveRequestRow[]
 
+  /* Every read answered and none holds anything: a new organization's HR.
+   * Four tiles of 0 and "None" would be true but say nothing about why, so
+   * the overview says where to start instead. The links below still open. */
+  const nothingOnFile =
+    (headcount.data?.page.total ?? 0) === 0 && latestRun === null && pendingRows.length === 0
+  const noneOnFile = (
+    <EmptyState
+      icon="Users"
+      title="No employees on file yet"
+      description="Add staff in the Staff Directory. Headcount, leave and payroll are counted from there."
+    />
+  )
+
   const header = (
     <div className="flex items-center gap-3">
       <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
@@ -74,6 +87,8 @@ export function HRPayroll() {
           <ErrorState description={loadError.message} onRetry={retryFailed} />
         ) : overviewLoading ? (
           <Loading label="Loading the overview..." />
+        ) : nothingOnFile ? (
+          noneOnFile
         ) : (
           <div className="grid grid-cols-2 gap-2.5">
             <StatCard icon="Users" value={String(headcount.data?.page.total ?? 0)} label="Headcount" />
@@ -118,6 +133,8 @@ export function HRPayroll() {
         <ErrorState description={loadError.message} onRetry={retryFailed} />
       ) : overviewLoading ? (
         <Loading label="Loading the overview..." />
+      ) : nothingOnFile ? (
+        <Card className="p-4">{noneOnFile}</Card>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { formatSar, parseSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -178,7 +178,19 @@ export function WorkshopSignature() {
           />
           <ReadField label={t('Date & Time')} value={signedAt} />
         </FieldGrid>
-        {invoices.isError ? <ErrorState onRetry={() => void invoices.refetch()} /> : null}
+        {invoices.isError ? (
+          <ErrorState onRetry={() => void invoices.refetch()} />
+        ) : stage.job && !invoices.isLoading && !invoice ? (
+          /* The read answered: no invoice is raised against this job card.
+           * The consent line below mentions a total, so say plainly that
+           * there is none to accept yet rather than let "No invoice yet" in
+           * one cell carry it. Signing is still possible. */
+          <EmptyState
+            icon="Receipt"
+            title="No invoice raised for this job yet"
+            description="The customer would be signing without a total. Raise the invoice first if they should accept an amount."
+          />
+        ) : null}
       </Panel>
 
       <Card className="flex flex-col gap-3.5 rounded-lg p-5">

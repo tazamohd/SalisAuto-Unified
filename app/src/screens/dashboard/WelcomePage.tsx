@@ -6,7 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { isLive } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
-import { ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 
 function getGreeting(t: (s: string) => string): string {
@@ -50,9 +50,16 @@ export function useQuickStats() {
     { label: 'Pending Invoices', value: shown(invoices, pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
   const failed = [appointments, jobs, invoices].filter((read) => read.isError)
+  /* All three reads answered and every one came back empty — a workshop on
+   * its first day, not three failures. A failed read never counts here. */
+  const empty =
+    !loading &&
+    failed.length === 0 &&
+    [appointments, jobs, invoices].every((read) => (read.data?.length ?? 0) === 0)
   return {
     stats,
     isError: failed.length > 0,
+    empty,
     retry: () => failed.forEach((read) => void read.refetch()),
   }
 }
@@ -61,8 +68,16 @@ export function WelcomePage() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { stats: QUICK_STATS, isError: statsFailed, retry: retryStats } = useQuickStats()
-  const statsError = statsFailed ? <ErrorState onRetry={retryStats} /> : null
+  const { stats: QUICK_STATS, isError: statsFailed, empty: nothingYet, retry: retryStats } = useQuickStats()
+  const statsNotice = statsFailed ? (
+    <ErrorState onRetry={retryStats} />
+  ) : nothingYet ? (
+    <EmptyState
+      icon="Sparkles"
+      title="Nothing on the books yet"
+      description="No appointments, job cards or invoices have been recorded. Start with one of the quick actions below."
+    />
+  ) : null
 
   const greeting = getGreeting(t)
 
@@ -81,7 +96,7 @@ export function WelcomePage() {
             </Card>
           ))}
         </div>
-        {statsError}
+        {statsNotice}
         <h2 className="text-sm font-bold text-heading">{t('Quick Actions')}</h2>
         {QUICK_ACTIONS.map((a) => (
           <MobileCard key={a.label} onClick={() => navigate(a.route)}>
@@ -115,7 +130,7 @@ export function WelcomePage() {
           </Card>
         ))}
       </div>
-      {statsError}
+      {statsNotice}
 
       <div>
         <h2 className="mb-3 text-base font-bold text-heading">{t('Quick Actions')}</h2>

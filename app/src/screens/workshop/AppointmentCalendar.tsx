@@ -5,7 +5,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -21,7 +21,13 @@ import type { Appointment } from './schedule'
  *  not see a button that would 403.
  *
  *  Month view is deliberately absent: the design implements only day and week,
- *  and a Month tab with nothing behind it would be a placeholder. */
+ *  and a Month tab with nothing behind it would be a placeholder.
+ *
+ *  A read that returns no appointments at all says so in place of the grid:
+ *  an empty week would look the same as "nothing booked this week" and leave
+ *  the reader paging back and forth looking for bookings that do not exist.
+ *  The navigation and the create button stay, so booking the first one is
+ *  one click away. */
 export function AppointmentCalendar() {
   const { t, rtl } = usePreferences()
   const { can } = useSession()
@@ -46,6 +52,14 @@ export function AppointmentCalendar() {
     day: 'numeric',
     year: 'numeric',
   }).format(cursor)
+
+  const noneBooked = (
+    <EmptyState
+      icon="CalendarX"
+      title="No appointments booked yet"
+      description="Appointments appear on this calendar as soon as one is booked."
+    />
+  )
 
   if (isMobile) {
     return (
@@ -80,6 +94,8 @@ export function AppointmentCalendar() {
             onRetry={() => void appointments.refetch()} />
         ) : appointments.isLoading ? (
           <Card className="p-6"><Loading label="Loading appointments..." /></Card>
+        ) : rows.length === 0 ? (
+          <Card className="p-6">{noneBooked}</Card>
         ) : (
           <CalendarGrid appointments={rows} date={cursor} view={view} />
         )}
@@ -164,6 +180,8 @@ export function AppointmentCalendar() {
         <Card className="p-6">
           <Loading label="Loading appointments..." />
         </Card>
+      ) : rows.length === 0 ? (
+        <Card className="p-6">{noneBooked}</Card>
       ) : (
         <CalendarGrid appointments={rows} date={cursor} view={view} />
       )}
