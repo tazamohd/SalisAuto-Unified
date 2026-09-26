@@ -105,6 +105,7 @@ import {
   towTrucks,
 } from './db/schema'
 import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 // ── BLK-013 wave 2 · pack AH2 ──
 import { AH2_WRITERS } from './writers-admin'
@@ -859,6 +860,11 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
   /* Templates, documents, franchise units, workshop tools and the sales
    * playbook — kept in `writers-admin.ts` so this pack's rules sit together. */
   ...AH2_WRITERS,
+
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Bays, checklist templates, tyre sets, tyres, storage slots and loaner
+   * cars — defined in `writers-workshop-ops.ts`. */
+  ...WORKSHOP_OPS_WRITERS,
 }
 
 async function assertTowProvider(tx: Tx, id: string): Promise<void> {

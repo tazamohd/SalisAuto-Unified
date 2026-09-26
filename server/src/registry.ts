@@ -24,6 +24,7 @@ import {
   sarNumber,
   sarString,
 } from './present'
+import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -2384,6 +2385,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
     }),
   }),
+
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Workshop operations A — bays, photos, checklists, walkarounds, tyres,
+   * storage and loaners. Defined in `registry-workshop-ops.ts`. */
+  ...WORKSHOP_OPS_COLLECTIONS,
 ]
 
 const BY_KEY = new Map(COLLECTIONS.map((c) => [c.key, c]))

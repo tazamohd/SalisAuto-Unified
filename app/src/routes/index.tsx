@@ -259,6 +259,15 @@ export const SCREEN_ENTRIES = composeScreens({
     'Video-Estimates',
     'Routing-Optimizer',
     'OEM-Software-Subscriptions',
+    // ── BLK-013 wave 2 · pack AC ──
+    'Service-Bay-Dashboard',
+    'Computer-Vision-QC',
+    'Vehicle-Checklist',
+    'Digital-Vehicle-Walkaround',
+    'Service-Templates',
+    'Tire-Management',
+    'Vehicle-Storage',
+    'Live-Service-Tracking',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',

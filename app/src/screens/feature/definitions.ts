@@ -38,59 +38,8 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '031',
-    route: '/loaner-vehicles',
-    title: 'Loaner Vehicles',
-    subtitle: 'Courtesy cars issued while a customer vehicle is in the workshop',
-    icon: 'Car',
-    action: { label: 'Issue Loaner', icon: 'Plus' },
-    stats: [
-      { label: 'Fleet Size', value: 0, caption: 'Loaner vehicles', highlight: true },
-      { label: 'On Loan', value: 0, caption: 'Currently issued', tone: 'info' },
-      { label: 'Available', value: 0, caption: 'Ready to issue' },
-      { label: 'Overdue', value: 0, caption: 'Past return date', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Loaner Register',
-        searchable: true,
-        columns: ['Vehicle', 'Plate', 'Issued To', 'Due Back', 'Status'],
-        empty: {
-          icon: 'Car',
-          title: 'No loaner vehicles',
-          description: 'Add a courtesy car to start issuing loaners.',
-        },
-      },
-    ],
-  },
 
   // ── Inspection & check-in ─────────────────────────────────────────────────
-  {
-    id: '035',
-    route: '/digital-vehicle-walkaround',
-    title: 'Digital Vehicle Walkaround',
-    subtitle: 'Photo and video record of vehicle condition at handover',
-    icon: 'Camera',
-    action: { label: 'Start Walkaround', icon: 'Video' },
-    stats: [
-      { label: 'Walkarounds Today', value: 0, caption: 'Recorded', highlight: true },
-      { label: 'Damage Noted', value: 0, caption: 'Findings', tone: 'warning' },
-      { label: 'Shared', value: 0, caption: 'Sent to customer', tone: 'info' },
-      { label: 'Awaiting Review', value: 0, caption: 'Unconfirmed' },
-    ],
-    sections: [
-      {
-        title: 'Recent Walkarounds',
-        columns: ['Job Card', 'Vehicle', 'Recorded By', 'Findings', 'When'],
-        empty: {
-          icon: 'Camera',
-          title: 'No walkarounds recorded yet',
-          description: 'Walkarounds appear here as vehicles are received.',
-        },
-      },
-    ],
-  },
   {
     id: '036',
     route: '/license-plate-recognition',
@@ -118,26 +67,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
         title: 'Vehicle Entry Log',
         columns: ['Plate', 'Direction', 'Gate', 'Time'],
         empty: { icon: 'LogIn', title: 'No entry logs recorded yet' },
-      },
-    ],
-  },
-  {
-    id: '022',
-    route: '/vehicle-checklist',
-    title: 'Vehicle Checklist',
-    subtitle: 'Standard condition checks recorded at intake',
-    icon: 'ClipboardCheck',
-    stats: [
-      { label: 'Checklists Today', value: 0, caption: 'Completed', highlight: true },
-      { label: 'Passed', value: 0, caption: 'No findings', tone: 'info' },
-      { label: 'Failed Items', value: 0, caption: 'Need work', tone: 'warning' },
-      { label: 'In Progress', value: 0, caption: 'Part-complete' },
-    ],
-    sections: [
-      {
-        title: 'Completed Checklists',
-        columns: ['Job Card', 'Vehicle', 'Checked By', 'Result', 'When'],
-        empty: { icon: 'ClipboardCheck', title: 'No checklists completed yet' },
       },
     ],
   },
@@ -273,26 +202,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '043',
-    route: '/service-bay-dashboard',
-    title: 'Service Bay Dashboard',
-    subtitle: 'Live status of every workshop bay',
-    icon: 'LayoutGrid',
-    stats: [
-      { label: 'Bays', value: 0, caption: 'Total', highlight: true },
-      { label: 'Occupied', value: 0, caption: 'In use', tone: 'info' },
-      { label: 'Free', value: 0, caption: 'Available' },
-      { label: 'Blocked', value: 0, caption: 'Out of service', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Bay Status',
-        columns: ['Bay', 'Vehicle', 'Job Card', 'Technician', 'Status'],
-        empty: { icon: 'LayoutGrid', title: 'No bays configured' },
-      },
-    ],
-  },
 
   // ── Parts & inventory ─────────────────────────────────────────────────────
   {
@@ -387,26 +296,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
   },
 
   // ── Emerging tech ─────────────────────────────────────────────────────────
-  {
-    id: '046',
-    route: '/computer-vision-qc',
-    title: 'Computer Vision QC',
-    subtitle: 'Automated visual checks on completed work',
-    icon: 'ScanEye',
-    stats: [
-      { label: 'Inspections', value: 0, caption: 'Processed', highlight: true },
-      { label: 'Passed', value: 0, caption: 'No defects found', tone: 'info' },
-      { label: 'Flagged', value: 0, caption: 'Needs human review', tone: 'warning' },
-      { label: 'Avg Confidence', value: '0%', caption: 'Model certainty' },
-    ],
-    sections: [
-      {
-        title: 'Recent Inspections',
-        columns: ['Job Card', 'Vehicle', 'Check', 'Result', 'Confidence'],
-        empty: { icon: 'ScanEye', title: 'No vision inspections yet' },
-      },
-    ],
-  },
   {
     id: '144',
     route: '/wearable-integration',
@@ -786,48 +675,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '042',
-    route: '/service-templates',
-    title: 'Service Templates',
-    subtitle: 'Reusable job definitions with standard parts and labour times',
-    icon: 'ClipboardList',
-    action: { label: 'New Template', icon: 'Plus' },
-    stats: [
-      { label: 'Templates', value: 0, caption: 'Defined', highlight: true },
-      { label: 'Used This Month', value: 0, caption: 'Applied to jobs', tone: 'info' },
-      { label: 'Needs Review', value: 0, caption: 'Stale pricing', tone: 'warning' },
-      { label: 'Avg Labour Hours', value: '0.0', caption: 'Across templates' },
-    ],
-    sections: [
-      {
-        title: 'Templates',
-        searchable: true,
-        columns: ['Template', 'Category', 'Parts', 'Labour Hours', 'Price'],
-        empty: { icon: 'ClipboardList', title: 'No service templates yet' },
-      },
-    ],
-  },
-  {
-    id: '044',
-    route: '/live-service-tracking',
-    title: 'Live Service Tracking',
-    subtitle: 'Real-time job progress shared with the customer',
-    icon: 'Radio',
-    stats: [
-      { label: 'Tracked Jobs', value: 0, caption: 'In progress', highlight: true },
-      { label: 'Customers Watching', value: 0, caption: 'Live viewers', tone: 'info' },
-      { label: 'Behind Schedule', value: 0, caption: 'Past estimate', tone: 'warning' },
-      { label: 'Updates Sent', value: 0, caption: 'Today' },
-    ],
-    sections: [
-      {
-        title: 'Live Jobs',
-        columns: ['Job Card', 'Vehicle', 'Stage', 'Elapsed', 'Estimate'],
-        empty: { icon: 'Radio', title: 'No jobs currently in progress' },
-      },
-    ],
-  },
 
   // ── Video / consultation ──────────────────────────────────────────────────
   {
@@ -852,51 +699,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
     ],
   },
 
-  // ── Vehicle storage / towing ──────────────────────────────────────────────
-  {
-    id: '026',
-    route: '/vehicle-storage',
-    title: 'Vehicle Storage',
-    subtitle: 'Vehicles held on site beyond their service window',
-    icon: 'Warehouse',
-    stats: [
-      { label: 'In Storage', value: 0, caption: 'Vehicles', highlight: true },
-      { label: 'Chargeable', value: 0, caption: 'Past free period', tone: 'info' },
-      { label: 'Over 30 Days', value: 0, caption: 'Needs escalation', tone: 'warning' },
-      { label: 'Storage Revenue', value: 'SAR 0.00', caption: 'This month' },
-    ],
-    sections: [
-      {
-        title: 'Stored Vehicles',
-        searchable: true,
-        columns: ['Vehicle', 'Plate', 'Owner', 'Since', 'Days'],
-        empty: { icon: 'Warehouse', title: 'No vehicles in storage' },
-      },
-    ],
-  },
-  {
-    id: '030',
-    route: '/tire-management',
-    title: 'Tire Management',
-    subtitle: 'Tread depth, rotation schedules and seasonal storage',
-    icon: 'CircleDot',
-    stats: [
-      { label: 'Tire Sets Tracked', value: 0, caption: 'Registered', highlight: true },
-      { label: 'Due for Rotation', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Below Legal Tread', value: 0, caption: 'Replace now', tone: 'warning' },
-      { label: 'In Storage', value: 0, caption: 'Seasonal sets' },
-    ],
-    sections: [
-      {
-        title: 'Tire Sets',
-        searchable: true,
-        columns: ['Vehicle', 'Plate', 'Position', 'Tread', 'Status'],
-        empty: { icon: 'CircleDot', title: 'No tire sets tracked yet' },
-      },
-    ],
-  },
-
-  // ── Diagnostics hub ───────────────────────────────────────────────────────
   {
     id: '001',
     route: '/dashboard-home',

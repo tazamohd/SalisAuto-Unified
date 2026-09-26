@@ -206,6 +206,13 @@
       "breakpoints": true
     },
     {
+      "idx": 29,
+      "version": "7",
+      "when": 1790603800000,
+      "tag": "0029_workshop_ops_a",
+      "breakpoints": true
+    },
+    {
       "idx": 30,
       "version": "7",
       "when": 1790690200000,
