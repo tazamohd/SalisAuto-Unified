@@ -995,6 +995,9 @@ export interface Repository {
   /* ── BLK-013 pack R: call center ── */
   callLogs: Collection<CallLogRow>
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBills: Collection<SupplierBillRow>
+  /* ── end pack S ── */
 }
 
 export type CollectionKey = keyof Repository
@@ -1074,6 +1077,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   /* ── BLK-013 pack R: call center ── */
   callLogs: 'call-logs',
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBills: 'accounting/supplier-bills',
+  /* ── end pack S ── */
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1523,6 +1529,13 @@ export const mockRepository: Repository = {
    * call against the live API. */
   callLogs: fixture<CallLogRow>([]),
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * No fixture: every supplier bill is born from the bespoke create route
+   * (`POST /accounting/supplier-bills`), and an invented payable would be the
+   * fixture-as-real defect this seam refuses. The demo build shows the empty
+   * state, not rows. */
+  supplierBills: fixture<SupplierBillRow>([]),
+  /* ── end pack S ── */
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3268,6 +3281,162 @@ export function createCallCenterApi(baseUrl: string): CallCenterApi {
   return {
     async followUps(on) {
       return request<CallLogFollowUps>(`${root}/call-center/follow-ups?on=${encodeURIComponent(on)}`)
+/* ── BLK-013 pack S: accounts payable & refunds ─────────────────────────── */
+
+export type SupplierBillStatus = 'draft' | 'posted' | 'partially_paid' | 'paid' | 'void'
+
+/** One supplier bill, as `GET /accounting/supplier-bills` presents it
+ *  (server/src/registry.ts `supplierBills`). Money is integer halalas beside a
+ *  formatted string; `balanceHalalas` is gross − paid, computed by the server.
+ *  `accrualClearedHalalas` is the part of the net a linked purchase order's
+ *  goods receipts had already put into payables. */
+export interface SupplierBillRow extends EntityMeta {
+  id: string
+  code: string
+  supplierId: string
+  supplier: string
+  supplierBillNumber: string
+  supplierVatNumber: string | null
+  billDate: string
+  dueDate: string
+  purchaseOrderId: string | null
+  purchaseOrderCode: string | null
+  expenseAccountCode: string
+  status: SupplierBillStatus
+  netHalalas: number
+  vatHalalas: number
+  grossHalalas: number
+  paidHalalas: number
+  balanceHalalas: number
+  accrualClearedHalalas: number
+  net: string
+  vat: string
+  gross: string
+  balance: string
+  postedAt: string | null
+  voidedAt: string | null
+  voidReason: string | null
+  notes: string | null
+}
+
+export type ApAgingBucketKey = 'current' | 'd1_30' | 'd31_60' | 'd61_90' | 'd90_plus'
+
+/** `GET /accounting/payables/summary` — open bills (posted, partially paid)
+ *  counted over the caller's whole scope, never over a page (§A10). BILLS
+ *  outstanding: the 2000 ledger balance also carries receipts not yet billed.
+ *  `authority` is the caller's standing as the server will judge it; the
+ *  screen enables its actions from it and the server re-checks each one. */
+export interface PayablesSummary {
+  asOf: string
+  openCount: number
+  outstandingHalalas: number
+  overdueHalalas: number
+  dueNext7DaysHalalas: number
+  buckets: readonly { bucket: ApAgingBucketKey; count: number; balanceHalalas: number }[]
+  authority: {
+    ceilingHalalas: number | null
+    canCreate: boolean
+    canEdit: boolean
+    canPost: boolean
+    canPay: boolean
+    canVoid: boolean
+  }
+}
+
+export interface SupplierBillInput {
+  supplierId: string
+  supplierBillNumber: string
+  billDate: string
+  dueDate: string
+  netHalalas: number
+  vatHalalas: number
+  supplierVatNumber?: string
+  purchaseOrderId?: string
+  expenseAccountCode?: string
+  notes?: string
+}
+
+export interface SupplierBillPaymentInput {
+  /** Omitted means the whole remaining balance. */
+  amountHalalas?: number
+  method: string
+  paidOn?: string
+  reference?: string
+  note?: string
+}
+
+export interface SupplierBillPaymentRow {
+  _id: string
+  supplierBillId: string
+  paidOn: string
+  method: string
+  reference: string | null
+  amountHalalas: number
+  amount: string
+  note: string | null
+}
+
+/** The accounts-payable actions (`server/src/routes/payables.ts`). Live only:
+ *  posting, paying and voiding move the ledger under the approval ceiling, and
+ *  a mock that pretended to would be the fake completion this seam refuses. */
+export interface PayablesApi {
+  create(input: SupplierBillInput, idempotencyKey?: string): Promise<SupplierBillRow>
+  update(id: string, patch: Partial<SupplierBillInput>, version?: number): Promise<SupplierBillRow>
+  post(id: string): Promise<SupplierBillRow>
+  pay(
+    id: string,
+    input: SupplierBillPaymentInput,
+    idempotencyKey: string,
+  ): Promise<{ payment: SupplierBillPaymentRow; bill: SupplierBillRow }>
+  payments(id: string): Promise<{ rows: SupplierBillPaymentRow[] }>
+  void(id: string, reason: string): Promise<SupplierBillRow>
+  summary(asOf?: string): Promise<PayablesSummary>
+}
+
+export function createPayablesApi(baseUrl: string): PayablesApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async create(input, idempotencyKey) {
+      return request<SupplierBillRow>(`${root}/accounting/supplier-bills`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        idempotencyKey,
+      })
+    },
+    async update(id, patch, version) {
+      return request<SupplierBillRow>(`${root}/accounting/supplier-bills/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+        version,
+      })
+    },
+    async post(id) {
+      return request<SupplierBillRow>(`${root}/accounting/supplier-bills/${encodeURIComponent(id)}/post`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async pay(id, input, idempotencyKey) {
+      return request<{ payment: SupplierBillPaymentRow; bill: SupplierBillRow }>(
+        `${root}/accounting/supplier-bills/${encodeURIComponent(id)}/payments`,
+        { method: 'POST', body: JSON.stringify(input), idempotencyKey },
+      )
+    },
+    async payments(id) {
+      return request<{ rows: SupplierBillPaymentRow[] }>(
+        `${root}/accounting/supplier-bills/${encodeURIComponent(id)}/payments`,
+      )
+    },
+    async void(id, reason) {
+      return request<SupplierBillRow>(`${root}/accounting/supplier-bills/${encodeURIComponent(id)}/void`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async summary(asOf) {
+      /* The query is appended outside the template so the registry reads this
+       * method's endpoint as `accounting/payables/summary`. */
+      return request<PayablesSummary>(`${root}/accounting/payables/summary?` + (asOf ? `asOf=${encodeURIComponent(asOf)}` : ''))
     },
   }
 }
@@ -3284,3 +3453,118 @@ export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_U
 export const callCenterApi: CallCenterApi | null = API_URL ? createCallCenterApi(API_URL) : null
 
 /* ── end pack R ── */
+/** Null on the fixtures, and deliberately with no mock (see `PayablesApi`). */
+export const payablesApi: PayablesApi | null = API_URL ? createPayablesApi(API_URL) : null
+
+export type CreditNoteStatus = 'draft' | 'issued' | 'cancelled'
+export type CreditNoteReasonCode = 'cancellation' | 'returned' | 'amount_changed' | 'supply_changed' | 'other'
+
+/** One credit note as `GET /credit-notes` summarises it (no lines, no refunds,
+ *  no ZATCA block — `get()` is the full document). `standing` is the caller's
+ *  position on the note's actions, computed by the server against the same
+ *  running totals the issue and refund routes check under lock. */
+export interface CreditNoteListRow extends EntityMeta {
+  id: string
+  code: string
+  invoiceId: string
+  invoiceCode: string
+  customerName: string
+  status: CreditNoteStatus
+  reasonCode: CreditNoteReasonCode
+  reason: string
+  totalHalalas: number
+  amount: string
+  taxHalalas: number
+  refundableHalalas: number
+  refundedHalalas: number
+  refundBalanceHalalas: number
+  issuedAt: string | null
+  standing: {
+    ceilingHalalas: number | null
+    issueWithinCeiling: boolean
+    refundWithinCeiling: boolean
+    canIssue: boolean
+    canCancel: boolean
+    canRefund: boolean
+  }
+}
+
+export interface CreditNotesSummary {
+  draftCount: number
+  issuedCount: number
+  cancelledCount: number
+  refundOutstandingHalalas: number
+  refundedHalalas: number
+}
+
+export interface CreditNotesPage extends Paged<CreditNoteListRow> {
+  summary: CreditNotesSummary
+}
+
+export interface CreditNoteRefundInput {
+  amountHalalas?: number
+  method: string
+  paidOn?: string
+  reference?: string
+  note?: string
+}
+
+/** Credit notes and customer refunds (`server/src/routes/invoices.ts`). Live
+ *  only, for `PayablesApi`'s reason: issuing reverses revenue and a refund
+ *  pays money out, both under the approval ceiling. */
+export interface CreditNotesApi {
+  list(query?: Query): Promise<CreditNotesPage>
+  get(id: string): Promise<Record<string, unknown>>
+  /** No `lines`: the whole remaining creditable amount of the invoice. */
+  create(
+    invoiceId: string,
+    input: { reasonCode: CreditNoteReasonCode; reason: string; notes?: string },
+  ): Promise<Record<string, unknown>>
+  issue(id: string): Promise<Record<string, unknown>>
+  cancel(id: string): Promise<Record<string, unknown>>
+  refund(id: string, input: CreditNoteRefundInput, idempotencyKey: string): Promise<Record<string, unknown>>
+}
+
+export function createCreditNotesApi(baseUrl: string): CreditNotesApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(query = {}) {
+      /* The standard list query (`page`, `pageSize`, `sort`, `q`, `filter[…]`),
+       * appended outside the template for the same reason as `summary`. */
+      const search = new URL(buildUrl(root, 'credit-notes', query)).search.replace(/^\?/, '')
+      return request<CreditNotesPage>(`${root}/credit-notes?` + search)
+    },
+    async get(id) {
+      return request<Record<string, unknown>>(`${root}/credit-notes/${encodeURIComponent(id)}`)
+    },
+    async create(invoiceId, input) {
+      return request<Record<string, unknown>>(`${root}/invoices/${encodeURIComponent(invoiceId)}/credit-notes`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async issue(id) {
+      return request<Record<string, unknown>>(`${root}/credit-notes/${encodeURIComponent(id)}/issue`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async cancel(id) {
+      return request<Record<string, unknown>>(`${root}/credit-notes/${encodeURIComponent(id)}/cancel`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async refund(id, input, idempotencyKey) {
+      return request<Record<string, unknown>>(`${root}/credit-notes/${encodeURIComponent(id)}/refund`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        idempotencyKey,
+      })
+    },
+  }
+}
+
+/** Null on the fixtures, and deliberately with no mock (see `CreditNotesApi`). */
+export const creditNotesApi: CreditNotesApi | null = API_URL ? createCreditNotesApi(API_URL) : null
+/* ── end pack S ── */
