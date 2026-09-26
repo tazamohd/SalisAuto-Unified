@@ -55,6 +55,9 @@ import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 /* ── BLK-013 pack P: settings ── */
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
+/* ── BLK-013 pack Q: platform administration ── */
+import { registerPlatformRoutes } from './routes/platform'
+/* ── end pack Q ── */
 import { bearerToken, createVerifier } from './security/principal'
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
@@ -450,6 +453,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */
+      /* ── BLK-013 pack Q: platform administration ── */
+      registerPlatformRoutes(api, { db: deps.db })
+      /* ── end pack Q ── */
     },
     { prefix: '/api/v1' },
   )

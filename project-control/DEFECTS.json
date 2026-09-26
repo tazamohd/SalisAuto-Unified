@@ -112,6 +112,15 @@
       "title": "journal_entries has no database unique index on (org_id, source, source_id); replay protection for GL postings is application-level only (row lock + status guard + existing-entry check)",
       "evidence": "Batch 3 pack M deferred list; proposed partial unique index in docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
       "closeWhen": "A migration adds the partial unique index (WHERE source IS NOT NULL AND deleted_at IS NULL) after verifying existing data, with a test that a duplicate posting is refused by the database."
+    },
+    {
+      "id": "DEF-010",
+      "severity": "P1",
+      "status": "open",
+      "opened": "2026-09-26",
+      "title": "The platform operator (superadmin, scope platform) reads every tenant through ordinary tenant endpoints without a platform audit row, and its writes through them are audited under its HOME organization (writeAudit stamps actor.orgId), so the target tenant's before/after data becomes readable by the home organization's owner, manager and accountant in /audit-log",
+      "evidence": "server/tests/isolation.test.ts 'documents the one role that does cross tenants, deliberately' (superadmin GET of another tenant's customer is 200); server/src/audit/audit.ts writeAudit (orgId: input.actor.orgId); BLK-013 pack Q audits only /platform/* (server/src/audit/platform.ts, org_id NULL)",
+      "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log."
     }
   ]
 }
