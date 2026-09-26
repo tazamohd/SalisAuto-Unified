@@ -116,7 +116,14 @@ export function PublicShell({ children }: { children: ReactNode }) {
             className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-none bg-transparent px-2 font-action text-[13px] font-medium text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name="Globe" size={16} />
-            <span lang={language === 'ar' ? 'ar' : 'en'}>
+            {/* Below 360px — sub-floor devices like the first iPhone SE —
+                the full header row (logo, theme, language, sign in, menu)
+                no longer fits and the page scrolls sideways. The icon plus
+                aria-label already identify the control, so the label is the
+                one thing safe to drop, and only below the documented width
+                floor (docs/MOBILE_RESPONSIVE.md §3) where nothing else is
+                tested or asserted. */}
+            <span lang={language === 'ar' ? 'ar' : 'en'} className="hidden min-[360px]:inline">
               {language === 'ar' ? 'English' : 'عربي'}
             </span>
           </button>
