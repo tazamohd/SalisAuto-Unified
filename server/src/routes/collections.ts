@@ -266,8 +266,9 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       /* DEF-010: a platform export may span tenants. Each organization gets its
        * own `export` row, under its own org, counting only its own rows; a
        * tenant export is one group, its own. */
+      const platform = principal.scope === 'platform'
       const byOrg = new Map<string, number>()
-      if (principal.scope === 'platform') {
+      if (platform) {
         for (const row of gathered) {
           const orgId = typeof row.orgId === 'string' ? row.orgId : principal.orgId
           byOrg.set(orgId, (byOrg.get(orgId) ?? 0) + 1)
@@ -291,17 +292,26 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
             collection: def.key,
             format: 'csv',
             rowCount,
-            totalInScope: total,
+            totalInScope: platform ? rowCount : total,
             truncated,
             /* What narrowed the set. An export of "every customer" and an export
              * of one branch's customers are different disclosures, and the log
-             * has to be able to tell them apart. */
-            query: {
-              q: query.q ?? null,
-              sort: query.sort ?? null,
-              filter: query.filter ?? null,
-              includeDeleted: query.includeDeleted ?? false,
-            },
+             * has to be able to tell them apart. For a platform export this row
+             * goes to every org it touched, so it names the narrowing fields but
+             * not their values, which may name another tenant's record. */
+            query: platform
+              ? {
+                  q: query.q ? '[set]' : null,
+                  sort: query.sort ?? null,
+                  filter: query.filter ? Object.keys(query.filter).sort() : null,
+                  includeDeleted: query.includeDeleted ?? false,
+                }
+              : {
+                  q: query.q ?? null,
+                  sort: query.sort ?? null,
+                  filter: query.filter ?? null,
+                  includeDeleted: query.includeDeleted ?? false,
+                },
           },
           ...metaOf(request),
         })

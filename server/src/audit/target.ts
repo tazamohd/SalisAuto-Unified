@@ -24,7 +24,7 @@
  *  The branch follows the org: a record in another tenant is filed under its
  *  own branch, never the superadmin's home branch, which means nothing there.
  */
-import { eq, getTableColumns, or, type SQL } from 'drizzle-orm'
+import { eq, getTableColumns } from 'drizzle-orm'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { COLLECTIONS } from '../registry'
 import { creditNotes, organizations, subscriptionRequests, users } from '../db/schema'
@@ -94,38 +94,57 @@ function tenantOfRow(entity: string, value: unknown): AuditTenant | null {
   return { orgId, branchId: typeof branchId === 'string' && branchId ? branchId : null }
 }
 
-/** The tenant that owns `entity` `entityId`, read under the caller's own
+/** The tenants that own `entity` `entityId`, read under the caller's own
  *  transaction (and so its own RLS: a platform principal sees every org, and
- *  nothing else ever needs this). Null when the entity has no tenant table or
- *  the id is not found. */
-export async function lookupEntityTenant(
+ *  nothing else ever needs this).
+ *
+ *  An id (a ULID) names at most one row, and an id match always wins. Failing
+ *  that, a business code is matched — and a code is unique only within an
+ *  org, so it may name a row in several tenants; each is returned. Empty when
+ *  the entity has no tenant table or nothing matches. */
+export async function lookupEntityTenants(
   tx: Tx,
   entity: string,
   entityId: string,
-): Promise<AuditTenant | null> {
+): Promise<AuditTenant[]> {
   if (entity === 'organization') {
     const [row] = await tx
       .select({ id: organizations.id })
       .from(organizations)
       .where(eq(organizations.id, entityId))
       .limit(1)
-    return row ? { orgId: row.id, branchId: null } : null
+    return row ? [{ orgId: row.id, branchId: null }] : []
   }
   const target = ENTITY_TABLES.get(entity)
-  if (!target) return null
+  if (!target) return []
   const cols = getTableColumns(target.table) as unknown as Record<string, PgColumn>
   const idCol = cols.id
   const orgCol = cols.orgId
-  if (!idCol || !orgCol) return null
+  if (!idCol || !orgCol) return []
   const branchCol = cols.branchId
+  const shape = { orgId: orgCol, ...(branchCol ? { branchId: branchCol } : {}) }
+  type Found = { orgId: string; branchId?: string | null }
+  const toTenant = (row: Found): AuditTenant => ({ orgId: row.orgId, branchId: row.branchId ?? null })
+
+  const [byId] = (await tx.select(shape).from(target.table).where(eq(idCol, entityId)).limit(1)) as Found[]
+  if (byId) return [toTenant(byId)]
+
   const codeCol = target.codeColumn ? cols[target.codeColumn] : undefined
-  const match: SQL | undefined = codeCol ? or(eq(idCol, entityId), eq(codeCol, entityId)) : eq(idCol, entityId)
-  const [row] = (await tx
-    .select({ orgId: orgCol, ...(branchCol ? { branchId: branchCol } : {}) })
-    .from(target.table)
-    .where(match)
-    .limit(1)) as { orgId: string; branchId?: string | null }[]
-  return row ? { orgId: row.orgId, branchId: row.branchId ?? null } : null
+  if (!codeCol) return []
+  const byCode = (await tx.select(shape).from(target.table).where(eq(codeCol, entityId))) as Found[]
+  const seen = new Set<string>()
+  return byCode.map(toTenant).filter((tenant) => !seen.has(tenant.orgId) && Boolean(seen.add(tenant.orgId)))
+}
+
+/** The one tenant that owns `entity` `entityId`, or null when there is none
+ *  or the reference is ambiguous (a code several tenants share). */
+export async function lookupEntityTenant(
+  tx: Tx,
+  entity: string,
+  entityId: string,
+): Promise<AuditTenant | null> {
+  const owners = await lookupEntityTenants(tx, entity, entityId)
+  return owners.length === 1 ? (owners[0] ?? null) : null
 }
 
 export interface AuditTargetInput {
