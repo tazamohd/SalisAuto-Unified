@@ -260,6 +260,13 @@
       "when": 1791295000000,
       "tag": "0037_admin_platform",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1791208600000,
+      "tag": "0036_crm_loyalty_channels",
+      "breakpoints": true
     }
   ]
 }

@@ -148,8 +148,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Jeddah · Al-Safa": "جدة · الصفا",
   "Riyadh · Al-Nakheel": "الرياض · النخيل",
   "Riyadh · Al-Olaya": "الرياض · العليا",
-  "Live queue, active-call state, call metrics and call logs are recorded by a telephony system this API does not expose. Nothing is shown here rather than an invented caller or queue.": "تُسجَّل قائمة الانتظار المباشرة وحالة المكالمات النشطة ومقاييس المكالمات وسجلاتها في نظام اتصالات لا تتيحه هذه الـ API. لا يُعرض هنا شيء بدلًا من متصل أو قائمة انتظار مختلقة.",
-  "Call history, dispositions, durations and recordings are recorded by a telephony system this API does not expose. Nothing is shown here rather than invented calls.": "يُسجَّل سجل المكالمات ونتائجها ومددها وتسجيلاتها في نظام اتصالات لا تتيحه هذه الـ API. لا يُعرض هنا شيء بدلًا من مكالمات مختلقة.",
   "Clicked / opened": "النقرات / المفتوحة",
   "Fleet Owner Outreach": "التواصل مع ملاك الأساطيل",
   "Marketing campaigns": "الحملات التسويقية",

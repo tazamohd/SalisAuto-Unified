@@ -560,7 +560,8 @@ export const SCREEN_MODULE={
  "Client-Portal-Appointments":"appointments","Client-Portal-Vehicles":"vehicles",
  "Technician-App-Jobs":"jobcards","Technician-Mobile":"jobcards","Technician-Portal-Dashboard":"jobcards","Technician-Portal-My-Jobs":"jobcards","Workshop-Calendar":"jobcards",
  "Email-Marketing-Campaigns":"crm","Customers-List":"customers",
- "Client-Portal-Profile":"portalcustomer","Client-Portal-Reminders":"portalcustomer","Client-Portal-Review-Chat":"portalcustomer","Portal-Dashboard":"portalcustomer","Portal-Communications":"portalcustomer","Vendor-Supplier-Portal":"portalsupplier","Technician-Portal-Parts":"portaltech","Technician-Portal-Documentation":"portaltech","Technician-Portal-Profile":"portaltech","Technician-Portal-Software":"portaltech","Technician-Portal-Time-Clock":"portaltech","Technician-Portal-Attendance":"portaltech","Technician-App-Clock":"portaltech","Technician-App-Profile":"portaltech"
+ "Client-Portal-Profile":"portalcustomer","Client-Portal-Reminders":"portalcustomer","Client-Portal-Review-Chat":"portalcustomer","Portal-Dashboard":"portalcustomer","Portal-Communications":"portalcustomer","Vendor-Supplier-Portal":"portalsupplier","Technician-Portal-Parts":"portaltech","Technician-Portal-Documentation":"portaltech","Technician-Portal-Profile":"portaltech","Technician-Portal-Software":"portaltech","Technician-Portal-Time-Clock":"portaltech","Technician-Portal-Attendance":"portaltech","Technician-App-Clock":"portaltech","Technician-App-Profile":"portaltech",
+ "Customer-Loyalty":"crm","Loyalty-Program":"crm","Referral-Program":"crm","Marketing-Automation":"crm","Chat":"crm","Refund-Management":"payments","CustomerApp.Wallet":"portalcustomer","CustomerApp.Orders":"portalcustomer","CustomerApp.Marketplace":"portalcustomer","CustomerApp.Notifications":"portalcustomer"
 };
 
 // field-level redaction: which roles may NOT see these

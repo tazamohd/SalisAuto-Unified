@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import {
   AppHeroCard,
@@ -20,6 +21,8 @@ import { useCollection } from '@/data/useCollection'
 import { fromHalalas } from '@/screens/finance/money'
 import { railIndexFor, type JobRow } from '@/screens/workshop/stages'
 import { isDone, isInProgress } from '@/screens/portals/portal-data'
+import { LiveOnlyNotice, PortalLoadError } from '@/screens/portals/portal-live'
+import { customerChannelsApi } from '@/data/repository'
 
 /** The eleven customer-app screens. They render inside `CustomerAppShell`,
  *  which supplies the 430px frame, header and bottom tab bar. */
@@ -315,109 +318,312 @@ export function CustomerAppServiceTracking() {
 }
 
 // ── Wallet ──────────────────────────────────────────────────────────────────
-/** No wallet exists behind this screen — no stored balance, top-up or
- *  transaction ledger table anywhere in the schema or `API_REGISTRY.json`.
- *  The previous version rendered three invented transactions and summed them
- *  into a "balance" that was never anything but arithmetic on fixture rows.
- *  Honest state until a real customer-wallet capability is built: a balance
- *  column plus a transaction/ledger table and a top-up endpoint. */
+/** The customer's own loyalty points and money on record (BLK-013 wave 2,
+ *  pack AG), from `GET /portal/customer/wallet` — narrowed to this customer
+ *  by `r_self`, never trimmed in the browser.
+ *
+ *  Nothing here is a stored balance. Points are the sum of the customer's own
+ *  entries in the append-only loyalty ledger; their money value needs the
+ *  workshop's configured point value (D-141) and is not shown without it.
+ *  Invoiced, paid and outstanding are sums over the customer's own invoices,
+ *  refunds over their own refunds. There is no stored credit, top-up or
+ *  prepaid balance in this system, so none is claimed and no top-up is
+ *  offered. Live only: a fixture build has no customer to show. */
 export function CustomerAppWallet() {
   const { t } = usePreferences()
+  const wallet = useQuery({
+    queryKey: ['customer-app', 'wallet'],
+    queryFn: () => customerChannelsApi!.wallet(),
+    enabled: customerChannelsApi !== null,
+  })
+
+  if (customerChannelsApi === null) {
+    return (
+      <>
+        <AppSection title={t('Wallet')} />
+        <LiveOnlyNotice endpoint="portal/customer/wallet" />
+      </>
+    )
+  }
+  if (wallet.isLoading) return <Loading label="Loading..." />
+  if (wallet.isError || !wallet.data) return <PortalLoadError error={wallet.error} onRetry={() => void wallet.refetch()} />
+  const data = wallet.data
+  if (!data.linked || !data.loyalty || !data.money) {
+    return (
+      <>
+        <AppSection title={t('Wallet')} />
+        <AppNote>{t('This account is not linked to a customer record yet. Ask the workshop to link it.')}</AppNote>
+      </>
+    )
+  }
+  const { loyalty, money } = data
+
   return (
     <>
-      <AppSection title={t('Wallet')} />
-      <EmptyState
-        icon="Wallet"
-        title={t('Wallet not available yet')}
-        description={t(
-          'This system has no customer wallet, balance or top-up ledger yet — nothing here is real, so nothing is shown in its place.'
-        )}
-      />
+      <AppHeroCard icon="Award" label={t('Loyalty points')} value={loyalty.balance.toLocaleString('en-US')}>
+        <p className="mt-1 text-xs opacity-90">
+          {loyalty.valueHalalas === null ? t('Point value not set by the workshop') : `${t('Worth')} ${sarLabel(loyalty.valueHalalas)}`}
+        </p>
+        {loyalty.tier ? (
+          <p className="mt-1 text-xs opacity-90">
+            {t('Tier')}: {loyalty.tier}
+            {loyalty.nextTier ? ` · ${loyalty.nextTier.pointsToGo} ${t('points to')} ${loyalty.nextTier.name}` : ''}
+          </p>
+        ) : null}
+      </AppHeroCard>
+      {loyalty.earnConfigured ? null : (
+        <AppNote>{t('The workshop has not started awarding points for paid invoices yet.')}</AppNote>
+      )}
+
+      <AppSection title={t('Money on record')} />
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          { label: 'Invoiced', value: money.invoicedHalalas },
+          { label: 'Paid', value: money.paidHalalas },
+          { label: 'Outstanding', value: money.outstandingHalalas },
+          { label: 'Refunded to you', value: money.refundedHalalas },
+        ].map((cell) => (
+          <div key={cell.label} className="rounded-[14px] border border-border bg-card p-3">
+            <p className="m-0 text-[11px] text-muted">{t(cell.label)}</p>
+            <p className="m-0 font-mono text-[13px] font-bold text-heading" dir="ltr">{sarLabel(cell.value)}</p>
+          </div>
+        ))}
+      </div>
+      {money.refundsPendingHalalas > 0 ? (
+        <AppNote>{`${t('Refunds being processed')}: ${sarLabel(money.refundsPendingHalalas)}`}</AppNote>
+      ) : null}
+
+      <AppSection title={t('Points history')} />
+      {data.entries.length === 0 ? (
+        <EmptyState icon="Award" title={t('No points yet')} description={t('Points you earn on paid invoices appear here.')} />
+      ) : (
+        data.entries.map((e) => (
+          <AppListRow
+            key={e.id}
+            icon={e.points > 0 ? 'Plus' : 'Minus'}
+            iconTint={e.points > 0 ? undefined : 'var(--tint-orange)'}
+            iconColor={e.points > 0 ? undefined : 'var(--salis-orange)'}
+            title={t(WALLET_KIND[e.kind])}
+            subtitle={[e.invoiceCode, e.createdAt?.slice(0, 10)].filter(Boolean).join(' · ')}
+            trailing={
+              <span dir="ltr" className="font-mono text-[13px] font-bold text-heading">
+                {e.points > 0 ? `+${e.points}` : e.points}
+              </span>
+            }
+          />
+        ))
+      )}
+
+      {data.refunds.length > 0 ? (
+        <>
+          <AppSection title={t('Refunds')} />
+          {data.refunds.map((r) => (
+            <AppListRow
+              key={r.id}
+              icon="RotateCcw"
+              title={`${r.code}${r.invoiceCode ? ` · ${r.invoiceCode}` : ''}`}
+              subtitle={t(REFUND_STATE[r.status])}
+              trailing={<span dir="ltr" className="font-mono text-[13px] font-bold text-heading">{sarLabel(r.amountHalalas)}</span>}
+            />
+          ))}
+        </>
+      ) : null}
+      <AppNote>{t('There is no prepaid credit or top-up balance: payments are made against invoices at the workshop.')}</AppNote>
     </>
   )
+}
+
+const WALLET_KIND: Record<'earn' | 'redeem' | 'adjust' | 'expire', string> = {
+  earn: 'Points earned',
+  redeem: 'Points redeemed',
+  adjust: 'Adjustment by the workshop',
+  expire: 'Points expired',
+}
+
+const REFUND_STATE: Record<'requested' | 'approved' | 'paid' | 'rejected', string> = {
+  requested: 'Requested',
+  approved: 'Approved — being paid',
+  paid: 'Refunded',
+  rejected: 'Not approved',
+}
+
+function sarLabel(halalas: number): string {
+  return `SAR ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(fromHalalas(halalas))}`
 }
 
 // ── Orders ──────────────────────────────────────────────────────────────────
-/** No parts/e-commerce order exists behind this screen either — `parts` is
- *  workshop inventory, not a customer-facing product catalog, and no
- *  collection or route anywhere carries a customer purchase, a cart or a
- *  shipment status. The previous version's three orders were invented in
- *  full. Honest state until a real order capability (catalog, cart, checkout,
- *  fulfilment) exists — see `CustomerAppMarketplace`, the same gap. */
+/** The customer's own orders (BLK-013 wave 2, pack AG). No parts or product
+ *  order exists in this system — there is no catalog checkout — so what a
+ *  customer has ordered from the workshop is their work: each job card, with
+ *  the invoice raised for it and what is still owed. Both lists are the
+ *  customer's own, narrowed by `r_self` on `job_cards` and `invoices`. */
 export function CustomerAppOrders() {
   const { t } = usePreferences()
+  const jobs = useCollection('jobs')
+  const invoices = useCollection('invoices')
+
+  if (jobs.isLoading || invoices.isLoading) return <Loading label="Loading..." />
+  if (jobs.isError) return <ErrorState description={jobs.error?.message} onRetry={() => void jobs.refetch()} />
+  if (invoices.isError) return <ErrorState description={invoices.error?.message} onRetry={() => void invoices.refetch()} />
+
+  const jobRows = (jobs.data ?? []) as readonly (JobRow & { _id?: string; id: string; veh?: string; svc?: string; st?: string })[]
+  const invoiceRows = (invoices.data ?? []) as readonly { _id?: string; id: string; status: string; jobCardId?: string | null; totalHalalas?: number; balanceHalalas?: number }[]
+  const invoiceFor = (jobId: string | undefined) => invoiceRows.find((inv) => jobId && inv.jobCardId === jobId)
+  const unlinked = invoiceRows.filter((inv) => !inv.jobCardId || !jobRows.some((j) => j._id === inv.jobCardId))
+
   return (
     <>
       <AppSection title={t('My Orders')} />
-      <EmptyState
-        icon="Package"
-        title={t('Order history not available yet')}
-        description={t(
-          'This system has no parts or product order record on the backend — no catalog, cart or purchase history exists yet.'
-        )}
-      />
+      {jobRows.length === 0 && invoiceRows.length === 0 ? (
+        <EmptyState icon="Package" title={t('No orders yet')} description={t('Work the workshop does for you, and its invoice, appears here.')} />
+      ) : null}
+      {jobRows.map((job) => {
+        const invoice = invoiceFor(job._id)
+        return (
+          <div key={job.id} className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-[13px] font-semibold text-heading">{t(job.veh ?? '')}</p>
+                <p className="font-mono text-[11px] text-muted" dir="ltr">{job.id}</p>
+              </div>
+              <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t(ORDER_STATE[job.st ?? ''] ?? job.st ?? '')}</Badge>
+            </div>
+            <div className="flex items-center justify-between border-t border-border pt-2 text-[11px] text-muted">
+              <span>{invoice ? <span dir="ltr" className="font-mono">{invoice.id}</span> : t('Not invoiced yet')}</span>
+              {invoice && invoice.totalHalalas !== undefined ? (
+                <span dir="ltr" className="font-mono">
+                  {sarLabel(invoice.totalHalalas)}
+                  {invoice.balanceHalalas ? ` · ${t('owed')} ${sarLabel(invoice.balanceHalalas)}` : ''}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        )
+      })}
+      {unlinked.map((inv) => (
+        <AppListRow
+          key={inv.id}
+          icon="Receipt"
+          title={<span dir="ltr" className="font-mono">{inv.id}</span>}
+          subtitle={t(inv.status)}
+          trailing={inv.totalHalalas !== undefined ? <span dir="ltr" className="font-mono text-[12px]">{sarLabel(inv.totalHalalas)}</span> : undefined}
+        />
+      ))}
+      <AppNote>{t('Parts and products are not sold online: there is no catalog checkout, so your orders are the work the workshop does for you.')}</AppNote>
     </>
   )
 }
 
+const ORDER_STATE: Record<string, string> = {
+  pending: 'Waiting',
+  in_progress: 'In progress',
+  completed: 'Ready',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+}
+
 // ── Marketplace ─────────────────────────────────────────────────────────────
-/** No parts/services storefront exists behind this screen. `parts` (workshop
- *  inventory) has no price-to-customer, catalog or cart concept, and
- *  `API_REGISTRY.json` has no marketplace/product route — the same "no
- *  backend concept yet" gap `SOURCE_RECONCILIATION.md` records for the
- *  parts-network screens. The previous version's four products and category
- *  chips were invented in full. Honest state until a real catalog, cart and
- *  checkout capability exists. */
+/** What the workshop offers in the app (BLK-013 wave 2, pack AG): the priced
+ *  service packages it chose to publish (`canned_jobs.customer_visible`), and
+ *  nothing it did not — `r_self` hides every other package from a customer,
+ *  in the database. Prices are the package's list price before VAT. There is
+ *  no cart or online checkout: a package is booked through an appointment,
+ *  which is where the button goes. Live only. */
 export function CustomerAppMarketplace() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
+  const navigate = useNavigate()
+  const market = useQuery({
+    queryKey: ['customer-app', 'marketplace'],
+    queryFn: () => customerChannelsApi!.marketplace(),
+    enabled: customerChannelsApi !== null,
+  })
+
+  if (customerChannelsApi === null) {
+    return (
+      <>
+        <AppSection title={t('Marketplace')} />
+        <LiveOnlyNotice endpoint="portal/customer/marketplace" />
+      </>
+    )
+  }
+  if (market.isLoading) return <Loading label="Loading..." />
+  if (market.isError || !market.data) return <PortalLoadError error={market.error} onRetry={() => void market.refetch()} />
+
   return (
     <>
       <AppSection title={t('Marketplace')} />
-      <EmptyState
-        icon="ShoppingBag"
-        title={t('Marketplace not available yet')}
-        description={t(
-          'This system has no parts or services product catalog, cart or checkout on the backend yet.'
-        )}
-      />
+      {market.data.offerings.length === 0 ? (
+        <EmptyState icon="ShoppingBag" title={t('Nothing offered yet')} description={t('The workshop has not published any service packages to the app yet.')} />
+      ) : (
+        market.data.offerings.map((o) => (
+          <div key={o.id} className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[13px] font-semibold text-heading">{rtl && o.nameAr ? o.nameAr : o.name}</p>
+                {o.category ? <p className="text-[11px] text-muted">{o.category}</p> : null}
+              </div>
+              <span dir="ltr" className="font-mono text-[13px] font-bold text-salis-blue">{sarLabel(o.priceHalalas)}</span>
+            </div>
+            {o.description ? <p className="m-0 text-[12px] text-body">{o.description}</p> : null}
+            <Button size="sm" variant="outline" onClick={() => navigate('/customer-app/appointments')}>
+              <Icon name="CalendarPlus" size={13} />
+              {t('Book an appointment')}
+            </Button>
+          </div>
+        ))
+      )}
+      <AppNote>{t('Prices are before VAT. Packages are booked through an appointment; there is no online checkout.')}</AppNote>
     </>
   )
 }
 
 // ── Notifications ───────────────────────────────────────────────────────────
-/** Still the honest state, but for a narrower reason than it used to be. A
- *  `notifications` collection now exists (BLK-004, `drizzle/0023`) and
- *  `admin/NotificationCenter.tsx` and `notifications/NotificationsList.tsx`
- *  both read it — so the old comment here ("no `notifications` collection")
- *  is no longer the truth. What is missing is an **audience**: every row on
- *  that table is a shop-operational alert filed for staff (a job moving
- *  stage, an appointment awaiting confirmation, an overdue invoice, a part
- *  below its reorder level), the collection is gated on the `dashboard`
- *  module, which grants `customer` nothing, and `drizzle/0014`'s `r_self`
- *  policy denies the `self` scope outright on this table. Nothing on the row
- *  says who it is addressed to, so there is no predicate a customer-scoped
- *  read could narrow by.
- *
- *  Wiring this screen to that collection would therefore mean either handing
- *  the customer role a `dashboard` grant or trimming staff rows off in the
- *  browser — the first a real leak of internal operations to customers, the
- *  second a leak with a filter drawn over it. A customer feed needs a
- *  recipient concept on the table (and an RLS predicate that enforces it),
- *  plus something that actually files customer-addressed notifications;
- *  neither exists. The previous version's three notifications were invented
- *  in full, so this stays the honest state until that audience model lands. */
+/** The customer's own notifications (BLK-013 wave 2, pack AG): the in-app
+ *  messages the workshop's automation rules addressed to them
+ *  (`customer_messages`, channel in_app) and the service desk's replies in
+ *  their conversation (`portal_messages` by staff) — both narrowed by `r_self`
+ *  to this customer. The workshop's own operational alerts stay staff-only.
+ *  SMS and WhatsApp messages are not listed: whether they reached the phone is
+ *  not recorded. Live only. */
 export function CustomerAppNotifications() {
   const { t } = usePreferences()
+  const feed = useQuery({
+    queryKey: ['customer-app', 'notifications'],
+    queryFn: () => customerChannelsApi!.notifications(),
+    enabled: customerChannelsApi !== null,
+  })
+
+  if (customerChannelsApi === null) {
+    return (
+      <>
+        <AppSection title={t('Notifications')} />
+        <LiveOnlyNotice endpoint="portal/customer/notifications" />
+      </>
+    )
+  }
+  if (feed.isLoading) return <Loading label="Loading..." />
+  if (feed.isError || !feed.data) return <PortalLoadError error={feed.error} onRetry={() => void feed.refetch()} />
+
   return (
     <>
       <AppSection title={t('Notifications')} />
-      <EmptyState
-        icon="Bell"
-        title={t('Notifications not available yet')}
-        description={t(
-          'The workshop notification feed is staff-only, and no customer-addressed notifications exist on the backend yet.'
-        )}
-      />
+      {feed.data.items.length === 0 ? (
+        <EmptyState icon="Bell" title={t('No notifications')} description={t('Messages from the workshop and replies from the service desk appear here.')} />
+      ) : (
+        feed.data.items.map((item) => (
+          <AppListRow
+            key={item.id}
+            icon={item.kind === 'service_desk_reply' ? 'MessageSquare' : 'Bell'}
+            title={item.kind === 'service_desk_reply' ? `${t('Service desk')}${item.from ? ` · ${item.from}` : ''}` : t('From the workshop')}
+            subtitle={
+              <>
+                <span className="block whitespace-pre-wrap text-body">{item.body}</span>
+                <span dir="ltr" className="font-mono text-[10.5px]">{item.createdAt?.slice(0, 16).replace('T', ' ')}</span>
+              </>
+            }
+          />
+        ))
+      )}
     </>
   )
 }

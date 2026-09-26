@@ -19,6 +19,9 @@ import { registerAuditLogRoutes } from './routes/audit-log'
 import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
+import { registerCrmChannelRoutes } from './routes/crm-channels'
+import { registerPortalChannelRoutes } from './routes/portal-channels'
+import { registerRefundRoutes } from './routes/refunds'
 import { registerEstimateRoutes } from './routes/estimates'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
@@ -439,6 +442,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerEstimateOtpRoutes(api, { db: deps.db })
       registerInventoryRoutes(api, { db: deps.db })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
+      /* BLK-013 wave 2, pack AG — loyalty, referrals, automation, chat
+       * threads, call logs; the customer app's wallet/notifications/
+       * marketplace; refunds. */
+      registerCrmChannelRoutes(api, { db: deps.db, messaging: messagingTransport })
+      registerPortalChannelRoutes(api, { db: deps.db })
+      registerRefundRoutes(api, { db: deps.db })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })

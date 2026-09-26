@@ -175,6 +175,20 @@
 // module BIDashboard and ExecutiveReports use) and "Globalization-Layer":
 // "settings" (its reads are the organization's settings). All five were
 // ungated, so each is a narrowing; no PERMS cell moves.
+//
+// BLK-013 wave 2, pack AG (CRM, loyalty and customer channels) — ten screens
+// that carried no module are gated on the module of the endpoints each one
+// reads, the Productivity-Tracker precedent: Customer-Loyalty, Loyalty-Program,
+// Referral-Program, Marketing-Automation and Chat read `/crm/loyalty/*`,
+// `/crm/referrals`, `/crm/automation/*` and `/crm/portal-messages*`, all
+// gated on `crm:v`; Refund-Management reads `/refunds` (`payments:v`); the
+// four customer-app screens CustomerApp.Wallet/Orders/Marketplace/
+// Notifications read the customer's own records (`/portal/customer/*`, which
+// also requires the `self` scope, and the self-scoped `jobs`/`invoices`) and
+// are gated on `portalcustomer` like the part I portal screens. Narrowings
+// only: no cell in PERMS moves, no module is added, and each module's audience
+// already held `v` on the data behind it. The refund grants in force are
+// recorded as D-145 in project-control/DECISIONS.md.
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1019,7 +1033,17 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-Time-Clock": "portaltech",
   "Technician-Portal-Attendance": "portaltech",
   "Technician-App-Clock": "portaltech",
-  "Technician-App-Profile": "portaltech"
+  "Technician-App-Profile": "portaltech",
+  "Customer-Loyalty": "crm",
+  "Loyalty-Program": "crm",
+  "Referral-Program": "crm",
+  "Marketing-Automation": "crm",
+  "Chat": "crm",
+  "Refund-Management": "payments",
+  "CustomerApp.Wallet": "portalcustomer",
+  "CustomerApp.Orders": "portalcustomer",
+  "CustomerApp.Marketplace": "portalcustomer",
+  "CustomerApp.Notifications": "portalcustomer"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
