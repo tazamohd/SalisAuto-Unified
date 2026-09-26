@@ -960,3 +960,58 @@ describe('customer app, backup and import/export screen gates (BLK-013 pack AH1)
     expect(canScreen('Data-Import-Export', 'customer')).toBe(false)
   })
 })
+
+// ── BLK-013 wave 2 · pack AD ──
+describe('workshop ops B screens (BLK-013)', () => {
+  /* Each of the eight carried no module before and is now gated on exactly the
+   * module its server reads enforce. The mapping must stay that wide and no
+   * wider: a role able to open one without the grant sees only 403s, and a
+   * role granted one here that the server refuses is a screen of errors. The
+   * customer role holds `v` on vehicles, jobcards and estimates for its portal
+   * — it must still be turned away from every one of these staff screens. */
+  const EXPECTED: Record<string, string> = {
+    'VIN-Decoder': 'vehicles',
+    'Vehicle-Health-Monitoring': 'vehicles',
+    'Diagnostics-OBD-Hub': 'jobcards',
+    'Towing-Assistance': 'jobcards',
+    'Towing-Services': 'jobcards',
+    'Routing-Optimizer': 'jobcards',
+    'Video-Estimates': 'estimates',
+    'OEM-Software-Subscriptions': 'settings',
+  }
+
+  it('maps each screen to the module its endpoints enforce, and gates every role on exactly that grant', () => {
+    for (const [screen, module] of Object.entries(EXPECTED)) {
+      expect(SCREEN_MODULE[screen], screen).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+    }
+  })
+
+  it('keeps the customer portal login out of every one of them', () => {
+    for (const screen of Object.keys(EXPECTED)) {
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+    }
+  })
+
+  it('lets the roles that do the work in, and keeps the ones without the module out', () => {
+    expect(canScreen('VIN-Decoder', 'frontdesk')).toBe(true)
+    expect(canScreen('VIN-Decoder', 'parts')).toBe(false)
+    expect(canScreen('Vehicle-Health-Monitoring', 'technician')).toBe(true)
+    expect(canScreen('Vehicle-Health-Monitoring', 'hr')).toBe(false)
+    expect(canScreen('Towing-Assistance', 'advisor')).toBe(true)
+    expect(canScreen('Towing-Services', 'hr')).toBe(false)
+    expect(canScreen('Diagnostics-OBD-Hub', 'technician')).toBe(true)
+    expect(canScreen('Routing-Optimizer', 'procurement')).toBe(false)
+    expect(canScreen('Video-Estimates', 'advisor')).toBe(true)
+    expect(canScreen('Video-Estimates', 'qc')).toBe(false)
+    /* Subscription terms are commercial settings: owner and manager, not the
+     * advisor who uses the tool. */
+    expect(canScreen('OEM-Software-Subscriptions', 'manager')).toBe(true)
+    expect(canScreen('OEM-Software-Subscriptions', 'advisor')).toBe(false)
+    expect(canScreen('OEM-Software-Subscriptions', 'technician')).toBe(false)
+  })
+})

@@ -125,6 +125,30 @@
 // one read or dismissing it is a personal act on a user's own feed, not a
 // business-record edit, so it rides the same broad view grant every
 // operating role already holds here.
+// ── BLK-013 wave 2 · pack AD ──
+// "VIN-Decoder" / "Vehicle-Health-Monitoring": "vehicles", "Diagnostics-OBD-Hub"
+// / "Towing-Assistance" / "Towing-Services" / "Routing-Optimizer": "jobcards",
+// "Video-Estimates": "estimates", "OEM-Software-Subscriptions": "settings" —
+// the last eight entries in SCREEN_MODULE, hand-applied for BLK-013 (JSON
+// allows no comment beside them, so the reasoning is here). Each screen is
+// gated on exactly the module its server reads enforce, so a role that can
+// open it is never met by a 403, and each is a narrowing: all eight carried no
+// module before, so every role reached them. None widens a grant — PERMS is
+// untouched. VIN Decoder reads `vinDecodes` and `GET /vin/decodes/summary`
+// (`vehicles:v`; decoding is `vehicles:c`, saving `vehicles:e`). Vehicle
+// Health reads `GET /vehicle-health`, gated on `vehicles:v` and `jobcards:v`;
+// every role holding the first holds the second, so mapping to `vehicles`
+// excludes nobody the server admits. The hub, both towing screens and the
+// route plan read `obdDevices`/`obdReadings`/`towRequests`/`towProviders`/
+// `towTrucks` and `GET /diagnostics/hub-summary`, `/towing/summary`,
+// `/towing/route-plan` — all `jobcards:v`, the module diagnostics already live
+// under. Video Estimates reads `GET /video-estimates` and the clips
+// (`estimates:v`; uploading is `estimates:e`, which technicians do not hold).
+// OEM Software Subscriptions reads `oemTools` and its summary (`settings:v`,
+// the module `oemTools` and OEM Integrations already carry). The customer
+// role holds `v` on vehicles, jobcards and estimates for its portal; canScreen
+// still turns it away from all eight (self scope), and every new table denies
+// the self scope in RLS as well.
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -891,7 +915,15 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Referral-Program": "crm",
   "Marketing-Automation": "crm",
   "Appointment-Reminders": "appointments",
-  "Chat": "callcenter"
+  "Chat": "callcenter",
+  "VIN-Decoder": "vehicles",
+  "Vehicle-Health-Monitoring": "vehicles",
+  "Diagnostics-OBD-Hub": "jobcards",
+  "Towing-Assistance": "jobcards",
+  "Towing-Services": "jobcards",
+  "Routing-Optimizer": "jobcards",
+  "Video-Estimates": "estimates",
+  "OEM-Software-Subscriptions": "settings"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

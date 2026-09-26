@@ -145,6 +145,19 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  // ── BLK-013 wave 2 · pack AD ──
+  /** No design fixture, and none seeded. Every row is born from a real write
+   *  path: a VIN decode from `POST /vin/decode`, a tow operator/truck/request
+   *  from the generic router (the request through `WRITERS.towRequests`, which
+   *  stamps its code and clocks), a video from the multipart
+   *  `POST /estimates/:id/videos`. A seeded row would be one no code path
+   *  produced. Exercised end to end in tests/vin-decoder.test.ts,
+   *  tests/towing.test.ts and tests/video-estimates.test.ts. */
+  vinDecodes: [],
+  towProviders: [],
+  towTrucks: [],
+  towRequests: [],
+  estimateVideos: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +248,12 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      /* ── BLK-013 wave 2 · pack AD ── Same reasoning as the bespoke-route
+       * collections above: each starts genuinely empty and is filled only by
+       * its own write path. `_id`/`_version` are exercised against real rows
+       * in tests/vin-decoder.test.ts, tests/towing.test.ts and
+       * tests/video-estimates.test.ts. */
+      if (['vinDecodes', 'towProviders', 'towTrucks', 'towRequests', 'estimateVideos'].includes(def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
