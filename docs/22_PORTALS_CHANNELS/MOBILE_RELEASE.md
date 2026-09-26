@@ -224,7 +224,7 @@ Functionality**.
 | Phone Number | Customer phone — booking, estimate-approval codes |
 | User ID | The account identifier |
 | Device ID | Push token, only after the user allows notifications — `device_tokens` |
-| Photos or Videos | Inspection evidence, delivery sign-off signature |
+| Photos or Videos | Check-in walkaround photos (camera), inspection evidence, delivery sign-off signature |
 | Other Financial Info | Invoice and payment amounts, VAT numbers, staff salary |
 | Purchase History | A customer's estimates and invoices |
 | Customer Support | Support tickets |
