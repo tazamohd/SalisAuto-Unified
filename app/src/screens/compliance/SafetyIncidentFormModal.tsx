@@ -7,6 +7,7 @@ import { RepositoryError, useCreate, useUpdate } from '@/data/useCollection'
 import type { SafetyIncidentRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
+import { useRefreshReports } from './shared'
 
 export const SEVERITY_OPTIONS = [
   { value: 'near_miss', label: 'Near Miss' },
@@ -101,6 +102,7 @@ export function SafetyIncidentFormModal({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
+  const refreshReports = useRefreshReports()
   const create = useCreate('safetyIncidents')
   const update = useUpdate('safetyIncidents')
   const editing = Boolean(existingRecord)
@@ -134,6 +136,7 @@ export function SafetyIncidentFormModal({
         if (attributed) throw attributed
         throw cause instanceof RepositoryError ? new Error(cause.message) : cause
       }
+      await refreshReports()
       toast.show({ title: t(editing ? 'Incident updated' : 'Incident reported'), description: values.description.slice(0, 80) })
       onClose()
     },

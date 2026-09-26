@@ -7,6 +7,7 @@ import { RepositoryError, useCreate, useUpdate } from '@/data/useCollection'
 import type { ComplianceObligationRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
+import { useRefreshReports } from './shared'
 
 const CATEGORY_OPTIONS = [
   { value: 'licence', label: 'Licence' },
@@ -84,6 +85,7 @@ export function ObligationFormModal({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
+  const refreshReports = useRefreshReports()
   const create = useCreate('complianceObligations')
   const update = useUpdate('complianceObligations')
   const editing = Boolean(existingRecord)
@@ -115,6 +117,7 @@ export function ObligationFormModal({
         if (attributed) throw attributed
         throw cause instanceof RepositoryError ? new Error(cause.message) : cause
       }
+      await refreshReports()
       toast.show({ title: t(editing ? 'Obligation updated' : 'Obligation recorded'), description: values.title })
       onClose()
     },
