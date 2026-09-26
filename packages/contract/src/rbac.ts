@@ -80,6 +80,20 @@ export const moduleId = z.enum([
   'superadmin',
   'audit',
   'network',
+  /* Compliance registers (BLK-013 wave 2, pack AF). Three modules rather than
+   * one because the three have different audiences, and one module would have
+   * given every one of them all three:
+   *   - `compliance` — the obligations register and waste-disposal records:
+   *     owner and branch manager.
+   *   - `quality` — nonconformities/CAPA and equipment calibration: the same,
+   *     plus `qc`, whose work these are.
+   *   - `safety` — the incident log: the same as `compliance`, plus `hr` to
+   *     *view*, because an injury at work is an HR matter too.
+   * The grants are proposals recorded as D-072 in project-control/DECISIONS.md
+   * for the organization to confirm. No external role holds any of them. */
+  'compliance',
+  'quality',
+  'safety',
 ])
 export type ModuleId = z.infer<typeof moduleId>
 
@@ -171,6 +185,13 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
   'superadmin': { 'owner': 'vcedax', 'superadmin': 'vcedax', 'manager': '', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'audit': { 'owner': 'vx', 'superadmin': 'vx', 'manager': 'vx', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': 'vx', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
   'network': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vcedx', 'advisor': '', 'technician': '', 'qc': '', 'parts': 'vced', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': 'vcedax', 'supplier': 'vce', 'customer': '', 'test': 'vcedax' },
+  /* BLK-013 wave 2, pack AF — see the `moduleId` comment above and D-072.
+   * Manager holds `vce` with no delete and no export, and is narrowed to its
+   * own branch by RLS (`scope: 'branch'`). `superadmin` holds `v`, as it does
+   * on every other tenant module. */
+  'compliance': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'quality': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': 'vce', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
+  'safety': { 'owner': 'vcedax', 'superadmin': 'v', 'manager': 'vce', 'advisor': '', 'technician': '', 'qc': '', 'parts': '', 'accountant': '', 'hr': 'v', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },
 }
 
 export interface RoleMeta {

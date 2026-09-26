@@ -31,6 +31,8 @@ const ALL_MODULES = [
   'approvals', 'kiosk', 'execreports', 'portaltech', 'portalcustomer',
   'portalsupplier', 'portalprocure', 'insurance', 'ai', 'aiadmin', 'admin',
   'departments', 'settings', 'superadmin', 'audit', 'network',
+  /* BLK-013 wave 2, pack AF — the compliance registers (D-072). */
+  'compliance', 'quality', 'safety',
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -44,8 +46,8 @@ describe('RBAC data integrity', () => {
     expect(ROLES).toHaveLength(15)
   })
 
-  it('defines exactly 32 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(32)
+  it('defines exactly 35 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(35)
   })
 
   it('ROLES ids match the expected list', () => {

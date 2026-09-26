@@ -92,6 +92,7 @@ import {
   warehouseZones,
 } from './db/schema'
 import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { COMPLIANCE_WRITERS } from './compliance-writers'
 import type { Principal, Tx } from './db/tenant'
 
 export interface WriteContext {
@@ -747,6 +748,12 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       return { ...input }
     },
   },
+
+  /* The compliance registers (BLK-013 wave 2, pack AF) — obligations,
+   * nonconformities, waste disposals, safety incidents, calibration equipment
+   * and records, and contracts. Each enforces its explicit transition table;
+   * see `compliance-writers.ts`. */
+  ...COMPLIANCE_WRITERS,
 }
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
