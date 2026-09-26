@@ -116,18 +116,26 @@ export async function nextDocumentCode(
 }
 
 /** Locks the org's invoice hash-chain head and returns the previous hash — the
- *  hash_self of the org's last issued invoice, or null for an empty chain.
+ *  hash_self of the org's last chained document, or null for an empty chain —
+ *  and the ICV the document being chained now takes.
  *
- *  `orgId` is the invoice's own org. For every staff scope RLS's WITH CHECK
+ *  `orgId` is the document's own org. For every staff scope RLS's WITH CHECK
  *  pins it to `app_org()` anyway, so it cannot reach another tenant's chain;
  *  it matters only for the platform scope, where a superadmin issuing another
  *  org's invoice must extend *that* org's chain, not their own.
  *
  *  `chain_hash` is not in the SET list, so RETURNING yields the head as it was
- *  before this statement. The upsert's row lock is held to commit: a
- *  concurrent issuer in the same org waits here, then reads the hash this
- *  transaction wrote — which is what makes the chain linear. */
-export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | null> {
+ *  before this statement, while `last_value` comes back already incremented:
+ *  it is the chain's length including this document, which is exactly ZATCA's
+ *  invoice counter value (KSA-16) for it. The upsert's row lock is held to
+ *  commit: a concurrent issuer in the same org waits here, then reads the
+ *  hash and count this transaction wrote — which is what makes the chain
+ *  linear and the ICVs gapless (a rollback returns both).
+ *
+ *  Phase 2 (`drizzle/0035`) chains credit notes through the same head for an
+ *  onboarded org; the lock order stays document row(s) → INV-CHAIN →
+ *  chart_of_accounts → JE sequence. */
+export async function lockChain(tx: Tx, orgId: string): Promise<{ previousHash: string | null; icv: number }> {
   const [row] = await tx
     .insert(documentSequences)
     .values({ orgId, docType: INVOICE_CHAIN, period: 0, lastValue: 1, chainHash: null })
@@ -135,9 +143,14 @@ export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | 
       target: [documentSequences.orgId, documentSequences.docType, documentSequences.period],
       set: { lastValue: sql`${documentSequences.lastValue} + 1`, updatedAt: sql`now()` },
     })
-    .returning({ hash: documentSequences.chainHash })
+    .returning({ hash: documentSequences.chainHash, icv: documentSequences.lastValue })
   if (!row) throw new Error('document_sequences: the invoice chain head could not be locked')
-  return row.hash ?? null
+  return { previousHash: row.hash ?? null, icv: Number(row.icv) }
+}
+
+/** `lockChain`, for a caller that needs only the previous hash. */
+export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | null> {
+  return (await lockChain(tx, orgId)).previousHash
 }
 
 /** Moves the org's chain head to `hash`. Must follow `lockInvoiceChain` in the

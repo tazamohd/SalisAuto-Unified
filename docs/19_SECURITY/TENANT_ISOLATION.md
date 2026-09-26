@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**86 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 84 tenant-scoped tables, **0 lack a policy**.
+**88 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 86 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -151,6 +151,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `credit_note_refunds` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 | `p_platform` | `login_throttle` | PERMISSIVE | ALL | `app_scope() = 'platform'` |
 | `r_self` | `login_throttle` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `zatca_egs_units` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `zatca_egs_units` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `zatca_submissions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `zatca_submissions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -203,6 +207,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `credit_notes_bump_version` | `credit_notes` | `bump_version` | `server/drizzle/0032_credit_notes.sql` |
 | `credit_note_lines_bump_version` | `credit_note_lines` | `bump_version` | `server/drizzle/0032_credit_notes.sql` |
 | `credit_note_refunds_bump_version` | `credit_note_refunds` | `bump_version` | `server/drizzle/0032_credit_notes.sql` |
+| `zatca_egs_units_key_immutable` | `zatca_egs_units` | `zatca_egs_units_key_immutable` | `server/drizzle/0035_zatca_phase2.sql` |
+| `zatca_submissions_guard_update` | `zatca_submissions` | `zatca_submissions_guard` | `server/drizzle/0035_zatca_phase2.sql` |
+| `zatca_submissions_guard_delete` | `zatca_submissions` | `zatca_submissions_guard` | `server/drizzle/0035_zatca_phase2.sql` |
 
 ## Sequence: a request that reads tenant data
 

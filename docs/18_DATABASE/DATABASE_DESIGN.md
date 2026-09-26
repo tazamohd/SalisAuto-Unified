@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 90 tables, 1544 columns, 35 migrations.
+PostgreSQL, accessed through Drizzle ORM. 92 tables, 1609 columns, 36 migrations.
 
 ## Migrations
 
@@ -51,15 +51,16 @@ PostgreSQL, accessed through Drizzle ORM. 90 tables, 1544 columns, 35 migrations
 | `server/drizzle/0032_credit_notes.sql` | — |
 | `server/drizzle/0033_login_throttle.sql` | — |
 | `server/drizzle/0034_org_coa_and_bound_otp.sql` | — |
+| `server/drizzle/0035_zatca_phase2.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 86 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 86 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 88 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 88 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 11 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 86 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 88 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
@@ -68,7 +69,7 @@ PostgreSQL, accessed through Drizzle ORM. 90 tables, 1544 columns, 35 migrations
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **87 of 227** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 140 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **89 of 229** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 140 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -182,3 +183,4 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+| `zatca_submissions` | `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |

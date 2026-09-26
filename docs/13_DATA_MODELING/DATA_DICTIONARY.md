@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-Every column of every table, 1544 in total.
+Every column of every table, 1609 in total.
 
 ## `organizations`
 
@@ -545,7 +545,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `estimate_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `due_date` | date | NOT NULL | — | — | — |
-| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `status` | varchar(20) | NOT NULL | — | 'draft' | — |
 | `subtotal_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
@@ -560,6 +560,16 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `hash_self` | varchar(64) | nullable | — | — | — |
 | `issued_at` | timestamptz | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `hash_scheme` | varchar(8) | nullable | — | — | — |
+| `icv` | bigint | nullable | — | — | — |
+| `zatca_status` | varchar(20) | nullable | — | — | — |
+| `zatca_profile` | varchar(10) | nullable | — | — | — |
+| `zatca_uuid` | varchar(36) | nullable | — | — | — |
+| `signed_xml` | text | nullable | — | — | — |
+| `cleared_xml` | text | nullable | — | — | — |
+| `zatca_messages` | jsonb | nullable | — | — | — |
+| `zatca_settled_at` | timestamptz | nullable | — | — | — |
+| `buyer_address` | jsonb | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -682,6 +692,16 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `hash_prev` | varchar(64) | nullable | — | — | — |
 | `hash_self` | varchar(64) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `qr_code` | text | nullable | — | — | — |
+| `hash_scheme` | varchar(8) | nullable | — | — | — |
+| `icv` | bigint | nullable | — | — | — |
+| `zatca_status` | varchar(20) | nullable | — | — | — |
+| `zatca_profile` | varchar(10) | nullable | — | — | — |
+| `zatca_uuid` | varchar(36) | nullable | — | — | — |
+| `signed_xml` | text | nullable | — | — | — |
+| `cleared_xml` | text | nullable | — | — | — |
+| `zatca_messages` | jsonb | nullable | — | — | — |
+| `zatca_settled_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -2381,3 +2401,66 @@ Per-organization document numbering and the invoice hash-chain head (`drizzle/00
 | `last_value` | bigint | NOT NULL | — | — | — |
 | `chain_hash` | varchar(64) | nullable | — | — | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+## `zatca_egs_units`
+
+An EGS unit — the solution instance ZATCA issued a CSID to. One live unit per org. The private key and the CSID secrets are stored only as sealed ciphertext (`src/zatca/keys.ts`); never select them into a response.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `status` | varchar(20) | NOT NULL | — | — | — |
+| `environment` | varchar(12) | NOT NULL | — | — | — |
+| `common_name` | varchar(200) | NOT NULL | — | — | — |
+| `egs_serial` | varchar(200) | NOT NULL | — | — | — |
+| `invoice_type` | varchar(4) | NOT NULL | — | — | — |
+| `seller_name` | varchar(200) | NOT NULL | — | — | — |
+| `vat_number` | varchar(15) | NOT NULL | — | — | — |
+| `cr_number` | varchar(20) | NOT NULL | — | — | — |
+| `street` | varchar(200) | NOT NULL | — | — | — |
+| `building_number` | varchar(4) | NOT NULL | — | — | — |
+| `district` | varchar(120) | NOT NULL | — | — | — |
+| `city` | varchar(120) | NOT NULL | — | — | — |
+| `postal_code` | varchar(5) | NOT NULL | — | — | — |
+| `additional_number` | varchar(4) | nullable | — | — | — |
+| `private_key_sealed` | text | NOT NULL | — | — | — |
+| `csr` | text | NOT NULL | — | — | — |
+| `compliance_request_id` | varchar(64) | nullable | ref (no constraint) | — | — |
+| `compliance_token` | text | nullable | — | — | — |
+| `compliance_secret_sealed` | text | nullable | — | — | — |
+| `compliance_checks` | jsonb | nullable | — | — | — |
+| `production_token` | text | nullable | — | — | — |
+| `production_secret_sealed` | text | nullable | — | — | — |
+| `certificate` | text | nullable | — | — | — |
+| `certificate_expires_at` | timestamptz | nullable | — | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+
+## `zatca_submissions`
+
+The durable clearance/reporting queue: one row per signed document.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `document_type` | varchar(12) | NOT NULL | — | — | — |
+| `document_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `mode` | varchar(10) | NOT NULL | — | — | — |
+| `status` | varchar(10) | NOT NULL | — | 'pending' | — |
+| `attempts` | integer | NOT NULL | — | 0 | — |
+| `next_attempt_at` | timestamptz | NOT NULL | — | now() | — |
+| `deadline_at` | timestamptz | NOT NULL | — | — | — |
+| `last_http_status` | integer | nullable | — | — | — |
+| `last_error` | text | nullable | — | — | — |
+| `response` | jsonb | nullable | — | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |

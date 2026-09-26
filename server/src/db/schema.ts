@@ -521,7 +521,7 @@ export const invoices = pgTable(
     estimateId: varchar('estimate_id', { length: ULID_LENGTH }),
     vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
     dueDate: date('due_date').notNull(),
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
     subtotalHalalas: money('subtotal_halalas').notNull().default(0),
     taxHalalas: money('tax_halalas').notNull().default(0),
     discountHalalas: money('discount_halalas').notNull().default(0),
@@ -544,6 +544,31 @@ export const invoices = pgTable(
     hashSelf: varchar('hash_self', { length: 64 }),
     issuedAt: timestamp('issued_at', { withTimezone: true }),
     notes: text('notes'),
+    /* ZATCA Phase 2 (`drizzle/0035`). `hashScheme` says which recipe derives
+     * `hashSelf`: 'v1' (the pre-Phase-2 pipe hash, hex) or 'zatca' (the
+     * canonical-XML invoice hash, base64). `icv` is the document's position
+     * in the org's INV-CHAIN. A signed document carries its XML, UUID and
+     * authority status together (CHECK `*_zatca_signed`). */
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    /** The authority's cleared document (standard profile), as returned. */
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
+    /** The buyer's postal address (a standard B2B document requires it). */
+    buyerAddress: jsonb('buyer_address').$type<{
+      street: string
+      buildingNumber: string
+      district: string
+      city: string
+      postalCode: string
+      country?: string
+      additionalNumber?: string | null
+    } | null>(),
   },
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
@@ -638,6 +663,23 @@ export const creditNotes = pgTable(
     hashPrev: varchar('hash_prev', { length: 64 }),
     hashSelf: varchar('hash_self', { length: 64 }),
     notes: text('notes'),
+    /** The Phase-2 QR (tags 1–9), set when the note is signed. */
+    qrCode: text('qr_code'),
+    /* ZATCA Phase 2 (`drizzle/0035`). `hashScheme` says which recipe derives
+     * `hashSelf`: 'v1' (the pre-Phase-2 pipe hash, hex) or 'zatca' (the
+     * canonical-XML invoice hash, base64). `icv` is the document's position
+     * in the org's INV-CHAIN. A signed document carries its XML, UUID and
+     * authority status together (CHECK `*_zatca_signed`). */
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    /** The authority's cleared document (standard profile), as returned. */
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
@@ -2123,6 +2165,73 @@ export const documentSequences = pgTable(
   },
   (t) => ({
     pk: primaryKey({ name: 'document_sequences_pk', columns: [t.orgId, t.docType, t.period] }),
+  }),
+)
+
+/* ------------------------------------------------------------- ZATCA (0035) */
+
+/** An EGS unit — the solution instance ZATCA issued a CSID to. One live unit
+ *  per org. The private key and the CSID secrets are stored only as sealed
+ *  ciphertext (`src/zatca/keys.ts`); never select them into a response. */
+export const zatcaEgsUnits = pgTable('zatca_egs_units', {
+  id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+  orgId: varchar('org_id', { length: ULID_LENGTH })
+    .notNull()
+    .references(() => organizations.id, { onDelete: 'restrict' }),
+  status: varchar('status', { length: 20 }).notNull(),
+  environment: varchar('environment', { length: 12 }).notNull(),
+  commonName: varchar('common_name', { length: 200 }).notNull(),
+  egsSerial: varchar('egs_serial', { length: 200 }).notNull(),
+  invoiceType: varchar('invoice_type', { length: 4 }).notNull(),
+  sellerName: varchar('seller_name', { length: 200 }).notNull(),
+  vatNumber: varchar('vat_number', { length: 15 }).notNull(),
+  crNumber: varchar('cr_number', { length: 20 }).notNull(),
+  street: varchar('street', { length: 200 }).notNull(),
+  buildingNumber: varchar('building_number', { length: 4 }).notNull(),
+  district: varchar('district', { length: 120 }).notNull(),
+  city: varchar('city', { length: 120 }).notNull(),
+  postalCode: varchar('postal_code', { length: 5 }).notNull(),
+  additionalNumber: varchar('additional_number', { length: 4 }),
+  privateKeySealed: text('private_key_sealed').notNull(),
+  csr: text('csr').notNull(),
+  complianceRequestId: varchar('compliance_request_id', { length: 64 }),
+  complianceToken: text('compliance_token'),
+  complianceSecretSealed: text('compliance_secret_sealed'),
+  complianceChecks: jsonb('compliance_checks'),
+  productionToken: text('production_token'),
+  productionSecretSealed: text('production_secret_sealed'),
+  certificate: text('certificate'),
+  certificateExpiresAt: timestamp('certificate_expires_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  createdBy: varchar('created_by', { length: ULID_LENGTH }),
+  updatedBy: varchar('updated_by', { length: ULID_LENGTH }),
+  version: integer('version').notNull().default(1),
+})
+
+/** The durable clearance/reporting queue: one row per signed document. */
+export const zatcaSubmissions = pgTable(
+  'zatca_submissions',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    documentType: varchar('document_type', { length: 12 }).notNull(),
+    documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    mode: varchar('mode', { length: 10 }).notNull(),
+    status: varchar('status', { length: 10 }).notNull().default('pending'),
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    deadlineAt: timestamp('deadline_at', { withTimezone: true }).notNull(),
+    lastHttpStatus: integer('last_http_status'),
+    lastError: text('last_error'),
+    response: jsonb('response'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byDocument: uniqueIndex('zatca_submissions_document_idx').on(t.orgId, t.documentType, t.documentId),
   }),
 )
 

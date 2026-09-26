@@ -17,7 +17,10 @@
     "ops:restore-drill": "tsx scripts/backup-restore-drill.ts",
     "rbac-lab": "tsx scripts/rbac-lab.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "zatca:mock": "tsx scripts/zatca-mock.ts",
+    "zatca:drain": "tsx scripts/zatca-drain.ts",
+    "zatca:sandbox": "tsx scripts/zatca-sandbox.ts"
   },
   "dependencies": {
     "@fastify/cors": "^10.0.1",

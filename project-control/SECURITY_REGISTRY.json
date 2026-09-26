@@ -94,7 +94,9 @@
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "zatca_egs_units",
+      "zatca_submissions"
     ],
     "forcedTables": [
       "ai_agents",
@@ -182,7 +184,9 @@
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "zatca_egs_units",
+      "zatca_submissions"
     ],
     "policies": [
       {
@@ -1228,6 +1232,42 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0033_login_throttle.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "zatca_egs_units",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "zatca_egs_units",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "zatca_submissions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "zatca_submissions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0035_zatca_phase2.sql"
       }
     ],
     "triggers": [
@@ -1513,6 +1553,24 @@
         "table": "credit_note_refunds",
         "function": "bump_version",
         "file": "server/drizzle/0032_credit_notes.sql"
+      },
+      {
+        "name": "zatca_egs_units_key_immutable",
+        "table": "zatca_egs_units",
+        "function": "zatca_egs_units_key_immutable",
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_submissions_guard_update",
+        "table": "zatca_submissions",
+        "function": "zatca_submissions_guard",
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_submissions_guard_delete",
+        "table": "zatca_submissions",
+        "function": "zatca_submissions_guard",
+        "file": "server/drizzle/0035_zatca_phase2.sql"
       }
     ],
     "contextFunctions": [
@@ -1522,9 +1580,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 84,
-      "rlsEnabled": 86,
-      "forced": 86,
+      "tenantScopedTables": 86,
+      "rlsEnabled": 88,
+      "forced": 88,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1563,7 +1621,8 @@
       "server/drizzle/0031_ledger_invariants.sql",
       "server/drizzle/0032_credit_notes.sql",
       "server/drizzle/0033_login_throttle.sql",
-      "server/drizzle/0034_org_coa_and_bound_otp.sql"
+      "server/drizzle/0034_org_coa_and_bound_otp.sql",
+      "server/drizzle/0035_zatca_phase2.sql"
     ]
   },
   "authenticationSurface": [

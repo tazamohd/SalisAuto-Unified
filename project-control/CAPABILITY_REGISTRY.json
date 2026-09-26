@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 553,
-    "endpointsTotal": 553
+    "endpointsMapped": 564,
+    "endpointsTotal": 564
   },
   "capabilities": [
     {
@@ -525,7 +525,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 31,
+      "endpointCount": 35,
       "endpoints": [
         "API-GET-CREDIT-NOTES-ID",
         "API-POST-CREDIT-NOTES-ID-CANCEL",
@@ -557,7 +557,11 @@
         "API-POST-RECEIPTS",
         "API-RECEIPTS-GETID",
         "API-GET-RECEIPTS-ID-HISTORY",
-        "API-RECEIPTS-GETEXPORT"
+        "API-RECEIPTS-GETEXPORT",
+        "API-GET-ZATCA-DOCUMENTS-TYPE-ID",
+        "API-POST-ZATCA-INVOICES-ID-CANCEL",
+        "API-GET-ZATCA-SUBMISSIONS",
+        "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
       "screenCount": 6,
       "screens": [
@@ -996,14 +1000,15 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 6,
+      "endpointCount": 7,
       "endpoints": [
         "API-GET-APPROVALS",
         "API-APPROVALLINES-GET-LIST",
         "API-APPROVALLINES-GETID",
         "API-GET-APPROVALS-LINES-ID-HISTORY",
         "API-APPROVALLINES-GETEXPORT",
-        "API-GET-AUDIT-LOG"
+        "API-GET-AUDIT-LOG",
+        "API-GET-ZATCA-CHAIN-VERIFY"
       ],
       "screenCount": 2,
       "screens": [
@@ -1160,7 +1165,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 81,
+      "endpointCount": 87,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1241,6 +1246,12 @@
         "API-GET-SECURITY-SUMMARY",
         "API-GET-SUBSCRIPTION",
         "API-POST-SUBSCRIPTION-REQUESTS",
+        "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",
+        "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID",
+        "API-POST-ZATCA-ONBOARDING-CSR",
+        "API-POST-ZATCA-ONBOARDING-PRODUCTION-CSID",
+        "API-POST-ZATCA-ONBOARDING-REVOKE",
+        "API-GET-ZATCA-STATUS",
         "API-GET-HEALTH",
         "API-GET-READY"
       ],

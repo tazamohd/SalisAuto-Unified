@@ -237,7 +237,7 @@
         "A cancelled invoice cannot take a payment.",
         "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "A payment must be greater than zero."
+        "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"

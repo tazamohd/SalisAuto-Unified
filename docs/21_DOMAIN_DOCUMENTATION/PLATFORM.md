@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 87 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -147,6 +147,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
 | POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | explicit | — | 1 |
+| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | explicit | — | **0** |
+| GET | `/api/v1/zatca/status` | admin:v | explicit | — | 1 |
 | GET | `/health` | — | explicit | — | 3 |
 | GET | `/ready` | — | explicit | — | 1 |
 
@@ -201,7 +207,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **59 of 87 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

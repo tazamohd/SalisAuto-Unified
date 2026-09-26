@@ -13,6 +13,7 @@
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
 import * as s from './db/schema'
+import { zatcaShareable as zatcaQrVisible } from './zatca/share'
 import {
   count,
   dateGB,
@@ -498,7 +499,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       balanceHalalas:
         count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
       issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
-      qrCode: row.qrCode,
+      /* ZATCA Phase 2: a standard invoice is not shareable until cleared, so
+       * its QR is withheld while it is pending clearance or was rejected. */
+      qrCode: zatcaQrVisible(row) ? row.qrCode : null,
+      zatcaStatus: row.zatcaStatus ?? null,
+      zatcaProfile: row.zatcaProfile ?? null,
+      zatcaUuid: row.zatcaUuid ?? null,
+      icv: row.icv ?? null,
       jobCardId: row.jobCardId ?? null,
       /* The estimate this was raised from (DF-007), so a screen can walk the
        * chain back without a second lookup. */
