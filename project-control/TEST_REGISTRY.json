@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 269,
-    "cases": 2728,
+    "suites": 290,
+    "cases": 2848,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
-      "INVENTORY_INTEGRITY": 199,
-      "FINANCIAL_INTEGRITY": 195,
+      "INVENTORY_INTEGRITY": 237,
+      "FINANCIAL_INTEGRITY": 219,
       "SECURITY": 229,
-      "UNIT_OR_API": 1598,
+      "UNIT_OR_API": 1656,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -6334,6 +6334,44 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-AUTH-INVITE-LIFECYCLE-TEST-TS",
+      "file": "server/tests/auth-invite-lifecycle.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "a staff invitation, end to end",
+        "customer portal access",
+        "sign-in adapters this build does not have"
+      ],
+      "cases": [
+        "previews only what the invitee needs, and a tampered link is nothing",
+        "produces an account whose sessions can be revoked one at a time",
+        "is refused for another tenant's customer (404) and for a role without customer edit (403)",
+        "binds the accepted account to exactly that customer",
+        "refuses social sign-in with 503 for any provider, and mints no token"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [
+        "/api/v1/admin/staff",
+        "/api/v1/auth/invite/:token",
+        "/api/v1/auth/invite/:token/accept",
+        "/api/v1/auth/login",
+        "/api/v1/auth/sessions",
+        "/api/v1/auth/sessions/:id",
+        "/api/v1/auth/refresh",
+        "/api/v1/customers",
+        "/api/v1/customers/:id/portal-access",
+        "/api/v1/auth/social/:provider"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
       "file": "server/tests/auth-test-account.test.ts",
       "kind": "UNIT_OR_API",
@@ -6564,6 +6602,30 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-BANK-MATCH-RECEIPT-REGRESSION-TEST-TS",
+      "file": "server/tests/bank-match-receipt-regression.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /bank-statements/:id/match with a receipt reference"
+      ],
+      "cases": [
+        "refuses a receipt id that names no receipt (404) and leaves the line unmatched",
+        "refuses another tenant's receipt (404, not a silent cross-tenant link)",
+        "still reconciles to one of this tenant's own receipts"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/api/v1/bank-statements",
+        "/api/v1/bank-statements/:id",
+        "/api/v1/bank-statements/:id/match",
+        "/api/v1/receipts"
+      ],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
       "file": "server/tests/canned-jobs.test.ts",
       "kind": "UNIT_OR_API",
@@ -6596,6 +6658,293 @@
         "manager",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-CRM-BULK-TEST-TS",
+      "file": "server/tests/collections-crm-bulk.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the CRM collections honour the generic collection contract",
+        "CRM segments (read-only)"
+      ],
+      "cases": [
+        "reads one segment; another tenant 404s; a role without CRM is 403",
+        "exports segments to manager (export grant) and not to advisor"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/api/v1/vehicles",
+        "/api/v1/vehicles/:id",
+        "/api/v1/vehicles/bulk-update",
+        "/api/v1/vehicles/bulk-delete",
+        "/api/v1/vehicles/export",
+        "/api/v1/crm/campaigns",
+        "/api/v1/crm/campaigns/:id",
+        "/api/v1/crm/campaigns/bulk-update",
+        "/api/v1/crm/campaigns/bulk-delete",
+        "/api/v1/crm/campaigns/export",
+        "/api/v1/crm/leads",
+        "/api/v1/crm/leads/:id",
+        "/api/v1/crm/leads/bulk-update",
+        "/api/v1/crm/leads/bulk-delete",
+        "/api/v1/crm/leads/export",
+        "/api/v1/crm/opportunities",
+        "/api/v1/crm/opportunities/:id",
+        "/api/v1/crm/opportunities/bulk-update",
+        "/api/v1/crm/opportunities/bulk-delete",
+        "/api/v1/crm/opportunities/export",
+        "/api/v1/crm/tasks",
+        "/api/v1/crm/tasks/:id",
+        "/api/v1/crm/tasks/bulk-update",
+        "/api/v1/crm/tasks/bulk-delete",
+        "/api/v1/crm/tasks/export",
+        "/api/v1/customer-feedback",
+        "/api/v1/customer-feedback/:id",
+        "/api/v1/customer-feedback/bulk-update",
+        "/api/v1/customer-feedback/bulk-delete",
+        "/api/v1/customer-feedback/export",
+        "/api/v1/crm/segments",
+        "/api/v1/crm/segments/:id",
+        "/api/v1/crm/segments/export"
+      ],
+      "touchesRoles": [
+        "manager",
+        "frontdesk",
+        "parts",
+        "advisor",
+        "callcenter",
+        "technician",
+        "owner",
+        "accountant",
+        "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-FRONTOFFICE-BULK-TEST-TS",
+      "file": "server/tests/collections-frontoffice-bulk.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the front-office collections honour the generic collection contract"
+      ],
+      "cases": [],
+      "caseCount": 0,
+      "touchesPaths": [
+        "/api/v1/appointments",
+        "/api/v1/appointments/:id",
+        "/api/v1/appointments/bulk-update",
+        "/api/v1/appointments/bulk-delete",
+        "/api/v1/appointments/export",
+        "/api/v1/customers",
+        "/api/v1/customers/:id",
+        "/api/v1/customers/bulk-update",
+        "/api/v1/customers/bulk-delete",
+        "/api/v1/customers/export",
+        "/api/v1/fleets",
+        "/api/v1/fleets/:id",
+        "/api/v1/fleets/bulk-update",
+        "/api/v1/fleets/bulk-delete",
+        "/api/v1/fleets/export",
+        "/api/v1/jobs",
+        "/api/v1/jobs/:id",
+        "/api/v1/jobs/bulk-update",
+        "/api/v1/jobs/bulk-delete",
+        "/api/v1/jobs/export",
+        "/api/v1/notifications",
+        "/api/v1/notifications/:id",
+        "/api/v1/notifications/bulk-update",
+        "/api/v1/notifications/bulk-delete",
+        "/api/v1/notifications/export",
+        "/api/v1/saved-reports",
+        "/api/v1/saved-reports/:id",
+        "/api/v1/saved-reports/bulk-update",
+        "/api/v1/saved-reports/bulk-delete",
+        "/api/v1/saved-reports/export",
+        "/api/v1/equipment-warranties",
+        "/api/v1/equipment-warranties/:id",
+        "/api/v1/equipment-warranties/bulk-update",
+        "/api/v1/equipment-warranties/bulk-delete",
+        "/api/v1/equipment-warranties/export"
+      ],
+      "touchesRoles": [
+        "manager",
+        "frontdesk",
+        "technician",
+        "callcenter",
+        "accountant",
+        "owner",
+        "advisor",
+        "parts",
+        "supplier",
+        "customer",
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-HR-BULK-TEST-TS",
+      "file": "server/tests/collections-hr-bulk.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the people collections honour the generic collection contract",
+        "employee pay stays out of reach of the roles the salary rule hides it from"
+      ],
+      "cases": [
+        "a bulk update by hr leaves salaryHalalas untouched, and cannot be used to set it by a role without edit"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [
+        "/api/v1/employees",
+        "/api/v1/employees/:id",
+        "/api/v1/employees/bulk-update",
+        "/api/v1/employees/bulk-delete",
+        "/api/v1/employees/export",
+        "/api/v1/timesheets",
+        "/api/v1/timesheets/:id",
+        "/api/v1/timesheets/bulk-update",
+        "/api/v1/timesheets/bulk-delete",
+        "/api/v1/timesheets/export",
+        "/api/v1/leave-requests",
+        "/api/v1/leave-requests/:id",
+        "/api/v1/leave-requests/bulk-update",
+        "/api/v1/leave-requests/bulk-delete",
+        "/api/v1/leave-requests/export",
+        "/api/v1/training/courses",
+        "/api/v1/training/courses/:id",
+        "/api/v1/training/courses/bulk-update",
+        "/api/v1/training/courses/bulk-delete",
+        "/api/v1/training/courses/export",
+        "/api/v1/training/enrolments",
+        "/api/v1/training/enrolments/:id",
+        "/api/v1/training/enrolments/bulk-update",
+        "/api/v1/training/enrolments/bulk-delete",
+        "/api/v1/training/enrolments/export",
+        "/api/v1/admin/departments",
+        "/api/v1/admin/departments/:id",
+        "/api/v1/admin/departments/bulk-update",
+        "/api/v1/admin/departments/bulk-delete",
+        "/api/v1/admin/departments/export"
+      ],
+      "touchesRoles": [
+        "hr",
+        "superadmin",
+        "manager",
+        "accountant",
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-READS-OFFICE-TEST-TS",
+      "file": "server/tests/collections-reads-office.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the read-only office collections honour the read contract",
+        "a canned job read back"
+      ],
+      "cases": [
+        "carries its lines, priced as created"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [
+        "/api/v1/canned-jobs",
+        "/api/v1/accounting/coa",
+        "/api/v1/accounting/coa/:id",
+        "/api/v1/accounting/coa/export",
+        "/api/v1/accounting/expenses",
+        "/api/v1/accounting/expenses/:id",
+        "/api/v1/accounting/expenses/export",
+        "/api/v1/accounting/journal-entries",
+        "/api/v1/accounting/journal-entries/:id",
+        "/api/v1/accounting/journal-entries/export",
+        "/api/v1/ai/agents",
+        "/api/v1/ai/agents/:id",
+        "/api/v1/ai/agents/export",
+        "/api/v1/ai/conversations",
+        "/api/v1/ai/conversations/:id",
+        "/api/v1/ai/conversations/export",
+        "/api/v1/approvals/lines",
+        "/api/v1/approvals/lines/:id",
+        "/api/v1/approvals/lines/export",
+        "/api/v1/branches",
+        "/api/v1/branches/:id",
+        "/api/v1/branches/export",
+        "/api/v1/integrations",
+        "/api/v1/integrations/:id",
+        "/api/v1/integrations/export",
+        "/api/v1/integrations/oem-tools",
+        "/api/v1/integrations/oem-tools/:id",
+        "/api/v1/integrations/oem-tools/export",
+        "/api/v1/canned-jobs/:id",
+        "/api/v1/canned-jobs/export",
+        "/api/v1/canned-jobs/:id/lines"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "hr",
+        "superadmin",
+        "advisor",
+        "manager",
+        "technician",
+        "supplier"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-COLLECTIONS-READS-WORKSHOP-TEST-TS",
+      "file": "server/tests/collections-reads-workshop.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the read-only workshop collections honour the read contract",
+        "a device's readings"
+      ],
+      "cases": [
+        "are exactly the readings recorded against that device, and 404 to another tenant"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [
+        "/api/v1/diagnostics/devices",
+        "/api/v1/diagnostics/devices/:id",
+        "/api/v1/diagnostics/devices/export",
+        "/api/v1/diagnostics/readings",
+        "/api/v1/diagnostics/readings/:id",
+        "/api/v1/diagnostics/readings/export",
+        "/api/v1/diagnostics/stages",
+        "/api/v1/diagnostics/stages/:id",
+        "/api/v1/diagnostics/stages/export",
+        "/api/v1/diagnostics/findings",
+        "/api/v1/diagnostics/findings/:id",
+        "/api/v1/diagnostics/findings/export",
+        "/api/v1/diagnostics/parts",
+        "/api/v1/diagnostics/parts/:id",
+        "/api/v1/diagnostics/parts/export",
+        "/api/v1/diagnostics/labour",
+        "/api/v1/diagnostics/labour/:id",
+        "/api/v1/diagnostics/labour/export",
+        "/api/v1/diagnostics/copies",
+        "/api/v1/diagnostics/copies/:id",
+        "/api/v1/diagnostics/copies/export",
+        "/api/v1/kb/dtc",
+        "/api/v1/kb/dtc/:id",
+        "/api/v1/kb/dtc/export",
+        "/api/v1/kb/procedures",
+        "/api/v1/kb/procedures/:id",
+        "/api/v1/kb/procedures/export",
+        "/api/v1/services",
+        "/api/v1/services/:id",
+        "/api/v1/services/export",
+        "/api/v1/technicians",
+        "/api/v1/technicians/:id",
+        "/api/v1/technicians/export",
+        "/api/v1/diagnostics/devices/:id/readings"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "hr",
+        "accountant"
       ]
     },
     {
@@ -6652,6 +7001,52 @@
         "/api/v1/kb/procedures"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CRM-ACTIONS-AND-ADAPTER-REFUSALS-TEST-TS",
+      "file": "server/tests/crm-actions-and-adapter-refusals.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /crm/leads/:id/convert",
+        "POST /fleets/:id/renew",
+        "unconfigured adapters refuse honestly and write nothing"
+      ],
+      "cases": [
+        "carries the lead value into one opportunity, idempotently",
+        "writes the new term and value, and refuses a view-only role and another tenant",
+        "campaign dispatch: 503, and the campaign is still a draft",
+        "OBD rescan and clear-codes: 503, and the device and its readings are unchanged",
+        "customer-approval OTP: 503, no audit row claims a code was sent, no signature"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [
+        "/api/v1/crm/leads",
+        "/api/v1/crm/leads/:id/convert",
+        "/api/v1/crm/leads/:id",
+        "/api/v1/fleets",
+        "/api/v1/fleets/:id/renew",
+        "/api/v1/crm/campaigns",
+        "/api/v1/crm/campaigns/:id/send",
+        "/api/v1/crm/campaigns/:id",
+        "/api/v1/diagnostics/devices",
+        "/api/v1/diagnostics/devices/:id/readings",
+        "/api/v1/diagnostics/devices/:id/rescan",
+        "/api/v1/diagnostics/devices/:id/clear-codes",
+        "/api/v1/diagnostics/devices/:id",
+        "/api/v1/customers",
+        "/api/v1/estimates",
+        "/api/v1/estimates/:id/request-approval-otp",
+        "/api/v1/estimates/:id"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "frontdesk",
+        "owner",
+        "manager",
+        "technician",
+        "parts"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-CRM-CAMPAIGNS-TEST-TS",
@@ -6753,6 +7148,32 @@
         "technician",
         "manager",
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-FLEET-LINK-REGRESSION-TEST-TS",
+      "file": "server/tests/customer-fleet-link-regression.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "editing a fleet customer"
+      ],
+      "cases": [
+        "keeps the fleet link through a PATCH that does not name it",
+        "keeps the fleet link through a bulk update",
+        "still moves the customer when the patch names another fleet",
+        "still creates an individual customer with no fleet"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [
+        "/api/v1/fleets",
+        "/api/v1/customers",
+        "/api/v1/customers/:id",
+        "/api/v1/customers/bulk-update"
+      ],
+      "touchesRoles": [
+        "manager",
+        "frontdesk"
       ]
     },
     {
@@ -7115,6 +7536,50 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ESTIMATE-LIFECYCLE-TEST-TS",
+      "file": "server/tests/estimate-lifecycle.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "estimate edits",
+        "approve → invoice",
+        "declined work",
+        "estimate exports"
+      ],
+      "cases": [
+        "re-sums totals from replacement lines and keeps the lines readable",
+        "will not approve or reject through an edit: those are decisions with their own route",
+        "refuses another tenant (404) and a role without edit (403)",
+        "invoices an approved estimate once, carrying its totals exactly",
+        "records the declined line at its value and reads it back",
+        "moves follow-ups in bulk, stamping resolution only for a resolving status",
+        "bulk-deletes declined jobs for owner; manager (no delete) is refused",
+        "serve CSV to accountant (export grant), not to advisor"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/approve",
+        "/api/v1/estimates",
+        "/api/v1/estimates/:id",
+        "/api/v1/estimates/:id/lines",
+        "/api/v1/estimates/:id/invoice",
+        "/api/v1/estimates/:id/approve",
+        "/api/v1/estimates/:id/history",
+        "/api/v1/declined-jobs/:id",
+        "/api/v1/declined-jobs/bulk-update",
+        "/api/v1/declined-jobs/bulk-delete",
+        "/api/v1/estimates/export",
+        "/api/v1/declined-jobs/export"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "accountant",
+        "owner",
+        "technician",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
       "file": "server/tests/estimate-money.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -7136,6 +7601,30 @@
       "touchesRoles": [
         "manager",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-STATUS-PATCH-REGRESSION-TEST-TS",
+      "file": "server/tests/estimate-status-patch-regression.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "PATCH /estimates/:id and the decision statuses"
+      ],
+      "cases": [
+        "refuses status approved from an editor, and the estimate cannot then be invoiced",
+        "refuses status rejected from an editor",
+        "still moves the non-decision states by edit"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/api/v1/estimates",
+        "/api/v1/estimates/:id",
+        "/api/v1/estimates/:id/invoice"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "accountant"
       ]
     },
     {
@@ -7172,6 +7661,72 @@
         "parts",
         "technician",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-FINANCE-LEDGERS-TEST-TS",
+      "file": "server/tests/finance-ledgers.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "payroll runs and lines",
+        "bank reconciliation",
+        "insurance claims and loans"
+      ],
+      "cases": [
+        "reads a run and a line by id, with the net computed server-side",
+        "bulk-updates draft lines and recomputes each net from its own figures",
+        "freezes a posted run against bulk edits of the run and its lines",
+        "bulk-updates the period of draft runs",
+        "bulk-deletes draft runs and lines; manager (view + export) may not",
+        "exports runs and lines to hr and manager, not to advisor",
+        "matches a line to a receipt once; a replay is a no-op",
+        "refuses owner (view + approve, no edit) and another tenant",
+        "exports statements to accountant; advisor has no accounting access",
+        "reads a policy and settles an approved claim exactly once",
+        "reads a loan contract and one of its repayments; another tenant gets 404",
+        "exports all four insurance collections to accountant and none to advisor"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/api/v1/employees",
+        "/api/v1/payroll/runs",
+        "/api/v1/payroll/lines",
+        "/api/v1/payroll/runs/:id",
+        "/api/v1/payroll/lines/:id",
+        "/api/v1/payroll/lines/bulk-update",
+        "/api/v1/payroll/runs/:id/post",
+        "/api/v1/payroll/runs/bulk-update",
+        "/api/v1/payroll/lines/bulk-delete",
+        "/api/v1/payroll/runs/bulk-delete",
+        "/api/v1/payroll/runs/export",
+        "/api/v1/payroll/lines/export",
+        "/api/v1/bank-statements",
+        "/api/v1/receipts",
+        "/api/v1/bank-statements/:id/match",
+        "/api/v1/bank-statements/:id",
+        "/api/v1/bank-statements/export",
+        "/api/v1/insurance-policies",
+        "/api/v1/insurance-policies/:id",
+        "/api/v1/insurance-claims",
+        "/api/v1/insurance-claims/:id/pay",
+        "/api/v1/insurance-claims/:id/approve",
+        "/api/v1/insurance-claims/:id",
+        "/api/v1/loan-contracts",
+        "/api/v1/loan-contracts/:id",
+        "/api/v1/loan-repayments",
+        "/api/v1/loan-repayments/:id",
+        "/api/v1/insurance-policies/export",
+        "/api/v1/insurance-claims/export",
+        "/api/v1/loan-contracts/export",
+        "/api/v1/loan-repayments/export"
+      ],
+      "touchesRoles": [
+        "hr",
+        "owner",
+        "advisor",
+        "manager",
+        "accountant"
       ]
     },
     {
@@ -7430,6 +7985,111 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-INVENTORY-STOCK-WRITES-TEST-TS",
+      "file": "server/tests/inventory-stock-writes.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "PATCH /inventory/:id",
+        "the movement ledger",
+        "POST /inventory/bulk-update",
+        "deleting parts",
+        "GET /inventory/export",
+        "warehouse zones"
+      ],
+      "cases": [
+        "edits price and name but can never write the on-hand quantity",
+        "answers 409 to a stale If-Match version and keeps the newer write",
+        "refuses advisor (view only) with 403 and another tenant with 404",
+        "refuses a bay that is not one of this tenant\\'s zones (404)",
+        "books a receipt and a consumption and lists both, oldest first",
+        "refuses a movement from a role without inventory edit, and on a foreign part",
+        "reserves against available stock and releases it again",
+        "reprices several parts and never touches their stock",
+        "is all-or-nothing: a foreign id 404s the batch and the first part keeps its price",
+        "refuses advisor (403) and a malformed body (400)",
+        "bulk-deletes softly: the parts leave the list and their ledger closes",
+        "deletes one part (204); a second delete and another tenant are 404",
+        "serves this tenant\\'s parts as CSV to a role with export, not to view-only",
+        "reads one zone by code; a foreign zone is 404",
+        "bulk-moves zones into maintenance, stamping when, and back out again",
+        "bulk-deletes zones for a role with delete and refuses advisor",
+        "exports zones to a role with export, one line per zone, and refuses view-only"
+      ],
+      "caseCount": 17,
+      "touchesPaths": [
+        "/api/v1/inventory",
+        "/api/v1/inventory/:id",
+        "/api/v1/warehouse-zones",
+        "/api/v1/inventory/:id/movement",
+        "/api/v1/inventory/:id/movements",
+        "/api/v1/inventory/:id/reservation",
+        "/api/v1/inventory/bulk-update",
+        "/api/v1/inventory/bulk-delete",
+        "/api/v1/inventory/export",
+        "/api/v1/warehouse-zones/:id",
+        "/api/v1/warehouse-zones/bulk-update",
+        "/api/v1/warehouse-zones/bulk-delete",
+        "/api/v1/warehouse-zones/export"
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "advisor",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-INVOICE-PAYMENT-FLOW-TEST-TS",
+      "file": "server/tests/invoice-payment-flow.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "draft → issued → partially paid → paid",
+        "issuing is bounded by the issuer\\'s ceiling",
+        "finance exports"
+      ],
+      "cases": [
+        "creates a draft whose totals the server computes (VAT on the discounted net)",
+        "serves the lines nested under the invoice and as their own collection",
+        "filters the invoice-lines collection to exactly this invoice\\'s lines",
+        "issues once: captures the seller VAT number and freezes the invoice",
+        "takes a partial payment once, even when the request is replayed",
+        "refuses a payment above the balance (422) and books nothing",
+        "settles the balance exactly, and the payments sum to the total",
+        "raised one cleared receipt per payment, readable by code",
+        "refuses every read to another tenant with 404, never 403",
+        "refuses a role without the module with 403",
+        "refuses a manager above SAR 50,000 and leaves the invoice a draft",
+        "serve CSV to accountant and refuse advisor (create without export)"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/api/v1/invoices",
+        "/api/v1/invoices/:id",
+        "/api/v1/invoices/:id/lines",
+        "/api/v1/invoice-lines/:id",
+        "/api/v1/invoice-lines",
+        "/api/v1/invoices/:id/issue",
+        "/api/v1/invoices/:id/payments",
+        "/api/v1/payments/:id",
+        "/api/v1/receipts",
+        "/api/v1/receipts/:id",
+        "/api/v1/invoices/export",
+        "/api/v1/invoice-lines/export",
+        "/api/v1/payments/export",
+        "/api/v1/receipts/export"
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "technician",
+        "callcenter",
+        "manager",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ISOLATION-TEST-TS",
       "file": "server/tests/isolation.test.ts",
       "kind": "SECURITY",
@@ -7484,6 +8144,91 @@
         "procurement",
         "supplier",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOB-CREATE-STAGE-REGRESSION-TEST-TS",
+      "file": "server/tests/job-create-stage-regression.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /jobs and the stage machine"
+      ],
+      "cases": [
+        "refuses a job created past checkin, for any role",
+        "creates at checkin / pending, stated or not, and moves on only by transition"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/api/v1/jobs",
+        "/api/v1/jobs/:id/transition"
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "owner",
+        "qc",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOBCARD-EVIDENCE-TEST-TS",
+      "file": "server/tests/jobcard-evidence.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "inspection findings",
+        "inspection media",
+        "delivery sign-off",
+        "job card actions"
+      ],
+      "cases": [
+        "reads, bulk-escalates and bulk-removes findings; advisor edits but cannot delete",
+        "builds the health-check report from the live findings only",
+        "stores the photo, streams the same bytes back, and takes annotations",
+        "captures one signature per job, streams it back, and edits only the checklist and odometer",
+        "moves a job only along the stage machine and assigns it within the tenant",
+        "turns an appointment into one job card, once",
+        "exports job cards to accountant (view + export) but not to advisor"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/api/v1/jobs",
+        "/api/v1/job-cards/:id/inspection-findings",
+        "/api/v1/inspection-findings/:id",
+        "/api/v1/inspection-findings/bulk-update",
+        "/api/v1/inspection-findings/bulk-delete",
+        "/api/v1/jobs/:id/health-check-report",
+        "/api/v1/inspection-findings/:id/media",
+        "/api/v1/inspection-media/:id",
+        "/api/v1/inspection-media",
+        "/api/v1/inspection-media/:id/file",
+        "/api/v1/inspection-media/bulk-update",
+        "/api/v1/inspection-media/bulk-delete",
+        "/api/v1/job-cards/:id/delivery-signoff",
+        "/api/v1/delivery-signoffs/:id",
+        "/api/v1/delivery-signoffs/:id/signature",
+        "/api/v1/delivery-signoffs/bulk-update",
+        "/api/v1/delivery-signoffs/bulk-delete",
+        "/api/v1/jobs/:id/transition",
+        "/api/v1/technicians",
+        "/api/v1/jobs/:id/assign",
+        "/api/v1/jobs/:id/history",
+        "/api/v1/appointments",
+        "/api/v1/appointments/:id/job-card",
+        "/api/v1/jobs/export",
+        "/api/v1/inspection-findings/export",
+        "/api/v1/inspection-media/export",
+        "/api/v1/delivery-signoffs/export"
+      ],
+      "touchesRoles": [
+        "manager",
+        "technician",
+        "owner",
+        "advisor",
+        "parts",
+        "frontdesk",
+        "qc",
+        "accountant"
       ]
     },
     {
@@ -7664,6 +8409,89 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-PARTS-NETWORK-ACCEPTED-QUOTATION-REGRESSION-TEST-TS",
+      "file": "server/tests/parts-network-accepted-quotation-regression.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "an accepted quotation"
+      ],
+      "cases": [
+        "keeps an accepted quotation accepted: it cannot be moved back out by an edit",
+        "still takes an edit that leaves its status alone"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/api/v1/parts-network/requests",
+        "/api/v1/parts-network/quotations",
+        "/api/v1/parts-network/quotations/:id/accept",
+        "/api/v1/parts-network/quotations/bulk-update",
+        "/api/v1/parts-network/quotations/:id",
+        "/api/v1/parts-network/orders/:id"
+      ],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PARTS-NETWORK-BULK-TEST-TS",
+      "file": "server/tests/parts-network-bulk.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "network orders",
+        "network members and requests in bulk",
+        "network quotations in bulk",
+        "network exports"
+      ],
+      "cases": [
+        "reads one order with its server-computed total",
+        "bulk-reprices orders, each total from its own quantity; a posted total is ignored",
+        "bulk-ships orders, stamping shippedAt from the transition",
+        "bulk-deletes orders for procurement and refuses supplier (no delete grant)",
+        "is atomic across tenants: another tenant's order in the batch 404s it whole",
+        "reads, edits and deletes one request by code; lifecycle stamps are derived",
+        "bulk-suspends members and bulk-deletes them",
+        "refuses a bulk member patch pointing at a foreign supplier",
+        "bulk-closes requests, stamping closedAt, and bulk-deletes them",
+        "bulk-rejects quotations, stamping rejectedAt, and cannot bulk-accept",
+        "accepting prices the order from the quotation and closes the siblings",
+        "serve CSV to procurement and refuse parts (no export grant)"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/api/v1/parts-network/members",
+        "/api/v1/parts-network/requests",
+        "/api/v1/parts-network/quotations",
+        "/api/v1/parts-network/orders",
+        "/api/v1/parts-network/orders/:id",
+        "/api/v1/parts-network/orders/bulk-update",
+        "/api/v1/parts-network/orders/bulk-delete",
+        "/api/v1/parts-network/requests/:id",
+        "/api/v1/parts-network/members/bulk-update",
+        "/api/v1/parts-network/members/bulk-delete",
+        "/api/v1/parts-network/members/:id",
+        "/api/v1/procurement/suppliers",
+        "/api/v1/parts-network/requests/bulk-update",
+        "/api/v1/parts-network/requests/bulk-delete",
+        "/api/v1/parts-network/quotations/bulk-update",
+        "/api/v1/parts-network/quotations/bulk-delete",
+        "/api/v1/parts-network/quotations/:id",
+        "/api/v1/parts-network/quotations/:id/accept",
+        "/api/v1/parts-network/members/export",
+        "/api/v1/parts-network/requests/export",
+        "/api/v1/parts-network/quotations/export",
+        "/api/v1/parts-network/orders/export"
+      ],
+      "touchesRoles": [
+        "procurement",
+        "parts",
+        "owner",
+        "technician",
+        "supplier"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
       "file": "server/tests/parts-network.test.ts",
       "kind": "UNIT_OR_API",
@@ -7724,6 +8552,122 @@
         "procurement",
         "supplier",
         "technician",
+        "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYROLL-POSTED-DELETE-REGRESSION-TEST-TS",
+      "file": "server/tests/payroll-posted-delete-regression.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "deleting from a posted payroll run"
+      ],
+      "cases": [
+        "refuses every delete path with 409 and keeps lines and totals in agreement",
+        "still deletes a draft run and its lines"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [
+        "/api/v1/employees",
+        "/api/v1/payroll/runs",
+        "/api/v1/payroll/lines",
+        "/api/v1/payroll/runs/:id/post",
+        "/api/v1/payroll/lines/:id",
+        "/api/v1/payroll/lines/bulk-delete",
+        "/api/v1/payroll/runs/:id",
+        "/api/v1/payroll/runs/bulk-delete"
+      ],
+      "touchesRoles": [
+        "hr"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROCUREMENT-RECEIVE-REGRESSION-TEST-TS",
+      "file": "server/tests/procurement-receive-regression.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "POST /procurement/purchase-orders/:id/receive with a line named twice"
+      ],
+      "cases": [
+        "counts every entry against the ordered quantity"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [
+        "/api/v1/inventory/:id",
+        "/api/v1/inventory",
+        "/api/v1/procurement/purchase-orders",
+        "/api/v1/procurement/purchase-orders/:id/approve",
+        "/api/v1/procurement/purchase-orders/:id/lines",
+        "/api/v1/procurement/purchase-orders/:id/receive"
+      ],
+      "touchesRoles": [
+        "owner",
+        "procurement"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PROCUREMENT-WRITES-TEST-TS",
+      "file": "server/tests/procurement-writes.test.ts",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "PATCH /procurement/requisitions/:id",
+        "POST /procurement/requisitions/:id/reject",
+        "PATCH /procurement/purchase-orders/:id",
+        "POST /procurement/purchase-orders/:id/receive into stock",
+        "the supplier directory",
+        "procurement exports are gated on export, not view"
+      ],
+      "cases": [
+        "replaces the lines and re-sums the estimated total server-side",
+        "refuses to edit once submitted (409), and leaves the lines alone",
+        "refuses a role without edit (403) and another tenant (404)",
+        "rejects a malformed body with 400",
+        "needs a reason, records it, and makes the requisition unapprovable",
+        "cannot reject an approved requisition (409)",
+        "is an approval act: parts (no approve grant) is 403, another tenant 404",
+        "re-sums subtotal, VAT and total from the new lines",
+        "takes the supplier name from a chosen supplier row",
+        "will not point an order at another tenant's supplier (404)",
+        "refuses to edit an approved order (409)",
+        "refuses parts (403) and another tenant (404)",
+        "books the received quantity onto the shelf once, even when retried",
+        "refuses a receipt without an Idempotency-Key (400) and moves nothing",
+        "reads and edits one supplier by code",
+        "bulk-updates every named supplier in one audited transaction",
+        "rolls the whole bulk update back when one id is another tenant's",
+        "refuses a bulk update that tries to write a server-owned column (400)",
+        "bulk-deletes (soft) and the rows leave the list; parts may not delete",
+        "serves CSV to procurement and refuses parts (view without export)"
+      ],
+      "caseCount": 20,
+      "touchesPaths": [
+        "/api/v1/procurement/requisitions",
+        "/api/v1/procurement/purchase-orders",
+        "/api/v1/procurement/suppliers",
+        "/api/v1/procurement/requisitions/:id",
+        "/api/v1/procurement/requisitions/:id/lines",
+        "/api/v1/procurement/requisitions/:id/submit",
+        "/api/v1/procurement/requisitions/:id/reject",
+        "/api/v1/procurement/requisitions/:id/approve",
+        "/api/v1/procurement/purchase-orders/:id",
+        "/api/v1/procurement/purchase-orders/:id/lines",
+        "/api/v1/procurement/purchase-orders/:id/approve",
+        "/api/v1/inventory",
+        "/api/v1/inventory/:id",
+        "/api/v1/procurement/purchase-orders/:id/receive",
+        "/api/v1/procurement/suppliers/:id",
+        "/api/v1/procurement/suppliers/bulk-update",
+        "/api/v1/procurement/suppliers/bulk-delete",
+        "/api/v1/procurement/suppliers/export",
+        "/api/v1/procurement/requisitions/export",
+        "/api/v1/procurement/purchase-orders/export"
+      ],
+      "touchesRoles": [
+        "procurement",
+        "owner",
         "parts"
       ]
     },

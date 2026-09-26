@@ -46,10 +46,10 @@ _No entity is owned exclusively by this domain._
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/approvals` | approvals:v | explicit | — | 1 |
-| GET | `/api/v1/approvals/lines` | approvals:v | generated | — | **0** |
-| GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | **0** |
+| GET | `/api/v1/approvals/lines` | approvals:v | generated | — | 1 |
+| GET | `/api/v1/approvals/lines/:id` | approvals:v | generated | — | 1 |
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | **0** |
-| GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | **0** |
+| GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | 1 |
 | GET | `/api/v1/audit-log` | audit:v | explicit | — | 1 |
 
 ## Business rules
@@ -74,7 +74,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **4 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 
 ## Evidence
 

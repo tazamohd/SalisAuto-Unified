@@ -14,10 +14,10 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/technicians` | technicians:v | token | `technicians` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/technicians/:id` | technicians:v | token | `technicians` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technicians` | technicians:v | token | `technicians` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technicians/:id` | technicians:v | token | `technicians` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/technicians/export` | technicians:x | token | `technicians` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/technicians/export` | technicians:x | token | `technicians` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
