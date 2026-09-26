@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-09-24 · **9 of 15 criteria met**
+**Sources as of:** 2026-09-25 · **10 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
@@ -25,7 +25,7 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
 | PR-10 | Arabic is verified on every screen | **no** | arabicVerified: 407 of 435 |
-| PR-11 | Tablet layouts are verified | **no** | tabletVerified: 4 of 435 |
+| PR-11 | Tablet layouts are verified | yes | tabletVerified: 435 of 435 |
 | PR-12 | Every endpoint has a test matched to it | **no** | 392 of 545 unmatched by path |
 | PR-13 | No open release blocker | **no** | project-control/BLOCKERS.json |
 | PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 1 of 29 declared |
@@ -33,6 +33,6 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 
 ## What the failing criteria mean together
 
-The product is much further along than a 9-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **0 of 435 screens still read design fixtures**, so a large share of the product has never exchanged a byte with the API under real conditions.
+The product is much further along than a 10-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **0 of 435 screens still read design fixtures**, so a large share of the product has never exchanged a byte with the API under real conditions.
 
 That single fact is why the remaining criteria fail the way they do, and why a release decision should turn on it rather than on the overall count.
