@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 327,
-    "cases": 3200,
+    "cases": 3201,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 238,
-      "UNIT_OR_API": 2029,
+      "UNIT_OR_API": 2030,
       "CONTRACT": 214,
       "DATA_FIDELITY": 15
     }
@@ -6066,8 +6066,8 @@
         "is one of the demo identities, with its own credentials and persona",
         "holds every action on every module — that is what \"do everything\" means",
         "covers the garage roles, the customer portal and the supplier portal alike",
-        "can open every screen the app maps to a module",
-        "sees the whole sidebar — no group is filtered away",
+        "can open every screen the app maps to a module, except the owner-only ones",
+        "sees the whole sidebar but the owner-only items — no group is filtered away",
         "approves without a ceiling, and is not redacted anywhere",
         "stays inside its own organization: scope is `all`, never `platform`",
         "lands on the dashboard after signing in",
@@ -6661,7 +6661,7 @@
         "preserves group ordering from the source nav",
         "never duplicates a nav item within a role",
         "gates the four customer-app screens on portalcustomer, and on nothing wider",
-        "gates both backup screens on superadmin: the owner and the platform operator only",
+        "gates both backup screens to the tenant's own owner only",
         "gates Data Import / Export on admin",
         "maps each screen to the module its endpoints enforce, and gates every role on exactly that grant",
         "keeps the customer portal login out of every one of them",
@@ -7496,18 +7496,20 @@
         "a failed drill is recorded but does not clear the blocker",
         "a passing drill clears it, stamped with the caller as performer rather than a typed name",
         "refuses a performer supplied in the body, a bad outcome, negative figures and a future date",
-        "is readable and recordable by owner and superadmin only",
+        "is readable and recordable by the tenant's own owner only",
+        "refuses the platform scope at the database, not only at the route",
         "never shows another tenant its drills",
         "is append-only: UPDATE, DELETE and TRUNCATE are refused by the database",
         "writes an audit entry for each recorded drill"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touchesPaths": [
         "/backup/drills"
       ],
       "touchesRoles": [
         "owner",
         "superadmin",
+        "test",
         "manager",
         "accountant",
         "advisor",

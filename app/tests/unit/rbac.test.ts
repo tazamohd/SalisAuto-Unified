@@ -22,6 +22,7 @@ import {
   sodCounterpart,
   sodRuleFor,
   sodViolation,
+  SCREEN_ROLES,
 } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
 import { REGISTRY } from '@/data/generated/master-registry'
@@ -141,11 +142,14 @@ describe('canScreen()', () => {
      * than as equality, so the confinement cannot quietly become a way *past*
      * the module gate. */
     for (const [screen, module] of Object.entries(SCREEN_MODULE)) {
+      /* SCREEN_ROLES only ever narrows: a listed role still needs the module. */
+      const only = SCREEN_ROLES[screen]
       for (const role of ROLE_IDS) {
         const allowed = canScreen(screen, role)
         if (allowed) expect(can(module, 'v', role), `${role} on ${screen}`).toBe(true)
         if (roleMeta(role).scope !== 'self') {
-          expect(allowed, `${role} on ${screen}`).toBe(can(module, 'v', role))
+          const expected = can(module, 'v', role) && (!only || only.includes(role))
+          expect(allowed, `${role} on ${screen}`).toBe(expected)
         }
       }
     }
@@ -976,16 +980,19 @@ describe('customer app, backup and import/export screen gates (BLK-013 pack AH1)
     }
   })
 
-  it('gates both backup screens on superadmin: the owner and the platform operator only', () => {
-    /* Restore-drill evidence is the owner's. `superadmin` grants exactly owner,
-     * superadmin and the all-access test account; a branch manager, who held
-     * `settings` and could open Backup before, is now refused. */
+  it("gates both backup screens to the tenant's own owner only", () => {
+    /* Restore-drill evidence is the owner's. The module is `superadmin`, which
+     * the platform operator and the all-access test account also hold, so
+     * SCREEN_ROLES narrows it to `owner`; the server refuses the other two the
+     * same way. A branch manager, who held `settings` and could open Backup
+     * before, stays refused. */
     for (const screen of ['Backup', 'Data-Backup']) {
       expect(SCREEN_MODULE[screen], screen).toBe('superadmin')
       const allowed = ROLES.filter((role) => canScreen(screen, role.id)).map((role) => role.id).sort()
-      expect(allowed, screen).toEqual(['owner', 'superadmin', 'test'])
-      expect(canScreen(screen, 'manager'), screen).toBe(false)
-      expect(canScreen(screen, 'customer'), screen).toBe(false)
+      expect(allowed, screen).toEqual(['owner'])
+      for (const role of ['superadmin', 'test', 'manager', 'customer'] as const) {
+        expect(canScreen(screen, role), `${screen} / ${role}`).toBe(false)
+      }
     }
   })
 

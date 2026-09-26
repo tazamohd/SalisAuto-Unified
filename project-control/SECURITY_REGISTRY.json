@@ -2003,6 +2003,15 @@
         "file": "server/drizzle/0032_customer_app.sql"
       },
       {
+        "name": "r_not_platform",
+        "appliesTo": "backup_drill_results",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'platform'",
+        "purpose": null,
+        "file": "server/drizzle/0032_customer_app.sql"
+      },
+      {
         "name": "r_self",
         "appliesTo": "parts",
         "type": "RESTRICTIVE",

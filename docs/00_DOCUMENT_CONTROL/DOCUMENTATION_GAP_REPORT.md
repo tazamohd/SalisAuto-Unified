@@ -28,7 +28,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Lifecycles with a declared transition table | 2 of 50 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 230 of 435 |
-| Test suites catalogued | 327 containing 3200 cases |
+| Test suites catalogued | 327 containing 3201 cases |
 | Capabilities with no linked test suite | 4 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |

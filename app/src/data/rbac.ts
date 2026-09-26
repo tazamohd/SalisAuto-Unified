@@ -80,6 +80,20 @@ const PORTAL_SURFACE: readonly string[] = [
   'portalprocure',
 ]
 
+/** Screens narrower than any module grant: only these roles may open them,
+ *  on top of the module check. Kept for the rare case where the matrix cannot
+ *  say it — no module is held by exactly one role — and mirrored in
+ *  `scripts/build-registry.mjs` so the registry names the same roles.
+ *
+ *  Backup / Data-Backup: restore-drill results are the tenant's own owner's.
+ *  Their module (`superadmin`) is also held by the platform operator, who spans
+ *  every tenant, and by the all-access `test` account; the server refuses both
+ *  (`routes/backup-drills.ts`, and `r_not_platform` in `drizzle/0032`). */
+export const SCREEN_ROLES: Readonly<Record<string, readonly string[]>> = {
+  Backup: ['owner'],
+  'Data-Backup': ['owner'],
+}
+
 /** May `role` open `screen`? Screens with no module mapping are open by design
  *  — those are the auth, error and design-reference pages in RBAC_UNGATED.
  *
@@ -98,6 +112,8 @@ export function canScreen(screen: string, role: string): boolean {
   const module = SCREEN_MODULE[screen]
   if (!module) return true
   if (!can(module, 'v', role)) return false
+  const only = SCREEN_ROLES[screen]
+  if (only && !only.includes(role)) return false
   return roleMeta(role).scope !== 'self' || PORTAL_SURFACE.includes(module)
 }
 

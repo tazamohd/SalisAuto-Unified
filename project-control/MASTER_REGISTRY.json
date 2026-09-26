@@ -1332,9 +1332,7 @@
       "shell": "AppShell",
       "module": "superadmin",
       "permissions": [
-        "owner:vcedax",
-        "superadmin:vcedax",
-        "test:vcedax"
+        "owner:vcedax"
       ],
       "category": "PRODUCT",
       "domain": "admin",
@@ -28996,9 +28994,7 @@
       "shell": "AppShell",
       "module": "superadmin",
       "permissions": [
-        "owner:vcedax",
-        "superadmin:vcedax",
-        "test:vcedax"
+        "owner:vcedax"
       ],
       "category": "PRODUCT",
       "domain": "featuremap",

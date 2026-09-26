@@ -1209,8 +1209,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 39714,
-      "lines": 366,
+      "bytes": 39810,
+      "lines": 367,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1528,7 +1528,7 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 28681,
+      "bytes": 28687,
       "lines": 373,
       "type": "GENERATED",
       "archived": false,

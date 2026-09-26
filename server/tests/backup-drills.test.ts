@@ -3,14 +3,15 @@
  *  `docs/BACKUP_RESTORE.md` §4: "A drill with no recorded result did not
  *  happen." These pin that the empty state is reported as the release blocker
  *  it is, that a recorded drill is stamped with its real performer, that the
- *  ledger is append-only at the database, and that the read is the owner's and
- *  the platform operator's — nobody else's.
+ *  ledger is append-only at the database, and that the read is the tenant's own
+ *  owner's — nobody else's, the platform operator included.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import type { RoleId } from '@salis/contract'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
+import { withTenant, type Principal } from '../src/db/tenant'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -111,18 +112,50 @@ describe('restore-drill results', () => {
     }
   })
 
-  it('is readable and recordable by owner and superadmin only', async () => {
-    const allowed: RoleId[] = ['owner', 'superadmin']
-    const refused: RoleId[] = ['manager', 'accountant', 'advisor', 'hr', 'technician', 'frontdesk', 'customer']
-    for (const role of allowed) {
-      const bearer = await harness.token(role)
-      expect((await call('GET', '/backup/drills', bearer)).statusCode, role).toBe(200)
-    }
+  it("is readable and recordable by the tenant's own owner only", async () => {
+    const owner = await harness.token('owner')
+    expect((await call('GET', '/backup/drills', owner)).statusCode).toBe(200)
+    /* superadmin (the platform operator) and the all-access test account hold
+     * the module but are not the business's owner. */
+    const refused: RoleId[] = ['superadmin', 'test', 'manager', 'accountant', 'advisor', 'hr', 'technician', 'frontdesk', 'customer']
     for (const role of refused) {
       const bearer = await harness.token(role)
       expect((await call('GET', '/backup/drills', bearer)).statusCode, role).toBe(403)
       expect((await call('POST', '/backup/drills', bearer, DRILL)).statusCode, role).toBe(403)
     }
+  })
+
+  it('refuses the platform scope at the database, not only at the route', async () => {
+    /* Straight through the app role with a platform context, bypassing the
+     * route's owner check: r_not_platform must still return nothing and refuse
+     * an insert, even though p_tenant alone would let platform see every org. */
+    const platform: Principal = {
+      userId: '01JDRILLPLATFORM0000000001',
+      orgId: SEED.orgId,
+      branchId: null,
+      role: 'superadmin',
+      scope: 'platform',
+    }
+    const seen = (await withTenant(harness.handle.db, platform, (tx) =>
+      tx.execute(sql`select count(*)::int as n from backup_drill_results`),
+    )) as unknown as { n: number }[]
+    expect(seen[0]?.n).toBe(0)
+    const ownerView = (await withTenant(
+      harness.handle.db,
+      { userId: OWNER, orgId: SEED.orgId, branchId: null, role: 'owner', scope: 'all' },
+      (tx) => tx.execute(sql`select count(*)::int as n from backup_drill_results`),
+    )) as unknown as { n: number }[]
+    expect(ownerView[0]?.n, 'the owner still sees the recorded drills').toBeGreaterThan(0)
+    const insert = await withTenant(harness.handle.db, platform, (tx) =>
+      tx.execute(sql`insert into backup_drill_results
+        (id, org_id, drilled_at, performed_by, backup_label, restore_target, duration_seconds, rows_verified, outcome)
+        values ('01JDRILLPLATFORMROW0000001', ${SEED.orgId}, now(), ${platform.userId}, 'x', 'y', 1, 1, 'pass')`),
+    ).then(
+      () => null,
+      (error: unknown) => error as { message?: string; cause?: { message?: string } },
+    )
+    expect(insert, 'the platform insert was refused').not.toBeNull()
+    expect(`${insert?.message} ${insert?.cause?.message ?? ''}`).toMatch(/row-level security/)
   })
 
   it('never shows another tenant its drills', async () => {

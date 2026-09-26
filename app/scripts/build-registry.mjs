@@ -1483,6 +1483,9 @@ const EXTERNAL = {
  *  raw grant would name roles that cannot open the screen. */
 const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure']
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
+/** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
+ *  of a module's holders may open. */
+const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'] }
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
@@ -1496,6 +1499,7 @@ const permissionsFor = (screen) => {
     module: mod,
     permissions: Object.entries(grants)
       .filter(([role, actions]) => actions && !(confined && SELF_SCOPED.has(role)))
+      .filter(([role]) => !SCREEN_ROLES[screen] || SCREEN_ROLES[screen].includes(role))
       .map(([role, actions]) => `${role}:${actions}`),
   }
 }
