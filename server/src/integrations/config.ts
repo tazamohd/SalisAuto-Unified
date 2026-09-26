@@ -30,6 +30,14 @@ const schema = z.object({
   MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
   MESSAGING_PROVIDER_URL: z.string().default(''),
   MESSAGING_PROVIDER_TOKEN: z.string().default(''),
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Automated QC vision scoring (`integrations/vision.ts`). Same idiom as
+   *  `OBD_TRANSPORT`: `unconfigured` (default) refuses with 503, `mock` is the
+   *  development/test transport, flags every response `mock: true` and scores
+   *  nothing. No `live` value — no model adapter ships in this repo. */
+  VISION_QC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  VISION_QC_MODEL_URL: z.string().default(''),
+  VISION_QC_MODEL_TOKEN: z.string().default(''),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
@@ -38,6 +46,9 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   obdConfigured: boolean
   /** Same honest-false as `obdConfigured`, for the messaging transport. */
   messagingConfigured: boolean
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Same honest-false as `obdConfigured`, for vision scoring. */
+  visionConfigured: boolean
 }
 
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
@@ -53,5 +64,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,
     messagingConfigured: false,
+    // ── BLK-013 wave 2 · pack AC ──
+    visionConfigured: false,
   }
 }
