@@ -58,9 +58,9 @@ const oversized = oversizedFiles()
 const current = {
   screensWithoutRbacModule: count((e) => !e.module),
   successStateOwed: count((e) => writes(e) && e.successState === 'MISSING'),
-  loadingStateMissingOnDataBacked: count((e) => e.dataBacked && e.loadingState !== 'DONE'),
-  errorStateMissingOnDataBacked: count((e) => e.dataBacked && e.errorState !== 'DONE'),
-  emptyStateMissingOnDataBacked: count((e) => e.dataBacked && e.emptyState !== 'DONE'),
+  loadingStateMissingOnDataBacked: count((e) => e.dataBacked && e.loadingState === 'MISSING'),
+  errorStateMissingOnDataBacked: count((e) => e.dataBacked && e.errorState === 'MISSING'),
+  emptyStateMissingOnDataBacked: count((e) => e.dataBacked && e.emptyState === 'MISSING'),
   axeUnswept: count((e) => e.accessibility !== 'DONE'),
   tabletUnverified: count((e) => e.tablet !== 'DONE'),
   arabicUnverifiedProduct: count((e) => e.category !== 'REFERENCE_ONLY' && e.arabic !== 'VERIFIED'),

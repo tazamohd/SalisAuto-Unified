@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-271 spec files containing 2741 test cases.
+271 spec files containing 2742 test cases.
 
 ## What this document claims, and what it does not
 
@@ -26,7 +26,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | E2E | 34 | 308 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 15 | 203 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 231 | Permission grants, tenant isolation, segregation of duties, session handling |
-| FINANCIAL_INTEGRITY | 12 | 195 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 12 | 196 | Money arithmetic, VAT, invoice and payment consistency |
 | CONTRACT | 3 | 182 | The shared rule functions both sides depend on |
 | ACCESSIBILITY | 2 | 9 | Axe sweeps, ratcheted per route and viewport |
 | DATA_FIDELITY | 2 | 15 | That the seeded data matches what the design bundle carried |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 59 | 712 |
-| app | 167 | 1646 |
+| app | 167 | 1647 |
 | browser | 45 | 383 |
 
 ## Suites
@@ -182,7 +182,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/finance-money.test.ts` | FINANCIAL_INTEGRITY | 17 | — |
 | `app/tests/finance-new-screens.test.tsx` | FINANCIAL_INTEGRITY | 10 | accountant |
 | `app/tests/finance-report-wiring.test.tsx` | FINANCIAL_INTEGRITY | 23 | accountant, owner |
-| `app/tests/finance-screens.test.tsx` | FINANCIAL_INTEGRITY | 37 | accountant, callcenter, technician |
+| `app/tests/finance-screens.test.tsx` | FINANCIAL_INTEGRITY | 38 | accountant, callcenter, technician |
 | `app/tests/finance-transport.test.ts` | FINANCIAL_INTEGRITY | 17 | — |
 | `app/tests/hr-api.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/hr-fixture.test.tsx` | UNIT_OR_API | 7 | hr |

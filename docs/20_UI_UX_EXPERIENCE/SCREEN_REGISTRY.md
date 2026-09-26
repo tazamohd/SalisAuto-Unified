@@ -25,7 +25,7 @@
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
 | Has a loading state | 202 | 435 |
-| Has an error state | 197 | 435 |
+| Has an error state | 198 | 435 |
 | Has an empty state | 266 | 435 |
 | Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
@@ -59,7 +59,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-VEHICLES | 19 | 7 | 7 | 7 | 10 | 19 |
 | CAP-INVENTORY | 15 | 5 | 5 | 5 | 11 | 15 |
 | CAP-PROCUREMENT | 14 | 9 | 9 | 9 | 14 | 14 |
-| CAP-BILLING | 10 | 8 | 8 | 7 | 7 | 10 |
+| CAP-BILLING | 10 | 8 | 8 | 8 | 7 | 10 |
 | CAP-ACCOUNTING | 34 | 24 | 24 | 24 | 27 | 34 |
 | CAP-HR | 21 | 15 | 15 | 15 | 16 | 21 |
 | CAP-CRM | 29 | 16 | 16 | 16 | 21 | 29 |
@@ -67,7 +67,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-GOVERNANCE | 5 | 2 | 2 | 2 | 5 | 5 |
 | CAP-PORTALS | 47 | 28 | 33 | 33 | 46 | 47 |
 | CAP-AI | 26 | 5 | 5 | 5 | 20 | 26 |
-| CAP-PLATFORM | 152 | 32 | 35 | 31 | 48 | 124 |
+| CAP-PLATFORM | 152 | 32 | 36 | 32 | 49 | 124 |
 | CAP-IDENTITY | 0 | 0 | 0 | 0 | 0 | 0 |
 | CAP-WEBSITE | 0 | 0 | 0 | 0 | 0 | 0 |
 | CAP-CUSTOMERAPP | 0 | 0 | 0 | 0 | 0 | 0 |

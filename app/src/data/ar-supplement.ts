@@ -2474,4 +2474,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Scrollable table": "جدول قابل للتمرير",
   "Completed and delivered job cards will appear here.": "ستظهر هنا بطاقات العمل المكتملة والمسلَّمة.",
   "The workshop has not published any bookable services yet.": "لم تنشر الورشة أي خدمات قابلة للحجز بعد.",
+  "Couldn't load customers": "تعذّر تحميل العملاء",
+  "Invoices saved now are not linked to the customer register. Retry before saving to link this one.": "الفواتير المحفوظة الآن لن ترتبط بسجل العملاء. أعد المحاولة قبل الحفظ لربط هذه الفاتورة.",
 }

@@ -16,7 +16,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { PermissionDenied } from '@/components/ui/States'
+import { ErrorState, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -108,7 +108,12 @@ export function InvoiceCreate() {
   const toast = useToast()
   const navigate = useNavigate()
   const { can } = useSession()
-  const { data: customers = [], isLoading: customersLoading } = useCollection('customers')
+  const {
+    data: customers = [],
+    isLoading: customersLoading,
+    isError: customersFailed,
+    refetch: refetchCustomers,
+  } = useCollection('customers')
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
   const [issuing, setIssuing] = useState(false)
 
@@ -362,6 +367,16 @@ export function InvoiceCreate() {
               </div>
               {customersLoading && !saved ? (
                 <p className="mt-3 text-xs text-muted">{t('Loading customers...')}</p>
+              ) : customersFailed && !saved ? (
+                /* Not optional-chips-quietly-missing: `customerIdFor` links the
+                 * invoice to the register by name, so with the register unread
+                 * an invoice for a known customer would save unlinked. Say so,
+                 * and offer the read again before the user submits. */
+                <ErrorState
+                  title={t("Couldn't load customers")}
+                  description={t('Invoices saved now are not linked to the customer register. Retry before saving to link this one.')}
+                  onRetry={() => void refetchCustomers()}
+                />
               ) : customers.length > 0 && !saved ? (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {customers.slice(0, 6).map((customer) => (
