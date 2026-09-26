@@ -13,8 +13,9 @@
 -- `webhook_events`, `message_deliveries` and `auth_challenges` are not
 -- tenant-owned for the same reason `otp_challenges` is not: they are written
 -- before any tenant is known (a provider webhook, a sign-in code, a WebAuthn or
--- OIDC ceremony). None holds business data; message_deliveries stores a hash
--- of the recipient, never the number.
+-- OIDC ceremony). They carry no org_id column for that reason. None holds
+-- business data; message_deliveries stores a hash of the recipient, never the
+-- number.
 
 ALTER TABLE "invoices" ADD COLUMN IF NOT EXISTS "credited_halalas" bigint DEFAULT 0 NOT NULL;
 --> statement-breakpoint
@@ -156,7 +157,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS "webhook_events_provider_event_idx" ON "webhoo
 --> statement-breakpoint
 CREATE TABLE IF NOT EXISTS "message_deliveries" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,
-	"org_id" varchar(26),
 	"channel" varchar(12) NOT NULL,
 	"purpose" varchar(24) NOT NULL,
 	"recipient_hash" varchar(64) NOT NULL,
@@ -179,7 +179,6 @@ CREATE TABLE IF NOT EXISTS "auth_challenges" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,
 	"purpose" varchar(24) NOT NULL,
 	"user_id" varchar(26),
-	"org_id" varchar(26),
 	"challenge" text NOT NULL,
 	"payload" jsonb DEFAULT '{}'::jsonb NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL,

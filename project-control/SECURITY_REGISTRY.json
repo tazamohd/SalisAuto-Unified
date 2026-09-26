@@ -20,6 +20,7 @@
       "canned_jobs",
       "chart_of_accounts",
       "conversations",
+      "credit_notes",
       "crm_tasks",
       "customer_feedback",
       "customers",
@@ -39,6 +40,7 @@
       "estimates",
       "expenses",
       "fleets",
+      "gateway_payments",
       "idempotency_keys",
       "inspection_findings",
       "inspection_media",
@@ -61,6 +63,7 @@
       "obd_dtc_readings",
       "oem_tools",
       "opportunities",
+      "org_identity_providers",
       "organizations",
       "parts",
       "parts_network_members",
@@ -86,10 +89,13 @@
       "timesheets",
       "training_courses",
       "training_enrolments",
+      "user_identities",
+      "user_mfa",
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "webauthn_credentials"
     ],
     "forcedTables": [
       "ai_agents",
@@ -103,6 +109,7 @@
       "canned_jobs",
       "chart_of_accounts",
       "conversations",
+      "credit_notes",
       "crm_tasks",
       "customer_feedback",
       "customers",
@@ -122,6 +129,7 @@
       "estimates",
       "expenses",
       "fleets",
+      "gateway_payments",
       "idempotency_keys",
       "inspection_findings",
       "inspection_media",
@@ -144,6 +152,7 @@
       "obd_dtc_readings",
       "oem_tools",
       "opportunities",
+      "org_identity_providers",
       "organizations",
       "parts",
       "parts_network_members",
@@ -169,10 +178,13 @@
       "timesheets",
       "training_courses",
       "training_enrolments",
+      "user_identities",
+      "user_mfa",
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "webauthn_credentials"
     ],
     "policies": [
       {
@@ -1101,6 +1113,195 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "gateway_payments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "gateway_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "gateway_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "credit_notes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "credit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "credit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "user_mfa",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "user_mfa",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "user_mfa",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned') OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "user_mfa",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "webauthn_credentials",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "webauthn_credentials",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "webauthn_credentials",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned') OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "webauthn_credentials",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "org_identity_providers",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "org_identity_providers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "org_identity_providers",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "user_identities",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "user_identities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "user_identities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned') OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "user_identities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_integrations_h5.sql"
       }
     ],
     "triggers": [
@@ -1350,6 +1551,42 @@
         "table": "dashboard_widget_prefs",
         "function": "bump_version",
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "gateway_payments_bump_version",
+        "table": "gateway_payments",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "credit_notes_bump_version",
+        "table": "credit_notes",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "user_mfa_bump_version",
+        "table": "user_mfa",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "webauthn_credentials_bump_version",
+        "table": "webauthn_credentials",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "org_identity_providers_bump_version",
+        "table": "org_identity_providers",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_integrations_h5.sql"
+      },
+      {
+        "name": "user_identities_bump_version",
+        "table": "user_identities",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_integrations_h5.sql"
       }
     ],
     "contextFunctions": [
@@ -1359,9 +1596,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 80,
-      "rlsEnabled": 81,
-      "forced": 81,
+      "tenantScopedTables": 86,
+      "rlsEnabled": 87,
+      "forced": 87,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1394,7 +1631,8 @@
       "server/drizzle/0025_warehouse_zones.sql",
       "server/drizzle/0026_training_lms.sql",
       "server/drizzle/0027_money_and_quantity_invariants.sql",
-      "server/drizzle/0028_dashboard_widget_prefs.sql"
+      "server/drizzle/0028_dashboard_widget_prefs.sql",
+      "server/drizzle/0029_integrations_h5.sql"
     ]
   },
   "authenticationSurface": [

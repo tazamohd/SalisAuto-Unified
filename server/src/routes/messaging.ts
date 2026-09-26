@@ -91,13 +91,14 @@ export function registerMessagingRoutes(app: FastifyInstance, deps: MessagingRou
       return row
     })
     if (!campaign) throw notFound('Campaign')
-    /* `message_deliveries` is not under RLS (a sign-in code has no tenant), so
-     * the org predicate here is the isolation, stated explicitly, and it is
-     * applied after the campaign itself was resolved under RLS. */
+    /* `message_deliveries` is not tenant-owned (a sign-in code has no
+     * tenant). The isolation is the campaign: it was resolved under RLS just
+     * above, and `campaign_id` is only ever written by that campaign's own
+     * tenant-scoped dispatch. */
     const rows = await deps.db
       .select({ status: messageDeliveries.status, count: sql<number>`count(*)::int` })
       .from(messageDeliveries)
-      .where(and(eq(messageDeliveries.campaignId, campaign.id), eq(messageDeliveries.orgId, principal.orgId)))
+      .where(eq(messageDeliveries.campaignId, campaign.id))
       .groupBy(messageDeliveries.status)
     const counts = { queued: 0, sent: 0, delivered: 0, failed: 0 } as Record<string, number>
     for (const row of rows) counts[row.status] = row.count
@@ -142,7 +143,6 @@ export function registerMessagingRoutes(app: FastifyInstance, deps: MessagingRou
     const sent = await deps.email.send({
       to,
       locale,
-      orgId: principal.orgId,
       template: {
         kind: 'receipt',
         orgName: (locale === 'ar' ? facts.org?.nameAr : null) ?? facts.org?.name ?? '',

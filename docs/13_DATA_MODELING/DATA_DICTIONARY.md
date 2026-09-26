@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-Every column of every table, 1462 in total.
+Every column of every table, 1590 in total.
 
 ## `organizations`
 
@@ -551,6 +551,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credited_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `seller_vat_number` | varchar(20) | nullable | — | — | — |
 | `buyer_vat_number` | varchar(20) | nullable | — | — | — |
 | `qr_code` | text | nullable | — | — | — |
@@ -2202,6 +2203,236 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `otp_destination_idx` | no | destination, createdAt |
+
+## `gateway_payments`
+
+A card payment taken through a gateway (`integrations/payments.ts`), from the moment a checkout is opened until it is captured, failed or refunded. The row exists *before* any money moves so that a webhook or a browser callback always has something to reconcile against, and so a capture is an idempotent state transition on a locked row rather than an insert that a retried webhook could repeat. `payment_id` is the `payments` row the capture produced — the same row a counter payment produces, posted to the ledger by the same function.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `provider` | varchar(24) | NOT NULL | — | — | — |
+| `mode` | varchar(16) | NOT NULL | — | — | — |
+| `provider_ref` | varchar(80) | nullable | — | — | — |
+| `provider_payment_id` | varchar(80) | nullable | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `currency` | varchar(3) | NOT NULL | — | — | — |
+| `status` | varchar(20) | NOT NULL | — | 'initiated' | — |
+| `refunded_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `redirect_url` | text | nullable | — | — | — |
+| `payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `captured_at` | timestamptz | nullable | — | — | — |
+| `failure_reason` | text | nullable | — | — | — |
+| `mock` | boolean | NOT NULL | — | false | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `gateway_payments_invoice_idx` | no | orgId, invoiceId |
+| `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
+
+## `credit_notes`
+
+A credit note: a reduction of what an issued invoice is owed, raised because the invoice itself is immutable. When it refunds a card payment the gateway is called and `refund_status` records the outcome — `processing` until the gateway answers, so a crash between the two leaves a row that says a refund is owed rather than one that says it happened.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `tax_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `reason` | text | NOT NULL | — | — | — |
+| `gateway_payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `refund_status` | varchar(16) | NOT NULL | — | 'none' | — |
+| `refund_ref` | varchar(80) | nullable | — | — | — |
+| `refunded_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes_invoice_idx` | no | orgId, invoiceId |
+
+## `webhook_events`
+
+Every provider webhook delivery this API accepted, keyed by the provider's own event id. The unique index is the idempotency: a redelivered event collides and is acknowledged without being processed twice. Not tenant-owned. A webhook arrives before anything knows which tenant it belongs to; the handler resolves that from the verified payload and does the tenant work under `withTenant`. Nothing here is business data.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `provider` | varchar(24) | NOT NULL | — | — | — |
+| `event_id` | varchar(160) | NOT NULL | ref (no constraint) | — | — |
+| `event_type` | varchar(60) | NOT NULL | — | — | — |
+| `outcome` | varchar(16) | NOT NULL | — | — | — |
+| `received_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `webhook_events_provider_event_idx` | yes | provider, eventId |
+
+## `message_deliveries`
+
+One outbound SMS / WhatsApp / email, from reservation to delivery report. Doubles as the per-number rate limiter: the count of rows for a recipient in the last hour is the budget check. The number itself is not stored — `recipient_hash` is a SHA-256 of the normalised address, enough to count and to match a delivery report, and `recipient_masked` is what a human reading the table sees. Not tenant-owned, like `otp_challenges`: a sign-in code goes out before there is a tenant, so the table carries no tenant column at all. A campaign's messages are attributed through `campaign_id`, which is only ever read after the campaign itself was resolved under RLS.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `channel` | varchar(12) | NOT NULL | — | — | — |
+| `purpose` | varchar(24) | NOT NULL | — | — | — |
+| `recipient_hash` | varchar(64) | NOT NULL | — | — | — |
+| `recipient_masked` | varchar(64) | NOT NULL | — | — | — |
+| `provider` | varchar(24) | NOT NULL | — | — | — |
+| `provider_message_id` | varchar(120) | nullable | ref (no constraint) | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'queued' | — |
+| `campaign_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `error` | text | nullable | — | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `delivered_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `message_deliveries_recipient_idx` | no | recipientHash, createdAt |
+| `message_deliveries_provider_msg_idx` | yes | provider, providerMessageId |
+
+## `user_mfa`
+
+A user's TOTP enrolment and recovery codes. The shared secret is sealed (`security/secretbox.ts`) because the server must read it back to compute a code; the recovery codes are only ever compared, so they are hashed.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `totp_secret_sealed` | text | nullable | — | — | — |
+| `totp_confirmed_at` | timestamptz | nullable | — | — | — |
+| `last_used_step` | bigint | nullable | — | — | — |
+| `recovery_code_hashes` | jsonb | NOT NULL | — | [] | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `user_mfa_org_user_idx` | yes | orgId, userId |
+
+## `webauthn_credentials`
+
+Registered passkeys / security keys (WebAuthn).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `credential_id` | text | NOT NULL | ref (no constraint) | — | — |
+| `public_key` | text | NOT NULL | — | — | — |
+| `counter` | bigint | NOT NULL | — | 0 | — |
+| `transports` | jsonb | NOT NULL | — | [] | — |
+| `device_type` | varchar(16) | nullable | — | — | — |
+| `backed_up` | boolean | NOT NULL | — | false | — |
+| `name` | varchar(80) | nullable | — | — | — |
+| `last_used_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `webauthn_credentials_credential_idx` | yes | credentialId |
+| `webauthn_credentials_user_idx` | no | orgId, userId |
+
+## `auth_challenges`
+
+Short-lived, single-use challenges for flows that start before a session exists — a WebAuthn ceremony, an OIDC authorization request. Auth plane only (`auth/context.ts`), like `otp_challenges`; not tenant-owned.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `purpose` | varchar(24) | NOT NULL | — | — | — |
+| `user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `challenge` | text | NOT NULL | — | — | — |
+| `payload` | jsonb | nullable | — | — | — |
+| `expires_at` | timestamptz | NOT NULL | — | — | — |
+| `used_at` | timestamptz | nullable | — | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `auth_challenges_challenge_idx` | no | purpose, challenge |
+
+## `org_identity_providers`
+
+An organization's own OIDC identity provider — one per organization. The client secret is sealed. `allowed_domains`, when non-empty, is an extra gate on the verified email's domain.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `issuer` | varchar(300) | NOT NULL | — | — | — |
+| `client_id` | varchar(200) | NOT NULL | ref (no constraint) | — | — |
+| `client_secret_sealed` | text | nullable | — | — | — |
+| `allowed_domains` | jsonb | NOT NULL | — | [] | — |
+| `scopes` | varchar(200) | NOT NULL | — | 'openid email profile' | — |
+| `enabled` | boolean | NOT NULL | — | true | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `org_identity_providers_org_idx` | yes | orgId |
+
+## `user_identities`
+
+A user's link to an external identity (`issuer` + `sub`). After the first SSO sign-in matches a user by verified email, later ones match by this.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `issuer` | varchar(300) | NOT NULL | — | — | — |
+| `subject` | varchar(255) | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `user_identities_org_subject_idx` | yes | orgId, issuer, subject |
 
 ## `audit_log`
 

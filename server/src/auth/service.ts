@@ -16,11 +16,11 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, ne } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { roleId, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { branches, customers, organizations, technicians, users } from '../db/schema'
+import { branches, customers, organizations, technicians, userMfa, users } from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -162,6 +162,17 @@ export interface TokenPair {
   tokenType: 'Bearer'
   sessionId: string
 }
+
+/** Sign-in step one succeeded and a second factor is owed. No session exists
+ *  yet; `mfaToken` is a five-minute ticket `POST /auth/2fa/verify` redeems. */
+export interface MfaChallenge {
+  mfaRequired: true
+  mfaToken: string
+  methods: ('totp' | 'recovery_code')[]
+}
+
+/** How a session was opened, for the audit row. */
+export type SignInMethod = 'password' | 'totp' | 'recovery_code' | 'passkey' | 'sso'
 
 export interface RequestFacts {
   ip?: string
@@ -332,12 +343,31 @@ export function createAuthService(deps: AuthDeps) {
     })
   }
 
+  async function startSession(
+    user: AuthenticatedUser,
+    facts: RequestFacts,
+    method: SignInMethod,
+  ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    const tokens = await openSession(user, facts)
+    await withTenant(db, principalOf(user), async (tx) => {
+      await writeAudit(tx, {
+        actor: principalOf(user),
+        action: 'create',
+        entity: 'session',
+        entityId: tokens.sessionId,
+        after: { event: 'login', method },
+        ...facts,
+      })
+    })
+    return { tokens, user }
+  }
+
   return {
     /** `POST /auth/login`. */
     async login(
       input: { email: string; password: string; orgSlug?: string },
       facts: RequestFacts,
-    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser } | MfaChallenge> {
       const email = input.email.trim().toLowerCase()
       const throttleKey = `${email}|${facts.ip ?? 'no-ip'}`
       throttle.check(throttleKey)
@@ -392,18 +422,53 @@ export function createAuthService(deps: AuthDeps) {
         })
       }
 
-      const tokens = await openSession(user, facts)
-      await withTenant(db, principalOf(user), async (tx) => {
-        await writeAudit(tx, {
-          actor: principalOf(user),
-          action: 'create',
-          entity: 'session',
-          entityId: tokens.sessionId,
-          after: { event: 'login' },
-          ...facts,
-        })
-      })
-      return { tokens, user }
+      /* A confirmed TOTP enrolment makes the password step one of two. No
+       * session is opened here — only a short ticket naming the user, which
+       * `redeemSecondFactor` turns into one after the code checks out. */
+      const [enrolled] = await withAuthPlane(db, (tx) =>
+        tx
+          .select({ id: userMfa.id })
+          .from(userMfa)
+          .where(
+            and(
+              eq(userMfa.userId, user.id),
+              eq(userMfa.orgId, user.orgId),
+              isNotNull(userMfa.totpConfirmedAt),
+              isNull(userMfa.deletedAt),
+            ),
+          )
+          .limit(1),
+      )
+      if (enrolled) {
+        return {
+          mfaRequired: true,
+          mfaToken: await signer.signMfaTicket({ userId: user.id, orgId: user.orgId }),
+          methods: ['totp', 'recovery_code'],
+        }
+      }
+
+      return startSession(user, facts, 'password')
+    },
+
+    /** Opens a session for a user whose identity another factor has already
+     *  proved — a TOTP code on an MFA ticket, a passkey assertion, an SSO
+     *  callback. Re-reads the row so a disabled account or a changed role is
+     *  honoured, exactly as a password sign-in would. */
+    async startVerifiedSession(
+      target: { userId: string; orgId: string },
+      facts: RequestFacts,
+      method: SignInMethod,
+    ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      const [row] = await withAuthPlane(db, (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, target.userId), eq(users.orgId, target.orgId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) throw new AuthFailure('invalid_credentials', 'That account no longer exists.')
+      if (row.status !== 'active') throw new AuthFailure('account_disabled', 'This account is not active.')
+      return startSession(toUser(row), facts, method)
     },
 
     /** `POST /auth/register` — a brand-new organization and its first user.

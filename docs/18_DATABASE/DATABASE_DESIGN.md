@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations.
+PostgreSQL, accessed through Drizzle ORM. 94 tables, 1590 columns, 30 migrations.
 
 ## Migrations
 
@@ -45,24 +45,25 @@ PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations
 | `server/drizzle/0026_training_lms.sql` | — |
 | `server/drizzle/0027_money_and_quantity_invariants.sql` | — |
 | `server/drizzle/0028_dashboard_widget_prefs.sql` | — |
+| `server/drizzle/0029_integrations_h5.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 81 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 81 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 11 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 81 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 87 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 87 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 14 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 87 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 78 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 36 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 84 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 38 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **79 of 214** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 135 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **85 of 235** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 150 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -166,6 +167,19 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
+| `gateway_payments` | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
+| `gateway_payments` | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
+| `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes` | `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `webhook_events` | `webhook_events_provider_event_idx` | yes | provider, eventId |
+| `message_deliveries` | `message_deliveries_recipient_idx` | no | recipientHash, createdAt |
+| `message_deliveries` | `message_deliveries_provider_msg_idx` | yes | provider, providerMessageId |
+| `user_mfa` | `user_mfa_org_user_idx` | yes | orgId, userId |
+| `webauthn_credentials` | `webauthn_credentials_credential_idx` | yes | credentialId |
+| `webauthn_credentials` | `webauthn_credentials_user_idx` | no | orgId, userId |
+| `auth_challenges` | `auth_challenges_challenge_idx` | no | purpose, challenge |
+| `org_identity_providers` | `org_identity_providers_org_idx` | yes | orgId |
+| `user_identities` | `user_identities_org_subject_idx` | yes | orgId, issuer, subject |
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |

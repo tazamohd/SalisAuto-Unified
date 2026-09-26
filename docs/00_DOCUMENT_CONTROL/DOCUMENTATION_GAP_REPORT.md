@@ -18,17 +18,17 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 35 present of 35 |
 | Documents generated from source | 125 |
-| Documents authored by hand | 381 |
+| Documents authored by hand | 382 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 85 of 85 |
-| Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 545 of 545 |
-| Endpoints with a linked test | 153 of 545 |
+| Entities documented | 94 of 94 |
+| Relationships documented | 235 (85 FK-backed, 150 convention only) |
+| Endpoints documented | 551 of 551 |
+| Endpoints with a linked test | 151 of 551 |
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 29 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 194 of 435 |
-| Test suites catalogued | 269 containing 2728 cases |
+| Test suites catalogued | 273 containing 2776 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
@@ -45,20 +45,16 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-135 of 214 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+150 of 235 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. One lifecycle in eighteen declares its legal transitions
 
 `jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 28 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 27 authenticated endpoints state no permission guard in the handler
+### 3. 24 authenticated endpoints state no permission guard in the handler
 
 | Method | Path | Declared in |
 | --- | --- | --- |
-| POST | `/api/v1/auth/2fa/enrol` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/2fa/verify` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/biometric/challenge` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/biometric/enrol` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/invite/:token` | `server/src/auth/routes.ts` |
@@ -76,16 +72,17 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | DELETE | `/api/v1/auth/sessions/:id` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/social/:provider` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/sso/callback` | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/sso/start` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
+| GET | `/api/v1/payments/gateway` | `server/src/routes/payments.ts` |
 | GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
+| POST | `/api/v1/webhooks/messaging/unifonic` | `server/src/routes/messaging.ts` |
+| POST | `/api/v1/webhooks/payments/moyasar` | `server/src/routes/payments.ts` |
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 392 endpoints have no test matched to them by path
+### 4. 400 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -152,7 +149,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 33 documents are thin
+### 32 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -175,7 +172,6 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/16_SYSTEM_DESIGN/README.md` | 1157 |
 | `docs/17_API_INTEGRATION/endpoints/admin.md` | 886 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 796 |
-| `docs/17_API_INTEGRATION/endpoints/platform.md` | 1138 |
 | `docs/18_DATABASE/README.md` | 522 |
 | `docs/19_SECURITY/README.md` | 1032 |
 | `docs/20_UI_UX_EXPERIENCE/README.md` | 932 |
@@ -201,8 +197,8 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 28 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 392 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+3. **Confirm the 24 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 400 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 0 screens to the API**, which is the bulk of the product work still outstanding.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

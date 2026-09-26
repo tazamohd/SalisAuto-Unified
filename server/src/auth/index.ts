@@ -11,6 +11,10 @@ import { loadAuthConfig, type AuthConfig } from './config'
 import { memoryTransport, transportFor, type MemoryTransport, type OtpTransport } from './otp'
 import { buildProviders, type Providers } from './providers'
 import { registerAuthRoutes } from './routes'
+import { registerFactorRoutes } from './factor-routes'
+import { createMfaService, type MfaService } from './mfa'
+import { createSsoService, type SsoService } from './sso'
+import { createWebAuthnService, type WebAuthnService } from './webauthn'
 import { createAuthService, LoginThrottle, type AuthService } from './service'
 import { createTokenSigner, type TokenSigner } from './tokens'
 
@@ -31,6 +35,9 @@ export interface AuthModule {
   signer: TokenSigner
   transport: OtpTransport
   providers: Providers
+  mfa: MfaService
+  webauthn: WebAuthnService
+  sso: SsoService
 }
 
 export interface BuildAuthOptions {
@@ -65,7 +72,10 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     transport,
     throttle: new LoginThrottle(config),
   })
-  return { service, config, signer, transport, providers }
+  const mfa = createMfaService({ db: options.db, config, signer, service, throttle: new LoginThrottle(config) })
+  const webauthn = createWebAuthnService({ db: options.db, config, service })
+  const sso = createSsoService({ db: options.db, config, service })
+  return { service, config, signer, transport, providers, mfa, webauthn, sso }
 }
 
 export function registerAuth(app: FastifyInstance, module: AuthModule): void {
@@ -73,6 +83,13 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     service: module.service,
     config: module.config,
     providers: module.providers,
+  })
+  registerFactorRoutes(app, {
+    config: module.config,
+    service: module.service,
+    mfa: module.mfa,
+    webauthn: module.webauthn,
+    sso: module.sso,
   })
 }
 

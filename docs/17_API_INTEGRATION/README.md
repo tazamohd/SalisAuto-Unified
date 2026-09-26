@@ -42,6 +42,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/settings.md`](endpoints/settings.md) | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | generated |
+| [`PROVIDERS.md`](PROVIDERS.md) | authored |
 
 ## Related material not yet migrated
 
