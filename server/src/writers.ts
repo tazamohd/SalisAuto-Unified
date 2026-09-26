@@ -7,6 +7,7 @@
  *  the write cannot be separated by another writer.
  */
 import { randomBytes } from 'node:crypto'
+import { ulid } from 'ulid'
 import { and, eq, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import {
@@ -53,7 +54,9 @@ import {
   savedReportUpdate,
   supplierCreate,
   supplierUpdate,
+  canTransitionTimesheet,
   timesheetCreate,
+  type TimesheetStatus,
   timesheetUpdate,
   trainingCourseCreate,
   trainingCourseUpdate,
@@ -91,7 +94,7 @@ import {
   trainingEnrolments,
   warehouseZones,
 } from './db/schema'
-import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
 import type { Principal, Tx } from './db/tenant'
 
 export interface WriteContext {
@@ -382,6 +385,18 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       if (!existing && value.employeeId) {
         value.employeeName = (await loadEmployee(ctx.tx, String(value.employeeId))).name
       }
+      /* The status lifecycle (TIMESHEET_TRANSITIONS). HR can never move a row
+       * *into* `open` (the contract's `hrTimesheetStatus` omits it), and a
+       * shift a technician left open can only be closed to `submitted` —
+       * approving time nobody has clocked out of would approve an unknown
+       * number of minutes. */
+      if (existing && typeof value.status === 'string') {
+        const from = existing.status as TimesheetStatus
+        const to = value.status as TimesheetStatus
+        if (!canTransitionTimesheet(from, to)) {
+          throw ruleViolated(`A ${from} timesheet cannot become ${to}.`, 'status')
+        }
+      }
       return value
     },
   },
@@ -634,8 +649,30 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
     update: partsNetworkQuotationUpdate,
     async toColumns(input, ctx, existing) {
       const value = { ...input } as Record<string, unknown>
-      if (!existing) {
+      if (!existing && ctx.principal.scope === 'external') {
+        /* A supplier quoting from its own portal (0032). Two things differ
+         * from a quotation the workshop records:
+         *
+         * - It is filed as the supplier's own directory entry, whatever the
+         *   body says. `r_external` would refuse the row otherwise; resolving
+         *   the member here turns that into a clear refusal for an unlinked
+         *   login rather than a policy violation.
+         * - Its code cannot be "count + 1". The supplier sees only its own
+         *   quotations, so a count taken under its RLS would collide with the
+         *   workshop's numbering. It gets a code of its own shape instead —
+         *   unique by construction, and never mistaken for a workshop one. */
+        const [own] = await ctx.tx
+          .select({ id: partsNetworkMembers.id, name: partsNetworkMembers.name })
+          .from(partsNetworkMembers)
+          .where(isNull(partsNetworkMembers.deletedAt))
+          .limit(1)
+        if (!own) throw forbidden('This supplier login is not linked to a member of the parts network.')
+        value.memberId = own.id
+        value.code = `NQT-EXT-${ulid().slice(-12)}`
+      } else if (!existing) {
         value.code = await nextPartsNetworkCode(ctx.tx, 'quotation')
+      }
+      if (!existing) {
         const request = await loadNetworkRequest(ctx.tx, value.requestId as string)
         if (request.status === 'closed' || request.status === 'cancelled') {
           throw ruleViolated(`Request ${request.code} is ${request.status} and takes no more quotations.`)

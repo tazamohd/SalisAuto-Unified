@@ -113,6 +113,12 @@ export const users = pgTable(
      *  to write a policy against. Null for staff, whose scope is decided by
      *  branch or by assignment instead. */
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    /** The `suppliers` row this account *is*, for a supplier-portal login —
+     *  the `external` scope's counterpart of `customerId`.
+     *  `drizzle/0032_portal_scopes.sql`'s `app_supplier()` resolves it from the
+     *  caller's own row and every `r_external` policy narrows by it. Null for
+     *  everyone else, and null for an unlinked supplier, who then sees nothing. */
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
     passwordHash: text('password_hash'),
     status: varchar('status', { length: 20 }).notNull().default('active'),
     lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
@@ -120,6 +126,7 @@ export const users = pgTable(
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
+    bySupplier: index('users_supplier_idx').on(t.orgId, t.supplierId),
   }),
 )
 
@@ -1460,6 +1467,11 @@ export const employees = pgTable(
     hireDate: date('hire_date'),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     salaryHalalas: money('salary_halalas').notNull().default(0),
+    /** The login this HR record belongs to, when the employee has one (0032).
+     *  What the `own` scope's `r_own` policy on `timesheets` resolves through,
+     *  so a technician's time clock reaches only their own rows without the
+     *  `hr` module. Unique per organization among live rows. */
+    userId: varchar('user_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('employees_org_number_idx').on(t.orgId, t.employeeNumber),
@@ -1473,6 +1485,7 @@ export const employees = pgTable(
      * created as `ALTER TABLE ... ADD CONSTRAINT` in the migration. */
     orgScopedId: uniqueIndex('employees_org_id_key').on(t.orgId, t.id),
     byOrg: index('employees_org_idx').on(t.orgId, t.branchId, t.status),
+    byUser: index('employees_user_idx').on(t.orgId, t.userId),
   }),
 )
 
@@ -1535,9 +1548,64 @@ export const timesheets = pgTable(
     clockOut: varchar('clock_out', { length: 5 }),
     minutes: integer('minutes').notNull().default(0),
     status: varchar('status', { length: 16 }).notNull().default('submitted'),
+    /** The instants the technician portal's time clock stamps on clock-in and
+     *  clock-out (0032). Server-derived on the transition, never input; the
+     *  `HH:MM` labels above are these rendered in the organization's
+     *  configured time zone, and `minutes` is their difference. Null on rows
+     *  HR entered by hand. */
+    clockInAt: timestamp('clock_in_at', { withTimezone: true }),
+    clockOutAt: timestamp('clock_out_at', { withTimezone: true }),
   },
   (t) => ({
     byEmployee: index('timesheets_employee_idx').on(t.orgId, t.employeeId, t.workDate),
+  }),
+)
+
+/** Each portal person's self-editable contact preferences (0032): the one
+ *  row a customer, technician or supplier login may change about how the
+ *  workshop reaches them. Narrowed to `user_id = app_user()` under every
+ *  portal scope by `r_self` / `r_own` / `r_external`. A customer's phone is not
+ *  here — it lives on their `customers` row, which is the number the workshop
+ *  actually calls — so `phone` is used by the other portal personas, whose
+ *  records carry no phone of their own. */
+export const portalContactPrefs = pgTable(
+  'portal_contact_prefs',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    /** `ar` · `en`, or null for "not stated". */
+    preferredLanguage: varchar('preferred_language', { length: 2 }),
+    notifySms: boolean('notify_sms').notNull().default(false),
+    notifyEmail: boolean('notify_email').notNull().default(false),
+    notifyWhatsapp: boolean('notify_whatsapp').notNull().default(false),
+  },
+  (t) => ({
+    userPerOrg: uniqueIndex('portal_contact_prefs_org_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** A customer <-> workshop message thread (0032), optionally about one of the
+ *  customer's reviews (`customer_feedback`) or job cards. `customer_id` is
+ *  stamped from the principal on a customer's message and from the review or
+ *  job on a staff reply — never read from a request body — and `r_self`
+ *  narrows every read and write to `customer_id = app_customer()`. */
+export const portalMessages = pgTable(
+  'portal_messages',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    feedbackId: varchar('feedback_id', { length: ULID_LENGTH }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    /** `customer` · `staff`. */
+    authorKind: varchar('author_kind', { length: 16 }).notNull(),
+    authorUserId: varchar('author_user_id', { length: ULID_LENGTH }).notNull(),
+    authorName: varchar('author_name', { length: 200 }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({
+    byCustomer: index('portal_messages_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+    byFeedback: index('portal_messages_feedback_idx').on(t.orgId, t.feedbackId),
   }),
 )
 

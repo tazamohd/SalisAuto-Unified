@@ -481,8 +481,8 @@ export const PERMS={
  approvals:      {owner:"vax",manager:"vax",advisor:"va",technician:"",qc:"",parts:"va",accountant:"vax",hr:"va",frontdesk:"",callcenter:"",procurement:"vax",supplier:"",customer:"",superadmin:"vx",test:"vcedax"},
  kiosk:          {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"vcex",callcenter:"v",procurement:"",supplier:"",customer:"",superadmin:"v",test:"vcedax"},
  execreports:    {owner:"vx",manager:"vx",advisor:"",technician:"",qc:"",parts:"",accountant:"vx",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"vx",test:"vcedax"},
- portaltech:     {owner:"v",manager:"v",advisor:"v",technician:"vx",qc:"vx",parts:"",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"v",test:"vcedax"},
- portalcustomer: {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"v",callcenter:"v",procurement:"",customer:"vx",superadmin:"v",test:"vcedax"},
+ portaltech:     {owner:"v",manager:"v",advisor:"v",technician:"vcex",qc:"vx",parts:"",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"",superadmin:"v",test:"vcedax"},
+ portalcustomer: {owner:"v",manager:"v",advisor:"v",technician:"",qc:"",parts:"",accountant:"",hr:"",frontdesk:"v",callcenter:"v",procurement:"",customer:"vcex",superadmin:"v",test:"vcedax"},
  portalsupplier: {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"",hr:"",frontdesk:"",callcenter:"",procurement:"v",supplier:"vx",superadmin:"v",test:"vcedax"},
  portalprocure:  {owner:"v",manager:"v",advisor:"",technician:"",qc:"",parts:"v",accountant:"v",hr:"",frontdesk:"",callcenter:"",procurement:"vx",superadmin:"v",test:"vcedax"},
  // Insurance policies/claims and loan contracts/repayments (F-034): these were
@@ -550,7 +550,8 @@ export const SCREEN_MODULE={
  "Interactive-3D-Parts":"inventory","Purchase-Agent-Payments":"procurement","Purchase-Agent-Suppliers":"procurement",
  "Client-Portal-Appointments":"appointments","Client-Portal-Vehicles":"vehicles",
  "Technician-App-Jobs":"jobcards","Technician-Mobile":"jobcards","Technician-Portal-Dashboard":"jobcards","Technician-Portal-My-Jobs":"jobcards","Workshop-Calendar":"jobcards",
- "Email-Marketing-Campaigns":"crm","Customers-List":"customers"
+ "Email-Marketing-Campaigns":"crm","Customers-List":"customers",
+ "Client-Portal-Profile":"portalcustomer","Client-Portal-Reminders":"portalcustomer","Client-Portal-Review-Chat":"portalcustomer","Portal-Dashboard":"portalcustomer","Portal-Communications":"portalcustomer","Vendor-Supplier-Portal":"portalsupplier","Technician-Portal-Parts":"portaltech","Technician-Portal-Documentation":"portaltech","Technician-Portal-Profile":"portaltech","Technician-Portal-Software":"portaltech","Technician-Portal-Time-Clock":"portaltech","Technician-Portal-Attendance":"portaltech","Technician-App-Clock":"portaltech","Technician-App-Profile":"portaltech"
 };
 
 // field-level redaction: which roles may NOT see these

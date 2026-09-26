@@ -26,8 +26,31 @@ export type EmploymentStatus = z.infer<typeof employmentStatus>
 export const payrollRunStatus = z.enum(['draft', 'posted'])
 export type PayrollRunStatus = z.infer<typeof payrollRunStatus>
 
-export const timesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
+/** `open` is a shift a technician has clocked into on the technician portal
+ *  and not yet out of (BLK-013 wave 2, pack AE). It is reached only by the
+ *  clock-in route and left only by clocking out (or by HR closing a forgotten
+ *  shift, which moves it to `submitted` like any hand-entered row). */
+export const timesheetStatus = z.enum(['open', 'submitted', 'approved', 'rejected'])
 export type TimesheetStatus = z.infer<typeof timesheetStatus>
+
+/** The statuses HR sets through the generic `timesheets` collection. `open` is
+ *  not one of them: nothing enters it except a clock-in. */
+export const hrTimesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
+
+/** Which status a timesheet may move to from each. The decided statuses keep
+ *  the freedom HR has always had among themselves; the new rules are only that
+ *  nothing moves *into* `open`, and `open` leaves only to `submitted`. Enforced
+ *  server-side by the `timesheets` writer and by the clock routes. */
+export const TIMESHEET_TRANSITIONS: Readonly<Record<TimesheetStatus, readonly TimesheetStatus[]>> = {
+  open: ['submitted'],
+  submitted: ['approved', 'rejected'],
+  approved: ['submitted', 'rejected'],
+  rejected: ['submitted', 'approved'],
+}
+
+export function canTransitionTimesheet(from: TimesheetStatus, to: TimesheetStatus): boolean {
+  return from === to || TIMESHEET_TRANSITIONS[from].includes(to)
+}
 
 export const leaveType = z.enum(['annual', 'sick', 'unpaid', 'other'])
 export type LeaveType = z.infer<typeof leaveType>
@@ -150,7 +173,7 @@ export const timesheetCreate = z.object({
   clockOut: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   /** Whole worked minutes — integer, so no fractional-hour float. */
   minutes: z.number().int().min(0).max(24 * 60),
-  status: timesheetStatus.optional(),
+  status: hrTimesheetStatus.optional(),
 })
 export type TimesheetCreate = z.infer<typeof timesheetCreate>
 
