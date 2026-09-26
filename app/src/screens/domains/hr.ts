@@ -14,16 +14,18 @@
  *  designed `HRPayroll`, `spec-screens.ts` for the six feature-map screens). Two
  *  pairs share one component because they list one backend collection between
  *  them: `Staff-Directory` / `HR-Management` (employees) and `Timesheet-Management`
- *  / `Timeclock-Payroll` (timesheets). `Staff-Scheduling` and
- *  `Staff-Performance-Review` have no backend, so they render an honest gap shell
- *  rather than fake rows. */
+ *  / `Timeclock-Payroll` (timesheets). `Staff-Scheduling` reads `staffSchedules`
+ *  and `Staff-Performance-Review` reads `performanceReviews` and
+ *  `performanceCriteria` (BLK-013 pack U); both show `ConnectApi` rather than
+ *  rows in a build with no API. */
 import type { DomainScreens } from '../registry'
 import { HRPayroll } from '../hr/HRPayroll'
 import { StaffDirectory } from '../hr/StaffDirectory'
 import { PayrollManagement } from '../hr/PayrollManagement'
 import { LeaveRequests } from '../hr/LeaveRequests'
 import { Timesheets } from '../hr/Timesheets'
-import { StaffScheduling, StaffPerformanceReview } from '../hr/StaffGap'
+import { StaffScheduling } from '../hr/StaffScheduling'
+import { StaffPerformanceReview } from '../hr/StaffPerformanceReview'
 import { TechnicianManagement } from '../hr/TechnicianManagement'
 import { TechnicianLeaderboards } from '../hr/TechnicianLeaderboards'
 import { TechnicianPerformance } from '../hr/TechnicianPerformance'

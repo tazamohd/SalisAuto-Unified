@@ -15,14 +15,14 @@
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/vehicle-health` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-health.ts` |
-| GET | `/api/v1/vehicles` | vehicles:v | token | `vehicles` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles` | vehicles:c | token | `vehicles` | — | 7 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicles` | vehicles:v | token | `vehicles` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicles` | vehicles:c | token | `vehicles` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | token | `vehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/export` | vehicles:x | token | `vehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/vin/decode` | vehicles:c | token | — | — | 1 | `server/src/routes/vin.ts` |
 | GET | `/api/v1/vin/decodes` | vehicles:v | token | `vinDecodes` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

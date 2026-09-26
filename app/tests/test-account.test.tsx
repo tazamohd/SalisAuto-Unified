@@ -126,12 +126,45 @@ describe('TestRoleBar', () => {
     expect(screen.queryByTestId('test-role-bar')).toBeNull()
   })
 
-  it('offers every role to the test account', async () => {
+  it('offers every tenant-scoped role, and never the platform one', async () => {
+    // The server refuses a `platform`-scope target (and `superadmin` by name)
+    // with a 403 — SWITCHABLE_TARGET_ROLES in server/src/auth/service.ts. The
+    // bar offers exactly what the server would accept, no more.
     const user = userEvent.setup()
     renderWithProviders(<TestRoleBar />, { role: 'test' })
     await user.click(screen.getByRole('button', { expanded: false }))
     const options = await screen.findAllByRole('option')
-    expect(options).toHaveLength(ROLES.length)
+    const switchable = ROLES.filter((r) => r.scope !== 'platform' && r.id !== 'superadmin')
+    expect(options).toHaveLength(switchable.length)
+    expect(screen.queryByRole('option', { name: /Super Admin/ })).toBeNull()
+    for (const name of [/Test/, /Customer/, /Supplier/, /Technician/]) {
+      expect(screen.getByRole('option', { name })).toBeInTheDocument()
+    }
+
+    // Pinned as a literal as well as derived, so the client list cannot drift
+    // from the server's (server/tests/security-hardening.test.ts) without an
+    // edit someone has to look at.
+    const offered = options
+      .map((option) => ROLES.find((r) => r.label === option.textContent?.trim())?.id)
+      .sort()
+    expect(offered).toEqual(
+      [
+        'owner',
+        'manager',
+        'advisor',
+        'technician',
+        'qc',
+        'parts',
+        'accountant',
+        'hr',
+        'frontdesk',
+        'callcenter',
+        'procurement',
+        'supplier',
+        'customer',
+        'test',
+      ].sort()
+    )
   })
 
   it('switches the acting role while the account stays the test one', async () => {

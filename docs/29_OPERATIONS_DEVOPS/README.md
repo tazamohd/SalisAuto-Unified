@@ -17,6 +17,8 @@ Environments, deployment, observability, backup, runbooks.
 
 | Document | Title | Kind |
 | --- | --- | --- |
+| [`BACKUP_RESTORE_DRILL.md`](BACKUP_RESTORE_DRILL.md) | Backup, restore drill and deploy migration | authored |
+| [`BRANCH_PROTECTION.md`](BRANCH_PROTECTION.md) | Branch protection for main | authored |
 | [`ENVIRONMENTS_AND_DEPLOYMENT.md`](ENVIRONMENTS_AND_DEPLOYMENT.md) | Environments and deployment | authored |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Observability | authored |
 | [`RUNBOOK_INDEX.md`](RUNBOOK_INDEX.md) | Runbook index | authored |

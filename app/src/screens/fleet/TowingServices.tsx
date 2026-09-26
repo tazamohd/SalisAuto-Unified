@@ -31,7 +31,7 @@ import { TowActions, TowRequestForm, TowStatusBadge, type TowRequestInput } from
 /** Towing Services (BLK-013) — recovery jobs and the partner tow operators who
  *  run them. Showed an honest `GapCard` naming a `towingServices` collection
  *  that did not exist; it now reads and writes `towProviders`, `towTrucks` and
- *  `towRequests` (`drizzle/0030`), with totals from `GET /towing/summary`.
+ *  `towRequests` (`drizzle/0042`), with totals from `GET /towing/summary`.
  *
  *  The operator side of the same requests Towing Assistance dispatches: who
  *  the partners are, which trucks they run, and what each recovery cost, in

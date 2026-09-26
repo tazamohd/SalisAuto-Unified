@@ -29,6 +29,12 @@ function appRoleFrom(url: string): { role: string; password: string | null } {
 
 export async function runMigrations(options: { reset?: boolean } = {}): Promise<void> {
   const config = loadEnv()
+  /* `--reset` drops the public schema — every tenant's data. `npm run db:reset`
+   * runs it before seed.ts, so the seed's own production guard would only fire
+   * after the damage; the refusal has to live here, before any connection. */
+  if (options.reset && config.NODE_ENV === 'production') {
+    throw new Error('migrate --reset refuses to run with NODE_ENV=production: it drops the public schema.')
+  }
   const adminUrl = config.DATABASE_ADMIN_URL ?? config.DATABASE_URL
   const client = postgres(adminUrl, { max: 1, onnotice: () => {} })
   const db = drizzle(client)
@@ -106,7 +112,7 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       // ── BLK-013 wave 2 · pack AG ──
       /* The loyalty points ledger, chat messages and the automation run log are
        * append-only, on the same footing as the audit log: statement-level
-       * triggers in `drizzle/0031_crm_loyalty.sql` refuse UPDATE, DELETE and
+       * triggers in `drizzle/0043_crm_loyalty.sql` refuse UPDATE, DELETE and
        * TRUNCATE for everyone, and this makes the intent visible in the grant
        * table too. No code path updates or deletes any of the three — a
        * correction to the ledger is a new `reversal` or `adjust` entry. */

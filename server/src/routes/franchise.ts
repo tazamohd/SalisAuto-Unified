@@ -15,8 +15,8 @@
  *
  *  An invoice is dated by `issued_at` (falling back to `created_at` for a row
  *  issued before that column existed), converted to a calendar day in **the
- *  organization's own time zone** (`organizations.timezone`, Globalization
- *  Layer) — an invoice issued at 01:00 Riyadh time on the 1st belongs to the
+ *  organization's own time zone** (the `org_settings` org row, `db/org-timezone.ts`;
+ *  Asia/Riyadh when unset) — an invoice issued at 01:00 Riyadh time on the 1st belongs to the
  *  1st, not to the previous UTC day.
  *
  *  **What is absent, and named as absent.** A unit whose agreement is still a
@@ -36,7 +36,8 @@
 import { asc, eq, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { royaltyDueHalalas } from '@salis/contract'
-import { branches, franchiseUnits, invoices, organizations } from '../db/schema'
+import { branches, franchiseUnits, invoices } from '../db/schema'
+import { orgTimeZone } from '../db/org-timezone'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -87,12 +88,7 @@ export function registerFranchiseRoutes(app: FastifyInstance, deps: RouteDeps): 
     if (from && to && to < from) throw badRequest('"to" cannot be before "from".', 'to')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const [org] = await tx
-        .select({ timezone: organizations.timezone })
-        .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
-        .limit(1)
-      const timezone = org?.timezone ?? 'Asia/Riyadh'
+      const timezone = await orgTimeZone(tx, principal.orgId)
 
       const units = await tx
         .select({

@@ -16,15 +16,15 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
-| mock only | 0 |
-| no backend | 80 |
-| data backed | 230 |
+| mock only | 1 |
+| no backend | 65 |
+| data backed | 244 |
 | e2e covered | 435 |
 | content asserted | 435 |
 | rendered without assertion | 0 |
-| has loading state | 253 |
-| has error state | 213 |
-| has empty state | 287 |
+| has loading state | 273 |
+| has error state | 245 |
+| has empty state | 315 |
 | tablet verified | 435 |
 | arabic verified | 407 |
 | rtl hazards | 0 |
@@ -33,13 +33,13 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 51 |
-| crud read | 197 |
-| crud update | 47 |
-| crud delete | 37 |
+| crud create | 54 |
+| crud read | 208 |
+| crud update | 51 |
+| crud delete | 38 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 17 |
+| production ready | 24 |
 
 ## By surface
 
@@ -78,7 +78,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Module | Capabilities | Rendering |
 |---|---|---|
-| accounting | 11 | 11 |
+| accounting | 12 | 12 |
 | admin | 7 | 7 |
 | ai | 14 | 14 |
 | aiadmin | 5 | 5 |
@@ -88,13 +88,13 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | callcenter | 4 | 4 |
 | crm | 17 | 17 |
 | customers | 4 | 4 |
-| dashboard | 4 | 4 |
+| dashboard | 5 | 5 |
 | estimates | 8 | 8 |
 | execreports | 5 | 5 |
 | hr | 11 | 11 |
 | insurance | 1 | 1 |
 | inventory | 4 | 4 |
-| invoices | 4 | 4 |
+| invoices | 5 | 5 |
 | jobcards | 25 | 25 |
 | kiosk | 1 | 1 |
 | network | 2 | 2 |
@@ -102,11 +102,12 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | portalcustomer | 6 | 6 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 2 | 2 |
-| portaltech | 2 | 2 |
+| portaltech | 4 | 4 |
 | procurement | 3 | 3 |
 | reports | 6 | 6 |
 | settings | 7 | 7 |
 | superadmin | 5 | 5 |
-| technicians | 3 | 3 |
+| technicians | 4 | 4 |
+| timeclock | 3 | 3 |
 | ungated | 16 | 16 |
 | vehicles | 10 | 10 |

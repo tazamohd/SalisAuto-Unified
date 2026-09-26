@@ -14,8 +14,9 @@ import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { SignJWT } from 'jose'
 import type { FastifyInstance } from 'fastify'
-import type { RoleId } from '@salis/contract'
+import type { JobStage, RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
+import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 import { createDb, type DbHandle } from '../src/db/client'
 import type { Env } from '../src/env'
 import { mockVisionScorer } from '../src/integrations/vision'
@@ -113,10 +114,13 @@ async function freshJob(stage = 'checkin', orgId: string = SEED.orgId): Promise<
   const id = ulid()
   const code = `WO${id.slice(-8)}`
   const branch = orgId === SEED.orgId ? SEED.mainBranchId : SEED.otherBranchId
+  /* The board status a job at this stage carries, so the fixture is a state
+   * the lifecycle can actually reach (and leave). */
+  const status = STATUS_FOR_STAGE[stage as JobStage] ?? 'pending'
   await asOrg(orgId, (tx) =>
     tx.execute(sql`
       insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
-      values (${id}, ${orgId}, ${branch}, ${code}, 'Ops Fixture', 'Nissan Patrol · RUH 1001', 'general', 'pending', ${stage})
+      values (${id}, ${orgId}, ${branch}, ${code}, 'Ops Fixture', 'Nissan Patrol · RUH 1001', 'general', ${status}, ${stage})
     `),
   )
   return { id, code }

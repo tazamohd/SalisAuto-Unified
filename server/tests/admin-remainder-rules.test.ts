@@ -7,7 +7,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   checkTemplatePlaceholders,
-  isValidTimeZone,
   renderTemplate,
   royaltyDueHalalas,
   sniffDocumentType,
@@ -83,14 +82,5 @@ describe('royalty arithmetic', () => {
     expect(royaltyDueHalalas(0, 750)).toBe(0)
     expect(royaltyDueHalalas(100_000, 0)).toBe(0)
     expect(royaltyDueHalalas(100_000, 10_000)).toBe(100_000)
-  })
-})
-
-describe('time zones', () => {
-  it('accepts IANA zones the runtime knows and refuses the rest', () => {
-    expect(isValidTimeZone('Asia/Riyadh')).toBe(true)
-    expect(isValidTimeZone('UTC')).toBe(true)
-    expect(isValidTimeZone('Mars/Olympus_Mons')).toBe(false)
-    expect(isValidTimeZone('')).toBe(false)
   })
 })

@@ -3,7 +3,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, usePagedCollection } from '@/data/useCollection'
 import { isLive, type LeaveRequestRow, type PayrollRunRow } from '@/data/repository'
@@ -40,6 +40,16 @@ export function HRPayroll() {
   const pending = useCollection('leaveRequests', { sort: 'startDate:desc', filter: { status: 'submitted' } })
 
   const latestRun = ((runs.data ?? []) as readonly PayrollRunRow[])[0] ?? null
+  /* An organisation with nobody on the books yet: every figure below is a true
+   * zero, and this says where to start (BLK-013 pack U). */
+  const noStaff =
+    headcount.data && headcount.data.page.total === 0 ? (
+      <EmptyState
+        icon="Users"
+        title={t('No employees yet')}
+        description={t('Add people in the Staff Directory. Headcount, payroll and leave are counted from them.')}
+      />
+    ) : null
   const pendingRows = (pending.data ?? []) as readonly LeaveRequestRow[]
 
   const header = (
@@ -67,6 +77,8 @@ export function HRPayroll() {
         ) : headcount.isLoading ? (
           <Loading label="Loading the overview..." />
         ) : (
+          <>
+          {noStaff}
           <div className="grid grid-cols-2 gap-2.5">
             <StatCard icon="Users" value={String(headcount.data?.page.total ?? 0)} label="Headcount" />
             <StatCard icon="Clock" value={String(onLeave.data?.page.total ?? 0)} label="On leave" />
@@ -75,6 +87,7 @@ export function HRPayroll() {
               value={latestRun ? <span className="font-mono text-sm" dir="ltr">{latestRun.period}</span> : <span className="text-sm">{t('None')}</span>}
               label="Latest run" />
           </div>
+          </>
         )}
         <div className="flex flex-col gap-2.5">
           {LINKS.map(([to, icon, title, sub]) => (
@@ -112,6 +125,7 @@ export function HRPayroll() {
         <Loading label="Loading the overview..." />
       ) : (
         <>
+          {noStaff}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <StatCard icon="Users" value={String(headcount.data?.page.total ?? 0)} label="Headcount" />
             <StatCard icon="Clock" value={String(onLeave.data?.page.total ?? 0)} label="On leave" />

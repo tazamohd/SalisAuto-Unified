@@ -2,7 +2,7 @@
  *  of every run (BLK-013 wave 2, pack AG).
  *
  *  `Marketing-Automation` showed an honest gap naming a collection that did
- *  not exist. Two tables back it now (`drizzle/0031_crm_loyalty.sql`):
+ *  not exist. Two tables back it now (`drizzle/0043_crm_loyalty.sql`):
  *  `marketing_automation_rules` (trigger, its one parameter, channel,
  *  template, enabled) and `marketing_automation_runs` (append-only: what a run
  *  matched, what the transport accepted, and what it said).

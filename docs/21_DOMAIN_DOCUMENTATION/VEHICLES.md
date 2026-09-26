@@ -58,14 +58,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 7 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 7 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 9 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 9 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | **0** |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | **0** |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 1 |
 | GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 1 |
 | POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
 | GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
@@ -81,9 +81,19 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-### `vehicleStatus` (vehicle)
+### `VEHICLE_STATUS_TRANSITIONS` (vehicle)
 
-**State set only** — states: `active`, `service`, `inactive`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> service
+  active --> inactive
+  service --> active
+  service --> inactive
+  inactive --> active
+  inactive --> service
+```
 
 ### `vinCheckDigitStatus` (vin)
 
@@ -107,8 +117,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **10 of 17 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`vehicleStatus`, `vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **9 of 17 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 lifecycle (`vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

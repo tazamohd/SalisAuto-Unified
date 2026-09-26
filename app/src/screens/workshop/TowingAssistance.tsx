@@ -24,7 +24,7 @@ import { TowActions, TowRequestForm, TowStatusBadge, type TowRequestInput } from
 /** Towing Assistance (BLK-013) — roadside recovery requests and their
  *  dispatch. Showed an honest `GapCard` naming a `towingAssistance` collection
  *  that did not exist; it now reads and writes the real `towRequests`
- *  collection (`drizzle/0030`), with the totals from `GET /towing/summary`.
+ *  collection (`drizzle/0042`), with the totals from `GET /towing/summary`.
  *
  *  The lifecycle is the server's: `WRITERS.towRequests` assigns the code,
  *  refuses a skipped or backward step with a 422, and stamps the dispatched /

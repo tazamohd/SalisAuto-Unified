@@ -1,0 +1,138 @@
+{
+  "updatedAt": "2026-09-26",
+  "policy": {
+    "ratifiedAt": "2026-09-25",
+    "ratifiedBy": "repository owner (instruction of 2026-09-25 to adopt standard practice for the release-gate severity mapping)",
+    "purpose": "The defect ledger release gates RB-01 and RB-02 read. A defect is something wrong with what exists. Scope that is not built yet (BLOCKERS.json, e.g. BLK-013) is not a defect and is not graded here.",
+    "scale": {
+      "P0": "Critical. Personal-data exposure or breach, cross-tenant access, authentication bypass, financial or inventory corruption, data loss, or production down. Stop-ship; fix or contain immediately.",
+      "P1": "High. A core workflow broken with no workaround, a security weakness that is exploitable but not yet exploited, or a wrong financial or tax figure. Blocks release.",
+      "P2": "Medium. Degraded behaviour with a workaround, or a non-core feature broken. Does not block release; scheduled.",
+      "P3": "Low. Cosmetic, copy, or minor UX. Backlog."
+    },
+    "mapping": {
+      "FINDINGS.json and BLOCKERS.json": "Graded by project-control/SEVERITY_MAPPING.json, the owner's separately ratified mapping (BLOCKER→P0, CRITICAL→P1; any other severity is ungraded, not cleared). This ledger does not re-map them.",
+      "DEFECTS.json": "Graded directly on the P0–P3 scale above when each defect is recorded."
+    },
+    "howToRecord": "Add an entry with id DEF-NNN, severity P0–P3, status open|closed, opened date, a title, the evidence path, and closeWhen (the observable condition that closes it). Closing requires closedAt and closedBy. Never delete an entry."
+  },
+  "defects": [
+    {
+      "id": "DEF-001",
+      "severity": "P0",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Production-shaped database dump (370 user rows with password hashes, phones, addresses, vehicles) published in the public repository",
+      "evidence": "docs/19_SECURITY/INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md",
+      "closeWhen": "The repository is private or the file is purged from every ref, GitHub Support has confirmed cached views and PR refs are cleared, the source database's affected credentials are reset, and the PDPL notification decision is recorded."
+    },
+    {
+      "id": "DEF-002",
+      "severity": "P1",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Detail screens resolve records from the first list page only: a customer, job card or vehicle past row 25 of its collection is not found after a reload (CustomerDetail, JobCardDetail, useJobStage, Customers search)",
+      "evidence": "app/src/data/useCollection.ts (page 1, pageSize 25); found by the live-API e2e lane (Batch 2 pack E)",
+      "closeWhen": "Detail screens fetch by id (useEntity / GET /:collection/:id) and search queries the server; a live e2e creates >25 records and opens the last one after a reload.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in 08a00ca4 (app) and cbc905e9 (live e2e). Detail screens resolve their route parameter with useRecord (GET /:collection/:id, with a server q-search fallback on a natural key for ?name=/?plate= links): CustomerDetail, JobCardDetail, useJobStage (all workshop stage screens), WorkshopCheckIn, JobDetail, JobCardPrint, TechnicianPortalJobDetail, EstimateDetail, EstimatePrint, VehicleDetail, FleetContract, LeadDetail, CustomerFeedback. The Customers registry and CustomersList search and page on the server (q + page, real total). VehicleForm and InvoiceCreate customer pickers read the newest 200. Proof: app/tests/component/deep-record-resolution.test.tsx (repository mocked as the server pages: 11 of 13 cases fail on the previous screens) and app/e2e/live/deep-page.spec.ts (creates 30 customers and 30 job cards, proves the 30th is off page 1 via the API, opens it by id after a reload and finds it by server search; fails against the previous app/src, passes on a fresh and on a grown database). Follow-ups, not part of this defect: client-side useSearch on the Vehicles/Estimates/Technicians/Fleets registries and FleetContract's vehicles panel still read page 1."
+    },
+    {
+      "id": "DEF-003",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Reloading while the on-mount /auth/refresh is in flight spends the rotating refresh token the client never stores; the next load trips reuse detection and shows Session Expired (two quick F5 presses)",
+      "evidence": "app/src/providers/SessionProvider.tsx (refresh on mount); server/src/auth/sessions.ts reuse detection; found by Batch 2 pack E",
+      "closeWhen": "Refresh is single-flight across loads (or a short reuse grace window for the immediately previous token) with a test reproducing the double reload.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack N",
+      "resolution": "Fixed on both sides. Server: idempotent rotation. The immediately previous refresh token of a family, replayed within REFRESH_REUSE_GRACE_SECONDS (default 10) of its rotation while its successor is live, gets the byte-identical successor token back instead of revoking the family. The successor secret is HMAC-derived, so nothing usable is stored. Replays after the window, from two hops back, or after logout still revoke the family (commit dd604384; server/tests/refresh-grace.test.ts). Client: renew() is single-flight within a tab, so StrictMode's double effect joins one request, and serialised across tabs through a Web Lock with the stored token re-read inside the lock (commit d3b42b6e; app/tests/session-refresh.test.tsx). The double reload with a lost refresh response is reproduced in app/e2e/live/session-reload.spec.ts (commit 7c573fc7). On the local CI replica it passes with reuse_detected = 0, and it fails with REFRESH_REUSE_GRACE_SECONDS=0, so it detects the defect. A development-mode StrictMode live build is not feasible without changing vite.live.config.ts, so StrictMode is proven by the unit test."
+    },
+    {
+      "id": "DEF-004",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Estimate-approval OTP challenges are not bound to an estimate or purpose: a code issued for estimate A verifies estimate B for the same phone, and approval codes share the 'sms' channel with login codes",
+      "evidence": "server/src/auth/otp.ts verifyChallenge (phone + channel only); found by Batch 2 pack I",
+      "closeWhen": "Request returns a challengeId bound to (purpose, estimate id); verify requires and checks it; approval uses its own channel; tests cover cross-estimate and cross-purpose reuse.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in 84386746, with the columns and CHECKs in migration 0034 (ddff8cb2). Approval codes are 'approval'-channel rows bound to (purpose 'estimate_approval', estimate id); POST /estimates/:id/verify-approval-otp requires { challengeId, code } and verifyBoundChallenge matches id + channel + purpose + subject + phone, counting no attempt on a mismatch. verifyChallenge (login) now requires purpose IS NULL and, with no channel, searches only email/sms, which also closes the unauthenticated POST /auth/verify-otp path that could spend or burn an approval code. CustomerApproval sends the challengeId. Proof: server/tests/estimate-otp.test.ts describe 'DEF-004: a code is bound to its estimate and its purpose' (cross-estimate 410 and not burned; legacy body 400; approval code refused by /auth/verify-otp and verifyChallenge; login code refused as an approval and still logs in; binding not updatable by the app role, 42501)."
+    },
+    {
+      "id": "DEF-005",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "Seed writes chart_of_accounts with the main branch's branch_id under a branch-restricted policy, so a second-branch manager cannot see account 1100 and cannot issue invoices or take payments",
+      "evidence": "server/scripts/seed.ts; found by Batch 2 pack F",
+      "closeWhen": "Chart of accounts is org-level (branch_id null or no r_branch policy) and a branch-2 manager issues and settles an invoice in a test.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in ddff8cb2. Migration 0034 lifts chart_of_accounts rows to branch_id NULL under a locally raised platform scope and adds CHECK chart_of_accounts_org_level (branch_id IS NULL); r_branch (which admits NULL) and p_tenant are unchanged, so org isolation holds. seed.ts writes org-level rows; the Batch-2 workaround in server/tests/document-numbering.test.ts is removed. Proof: server/tests/coa-org-level.test.ts (a branch-2 manager reads account 1100, then creates, issues and settles an invoice, with the journal lines on branch 2; a branch-stamped account is refused with 23514; another org sees 404 / 0 rows). Consequence: a branch-2 manager can read org-wide account balances, as a main-branch manager already could."
+    },
+    {
+      "id": "DEF-006",
+      "severity": "P3",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "The live e2e 'invoice is paid' assertion matches the always-rendered 'Paid' summary label, so it cannot fail on status",
+      "evidence": "app/e2e/live/invoice-paid.spec.ts vs InvoiceDetail.tsx SummaryRow; Batch 2 review finding",
+      "closeWhen": "The spec asserts the status badge / API status and is shown to fail against an unpaid invoice.",
+      "closedAt": "2026-09-25",
+      "closedBy": "Batch 3 pack DX",
+      "resolution": "Fixed in cbc905e9. app/e2e/live/invoice-paid.spec.ts reads the invoice back through GET /api/v1/invoices/:code (status 'paid', balanceHalalas 0), asserts 'Unpaid' (status badge and status stat) is absent, and keeps the no-'Record payment' check. Negative run with the payment step removed (not committed) failed as required: \"Error: the server status / Expected: \\\"paid\\\" / Received: \\\"unpaid\\\"\" at expectSettled (invoice-paid.spec.ts:32)."
+    },
+    {
+      "id": "DEF-007",
+      "severity": "P2",
+      "status": "closed",
+      "opened": "2026-09-25",
+      "title": "POST /estimates/:id/invoice copies the estimate's jobCardId but never runs checkInvoiceable, and POST /invoices/:id/issue does not check the job stage, so an invoice can be raised from an estimate against a job that has not reached delivery (the DF-002 rule is bypassed on that path)",
+      "evidence": "server/src/routes/estimates.ts (estimate→invoice), server/src/routes/invoices.ts create-path DF-002 block; reported by Batch 3 pack K, cited in ADR-011",
+      "closeWhen": "The estimate→invoice path runs the same checkInvoiceable guard as invoice create when a job card is linked, with a test that refuses a pre-delivery job.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Batch 4 pack S",
+      "resolution": "Fixed in 21b28fbb. POST /estimates/:id/invoice lives in server/src/routes/invoices.ts (not estimates.ts as the evidence said); it now runs assertJobInvoiceable — the same checkInvoiceable guard POST /invoices uses, extracted into one helper both routes call — whenever the estimate carries a jobCardId, right after the approved-status check and before any insert. server/tests/estimate-invoice-stage.test.ts: an approved estimate against a job at 'checkin' (and at 'diagnosis', 'repair', 'qc') is refused 422 rule_violated, field jobCardId, 'A job must reach delivery before it can be invoiced.', with no invoice row written and no INV number consumed; at 'delivery' and 'invoiced' it is raised 201. Negative run with the call removed (not committed): 2 of 4 cases failed as required. Not changed: POST /invoices/:id/issue still does not re-check the stage (the title's second clause) — closeWhen does not require it, and adding it would refuse issuing existing drafts, so it is left as a separate product decision."
+    },
+    {
+      "id": "DEF-008",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "Vehicles, Estimates, Technicians and Fleets registries still search client-side over the first page, and the vehicle-owner and invoice-customer pickers cover only the newest 200 customers, so older records cannot be found by search in larger shops",
+      "evidence": "Batch 3 pack DX deferred list (useSearch over page 1; createdAt:desc limit 200)",
+      "closeWhen": "Those registries search server-side (q param) with pagination, and the pickers are server-searched comboboxes; tests with more rows than one page."
+    },
+    {
+      "id": "DEF-009",
+      "severity": "P3",
+      "status": "open",
+      "opened": "2026-09-25",
+      "title": "journal_entries has no database unique index on (org_id, source, source_id); replay protection for GL postings is application-level only (row lock + status guard + existing-entry check)",
+      "evidence": "Batch 3 pack M deferred list; proposed partial unique index in docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
+      "closeWhen": "A migration adds the partial unique index (WHERE source IS NOT NULL AND deleted_at IS NULL) after verifying existing data, with a test that a duplicate posting is refused by the database."
+    },
+    {
+      "id": "DEF-010",
+      "severity": "P1",
+      "status": "open",
+      "opened": "2026-09-26",
+      "title": "The platform operator (superadmin, scope platform) reads every tenant through ordinary tenant endpoints without a platform audit row, and its writes through them are audited under its HOME organization (writeAudit stamps actor.orgId), so the target tenant's before/after data becomes readable by the home organization's owner, manager and accountant in /audit-log",
+      "evidence": "server/tests/isolation.test.ts 'documents the one role that does cross tenants, deliberately' (superadmin GET of another tenant's customer is 200); server/src/audit/audit.ts writeAudit (orgId: input.actor.orgId); BLK-013 pack Q audits only /platform/* (server/src/audit/platform.ts, org_id NULL)",
+      "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log."
+    },
+    {
+      "id": "DEF-090",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-26",
+      "title": "Workshop-Calendar renders a hardcoded bay schedule: useSlots() returns eight invented slots (JC-2026-0481..0484, named vehicles) in every build, live included, and the Occupied/Available Slots KPIs are computed from them",
+      "evidence": "app/src/screens/workshop/WorkshopCalendar.tsx useSlots(); found by BLK-013 pack U while adding the screen's empty state. check-no-fake does not flag it because the rows are a useMemo literal, not a marker.",
+      "closeWhen": "The bay grid and its KPIs are derived from a real source (appointments or job cards carrying a bay and a time) or the screen shows an honest gap state; a component test pins that no literal slot renders on a live build."
+    }
+  ]
+}

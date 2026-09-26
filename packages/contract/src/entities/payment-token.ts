@@ -18,7 +18,7 @@
  *  this path — the session token, the label, whatever the tokeniser returns — is
  *  refused if it carries a run of 12 or more digits (the shortest PAN length,
  *  allowing the spaces and dashes people type between groups). The database
- *  enforces the same rule with a CHECK (`drizzle/0032_customer_app.sql`), so a
+ *  enforces the same rule with a CHECK (`drizzle/0044_customer_app.sql`), so a
  *  code path that forgot to call this still cannot write one.
  */
 import { z } from 'zod'

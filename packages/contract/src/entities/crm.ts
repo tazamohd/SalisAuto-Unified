@@ -90,6 +90,17 @@ export type CrmTaskPriority = z.infer<typeof crmTaskPriority>
 export const crmTaskStatus = z.enum(['todo', 'in_progress', 'done'])
 export type CrmTaskStatus = z.infer<typeof crmTaskStatus>
 
+/** The CRM task lifecycle (enforced by `checkTransition('crmTask', …)`).
+ *
+ *  A to-do list, not a workflow: any state may move to any other, and
+ *  reopening a done task is normal. The table is still declared so a status it
+ *  does not recognise fails closed. */
+export const CRM_TASK_STATUS_TRANSITIONS: Readonly<Record<CrmTaskStatus, readonly CrmTaskStatus[]>> = {
+  todo: ['in_progress', 'done'],
+  in_progress: ['todo', 'done'],
+  done: ['todo', 'in_progress'],
+}
+
 export const crmTaskCreate = z.object({
   title: nonEmpty.max(300),
   assignedTo: z.string().max(200).optional(),

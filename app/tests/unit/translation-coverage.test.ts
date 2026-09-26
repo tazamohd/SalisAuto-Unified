@@ -38,12 +38,21 @@ describe('measureScreens', () => {
 })
 
 describe('exampleDate', () => {
-  const noonRiyadh = new Date('2026-09-26T09:00:00Z')
-  it('formats in the chosen zone, digits and calendar', () => {
-    const [gregorian] = exampleDate({ defaultLanguage: 'en', timezone: 'Asia/Riyadh', calendar: 'gregorian', numberFormat: 'latn' }, noonRiyadh)
-    expect(gregorian).toContain('2026')
-    const [arabicDigits] = exampleDate({ defaultLanguage: 'ar', timezone: 'Asia/Riyadh', calendar: 'gregorian', numberFormat: 'arab' }, noonRiyadh)
-    expect(arabicDigits).toMatch(/[٠-٩]/)
-    expect(exampleDate({ defaultLanguage: 'en', timezone: 'Asia/Riyadh', calendar: 'both', numberFormat: 'latn' }, noonRiyadh)).toHaveLength(2)
+  /* 22:30 UTC on 30 September: 1 October in Riyadh, still 30 September in UTC. */
+  const lateUtc = new Date('2026-09-30T22:30:00Z')
+  it('formats in the recorded zone and calendar, with Western digits', () => {
+    const gregorian = exampleDate({ defaultLanguage: 'en', timezone: 'Asia/Riyadh', calendar: 'gregory' }, lateUtc)
+    expect(gregorian).toContain('1 October 2026')
+    expect(exampleDate({ defaultLanguage: 'en', timezone: 'UTC', calendar: 'gregory' }, lateUtc)).toContain('30 September 2026')
+    const hijri = exampleDate({ defaultLanguage: 'ar', timezone: 'Asia/Riyadh', calendar: 'islamic-umalqura' }, lateUtc)
+    expect(hijri).not.toMatch(/[٠-٩]/)
+    expect(hijri).not.toBe(exampleDate({ defaultLanguage: 'ar', timezone: 'Asia/Riyadh', calendar: 'gregory' }, lateUtc))
+  })
+
+  it('uses the server’s own defaults for what is not set', () => {
+    /* Unset zone → Asia/Riyadh, unset calendar → Gregorian, unset language → Arabic. */
+    expect(exampleDate({ defaultLanguage: null, timezone: null, calendar: null }, lateUtc)).toBe(
+      exampleDate({ defaultLanguage: 'ar', timezone: 'Asia/Riyadh', calendar: 'gregory' }, lateUtc),
+    )
   })
 })
