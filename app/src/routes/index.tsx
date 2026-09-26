@@ -252,6 +252,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Towing-Assistance',
     'Loaner-Vehicles',
     'Towing-Services',
+    'Vehicle-Storage',
+    'Tire-Management',
+    'Vehicle-Health-Monitoring',
+    'VIN-Decoder',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',

@@ -30,6 +30,10 @@ import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
 import { TowingServices } from '../fleet/TowingServices'
+import { VehicleStorage } from '../mobility/VehicleStorage'
+import { TireManagement } from '../mobility/TireManagement'
+import { VehicleHealthMonitoring } from '../mobility/VehicleHealthMonitoring'
+import { VinDecoder } from '../mobility/VinDecoder'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -54,4 +58,10 @@ export const SCREENS: DomainScreens = {
   // real implementations, alongside the Fleet-Tracking / Towing-Assistance family.
   'Loaner-Vehicles': LoanerVehicles,
   'Towing-Services': TowingServices,
+  // BLK-013 wave 2 (pack AD): four vehicle feature-map screens graduate from
+  // the generic kit to real implementations over the mobility registers.
+  'Vehicle-Storage': VehicleStorage,
+  'Tire-Management': TireManagement,
+  'Vehicle-Health-Monitoring': VehicleHealthMonitoring,
+  'VIN-Decoder': VinDecoder,
 }
