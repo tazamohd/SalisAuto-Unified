@@ -63,6 +63,16 @@
 // module's), Parts-Availability on `inventory` (GET
 // /inventory/reports/availability). All nine were ungated, so this narrows and
 // widens nothing: every module and grant already existed.
+// Pack AC, BLK-013 wave 2 — fourteen workshop-operation screens gated on the
+// module their reads already require server-side: Service-Templates and
+// Video-Estimates on `estimates`, Service-Bay-Dashboard and
+// Appointment-Reminders on `appointments`, Live-Service-Tracking /
+// Quality-Control / Vehicle-Checklist / Digital-Vehicle-Walkaround /
+// Diagnostics-OBD-Hub on `jobcards`, OEM-Software-Subscriptions on `settings`,
+// Staff-Scheduling / Staff-Performance-Review on `hr`, Tools on `quality` (the
+// equipment register it shows) and Barcode-Scanner on `inventory`. All
+// fourteen were ungated; no module or grant is new or widened, so
+// project/gms-data.js is unchanged.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -911,6 +921,20 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Equipment-Calibration": "quality",
   "Safety-Incidents": "safety",
   "Contract-Management": "accounting",
+  "Service-Templates": "estimates",
+  "Service-Bay-Dashboard": "appointments",
+  "Live-Service-Tracking": "jobcards",
+  "Quality-Control": "jobcards",
+  "Video-Estimates": "estimates",
+  "Vehicle-Checklist": "jobcards",
+  "Digital-Vehicle-Walkaround": "jobcards",
+  "Diagnostics-OBD-Hub": "jobcards",
+  "OEM-Software-Subscriptions": "settings",
+  "Appointment-Reminders": "appointments",
+  "Staff-Scheduling": "hr",
+  "Staff-Performance-Review": "hr",
+  "Tools": "quality",
+  "Barcode-Scanner": "inventory",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",
