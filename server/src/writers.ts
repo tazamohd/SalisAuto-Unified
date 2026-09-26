@@ -986,7 +986,10 @@ const RAW_WRITERS: Record<string, Writer> = {
         breakMinutes?: number
         reason: string
       }
-      const policy = await loadTimeClockPolicy(ctx.tx)
+      /* The ENTRY's org, not the caller's: the entry was bucketed under its own
+       * org's time zone and paid-break rule, and a platform-scoped corrector
+       * belongs to a different org. */
+      const policy = await loadTimeClockPolicy(ctx.tx, String(existing.orgId))
       /* The database's clock, not this process's: every other time on the row
        * came from it, so "in the future" is judged against the same clock. */
       const clock = (await ctx.tx.execute(
@@ -1475,17 +1478,27 @@ function instantMs(value: unknown): number {
   return value instanceof Date ? value.getTime() : Date.parse(String(value))
 }
 
-/** The org's attendance policy, or the defaults when it has configured none
+/** An org's attendance policy, or the defaults when it has configured none
  *  (`configured: false`). Read under the caller's RLS: `time_clock_policies`
  *  is org-level (`branch_id IS NULL`), so every staff scope in the org sees the
- *  one row. */
+ *  one row.
+ *
+ *  `orgId` is REQUIRED and named in the WHERE, not left to RLS. For a tenant
+ *  scope RLS alone would return the one row, but `p_tenant` admits every org to
+ *  `app_scope() = 'platform'`, so an unfiltered `limit(1)` handed a superadmin
+ *  whichever tenant's policy the planner read first — and `PUT /time-clock/
+ *  policy` then rewrote that foreign row by id. The predicate is the same one
+ *  `routes/organization.ts` puts on its singleton; RLS stays the boundary
+ *  underneath it. Callers pass `principal.orgId` for "my org", or the row's own
+ *  `org_id` when judging an existing entry (the correction writer). */
 export async function loadTimeClockPolicy(
   tx: Tx,
+  orgId: string,
 ): Promise<TimeClockPolicyValues & { configured: boolean; id: string | null; version: number | null }> {
   const [row] = await tx
     .select()
     .from(timeClockPolicies)
-    .where(isNull(timeClockPolicies.deletedAt))
+    .where(and(eq(timeClockPolicies.orgId, orgId), isNull(timeClockPolicies.deletedAt)))
     .limit(1)
   if (!row) return { ...TIME_CLOCK_POLICY_DEFAULTS, configured: false, id: null, version: null }
   return {

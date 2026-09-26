@@ -176,7 +176,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     return withTenant(deps.db, principal, async (tx) => {
-      const policy = await loadTimeClockPolicy(tx)
+      const policy = await loadTimeClockPolicy(tx, principal.orgId)
       const nowMs = await dbNowMs(tx)
       const technician = await ownTechnician(tx, principal)
       const [entry] = technician
@@ -215,7 +215,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
     const created = await withTenant(deps.db, principal, async (tx) => {
       const technician = await requireTechnician(tx, principal)
       if (await liveEntry(tx, technician.id)) throw conflict('You are already clocked in.')
-      const policy = await loadTimeClockPolicy(tx)
+      const policy = await loadTimeClockPolicy(tx, principal.orgId)
       let row: EntryRow | undefined
       try {
         ;[row] = await tx
@@ -271,7 +271,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
       const before = await liveEntry(tx, technician.id)
       if (!before) throw conflict('You are not clocked in.')
       assertTransition('timeClockEntry', before.status, 'closed', { via: 'action', allowSame: false })
-      const policy = await loadTimeClockPolicy(tx)
+      const policy = await loadTimeClockPolicy(tx, principal.orgId)
       const nowMs = await dbNowMs(tx)
       /* A break still running is folded in at the clock-out. */
       const running =
@@ -443,7 +443,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
     const query = parseBody(timeClockSummaryQuery, request.query)
 
     return withTenant(deps.db, principal, async (tx) => {
-      const policy = await loadTimeClockPolicy(tx)
+      const policy = await loadTimeClockPolicy(tx, principal.orgId)
       const tz = policy.timeZone
       const [today] = (await tx.execute(
         sql`select ((now() at time zone ${tz})::date)::text as d`,
@@ -552,7 +552,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
     return withTenant(deps.db, principal, async (tx) => {
-      const { id: _id, version: _version, ...values } = await loadTimeClockPolicy(tx)
+      const { id: _id, version: _version, ...values } = await loadTimeClockPolicy(tx, principal.orgId)
       return values
     })
   })
@@ -575,12 +575,21 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
         )) as unknown as unknown[]
         if (known.length === 0) throw badRequest('not a known time zone', 'timeZone')
       }
-      const before = await loadTimeClockPolicy(tx)
+      const before = await loadTimeClockPolicy(tx, principal.orgId)
       if (before.id) {
         const [updated] = await tx
           .update(timeClockPolicies)
           .set({ ...input, updatedBy: principal.userId } as never)
-          .where(and(eq(timeClockPolicies.id, before.id), eq(timeClockPolicies.version, before.version ?? 0)))
+          .where(
+            and(
+              eq(timeClockPolicies.id, before.id),
+              /* Belt to the load's braces: the write names the caller's org
+               * too, so even a platform scope cannot reach another tenant's
+               * policy through this route. */
+              eq(timeClockPolicies.orgId, principal.orgId),
+              eq(timeClockPolicies.version, before.version ?? 0),
+            ),
+          )
           .returning()
         if (!updated) throw conflict('The attendance policy changed since it was loaded.')
       } else {
@@ -593,7 +602,7 @@ export function registerTimeClockRoutes(app: FastifyInstance, deps: RouteDeps): 
           updatedBy: principal.userId,
         } as never)
       }
-      const after = await loadTimeClockPolicy(tx)
+      const after = await loadTimeClockPolicy(tx, principal.orgId)
       const { id, version: _v1, ...afterValues } = after
       const { id: _id, version: _v2, ...beforeValues } = before
       await writeAudit(tx, {
