@@ -1,0 +1,6 @@
+/* Why SALIS AUTO asks for the camera and photos. Shown by iOS in the system
+   permission prompt. The Arabic copy is in ar.lproj/InfoPlist.strings; the
+   in-app explanation shown before this prompt lives in src/lib/capture.ts. */
+"NSCameraUsageDescription" = "SALIS AUTO uses the camera to photograph a vehicle at check-in and inspection, and to scan part barcodes and VIN labels.";
+"NSPhotoLibraryUsageDescription" = "SALIS AUTO opens your photos only when you choose an existing picture to attach to an inspection.";
+"NSPhotoLibraryAddUsageDescription" = "SALIS AUTO saves a photo to your library only when you ask it to.";
