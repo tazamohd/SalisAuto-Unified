@@ -253,6 +253,14 @@ describe('GET /predictive/inventory-forecast', () => {
     expect(rules.body.page.total).toBe(0)
   })
 
+  it('leaves the parameters to the people who run the business', async () => {
+    /* `settings:e` (owner, manager) — not every role that can read stock. */
+    const res = await call('PUT', '/org-settings/forecast.windowWeeks', await h.token('parts'), { value: 4 })
+    expect(res.status).toBe(403)
+    const manager = await call('PUT', '/org-settings/forecast.windowWeeks', await h.token('manager'), { value: 3 })
+    expect(manager.status, JSON.stringify(manager.body)).toBe(200)
+  })
+
   it('refuses a role without inventory and a portal principal', async () => {
     expect((await call('GET', '/predictive/inventory-forecast', await h.token('hr'))).status).toBe(403)
     expect((await call('GET', '/predictive/inventory-forecast', await h.token('supplier'))).status).toBe(403)

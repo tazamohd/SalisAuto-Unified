@@ -208,7 +208,7 @@ export function SmartAssignment() {
           ) : !rank.skillMatchUsed ? (
             <p className="m-0 text-[12.5px] text-muted">{t('No specialty is configured for this service, so skill is not used for it.')}</p>
           ) : null}
-          {can('technicians', 'e') && orgSettingsApi ? (
+          {can('settings', 'e') && orgSettingsApi ? (
             <SpecialtiesEditor setting={rank.settings.specialties} recorded={data?.technicians.map((tech) => tech.specialty) ?? []} />
           ) : null}
           <DataTable

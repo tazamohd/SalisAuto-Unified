@@ -77,8 +77,8 @@ export function SmartPartsRecommendations() {
           title="Recommendation thresholds"
           refresh={['predictive']}
           specs={[
-            { setting: data.settings.minSupport, label: 'Minimum support (invoices)', module: 'inventory', kind: 'number', min: 1, max: 1_000_000 },
-            { setting: data.settings.minConfidence, label: 'Minimum confidence (basis points, 5000 = 50%)', module: 'inventory', kind: 'number', min: 0, max: 10_000 },
+            { setting: data.settings.minSupport, label: 'Minimum support (invoices)', module: 'settings', kind: 'number', min: 1, max: 1_000_000 },
+            { setting: data.settings.minConfidence, label: 'Minimum confidence (basis points, 5000 = 50%)', module: 'settings', kind: 'number', min: 0, max: 10_000 },
           ]}
         />
       ) : null}

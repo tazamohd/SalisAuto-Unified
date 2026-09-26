@@ -48,9 +48,11 @@ test('accepting a recommendation assigns the job through the job-card update', a
 })
 
 test('a price suggestion changes nothing until a person saves it', async ({ page }) => {
-  const parts = 'parts@salisauto.sa'
-  const token = await apiToken(page, parts)
-  await signInLive(page, parts)
+  /* The owner: the band is a `settings` decision (owner, manager), and the
+   * price change needs `inventory:e`. */
+  const owner = 'owner@salisauto.sa'
+  const token = await apiToken(page, owner)
+  await signInLive(page, owner)
   await page.goto('/intelligent-price-optimizer')
   await expect(page.getByRole('heading', { name: 'Intelligent Price Optimizer' }).first()).toBeVisible()
   await expect(page.getByText('No suggestions until the target margin band is configured')).toBeVisible()
