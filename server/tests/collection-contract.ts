@@ -97,3 +97,52 @@ export async function runCollectionContract(api: ReturnType<typeof client>, spec
   expect(after.map((row) => row._id)).toContain(ids[0])
   expect(await auditFor(api('owner'), ids[1]!, 'bulk_delete')).toHaveLength(1)
 }
+
+export interface ReadSpec {
+  name: string
+  list: string
+  one: string
+  export: string
+  reader: RoleId
+  /** Holds no view grant on the module. */
+  cannotView: RoleId
+  exporter: RoleId
+  /** Holds view but not export. */
+  cannotExport: RoleId
+  /** The record id, when the list does not present one (`services` rows are
+   *  `[icon, label]` tuples). */
+  idOf?: () => Promise<string>
+}
+
+/** The read half of the collection contract, for read-only collections:
+ *
+ *  - the detail route serves exactly the row the list serves;
+ *  - a role without view is 403; the same reader in another tenant is 404;
+ *  - the export is gated on export, not view, and carries every row in scope
+ *    — as many data lines as the list's total — not just the first page. */
+export async function runReadContract(api: ReturnType<typeof client>, spec: ReadSpec): Promise<void> {
+  const listed = expectStatus(await api(spec.reader).get(spec.list), 200) as {
+    rows: (Row | unknown[])[]
+    page: { total: number }
+  }
+  expect(listed.rows.length, `${spec.name}: the seed must carry a row`).toBeGreaterThan(0)
+  const first = listed.rows[0]!
+  const id = spec.idOf ? await spec.idOf() : (first as Row)._id
+
+  const body = expectStatus(await api(spec.reader).get(spec.one, { id }), 200)
+  if (spec.idOf) {
+    expect(listed.rows, `${spec.name}: the detail is one of the listed rows`).toContainEqual(body)
+  } else {
+    expect(body, `${spec.name}: detail and list present the same row`).toEqual(first)
+  }
+
+  expectStatus(await api(spec.cannotView).get(spec.one, { id }), 403)
+  expectStatus(await api(spec.reader, OTHER).get(spec.one, { id }), 404)
+
+  const csv = await api(spec.exporter).get(spec.export)
+  expect(csv.status, `${spec.name}: ${csv.text}`).toBe(200)
+  expect(String(csv.headers['content-type'])).toContain('text/csv')
+  const lines = csv.text.split('\r\n').filter((line) => line.length > 0)
+  expect(lines.length - 1, `${spec.name}: export rows = rows in scope`).toBe(listed.page.total)
+  expectStatus(await api(spec.cannotExport).get(spec.export), 403)
+}
