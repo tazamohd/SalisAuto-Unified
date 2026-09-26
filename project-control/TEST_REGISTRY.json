@@ -318,7 +318,7 @@
         "customer app garage loads and says who registers a vehicle",
         "customer app appointments loads",
         "customer app service tracking loads",
-        "customer app wallet has no data source yet",
+        "customer app wallet names the missing balance instead of inventing one",
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
