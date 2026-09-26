@@ -2227,6 +2227,90 @@ export const tireTreadReadings = pgTable(
   }),
 )
 
+/* ------------------------------------ administration & platform (pack AH) */
+
+/** An organization's own SMS, email and print templates (BLK-013 wave 2, pack
+ *  AH, `drizzle/0037_admin_platform.sql`). Placeholders are checked against
+ *  `TEMPLATE_PLACEHOLDERS` by the writer; one active template per purpose,
+ *  channel and language by a partial unique index. Org-owned (`branch_id`
+ *  null). Gated on `admin`. */
+export const messageTemplates = pgTable(
+  'message_templates',
+  {
+    ...tenant,
+    /** `TPL-7K3QX9`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 160 }).notNull(),
+    /** `sms` · `email` · `print`. */
+    channel: varchar('channel', { length: 8 }).notNull(),
+    purpose: varchar('purpose', { length: 24 }).notNull(),
+    /** `en` · `ar`. */
+    locale: varchar('locale', { length: 4 }).notNull(),
+    subject: varchar('subject', { length: 300 }),
+    body: text('body').notNull(),
+    /** `draft` · `active` · `archived`. */
+    status: varchar('status', { length: 12 }).notNull().default('draft'),
+    activatedAt: timestamp('activated_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('message_templates_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('message_templates_org_idx').on(t.orgId, t.status, t.purpose),
+  }),
+)
+
+/** Document metadata; the bytes live in the media store under
+ *  `<org>/<ulid>.<ext>` and `storage_key` never leaves the server. Gated on
+ *  `admin`. */
+export const documents = pgTable(
+  'documents',
+  {
+    ...tenant,
+    /** `DOC-7K3QX9`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 16 }).notNull().default('other'),
+    storageKey: varchar('storage_key', { length: 200 }).notNull(),
+    mimeType: varchar('mime_type', { length: 80 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+    originalName: varchar('original_name', { length: 255 }),
+    expiresOn: date('expires_on'),
+    notes: text('notes'),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('documents_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('documents_org_idx').on(t.orgId, t.branchId, t.category, t.expiresOn),
+  }),
+)
+
+/** The log ops tooling writes for each backup and restore drill. Platform-owned
+ *  — no `org_id`, because a dump is of every tenant at once. Readable in any
+ *  staff context, writable only in the platform scope; no API route writes it
+ *  (`server/scripts/record-backup-run.ts` does). */
+export const backupRuns = pgTable(
+  'backup_runs',
+  {
+    id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
+    /** `backup` · `restore_drill`. */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    /** `succeeded` · `failed`. */
+    outcome: varchar('outcome', { length: 12 }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    completedAt: timestamp('completed_at', { withTimezone: true }).notNull(),
+    dumpIdentifier: varchar('dump_identifier', { length: 300 }).notNull(),
+    sizeBytes: bigint('size_bytes', { mode: 'number' }),
+    operator: varchar('operator', { length: 200 }).notNull(),
+    notes: text('notes'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    version: integer('version').notNull().default(1),
+  },
+  (t) => ({
+    byKind: index('backup_runs_kind_idx').on(t.kind, t.completedAt),
+  }),
+)
+
 /* -------------------------------------------------- diagnostics & knowledge */
 
 export const obdDevices = pgTable('obd_devices', {
