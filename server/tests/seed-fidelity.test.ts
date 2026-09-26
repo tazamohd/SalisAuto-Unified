@@ -145,6 +145,20 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /** No design fixture and nothing seeded, for any of the six: every row is
+   *  born from a real write path — the generic create for templates, franchise
+   *  units, tools and playbook entries; the multipart `POST /documents/upload`
+   *  for documents; `POST /workshop-tools/:id/checkout|return` for the
+   *  append-only checkout log. A seeded row would be a template nobody wrote or
+   *  a checkout nobody made. Exercised with real rows in
+   *  tests/admin-remainder.test.ts. */
+  documentTemplates: [],
+  documents: [],
+  franchiseUnits: [],
+  workshopTools: [],
+  workshopToolCheckouts: [],
+  salesPlaybookEntries: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +249,20 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      // ── BLK-013 wave 2 · pack AH2 ──
+      /* Same reasoning as the bespoke-route five above: each starts empty and
+       * is filled only by its own write path. `_id`/`_version` are exercised
+       * against real written rows in tests/admin-remainder.test.ts. */
+      if (
+        [
+          'documentTemplates',
+          'documents',
+          'franchiseUnits',
+          'workshopTools',
+          'workshopToolCheckouts',
+          'salesPlaybookEntries',
+        ].includes(def.key)
+      ) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

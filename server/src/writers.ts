@@ -93,6 +93,8 @@ import {
 } from './db/schema'
 import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
 import type { Principal, Tx } from './db/tenant'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { AH2_WRITERS } from './writers-admin'
 
 export interface WriteContext {
   tx: Tx
@@ -747,6 +749,11 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       return { ...input }
     },
   },
+
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /* Templates, documents, franchise units, workshop tools and the sales
+   * playbook — kept in `writers-admin.ts` so this pack's rules sit together. */
+  ...AH2_WRITERS,
 }
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
