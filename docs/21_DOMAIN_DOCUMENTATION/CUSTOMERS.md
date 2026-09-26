@@ -12,7 +12,7 @@
 
 # Domain — Customer management
 
-**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-09-25
+**Status:** GENERATED · **Capability:** CAP-CUSTOMERS · **Sources as of:** 2026-09-26
 
 ## Purpose and scope
 
