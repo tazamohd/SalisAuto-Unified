@@ -1,3 +1,5 @@
+**Status:** NORMATIVE · **Owner:** Operations architect
+
 # Mobile builds — signing, versioning, CI
 
 The Android and iOS apps are the web app in a Capacitor shell (`app/android`,

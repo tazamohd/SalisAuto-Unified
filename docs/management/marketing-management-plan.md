@@ -336,13 +336,13 @@ Chief Marketing Officer (CMO)
 
 | Document                | Reference                                                    |
 |-------------------------|--------------------------------------------------------------|
-| Product Overview        | [product-overview.md](../product-overview.md)                |
-| Market Analysis         | [market-analysis.md](../market-analysis.md)                  |
-| Go-to-Market Plan       | [go-to-market-plan.md](../go-to-market-plan.md)              |
+| Product Overview        | [product-overview.md](../marketing/product-overview.md)                |
+| Market Analysis         | [market-analysis.md](../marketing/market-analysis.md)                  |
+| Go-to-Market Plan       | [go-to-market-plan.md](../project-management/planning/go-to-market-plan.md)              |
 | Sales Management Plan   | [sales-management-plan.md](./sales-management-plan.md)       |
 | Business Plan           | [business-plan.md](./business-plan.md)                       |
 | Financial Plan          | [financial-plan.md](./financial-plan.md)                     |
-| Pricing Guide           | [pricing-guide.md](../pricing-guide.md)                      |
+| Pricing Guide           | [pricing-guide.md](../marketing/pricing-guide.md)                      |
 
 ---
 

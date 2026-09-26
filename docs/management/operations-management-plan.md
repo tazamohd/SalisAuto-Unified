@@ -382,13 +382,13 @@ ZATCA submission status, usage against limits, ticket status).
 
 | Document                                | Relevance                         |
 |-----------------------------------------|-----------------------------------|
-| [Monitoring & Logging](../technical/monitoring-logging.md)      | Observability stack details       |
-| [Backup & Recovery](../technical/backup-recovery.md)            | Backup procedures and schedules   |
-| [Incident Response Plan](incident-response.md)                  | Detailed incident procedures      |
-| [SLA Document](sla-document.md)                                 | Customer-facing SLA terms         |
+| [Monitoring & Logging](../system/operations/monitoring-logging.md)      | Observability stack details       |
+| [Backup & Recovery](../system/operations/backup-recovery.md)            | Backup procedures and schedules   |
+| [Incident Response Plan](../system/incident-response.md)                  | Detailed incident procedures      |
+| [SLA Document](../system/sla-document.md)                                 | Customer-facing SLA terms         |
 | [Pre-Launch Plan](pre-launch-plan.md)                           | Transition from launch to ops     |
 | [Integration Management Plan](integration-management-plan.md)   | Integration health monitoring     |
-| [Security Plan](security-plan.md)                               | Security incident procedures      |
+| [Security Architecture](../system/security/security-architecture.md)                               | Security incident procedures      |
 
 ---
 
