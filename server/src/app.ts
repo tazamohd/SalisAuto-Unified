@@ -59,6 +59,12 @@ import { messagingTransportFor, type MessagingTransport } from './integrations/m
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
+// ── BLK-013 wave 2 · pack AG ──
+import { registerLoyaltyRoutes } from './routes/loyalty'
+import { registerReferralRoutes } from './routes/referrals'
+import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
+import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerChatRoutes } from './routes/chat'
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
@@ -423,6 +429,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AG ──
+      registerLoyaltyRoutes(api, { db: deps.db })
+      registerReferralRoutes(api, { db: deps.db })
+      registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerChatRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
