@@ -80,20 +80,20 @@ function iso(value: Date | string | null | undefined): string | null {
 
 /* ------------------------------------------------------------ the personas */
 
-interface Persona {
+export interface Persona {
   module: 'portalcustomer' | 'portaltech' | 'portalsupplier'
   scope: DataScope
   who: string
 }
 
-const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer' }
+export const CUSTOMER: Persona = { module: 'portalcustomer', scope: 'self', who: 'customer' }
 const TECHNICIAN: Persona = { module: 'portaltech', scope: 'own', who: 'technician' }
 const SUPPLIER: Persona = { module: 'portalsupplier', scope: 'external', who: 'supplier' }
 
 /** The module grant, then the persona. A role without the module is refused by
  *  `requirePermission` in the usual words; a role with it but the wrong scope
  *  is staff previewing a portal, and is told this data is somebody's own. */
-function requirePersona(principal: Principal, persona: Persona, action: GrantAction): void {
+export function requirePersona(principal: Principal, persona: Persona, action: GrantAction): void {
   requirePermission(principal, persona.module, action)
   if (principal.scope !== persona.scope) {
     throw forbidden(
@@ -177,7 +177,7 @@ function parse<T>(schema: { safeParse(v: unknown): { success: true; data: T } | 
 
 /* ---------------------------------------------------------------- customer */
 
-interface OwnCustomer {
+export interface OwnCustomer {
   id: string
   name: string
   phone: string
@@ -187,7 +187,7 @@ interface OwnCustomer {
 
 /** The customer this principal is — the one `customers` row `r_self` leaves
  *  visible. Null for a portal account nobody linked. */
-async function ownCustomer(tx: Tx): Promise<OwnCustomer | null> {
+export async function ownCustomer(tx: Tx): Promise<OwnCustomer | null> {
   const found = await rows<OwnCustomer>(
     tx,
     sql`select id, name, phone, email, branch_id from ${customers} where deleted_at is null limit 2`,

@@ -329,6 +329,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       category: row.category ?? null,
       description: row.description ?? null,
       active: row.active,
+      customerVisible: row.customerVisible,
       priceHalalas: count(row.priceHalalas),
       lineCount: count(row.lineCount),
     }),

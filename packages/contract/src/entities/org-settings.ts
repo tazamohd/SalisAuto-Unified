@@ -16,6 +16,7 @@
 import { z } from 'zod'
 import type { ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
+import { loyaltyTiers } from './crm-channels'
 
 export interface OrgSettingDef {
   /** What a valid value is. Checked on every write. */
@@ -168,6 +169,45 @@ export const ORG_SETTINGS = {
     module: 'compliance',
     decision: 'D-071',
     description: 'The most of each waste type the permit allows to be disposed of per calendar month.',
+  },
+  /* BLK-013 wave 2 — pack AG (CRM, loyalty and customer channels). The four
+   * loyalty keys sit in the `portal.` namespace because the customer's own
+   * wallet reads them (0032 lets a portal principal read `portal.*` keys and
+   * nothing else); they are governed by `crm`, so the people who run the
+   * programme set them. Unset: no points are earned automatically, a balance
+   * has no money value, no tier is shown and nothing expires. */
+  'portal.loyaltyEarnHalalasPerPoint': {
+    schema: z.number().int().min(1).max(100_000_000),
+    module: 'crm',
+    decision: 'D-140',
+    description: 'How many halalas of a paid invoice earn one loyalty point (100 = one point per SAR).',
+  },
+  'portal.loyaltyPointValueHalalas': {
+    schema: z.number().int().min(1).max(100_000),
+    module: 'crm',
+    decision: 'D-141',
+    description: 'What one loyalty point is worth when redeemed, in halalas.',
+  },
+  'portal.loyaltyTiers': {
+    schema: loyaltyTiers,
+    module: 'crm',
+    decision: 'D-142',
+    description: 'The loyalty tiers and the lifetime earned points each one starts at.',
+  },
+  'portal.loyaltyPointsExpiryDays': {
+    schema: z.number().int().min(1).max(3650),
+    module: 'crm',
+    decision: 'D-143',
+    description: 'Days after they are earned that unspent loyalty points expire.',
+  },
+  /** What a referrer receives once the person they referred has converted.
+   *  Staff-only (no `portal.` prefix). Unset, a referral can be recorded and
+   *  converted but not marked rewarded. */
+  'crm.referralRewardHalalas': {
+    schema: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    module: 'crm',
+    decision: 'D-144',
+    description: 'The reward a referrer receives for a converted referral, in halalas.',
   },
 } as const satisfies Record<string, OrgSettingDef>
 
