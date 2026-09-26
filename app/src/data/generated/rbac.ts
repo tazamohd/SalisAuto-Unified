@@ -53,6 +53,15 @@
 // `customer`, none of which holds `callcenter`: a customer's own support thread
 // would need a customer-scoped read that `support_tickets` has no column for
 // (it carries no customer reference), so the customer app keeps its honest gap.
+// Pack AD, BLK-013 wave 2 — seven vehicle & mobility screens gated on the
+// module the server enforces for their reads, so no role opens a screen whose
+// only read would answer 403: Loaner-Vehicles, Vehicle-Storage,
+// Tire-Management, Vehicle-Health-Monitoring and VIN-Decoder on `vehicles`
+// (loaners/*, vehicle-storage/*, tires/*, GET /vehicle-health and
+// /vehicle-lookup/vin all need `vehicles:v`); Towing-Assistance and
+// Towing-Services on `appointments` (towing/* need `appointments:v`). All seven
+// were ungated, so this narrows and widens nothing: every module and grant
+// already existed, and PERMS is unchanged.
 // Pack AB, BLK-013 wave 2 — nine procurement/parts screens gated on the module
 // the server already enforces for their reads, so no role opens a screen whose
 // only read would answer 403: Purchase-Agent Tasks / Delivery / Tracking /
@@ -911,6 +920,13 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Equipment-Calibration": "quality",
   "Safety-Incidents": "safety",
   "Contract-Management": "accounting",
+  "Loaner-Vehicles": "vehicles",
+  "Vehicle-Storage": "vehicles",
+  "Tire-Management": "vehicles",
+  "Vehicle-Health-Monitoring": "vehicles",
+  "VIN-Decoder": "vehicles",
+  "Towing-Assistance": "appointments",
+  "Towing-Services": "appointments",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",
