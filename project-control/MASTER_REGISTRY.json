@@ -20,7 +20,7 @@
     "hasLoadingState": 202,
     "hasErrorState": 197,
     "hasEmptyState": 266,
-    "hasSuccessState": 51,
+    "hasSuccessState": 50,
     "axeSwept": 435,
     "successStateOwed": 0,
     "tabletVerified": 435,
@@ -31,7 +31,7 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 40,
+    "crudCreate": 39,
     "crudRead": 172,
     "crudUpdate": 39,
     "crudDelete": 32,
@@ -5266,14 +5266,14 @@
       "loadingState": "DONE",
       "emptyState": "DONE",
       "errorState": "DONE",
-      "successState": "DONE",
+      "successState": "N/A",
       "accessibility": "DONE",
       "dataBacked": true,
       "dataSource": [
         "parts"
       ],
       "crud": {
-        "create": true,
+        "create": false,
         "read": true,
         "update": false,
         "delete": false

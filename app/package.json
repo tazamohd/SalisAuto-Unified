@@ -18,7 +18,7 @@
     "audit-arabic": "node scripts/audit-arabic.mjs",
     "gen:headers": "node scripts/gen-headers.mjs",
     "check-headers": "node scripts/gen-headers.mjs --check",
-    "gates": "npm run registry && npm run expand-assertions && npm run check-no-fake && npm run check-tokens && npm run check-i18n && npm run check-a11y && npm run check-headers && npm run check-icons && npm run check-native",
+    "gates": "npm run registry && npm run expand-assertions && npm run check-no-fake && npm run check-tokens && npm run check-ux && npm run check-i18n && npm run check-a11y && npm run check-headers && npm run check-icons && npm run check-native",
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -35,7 +35,8 @@
     "lint:a11y": "node scripts/check-a11y-copy.mjs",
     "cap:sync": "cap sync",
     "cap:android": "cap open android",
-    "cap:ios": "cap open ios"
+    "cap:ios": "cap open ios",
+    "check-ux": "node scripts/check-ux-ratchet.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.0",
