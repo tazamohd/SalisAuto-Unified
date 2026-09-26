@@ -402,6 +402,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     await withTenant(deps.db, principal, async (tx) => {
       const before = await findOne(tx, def, id)
+      await writer.beforeDelete?.({ tx, principal }, before)
       await softDelete(tx, def, String(before.id), principal)
       await writeAudit(tx, {
         actor: principal,
@@ -460,6 +461,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
     return withTenant(deps.db, principal, async (tx) => {
       for (const id of body.data.ids) {
         const before = await findOne(tx, def, id)
+        await writer.beforeDelete?.({ tx, principal }, before)
         await softDelete(tx, def, String(before.id), principal)
         await writeAudit(tx, {
           actor: principal,
