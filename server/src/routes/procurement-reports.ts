@@ -38,7 +38,7 @@
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { withTenant, type Tx } from '../db/tenant'
-import { badRequest } from '../http/errors'
+import { badRequest, forbidden } from '../http/errors'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
@@ -144,6 +144,17 @@ const TASK_ITEMS_PER_GROUP = 50
 
 const MAX_DELIVERY_ROWS = 200
 
+/** These are the workshop's own purchasing views. A portal principal — a
+ *  supplier (`external`) or a customer (`self`) — may hold `procurement:v` or
+ *  `inventory:v` for its portal's own reads, but a cross-supplier task list,
+ *  spend report or reorder position is not its business, whatever its row
+ *  scope. Refused outright rather than left to row narrowing. */
+function requireStaff(principal: { scope: string }): void {
+  if (principal.scope === 'external' || principal.scope === 'self') {
+    throw forbidden('This view is for workshop staff.')
+  }
+}
+
 export function registerProcurementReportRoutes(app: FastifyInstance, deps: RouteDeps): void {
   /* ═══════════════════════════════════════════════════════════════ tasks
    * What needs the procurement role's action, derived from where each
@@ -154,6 +165,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
    * mark done. */
   app.get('/procurement/tasks', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'v')
     const networkIncluded = hasPermission(principal, 'network', 'v')
     const canApprove = hasPermission(principal, 'procurement', 'a')
@@ -320,6 +332,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
    * tracking reference and a shipped date, and those are served beside. */
   app.get('/procurement/deliveries', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'v')
     const networkIncluded = hasPermission(principal, 'network', 'v')
     const view = ((request.query ?? {}) as Record<string, unknown>).view
@@ -480,6 +493,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
    *  have to invent. */
   app.get('/procurement/reports/summary', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'procurement', 'v')
     const range = parseRange(request)
     const networkIncluded = hasPermission(principal, 'network', 'v')
@@ -622,6 +636,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
    * owns that transaction. */
   app.get('/procurement/reports/price-compare', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'network', 'v')
     const lastPurchasePriceIncluded = hasPermission(principal, 'procurement', 'v')
     const LIMIT = 100
@@ -693,8 +708,24 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
         byRequest.set(quote.request_id, list)
       }
 
+      /* The tiles count every quoted request, not the hundred listed. */
+      const [totals] = await rows<Record<string, number | string>>(
+        tx,
+        sql`select count(distinct r.id) as requests,
+                   count(q.id) as quotations,
+                   count(q.id) filter (where q.status = 'pending') as pending
+              from parts_network_requests r
+              join parts_network_quotations q on q.request_id = r.id and q.deleted_at is null
+             where r.deleted_at is null and r.direction = 'outgoing'`,
+      )
+
       return {
         lastPurchasePriceIncluded,
+        totals: {
+          requests: num(totals?.requests),
+          quotations: num(totals?.quotations),
+          pending: num(totals?.pending),
+        },
         truncated: num(requests[0]?.total) > requests.length,
         requests: requests.map((request) => {
           const list = byRequest.get(request.id) ?? []
@@ -743,6 +774,7 @@ export function registerProcurementReportRoutes(app: FastifyInstance, deps: Rout
    * The tiles count every part in scope, not the page. */
   app.get('/inventory/reports/availability', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'inventory', 'v')
     const onOrderTracked = hasPermission(principal, 'procurement', 'v')
     const networkIncluded = hasPermission(principal, 'network', 'v')

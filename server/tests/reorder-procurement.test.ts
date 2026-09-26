@@ -425,6 +425,20 @@ describe('Purchase-Agent-Tasks: derived from where each document sits', () => {
       expect(response.statusCode, role).toBe(403)
     }
   })
+
+  it('refuses a supplier portal login, although it holds procurement:v for its portal', async () => {
+    const supplier = await harness.token('supplier')
+    for (const path of [
+      '/procurement/tasks',
+      '/procurement/deliveries',
+      '/procurement/reports/summary',
+      '/procurement/reports/price-compare',
+      '/procurement/reorder/status',
+    ]) {
+      const response = await call('GET', path, supplier)
+      expect(response.statusCode, path).toBe(403)
+    }
+  })
 })
 
 describe('Delivery, tracking and the lead-time report', () => {
@@ -527,6 +541,10 @@ describe('Price compare and parts availability', () => {
         quotations: { code: string; lowest: boolean }[]
       }[]
     }
+    expect((response.json() as { totals: { requests: number; quotations: number } }).totals).toMatchObject({
+      requests: body.requests.length,
+      quotations: body.requests.reduce((sum, r) => sum + r.quotations.length, 0),
+    })
     const pads = body.requests.find((r) => r.code === 'NRQ-0001')
     expect(pads).toMatchObject({ lowestPendingHalalas: 8500, spreadHalalas: 600, lastPurchasePriceHalalas: 8500 })
     expect(pads!.quotations.map((q) => q.code)).toEqual(['NQT-0001', 'NQT-0002'])

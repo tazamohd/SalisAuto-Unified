@@ -1,39 +1,168 @@
+import { useQuery } from '@tanstack/react-query'
+import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
-import { usePreferences } from '@/providers/PreferencesProvider'
+import { DataTable, type Column } from '@/components/ui/DataTable'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { procurementInsights, type PriceCompareQuotation, type PriceCompareRequest } from '@/data/repository'
+import { NetworkBadge } from '@/screens/network/parts-network/bits'
+import { DateCell, Halalas, LiveOnlyNotice, SourceNote } from './insights'
 
-/* This screen was MOCK_ONLY (BLK-004): every quote row (a fictional
- * "Al-Rajhi Auto Parts" oil-filter price, ...) was a hardcoded fixture,
- * and "Avg Savings: 14.2%" was a literal magic number with no derivation
- * from anything, fake or otherwise.
+/** Price Compare (BLK-013 wave 2). Was an honest gap: its supplier-by-supplier
+ *  price grid was a fixture.
  *
- * There is no multi-supplier price-comparison/RFQ collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json. Rather than invent
- * competing supplier quotes, this is an honest GAP state, following
- * CallCenterLogs.tsx's pattern. */
+ *  The recorded thing it should have compared is the quotations members sent
+ *  against this workshop's outgoing parts-network requests — the collection
+ *  `PurchaseAgentQuotations` already lists (its template: read-only, and
+ *  accepting stays on the Parts Network screen that owns that transaction).
+ *  `GET /procurement/reports/price-compare` groups them per request, cheapest
+ *  first, and computes the lowest and highest *pending* price and the spread
+ *  between them from the quotations themselves. The last purchase-order price
+ *  recorded for the same SKU sits beside them as a reference — not a "saving",
+ *  because nothing records what the price would otherwise have been. */
+function RequestCard({ request, lastPriceIncluded }: { request: PriceCompareRequest; lastPriceIncluded: boolean }) {
+  const { t } = usePreferences()
+
+  const columns: Column<PriceCompareQuotation>[] = [
+    { header: t('Quotation'), cell: (q) => q.code, code: true },
+    { header: t('Member'), cell: (q) => q.memberName },
+    {
+      header: t('Unit Price'),
+      cell: (q) => (
+        <span className="inline-flex items-center gap-2">
+          <Halalas value={q.unitPriceHalalas} />
+          {q.lowest ? <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Lowest')}</Badge> : null}
+        </span>
+      ),
+    },
+    {
+      header: t('Available'),
+      cell: (q) => (
+        <span className="inline-flex items-center gap-2">
+          {q.qtyAvailable}
+          {!q.coversQty ? <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Short')}</Badge> : null}
+        </span>
+      ),
+    },
+    { header: t('Lead Time'), cell: (q) => (q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`) },
+    { header: t('Condition'), cell: (q) => <NetworkBadge dictionary="condition" value={q.condition} /> },
+    { header: t('Warranty'), cell: (q) => (q.warrantyMonths == null ? '—' : `${q.warrantyMonths} ${t('months')}`) },
+    { header: t('Status'), cell: (q) => <NetworkBadge dictionary="quotationStatus" value={q.status} /> },
+  ]
+
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="m-0 text-[15px] font-semibold text-heading">{request.partName}</h2>
+          <p className="m-0 mt-0.5 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+            <span dir="ltr" className="font-mono">{request.code}</span>
+            {request.partSku ? <span dir="ltr" className="font-mono">{request.partSku}</span> : null}
+            <span>
+              {t('Quantity')}: {request.qty}
+            </span>
+            <NetworkBadge dictionary="requestStatus" value={request.status} />
+          </p>
+        </div>
+        <dl className="m-0 grid grid-cols-3 gap-x-4 gap-y-1 text-[12.5px]">
+          <dt className="text-muted">{t('Lowest pending')}</dt>
+          <dt className="text-muted">{t('Spread')}</dt>
+          <dt className="text-muted">{t('Last PO price')}</dt>
+          <dd className="m-0"><Halalas value={request.lowestPendingHalalas} /></dd>
+          <dd className="m-0"><Halalas value={request.spreadHalalas} /></dd>
+          <dd className="m-0">
+            {lastPriceIncluded ? <Halalas value={request.lastPurchasePriceHalalas} /> : <span className="text-muted">{t('Not shown')}</span>}
+          </dd>
+        </dl>
+      </div>
+      {request.neededBy ? (
+        <p className="m-0 text-[12.5px] text-muted">
+          {t('Needed by')} <DateCell value={request.neededBy} />
+        </p>
+      ) : null}
+      <DataTable
+        caption="Quotations compared"
+        columns={columns}
+        rows={request.quotations}
+        rowKey={(q) => q._id}
+        mobileCard={(q) => (
+          <>
+            <MobileCardHeader title={q.memberName} trailing={<NetworkBadge dictionary="quotationStatus" value={q.status} />} />
+            <MobileCardRow label={t('Unit Price')}>
+              <Halalas value={q.unitPriceHalalas} /> {q.lowest ? t('Lowest') : ''}
+            </MobileCardRow>
+            <MobileCardRow label={t('Available')}>{q.qtyAvailable}</MobileCardRow>
+            <MobileCardRow label={t('Lead Time')}>{q.leadTimeDays == null ? '—' : `${q.leadTimeDays} ${t('days')}`}</MobileCardRow>
+          </>
+        )}
+      />
+    </Card>
+  )
+}
+
 export function PurchaseAgentPriceCompare() {
   const { t } = usePreferences()
+  const compare = useQuery({
+    queryKey: ['procurement', 'price-compare'],
+    queryFn: () => procurementInsights!.priceCompare(),
+    enabled: procurementInsights !== null,
+  })
+
+  const header = <PageHeader icon="Scale" title={t('Price Compare')} subtitle={t('Quotations side by side, per request')} />
+
+  if (procurementInsights === null) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <LiveOnlyNotice endpoint="procurement/reports/price-compare" />
+      </div>
+    )
+  }
+  if (compare.isError) {
+    return <ErrorState description={compare.error?.message} onRetry={() => void compare.refetch()} />
+  }
+
+  const data = compare.data
+  const requests = data?.requests ?? []
+  const kpis = [
+    { label: t('Requests compared'), value: String(data?.totals.requests ?? 0), icon: 'Scale', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Quotations'), value: String(data?.totals.quotations ?? 0), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Pending'), value: String(data?.totals.pending ?? 0), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  ]
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="GitCompare" title={t('Price Comparison')} subtitle={t('Compare quotes across suppliers')} />
+      {header}
+      <SourceNote>
+        {t('Prices are the quotations members recorded against your network requests. The last purchase-order price is shown for reference only — no saving is claimed. Accept a quotation on the Parts Network quotations screen.')}
+      </SourceNote>
 
-      <Card className="p-4">
-        <EmptyState
-          icon="GitCompare"
-          title={t('Price Comparison has no data source yet')}
-          description={t(
-            'Comparing unit price, MOQ and lead time across suppliers for the same part has no collection this API serves. Nothing is shown here rather than invented quotes.',
+      {compare.isLoading || !data ? (
+        <Loading label={t('Loading quotations...')} />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            {kpis.map((k) => (
+              <KpiCard key={k.label} {...k} />
+            ))}
+          </div>
+          {requests.length === 0 ? (
+            <Card className="p-6">
+              <EmptyState icon="Scale" title={t('Nothing to compare yet')} description={t('Requests appear here once a member has quoted on them.')} />
+            </Card>
+          ) : (
+            requests.map((request) => (
+              <RequestCard key={request._id} request={request} lastPriceIncluded={data.lastPurchasePriceIncluded} />
+            ))
           )}
-        />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">partsNetworkQuotes</span>
-        </p>
-      </Card>
+          {data.truncated ? (
+            <p className="m-0 text-[12.5px] text-muted">{t('Showing the 100 most recent requests with quotations.')}</p>
+          ) : null}
+        </>
+      )}
     </div>
   )
 }

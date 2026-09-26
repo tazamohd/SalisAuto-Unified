@@ -59,6 +59,7 @@ import { requisitionEstimatedTotalHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { reorderRules, requisitions } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
+import { forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
@@ -173,9 +174,21 @@ function daysFromToday(days: number): string {
  *  cover every rule, so a truncated table never shrinks a tile. */
 const MAX_STATUS_ROWS = 500
 
+/** These are the workshop's own purchasing views. A portal principal — a
+ *  supplier (`external`) or a customer (`self`) — may hold `procurement:v` or
+ *  `inventory:v` for its portal's own reads, but a cross-supplier task list,
+ *  spend report or reorder position is not its business, whatever its row
+ *  scope. Refused outright rather than left to row narrowing. */
+function requireStaff(principal: { scope: string }): void {
+  if (principal.scope === 'external' || principal.scope === 'self') {
+    throw forbidden('This view is for workshop staff.')
+  }
+}
+
 export function registerReorderRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.get('/procurement/reorder/status', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'inventory', 'v')
     requirePermission(principal, 'procurement', 'v')
 
@@ -234,6 +247,7 @@ export function registerReorderRoutes(app: FastifyInstance, deps: RouteDeps): vo
 
   app.post('/procurement/reorder/evaluate', async (request) => {
     const principal = principalOf(request)
+    requireStaff(principal)
     requirePermission(principal, 'inventory', 'v')
     requirePermission(principal, 'procurement', 'v')
     requirePermission(principal, 'procurement', 'c')

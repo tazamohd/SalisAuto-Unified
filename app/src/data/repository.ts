@@ -3013,6 +3013,8 @@ export interface PriceCompareRequest {
 
 export interface PriceCompare {
   lastPurchasePriceIncluded: boolean
+  /** Counted over every quoted request, not only the ones listed. */
+  totals: { requests: number; quotations: number; pending: number }
   truncated: boolean
   requests: PriceCompareRequest[]
 }
