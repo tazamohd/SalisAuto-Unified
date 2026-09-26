@@ -3070,9 +3070,138 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
     },
     async resetBranch(branchId, version) {
       return request<void>(`${root}/org-settings/branches/${encodeURIComponent(branchId)}`, { method: 'DELETE', version })
+/* ── BLK-013 pack Q: platform administration ── */
+
+/** The platform operator's tenant directory and audit feed (`/platform/*`,
+ *  `server/src/routes/platform.ts`), live only.
+ *
+ *  Only the `superadmin` role (scope `platform`) gets anything back; every
+ *  other role — `owner` and the switch-role `test` account included, though the
+ *  design matrix shows them the module — is refused 403 by the server, and the
+ *  screens do not ask on their behalf. Every read and write here is audited on
+ *  the server as a platform row (`org_id NULL`) no tenant can see.
+ *
+ *  Deliberately not a `CollectionKey`: an organization is the tenant, not a
+ *  row a tenant owns, and the generic router it would ride on gates on the
+ *  module alone. */
+export interface PlatformOrganizationRow {
+  id: string
+  name: string
+  nameAr: string | null
+  slug: string
+  plan: string
+  status: 'active' | 'suspended'
+  active: boolean
+  createdAt: string
+  statusChangedAt: string | null
+  statusReason: string | null
+  version: number
+  users: { total: number; active: number }
+  branches: number
+  subscription: {
+    plan: string
+    pendingRequest: { id: string; fromPlan: string; toPlan: string; direction: string; createdAt: string } | null
+    lastDecision: { id: string; toPlan: string; status: string; reviewedAt: string | null } | null
+  }
+}
+
+export interface PlatformOrganizationList {
+  rows: PlatformOrganizationRow[]
+  page: { page: number; pageSize: number; total: number; totalPages: number }
+  summary: { organizations: number; active: number; suspended: number; users: number; activeUsers: number }
+}
+
+export interface PlatformOrganizationDetail {
+  organization: PlatformOrganizationRow & { crNumber: string | null; vatNumber: string | null }
+  subscriptionRequests: SubscriptionRequestRow[]
+  platformActivity: {
+    id: string
+    action: string
+    actorId: string | null
+    actorName: string | null
+    actorRole: string | null
+    from: string | null
+    to: string | null
+    reason: string | null
+    at: string
+  }[]
+}
+
+export interface PlatformAuditRow {
+  id: string
+  actorId: string | null
+  actorName: string | null
+  actorRole: string | null
+  action: string
+  entity: string
+  entityId: string | null
+  orgName: string | null
+  reason: string | null
+  at: string
+}
+
+export interface PlatformOrganizationQuery {
+  q?: string
+  status?: 'active' | 'suspended'
+  page?: number
+  pageSize?: number
+  sort?: 'createdAt' | 'name'
+  dir?: 'asc' | 'desc'
+}
+
+export interface PlatformApi {
+  listOrganizations(query?: PlatformOrganizationQuery): Promise<PlatformOrganizationList>
+  getOrganization(id: string): Promise<PlatformOrganizationDetail>
+  suspendOrganization(
+    id: string,
+    body: { reason: string; version?: number },
+  ): Promise<PlatformOrganizationDetail['organization']>
+  activateOrganization(
+    id: string,
+    body: { reason?: string; version?: number },
+  ): Promise<PlatformOrganizationDetail['organization']>
+  listAudit(query?: { orgId?: string; limit?: number; before?: string }): Promise<{ rows: PlatformAuditRow[] }>
+}
+
+/** `undefined` and empty values are dropped rather than sent as `q=`. */
+function platformParams(query: Record<string, string | number | undefined>): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') params.set(key, String(value))
+  }
+  return params.toString()
+}
+
+export function createPlatformApi(baseUrl: string): PlatformApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async listOrganizations(query = {}) {
+      return request<PlatformOrganizationList>(`${root}/platform/organizations?${platformParams({ ...query })}`)
+    },
+    async getOrganization(id) {
+      return request<PlatformOrganizationDetail>(`${root}/platform/organizations/${encodeURIComponent(id)}`)
+    },
+    async suspendOrganization(id, body) {
+      return request<PlatformOrganizationDetail['organization']>(
+        `${root}/platform/organizations/${encodeURIComponent(id)}/suspend`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+    async activateOrganization(id, body) {
+      return request<PlatformOrganizationDetail['organization']>(
+        `${root}/platform/organizations/${encodeURIComponent(id)}/activate`,
+        { method: 'POST', body: JSON.stringify(body) },
+      )
+    },
+    async listAudit(query = {}) {
+      return request<{ rows: PlatformAuditRow[] }>(`${root}/platform/audit?${platformParams({ ...query })}`)
     },
   }
 }
 
 export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
 /* ── end pack P ── */
+/** Null on the fixtures, and deliberately with no mock: a platform-wide tenant
+ *  list invented locally is exactly what these two screens used to show. */
+export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_URL) : null
+/* ── end pack Q ── */

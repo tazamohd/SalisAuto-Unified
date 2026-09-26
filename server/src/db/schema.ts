@@ -58,6 +58,15 @@ export const organizations = pgTable('organizations', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   version: integer('version').notNull().default(1),
+  /* ── BLK-013 pack Q: platform admin ── */
+  /* `status` above is `active | suspended` only (0036's CHECK) and moves by
+   * `LIFECYCLES.organization`; 0036's trigger refuses any change to it or to
+   * these three outside the platform scope, so a tenant cannot un-suspend
+   * itself through `p_self`. */
+  statusReason: text('status_reason'),
+  statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
+  statusChangedBy: varchar('status_changed_by', { length: ULID_LENGTH }),
+  /* ── end pack Q ── */
 })
 
 /** The universal columns, spread into every tenant-owned table. */

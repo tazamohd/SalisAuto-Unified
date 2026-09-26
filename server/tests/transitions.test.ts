@@ -94,6 +94,9 @@ import {
 import { ApiError } from '../src/http/errors'
 import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 import { WRITERS } from '../src/writers'
+/* ── BLK-013 pack Q: platform administration ── */
+import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/contract'
+/* ── end pack Q ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -257,6 +260,16 @@ const CASES: readonly {
     terminal: [],
   },
   { key: 'vehicle', table: VEHICLE_STATUS_TRANSITIONS, states: vehicleStatus.options, terminal: [] },
+  /* ── BLK-013 pack Q: platform administration. Not in WIRED below: there is
+   * no writer — `routes/platform.ts` moves it as an action, backed by 0036's
+   * trigger. ── */
+  {
+    key: 'organization',
+    table: ORGANIZATION_STATUS_TRANSITIONS,
+    states: organizationStatus.options,
+    terminal: [],
+  },
+  /* ── end pack Q ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -544,3 +557,27 @@ describe('JOB_STATUS_TRANSITIONS · the board status is a projection of the stag
     }
   })
 })
+
+/* ── BLK-013 pack Q: platform administration ── */
+describe('organization · the platform-only lifecycle', () => {
+  it('is reversible both ways as an action', () => {
+    expect(checkTransition('organization', 'active', 'suspended', { via: 'action' })).toBeNull()
+    expect(checkTransition('organization', 'suspended', 'active', { via: 'action' })).toBeNull()
+  })
+
+  it('refuses every move as an edit: nothing is editable, the platform action is the only way', () => {
+    expect(checkTransition('organization', 'active', 'suspended', { via: 'edit' })).toMatchObject({
+      code: 'rule_violated',
+      field: 'status',
+    })
+    expect(checkTransition('organization', 'suspended', 'active', { via: 'edit' })?.message).toContain(
+      'The platform suspends or activates it.',
+    )
+  })
+
+  it('fails closed on a status the table does not name', () => {
+    expect(checkTransition('organization', 'closed', 'active')).not.toBeNull()
+    expect(checkTransition('organization', 'active', 'closed')).not.toBeNull()
+  })
+})
+/* ── end pack Q ── */

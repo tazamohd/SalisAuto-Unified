@@ -278,3 +278,20 @@ export function fieldHidden(field: string, role: RoleId): boolean {
   const rule = FIELD_RULES.find((f) => f.field === field)
   return !!rule && rule.hidden.includes(role)
 }
+
+/* ── BLK-013 pack Q: platform administration ── */
+/** May `role` use `/platform/*`? Both must hold: the role's data scope is
+ *  `platform`, AND it holds the `superadmin` module grant for `act`.
+ *
+ *  Derived, never listed, so today it is exactly `['superadmin']`. The module
+ *  grant alone is not enough: the design matrix also gives `owner` and `test`
+ *  `superadmin: vcedax`, and `rbac-parity.test.ts` pins PERMS to that matrix —
+ *  but both are tenant-scoped (`all`), and "do everything" stops at their own
+ *  tenant. A future role that gains the `platform` scope still has to be
+ *  granted the module to pass. */
+export function isPlatformOperator(role: RoleId, act: Action = 'v'): boolean {
+  return ROLE_META[role].scope === 'platform' && can('superadmin', act, role)
+}
+
+export const PLATFORM_OPERATOR_ROLES: readonly RoleId[] = ROLE_IDS.filter((r) => isPlatformOperator(r))
+/* ── end pack Q ── */

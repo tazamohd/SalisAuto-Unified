@@ -98,6 +98,9 @@ import {
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
 } from '../entities/loan'
 import type { RuleFailure } from './money'
+/* ── BLK-013 pack Q: platform administration ── */
+import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
+/* ── end pack Q ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -131,6 +134,9 @@ export type LifecycleKey =
   | 'subscriptionRequest'
   | 'fleetContract'
   | 'vehicle'
+  /* ── BLK-013 pack Q: platform administration ── */
+  | 'organization'
+  /* ── end pack Q ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -367,6 +373,20 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: [],
     editHint: 'The platform approves or rejects it.',
   },
+  /* ── BLK-013 pack Q: platform administration ── */
+  /* The tenant itself (`organizations.status`). No writer and no collection:
+   * the platform route (`server/src/routes/platform.ts`) is the only path that
+   * moves it, via `assertTransition('organization', …)` as an action, and
+   * 0036's trigger refuses the move outside the platform scope. Nothing is
+   * editable, so even a future generic edit path could not set it. */
+  organization: {
+    table: ORGANIZATION_STATUS_TRANSITIONS,
+    label: 'An organization',
+    field: 'status',
+    editable: [],
+    editHint: 'The platform suspends or activates it.',
+  },
+  /* ── end pack Q ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {
