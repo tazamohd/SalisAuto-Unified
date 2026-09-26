@@ -37,7 +37,78 @@ export const ORG_SETTINGS = {
     decision: 'D-001',
     description: 'The calendar month (1–12) the financial year starts in.',
   },
+  /* BLK-013 wave 2 — pack AA (Finance/BI). The KPI Dashboard compares what the
+   * ledger and the records show for a month against these targets. A target is
+   * the organization's ambition, not a derivation, so each is a key with no
+   * default: unset, the KPI shows its actual and says the target is not
+   * configured. Governed by `settings` so the people who run the business
+   * (owner, manager) set them; the KPI endpoint echoes them to its own
+   * audience. */
+  'kpi.monthlyRevenueTargetHalalas': {
+    schema: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+    module: 'settings',
+    decision: 'D-010',
+    description: 'Revenue the ledger should recognise in a month, in halalas.',
+  },
+  'kpi.monthlyJobsOpenedTarget': {
+    schema: z.number().int().min(0).max(1_000_000),
+    module: 'settings',
+    decision: 'D-011',
+    description: 'Job cards the workshop aims to open in a month.',
+  },
+  'kpi.averageInvoiceTargetHalalas': {
+    schema: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+    module: 'settings',
+    decision: 'D-012',
+    description: 'Target average value of an invoice raised in a month, in halalas.',
+  },
+  'kpi.collectionRateTargetBps': {
+    schema: z.number().int().min(0).max(10_000),
+    module: 'settings',
+    decision: 'D-013',
+    description: 'Target share of a month’s invoiced value that is collected, in basis points.',
+  },
+  'kpi.customerRatingTargetTenths': {
+    schema: z.number().int().min(10).max(50),
+    module: 'settings',
+    decision: 'D-014',
+    description: 'Target average customer rating in a month, in tenths of a star (45 = 4.5).',
+  },
+  'kpi.netMarginTargetBps': {
+    schema: z.number().int().min(-10_000).max(10_000),
+    module: 'settings',
+    decision: 'D-015',
+    description: 'Target net income as a share of revenue in a month, in basis points.',
+  },
+  /** The IANA time zone the weekday × hour heatmap reads recorded timestamps
+   *  in. Timestamps are stored in UTC; which local clock a "Tuesday 10:00"
+   *  means is the organization's to say. Unset, the heatmap is drawn in UTC
+   *  and labelled as such. */
+  'bi.reportingTimeZone': {
+    schema: z.string().min(1).max(64).refine(isTimeZone, 'not an IANA time zone'),
+    module: 'settings',
+    decision: 'D-016',
+    description: 'The IANA time zone (e.g. Asia/Riyadh) weekday and hour reports are read in.',
+  },
+  /** How long since a customer's last invoice before Customer LTV Analysis
+   *  counts them as lapsing. Unset, no customer is labelled at risk. */
+  'crm.lapsedCustomerDays': {
+    schema: z.number().int().min(1).max(3650),
+    module: 'settings',
+    decision: 'D-017',
+    description: 'Days since a customer’s last invoice after which they count as lapsing.',
+  },
 } as const satisfies Record<string, OrgSettingDef>
+
+/** Whether the runtime recognises `value` as an IANA time zone. */
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value })
+    return true
+  } catch {
+    return false
+  }
+}
 
 export type OrgSettingKey = keyof typeof ORG_SETTINGS
 export type OrgSettingValue<K extends OrgSettingKey> = z.infer<(typeof ORG_SETTINGS)[K]['schema']>

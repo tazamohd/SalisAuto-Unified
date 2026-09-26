@@ -76,6 +76,20 @@
 // were hand-applied here. A future full regeneration will fold them in and
 // this note can go.
 //
+// BLK-013 wave 2, pack AA (Finance/BI) — fifteen feature-map screens that
+// carried no module (every role reached them) are gated on the module of the
+// endpoint each one reads, the Productivity-Tracker precedent: the eight
+// ledger screens (Cash-Flow-Statement, Accounts-Payable, Budget-Management,
+// Capital/Assets/Liabilities-Management, Loss-Account, Partners-Current-
+// Account) read `GET /accounting/reports/*` and `/budgets`, gated on
+// `accounting:v`; the five BI screens read `GET /bi/reports/*`, gated on
+// `execreports:v` (the module BIDashboard/ExecutiveReports already use);
+// Customer-LTV-Analysis reads `GET /crm/reports/customer-value` (`crm:v`);
+// Technician-Performance reads `GET /reports/technician-leaderboard` (`hr:v`,
+// like Technician-Leaderboards). Narrowings only: no cell in PERMS moves, and
+// each module's audience already held `v` on the data behind it
+// (execreports and accounting grant `v` to the same five roles).
+//
 // Also hand-applied: `e`/`d` added to every role already holding `v` on
 // "dashboard" below (BLK-004, Notification Center — packages/contract's
 // PERMS carries the matching change and server/tests/rbac-parity.test.ts
@@ -838,7 +852,22 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-My-Jobs": "jobcards",
   "Workshop-Calendar": "jobcards",
   "Email-Marketing-Campaigns": "crm",
-  "Customers-List": "customers"
+  "Customers-List": "customers",
+  "Business-Intelligence": "execreports",
+  "Business-Intelligence-Dashboard": "execreports",
+  "Business-Heatmaps": "execreports",
+  "Profit-Analysis": "execreports",
+  "KPI-Dashboard": "execreports",
+  "Cash-Flow-Statement": "accounting",
+  "Accounts-Payable": "accounting",
+  "Budget-Management": "accounting",
+  "Capital-Management": "accounting",
+  "Assets-Management": "accounting",
+  "Liabilities-Management": "accounting",
+  "Loss-Account": "accounting",
+  "Partners-Current-Account": "accounting",
+  "Customer-LTV-Analysis": "crm",
+  "Technician-Performance": "hr"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
