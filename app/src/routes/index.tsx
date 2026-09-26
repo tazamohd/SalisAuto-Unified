@@ -273,6 +273,8 @@ export const SCREEN_ENTRIES = composeScreens({
     'Dynamic-Pricing',
     'Suppliers',
     'Automated-Reordering',
+    'Parts-Auto-Reorder',
+    'Parts-Availability',
     'Barcode-Scanner',
     'Interactive-3D-Parts',
     'Purchase-Orders',

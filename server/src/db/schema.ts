@@ -714,6 +714,11 @@ export const purchaseOrders = pgTable(
     submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
     approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
     approvedAt: timestamp('approved_at', { withTimezone: true }),
+    /** When the last outstanding line was met (BLK-013 wave 2, pack AB).
+     *  Written by the receiving route from that transition, never accepted as
+     *  input; null until the order has fully arrived. The lead-time report
+     *  reads `ordered_at → received_at`. */
+    receivedAt: timestamp('received_at', { withTimezone: true }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('purchase_orders_org_code_idx').on(t.orgId, t.code),
@@ -737,6 +742,44 @@ export const purchaseOrderLines = pgTable(
     sort: integer('sort').notNull().default(0),
   },
   (t) => ({ byPo: index('po_lines_po_idx').on(t.orgId, t.purchaseOrderId) }),
+)
+
+/** Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the
+ *  recorded point at which available stock is low enough to reorder, the
+ *  quantity to ask for, and an optional preferred supplier. The evaluation
+ *  turns a due rule into a **draft** row in `requisitions` — never a parallel
+ *  requisition model, never submitted, approved or ordered. `pausedAt` is
+ *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
+ *  are written by the evaluation only. See `drizzle/0031_reorder_rules.sql`. */
+export const reorderRules = pgTable(
+  'reorder_rules',
+  {
+    ...tenant,
+    partId: varchar('part_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => parts.id, { onDelete: 'restrict' }),
+    reorderPoint: integer('reorder_point').notNull(),
+    reorderQty: integer('reorder_qty').notNull(),
+    preferredSupplierId: varchar('preferred_supplier_id', { length: ULID_LENGTH }).references(
+      () => suppliers.id,
+      { onDelete: 'set null' },
+    ),
+    /** `active` · `paused`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
+    lastRequisitionId: varchar('last_requisition_id', { length: ULID_LENGTH }).references(
+      () => requisitions.id,
+      { onDelete: 'set null' },
+    ),
+    notes: text('notes'),
+  },
+  (t) => ({
+    livePerPart: uniqueIndex('reorder_rules_org_part_live_idx')
+      .on(t.orgId, t.partId)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
 )
 
 /* ------------------------------------------------------------------- people */
