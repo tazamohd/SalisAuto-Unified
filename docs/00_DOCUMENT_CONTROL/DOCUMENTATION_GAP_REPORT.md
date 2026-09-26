@@ -30,7 +30,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens wired to the live API | 230 of 435 |
 | Test suites catalogued | 327 containing 3201 cases |
 | Capabilities with no linked test suite | 4 |
-| Canonical registers at least 3 days behind the newest | 6 of 9 |
+| Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -132,14 +132,13 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-26; 6 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `GOLDEN_PATHS.json` at 2026-09-26; 5 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
 | `project-control/DEPENDENCIES.json` | 2026-08-11 | 46 |
 | `project-control/BASELINE.json` | 2026-09-03 | 23 |
 | `project-control/RISK_REGISTER.json` | 2026-09-18 | 8 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 6 |
 | `project-control/FINDINGS.json` | 2026-09-22 | 4 |
 | `project-control/RELEASE_GATES.json` | 2026-09-23 | 3 |
 
