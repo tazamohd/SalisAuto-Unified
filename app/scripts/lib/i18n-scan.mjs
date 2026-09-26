@@ -67,9 +67,19 @@ export function scanFile(text) {
       dynamic++
       continue
     }
-    // The literal must be the whole argument: next non-space char is `)`.
+    // The literal must be the whole argument: next non-space char is `)`, or a
+    // single trailing comma and then `)`. The comma matters — prettier breaks a
+    // long call across lines and leaves one behind, so `t(\n  'long string',\n)`
+    // is the normal shape for exactly the strings most worth checking: the gap
+    // notices that tell a reader why a screen is empty. Reading that as dynamic
+    // hid them from this gate, which then reported full coverage over the
+    // strings it could see and said nothing about the ones it could not.
     let m = k + 1
     while (m < text.length && /\s/.test(text[m])) m++
+    if (text[m] === ',') {
+      m++
+      while (m < text.length && /\s/.test(text[m])) m++
+    }
     if (interpolated || text[m] !== ')') dynamic++
     else literals.push(value)
     i = k

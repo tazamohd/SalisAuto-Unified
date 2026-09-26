@@ -78,7 +78,7 @@ flowchart LR
 | CAP-BILLING | Invoicing and payments | OBJ-CASH | `invoices`, `payments` | 6 | 6 | 31 | 4 | 9 |
 | CAP-ACCOUNTING | Accounting and finance | OBJ-CASH | `accounting`, `insurance` | 12 | 12 | 62 | 10 | 5 |
 | CAP-HR | HR and payroll | OBJ-CAPACITY | `hr`, `technicians` | 14 | 14 | 72 | 8 | 10 |
-| CAP-CRM | CRM and sales | OBJ-RETENTION | `crm`, `callcenter` | 15 | 12 | 57 | 7 | 7 |
+| CAP-CRM | CRM and sales | OBJ-RETENTION | `crm`, `callcenter` | 15 | 13 | 57 | 7 | 7 |
 | CAP-REPORTING | Reporting and analytics | OBJ-VISIBILITY | `reports`, `execreports` | 11 | 11 | 0 | 0 | 10 |
 | CAP-GOVERNANCE | Approvals and governance | OBJ-CONTROL | `approvals`, `audit` | 2 | 2 | 6 | 1 | 9 |
 | CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 11 | 9 | 0 | 0 | 14 |
@@ -103,7 +103,7 @@ flowchart LR
 
 ## Reading the "data-backed" column
 
-193 of 435 screens are wired to the live API. Of the rest, 115 have no backend collection yet, 1 read design fixtures, and 126 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
+194 of 435 screens are wired to the live API. Of the rest, 115 have no backend collection yet, 0 read design fixtures, and 126 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
 
 ## Per-capability detail
 
@@ -227,7 +227,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | `crm`, `callcenter` |
 | Screen domains | — |
-| Screens | 15 (12 data-backed) |
+| Screens | 15 (13 data-backed) |
 | Endpoints | 57 |
 | Entities | `campaigns`, `leads`, `opportunities`, `segments`, `crmTasks`, `customerFeedback`, `supportTickets` |
 | Roles with any grant | owner, superadmin, manager, advisor, frontdesk, callcenter, test |

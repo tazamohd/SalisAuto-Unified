@@ -20,8 +20,8 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 193 | 435 |
-| Mock-only (design fixtures) | 1 | 435 |
+| Data-backed (live API) | 194 | 435 |
+| Mock-only (design fixtures) | 0 | 435 |
 | No backend collection yet | 115 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
@@ -30,19 +30,19 @@
 | Has an empty state | 274 | 435 |
 | Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
-| Tablet verified | 4 | 435 |
+| Tablet verified | 435 | 435 |
 | Golden paths passing | 23 of 23 | — |
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **116 of 435 product screens are not yet connected to the API** (115 with no backend collection, 1 on design fixtures), and only 4 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **115 of 435 product screens are not yet connected to the API** (115 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 315 | 177 | 88 |
+| app | 315 | 178 | 88 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -63,7 +63,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-BILLING | 6 | 6 | 6 | 4 | 4 | 6 |
 | CAP-ACCOUNTING | 12 | 12 | 12 | 12 | 8 | 12 |
 | CAP-HR | 14 | 14 | 14 | 14 | 12 | 14 |
-| CAP-CRM | 15 | 12 | 13 | 13 | 15 | 15 |
+| CAP-CRM | 15 | 13 | 13 | 13 | 15 | 15 |
 | CAP-REPORTING | 11 | 11 | 11 | 9 | 7 | 11 |
 | CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 2 |
 | CAP-PORTALS | 11 | 9 | 9 | 9 | 8 | 11 |

@@ -448,10 +448,11 @@ const stateImplemented = (() => {
  *  first approximation of it.
  *
  *  This measures wiring, not correctness: it says a screen asks the repository
- *  for a collection, not that what it renders is right. */
+ *  for a collection, not that what it renders is right. `useRecord` (one row by
+ *  id: GET /:collection/:id) is a read through the same seam as `useEntity`. */
 const SEAM_CALL =
-  /\buse(PagedCollection|Collection|Entity|Create|Update|Delete|Bulk)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
-const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Create|Update|Delete|Bulk|Repository)\b/
+  /\buse(PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk)\s*(?:<[^>]*>)?\s*\(\s*['"]([\w./-]+)['"]/g
+const SEAM_ANY = /\buse(?:PagedCollection|Collection|Entity|Record|Create|Update|Delete|Bulk|Repository)\b/
 
 /** Screens that render the honest gap state instead of fixture rows: the
  *  `GapCard` component (BLK-004 bucket C) or the hand-written card the
@@ -1008,6 +1009,180 @@ const ARABIC_AUDITED_IN_CI = (() => {
 const arabicAuditedRoute = (route, category) =>
   ARABIC_AUDITED_IN_CI && category !== 'REFERENCE_ONLY' && !route.includes(':')
 
+/** Whether a browser walks every route at tablet widths on every CI run.
+ *
+ *  Read the same way, and for the same reason. `e2e/tablet.spec.ts` opens each
+ *  registry route at eight tablet viewports and asserts it fits, so a route the
+ *  sweep walks and does not flag is verified by a browser rather than inferred
+ *  from a breakpoint in its source. Deleting the CI job revokes the claim on
+ *  the next regeneration.
+ *
+ *  Tablet verification used to be four routes read out of `smoke.mjs`, which is
+ *  why STATUS.json reported 4 of 435 tablet-verified while TEST_STATUS.json —
+ *  written by this same script, from this same spec — reported 435 of 435. One
+ *  generator, two numbers, two orders of magnitude apart, because one half read
+ *  where the fact used to live. */
+const TABLET_SWEPT_IN_CI = (() => {
+  const workflow = path.join(APP, '../.github/workflows/ci.yml')
+  const spec = path.join(APP, 'e2e/tablet.spec.ts')
+  if (!fs.existsSync(workflow) || !fs.existsSync(spec)) return false
+  return /e2e\/tablet\.spec\.ts/.test(fs.readFileSync(workflow, 'utf8'))
+})()
+
+/** Routes the tablet sweep walked and found overflowing, from the ratchet it
+ *  asserts against. Being on this list means a browser looked and it was
+ *  broken, which is the opposite of verified — so these stay PARTIAL however
+ *  complete their source looks. */
+const TABLET_OVERFLOW_ROUTES = (() => {
+  const file = path.join(APP, '../project-control/BASELINE.json')
+  if (!fs.existsSync(file)) return new Set()
+  const recorded = JSON.parse(fs.readFileSync(file, 'utf8')).tabletOverflowRoutes ?? {}
+  return new Set(Object.keys(recorded).map((k) => k.split(' ').slice(1).join(' ')))
+})()
+
+const tabletSweptRoute = (route, category) =>
+  TABLET_SWEPT_IN_CI &&
+  category !== 'REFERENCE_ONLY' &&
+  !route.includes(':') &&
+  !TABLET_OVERFLOW_ROUTES.has(route)
+
+/** Whether a browser walks every route mirrored, on every CI run.
+ *
+ *  Read exactly like the tablet sweep above, and added for the same reason it
+ *  was: the record had fallen behind the evidence. `RTL_VERIFIED_ROUTES` below
+ *  parses `scripts/smoke.mjs` for the one route that asserts
+ *  `documentElement.dir`, and that was the whole of this repository's browser
+ *  RTL coverage when it was written. `e2e/rtl-layout.spec.ts` now opens every
+ *  registered capability with the app in Arabic, at desktop and phone, and
+ *  asserts both that the document really is RTL and that the mirrored layout
+ *  fits its viewport. Reporting 1 of 435 against that is the same defect as
+ *  reporting 4 of 435 tablet-verified while the sweep walked all 435 — and
+ *  this one was introduced by the commit that added the sweep, which is
+ *  precisely how these drift.
+ *
+ *  Geometry only, and the distinction matters for what it licenses: this says
+ *  the mirrored layout fits, not that the words are Arabic. `audit-arabic.mjs`
+ *  owns the text half and neither subsumes the other. */
+const RTL_SWEPT_IN_CI = (() => {
+  const workflow = path.join(APP, '../.github/workflows/ci.yml')
+  const spec = path.join(APP, 'e2e/rtl-layout.spec.ts')
+  if (!fs.existsSync(workflow) || !fs.existsSync(spec)) return false
+  return /e2e\/rtl-layout\.spec\.ts/.test(fs.readFileSync(workflow, 'utf8'))
+})()
+
+/** Routes the RTL sweep walked and found overflowing, from the ratchet it
+ *  asserts against. A browser looked and it burst its viewport, which is the
+ *  opposite of verified. */
+const RTL_OVERFLOW_ROUTES = (() => {
+  const file = path.join(APP, '../project-control/BASELINE.json')
+  if (!fs.existsSync(file)) return new Set()
+  const recorded = JSON.parse(fs.readFileSync(file, 'utf8')).rtlOverflowRoutes ?? {}
+  return new Set(Object.keys(recorded).map((k) => k.split(' ').slice(1).join(' ')))
+})()
+
+const rtlSweptRoute = (route, category) =>
+  RTL_SWEPT_IN_CI &&
+  category !== 'REFERENCE_ONLY' &&
+  !route.includes(':') &&
+  !RTL_OVERFLOW_ROUTES.has(route)
+/** Which screens a vitest test actually renders, and which kind of test does
+ *  it, read from the test files' own imports.
+ *
+ *  Every entry carried `tests: { unit: false, integration: false, … }` as a
+ *  literal in the constructor below, and TEST_STATUS.json said the unit,
+ *  component and integration suites were `present: false, covered: 0` with the
+ *  note "W1 — Agent 07". Agent 07 is `done` in AGENTS_LIVE.json, the app has
+ *  146 vitest files and 4,266 passing cases, and CI has run them on every push
+ *  for weeks. The notes are placeholders that were never replaced by a
+ *  detector, so the repository's own regression record reported that its
+ *  largest suite did not exist — the same defect as the tablet count reading 4
+ *  of 435 while the sweep walked all 435, and the same one `docs/unification/
+ *  scan/G-quality-release.md` already recorded against this file without
+ *  anyone closing it.
+ *
+ *  A test that imports a screen component renders that screen; that is the
+ *  whole claim, and it is checkable. `.test.tsx` files render through React
+ *  Testing Library, so they are the component suite; `.test.ts` files exercise
+ *  a module directly, so they are the unit suite. Only the named-import form
+ *  (`import { JobCards } from '@/screens/…'`) is matched, so a screen reached
+ *  some other way is counted as untested rather than guessed at — this
+ *  undercounts and never overcounts. */
+const VITEST_SCREEN_TESTS = (() => {
+  const byComponent = new Map() // component name -> { component: bool, unit: bool, files: Set }
+  const testsDir = path.join(APP, 'tests')
+  const files = []
+  const walk = (dir) => {
+    if (!fs.existsSync(dir)) return
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (/\.test\.tsx?$/.test(entry.name)) files.push(full)
+    }
+  }
+  walk(testsDir)
+
+  for (const file of files) {
+    const rtl = file.endsWith('.tsx')
+    const src = read(file)
+    for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]@\/screens\/[^'"]+['"]/g)) {
+      for (const raw of m[1].split(',')) {
+        /* `Foo as Bar` imports Foo; the local alias is not the component. */
+        const name = raw.trim().split(/\s+as\s+/)[0].trim()
+        if (!name || !/^[A-Z]/.test(name)) continue
+        const rec = byComponent.get(name) ?? { component: false, unit: false, files: new Set() }
+        if (rtl) rec.component = true
+        else rec.unit = true
+        rec.files.add(path.relative(APP, file))
+        byComponent.set(name, rec)
+      }
+    }
+  }
+
+  /* Through the barrel, same as every other detector here. */
+  for (const [screenName, componentName] of BARREL_ALIASES) {
+    if (byComponent.has(componentName) && !byComponent.has(screenName)) {
+      byComponent.set(screenName, byComponent.get(componentName))
+    }
+  }
+  return { byComponent, fileCount: files.length }
+})()
+
+/** Routes `e2e/a11y.spec.ts` actually sweeps with axe, read from its own table.
+ *
+ *  `accessibility` was the literal 'MISSING' on all 435 entries and the a11y
+ *  suite was `present: false` — while the axe sweep runs in CI as its own job,
+ *  ratcheted against BASELINE.json. Twelve routes have genuinely been audited
+ *  by a browser; the rest genuinely have not. Both halves of that were being
+ *  reported wrongly by reporting one number for all of them. */
+const AXE_SWEPT_ROUTES = (() => {
+  const file = path.join(APP, 'e2e/a11y.spec.ts')
+  if (!fs.existsSync(file)) return new Set()
+  const src = read(file)
+  const block = /const SCREENS[^=]*=\s*\[([\s\S]*?)\n\]/.exec(src)?.[1] ?? ''
+  return new Set([...block.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]))
+})()
+
+/** The per-entry test record, from the detectors above rather than from a
+ *  literal. `integration` stays false everywhere and says so at the suite
+ *  level: `msw` is in package.json and imported by nothing, so the
+ *  vitest+MSW integration suite the plan names has never been written. That
+ *  is a real gap, and reporting it as one is the point — it is not the same
+ *  claim as "the unit suite does not exist", which was false. */
+const testsOf = (name, route) => {
+  const rec = VITEST_SCREEN_TESTS.byComponent.get(name)
+  return {
+    unit: !!rec?.unit,
+    component: !!rec?.component,
+    integration: false,
+    e2e: SMOKE_READS_REGISTRY || SMOKE_CONTENT_ROUTES.has(route),
+  }
+}
+
+/** Axe has genuinely run over this route, in CI, ratcheted. Anything else is
+ *  unaudited — which is 'MISSING', the same word, now meaning it rather than
+ *  being the only word available. */
+const accessibilityStateOf = (route) => (AXE_SWEPT_ROUTES.has(route) ? 'DONE' : 'MISSING')
+
 /** Per-screen layout facts — whether the file hard-codes a physical direction,
  *  and whether it carries a breakpoint in the tablet range — keyed by component
  *  name. The two predicates live in `lib/screen-facts.mjs` so a test can show
@@ -1150,8 +1325,9 @@ const isHonestGap = (name, route) =>
   honestGapByRegistryName.has(name) ||
   (!IMPL.domains.has(name) && KIT_COMPONENT !== null && KIT_ROUTES.has(route))
 
-const tabletStateOf = (name, route, built) => {
+const tabletStateOf = (name, route, built, category) => {
   if (!built) return 'MISSING'
+  if (tabletSweptRoute(route, category)) return 'DONE'
   if (SMOKE_TABLET_ROUTES.has(route)) return 'DONE'
   const facts = factsFor(screenIntl, name, route)
   if (!facts) return 'PARTIAL' // built; nothing readable to judge it by
@@ -1169,9 +1345,16 @@ const arabicStateOf = (name, route, built, category) => {
  *  read from the source rather than asserted. */
 const crudOf = (name, built) => (built && screenCrud.get(name)) || { ...NO_CRUD }
 
-const rtlStateOf = (name, route, built) => {
+const rtlStateOf = (name, route, built, category) => {
   if (!built) return 'MISSING'
+  /* A hard-coded physical direction stays disqualifying even where the sweep
+   * passed, and that is not conservatism for its own sake: the sweep asserts
+   * the mirrored layout FITS, never that it mirrored correctly. A screen that
+   * pins an element with `left:` sits on the wrong side in Arabic and still
+   * fits its viewport perfectly, so the browser cannot clear this and the
+   * source fact is the better evidence. */
   if (factsFor(screenIntl, name, route)?.physical) return 'MISSING'
+  if (rtlSweptRoute(route, category)) return 'VERIFIED'
   return RTL_VERIFIED_ROUTES.has(route) ? 'VERIFIED' : 'PARTIAL'
 }
 
@@ -1352,23 +1535,25 @@ for (const s of SCREENS) {
     // Coverage. `built` means the route renders a real component — it is the
     // floor, not the Definition of Done, so nothing above DONE is claimed here.
     desktop: built ? 'DONE' : 'MISSING',
-    tablet: tabletStateOf(s.name, s.route, built),
+    tablet: tabletStateOf(s.name, s.route, built, s.category),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, built, isReference ? 'REFERENCE_ONLY' : 'PRODUCT'),
-    rtl: rtlStateOf(s.name, s.route, built),
+    rtl: rtlStateOf(s.name, s.route, built, s.category),
     loadingState: built && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: built && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
     errorState: built && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
     successState: 'MISSING',
-    accessibility: 'MISSING',
+    accessibility: accessibilityStateOf(s.route),
     dataBacked: built && dataBackedScreens.has(s.name),
     dataSource: (built && dataBackedScreens.get(s.name)?.keys) || [],
     crud: crudOf(s.name, built),
     approval: false, export: false, print: false, notifications: false, audit: false,
-    tests: { unit: false, integration: false, e2e: SMOKE_READS_REGISTRY || SMOKE_CONTENT_ROUTES.has(s.route) },
+    tests: testsOf(s.name, s.route),
     e2eContent: SMOKE_CONTENT_ROUTES.has(s.route),
-    visualTests: false, accessibilityTests: false, securityTests: false, performanceTest: false,
+    visualTests: false,
+    accessibilityTests: AXE_SWEPT_ROUTES.has(s.route),
+    securityTests: false, performanceTest: false,
     inNav: NAV_SCREENS.has(s.name),
     status: built ? 'IMPLEMENTED' : 'DISCOVERED',
     blockers: [],
@@ -1403,23 +1588,25 @@ for (const s of SPEC_SCREENS) {
     mobileType: 'B-responsive',
     purpose: s.purpose,
     desktop: owned ? 'DONE' : kit ? 'PARTIAL' : 'MISSING',
-    tablet: tabletStateOf(s.name, s.route, owned || kit),
+    tablet: tabletStateOf(s.name, s.route, owned || kit, s.category),
     mobile: owned || kit ? 'PARTIAL' : 'MISSING',
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit, external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'),
-    rtl: rtlStateOf(s.name, s.route, owned || kit),
+    rtl: rtlStateOf(s.name, s.route, owned || kit, s.category),
     loadingState: (owned || kit) && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: (owned || kit) && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
     errorState: (owned || kit) && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
     successState: 'MISSING',
-    accessibility: 'MISSING',
+    accessibility: accessibilityStateOf(s.route),
     dataBacked: (owned || kit) && dataBackedScreens.has(s.name),
     dataSource: ((owned || kit) && dataBackedScreens.get(s.name)?.keys) || [],
     crud: crudOf(s.name, owned || kit),
     approval: false, export: false, print: false, notifications: false, audit: false,
-    tests: { unit: false, integration: false, e2e: SMOKE_READS_REGISTRY || SMOKE_CONTENT_ROUTES.has(s.route) },
+    tests: testsOf(s.name, s.route),
     e2eContent: SMOKE_CONTENT_ROUTES.has(s.route),
-    visualTests: false, accessibilityTests: false, securityTests: false, performanceTest: false,
+    visualTests: false,
+    accessibilityTests: AXE_SWEPT_ROUTES.has(s.route),
+    securityTests: false, performanceTest: false,
     inNav: false,
     status: owned || kit ? 'IMPLEMENTED' : 'DISCOVERED',
     blockers: external ? [`EXTERNAL_DEPENDENCY: ${external}`] : [],
@@ -1620,10 +1807,97 @@ const tabletSweep = (() => {
   return { present: portrait > 0, viewports: portrait * 2, screens }
 })()
 
+// ── the status ladder ────────────────────────────────────────────────────────
+
+/* `CapabilityStatus` declares twelve values and registry-types.ts says what
+ * they are for: "Progression, not a boolean. IMPLEMENTED only means a real
+ * component renders — it is the floor, not the Definition of Done."
+ * build-map.mjs tells an agent that "PRODUCTION_READY is the top of an
+ * eight-rung status ladder". Until now this generator emitted exactly two of
+ * them, IMPLEMENTED and DISCOVERED, so `productionReady` in STATUS.json was 0
+ * for every screen in the product and always would be: nothing could ever set
+ * it. A total that cannot move is not a measurement.
+ *
+ * The rungs below are cumulative — each requires everything under it — and
+ * every one is read from evidence this file already computes. The middle is
+ * deliberately moderate, so the ladder discriminates rather than parking the
+ * whole inventory on one rung; the top is deliberately strict, so reaching it
+ * means something.
+ *
+ *   IMPLEMENTED       a real component renders (the floor, unchanged)
+ *   DATA_BACKED       + it reads a real collection through the repository
+ *   TESTED            + a browser asserts its content, and a vitest test
+ *                       imports and renders the screen itself
+ *   VISUAL_VERIFIED   + desktop, tablet and mobile layouts are all done
+ *   PRODUCTION_READY  + Arabic and RTL are browser-verified, and it has
+ *                       loading, empty and error states
+ *
+ * Two fields are deliberately not on it. `successState` is the literal
+ * 'MISSING' on all 435 entries because no detector for it exists — requiring
+ * it would put the top rung at zero by construction, which is the defect this
+ * change exists to remove, not to re-create one rung higher. `accessibility`
+ * is real but covers the twelve routes axe sweeps; it belongs at the top once
+ * that sweep covers the inventory, and folding it in now would hide the RTL
+ * gap behind an a11y one.
+ *
+ * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement,
+ * and an entry with an open blocker is BLOCKED wherever it would otherwise
+ * sit — a blocked screen is not "nearly ready", it is stopped. */
+const ladderRungOf = (e) => {
+  if (e.category === 'REFERENCE_ONLY') return 'REFERENCE_ONLY'
+  if (e.status !== 'IMPLEMENTED') return e.status
+  if (e.blockers.length) return 'BLOCKED'
+  if (e.category !== 'PRODUCT') return 'IMPLEMENTED'
+
+  if (!e.dataBacked) return 'IMPLEMENTED'
+  if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
+  if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
+  if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
+        e.loadingState === 'DONE' && e.emptyState === 'DONE' && e.errorState === 'DONE')) {
+    return 'VISUAL_VERIFIED'
+  }
+  return 'PRODUCTION_READY'
+}
+
+/* What the top rung is waiting on, per requirement, over the capabilities that
+ * have cleared everything below it. A zero at the top is only useful if it
+ * says why it is zero — otherwise it reads exactly like the structural zero it
+ * replaced. */
+const topRungBlockers = () => {
+  const at = entries.filter((e) => ladderRungOf(e) === 'VISUAL_VERIFIED')
+  const missing = (pred) => at.filter(pred).length
+  return {
+    capabilitiesOneRungBelow: at.length,
+    waitingOn: {
+      rtl: missing((e) => e.rtl !== 'VERIFIED'),
+      arabic: missing((e) => e.arabic !== 'VERIFIED'),
+      emptyState: missing((e) => e.emptyState !== 'DONE'),
+      errorState: missing((e) => e.errorState !== 'DONE'),
+      loadingState: missing((e) => e.loadingState !== 'DONE'),
+    },
+  }
+}
+
+/* `rendered` and the flag pass above both mean "a real component renders",
+ * which they read off `status === 'IMPLEMENTED'`. Raising entries up the
+ * ladder would silently empty both, so the set is taken first and the rollups
+ * below use it. */
+const RENDERS_REAL_COMPONENT = new Set(
+  entries.filter((e) => e.status === 'IMPLEMENTED').map((e) => e.screenId)
+)
+/* Use this, never `status === 'IMPLEMENTED'`, below this line. Once the ladder
+ * raises an entry to DATA_BACKED or above, that comparison is false for a
+ * screen that renders perfectly well, and every count built on it silently
+ * collapses to the floor's population. */
+const rendersRealComponent = (e) => RENDERS_REAL_COMPONENT.has(e.screenId)
+const ladderSummary = topRungBlockers()
+for (const e of entries) e.status = ladderRungOf(e)
+
 // ── rollups ──────────────────────────────────────────────────────────────────
 
 const product = entries.filter((e) => e.category === 'PRODUCT')
-const rendered = entries.filter((e) => e.status === 'IMPLEMENTED')
+const rendered = entries.filter((e) => RENDERS_REAL_COMPONENT.has(e.screenId))
+const rtlVerified = entries.filter((e) => e.rtl === 'VERIFIED').length
 const count = (list, pred) => list.filter(pred).length
 
 const totals = {
@@ -1640,7 +1914,7 @@ const totals = {
   dataBacked: count(entries, (e) => e.dataBacked),
   e2eCovered: count(entries, (e) => e.tests.e2e),
   contentAsserted: count(entries, (e) => e.e2eContent),
-  renderedWithoutAssertion: count(entries, (e) => e.status === 'IMPLEMENTED' && !e.e2eContent),
+  renderedWithoutAssertion: count(entries, (e) => rendersRealComponent(e) && !e.e2eContent),
   hasLoadingState: count(entries, (e) => e.loadingState === 'DONE'),
   hasErrorState: count(entries, (e) => e.errorState === 'DONE'),
   hasEmptyState: count(entries, (e) => e.emptyState === 'DONE'),
@@ -1669,7 +1943,7 @@ const groupBy = (list, key) => list.reduce((acc, e) => {
 
 const rollup = (list) => ({
   total: list.length,
-  rendered: count(list, (e) => e.status === 'IMPLEMENTED'),
+  rendered: count(list, (e) => rendersRealComponent(e)),
   placeholder: count(list, (e) => e.flags.includes('PLACEHOLDER')),
   mobileOwed: count(list, (e) => e.flags.includes('MOBILE_MISSING')),
   e2e: count(list, (e) => e.tests.e2e),
@@ -1717,59 +1991,87 @@ outputs.push(write(path.join(CONTROL, 'MASTER_REGISTRY.json'), JSON.stringify({
 }, null, 2) + '\n'))
 
 outputs.push(write(path.join(CONTROL, 'STATUS.json'), JSON.stringify({
-  generatedAt: stamp, totals, bySurface, byDomain, byModule,
+  generatedAt: stamp, totals,
+  /* The ladder, with its top rung's zero explained. `productionReady: 0` was
+   * true before this existed too, but for the wrong reason — nothing could
+   * set it. It is measured now, and what it is waiting on is named, so the
+   * next person reads a work item instead of a mystery. */
+  statusLadder: {
+    note: 'Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category ' +
+      'rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker ' +
+      'would otherwise hold.',
+    rungs: Object.fromEntries(
+      ['DISCOVERED', 'IMPLEMENTED', 'DATA_BACKED', 'TESTED', 'VISUAL_VERIFIED',
+       'PRODUCTION_READY', 'BLOCKED', 'REFERENCE_ONLY']
+        .map((rung) => [rung, count(entries, (e) => e.status === rung)])
+    ),
+    topRung: ladderSummary,
+  },
+  bySurface, byDomain, byModule,
 }, null, 2) + '\n'))
 
-/** unit, component and api were written as `present: false` from the W1 plan
- *  ("W1 — Agent 07") and never measured again, so the register went on
- *  denying a vitest suite of several thousand cases and a server suite that
- *  runs every route against PostgreSQL with FORCE RLS. Measure them instead:
- *  walk the same globs the vitest configs include (app `tests/**` for .ts and
- *  .tsx, server `tests/**` for .ts) and count it()/test() call sites.
- *
- *  The count is static, deliberately. Running the suites here would make the
- *  registry build take minutes and depend on a database; a static count is
- *  deterministic (no timestamps, no run-time variance) so the "Registry is
- *  current" CI diff stays stable. It under-reports it.each, which expands at
- *  run time — the notes say so rather than pretending the numbers agree with
- *  the runner's. */
-function vitestInventory(dir, pick) {
-  const files = []
-  ;(function walk(d) {
-    if (!fs.existsSync(d)) return
-    for (const f of fs.readdirSync(d, { withFileTypes: true })) {
-      const p = path.join(d, f.name)
-      if (f.isDirectory()) { if (f.name !== 'node_modules') walk(p) }
-      else if (pick(f.name)) files.push(p)
-    }
-  })(dir)
-  const cases = files.reduce(
-    (n, p) => n + (read(p).match(/^\s*(?:it|test)(?:\.(?:skip|only|todo|fails|concurrent))?\s*\(/gm) ?? []).length,
-    0,
-  )
-  return { files: files.length, cases }
-}
-const appUnit = vitestInventory(path.join(APP, 'tests'), (n) => /\.test\.ts$/.test(n))
-const appComponent = vitestInventory(path.join(APP, 'tests'), (n) => /\.test\.tsx$/.test(n))
-const serverApi = vitestInventory(path.join(REPO, 'server', 'tests'), (n) => /\.test\.ts$/.test(n))
+/** Counted once, here, so the suite notes below and the per-entry records
+ *  above cannot disagree about the same fact. */
+const screensWithComponentTest = count(entries, (e) => e.tests?.component)
+const screensWithUnitTest = count(entries, (e) => e.tests?.unit)
+
+/** Whether the Playwright suite still has its 390x844 project. `mobile` read
+ *  `present: false, note: 'W3 — Agent 18'` while that project ran every spec
+ *  on every push and release gate RB-13 decided on its results. */
+const MOBILE_PROJECT_EXISTS = /name:\s*'mobile'/.test(
+  fs.existsSync(path.join(APP, 'playwright.config.ts')) ? readApp('playwright.config.ts') : ''
+)
+const screensWithMobileDone = count(entries, (e) => e.mobile === 'DONE')
+
+/** The server suite, by file. `api` reported `covered: 0, of: 0` — zero of
+ *  zero — while 54 spec files ran green in CI against a real database. */
+const SERVER_TEST_DIR = path.join(REPO, 'server', 'tests')
+const SERVER_TEST_FILES = fs.existsSync(SERVER_TEST_DIR)
+  ? fs.readdirSync(SERVER_TEST_DIR).filter((f) => /\.test\.ts$/.test(f)).length
+  : 0
+
+/** The specs that decide the security gates, named rather than counted. */
+const SECURITY_SPECS = fs.existsSync(SERVER_TEST_DIR)
+  ? fs.readdirSync(SERVER_TEST_DIR)
+      .filter((f) => /^(rbac-lab|rbac-parity|authz-matrix|authz-sod|isolation|security)\.test\.ts$/.test(f))
+      .map((f) => `server/tests/${f}`)
+  : []
 
 outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
   generatedAt: stamp,
   suites: {
-    // covered/of are null for the three measured suites: they are counted per
-    // file and case, not mapped per capability (goldenPaths uses the same null
-    // for "not known" rather than a false zero).
-    unit:        { runner: 'vitest', present: appUnit.files > 0,
-                   files: appUnit.files, cases: appUnit.cases, covered: null, of: null,
-                   note: 'app/tests/**/*.test.ts. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null.' },
-    component:   { runner: 'vitest+RTL (jsdom)', present: appComponent.files > 0,
-                   files: appComponent.files, cases: appComponent.cases, covered: null, of: null,
-                   note: 'app/tests/**/*.test.tsx. Cases are it()/test() call sites counted statically; it.each expands at run time, so the run reports more. Not mapped per capability, hence covered: null.' },
+    /* These four said `present: false, covered: 0` with the note "W1 — Agent 07"
+     * until 2026-09-23, while the app's 146 vitest files ran green in CI on
+     * every push and Agent 07 was `done` in AGENTS_LIVE.json. The notes were
+     * placeholders nobody replaced with a detector, so this file — the
+     * regression record W4's exit criteria are written against — reported that
+     * the largest suite in the repository did not exist.
+     * docs/unification/scan/G-quality-release.md recorded that contradiction
+     * and it stayed open. They are read from the test files now. */
+    unit:        { runner: 'vitest', present: VITEST_SCREEN_TESTS.fileCount > 0,
+                   covered: screensWithUnitTest, of: entries.length,
+                   note: `${VITEST_SCREEN_TESTS.fileCount} vitest file(s) under app/tests; ` +
+                     `${screensWithUnitTest} screen(s) are exercised by a .test.ts directly. Most unit ` +
+                     `tests target modules rather than screens, so this fraction understates the suite ` +
+                     `and is not its coverage — it is only the part of it a screen registry can see.` },
+    component:   { runner: 'vitest+RTL', present: screensWithComponentTest > 0,
+                   covered: screensWithComponentTest, of: entries.length,
+                   note: `${screensWithComponentTest} screen(s) are imported and rendered by a .test.tsx ` +
+                     `under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names ` +
+                     `screens in a string list and renders them through the router, asserting only that ` +
+                     `something rendered, so counting it would credit every route with the weakest ` +
+                     `possible test.` },
     integration: { runner: 'vitest+MSW', present: false, covered: 0, of: entries.length,
-                   note: 'No MSW layer. HTTP-seam tests stub fetch inside the unit/component files; the server suite (api) is the integration layer, against a real PostgreSQL with FORCE RLS.' },
-    api:         { runner: 'vitest+fastify.inject', present: serverApi.files > 0,
-                   files: serverApi.files, cases: serverApi.cases, covered: null, of: null,
-                   note: 'server/tests/**/*.test.ts against PostgreSQL with FORCE RLS. Endpoint-level linkage lives in the docs traceability matrix (tools/docs), not here.' },
+                   note: 'never written — msw is in app/package.json and imported by nothing, so no ' +
+                     'test exercises a screen against a mocked transport. Unlike the three beside it, ' +
+                     'this zero is real.' },
+    api:         { runner: 'vitest (server)', present: SERVER_TEST_FILES > 0,
+                   covered: null, of: null,
+                   note: `${SERVER_TEST_FILES} spec file(s) under server/tests, run by the ` +
+                     `"Server / Unit Tests" CI job against a real PostgreSQL with row-level security ` +
+                     `in force. Coverage is per endpoint rather than per screen, so it is reported by ` +
+                     `docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — ` +
+                     `null rather than 0, which would read as none.` },
     routeSmoke:  { runner: 'playwright', present: true,  covered: totals.e2eCovered, of: entries.length,
                    note: 'scripts/smoke.mjs — route checks parsed from the spec' },
     goldenPaths: goldenRun
@@ -1777,7 +2079,17 @@ outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
           note: `scripts/golden-paths.mjs — ${goldenFailing} failing, ${goldenUnwritten} unwritten` }
       : { runner: 'playwright', present: false, covered: null, of: GOLDEN_PATH_NAMES.length,
           note: 'never run — no project-control/GOLDEN_PATHS.json, so nothing is known, not zero passing' },
-    mobile:      { runner: 'playwright', present: false, covered: 0, of: entries.length, note: 'W3 — Agent 18' },
+    mobile:      { runner: 'playwright', present: MOBILE_PROJECT_EXISTS, covered: null, of: null,
+                   note: MOBILE_PROJECT_EXISTS
+                     ? `playwright.config.ts defines a mobile project at 390x844 that every spec runs in, ` +
+                       `and scripts/golden-paths.mjs records the result per project — which is what ` +
+                       `release gate RB-13 reads to decide whether a phone-facing workflow completes. ` +
+                       `That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs ` +
+                       `measures horizontal overflow separately, and ${screensWithMobileDone} of ` +
+                       `${entries.length} screens have a mobile design implemented (the per-entry ` +
+                       `\`mobile\` field). None of those three is a per-screen pass count, so this ` +
+                       `reports null rather than inventing one.`
+                     : 'no mobile project in playwright.config.ts' },
     tablet:      { runner: 'playwright', present: tabletSweep.present,
                    covered: tabletSweep.screens, of: entries.length,
                    note: tabletSweep.present
@@ -1787,10 +2099,36 @@ outputs.push(write(path.join(CONTROL, 'TEST_STATUS.json'), JSON.stringify({
                          : ', one per layout family') +
                        ', plus a rotation across the 860px breakpoint'
                      : 'W3 — Agent 18' },
-    rtl:         { runner: 'playwright', present: false, covered: 0, of: entries.length, note: 'W3 — Agent 19' },
-    a11y:        { runner: 'axe',        present: false, covered: 0, of: entries.length, note: 'W3 — Agent 20' },
-    visual:      { runner: 'playwright', present: false, covered: 0, of: entries.length, note: 'W3 — Agent 23' },
-    security:    { runner: 'rbac-lab',   present: false, covered: 0, of: 14 * 28,        note: 'W3 — Agent 21' },
+    rtl:         { runner: 'playwright', present: RTL_SWEPT_IN_CI || RTL_VERIFIED_ROUTES.size > 0,
+                   covered: rtlVerified, of: entries.length,
+                   note: RTL_SWEPT_IN_CI
+                     ? `e2e/rtl-layout.spec.ts opens every registered capability in Arabic at desktop ` +
+                       `and 390px and asserts documentElement.dir is rtl with no horizontal overflow — ` +
+                       `${rtlVerified} of ${entries.length} verified. The shortfall is screens whose ` +
+                       `source hard-codes a physical direction: the sweep proves a layout FITS, never ` +
+                       `that it mirrored correctly, so it cannot clear those. Geometry only — whether ` +
+                       `the words are Arabic is audit-arabic.mjs's claim, not this one.`
+                     : `scripts/smoke.mjs asserts documentElement.dir flips to rtl on ` +
+                       `${RTL_VERIFIED_ROUTES.size} route(s). The Arabic dictionary is checked separately ` +
+                       `and completely by check-i18n; this is the browser half, and it is one route, not ` +
+                       `the inventory.` },
+    a11y:        { runner: 'axe', present: AXE_SWEPT_ROUTES.size > 0,
+                   covered: AXE_SWEPT_ROUTES.size, of: entries.length,
+                   note: `e2e/a11y.spec.ts sweeps ${AXE_SWEPT_ROUTES.size} route(s) with axe-core in its ` +
+                     `own CI job, one per shell family, serious/critical failing outright and colour ` +
+                     `contrast ratcheted per screen in BASELINE.json. The static half (check-a11y, ` +
+                     `lint:a11y) covers every file.` },
+    visual:      { runner: null, present: false, covered: 0, of: entries.length,
+                   note: 'never written — nothing in this repository captures or compares a screenshot, ' +
+                     'so no screen is visually verified in the regression sense. e2e/tablet.spec.ts ' +
+                     'asserts layout properties (no overflow, the right shell, hittable controls) across ' +
+                     'eight viewports, which is what stands in for it today and is not the same claim.' },
+    security:    { runner: 'vitest (server)', present: SECURITY_SPECS.length > 0,
+                   covered: null, of: null,
+                   note: `${SECURITY_SPECS.join(', ')} — the RBAC lab, the permission matrix and its ` +
+                     `server/client parity, segregation of duties, and cross-tenant isolation. These are ` +
+                     `what release gates RB-04, RB-05 and RB-08 read; they decide per assertion, not per ` +
+                     `screen, so a screen count would misdescribe them.` },
   },
 }, null, 2) + '\n'))
 
@@ -1884,7 +2222,7 @@ const trackerDomains = domainOrder
     items: entries.filter((e) => e.domain === id).map((e) => ({
       name: e.title,
       route: e.route,
-      status: e.status === 'IMPLEMENTED' ? (e.source[0] === 'feature-map' ? 'kit' : 'built') : 'pending',
+      status: rendersRealComponent(e) ? (e.source[0] === 'feature-map' ? 'kit' : 'built') : 'pending',
       mobile: e.mobileType === 'A-designed' ? 'designed' : 'responsive',
       mobileDone: e.mobile === 'DONE',
       source: e.source[0] === 'feature-map' ? 'spec' : 'design',

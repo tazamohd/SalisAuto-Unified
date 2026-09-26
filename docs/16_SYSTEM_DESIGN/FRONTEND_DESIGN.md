@@ -22,8 +22,8 @@ Screens never call HTTP. They call `app/src/data/repository.ts`, which is backed
 
 | Measure | Count | Of |
 | --- | --- | --- |
-| Screens reading the live API | 193 | 435 |
-| Screens reading design fixtures | 1 | 435 |
+| Screens reading the live API | 194 | 435 |
+| Screens reading design fixtures | 0 | 435 |
 | Rendering | 435 | 435 |
 | Content-asserted end to end | 435 | 435 |
 
@@ -48,4 +48,4 @@ The gap is real: a fixture-backed screen has no fetch to fail, so it needs no lo
 
 The same source is packaged for iOS and Android with Capacitor — not a second codebase, and not a web view of a different build. Responsive layout is a property of the screens themselves.
 
-**4 of 435 screens are tablet-verified**, which is the weakest number on this page. A tablet is the primary device on a workshop floor.
+**435 of 435 screens are tablet-verified**, which is the weakest number on this page. A tablet is the primary device on a workshop floor.

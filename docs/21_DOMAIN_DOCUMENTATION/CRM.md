@@ -151,7 +151,7 @@ stateDiagram-v2
 | D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | verified | yes |
 | D-CustomerSegments | `/customer-segments` | app | yes | yes | yes | yes | verified | yes |
 | D-EmailMarketing | `/email-marketing` | app | yes | yes | yes | yes | verified | yes |
-| D-LeadDetail | `/lead-detail` | app | **mock** | yes | yes | yes | verified | yes |
+| D-LeadDetail | `/lead-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-LeadPipeline | `/lead-pipeline` | app | yes | yes | yes | yes | verified | yes |
 | D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
@@ -162,7 +162,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **3 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **44 of 57 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

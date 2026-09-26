@@ -8,25 +8,24 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-004 | CRITICAL | 1 rendered capabilities are mock-only | 05 | W2 |
 | BLK-013 | HIGH | 115 rendered capabilities have no backend collection yet | 05 | W3 |
 
 ## Flags across the inventory
 
 | Flag | Count | Meaning |
 |---|---|---|
-| TABLET_MISSING | 306 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | NO_RBAC_MODULE | 165 | no RBAC module maps to this screen |
 | NO_BACKEND | 115 | shows the honest gap state: no collection exists yet for it to read |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
-| MOCK_ONLY | 1 | renders, but from fixtures rather than an API |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
+| MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
 | RTL_BROKEN | 0 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |
+| TABLET_MISSING | 0 | no md:/lg: layout in the source — nothing written for 768–1024 |
 | UNTESTED | 0 | no route check in the smoke suite |
 
 ## Golden paths
