@@ -207,6 +207,25 @@ describe('customer portal grant is pinned to the caller’s org', () => {
   })
 })
 
+describe('a superadmin can pin a branch list to its own org', () => {
+  /* AdvancedSettings' "Settings for" picker asks for filter[orgId] = the
+   * signed-in org (A6 minor). Without it a platform principal's branch list
+   * is every tenant's. */
+  it('narrows GET /branches to one org with filter[orgId]', async () => {
+    const bearer = await superadmin()
+    const all = await inject('GET', '/branches?pageSize=200', bearer)
+    expect(all.statusCode, all.body).toBe(200)
+    const allIds = (all.json() as { rows: { _id: string }[] }).rows.map((row) => row._id)
+    expect(allIds).toContain(SEED.otherBranchId)
+
+    const pinned = await inject('GET', `/branches?pageSize=200&filter[orgId]=${SEED.orgId}`, bearer)
+    expect(pinned.statusCode, pinned.body).toBe(200)
+    const pinnedIds = (pinned.json() as { rows: { _id: string }[] }).rows.map((row) => row._id)
+    expect(pinnedIds).toContain(SEED.mainBranchId)
+    expect(pinnedIds).not.toContain(SEED.otherBranchId)
+  })
+})
+
 describe('superadmin reads through tenant endpoints are audited', () => {
   it('records a detail read in the owning org’s log only', async () => {
     const response = await inject('GET', `/customers/${neighbour.customerId}`, await superadmin())
