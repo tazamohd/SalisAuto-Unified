@@ -7,6 +7,9 @@
  *  a file whose content has not changed is not rewritten, so `git status`
  *  after `docs:generate` shows real drift rather than a timestamp churn on
  *  every file in the tree.
+ *
+ *  That second property used to hold only within a single day. See
+ *  `withoutStamp` below.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, relative } from 'node:path'
@@ -42,6 +45,41 @@ function assertSingleOwner(rel) {
   }
 }
 
+/** The generation stamp, blanked so two generations can be compared on content.
+ *
+ *  `stamp.mjs` derives the stamp from the newest commit touching a source path,
+ *  which is deliberate and clock-independent. It still moves on its own, for a
+ *  reason that has nothing to do with the documentation: the commit that merges
+ *  a branch *is* a commit touching a source path, so it becomes the newest one
+ *  and stamps its own date — a date the documentation inside it was generated
+ *  before. Any branch generated on one day and merged on another lands with
+ *  every generated file one date behind, and `docs:check` then reports the whole
+ *  tree stale with nothing whatsoever changed. That happened four times in three
+ *  days; each time the difference was 135 or 136 files of exactly one line, and
+ *  every one of those lines was the date.
+ *
+ *  So the comparison ignores the stamp and nothing else. Two forms carry it, and
+ *  both are `model.generatedAt` at every call site — 38 markdown banners and the
+ *  two `generatedAt` keys. Bare dates are deliberately left alone. That matters
+ *  twice over. DOCUMENTATION_GAP_REPORT.md says "The newest is `STATUS.json` at
+ *  <date>", a fact about a register that is often the stamp's date by
+ *  coincidence. And `generatedAt` in the registers this toolchain *reads*
+ *  (STATUS.json, BLOCKERS.json, DEPENDENCIES.json and the rest) is input data
+ *  the staleness table is computed from — blanking those would stop checking it.
+ *  Only the eleven JSON files this toolchain writes carry `generatedAt` as their
+ *  own stamp, and `write` is reached for those alone.
+ *
+ *  What this gives up is narrow and worth naming: a file whose content is
+ *  unchanged keeps the stamp it was written with, so "Sources as of" answers
+ *  "when was this content last derived" rather than "when did someone last run
+ *  the generator". That is the more useful of the two answers, and it is the
+ *  same principle the idempotent write already applies to content. */
+function withoutStamp(text) {
+  return text
+    .replace(/(\*\*Sources as of:\*\* )\d{4}-\d{2}-\d{2}/g, '$1<stamp>')
+    .replace(/("generatedAt": ")\d{4}-\d{2}-\d{2}(")/g, '$1<stamp>$2')
+}
+
 export function write(absPath, content) {
   mkdirSync(dirname(absPath), { recursive: true })
   const normalised = content.endsWith('\n') ? content : `${content}\n`
@@ -54,6 +92,10 @@ export function write(absPath, content) {
   const rel = relative(P.root, absPath).replace(/\\/g, '/')
   assertSingleOwner(rel)
   if (previous === normalised) {
+    written.push({ path: rel, changed: false })
+    return false
+  }
+  if (previous !== null && withoutStamp(previous) === withoutStamp(normalised)) {
     written.push({ path: rel, changed: false })
     return false
   }
