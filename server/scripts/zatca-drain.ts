@@ -29,7 +29,13 @@ if (!config.zatcaConfigured) {
   process.exit(config.ZATCA_MODE === 'off' ? 0 : 1)
 }
 
-const admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
+/* Only the admin role may take the platform scope here; falling back to the
+ * application DSN would quietly run the runtime role cross-tenant. */
+if (!env.DATABASE_ADMIN_URL) {
+  console.error('DATABASE_ADMIN_URL is required: only the admin connection lists due orgs across tenants.')
+  process.exit(1)
+}
+const admin = createDb(env.DATABASE_ADMIN_URL, 1)
 const app = createDb(env.DATABASE_URL, 2)
 try {
   const orgs = await admin.db.transaction(async (tx) => {
@@ -41,15 +47,24 @@ try {
   })
   const zatca = new ZatcaService(config, app.db, null)
   let failures = 0
+  let broken = 0
   for (const orgId of orgs) {
-    const results = await zatca.drain(orgId)
-    for (const r of results) {
-      if (r.outcome === 'retry') failures += 1
-      console.log(JSON.stringify({ orgId, submission: r.submissionId, outcome: r.outcome, status: r.status }))
+    /* One org failing (a KEK that no longer opens its key, a bad row) must
+     * not stop every org after it from meeting its 24-hour deadline. */
+    try {
+      const results = await zatca.drain(orgId)
+      for (const r of results) {
+        if (r.outcome === 'retry') failures += 1
+        console.log(JSON.stringify({ orgId, submission: r.submissionId, outcome: r.outcome, status: r.status }))
+      }
+    } catch (err) {
+      broken += 1
+      console.error(JSON.stringify({ orgId, error: err instanceof Error ? err.message : String(err) }))
     }
   }
   zatca.close()
-  console.log(`drained ${orgs.length} organization(s); ${failures} submission(s) left for retry`)
+  console.log(`drained ${orgs.length} organization(s); ${failures} submission(s) left for retry; ${broken} org(s) failed`)
+  if (broken > 0) process.exitCode = 1
 } finally {
   await admin.close()
   await app.close()

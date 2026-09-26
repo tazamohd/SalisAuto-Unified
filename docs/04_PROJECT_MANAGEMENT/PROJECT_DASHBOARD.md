@@ -31,7 +31,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | Arabic verified | 407 of 435 | `STATUS.json` |
 | Tablet verified | 435 of 435 | `STATUS.json` |
 | API endpoints | 564 | the route files |
-| Test cases | 3160 | the spec files |
+| Test cases | 3165 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |

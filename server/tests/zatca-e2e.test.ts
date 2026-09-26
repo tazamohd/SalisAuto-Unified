@@ -11,6 +11,7 @@
  *  Every signed document is also checked by the independent verifier
  *  (`tests/zatca/independent-verifier.ts`) and against the UBL XSDs. */
 import { randomBytes } from 'node:crypto'
+import postgres from 'postgres'
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { withAuthPlane } from '../src/auth/context'
@@ -299,8 +300,16 @@ describe('issue → sign → clear (standard, B2B)', () => {
     expect(verified.qrTags.get(4)?.toString()).toBe((wire.totalHalalas / 100).toFixed(2))
   })
 
-  it('posted the receivable when it cleared, once', async () => {
+  it('posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point', async () => {
     expect(await journalCount(invoiceId)).toBe(1)
+    const [je] = await rows<{ branch_id: string | null; entry_date: string; issued_on: string; invoice_branch: string | null }>(
+      sql`select je.branch_id, je.entry_date::text, (i.issued_at at time zone 'UTC')::date::text as issued_on, i.branch_id as invoice_branch
+            from journal_entries je join invoices i on i.id = je.source_id
+           where je.source = 'invoice' and je.source_id = ${invoiceId}`,
+    )
+    expect(je!.branch_id).toBe(je!.invoice_branch)
+    expect(je!.branch_id).not.toBeNull()
+    expect(je!.entry_date).toBe(je!.issued_on)
   })
 
   it('the cleared document is downloadable, and takes a payment', async () => {
@@ -496,6 +505,44 @@ describe('the chain verifies end to end, across both recipes', () => {
   })
 })
 
+describe('a pending document is submitted under the unit that signed it', () => {
+  it('survives a revoke and re-onboard while it waits', async () => {
+    const owner = await harness.token('owner')
+    mock.failNext('/invoices/clearance/single', { status: 503 })
+    const inv = await draft({ b2b: true })
+    expect((await issue(inv._id)).json()).toMatchObject({ status: 'pending_clearance' })
+
+    expect((await call('POST', '/zatca/onboarding/revoke', owner, { reason: 'key rotation drill' })).statusCode).toBe(200)
+    const csr = await call('POST', '/zatca/onboarding/csr', owner, {
+      commonName: 'SalisAuto-EGS-2',
+      organizationalUnit: 'Riyadh Main',
+      egsSerialNumber: '1-SalisAuto|2-Server|3-e2e0002',
+      location: 'Riyadh',
+      seller: {
+        name: 'Salis Auto Workshop',
+        vatNumber: SELLER_VAT,
+        crNumber: '1010010000',
+        address: { street: 'King Fahd Road', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12345' },
+      },
+    })
+    expect(csr.statusCode, csr.body).toBe(201)
+    expect((await call('POST', '/zatca/onboarding/compliance-csid', owner, { otp: '123345' })).statusCode).toBe(200)
+    expect((await call('POST', '/zatca/onboarding/compliance-checks', owner, {})).json().passed).toBe(true)
+    expect((await call('POST', '/zatca/onboarding/production-csid', owner, {})).statusCode).toBe(200)
+
+    await makeDue(inv._id)
+    const drain = await call('POST', '/zatca/submissions/drain', owner, {})
+    expect(drain.json().results[0], drain.body).toMatchObject({ outcome: 'accepted', status: 'CLEARED' })
+    expect((await invoiceDb(inv._id)).zatca_status).toBe('cleared')
+  })
+
+  it('the queue is org-level: a branch-scoped role neither reads nor drains it', async () => {
+    const manager = await harness.token('manager')
+    expect((await call('GET', '/zatca/submissions', manager)).statusCode).toBe(403)
+    expect((await call('POST', '/zatca/submissions/drain', manager, {})).statusCode).toBe(403)
+  })
+})
+
 describe('tenancy', () => {
   it('another org sees no unit, and none of this org’s documents', async () => {
     const other = await harness.token('owner', { orgId: SEED.otherOrgId, branchId: null })
@@ -508,13 +555,32 @@ describe('tenancy', () => {
   })
 })
 
-describe('tampering is detected', () => {
-  it('an edited stored document breaks the chain report', async () => {
+describe('a signed document is immutable, and tampering is detected', () => {
+  it('the database refuses to rewrite a signed document or its chain position', async () => {
+    const [target] = await rows<{ id: string }>(
+      sql`select id from invoices where org_id = ${SEED.orgId} and hash_scheme = 'zatca' order by icv limit 1`,
+    )
+    await expect(rows(sql`update invoices set signed_xml = '<Invoice/>' where id = ${target!.id}`)).rejects.toThrow()
+    await expect(rows(sql`update invoices set icv = 999 where id = ${target!.id}`)).rejects.toThrow()
+    await expect(rows(sql`delete from zatca_egs_units where org_id = ${SEED.orgId}`)).rejects.toThrow()
+  })
+
+  it('an edit made around the guard (as the table owner) still breaks the chain report', async () => {
     const [target] = await rows<{ id: string; signed_xml: string }>(
       sql`select id, signed_xml from invoices where org_id = ${SEED.orgId} and hash_scheme = 'zatca' order by icv limit 1`,
     )
     const edited = target!.signed_xml.replace(/<cbc:PayableAmount currencyID="SAR">[\d.]+</, '<cbc:PayableAmount currencyID="SAR">0.01<')
-    await rows(sql`update invoices set signed_xml = ${edited} where id = ${target!.id}`)
+    const owner = postgres(harness.env.DATABASE_ADMIN_URL as string, { max: 1, onnotice: () => {} })
+    try {
+      await owner.begin(async (tx) => {
+        await tx.unsafe(`select set_config('app.scope', 'platform', true)`)
+        await tx.unsafe('alter table invoices disable trigger invoices_zatca_immutable')
+        await tx.unsafe('update invoices set signed_xml = $1 where id = $2', [edited, target!.id])
+        await tx.unsafe('alter table invoices enable trigger invoices_zatca_immutable')
+      })
+    } finally {
+      await owner.end({ timeout: 5 })
+    }
     const res = await call('GET', '/zatca/chain/verify', await harness.token('owner'))
     const report = res.json() as { ok: boolean; problems: { problem: string }[] }
     expect(report.ok).toBe(false)

@@ -586,7 +586,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * the authority. Without one it issues exactly as before — Phase-1 QR,
        * v1 hash. Decided before the chain lock, and the profile's own
        * refusals (a B2B invoice with no buyer address) with it. */
-      const unit = deps.zatca ? await deps.zatca.unitForSigning(tx) : null
+      const unit = deps.zatca ? await deps.zatca.unitForSigning(tx, before.orgId) : null
       const profile = profileFor(before.buyerVatNumber)
       if (unit && profile === 'standard' && !before.buyerAddress) {
         throw ruleViolated(
@@ -621,7 +621,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       const [orgRow] = await tx
         .select({ name: organizations.name, vatNumber: organizations.vatNumber })
         .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
+        .where(eq(organizations.id, before.orgId))
         .limit(1)
       if (!unit && !orgRow?.vatNumber) {
         throw ruleViolated(
@@ -711,6 +711,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
               orgId: before.orgId,
               documentType: 'invoice',
               documentId: after.id,
+              egsUnitId: (unit as { id: string }).id,
               profile,
               issuedAt,
             })
@@ -1125,12 +1126,12 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       const [orgRow] = await tx
         .select({ vatNumber: organizations.vatNumber })
         .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
+        .where(eq(organizations.id, invoice.orgId))
         .limit(1)
       /* ZATCA Phase 2: an onboarded org's credit note is a signed 381 in the
        * same ICV/PIH chain as its invoices, in the profile of the invoice it
        * corrects. Refusals first, before the chain lock. */
-      const unit = deps.zatca ? await deps.zatca.unitForSigning(tx) : null
+      const unit = deps.zatca ? await deps.zatca.unitForSigning(tx, invoice.orgId) : null
       const profile = (invoice.zatcaProfile as 'standard' | 'simplified' | null) ?? profileFor(invoice.buyerVatNumber)
       if (unit && profile === 'standard' && !invoice.buyerAddress) {
         throw ruleViolated(
@@ -1280,6 +1281,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
               orgId: invoice.orgId,
               documentType: 'credit_note',
               documentId: after.id,
+              egsUnitId: (unit as { id: string }).id,
               profile,
               issuedAt,
             })

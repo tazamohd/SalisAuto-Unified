@@ -1555,9 +1555,27 @@
         "file": "server/drizzle/0032_credit_notes.sql"
       },
       {
+        "name": "invoices_zatca_immutable",
+        "table": "invoices",
+        "function": "zatca_chained_document_immutable",
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "credit_notes_zatca_immutable",
+        "table": "credit_notes",
+        "function": "zatca_chained_document_immutable",
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
         "name": "zatca_egs_units_key_immutable",
         "table": "zatca_egs_units",
         "function": "zatca_egs_units_key_immutable",
+        "file": "server/drizzle/0035_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_egs_units_no_delete",
+        "table": "zatca_egs_units",
+        "function": "zatca_egs_units_no_delete",
         "file": "server/drizzle/0035_zatca_phase2.sql"
       },
       {

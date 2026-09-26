@@ -76,17 +76,65 @@ SELECT set_config('app.scope', 'platform', true);
 -- write that should not look like one.
 ALTER TABLE "invoices" DISABLE TRIGGER USER;
 --> statement-breakpoint
+-- Chain order is the hash linkage itself, not the clock: `depth` walks
+-- hash_prev → hash_self from each org's genesis (hash_prev IS NULL). issued_at
+-- is a JS clock read on whichever instance served the request, so two
+-- neighbours can be out of order by it; the linkage cannot. issued_at (then
+-- id) only breaks ties — siblings at a pre-0029 fork, which share a depth —
+-- and orders rows whose parent is missing, which go last. A depth cap stops a
+-- (theoretically impossible) hash cycle from recursing for ever.
+WITH RECURSIVE walk AS (
+  SELECT id, org_id, hash_self, 1 AS depth
+    FROM "invoices"
+   WHERE hash_self IS NOT NULL AND hash_prev IS NULL
+  UNION ALL
+  SELECT child.id, child.org_id, child.hash_self, walk.depth + 1
+    FROM "invoices" AS child
+    JOIN walk ON child.org_id = walk.org_id AND child.hash_prev = walk.hash_self
+   WHERE child.hash_self IS NOT NULL AND walk.depth < 10000000
+),
+first_seen AS (
+  SELECT id, min(depth) AS depth FROM walk GROUP BY id
+),
+ordered AS (
+  SELECT i.id,
+         row_number() OVER (
+           PARTITION BY i.org_id
+           ORDER BY f.depth NULLS LAST, i.issued_at NULLS LAST, i.id
+         ) AS position
+    FROM "invoices" AS i
+    LEFT JOIN first_seen AS f ON f.id = i.id
+   WHERE i.hash_self IS NOT NULL
+)
 UPDATE "invoices" AS i
    SET "hash_scheme" = 'v1',
        "icv" = ordered.position
-  FROM (
-    SELECT id, row_number() OVER (PARTITION BY org_id ORDER BY issued_at NULLS LAST, id) AS position
-      FROM "invoices"
-     WHERE hash_self IS NOT NULL
-  ) AS ordered
+  FROM ordered
  WHERE i.id = ordered.id;
 --> statement-breakpoint
 ALTER TABLE "invoices" ENABLE TRIGGER USER;
+--> statement-breakpoint
+-- The head must hand out an ICV above every one just assigned, or the next
+-- issue collides on invoices_org_icv_idx. 0029's resync set last_value to the
+-- count of hashed invoices, which equals max(icv) here; GREATEST keeps it
+-- monotonic (the trigger refuses a decrease) and repairs any drift upward.
+--
+-- And the head's hash must be the chain-order tip. 0029's resync seeded it
+-- from the latest issued_at, which under clock skew is not the last link — the
+-- next issue would then have forked the chain from an interior invoice. The
+-- tip is the row with the highest ICV just assigned (the deepest link).
+UPDATE "document_sequences" AS ds
+   SET last_value = GREATEST(ds.last_value, tip.icv),
+       chain_hash = tip.hash_self,
+       updated_at = now()
+  FROM (
+    SELECT DISTINCT ON (org_id) org_id, icv, hash_self
+      FROM "invoices"
+     WHERE icv IS NOT NULL
+     ORDER BY org_id, icv DESC
+  ) AS tip
+ WHERE ds.org_id = tip.org_id AND ds.doc_type = 'INV-CHAIN' AND ds.period = 0
+   AND (ds.last_value < tip.icv OR ds.chain_hash IS DISTINCT FROM tip.hash_self);
 --> statement-breakpoint
 SELECT set_config('app.scope', '', true);
 --> statement-breakpoint
@@ -134,6 +182,42 @@ CREATE UNIQUE INDEX IF NOT EXISTS "credit_notes_org_icv_idx" ON "credit_notes" (
 CREATE UNIQUE INDEX IF NOT EXISTS "invoices_org_zatca_uuid_idx" ON "invoices" ("org_id", "zatca_uuid") WHERE zatca_uuid IS NOT NULL;
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "credit_notes_org_zatca_uuid_idx" ON "credit_notes" ("org_id", "zatca_uuid") WHERE zatca_uuid IS NOT NULL;
+--> statement-breakpoint
+-- A chained document's place in the chain, and a signed document's content,
+-- are immutable once written: nothing — not the application role, not a
+-- mistaken UPDATE — may rewrite hash_self, hash_prev, icv, the recipe, the
+-- signed XML, its UUID, profile or QR. A trigger, not a REVOKE: migrate.ts
+-- re-GRANTs update on every table after each run. The authority's answer
+-- (zatca_status, cleared_xml, messages) stays writable: it arrives later.
+CREATE OR REPLACE FUNCTION zatca_chained_document_immutable() RETURNS trigger
+  LANGUAGE plpgsql AS
+$$
+BEGIN
+  IF OLD.hash_self IS NOT NULL AND (
+       NEW.hash_self IS DISTINCT FROM OLD.hash_self
+    OR NEW.hash_prev IS DISTINCT FROM OLD.hash_prev
+    OR NEW.icv IS DISTINCT FROM OLD.icv
+    OR NEW.hash_scheme IS DISTINCT FROM OLD.hash_scheme) THEN
+    RAISE EXCEPTION '%: % is chained; its hash, parent, ICV and recipe are immutable', TG_TABLE_NAME, OLD.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.signed_xml IS NOT NULL AND (
+       NEW.signed_xml IS DISTINCT FROM OLD.signed_xml
+    OR NEW.zatca_uuid IS DISTINCT FROM OLD.zatca_uuid
+    OR NEW.zatca_profile IS DISTINCT FROM OLD.zatca_profile
+    OR NEW.qr_code IS DISTINCT FROM OLD.qr_code) THEN
+    RAISE EXCEPTION '%: % is signed; its document, UUID, profile and QR are immutable', TG_TABLE_NAME, OLD.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER invoices_zatca_immutable BEFORE UPDATE ON "invoices"
+  FOR EACH ROW EXECUTE FUNCTION zatca_chained_document_immutable();
+--> statement-breakpoint
+CREATE TRIGGER credit_notes_zatca_immutable BEFORE UPDATE ON "credit_notes"
+  FOR EACH ROW EXECUTE FUNCTION zatca_chained_document_immutable();
 --> statement-breakpoint
 
 -- ------------------------------------------------------------ EGS units
@@ -232,6 +316,19 @@ $$;
 CREATE TRIGGER zatca_egs_units_key_immutable BEFORE UPDATE ON "zatca_egs_units"
   FOR EACH ROW EXECUTE FUNCTION zatca_egs_units_key_immutable();
 --> statement-breakpoint
+-- A unit is retired by revoking it, never deleted: its certificate is what
+-- every document it signed must still verify against.
+CREATE OR REPLACE FUNCTION zatca_egs_units_no_delete() RETURNS trigger
+  LANGUAGE plpgsql AS
+$$
+BEGIN
+  RAISE EXCEPTION 'zatca_egs_units rows are permanent; revoke a unit instead' USING ERRCODE = 'insufficient_privilege';
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER zatca_egs_units_no_delete BEFORE DELETE ON "zatca_egs_units"
+  FOR EACH ROW EXECUTE FUNCTION zatca_egs_units_no_delete();
+--> statement-breakpoint
 
 -- ------------------------------------------------------ submission queue
 -- One row per signed document. Clearance (standard, synchronous at issue)
@@ -243,6 +340,9 @@ CREATE TABLE IF NOT EXISTS "zatca_submissions" (
 	"org_id" varchar(26) NOT NULL,
 	"document_type" varchar(12) NOT NULL,
 	"document_id" varchar(26) NOT NULL,
+	-- The unit that signed the document: it is submitted under that unit's
+	-- CSID even if another unit has been onboarded since.
+	"egs_unit_id" varchar(26) NOT NULL REFERENCES "zatca_egs_units"("id") ON DELETE RESTRICT,
 	"mode" varchar(10) NOT NULL,
 	"status" varchar(10) NOT NULL DEFAULT 'pending',
 	"attempts" integer NOT NULL DEFAULT 0,
@@ -268,6 +368,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS "zatca_submissions_document_idx" ON "zatca_sub
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "zatca_submissions_due_idx" ON "zatca_submissions" ("org_id", "next_attempt_at") WHERE status = 'pending';
 --> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "zatca_submissions_recent_idx" ON "zatca_submissions" ("org_id", "created_at");
+--> statement-breakpoint
 ALTER TABLE "zatca_submissions" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
 ALTER TABLE "zatca_submissions" FORCE ROW LEVEL SECURITY;
@@ -292,7 +394,7 @@ BEGIN
     RAISE EXCEPTION 'zatca_submissions: a % submission is final', OLD.status USING ERRCODE = 'check_violation';
   END IF;
   IF NEW.document_id IS DISTINCT FROM OLD.document_id OR NEW.org_id IS DISTINCT FROM OLD.org_id
-     OR NEW.document_type IS DISTINCT FROM OLD.document_type THEN
+     OR NEW.document_type IS DISTINCT FROM OLD.document_type OR NEW.egs_unit_id IS DISTINCT FROM OLD.egs_unit_id THEN
     RAISE EXCEPTION 'zatca_submissions: a submission may not be re-pointed' USING ERRCODE = 'check_violation';
   END IF;
   NEW.updated_at := now();

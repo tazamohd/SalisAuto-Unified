@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 229,
-    "declared": 89,
+    "relationships": 230,
+    "declared": 90,
     "inferred": 140,
     "orphanReferenceColumns": 23
   },
@@ -3525,7 +3525,7 @@
       "onDelete": "database default (no action)",
       "tenantScope": "org_id",
       "branchScope": "not branch-scoped",
-      "indexed": false,
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {
@@ -3541,6 +3541,21 @@
       "tenantScope": "org_id",
       "branchScope": "not branch-scoped",
       "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-ZATCA-SUBMISSIONS-EGS-UNIT-ID",
+      "from": "zatca_submissions",
+      "fromColumn": "egs_unit_id",
+      "to": "zatca_egs_units",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "not branch-scoped",
+      "indexed": false,
       "evidence": "server/src/db/schema.ts"
     }
   ]

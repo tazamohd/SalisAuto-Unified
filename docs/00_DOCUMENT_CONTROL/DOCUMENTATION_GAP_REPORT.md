@@ -21,15 +21,15 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents authored by hand | 390 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 92 of 92 |
-| Relationships documented | 229 (89 FK-backed, 140 convention only) |
+| Relationships documented | 230 (90 FK-backed, 140 convention only) |
 | Endpoints documented | 564 of 564 |
-| Endpoints with a linked test | 170 of 564 |
+| Endpoints with a linked test | 171 of 564 |
 | Business rules documented | 40, each naming its enforcing function |
 | Lifecycles with a declared transition table | 32 of 32 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 194 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 115 of 435 |
-| Test suites catalogued | 307 containing 3160 cases |
+| Test suites catalogued | 307 containing 3165 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 3 of 9 |
 | Direct contradictions between registers | 0 |
@@ -46,7 +46,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-140 of 229 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+140 of 230 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. 32 of 32 lifecycles declare their legal transitions
 
@@ -86,7 +86,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 394 endpoints have no test matched to them by path
+### 4. 393 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -198,7 +198,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 0 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 394 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 393 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 115 product screens to the API** (115 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 126 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

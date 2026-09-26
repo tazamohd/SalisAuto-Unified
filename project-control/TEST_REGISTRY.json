@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 307,
-    "cases": 3160,
+    "cases": 3165,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 237,
       "SECURITY": 248,
-      "UNIT_OR_API": 1935,
+      "UNIT_OR_API": 1940,
       "CONTRACT": 204,
       "DATA_FIDELITY": 15
     }
@@ -9404,11 +9404,13 @@
         "0035 migrates the v1 chain forward"
       ],
       "cases": [
-        "assigns ICVs in chain order and marks the recipe, keeping every hash and version",
+        "assigns ICVs in chain (linkage) order — not clock order — and marks the recipe, keeping every hash and version",
+        "the head hands out an ICV above every assigned one",
+        "a chained row can no longer be re-pointed or re-hashed",
         "the migrated chain verifies, and its head counts three",
         "the new constraints hold the migrated rows to their recipe"
       ],
-      "caseCount": 3,
+      "caseCount": 5,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -9427,8 +9429,9 @@
         "issue → sign → report (simplified, B2C)",
         "credit notes join the chain",
         "the chain verifies end to end, across both recipes",
+        "a pending document is submitted under the unit that signed it",
         "tenancy",
-        "tampering is detected"
+        "a signed document is immutable, and tampering is detected"
       ],
       "cases": [
         "reports the deployment configured and the org not onboarded",
@@ -9442,7 +9445,7 @@
         "audited every step, and no secret, token, key or OTP reached the audit log",
         "refuses a B2B invoice with no buyer address, before touching the chain",
         "clears synchronously, continuing the v1 chain",
-        "posted the receivable when it cleared, once",
+        "posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point",
         "the cleared document is downloadable, and takes a payment",
         "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted",
         "a dropped connection is a retry too",
@@ -9455,10 +9458,13 @@
         "a credit note against a cleared B2B invoice is signed (381), chained and cleared",
         "walks every document in ICV order with no break",
         "a branch-scoped role may not verify a chain it can only partly see",
+        "survives a revoke and re-onboard while it waits",
+        "the queue is org-level: a branch-scoped role neither reads nor drains it",
         "another org sees no unit, and none of this org’s documents",
-        "an edited stored document breaks the chain report"
+        "the database refuses to rewrite a signed document or its chain position",
+        "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 26,
+      "caseCount": 29,
       "touchesPaths": [
         "/invoices",
         "/zatca/status",
@@ -9469,6 +9475,7 @@
         "/invoices/clearance/single",
         "/zatca/submissions/drain",
         "/zatca/chain/verify",
+        "/zatca/onboarding/revoke",
         "/zatca/submissions"
       ],
       "touchesRoles": [

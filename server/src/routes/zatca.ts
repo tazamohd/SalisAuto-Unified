@@ -140,9 +140,12 @@ function requireUnitStatus(unit: EgsUnitRow | null, expected: EgsUnitRow['status
   return unit
 }
 
-function requireOrgWide(principal: Principal): void {
+function requireOrgWide(
+  principal: Principal,
+  message = 'The chain is the organization’s; verifying it needs an organization-wide role.',
+): void {
   if (principal.scope !== 'all' && principal.scope !== 'org' && principal.scope !== 'platform') {
-    throw forbidden('The chain is the organization’s; verifying it needs an organization-wide role.')
+    throw forbidden(message)
   }
 }
 
@@ -438,6 +441,9 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
   app.get('/zatca/submissions', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'v')
+    /* The queue is org-level (like the chain): its rows name documents of
+     * every branch, so a branch-scoped role does not read it. */
+    requireOrgWide(principal, 'The submission queue is the organization’s; reading it needs an organization-wide role.')
     const status = (request.query as { status?: string }).status
     return withTenant(deps.db, principal, async (tx) => {
       const rows = await tx
@@ -469,6 +475,7 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
   app.post('/zatca/submissions/drain', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
+    requireOrgWide(principal, 'Draining submits documents of every branch; it needs an organization-wide role.')
     return guarded(async () => {
       zatca.require()
       return { results: await zatca.drain(principal.orgId) }

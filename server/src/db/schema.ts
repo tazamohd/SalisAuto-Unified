@@ -572,6 +572,10 @@ export const invoices = pgTable(
   },
   (t) => ({
     codePerOrg: uniqueIndex('invoices_org_code_idx').on(t.orgId, t.code),
+    icvPerOrg: uniqueIndex('invoices_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('invoices_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
     byOrg: index('invoices_org_idx').on(t.orgId, t.branchId, t.status),
     byEstimate: index('invoices_estimate_idx').on(t.orgId, t.estimateId),
   }),
@@ -683,6 +687,10 @@ export const creditNotes = pgTable(
   },
   (t) => ({
     codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
+    icvPerOrg: uniqueIndex('credit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('credit_notes_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
     byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
   }),
 )
@@ -2173,7 +2181,9 @@ export const documentSequences = pgTable(
 /** An EGS unit — the solution instance ZATCA issued a CSID to. One live unit
  *  per org. The private key and the CSID secrets are stored only as sealed
  *  ciphertext (`src/zatca/keys.ts`); never select them into a response. */
-export const zatcaEgsUnits = pgTable('zatca_egs_units', {
+export const zatcaEgsUnits = pgTable(
+  'zatca_egs_units',
+  {
   id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
   orgId: varchar('org_id', { length: ULID_LENGTH })
     .notNull()
@@ -2207,7 +2217,11 @@ export const zatcaEgsUnits = pgTable('zatca_egs_units', {
   createdBy: varchar('created_by', { length: ULID_LENGTH }),
   updatedBy: varchar('updated_by', { length: ULID_LENGTH }),
   version: integer('version').notNull().default(1),
-})
+  },
+  (t) => ({
+    oneLive: uniqueIndex('zatca_egs_units_one_live_idx').on(t.orgId).where(sql`${t.status} <> 'revoked'`),
+  }),
+)
 
 /** The durable clearance/reporting queue: one row per signed document. */
 export const zatcaSubmissions = pgTable(
@@ -2219,6 +2233,10 @@ export const zatcaSubmissions = pgTable(
       .references(() => organizations.id, { onDelete: 'restrict' }),
     documentType: varchar('document_type', { length: 12 }).notNull(),
     documentId: varchar('document_id', { length: ULID_LENGTH }).notNull(),
+    /** The unit that signed the document; it is submitted under that CSID. */
+    egsUnitId: varchar('egs_unit_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => zatcaEgsUnits.id, { onDelete: 'restrict' }),
     mode: varchar('mode', { length: 10 }).notNull(),
     status: varchar('status', { length: 10 }).notNull().default('pending'),
     attempts: integer('attempts').notNull().default(0),
@@ -2232,6 +2250,8 @@ export const zatcaSubmissions = pgTable(
   },
   (t) => ({
     byDocument: uniqueIndex('zatca_submissions_document_idx').on(t.orgId, t.documentType, t.documentId),
+    due: index('zatca_submissions_due_idx').on(t.orgId, t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
+    recent: index('zatca_submissions_recent_idx').on(t.orgId, t.createdAt),
   }),
 )
 

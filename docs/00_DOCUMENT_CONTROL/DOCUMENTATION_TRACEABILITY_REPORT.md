@@ -28,7 +28,7 @@ Whether the traceability chain actually resolves, measured rather than asserted.
 | Endpoint → permission | 531 | 564 | `requirePermission` call in the handler |
 | Entity → relationship | 87 | 92 | Column name resolving to a table name |
 | Rule → enforcing function | 40 | 40 | The exported function itself |
-| Endpoint → test | 170 | 564 | Path string appearing in a spec file |
+| Endpoint → test | 171 | 564 | Path string appearing in a spec file |
 
 ## Where it is intact
 
@@ -40,7 +40,7 @@ Every business rule names the function that enforces it, every entity is catalog
 
 **The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. There is no elicited requirements baseline in this workspace to derive the top link from, so the chain has no business-need anchor. This is the largest structural gap in the documentation.
 
-**Endpoint-to-test matching is by path string.** 394 of 564 endpoints have no spec file naming their path. A test reaching an endpoint through a helper or a golden path does not match, so this over-reports — and it is still the right number to drive down.
+**Endpoint-to-test matching is by path string.** 393 of 564 endpoints have no spec file naming their path. A test reaching an endpoint through a helper or a golden path does not match, so this over-reports — and it is still the right number to drive down.
 
 **2 rule guard(s) have no test naming them**, and 5 capabilities have no linked test suite.
 

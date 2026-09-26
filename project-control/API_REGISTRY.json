@@ -15,7 +15,7 @@
     "unauthenticated": 6,
     "withPermissionGuard": 531,
     "idempotent": 8,
-    "withTests": 170
+    "withTests": 171
   },
   "collections": [
     {
@@ -20692,7 +20692,9 @@
       "transactional": false,
       "validates": false,
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ZATCA-STATUS",

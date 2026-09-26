@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 92 tables, 1609 columns, 36 migrations.
+PostgreSQL, accessed through Drizzle ORM. 92 tables, 1610 columns, 36 migrations.
 
 ## Migrations
 
@@ -69,7 +69,7 @@ PostgreSQL, accessed through Drizzle ORM. 92 tables, 1609 columns, 36 migrations
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **89 of 229** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 140 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **90 of 230** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 140 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -106,12 +106,16 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `canned_jobs` | `canned_jobs_org_idx` | no | orgId, branchId, active |
 | `canned_job_lines` | `canned_job_lines_job_idx` | no | orgId, cannedJobId |
 | `invoices` | `invoices_org_code_idx` | yes | orgId, code |
+| `invoices` | `invoices_org_icv_idx` | yes | orgId, icv |
+| `invoices` | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices` | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices` | `invoices_estimate_idx` | no | orgId, estimateId |
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes` | `credit_notes_org_icv_idx` | yes | orgId, icv |
+| `credit_notes` | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `credit_notes` | `credit_notes_invoice_idx` | no | orgId, invoiceId |
 | `credit_note_lines` | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
 | `credit_note_lines` | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
@@ -183,4 +187,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+| `zatca_egs_units` | `zatca_egs_units_one_live_idx` | yes | orgId |
 | `zatca_submissions` | `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |
+| `zatca_submissions` | `zatca_submissions_due_idx` | no | orgId, nextAttemptAt |
+| `zatca_submissions` | `zatca_submissions_recent_idx` | no | orgId, createdAt |
