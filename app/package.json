@@ -31,6 +31,7 @@
     "smoke": "node scripts/smoke.mjs",
     "golden": "node scripts/golden-paths.mjs",
     "verify:api": "node scripts/verify-live-api.mjs",
+    "e2e:live": "SALIS_E2E_LIVE=1 playwright test --project=live --workers=1",
     "lint:css": "node scripts/check-logical-css.mjs",
     "lint:a11y": "node scripts/check-a11y-copy.mjs",
     "cap:sync": "cap sync",

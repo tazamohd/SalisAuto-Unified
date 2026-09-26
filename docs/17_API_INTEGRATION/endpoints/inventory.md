@@ -27,8 +27,8 @@
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | token | `parts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | token | `parts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/export` | inventory:x | token | `parts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/warehouse-zones` | inventory:v | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/warehouse-zones` | inventory:c | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/warehouse-zones` | inventory:v | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/warehouse-zones` | inventory:c | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:v | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

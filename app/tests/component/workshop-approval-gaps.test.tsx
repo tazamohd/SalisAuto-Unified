@@ -24,10 +24,12 @@ import { renderWithProviders } from '../helpers/render'
  *  3. Customer approval capabilities — the `CustomerApproval` screen's own
  *     wiring. The server side of the e-signature now exists
  *     (`POST /estimates/:id/request-approval-otp` and `/verify-approval-otp`,
- *     which persists `estimates.customer_signed_at` — DF-007), but this screen
- *     is not yet connected to it and `approvalLines` still has no link to the
- *     estimate, so it marks each "Not connected" rather than implying a flow it
- *     does not drive.
+ *     which persists `estimates.customer_signed_at` — DF-007). The
+ *     linked-estimate path (`?estimate=`) is wired to it and pinned in
+ *     workshop-live-wiring.test.tsx (and customer-approval-demo.test.tsx for
+ *     the no-API build). Only the legacy no-estimate link, whose generic
+ *     `approvalLines` have no link to any estimate, still marks each
+ *     "Not connected" rather than implying a flow it does not drive.
  *
  *  4. OBD device commands — re-scan / clear-codes / add-to-job, and a per-device
  *     DTC readings endpoint. None exist; OBDDiagnostics shows last-reading

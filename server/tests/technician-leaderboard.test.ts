@@ -102,7 +102,7 @@ async function arrange(options: {
   branchId?: string
   orgId?: string
   jobs: { code: string; status: string }[]
-  invoice?: { code: string; jobIndex: number; totalHalalas: number; status: string }
+  invoice?: { code: string; jobIndex: number; totalHalalas: number; status: string; creditedHalalas?: number }
   rating?: { jobIndex: number; rating: number }
 }): Promise<{ techId: string; jobIds: string[] }> {
   const orgId = options.orgId ?? SEED.orgId
@@ -124,9 +124,11 @@ async function arrange(options: {
     }
     if (options.invoice) {
       await tx.execute(sql`
-        insert into invoices (id, org_id, branch_id, code, customer_name, job_card_id, due_date, status, total_halalas)
+        insert into invoices (id, org_id, branch_id, code, customer_name, job_card_id, due_date, status, total_halalas,
+                              credited_halalas, credit_applied_halalas)
         values (${ulid()}, ${orgId}, ${branchId}, ${options.invoice.code}, 'Leaderboard Customer',
-                ${jobIds[options.invoice.jobIndex]}, '2026-12-31', ${options.invoice.status}, ${options.invoice.totalHalalas})
+                ${jobIds[options.invoice.jobIndex]}, '2026-12-31', ${options.invoice.status}, ${options.invoice.totalHalalas},
+                ${options.invoice.creditedHalalas ?? 0}, ${options.invoice.creditedHalalas ?? 0})
       `)
     }
     if (options.rating) {
@@ -205,6 +207,29 @@ describe('GET /reports/technician-leaderboard', () => {
     /* The work is not finished, so it is not on the completed-jobs total. */
     expect(rowFor(report, unfinished.techId).invoicedHalalas).toBe(0)
     expect(report.excludedInvoiceStatuses).toEqual(['draft', 'cancelled'])
+  })
+
+  it('nets issued credit notes off the invoiced value (S3-T4)', async () => {
+    /* `credited_halalas` is what issued credit notes have reversed on the
+     * invoice. Revenue a credit note took back is not revenue the technician
+     * earned: a partial credit reduces the figure, a full one (status
+     * `credited`) takes it to 0 while the invoice still counts as raised. */
+    const partial = await arrange({
+      name: 'Leaderboard Part Credited',
+      jobs: [{ code: 'TL-CN-1', status: 'completed' }],
+      invoice: { code: 'TL-INV-CN-1', jobIndex: 0, totalHalalas: 12075, status: 'unpaid', creditedHalalas: 3658 },
+    })
+    const full = await arrange({
+      name: 'Leaderboard Fully Credited',
+      jobs: [{ code: 'TL-CN-2', status: 'delivered' }],
+      invoice: { code: 'TL-INV-CN-2', jobIndex: 0, totalHalalas: 115000, status: 'credited', creditedHalalas: 115000 },
+    })
+
+    const report = (await get(await token('manager', MANAGER))).json() as Leaderboard
+    expect(rowFor(report, partial.techId).invoicedHalalas).toBe(12075 - 3658)
+    expect(rowFor(report, partial.techId).invoiceCount).toBe(1)
+    expect(rowFor(report, full.techId).invoicedHalalas).toBe(0)
+    expect(rowFor(report, full.techId).invoiceCount).toBe(1)
   })
 
   it('averages the customer feedback left on their jobs, in tenths, and null when none', async () => {
