@@ -119,6 +119,20 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   workshopTools: '/workshop-tools',
   workshopToolCheckouts: '/workshop-tool-checkouts',
   salesPlaybookEntries: '/sales-playbook',
+
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: '/service-bays',
+  workshopPhotos: '/workshop-photos',
+  checklistTemplates: '/checklist-templates',
+  vehicleChecklists: '/vehicle-checklists',
+  vehicleWalkarounds: '/vehicle-walkarounds',
+  tyreSets: '/tyre-sets',
+  tyres: '/tyres',
+  tyreMeasurements: '/tyre-measurements',
+  storageSlots: '/storage-slots',
+  storedItems: '/stored-items',
+  loanerVehicles: '/loaner-vehicles',
+  loanerAgreements: '/loaner-agreements',
 }
 
 /** Collections the API can actually serve today. */

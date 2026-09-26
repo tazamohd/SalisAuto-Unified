@@ -250,6 +250,48 @@ describe('canScreen()', () => {
     expect(canScreen('Chat', 'callcenter')).toBe(true)
   })
 
+  // ── BLK-013 wave 2 · pack AC ──
+  it('gates the workshop-operations screens on exactly the module their reads enforce', () => {
+    /* Each of these reads endpoints the server gates on one module — the bay
+     * board, QC results, checklists, walkarounds and job stages on `jobcards`;
+     * the canned-job catalogue on `estimates`; tyres, storage and the courtesy
+     * fleet on `vehicles`. The screen must be exactly as wide as that grant:
+     * wider and a role opens a screen whose reads all answer 403, narrower and
+     * a role that does the work is locked out of it. `customer` holds `v` on
+     * all three modules for its own portal, and must still never reach these —
+     * the `self` scope is refused here and every table behind them denies it
+     * in RLS. */
+    const EXPECTED: Record<string, 'jobcards' | 'estimates' | 'vehicles'> = {
+      'Service-Bay-Dashboard': 'jobcards',
+      'Computer-Vision-QC': 'jobcards',
+      'Vehicle-Checklist': 'jobcards',
+      'Digital-Vehicle-Walkaround': 'jobcards',
+      'Live-Service-Tracking': 'jobcards',
+      'Service-Templates': 'estimates',
+      'Tire-Management': 'vehicles',
+      'Vehicle-Storage': 'vehicles',
+      'Loaner-Vehicles': 'vehicles',
+    }
+    for (const [screen, module] of Object.entries(EXPECTED)) {
+      expect(SCREEN_MODULE[screen], screen).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+      expect(canScreen(screen, 'supplier'), screen).toBe(false)
+    }
+    /* The ones that matter on the floor: the technician and the QC inspector
+     * reach the workshop screens, hr does not reach any of them. */
+    expect(canScreen('Service-Bay-Dashboard', 'technician')).toBe(true)
+    expect(canScreen('Computer-Vision-QC', 'qc')).toBe(true)
+    expect(canScreen('Tire-Management', 'technician')).toBe(true)
+    expect(canScreen('Loaner-Vehicles', 'frontdesk')).toBe(true)
+    expect(canScreen('Loaner-Vehicles', 'parts')).toBe(false)
+    for (const screen of Object.keys(EXPECTED)) expect(canScreen(screen, 'hr'), screen).toBe(false)
+  })
+
   it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
     // An ungated screen that also carried a module mapping would be gated after
     // all, which would make the list a lie about which pages skip RBAC.

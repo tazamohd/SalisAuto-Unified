@@ -50,3 +50,5 @@ export * from './franchise'
 export * from './org-locale'
 export * from './workshop-tool'
 export * from './sales-playbook'
+// ── BLK-013 wave 2 · pack AC ──
+export * from './workshop-ops'

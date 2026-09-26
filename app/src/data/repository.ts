@@ -886,6 +886,180 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   approvedBy?: string | null
 }
 
+// ── BLK-013 wave 2 · pack AC ──
+/* Workshop operations A — the rows `server/src/registry-workshop-ops.ts`
+ * presents. No design fixture for any of them (the tables are new in 0029), so
+ * the shapes are declared here like `BranchRow`, and the fixture build serves
+ * each one empty rather than inventing a bay, a tyre or a loan. */
+
+/** A service bay's own record. Occupancy is NOT here: it is derived from the
+ *  live job card holding the bay and read from `GET /workshop/bays/board`. */
+export interface ServiceBayRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  nameAr: string | null
+  kind: 'general' | 'lift' | 'alignment' | 'diagnostic' | 'wash'
+  status: 'active' | 'blocked'
+  blockedReason: string | null
+  blockedSince: string | null
+  notes: string | null
+}
+
+/** A walkaround or QC photo's metadata. `url` is relative to the API root and
+ *  gated like the row; read it through `useAuthenticatedMediaUrl`. */
+export interface WorkshopPhotoRow extends EntityMeta {
+  purpose: 'walkaround' | 'qc'
+  jobCardId: string | null
+  walkaroundId: string | null
+  caption: string | null
+  mimeType: string
+  sizeBytes: number
+  url: string
+}
+
+export interface ChecklistPoint {
+  key: string
+  label: string
+  labelAr?: string
+}
+
+export interface ChecklistTemplateRow extends EntityMeta {
+  name: string
+  nameAr: string | null
+  items: ChecklistPoint[]
+  itemCount: number
+  active: boolean
+}
+
+export type ChecklistResult = 'pass' | 'fail' | 'na'
+
+export interface ChecklistAnswerRow {
+  key: string
+  result: ChecklistResult
+  note?: string
+}
+
+export interface VehicleChecklistRow extends EntityMeta {
+  templateId: string
+  templateName: string
+  jobCardId: string | null
+  vehicleId: string | null
+  vehicleLabel: string
+  items: ChecklistPoint[]
+  answers: ChecklistAnswerRow[]
+  status: 'in_progress' | 'completed'
+  passCount: number
+  failCount: number
+  naCount: number
+  completedAt: string | null
+}
+
+export interface DamageMarkRow {
+  zone: string
+  kind: string
+  note?: string
+}
+
+export interface VehicleWalkaroundRow extends EntityMeta {
+  jobCardId: string | null
+  vehicleId: string | null
+  vehicleLabel: string
+  kind: 'checkin' | 'checkout'
+  odometerKm: number | null
+  /** Eighths of a tank, 0–8. */
+  fuelEighths: number | null
+  damage: DamageMarkRow[]
+  damageCount: number
+  notes: string | null
+  recordedBy: string | null
+}
+
+export interface TyreSetRow extends EntityMeta {
+  vehicleId: string
+  vehicleLabel: string
+  label: string
+  season: 'summer' | 'winter' | 'all_season'
+  status: 'fitted' | 'stored' | 'disposed'
+  notes: string | null
+}
+
+export interface TyreRow extends EntityMeta {
+  tyreSetId: string
+  vehicleId: string
+  position: 'fl' | 'fr' | 'rl' | 'rr' | 'spare'
+  brand: string
+  size: string
+  dotCode: string | null
+  /** Tenths of a millimetre — `72` is 7.2 mm. Null until first measured. */
+  latestTreadTenthsMm: number | null
+  lastMeasuredAt: string | null
+}
+
+export interface TyreMeasurementRow extends EntityMeta {
+  tyreId: string
+  tyreSetId: string
+  treadTenthsMm: number
+  pressureKpa: number | null
+  jobCardId: string | null
+  note: string | null
+  measuredAt: string | null
+  measuredBy: string | null
+}
+
+export interface StorageSlotRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  kind: 'vehicle' | 'tyre' | 'mixed'
+  status: 'active' | 'closed'
+  dailyRateHalalas: number
+  notes: string | null
+}
+
+export interface StoredItemRow extends EntityMeta {
+  slotId: string
+  kind: 'vehicle' | 'tyre_set'
+  vehicleId: string | null
+  tyreSetId: string | null
+  customerId: string | null
+  label: string
+  status: 'stored' | 'released'
+  checkedInAt: string | null
+  checkedOutAt: string | null
+  dailyRateHalalas: number
+  /** Recorded at release in halalas; null while the item is still stored. */
+  feeHalalas: number | null
+  notes: string | null
+}
+
+export interface LoanerVehicleRow extends EntityMeta {
+  plate: string
+  makeModel: string
+  vin: string | null
+  status: 'available' | 'maintenance' | 'retired'
+  mileageKm: number
+  fuelEighths: number
+  notes: string | null
+}
+
+export interface LoanerAgreementRow extends EntityMeta {
+  loanerId: string
+  loanerLabel: string
+  customerId: string | null
+  customerName: string
+  jobCardId: string | null
+  status: 'out' | 'returned' | 'cancelled'
+  outAt: string | null
+  dueAt: string | null
+  returnedAt: string | null
+  outMileageKm: number
+  inMileageKm: number | null
+  outFuelEighths: number
+  inFuelEighths: number | null
+  notes: string | null
+}
+
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
@@ -968,6 +1142,19 @@ export interface Repository {
   workshopTools: Collection<WorkshopToolRow>
   workshopToolCheckouts: Collection<WorkshopToolCheckoutRow>
   salesPlaybookEntries: Collection<SalesPlaybookEntryRow>
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: Collection<ServiceBayRow>
+  workshopPhotos: Collection<WorkshopPhotoRow>
+  checklistTemplates: Collection<ChecklistTemplateRow>
+  vehicleChecklists: Collection<VehicleChecklistRow>
+  vehicleWalkarounds: Collection<VehicleWalkaroundRow>
+  tyreSets: Collection<TyreSetRow>
+  tyres: Collection<TyreRow>
+  tyreMeasurements: Collection<TyreMeasurementRow>
+  storageSlots: Collection<StorageSlotRow>
+  storedItems: Collection<StoredItemRow>
+  loanerVehicles: Collection<LoanerVehicleRow>
+  loanerAgreements: Collection<LoanerAgreementRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1057,6 +1244,19 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   workshopTools: 'workshop-tools',
   workshopToolCheckouts: 'workshop-tool-checkouts',
   salesPlaybookEntries: 'sales-playbook',
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: 'service-bays',
+  workshopPhotos: 'workshop-photos',
+  checklistTemplates: 'checklist-templates',
+  vehicleChecklists: 'vehicle-checklists',
+  vehicleWalkarounds: 'vehicle-walkarounds',
+  tyreSets: 'tyre-sets',
+  tyres: 'tyres',
+  tyreMeasurements: 'tyre-measurements',
+  storageSlots: 'storage-slots',
+  storedItems: 'stored-items',
+  loanerVehicles: 'loaner-vehicles',
+  loanerAgreements: 'loaner-agreements',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1516,6 +1716,23 @@ export const mockRepository: Repository = {
   workshopTools: fixture<WorkshopToolRow>([]),
   workshopToolCheckouts: fixture<WorkshopToolCheckoutRow>([]),
   salesPlaybookEntries: fixture<SalesPlaybookEntryRow>([]),
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Empty, not invented: none of these has a design fixture, and a fabricated
+   * bay, tyre, stay or loan on the fixture build would be the fixture-as-real
+   * defect this seam refuses. The generic writes still work against them in
+   * demo mode, which is how the component tests seed real-shaped rows. */
+  serviceBays: fixture<ServiceBayRow>([]),
+  workshopPhotos: fixture<WorkshopPhotoRow>([]),
+  checklistTemplates: fixture<ChecklistTemplateRow>([]),
+  vehicleChecklists: fixture<VehicleChecklistRow>([]),
+  vehicleWalkarounds: fixture<VehicleWalkaroundRow>([]),
+  tyreSets: fixture<TyreSetRow>([]),
+  tyres: fixture<TyreRow>([]),
+  tyreMeasurements: fixture<TyreMeasurementRow>([]),
+  storageSlots: fixture<StorageSlotRow>([]),
+  storedItems: fixture<StoredItemRow>([]),
+  loanerVehicles: fixture<LoanerVehicleRow>([]),
+  loanerAgreements: fixture<LoanerAgreementRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
