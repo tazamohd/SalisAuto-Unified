@@ -7,7 +7,7 @@
     "externalDependency": 27,
     "rendered": 435,
     "placeholder": 0,
-    "designedMobileOwed": 5,
+    "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 4,
@@ -70,7 +70,7 @@
       "total": 315,
       "rendered": 315,
       "placeholder": 0,
-      "mobileOwed": 5,
+      "mobileOwed": 0,
       "e2e": 315,
       "dataBacked": 282
     },
@@ -152,7 +152,7 @@
       "total": 14,
       "rendered": 14,
       "placeholder": 0,
-      "mobileOwed": 5,
+      "mobileOwed": 0,
       "e2e": 14,
       "dataBacked": 14
     },
@@ -266,7 +266,7 @@
       "total": 14,
       "rendered": 14,
       "placeholder": 0,
-      "mobileOwed": 2,
+      "mobileOwed": 0,
       "e2e": 14,
       "dataBacked": 13
     },
@@ -274,7 +274,7 @@
       "total": 5,
       "rendered": 5,
       "placeholder": 0,
-      "mobileOwed": 3,
+      "mobileOwed": 0,
       "e2e": 5,
       "dataBacked": 5
     },

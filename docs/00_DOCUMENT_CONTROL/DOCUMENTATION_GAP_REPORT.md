@@ -31,7 +31,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Test suites catalogued | 301 containing 3291 cases |
 | Capabilities with no linked test suite | 4 |
 | Canonical registers at least 3 days behind the newest | 6 of 9 |
-| Direct contradictions between registers | 2 |
+| Direct contradictions between registers | 0 |
 
 ## What is not verified
 
@@ -150,14 +150,7 @@ The registries under `project-control/` are each generated at their own time by 
 | `project-control/FINDINGS.json` | 2026-09-22 | 4 |
 | `project-control/RELEASE_GATES.json` | 2026-09-23 | 3 |
 
-Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
-
-| Claim | Current reality |
-| --- | --- |
-| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 2 |
-| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 2 |
-
-A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
+_No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 

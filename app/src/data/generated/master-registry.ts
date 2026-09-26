@@ -192,10 +192,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AIAssistant.dc.html",
     "designMobileSource": "project/AIAssistant.Mobile.dc.html",
@@ -347,10 +344,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/AutomationRules.dc.html",
     "designMobileSource": "project/AutomationRules.Mobile.dc.html",
@@ -1814,10 +1808,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/ModelSettings.dc.html",
     "designMobileSource": "project/ModelSettings.Mobile.dc.html",
@@ -2360,10 +2351,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/PromptLibrary.dc.html",
     "designMobileSource": "project/PromptLibrary.Mobile.dc.html",
@@ -4514,10 +4502,7 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "owner": "15",
     "mobileType": "A-designed",
     "status": "DATA_BACKED",
-    "flags": [
-      "MOBILE_MISSING",
-      "DESKTOP_ONLY"
-    ],
+    "flags": [],
     "inNav": true,
     "designSource": "project/WorkflowBuilder.dc.html",
     "designMobileSource": "project/WorkflowBuilder.Mobile.dc.html",
