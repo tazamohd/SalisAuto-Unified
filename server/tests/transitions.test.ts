@@ -93,6 +93,9 @@ import {
 } from '@salis/contract/rules'
 import { ApiError } from '../src/http/errors'
 import { STATUS_FOR_STAGE } from '../src/routes/workshop'
+/* ── BLK-013 pack R: call center ── */
+import { CALL_LOG_STATUS_TRANSITIONS, callLogStatus } from '@salis/contract'
+/* ── end pack R ── */
 import { WRITERS } from '../src/writers'
 /* ── BLK-013 pack Q: platform administration ── */
 import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/contract'
@@ -270,6 +273,9 @@ const CASES: readonly {
     terminal: [],
   },
   /* ── end pack Q ── */
+  /* ── BLK-013 pack R: call center ── */
+  { key: 'callLog', table: CALL_LOG_STATUS_TRANSITIONS, states: callLogStatus.options, terminal: ['resolved'] },
+  /* ── end pack R ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -491,6 +497,9 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     partsNetworkQuotations: 'partsNetworkQuotation',
     partsNetworkOrders: 'partsNetworkOrder',
     declinedJobs: 'declinedJob',
+    /* ── BLK-013 pack R: call center ── */
+    callLogs: 'callLog',
+    /* ── end pack R ── */
   }
   for (const [writer, lifecycle] of Object.entries(WIRED)) {
     it(`${writer} declares the ${lifecycle} lifecycle`, () => {

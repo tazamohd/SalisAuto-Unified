@@ -260,6 +260,13 @@
       "when": 1791208600000,
       "tag": "0036_platform_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1791295000000,
+      "tag": "0037_call_logs",
+      "breakpoints": true
     }
   ]
 }

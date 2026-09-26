@@ -145,6 +145,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
+   * every call log is born from an agent logging a call through the Agent
+   * Console, so the collection is empty until someone does. A seeded call would
+   * be exactly the invented caller the console used to show. Exercised with
+   * real rows, written through the API, in tests/call-logs.test.ts. */
+  callLogs: [],
+  /* ── end pack R ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +242,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      /* ── BLK-013 pack R ── callLogs starts empty for the reason its FIXTURES
+       * entry gives: an agent logging a call is the only thing that fills it.
+       * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
+      if (def.key === 'callLogs') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
