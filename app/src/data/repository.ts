@@ -327,6 +327,9 @@ export interface CannedJobRow extends EntityMeta {
   category: string | null
   description: string | null
   active: boolean
+  /** Offered in the customer app's marketplace (BLK-013 wave 2, pack AG).
+   *  Absent on fixture rows, which are never published anywhere. */
+  customerVisible?: boolean
   priceHalalas: number
   lineCount: number
 }
@@ -4654,3 +4657,494 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
 }
 
 export const dataTransfer: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
+
+/* ------------------------------------------------------------------------
+ * CRM, loyalty and customer channels (BLK-013 wave 2, pack AG).
+ *
+ * Live only, like every derived read above: a loyalty balance is a sum over an
+ * append-only ledger, a call summary an aggregate over every logged call, a
+ * refund's remainder a figure the server re-checks under a lock. A fixture
+ * build has none of them to show, and inventing one would be the fabrication
+ * this seam refuses — so the accessors are null there and each screen says so.
+ * ---------------------------------------------------------------------- */
+
+export interface SettingState<T> {
+  key: string
+  decision: string
+  configured: boolean
+  value: T | null
+}
+
+export interface LoyaltyTierDef {
+  name: string
+  minPoints: number
+}
+
+export interface LoyaltyConfigState {
+  earnHalalasPerPoint: SettingState<number>
+  pointValueHalalas: SettingState<number>
+  tiers: SettingState<LoyaltyTierDef[]>
+  expiryDays: SettingState<number>
+}
+
+export interface LoyaltySummary {
+  config: LoyaltyConfigState
+  autoEarn: boolean
+  totals: {
+    members: number
+    outstandingPoints: number
+    earnedPoints: number
+    redeemedPoints: number
+    expiredPoints: number
+    adjustedPoints: number
+    redeemedValueHalalas: number
+    outstandingValueHalalas: number | null
+    expirablePoints: number | null
+    unearnedPaidInvoices: number | null
+  }
+  tiers: { name: string; minPoints: number; members: number }[] | null
+}
+
+export interface LoyaltyMember {
+  customerId: string
+  name: string
+  phone: string
+  balance: number
+  lifetimeEarned: number
+  tier: string | null
+  lastActivityAt: string | null
+}
+
+export type LoyaltyEntryKind = 'earn' | 'redeem' | 'adjust' | 'expire'
+
+export interface LoyaltyEntry {
+  id: string
+  customerId: string
+  kind: LoyaltyEntryKind
+  points: number
+  invoiceId: string | null
+  invoiceCode: string | null
+  valueHalalas: number | null
+  reason: string | null
+  actorName: string | null
+  createdAt: string | null
+}
+
+export interface LoyaltyAccount {
+  customer: { id: string; name: string; phone: string }
+  config: LoyaltyConfigState
+  standing: {
+    balance: number
+    lifetimeEarned: number
+    redeemed: number
+    expired: number
+    expirable: number | null
+    valueHalalas: number | null
+    tier: string | null
+    nextTier: { name: string; pointsToGo: number } | null
+  }
+  entries: LoyaltyEntry[]
+  truncated: boolean
+  earnableInvoices: { id: string; code: string; totalHalalas: number; points: number }[]
+}
+
+export type LoyaltyEntryInput =
+  | { kind: 'earn'; customerId: string; invoiceId: string }
+  | { kind: 'redeem'; customerId: string; points: number; reason?: string }
+  | { kind: 'adjust'; customerId: string; points: number; reason: string }
+
+export type ReferralStatus = 'invited' | 'converted' | 'rewarded' | 'cancelled'
+
+export interface ReferralRow {
+  id: string
+  code: string
+  referrerCustomerId: string
+  referrerName: string | null
+  referredCustomerId: string | null
+  referredName: string
+  referredPhone: string | null
+  status: ReferralStatus
+  convertedAt: string | null
+  rewardedAt: string | null
+  rewardHalalas: number | null
+  cancelledAt: string | null
+  notes: string | null
+  version: number
+  createdAt: string | null
+}
+
+export interface ReferralList {
+  reward: SettingState<number>
+  totals: { total: number; invited: number; converted: number; rewarded: number; cancelled: number; rewardedHalalas: number }
+  rows: ReferralRow[]
+  truncated: boolean
+}
+
+export type AutomationRuleStatus = 'draft' | 'active' | 'paused' | 'archived'
+export type AutomationChannel = 'in_app' | 'sms' | 'whatsapp'
+export type AutomationTrigger = 'service_due' | 'lapsed'
+
+export interface AutomationRuleRow {
+  id: string
+  code: string
+  name: string
+  trigger: AutomationTrigger
+  channel: AutomationChannel
+  campaignId: string | null
+  campaignName: string | null
+  message: string
+  status: AutomationRuleStatus
+  lastRunAt: string | null
+  version: number
+  createdAt: string | null
+  messages: { delivered: number; queued: number; dispatched: number; failed: number }
+}
+
+export interface AutomationRuleList {
+  totals: { rules: number; active: number; delivered: number; queued: number; dispatched: number; failed: number }
+  triggers: Record<AutomationTrigger, SettingState<number>>
+  birthdayTracked: false
+  transport: { name: string; configured: boolean }
+  rows: AutomationRuleRow[]
+}
+
+export interface AutomationRunResult {
+  ruleId: string
+  decision: string
+  matched: number
+  enqueued: number
+  alreadyMessaged: number
+  dispatched: number
+  stillQueued: number
+  transport: {
+    name: string
+    state: 'not_needed' | 'nothing_pending' | 'dispatched' | 'unconfigured'
+    mock?: boolean
+    requires?: string[]
+    detail?: string
+  }
+}
+
+export interface AutomationMessageRow {
+  id: string
+  customerId: string
+  customerName: string | null
+  ruleId: string | null
+  ruleName: string | null
+  channel: AutomationChannel
+  body: string
+  status: 'delivered' | 'queued' | 'dispatched' | 'failed'
+  dispatchedAt: string | null
+  transportMock: boolean | null
+  createdAt: string | null
+}
+
+export interface ChatThread {
+  customerId: string
+  customerName: string | null
+  messages: number
+  lastAt: string | null
+  lastAuthorKind: 'customer' | 'staff'
+  lastBody: string
+  awaitingReply: boolean
+}
+
+export type CallDirection = 'inbound' | 'outbound'
+export type CallOutcome = 'resolved' | 'follow_up' | 'booked' | 'no_answer' | 'voicemail' | 'wrong_number'
+
+export interface CallLogRow {
+  id: string
+  code: string
+  customerId: string | null
+  customerName: string | null
+  callerName: string
+  phone: string | null
+  direction: CallDirection
+  outcome: CallOutcome
+  subject: string
+  notes: string | null
+  calledAt: string | null
+  durationSeconds: number | null
+  followUpTaskId: string | null
+  followUpDue: string | null
+  followUpStatus: string | null
+  supportTicketId: string | null
+  agentName: string
+}
+
+export interface CallFilters {
+  direction?: CallDirection
+  outcome?: CallOutcome
+  since?: string
+  until?: string
+  search?: string
+}
+
+export interface CallSummary {
+  total: number
+  inbound: number
+  outbound: number
+  timedCalls: number
+  averageDurationSeconds: number | null
+  followUpsOpen: number
+  byOutcome: { outcome: CallOutcome; calls: number }[]
+  telephonyIntegrated: false
+}
+
+export interface CallLogInput {
+  customerId?: string
+  callerName?: string
+  phone?: string
+  direction: CallDirection
+  outcome: CallOutcome
+  subject: string
+  notes?: string
+  durationSeconds?: number
+  followUpDate?: string
+}
+
+export type ThreadMessage = PortalMessage & { customerId: string; customerName: string | null }
+
+export interface CrmChannelsApi {
+  loyaltySummary(): Promise<LoyaltySummary>
+  loyaltyMembers(search?: string): Promise<{ rows: LoyaltyMember[]; truncated: boolean }>
+  loyaltyAccount(customerId: string): Promise<LoyaltyAccount>
+  recordLoyaltyEntry(input: LoyaltyEntryInput): Promise<LoyaltyEntry>
+  runLoyaltyExpiry(): Promise<{ expiryDays: number; customersAffected: number; pointsExpired: number }>
+  referrals(): Promise<ReferralList>
+  createReferral(input: { referrerCustomerId: string; referredCustomerId?: string; referredName?: string; referredPhone?: string; notes?: string }): Promise<ReferralRow>
+  transitionReferral(id: string, to: ReferralStatus, referredCustomerId?: string): Promise<ReferralRow>
+  automationRules(): Promise<AutomationRuleList>
+  createAutomationRule(input: { name: string; trigger: AutomationTrigger; channel: AutomationChannel; campaignId?: string; message: string }): Promise<AutomationRuleRow>
+  transitionAutomationRule(id: string, to: AutomationRuleStatus): Promise<AutomationRuleRow>
+  runAutomationRule(id: string): Promise<AutomationRunResult>
+  automationMessages(ruleId?: string): Promise<{ rows: AutomationMessageRow[]; truncated: boolean }>
+  chatThreads(): Promise<{ rows: ChatThread[]; truncated: boolean; awaitingReply: number }>
+  chatThread(customerId: string): Promise<{ messages: ThreadMessage[]; truncated: boolean }>
+  replyInThread(input: { customerId: string; body: string }): Promise<PortalMessage>
+  calls(filters?: CallFilters): Promise<{ rows: CallLogRow[]; truncated: boolean }>
+  callSummary(filters?: CallFilters): Promise<CallSummary>
+  logCall(input: CallLogInput): Promise<CallLogRow>
+}
+
+function callParams(filters: CallFilters = {}): Record<string, string | undefined> {
+  return { direction: filters.direction, outcome: filters.outcome, since: filters.since, until: filters.until, search: filters.search }
+}
+
+export function createCrmChannelsApi(baseUrl: string): CrmChannelsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async loyaltySummary() {
+      return request<LoyaltySummary>(`${root}/crm/loyalty/summary`)
+    },
+    async loyaltyMembers(search) {
+      return request<{ rows: LoyaltyMember[]; truncated: boolean }>(reportUrl(baseUrl, 'crm/loyalty/members', { search }))
+    },
+    async loyaltyAccount(customerId) {
+      return request<LoyaltyAccount>(`${root}/crm/loyalty/customers/${encodeURIComponent(customerId)}`)
+    },
+    async recordLoyaltyEntry(input) {
+      return request<LoyaltyEntry>(`${root}/crm/loyalty/entries`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async runLoyaltyExpiry() {
+      return request<{ expiryDays: number; customersAffected: number; pointsExpired: number }>(`${root}/crm/loyalty/expire`, { method: 'POST' })
+    },
+    async referrals() {
+      return request<ReferralList>(`${root}/crm/referrals`)
+    },
+    async createReferral(input) {
+      return request<ReferralRow>(`${root}/crm/referrals`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async transitionReferral(id, to, referredCustomerId) {
+      return request<ReferralRow>(`${root}/crm/referrals/${encodeURIComponent(id)}/transition`, {
+        method: 'POST',
+        body: JSON.stringify(referredCustomerId ? { to, referredCustomerId } : { to }),
+      })
+    },
+    async automationRules() {
+      return request<AutomationRuleList>(`${root}/crm/automation/rules`)
+    },
+    async createAutomationRule(input) {
+      return request<AutomationRuleRow>(`${root}/crm/automation/rules`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async transitionAutomationRule(id, to) {
+      return request<AutomationRuleRow>(`${root}/crm/automation/rules/${encodeURIComponent(id)}/transition`, {
+        method: 'POST',
+        body: JSON.stringify({ to }),
+      })
+    },
+    async runAutomationRule(id) {
+      return request<AutomationRunResult>(`${root}/crm/automation/rules/${encodeURIComponent(id)}/run`, { method: 'POST' })
+    },
+    async automationMessages(ruleId) {
+      return request<{ rows: AutomationMessageRow[]; truncated: boolean }>(reportUrl(baseUrl, 'crm/automation/messages', { ruleId }))
+    },
+    async chatThreads() {
+      return request<{ rows: ChatThread[]; truncated: boolean; awaitingReply: number }>(`${root}/crm/portal-messages/threads`)
+    },
+    async chatThread(customerId) {
+      return request<{ messages: ThreadMessage[]; truncated: boolean }>(reportUrl(baseUrl, 'crm/portal-messages', { customerId }))
+    },
+    async replyInThread(input) {
+      return request<PortalMessage>(`${root}/crm/portal-messages`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async calls(filters) {
+      return request<{ rows: CallLogRow[]; truncated: boolean }>(reportUrl(baseUrl, 'callcenter/calls', callParams(filters)))
+    },
+    async callSummary(filters) {
+      return request<CallSummary>(reportUrl(baseUrl, 'callcenter/calls/summary', callParams(filters)))
+    },
+    async logCall(input) {
+      return request<CallLogRow>(`${root}/callcenter/calls`, { method: 'POST', body: JSON.stringify(input) })
+    },
+  }
+}
+
+export const crmChannelsApi: CrmChannelsApi | null = API_URL ? createCrmChannelsApi(API_URL) : null
+
+export type RefundStatus = 'requested' | 'approved' | 'paid' | 'rejected'
+export type RefundMethod = 'cash' | 'card' | 'bank_transfer'
+
+export interface RefundRow {
+  id: string
+  code: string
+  invoiceId: string
+  invoiceCode: string | null
+  paymentId: string
+  paidOn: string | null
+  paymentAmountHalalas: number | null
+  customerId: string | null
+  customerName: string | null
+  amountHalalas: number
+  method: RefundMethod
+  reason: string
+  status: RefundStatus
+  requestedBy: string
+  requestedAt: string | null
+  approvedBy: string | null
+  approvedAt: string | null
+  rejectedBy: string | null
+  rejectedAt: string | null
+  rejectionReason: string | null
+  paidBy: string | null
+  paidAt: string | null
+  journalEntryId: string | null
+  journalCode: string | null
+  version: number
+}
+
+export interface RefundablePayment {
+  paymentId: string
+  invoiceId: string
+  invoiceCode: string
+  customerName: string
+  paidOn: string
+  method: string
+  amountHalalas: number
+  refundedHalalas: number
+  remainingHalalas: number
+}
+
+export interface RefundList {
+  rows: RefundRow[]
+  truncated: boolean
+  totals: { status: RefundStatus; count: number; amountHalalas: number }[]
+}
+
+export interface RefundsApi {
+  list(status?: RefundStatus): Promise<RefundList>
+  payments(search?: string): Promise<{ rows: RefundablePayment[] }>
+  request(input: { paymentId: string; amountHalalas: number; method: RefundMethod; reason: string }): Promise<RefundRow>
+  transition(id: string, to: RefundStatus, reason?: string): Promise<RefundRow>
+}
+
+export function createRefundsApi(baseUrl: string): RefundsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(status) {
+      return request<RefundList>(reportUrl(baseUrl, 'refunds', { status }))
+    },
+    async payments(search) {
+      return request<{ rows: RefundablePayment[] }>(reportUrl(baseUrl, 'refunds/payments', { search }))
+    },
+    async request(input) {
+      return request<RefundRow>(`${root}/refunds`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async transition(id, to, reason) {
+      return request<RefundRow>(`${root}/refunds/${encodeURIComponent(id)}/transition`, {
+        method: 'POST',
+        body: JSON.stringify(reason ? { to, reason } : { to }),
+      })
+    },
+  }
+}
+
+export const refundsApi: RefundsApi | null = API_URL ? createRefundsApi(API_URL) : null
+
+export interface CustomerWallet {
+  linked: boolean
+  loyalty: {
+    balance: number
+    lifetimeEarned: number
+    redeemed: number
+    expired: number
+    valueHalalas: number | null
+    pointValueConfigured: boolean
+    earnConfigured: boolean
+    tier: string | null
+    nextTier: { name: string; pointsToGo: number } | null
+    tiersConfigured: boolean
+  } | null
+  money: {
+    invoicedHalalas: number
+    paidHalalas: number
+    outstandingHalalas: number
+    refundedHalalas: number
+    refundsPendingHalalas: number
+    storedCreditTracked: false
+  } | null
+  entries: { id: string; kind: LoyaltyEntryKind; points: number; invoiceCode: string | null; valueHalalas: number | null; reason: string | null; createdAt: string | null }[]
+  refunds: { id: string; code: string; invoiceCode: string | null; amountHalalas: number; status: RefundStatus; requestedAt: string | null; paidAt: string | null }[]
+}
+
+export interface CustomerNotificationItem {
+  id: string
+  kind: 'workshop_message' | 'service_desk_reply'
+  body: string
+  from: string | null
+  jobCode: string | null
+  createdAt: string | null
+}
+
+export interface MarketplaceOffering {
+  id: string
+  name: string
+  nameAr: string | null
+  category: string | null
+  description: string | null
+  priceHalalas: number
+}
+
+/** The customer app's own-record reads (`self` scope, narrowed by RLS). */
+export interface CustomerChannelsApi {
+  wallet(): Promise<CustomerWallet>
+  notifications(): Promise<{ items: CustomerNotificationItem[]; truncated: boolean }>
+  marketplace(): Promise<{ offerings: MarketplaceOffering[]; checkout: false }>
+}
+
+export function createCustomerChannelsApi(baseUrl: string): CustomerChannelsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async wallet() {
+      return request<CustomerWallet>(`${root}/portal/customer/wallet`)
+    },
+    async notifications() {
+      return request<{ items: CustomerNotificationItem[]; truncated: boolean }>(`${root}/portal/customer/notifications`)
+    },
+    async marketplace() {
+      return request<{ offerings: MarketplaceOffering[]; checkout: false }>(`${root}/portal/customer/marketplace`)
+    },
+  }
+}
+
+export const customerChannelsApi: CustomerChannelsApi | null = API_URL ? createCustomerChannelsApi(API_URL) : null

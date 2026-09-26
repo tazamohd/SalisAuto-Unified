@@ -50,6 +50,7 @@ import { WarrantyManagement } from '../accounting/WarrantyManagement'
 import { ContractManagement } from '../accounting/ContractManagement'
 import { AccountingConfig } from '../accounting/AccountingConfig'
 
+import { RefundManagement } from '../accounting/RefundManagement'
 export const SCREENS: DomainScreens = {
   InvoicePreview,
   TaxManagement,
@@ -84,4 +85,6 @@ export const SCREENS: DomainScreens = {
   'Warranty-Management': WarrantyManagement,
   'Contract-Management': ContractManagement,
   'Accounting-Config': AccountingConfig,
+  /* BLK-013 wave 2, pack AG. */
+  'Refund-Management': RefundManagement,
 }
