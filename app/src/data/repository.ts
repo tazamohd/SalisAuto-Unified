@@ -27,6 +27,22 @@ import type {
   SafetySummary,
   WasteDisposalRow,
 } from './compliance-types'
+import type {
+  AiChatResult,
+  AiConversationChannel,
+  AiModelSettings,
+  AiModelSettingsPut,
+  AiOutput,
+  AiPromptRow,
+  AiStatus,
+  AiTranscript,
+  AutomationRuleRow,
+  AutomationRunRow,
+  AutomationSummary,
+  DamageContext,
+  FraudReview,
+  ServiceAdvisorContext,
+} from './ai-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -1000,6 +1016,10 @@ export interface Repository {
   calibrationEquipment: Collection<CalibrationEquipmentRow>
   calibrationRecords: Collection<CalibrationRecordRow>
   contracts: Collection<ContractRow>
+  /* AI platform (BLK-013 wave 2, pack AI) — `./ai-types`. */
+  aiPrompts: Collection<AiPromptRow>
+  automationRules: Collection<AutomationRuleRow>
+  automationRuns: Collection<AutomationRunRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1084,6 +1104,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   calibrationEquipment: 'quality/calibration/equipment',
   calibrationRecords: 'quality/calibration/records',
   contracts: 'contracts',
+  aiPrompts: 'ai/prompts',
+  automationRules: 'ai/automation/rules',
+  automationRuns: 'ai/automation/runs',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1541,6 +1564,15 @@ export const mockRepository: Repository = {
   calibrationEquipment: fixture<CalibrationEquipmentRow>([]),
   calibrationRecords: fixture<CalibrationRecordRow>([]),
   contracts: fixture<ContractRow>([]),
+  /* No design fixture — the AI platform's prompt library, automation rules
+   * and run log are new (BLK-013 wave 2, pack AI) and the server seeds none:
+   * each is something a person or the engine records, and a seeded one would
+   * be invented history. Empty, for the reason `notifications` is. The run
+   * log is written only by the server's engine, so a demo build never has
+   * one. */
+  aiPrompts: fixture<AiPromptRow>([]),
+  automationRules: fixture<AutomationRuleRow>([]),
+  automationRuns: fixture<AutomationRunRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -4042,3 +4074,72 @@ export function createPortalApi(baseUrl: string): PortalApi {
  *  records, and a fixture person's would be the fabrication the portal's
  *  row-level narrowing exists to rule out. */
 export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
+
+/* ------------------------------------------ BLK-013 wave 2 — pack AI (AI platform)
+ *
+ * The AI platform's bespoke routes. Live only, with no mock behind any of
+ * them: there is no AI provider integrated anywhere in this system, and a
+ * fixture reply, a fixture score or a fixture assessment would be exactly the
+ * fabrication these screens exist to refuse. Every route that needs a model
+ * answers 503 `external_dependency_unavailable` until a provider adapter is
+ * deployed; the screens read `status()` and say so before anyone types. */
+export interface AiPlatformApi {
+  status(): Promise<AiStatus>
+  modelSettings(): Promise<AiModelSettings>
+  saveModelSettings(body: AiModelSettingsPut): Promise<AiModelSettings>
+  transcript(conversationId: string): Promise<AiTranscript>
+  send(body: { channel: AiConversationChannel; content: string; conversationId?: string; promptId?: string }): Promise<AiChatResult>
+  automationSummary(): Promise<AutomationSummary>
+  fraudReview(): Promise<FraudReview>
+  serviceAdvisor(vehicleId: string): Promise<ServiceAdvisorContext>
+  recommend(vehicleId: string): Promise<AiOutput & { recommendation: string }>
+  damage(jobId: string): Promise<DamageContext>
+  assessDamage(jobId: string): Promise<AiOutput & { assessment: string }>
+}
+
+export function createAiPlatformApi(baseUrl: string): AiPlatformApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async status() {
+      return request<AiStatus>(`${root}/ai/status`)
+    },
+    async modelSettings() {
+      return request<AiModelSettings>(`${root}/ai/model-settings`)
+    },
+    async saveModelSettings(body) {
+      return request<AiModelSettings>(`${root}/ai/model-settings`, { method: 'PUT', body: JSON.stringify(body) })
+    },
+    async transcript(conversationId) {
+      return request<AiTranscript>(`${root}/ai/conversations/${encodeURIComponent(conversationId)}/messages`)
+    },
+    async send(body) {
+      return request<AiChatResult>(`${root}/ai/chat`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async automationSummary() {
+      return request<AutomationSummary>(`${root}/ai/automation/summary`)
+    },
+    async fraudReview() {
+      return request<FraudReview>(`${root}/ai/fraud/review`)
+    },
+    async serviceAdvisor(vehicleId) {
+      return request<ServiceAdvisorContext>(`${root}/ai/service-advisor/vehicles/${encodeURIComponent(vehicleId)}`)
+    },
+    async recommend(vehicleId) {
+      return request<AiOutput & { recommendation: string }>(
+        `${root}/ai/service-advisor/vehicles/${encodeURIComponent(vehicleId)}/recommend`,
+        { method: 'POST' },
+      )
+    },
+    async damage(jobId) {
+      return request<DamageContext>(`${root}/ai/damage/jobs/${encodeURIComponent(jobId)}`)
+    },
+    async assessDamage(jobId) {
+      return request<AiOutput & { assessment: string }>(`${root}/ai/damage/jobs/${encodeURIComponent(jobId)}/assess`, {
+        method: 'POST',
+      })
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock — see the block comment above. */
+export const aiPlatform: AiPlatformApi | null = API_URL ? createAiPlatformApi(API_URL) : null

@@ -64,6 +64,9 @@ import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
+import { aiProviderFor, type AiProvider } from './integrations/ai'
+import { secretsKeyFrom } from './integrations/ai-secrets'
+import { registerAiRoutes } from './routes/ai'
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
@@ -176,6 +179,13 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the AI provider. Only the test suite passes one; otherwise it
+   *  comes from `AI_TRANSPORT`, whose default refuses rather than pretending a
+   *  model answered (BLK-013 wave 2, pack AI). */
+  aiProvider?: AiProvider
+  /** Overrides `AI_SECRETS_KEY` (base64, 32 bytes). Only the test suite passes
+   *  one, to exercise encrypted API-key storage. */
+  aiSecretsKey?: string
 }
 
 declare module 'fastify' {
@@ -274,6 +284,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const integrationConfig = loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
+  const aiProvider = deps.aiProvider ?? aiProviderFor(integrationConfig)
+  const aiSecretsKey = secretsKeyFrom(deps.aiSecretsKey ?? integrationConfig.AI_SECRETS_KEY)
   const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
 
   app.addHook('onRequest', async (request) => {
@@ -405,6 +417,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
       registerAiReportRoutes(api, { db: deps.db })
+      registerAiRoutes(api, { db: deps.db, provider: aiProvider, config: integrationConfig, secretsKey: aiSecretsKey })
       registerSupportReportRoutes(api, { db: deps.db })
       registerComplianceReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
