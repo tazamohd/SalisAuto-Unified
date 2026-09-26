@@ -204,7 +204,7 @@ export function WorkshopCheckIn() {
                     upload endpoint yet (handoff README §10), so the control
                     says so instead of accepting photos it would drop. */}
                 <div
-                  className="flex h-[120px] flex-col items-center justify-center gap-1.5 rounded border-[1.5px] border-dashed border-border bg-inset px-4 text-center text-faint"
+                  className="flex h-[120px] flex-col items-center justify-center gap-1.5 rounded border-[1.5px] border-dashed border-border bg-inset px-4 text-center text-muted"
                   aria-disabled="true"
                 >
                   <Icon name="Camera" size={22} />

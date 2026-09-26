@@ -231,7 +231,7 @@ export function AppointmentForm({
         <FormField label={t('Technician')} value={fields.technicianName} onChange={(v) => set('technicianName', v)} />
 
         {error ? (
-          <p role="alert" className="text-[13px] font-medium text-salis-orange">
+          <p role="alert" className="text-[13px] font-medium text-salis-orange-ink">
             {error}
           </p>
         ) : null}

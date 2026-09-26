@@ -474,7 +474,13 @@ export function Vehicles() {
             inputSize="sm"
             className="flex-1"
           />
-          <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowFilters(!showFilters)}
+            aria-label={t('Filters')}
+            aria-expanded={showFilters}
+          >
             <Icon name="SlidersHorizontal" size={14} />
             {activeFilters.length > 0 ? `(${activeFilters.length})` : null}
           </Button>
@@ -563,7 +569,7 @@ export function Vehicles() {
         search={{ value: query, onChange: setQuery }}
         actions={
           <>
-            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)}>
+            <Button variant="outline" size="md" onClick={() => setShowFilters(!showFilters)} aria-expanded={showFilters}>
               <Icon name="SlidersHorizontal" size={16} />
               {t('Filters')}
               {activeFilters.length > 0 ? ` (${activeFilters.length})` : null}
@@ -781,7 +787,7 @@ export function Technicians() {
 
   const rating = (value: string): ReactNode => (
     <span className="inline-flex items-center gap-1">
-      <Icon name="Star" size={13} className="text-salis-orange" />
+      <Icon name="Star" size={13} className="text-salis-orange-ink" />
       <span className="font-mono text-[13px]" dir="ltr">{value}</span>
     </span>
   )

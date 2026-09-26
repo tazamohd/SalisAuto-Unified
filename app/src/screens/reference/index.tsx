@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { ScrollRegion } from '@/components/ui/ScrollRegion'
 import { Loading, Skeleton, EmptyState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -73,7 +74,7 @@ export function UIListView() {
   ]
   const statusColors: Record<string, [string, string]> = {
     'In Progress': ['var(--tint-blue)', 'var(--salis-blue)'],
-    Pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+    Pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
     Completed: ['var(--tint-neutral)', 'var(--text-muted)'],
   }
   return (
@@ -132,7 +133,7 @@ export function UITableView() {
       header: 'Status', cell: r => {
         const colors: Record<string, [string, string]> = {
           Paid: ['var(--tint-neutral)', 'var(--text-muted)'],
-          Pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+          Pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
           Overdue: ['var(--tint-blue)', 'var(--salis-blue)'],
         }
         const [bg, fg] = colors[r.status] ?? ['var(--tint-neutral)', 'var(--text-muted)']
@@ -155,7 +156,7 @@ export function UITableView() {
                 (() => {
                   const colors: Record<string, [string, string]> = {
                     Paid: ['var(--tint-neutral)', 'var(--text-muted)'],
-                    Pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+                    Pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
                     Overdue: ['var(--tint-blue)', 'var(--salis-blue)'],
                   }
                   const [bg, fg] = colors[r.status] ?? ['var(--tint-neutral)', 'var(--text-muted)']
@@ -227,7 +228,12 @@ export function UITimelineView() {
         <Timeline steps={steps} />
       </Section>
       <Section title="Horizontal Timeline">
-        <div className="flex items-center gap-1 overflow-x-auto py-2">
+        <div
+          role="region"
+          aria-label={t('Timeline')}
+          tabIndex={0}
+          className="flex items-center gap-1 overflow-x-auto py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+        >
           {steps.map((s, i) => (
             <div key={s.label} className="flex items-center gap-1">
               <div className={`flex flex-col items-center gap-1 rounded-lg px-3 py-2 ${s.done ? 'bg-salis-blue/[.08]' : 'bg-inset'}`}>
@@ -252,9 +258,9 @@ export function UICalendarView() {
   const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const events: Record<number, { label: string; color: string }[]> = {
     3: [{ label: 'Oil Change', color: 'var(--salis-blue)' }],
-    7: [{ label: 'Brake Service', color: 'var(--salis-orange)' }],
+    7: [{ label: 'Brake Service', color: 'var(--salis-orange-ink)' }],
     12: [{ label: 'Engine Tune', color: 'var(--salis-blue)' }, { label: 'Inspection', color: 'var(--text-muted)' }],
-    18: [{ label: 'AC Repair', color: 'var(--salis-orange)' }],
+    18: [{ label: 'AC Repair', color: 'var(--salis-orange-ink)' }],
     24: [{ label: 'Full Service', color: 'var(--salis-blue)' }],
   }
   return (
@@ -553,7 +559,7 @@ export function UIAttachments() {
                 <p className="truncate text-sm font-medium text-heading">{f.name}</p>
                 <p className="text-xs text-muted">{f.type} &middot; {f.size}</p>
               </div>
-              <Button variant="ghost" size="sm"><Icon name="Download" size={14} /></Button>
+              <Button variant="ghost" size="sm" aria-label={t('Download')}><Icon name="Download" size={14} /></Button>
             </div>
           ))}
         </div>
@@ -627,7 +633,7 @@ export function UIMessages() {
               <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 ${m.from === 'staff' ? 'bg-salis-gradient text-white' : 'border border-border bg-card'}`}>
                 <p className="text-xs font-semibold opacity-80">{m.name}</p>
                 <p className="mt-1 text-sm">{t(m.text)}</p>
-                <p className="mt-1 text-[10px] opacity-60">{m.time}</p>
+                <p className={`mt-1 text-[10px] ${m.from === 'staff' ? 'opacity-90' : 'text-muted'}`}>{m.time}</p>
               </div>
             </div>
           ))}
@@ -674,7 +680,7 @@ export function UIAdvancedFilters() {
           <Badge background="var(--tint-blue)" color="var(--salis-blue)">
             {t('Status')}: {t('Active')} <span className="ms-1 cursor-pointer opacity-60">&times;</span>
           </Badge>
-          <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+          <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
             {t('Branch')}: {t('Main')} <span className="ms-1 cursor-pointer opacity-60">&times;</span>
           </Badge>
           <Button variant="ghost" size="sm">{t('Clear All')}</Button>
@@ -814,7 +820,7 @@ export function UIFormValidation() {
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ref-invalid-field" className="text-xs font-medium text-muted">{t('Invalid Field')}</label>
             <Input id="ref-invalid-field" defaultValue="abc" invalid />
-            <span className="text-xs text-salis-orange">{t('Please enter a valid phone number')}</span>
+            <span className="text-xs text-salis-orange-ink">{t('Please enter a valid phone number')}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ref-disabled-field" className="text-xs font-medium text-muted">{t('Disabled Field')}</label>
@@ -825,7 +831,7 @@ export function UIFormValidation() {
       <Section title="Validation Summary">
         <div className="rounded-lg border border-salis-orange bg-salis-orange/[.06] p-3">
           <div className="flex items-center gap-2">
-            <Icon name="AlertCircle" size={16} className="text-salis-orange" />
+            <Icon name="AlertCircle" size={16} className="text-salis-orange-ink" />
             <span className="text-sm font-semibold text-heading">{t('Please fix the following errors')}</span>
           </div>
           <ul className="mt-2 flex flex-col gap-1 ps-6">
@@ -995,7 +1001,7 @@ export function UIModalsStatus() {
   const { t } = usePreferences()
   const statusModals = [
     { title: 'Operation Successful', desc: 'The job card has been created.', icon: 'CheckCircle', color: 'var(--salis-blue)', bg: 'var(--tint-blue)' },
-    { title: 'Warning', desc: 'This action cannot be undone.', icon: 'AlertTriangle', color: 'var(--salis-orange)', bg: 'var(--tint-orange)' },
+    { title: 'Warning', desc: 'This action cannot be undone.', icon: 'AlertTriangle', color: 'var(--salis-orange-ink)', bg: 'var(--tint-orange)' },
     { title: 'Session Expiring', desc: 'Your session will expire in 5 minutes.', icon: 'Clock', color: 'var(--text-muted)', bg: 'var(--tint-neutral)' },
   ]
   return (
@@ -1203,7 +1209,7 @@ export function FlowSpec() {
                 <ul className="flex flex-col gap-1">
                   {flow.triggers.map(tr => (
                     <li key={tr} className="flex items-center gap-2 text-sm text-body">
-                      <Icon name="Zap" size={12} className="text-salis-orange" /> {t(tr)}
+                      <Icon name="Zap" size={12} className="text-salis-orange-ink" /> {t(tr)}
                     </li>
                   ))}
                 </ul>
@@ -1316,8 +1322,8 @@ export function RBACSpec() {
   }
   const ACTION_COLORS: Record<string, [string, string]> = {
     v: ['var(--tint-blue)', 'var(--salis-blue)'],
-    c: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
-    e: ['var(--tint-orange)', 'var(--salis-orange)'],
+    c: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
+    e: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
     d: ['var(--tint-neutral)', 'var(--text-muted)'],
     a: ['rgba(10,94,215,.15)', 'var(--salis-blue)'],
     x: ['rgba(56,189,248,.1)', 'var(--chart-3)'],
@@ -1350,7 +1356,7 @@ export function RBACSpec() {
           <h2 className="text-lg font-bold text-heading">{t('Permission Matrix')}</h2>
           <p className="mt-0.5 text-xs text-muted">{t('Module access by role (v=View c=Create e=Edit d=Delete a=Approve x=Export)')}</p>
         </div>
-        <div className="overflow-x-auto">
+        <ScrollRegion label="Permission Matrix">
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b border-border bg-inset">
@@ -1394,7 +1400,7 @@ export function RBACSpec() {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       </Card>
 
       {/* Action legend */}

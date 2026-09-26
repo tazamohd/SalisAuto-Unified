@@ -10,7 +10,7 @@ import { Money, SummaryRow, parseSar } from '@/components/ui/Money'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { Checklist, countChecked, type ChecklistItem } from '@/components/ui/Checklist'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -96,6 +96,9 @@ export function WorkshopDelivery() {
   const vat = invoice?.taxHalalas != null ? invoice.taxHalalas / 100 : 0
   const grandTotal = invoice?.totalHalalas != null ? invoice.totalHalalas / 100 : invoice ? parseSar(invoice.amount) : 0
   const invoiceLoading = invoices.isLoading || (Boolean(invoice) && lines.isLoading)
+  /* A failed read is not "no invoice" and not a zero total — both would be
+   * false on the document the customer is handed. */
+  const invoiceFailed = invoices.isError || (Boolean(invoice) && lines.isError)
 
   const done = countChecked(DELIVERY_CHECKS, checked)
   const complete = done === DELIVERY_CHECKS.length
@@ -186,6 +189,8 @@ export function WorkshopDelivery() {
           <Panel icon="PenTool" title={t('Customer Signature')}>
             {signoffs.isLoading ? (
               <Loading label={t('Loading signature...')} />
+            ) : signoffs.isError ? (
+              <ErrorState onRetry={() => void signoffs.refetch()} />
             ) : !signoff ? (
               <EmptyState
                 icon="PenTool"
@@ -224,6 +229,13 @@ export function WorkshopDelivery() {
           <Panel icon="Receipt" title={t('Invoice Summary')}>
             {invoiceLoading ? (
               <Loading label={t('Loading invoice...')} />
+            ) : invoiceFailed ? (
+              <ErrorState
+                onRetry={() => {
+                  if (invoices.isError) void invoices.refetch()
+                  if (lines.isError) void lines.refetch()
+                }}
+              />
             ) : !invoice ? (
               <EmptyState
                 icon="ReceiptText"

@@ -1,0 +1,440 @@
+/** The live-only side APIs, second half: the technician leaderboard, AI and
+ *  support reports, the insurance-claim and procurement lifecycles and the
+ *  financial-product aggregates. Split out of `data/repository.ts` by position
+ *  (the first half is `apis-core.ts`); the instances are in `active.ts`.
+ *  Import from `@/data/repository`. */
+import type { MutationOptions } from './types'
+import type {
+  InsuranceClaimRow, PurchaseOrderLineRow, PurchaseOrderRow, RequisitionLineRow, RequisitionRow,
+} from './rows'
+import type { TimesheetSummary } from './apis-core'
+import { request } from './http'
+
+/* ------------------------------------------ technician leaderboard aggregate */
+
+/** One technician's derived performance figures, as
+ *  `GET /reports/technician-leaderboard` returns them (BLK-004).
+ *
+ *  Every field is computed by the server from records the workshop holds — job
+ *  cards grouped by `assignedTechId`, the invoices raised against those jobs and
+ *  the customer feedback left on them. None of it is stored against the
+ *  technician, and there is deliberately no `rank`: a rank is an ordering over
+ *  these numbers, so the screen derives it from the order rather than reading a
+ *  column that could disagree with the figures beside it. */
+export interface TechnicianLeaderboardRow {
+  technicianId: string
+  name: string
+  specialty: string | null
+  jobsAssigned: number
+  jobsCompleted: number
+  /** Invoices raised against their completed jobs, excluding draft/cancelled. */
+  invoiceCount: number
+  invoicedHalalas: number
+  /** How many of their jobs a customer rated — the denominator of the average. */
+  ratedJobs: number
+  /** Tenths (4.6 reads as 46), or null when none of their jobs is rated. */
+  avgRatingTenths: number | null
+}
+
+export interface TechnicianLeaderboard {
+  /** The metric the server ordered by, named rather than implied. */
+  rankedBy: string
+  /** The job statuses counted as completed work. */
+  completedStatuses: string[]
+  /** Invoice statuses left out of the invoiced total. */
+  excludedInvoiceStatuses: string[]
+  counted: {
+    technicians: number
+    jobCards: number
+    assignedJobCards: number
+    completedJobCards: number
+    ratedJobCards: number
+    invoices: number
+  }
+  rows: TechnicianLeaderboardRow[]
+}
+
+export interface HrReportsApi {
+  technicianLeaderboard(): Promise<TechnicianLeaderboard>
+  /** `GET /hr/reports/timesheet-summary` — recorded time per employee. Added
+   *  beside the leaderboard rather than in a client of its own: both are `hr:v`
+   *  aggregates over staff records, and one seam per module is the shape the
+   *  other report clients already follow. */
+  timesheetSummary(): Promise<TimesheetSummary>
+}
+
+/* ------------------------------------------------------- AI usage reports */
+
+/** One month of recorded AI conversations. `month` is `YYYY-MM` from the
+ *  database, not a formatted label: the client owns presentation. */
+export interface AiUsageMonth {
+  month: string
+  conversations: number
+  messages: number
+}
+
+/** The configured agents of one status, with the tasks they carry. */
+export interface AiAgentStatus {
+  status: string
+  agents: number
+  tasks: number
+}
+
+/** `GET /ai/reports/usage-summary` — AI usage from what is recorded (§A10).
+ *
+ *  Reports the two figures the data supports (conversations and the messages
+ *  they hold, by month, plus the agent roster by status) and names the three it
+ *  does not. `responseTimeTracked` and `satisfactionTracked` are false because
+ *  no column anywhere measures either; `tokensAggregated` is false because
+ *  `conversations.tokens_label` is a display string (`2.4k`), so a total would
+ *  invent precision the column never had. A screen reads these flags and says
+ *  so, rather than rendering a zero that reads as "none". */
+export interface AiUsageSummary {
+  conversations: {
+    total: number
+    messages: number
+    dated: number
+    undated: number
+    firstDate: string | null
+    lastDate: string | null
+  }
+  byMonth: readonly AiUsageMonth[]
+  agents: {
+    total: number
+    tasks: number
+    byStatus: readonly AiAgentStatus[]
+  }
+  responseTimeTracked: boolean
+  satisfactionTracked: boolean
+  tokensAggregated: boolean
+}
+
+export interface AiReportsApi {
+  usageSummary(): Promise<AiUsageSummary>
+}
+
+/* --------------------------------------------------- support queue reports */
+
+/** The tickets of one status, or of one priority. Both are read from the rows
+ *  rather than assumed: the columns are `varchar` with a default, not enums. */
+export interface SupportTicketGroup {
+  tickets: number
+}
+
+export interface SupportStatusCount extends SupportTicketGroup {
+  status: string
+}
+
+export interface SupportPriorityCount extends SupportTicketGroup {
+  priority: string
+}
+
+/** `GET /support/reports/queue-summary` — the support queue counted over every
+ *  ticket (§A10).
+ *
+ *  `withThread` and `messages` answer different questions: how many tickets have
+ *  had anything said on them, and how much has been said across the queue. The
+ *  three `*Tracked` flags are false because first-response time, resolution time
+ *  and satisfaction are recorded nowhere — a ticket carries only `createdAt` and
+ *  `updatedAt`, nothing rates one, and `thread`'s entries are unvalidated, so no
+ *  reply can be dated. A screen reads the flags and says so rather than showing
+ *  a zero that reads as a measurement. */
+export interface SupportQueueSummary {
+  tickets: number
+  unassigned: number
+  withThread: number
+  messages: number
+  byStatus: readonly SupportStatusCount[]
+  byPriority: readonly SupportPriorityCount[]
+  firstResponseTracked: boolean
+  resolutionTimeTracked: boolean
+  satisfactionTracked: boolean
+}
+
+export interface SupportReportsApi {
+  queueSummary(): Promise<SupportQueueSummary>
+}
+
+export function createSupportReports(baseUrl: string): SupportReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async queueSummary() {
+      return request<SupportQueueSummary>(`${root}/support/reports/queue-summary`)
+    },
+  }
+}
+
+export function createAiReports(baseUrl: string): AiReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async usageSummary() {
+      return request<AiUsageSummary>(`${root}/ai/reports/usage-summary`)
+    },
+  }
+}
+
+export function createHrReports(baseUrl: string): HrReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async technicianLeaderboard() {
+      return request<TechnicianLeaderboard>(`${root}/reports/technician-leaderboard`)
+    },
+    async timesheetSummary() {
+      return request<TimesheetSummary>(`${root}/hr/reports/timesheet-summary`)
+    },
+  }
+}
+
+/* --------------------------------------------- insurance claim lifecycle */
+
+/** The insurance-claim lifecycle actions (vertical A). Live only: each action
+ *  transitions a claim server-side under the ceiling and segregation-of-duties
+ *  controls, so there is no fixture — a mock that faked an approval would be the
+ *  fake-completion this seam refuses. `submit` records a new claim against a
+ *  policy; `approve` may approve less than was claimed; `reject` needs a reason;
+ *  `pay` settles an approved claim. All return the updated `InsuranceClaimRow`. */
+export interface InsuranceClaimSubmit {
+  policyId: string
+  vehicleId?: string
+  vehicleLabel?: string
+  jobCardId?: string
+  amountClaimedHalalas: number
+  incidentDate: string
+  description: string
+}
+
+export interface InsuranceClaimsApi {
+  submit(input: InsuranceClaimSubmit, options?: MutationOptions): Promise<InsuranceClaimRow>
+  approve(
+    id: string,
+    body?: { approvedAmountHalalas?: number; reason?: string },
+  ): Promise<InsuranceClaimRow>
+  reject(id: string, reason: string): Promise<InsuranceClaimRow>
+  pay(id: string): Promise<InsuranceClaimRow>
+}
+
+export function createInsuranceClaimsApi(baseUrl: string): InsuranceClaimsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const claim = (id: string) => `${root}/insurance-claims/${encodeURIComponent(id)}`
+  return {
+    async submit(input, options = {}) {
+      return request<InsuranceClaimRow>(`${root}/insurance-claims`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        idempotencyKey: options.idempotencyKey,
+      })
+    },
+    async approve(id, body = {}) {
+      return request<InsuranceClaimRow>(`${claim(id)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+    async reject(id, reason) {
+      return request<InsuranceClaimRow>(`${claim(id)}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async pay(id) {
+      return request<InsuranceClaimRow>(`${claim(id)}/pay`, { method: 'POST', body: '{}' })
+    },
+  }
+}
+
+/* ------------------------------------------------ procurement lifecycle */
+
+/** A requisition line a create or edit sends. Money crosses as integer halalas. */
+export interface RequisitionLineInput {
+  partSku?: string
+  description: string
+  descriptionAr?: string
+  qty: number
+  estUnitPriceHalalas: number
+}
+
+export interface RequisitionInput {
+  requesterName: string
+  department?: string
+  priority?: 'low' | 'normal' | 'high' | 'urgent'
+  neededBy?: string
+  notes?: string
+  lines: readonly RequisitionLineInput[]
+}
+
+export interface PurchaseOrderLineInput {
+  partSku?: string
+  description: string
+  descriptionAr?: string
+  qty: number
+  unitPriceHalalas: number
+}
+
+export interface PurchaseOrderInput {
+  supplierId?: string
+  supplierName?: string
+  requisitionId?: string
+  expectedDate?: string
+  /** `true` stamps the order date on raise; approval remains a separate action. */
+  place?: boolean
+  notes?: string
+  lines: readonly PurchaseOrderLineInput[]
+}
+
+/** One line's incoming quantity, addressed by the line's ULID (`_id`). */
+export interface PurchaseOrderReceipt {
+  lineId: string
+  qty: number
+}
+
+/** The procurement lifecycle actions (F-022). Live only: each transitions a
+ *  record server-side under the ceiling, segregation-of-duties and
+ *  received-≤-ordered controls, so there is no fixture — a mock that faked an
+ *  approval or a receipt would be the fake-completion this seam refuses.
+ *  `raisePurchaseOrder` optionally converts an approved requisition; `approve`
+ *  is refused above the caller's procurement ceiling and to the raiser; `receive`
+ *  refuses an over-receipt unless `overReceiptApproved` is set by a caller with
+ *  approval authority, and needs an idempotency key so a retry cannot double-book. */
+export interface ProcurementApi {
+  createRequisition(input: RequisitionInput, options?: MutationOptions): Promise<RequisitionRow>
+  updateRequisition(
+    id: string,
+    patch: Partial<RequisitionInput>,
+    options?: MutationOptions,
+  ): Promise<RequisitionRow>
+  submitRequisition(id: string): Promise<RequisitionRow>
+  approveRequisition(id: string, reason?: string): Promise<RequisitionRow>
+  rejectRequisition(id: string, reason: string): Promise<RequisitionRow>
+  requisitionLines(id: string): Promise<{ rows: RequisitionLineRow[] }>
+  raisePurchaseOrder(input: PurchaseOrderInput, options?: MutationOptions): Promise<PurchaseOrderRow>
+  updatePurchaseOrder(
+    id: string,
+    patch: Partial<PurchaseOrderInput>,
+    options?: MutationOptions,
+  ): Promise<PurchaseOrderRow>
+  approvePurchaseOrder(id: string, reason?: string): Promise<PurchaseOrderRow>
+  receivePurchaseOrder(
+    id: string,
+    body: { lines: readonly PurchaseOrderReceipt[]; overReceiptApproved?: boolean; reason?: string },
+    options: MutationOptions & { idempotencyKey: string },
+  ): Promise<PurchaseOrderRow>
+  purchaseOrderLines(id: string): Promise<{ rows: PurchaseOrderLineRow[] }>
+}
+
+export function createProcurementApi(baseUrl: string): ProcurementApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const req = (id: string) => `${root}/procurement/requisitions/${encodeURIComponent(id)}`
+  const po = (id: string) => `${root}/procurement/purchase-orders/${encodeURIComponent(id)}`
+  return {
+    async createRequisition(input, options = {}) {
+      return request<RequisitionRow>(`${root}/procurement/requisitions`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        idempotencyKey: options.idempotencyKey,
+      })
+    },
+    async updateRequisition(id, patch, options = {}) {
+      return request<RequisitionRow>(req(id), {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+        version: options.version,
+      })
+    },
+    async submitRequisition(id) {
+      return request<RequisitionRow>(`${req(id)}/submit`, { method: 'POST', body: '{}' })
+    },
+    async approveRequisition(id, reason) {
+      return request<RequisitionRow>(`${req(id)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async rejectRequisition(id, reason) {
+      return request<RequisitionRow>(`${req(id)}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async requisitionLines(id) {
+      return request<{ rows: RequisitionLineRow[] }>(`${req(id)}/lines`)
+    },
+    async raisePurchaseOrder(input, options = {}) {
+      return request<PurchaseOrderRow>(`${root}/procurement/purchase-orders`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        idempotencyKey: options.idempotencyKey,
+      })
+    },
+    async updatePurchaseOrder(id, patch, options = {}) {
+      return request<PurchaseOrderRow>(po(id), {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+        version: options.version,
+      })
+    },
+    async approvePurchaseOrder(id, reason) {
+      return request<PurchaseOrderRow>(`${po(id)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async receivePurchaseOrder(id, body, options) {
+      return request<PurchaseOrderRow>(`${po(id)}/receive`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        idempotencyKey: options.idempotencyKey,
+      })
+    },
+    async purchaseOrderLines(id) {
+      return request<{ rows: PurchaseOrderLineRow[] }>(`${po(id)}/lines`)
+    },
+  }
+}
+
+/* ------------------------------------------ financial-product aggregates */
+
+/** The insurance-claim totals `GET /insurance/claims/summary` computes — what
+ *  the Insurance report displays. Every figure is integer halalas the server
+ *  summed over the whole tenant scope, never a page the client added up. */
+export interface InsuranceClaimsSummary {
+  count: number
+  claimedHalalas: number
+  approvedHalalas: number
+  paidHalalas: number
+  byStatus: { status: string; count: number; claimedHalalas: number; approvedHalalas: number }[]
+}
+
+/** The loan-portfolio totals `GET /loans/summary` computes — what the Loan
+ *  report displays. `outstandingHalalas` is the unpaid portion of every
+ *  scheduled repayment, summed in SQL. */
+export interface LoansSummary {
+  contractCount: number
+  principalHalalas: number
+  monthlyInstalmentHalalas: number
+  scheduledHalalas: number
+  collectedHalalas: number
+  outstandingHalalas: number
+  overdueHalalas: number
+  byStatus: { status: string; count: number; principalHalalas: number }[]
+}
+
+/** The financial-product aggregates the server computes and the client only
+ *  displays (§A10). Not a `Collection` — an aggregate has no row identity — and
+ *  there is no mock: a cross-record total is a server computation the client
+ *  must not fabricate. */
+export interface ProductReportsApi {
+  insuranceClaimsSummary(): Promise<InsuranceClaimsSummary>
+  loansSummary(): Promise<LoansSummary>
+}
+
+export function createProductReports(baseUrl: string): ProductReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async insuranceClaimsSummary() {
+      return request<InsuranceClaimsSummary>(`${root}/insurance/claims/summary`)
+    },
+    async loansSummary() {
+      return request<LoansSummary>(`${root}/loans/summary`)
+    },
+  }
+}

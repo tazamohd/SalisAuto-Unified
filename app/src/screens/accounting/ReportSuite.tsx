@@ -125,7 +125,7 @@ function ReportCard({ link }: { link: ReportLink }) {
         <p className="flex items-center gap-2 text-sm font-bold text-heading">
           {t(link.name)}
           {link.gapped && !isLive ? (
-            <span className="rounded bg-salis-orange/[.12] px-1.5 py-0.5 text-[10px] font-semibold text-salis-orange">
+            <span className="rounded bg-salis-orange/[.12] px-1.5 py-0.5 text-[10px] font-semibold text-salis-orange-ink">
               {t('Partial data')}
             </span>
           ) : null}
@@ -552,7 +552,7 @@ function MoneyCell({
   return (
     <Money
       sar={fromHalalas(halalas)}
-      className={tone ? (halalas > 0 ? 'font-semibold text-salis-orange' : 'font-semibold text-salis-blue') : ''}
+      className={tone ? (halalas > 0 ? 'font-semibold text-salis-orange-ink' : 'font-semibold text-salis-blue') : ''}
     />
   )
 }
@@ -772,7 +772,7 @@ function LedgerRow({
       <span>{label}</span>
       <Money
         sar={fromHalalas(halalas)}
-        className={tone === 'warning' ? 'font-semibold text-salis-orange' : strong ? 'font-bold' : ''}
+        className={tone === 'warning' ? 'font-semibold text-salis-orange-ink' : strong ? 'font-bold' : ''}
       />
     </div>
   )
@@ -783,7 +783,7 @@ function LedgerRow({
 function ImbalanceNotice({ text }: { text: string }) {
   return (
     <p className="mt-2 flex items-center gap-2 rounded border border-salis-orange/30 bg-salis-orange/[.06] px-3 py-2 text-[13px] text-body">
-      <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange" />
+      <Icon name="AlertTriangle" size={15} className="flex-shrink-0 text-salis-orange-ink" />
       {text}
     </p>
   )
@@ -1074,7 +1074,7 @@ export function CustomReports() {
             })}
           </div>
           {activeFields.length === 0 ? (
-            <p className="text-[11px] text-salis-orange">{t('Choose at least one column to preview.')}</p>
+            <p className="text-[11px] text-salis-orange-ink">{t('Choose at least one column to preview.')}</p>
           ) : null}
         </div>
       </Section>

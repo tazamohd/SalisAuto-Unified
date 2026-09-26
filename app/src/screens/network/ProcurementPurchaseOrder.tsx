@@ -499,7 +499,7 @@ const PO_STATUS_TONE: Record<PoStatus, readonly [string, string]> = {
   draft: ['var(--tint-neutral)', 'var(--text-muted)'],
   approved: ['var(--tint-blue)', 'var(--salis-blue)'],
   sent: ['var(--tint-blue)', 'var(--salis-blue)'],
-  receiving: ['var(--tint-orange)', 'var(--salis-orange)'],
+  receiving: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   received: ['var(--tint-blue)', 'var(--salis-blue)'],
   closed: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
@@ -616,7 +616,7 @@ function OrderCard({
 
       {order.status === 'draft' && mayApprove && !withinCeiling ? (
         <p className="flex items-start gap-2 text-[11px] text-body">
-          <Icon name="AlertTriangle" size={13} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+          <Icon name="AlertTriangle" size={13} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
           <span>
             {t('This total is above your approval ceiling')}
             {' ('}
@@ -937,8 +937,8 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
         <span className="flex-1" />
         {lowStock.length ? (
           <div className="flex items-center gap-2 rounded-lg border border-salis-orange/20 bg-salis-orange/[.08] px-3.5 py-2">
-            <Icon name="AlertTriangle" size={14} className="text-salis-orange" />
-            <span className="font-action text-xs font-semibold text-salis-orange">
+            <Icon name="AlertTriangle" size={14} className="text-salis-orange-ink" />
+            <span className="font-action text-xs font-semibold text-salis-orange-ink">
               <span dir="ltr" className="font-mono">
                 {lowStock.length}
               </span>{' '}
@@ -976,7 +976,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                         className="font-action text-xs font-medium text-heading"
                       >
                         {t('Supplier')}
-                        <span className="text-salis-orange"> *</span>
+                        <span className="text-salis-orange-ink"> *</span>
                       </label>
                       {api ? (
                         <Button variant="outline" size="sm" onClick={() => setAddingSupplier(true)}>
@@ -1027,7 +1027,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
 
                 <Card className="flex flex-col gap-3.5 rounded-xl p-5">
                   <div className="flex items-center gap-2">
-                    <Icon name="AlertTriangle" size={16} className="text-salis-orange" />
+                    <Icon name="AlertTriangle" size={16} className="text-salis-orange-ink" />
                     <h2 className="text-sm font-bold text-heading">{t('Stock Alert')}</h2>
                   </div>
                   {lowStock.length ? (
@@ -1044,7 +1044,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                             </p>
                           </div>
                           <span className="text-end">
-                            <span dir="ltr" className="font-mono text-[13px] font-bold text-salis-orange">
+                            <span dir="ltr" className="font-mono text-[13px] font-bold text-salis-orange-ink">
                               {part.stock}
                             </span>
                             <span className="text-[11px] text-muted"> / {part.reorder}</span>
@@ -1153,7 +1153,7 @@ export function PurchaseOrder({ api: injected }: { api?: ProcurementApi | null }
                       <Icon
                         name="AlertTriangle"
                         size={14}
-                        className="mt-0.5 flex-shrink-0 text-salis-orange"
+                        className="mt-0.5 flex-shrink-0 text-salis-orange-ink"
                       />
                       <span>
                         {t('This total is above your approval ceiling')}

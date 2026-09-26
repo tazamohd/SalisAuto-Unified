@@ -41,14 +41,14 @@ export function FleetTracking() {
 
   const kpis = [
     { label: t('Total Fleet'), value: String(vehicles.length), icon: 'Truck', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Active'), value: String(active), icon: 'Navigation', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('In Service'), value: String(inService), icon: 'Wrench', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('Active'), value: String(active), icon: 'Navigation', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('In Service'), value: String(inService), icon: 'Wrench', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
     { label: t('Available'), value: String(available), icon: 'CheckCircle', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
   ]
 
   function statusBadge(status: string) {
     if (status === t('Active')) return <Badge background="var(--tint-blue)" color="var(--salis-blue)">{status}</Badge>
-    if (status === t('In Service')) return <Badge background="var(--tint-orange)" color="var(--salis-orange)">{status}</Badge>
+    if (status === t('In Service')) return <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{status}</Badge>
     return <Badge background="var(--tint-navy)" color="var(--text-heading)">{status}</Badge>
   }
 

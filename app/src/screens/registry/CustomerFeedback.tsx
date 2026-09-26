@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/Textarea'
 import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, SuccessState } from '@/components/ui/States'
 import { RepositoryError, useCollection, useCreate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -108,14 +108,16 @@ export function CustomerFeedback() {
 
   if (submitted) {
     return shell(
-      <Card className="flex flex-col items-center gap-3 p-8 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tint-blue text-salis-blue">
-          <Icon name="CheckCircle" size={28} />
-        </span>
-        <h2 className="text-base font-bold text-heading">{t('Thank you for your feedback')}</h2>
-        <p className="m-0 text-[13px] text-muted">
-          {t('Your rating has been recorded and will help us improve our service.')}
-        </p>
+      <Card>
+        <SuccessState className="flex flex-col items-center gap-3 p-8 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tint-blue text-salis-blue">
+            <Icon name="CheckCircle" size={28} />
+          </span>
+          <h2 className="text-base font-bold text-heading">{t('Thank you for your feedback')}</h2>
+          <p className="m-0 text-[13px] text-muted">
+            {t('Your rating has been recorded and will help us improve our service.')}
+          </p>
+        </SuccessState>
       </Card>,
     )
   }
@@ -182,7 +184,7 @@ export function CustomerFeedback() {
               className={cn(
                 'cursor-pointer border-none bg-transparent p-1 text-3xl leading-none transition-transform hover:scale-110 motion-reduce:transition-none',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-                value <= rating ? 'text-salis-orange' : 'text-border-strong'
+                value <= rating ? 'text-salis-orange-ink' : 'text-border-strong'
               )}
             >
               ★
@@ -215,7 +217,7 @@ export function CustomerFeedback() {
                     className={cn(
                       'cursor-pointer border-none bg-transparent p-0 text-base leading-none',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue',
-                      n <= value ? 'text-salis-orange' : 'text-border-strong'
+                      n <= value ? 'text-salis-orange-ink' : 'text-border-strong'
                     )}
                   >
                     ★
@@ -252,7 +254,7 @@ export function CustomerFeedback() {
               role="alert"
               className="flex items-start gap-2 rounded-lg border border-salis-orange bg-salis-orange/[.08] px-3 py-2.5 text-[13px] text-body"
             >
-              <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+              <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
               {error}
             </p>
           ) : null}

@@ -15,8 +15,8 @@ type Labour = RowOf<'diagLabour'> & { _id?: string }
 type Copy = RowOf<'diagCopies'> & { _id?: string }
 
 const SEVERITY_TINT: Record<string, { bg: string; fg: string; icon: string; label: string }> = {
-  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)', icon: 'AlertTriangle', label: 'Critical' },
-  due: { bg: 'rgba(11,179,255,.12)', fg: 'var(--salis-blue-bright)', icon: 'AlertCircle', label: 'Due now' },
+  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)', icon: 'AlertTriangle', label: 'Critical' },
+  due: { bg: 'rgba(11,179,255,.12)', fg: 'var(--salis-bright-ink)', icon: 'AlertCircle', label: 'Due now' },
   advisory: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', icon: 'Info', label: 'Advisory' },
 }
 
@@ -158,7 +158,7 @@ export function DiagnosticReport() {
                 </p>
               </div>
               {criticalCount > 0 ? (
-                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange)">
+                <Badge background="rgba(249,115,22,.13)" color="var(--salis-orange-ink)">
                   {criticalCount} {t('critical')}
                 </Badge>
               ) : null}

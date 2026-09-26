@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Loading } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -59,6 +59,11 @@ export function GlobalSearch() {
   const parts = useCollection('parts', searching ? { q } : undefined)
 
   const loading = searching && (customers.isLoading || vehicles.isLoading || jobs.isLoading || invoices.isLoading || parts.isLoading)
+  // One failed entity means the result list is incomplete, and "No results"
+  // over a partial search would be a false negative — so any failure is shown
+  // as the error, and retry re-runs only the lookups that failed.
+  const failedLookups = [customers, vehicles, jobs, invoices, parts].filter((c) => c.isError)
+  const failed = searching && failedLookups.length > 0
 
   const results = useMemo<SearchResult[]>(() => {
     if (!searching) return []
@@ -70,10 +75,10 @@ export function GlobalSearch() {
       out.push({ id: `v-${v.plate}`, group: 'Vehicles', groupKey: 'vehicles', icon: 'Car', title: v.make, subtitle: `${v.plate} · ${v.owner}`, badge: t(v.status), badgeBg: 'var(--tint-blue)', badgeColor: 'var(--salis-blue)' })
     }
     for (const j of jobs.data ?? []) {
-      out.push({ id: `j-${j.id}`, group: 'Job Cards', groupKey: 'jobs', icon: 'ClipboardList', title: j.id, subtitle: `${j.cust} · ${j.veh}`, badge: t((j.st ?? '').replace(/_/g, ' ')), badgeBg: 'var(--tint-bright)', badgeColor: 'var(--salis-blue-bright)' })
+      out.push({ id: `j-${j.id}`, group: 'Job Cards', groupKey: 'jobs', icon: 'ClipboardList', title: j.id, subtitle: `${j.cust} · ${j.veh}`, badge: t((j.st ?? '').replace(/_/g, ' ')), badgeBg: 'var(--tint-bright)', badgeColor: 'var(--salis-bright-ink)' })
     }
     for (const i of invoices.data ?? []) {
-      out.push({ id: `i-${i.id}`, group: 'Invoices', groupKey: 'invoices', icon: 'Receipt', title: i.id, subtitle: `${i.cust} · ${i.amount}`, badge: t(i.status), badgeBg: 'var(--tint-orange)', badgeColor: 'var(--salis-orange)' })
+      out.push({ id: `i-${i.id}`, group: 'Invoices', groupKey: 'invoices', icon: 'Receipt', title: i.id, subtitle: `${i.cust} · ${i.amount}`, badge: t(i.status), badgeBg: 'var(--tint-orange)', badgeColor: 'var(--salis-orange-ink)' })
     }
     for (const p of parts.data ?? []) {
       out.push({ id: `p-${p.sku}`, group: 'Parts', groupKey: 'parts', icon: 'Package', title: p.name, subtitle: `${p.sku} · ${t('Stock')} ${p.stock}` })
@@ -135,6 +140,8 @@ export function GlobalSearch() {
             <div className="px-5 py-10">
               <Loading label={t('Searching...')} inline />
             </div>
+          ) : failed ? (
+            <ErrorState onRetry={() => failedLookups.forEach((c) => void c.refetch())} />
           ) : grouped.length > 0 ? (
             isMobile ? (
               <div className="divide-y divide-border">

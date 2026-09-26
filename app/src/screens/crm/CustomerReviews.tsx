@@ -46,7 +46,7 @@ const fromTenths = (tenths: number): string => (tenths / 10).toFixed(1)
 function Stars({ rating }: { rating: number }) {
   return (
     <span className="inline-flex items-center gap-1" aria-label={`${rating} / 5`}>
-      <Icon name="Star" size={13} className="text-salis-orange" />
+      <Icon name="Star" size={13} className="text-salis-orange-ink" />
       <span className="font-mono text-[13px]" dir="ltr">{rating}</span>
     </span>
   )

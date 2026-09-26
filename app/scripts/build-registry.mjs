@@ -150,7 +150,18 @@ const featureRouteSrc = readApp('src/routes/FeatureScreenRoute.tsx')
 /** The chrome the router actually gives each screen, read from the route table
  *  rather than guessed from the screen's name. See `lib/route-shells.mjs`. */
 const ROUTED_SHELLS = routedShells(routesSrc)
-const featureDefsSrc = readApp('src/screens/feature/definitions.ts')
+/** `definitions.ts` is a barrel: the rows live in per-domain slices under
+ *  `definitions/`, concatenated back in order. KIT_ROUTES scans route text, so
+ *  read the barrel and every slice — a route in a slice is still a kit route. */
+const FEATURE_DEFS_DIR = 'src/screens/feature/definitions'
+const featureDefsSrc = [
+  readApp('src/screens/feature/definitions.ts'),
+  ...fs
+    .readdirSync(path.join(APP, FEATURE_DEFS_DIR))
+    .filter((name) => name.endsWith('.ts'))
+    .sort()
+    .map((name) => readApp(`${FEATURE_DEFS_DIR}/${name}`)),
+].join('\n')
 const smokeSrc = readApp('scripts/smoke.mjs')
 
 /** The 23 golden paths, and what the runner last measured them to be.
@@ -878,6 +889,35 @@ const dataBackedScreens = (() => {
  *  JSX mount or a direct call of an imported name. It says a user on this
  *  screen can reach this write, not that the write is correct.
  */
+/** Does this body tell the user a write went through?
+ *
+ *  `successState` was the literal 'MISSING' on every entry because nothing
+ *  looked. The product has two success surfaces, both polite live regions so a
+ *  screen reader hears the outcome as well as a sighted user seeing it: the
+ *  shared toast, where a call whose argument is not `error: true` is the
+ *  confirmation, and `SuccessState` (components/ui/States.tsx), the panel a
+ *  flow that ends on its confirmation renders in place of its form. Read through the same mount graph as CRUD below, so a screen
+ *  is credited when the modal it mounts confirms the save, and not otherwise.
+ *
+ *  Only an object literal is read, and one that sets `error: true` is the
+ *  failure half of the same toast; anything else — `error: !ok`, no `error` at
+ *  all — can report success, which is what this asks. */
+const SUCCESS_CALL = /\b(?:toast\.)?show\(\s*\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g
+const confirmsSuccess = (body) =>
+  /<SuccessState\b/.test(body) ||
+  [...body.matchAll(SUCCESS_CALL)].some((m) => !/\berror:\s*true\b/.test(m[1]))
+const screenSuccess = new Set()
+
+/** A screen with a write owes the user a confirmation; a screen with none has
+ *  nothing to confirm, and 'N/A' says so rather than parking every read-only
+ *  report on 'MISSING' forever. */
+const successStateOf = (name, built) => {
+  if (!built) return 'MISSING'
+  const crud = screenCrud.get(name)
+  if (!crud || !(crud.create || crud.update || crud.delete)) return 'N/A'
+  return screenSuccess.has(name) ? 'DONE' : 'MISSING'
+}
+
 const screenCrud = (() => {
   const map = new Map()
   const screensDir = path.join(APP, 'src/screens')
@@ -903,12 +943,14 @@ const screenCrud = (() => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) { walk(full); continue }
-      if (!entry.name.endsWith('.tsx')) continue
+      /* Hooks too: `useJobStage()` is where every workshop stage screen's
+       * write and its confirmation live, and `mounts` already matches a call. */
+      if (!/\.tsx?$/.test(entry.name) || /\.test\.tsx?$/.test(entry.name)) continue
       let src
       try { src = fs.readFileSync(full, 'utf8') } catch (_) { continue }
       const exports = new Map()
       for (const [name, body] of exportBodies(src)) {
-        exports.set(name, { body, crud: crudFrom([...body.matchAll(SEAM_CALL)], body) })
+        exports.set(name, { body, crud: crudFrom([...body.matchAll(SEAM_CALL)], body), success: confirmsSuccess(body) })
       }
       const imports = new Map()
       for (const m of src.matchAll(/import\s*\{([^}]+)\}\s*from\s*'([^']+)'/g)) {
@@ -933,18 +975,19 @@ const screenCrud = (() => {
     for (const [file, { exports, imports }] of files) {
       for (const [, own] of exports) {
         const merge = (other) => {
-          const next = mergeCrud(own.crud, other)
+          if (other.success && !own.success) { own.success = true; changed = true }
+          const next = mergeCrud(own.crud, other.crud)
           if (JSON.stringify(next) === JSON.stringify(own.crud)) return
           own.crud = next
           changed = true
         }
         for (const [name, sib] of exports) {
-          if (sib !== own && mounts(own.body, name)) merge(sib.crud)
+          if (sib !== own && mounts(own.body, name)) merge(sib)
         }
         for (const [local, { file: target, imported }] of imports) {
           if (target === file || !mounts(own.body, local)) continue
           const hit = files.get(target)?.exports.get(imported)
-          if (hit) merge(hit.crud)
+          if (hit) merge(hit)
         }
       }
     }
@@ -952,10 +995,14 @@ const screenCrud = (() => {
   }
 
   for (const [, { exports }] of files) {
-    for (const [name, { crud }] of exports) {
+    for (const [name, { crud, success }] of exports) {
+      if (success) screenSuccess.add(name)
       if (!crud.create && !crud.read && !crud.update && !crud.delete) continue
       map.set(name, mergeCrud(map.get(name), crud))
     }
+  }
+  for (const [screenName, componentName] of BARREL_ALIASES) {
+    if (screenSuccess.has(componentName)) screenSuccess.add(screenName)
   }
 
   /* Through the barrel, same as every other detector: the registry asks about
@@ -1152,13 +1199,31 @@ const VITEST_SCREEN_TESTS = (() => {
  *  suite was `present: false` — while the axe sweep runs in CI as its own job,
  *  ratcheted against BASELINE.json. Twelve routes have genuinely been audited
  *  by a browser; the rest genuinely have not. Both halves of that were being
- *  reported wrongly by reporting one number for all of them. */
+ *  reported wrongly by reporting one number for all of them.
+ *
+ *  Since batch 9 `e2e/a11y-inventory.spec.ts` runs axe over every registered
+ *  route at both viewports with no allowance, so the twelve are now the
+ *  role-specific half and the inventory is the whole. */
 const AXE_SWEPT_ROUTES = (() => {
+  const routes = new Set()
   const file = path.join(APP, 'e2e/a11y.spec.ts')
-  if (!fs.existsSync(file)) return new Set()
-  const src = read(file)
-  const block = /const SCREENS[^=]*=\s*\[([\s\S]*?)\n\]/.exec(src)?.[1] ?? ''
-  return new Set([...block.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]))
+  if (fs.existsSync(file)) {
+    const src = read(file)
+    const block = /const SCREENS[^=]*=\s*\[([\s\S]*?)\n\]/.exec(src)?.[1] ?? ''
+    for (const m of block.matchAll(/path:\s*'([^']+)'/g)) routes.add(m[1])
+  }
+  /* The inventory sweep walks the generated registry itself, so every route
+   * this file emits is one it checks — the same test the tablet sweep's
+   * detector applies: it imports master-registry and loops over REGISTRY. */
+  const inventory = path.join(APP, 'e2e/a11y-inventory.spec.ts')
+  if (fs.existsSync(inventory)) {
+    const src = read(inventory)
+    if (/from ['"][^'"]*master-registry['"]/.test(src) && /for \(const \w+ of REGISTRY\)/.test(src)) {
+      for (const s of SCREENS) routes.add(s.route)
+      for (const s of SPEC_SCREENS) routes.add(s.route)
+    }
+  }
+  return routes
 })()
 
 /** The per-entry test record, from the detectors above rather than from a
@@ -1542,7 +1607,7 @@ for (const s of SCREENS) {
     loadingState: built && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: built && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
     errorState: built && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
-    successState: 'MISSING',
+    successState: successStateOf(s.name, built),
     accessibility: accessibilityStateOf(s.route),
     dataBacked: built && dataBackedScreens.has(s.name),
     dataSource: (built && dataBackedScreens.get(s.name)?.keys) || [],
@@ -1595,7 +1660,7 @@ for (const s of SPEC_SCREENS) {
     loadingState: (owned || kit) && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: (owned || kit) && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
     errorState: (owned || kit) && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
-    successState: 'MISSING',
+    successState: successStateOf(s.name, owned || kit),
     accessibility: accessibilityStateOf(s.route),
     dataBacked: (owned || kit) && dataBackedScreens.has(s.name),
     dataSource: ((owned || kit) && dataBackedScreens.get(s.name)?.keys) || [],
@@ -1831,13 +1896,13 @@ const tabletSweep = (() => {
  *   PRODUCTION_READY  + Arabic and RTL are browser-verified, and it has
  *                       loading, empty and error states
  *
- * Two fields are deliberately not on it. `successState` is the literal
- * 'MISSING' on all 435 entries because no detector for it exists — requiring
- * it would put the top rung at zero by construction, which is the defect this
- * change exists to remove, not to re-create one rung higher. `accessibility`
- * is real but covers the twelve routes axe sweeps; it belongs at the top once
- * that sweep covers the inventory, and folding it in now would hide the RTL
- * gap behind an a11y one.
+ * Two fields joined the top rung in batch 9, once each had a detector that
+ * could say yes. `successState` was the literal 'MISSING' everywhere, so
+ * requiring it would have put the rung at zero by construction; it is now
+ * read from the toast and `SuccessState` calls a screen's writes reach, and a
+ * screen that writes nothing is 'N/A', which does not hold it back.
+ * `accessibility` covered the twelve routes axe swept; the inventory sweep
+ * now covers every route, which is the condition this note set for it.
  *
  * Off the ladder entirely: REFERENCE_ONLY is a category, not an achievement,
  * and an entry with an open blocker is BLOCKED wherever it would otherwise
@@ -1852,7 +1917,8 @@ const ladderRungOf = (e) => {
   if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
   if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
   if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
-        e.loadingState === 'DONE' && e.emptyState === 'DONE' && e.errorState === 'DONE')) {
+        e.loadingState === 'DONE' && e.emptyState === 'DONE' && e.errorState === 'DONE' &&
+        e.accessibility === 'DONE' && e.successState !== 'MISSING')) {
     return 'VISUAL_VERIFIED'
   }
   return 'PRODUCTION_READY'
@@ -1873,6 +1939,8 @@ const topRungBlockers = () => {
       emptyState: missing((e) => e.emptyState !== 'DONE'),
       errorState: missing((e) => e.errorState !== 'DONE'),
       loadingState: missing((e) => e.loadingState !== 'DONE'),
+      accessibility: missing((e) => e.accessibility !== 'DONE'),
+      successState: missing((e) => e.successState === 'MISSING'),
     },
   }
 }
@@ -1917,6 +1985,9 @@ const totals = {
   hasLoadingState: count(entries, (e) => e.loadingState === 'DONE'),
   hasErrorState: count(entries, (e) => e.errorState === 'DONE'),
   hasEmptyState: count(entries, (e) => e.emptyState === 'DONE'),
+  hasSuccessState: count(entries, (e) => e.successState === 'DONE'),
+  axeSwept: count(entries, (e) => e.accessibility === 'DONE'),
+  successStateOwed: count(entries, (e) => e.successState === 'MISSING' && (e.crud.create || e.crud.update || e.crud.delete)),
   tabletVerified: count(entries, (e) => e.tablet === 'DONE'),
   arabicVerified: count(entries, (e) => e.arabic === 'VERIFIED'),
   rtlHazards: count(entries, (e) => e.rtl === 'MISSING'),

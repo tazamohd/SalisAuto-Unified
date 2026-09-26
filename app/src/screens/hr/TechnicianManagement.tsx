@@ -5,7 +5,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -78,7 +78,7 @@ export function TechnicianManagement() {
       cell: (x) =>
         x.rating ? (
           <span className="inline-flex items-center gap-1">
-            <Icon name="Star" size={13} className="text-salis-orange" />
+            <Icon name="Star" size={13} className="text-salis-orange-ink" />
             <span className="font-mono text-[13px]" dir="ltr">{x.rating}</span>
           </span>
         ) : (
@@ -109,6 +109,13 @@ export function TechnicianManagement() {
       rows={filtered}
       rowKey={(x) => rowId(x) ?? x.name}
       loading={isLoading}
+      empty={
+        query.trim() ? (
+          <EmptyState icon="Search" title={t('No technicians found')} description={t('Try a different search term.')} />
+        ) : (
+          <EmptyState icon="UserCog" title={t('No technicians yet')} description={t('Add a technician to start assigning work.')} />
+        )
+      }
       onRowClick={canEdit ? (x) => setEditing(x) : undefined}
       mobileCard={(x) => (
         <MobileCardHeader
@@ -116,7 +123,7 @@ export function TechnicianManagement() {
           trailing={
             x.rating ? (
               <span className="inline-flex items-center gap-1">
-                <Icon name="Star" size={13} className="text-salis-orange" />
+                <Icon name="Star" size={13} className="text-salis-orange-ink" />
                 <span className="font-mono text-[13px]" dir="ltr">{x.rating}</span>
               </span>
             ) : null

@@ -6,7 +6,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { EmptyState } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { isDone, todayIso, type AppointmentRow } from '../portal-data'
 import type { JobRow } from '@/screens/workshop/stages'
 
@@ -37,11 +37,18 @@ export function TechnicianAppHome() {
     (row) => !row.scheduledDate || row.scheduledDate === today
   )
   const loading = jobs.isLoading || appointments.isLoading
+  /* A failed read is not a count of zero: its tile shows "—" and a retry
+   * re-runs just the reads that failed. */
+  const shown = (read: { isError: boolean }, count: number) => (loading ? '…' : read.isError ? '—' : String(count))
+  const failedReads = [jobs, appointments].filter((read) => read.isError)
+  const loadError = failedReads.length > 0 ? (
+    <ErrorState onRetry={() => failedReads.forEach((read) => void read.refetch())} />
+  ) : null
 
   const kpis = [
-    { label: t('Jobs Today'), value: loading ? '…' : String(schedule.length), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Completed'), value: loading ? '…' : String(rows.filter(isDone).length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Hours Logged'), value: t('Not connected'), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Jobs Today'), value: shown(appointments, schedule.length), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Completed'), value: shown(jobs, rows.filter(isDone).length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Hours Logged'), value: t('Not connected'), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
 
   const notifications = (
@@ -70,6 +77,7 @@ export function TechnicianAppHome() {
             </Card>
           ))}
         </div>
+        {loadError}
         {notifications}
       </div>
     )
@@ -90,6 +98,7 @@ export function TechnicianAppHome() {
           </Card>
         ))}
       </div>
+      {loadError}
 
       {notifications}
     </div>

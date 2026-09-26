@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { formatSar, parseSar } from '@/components/ui/Money'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
@@ -158,13 +159,26 @@ export function WorkshopSignature() {
           <ReadField label={t('Customer')} value={stage.job?.cust ?? '—'} emphasis />
           <ReadField label={t('Vehicle')} value={stage.job?.veh ?? '—'} />
           <ReadField label={t('Service')} value={stage.job?.svc ? t(stage.job.svc) : '—'} />
+          {/* The customer is asked to accept this total, so an unfinished or
+            * failed read must not read as "No invoice yet". */}
           <ReadField
             label={t('Total Amount')}
-            value={totalSar != null ? formatSar(totalSar) : t('No invoice yet')}
+            value={
+              invoices.isLoading ? (
+                <Loading label={t('Loading invoice...')} inline />
+              ) : invoices.isError ? (
+                '—'
+              ) : totalSar != null ? (
+                formatSar(totalSar)
+              ) : (
+                t('No invoice yet')
+              )
+            }
             code emphasis
           />
           <ReadField label={t('Date & Time')} value={signedAt} />
         </FieldGrid>
+        {invoices.isError ? <ErrorState onRetry={() => void invoices.refetch()} /> : null}
       </Panel>
 
       <Card className="flex flex-col gap-3.5 rounded-lg p-5">

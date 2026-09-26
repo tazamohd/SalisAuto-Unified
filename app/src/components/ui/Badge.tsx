@@ -29,7 +29,7 @@ export const Badge = memo(function Badge({
         strong ? 'font-semibold' : 'font-medium',
         className
       )}
-      style={{ background, color }}
+      style={{ background: strong ? ink(background) : background, color: ink(color) }}
     >
       {children}
     </span>
@@ -37,6 +37,20 @@ export const Badge = memo(function Badge({
 })
 
 const FALLBACK = ['var(--tint-neutral)', 'var(--text-muted)'] as const
+
+/** The palette tables name the bright brand values, which is right for a fill
+ *  and an icon and wrong for 12px text: orange on its own tint is 2.5:1 and
+ *  bright blue on its tint 2.1:1, white on either solid fill is under 3:1, and
+ *  even the brand blue falls to 4.2:1 once its tint sits on the grey page.
+ *  The same hues deepened (`--salis-*-ink`, tokens/colors.css) clear AA 4.5:1
+ *  on every one of those backgrounds, so the tables stay the design's data and
+ *  only the rendering reads them legibly. */
+const INK: Record<string, string> = {
+  'var(--salis-blue)': 'var(--salis-blue-ink)',
+  'var(--salis-orange)': 'var(--salis-orange-ink)',
+  'var(--salis-blue-bright)': 'var(--salis-bright-ink)',
+}
+const ink = (value: string) => INK[value] ?? value
 
 function lookup(palette: BadgePalette, key: string) {
   return palette[key] ?? FALLBACK

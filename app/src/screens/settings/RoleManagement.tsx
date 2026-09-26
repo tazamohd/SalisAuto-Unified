@@ -5,6 +5,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { ErrorState } from '@/components/ui/States'
 import { isLive } from '@/data/repository'
 import { ROLES, PERMS } from '@/data/rbac'
 import { SCOPE_LABELS } from '@/screens/admin/RolesPermissions'
@@ -96,8 +97,10 @@ export function RoleManagement() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Shield" title={t('Role Management')} subtitle={t('Roles and permission configuration')} />
 
+      {/* Only the per-role user counts come from the server; the roles
+        * themselves are the static matrix, so the table stays below. */}
       {loadError ? (
-        <p className="text-sm text-salis-orange">{loadError}</p>
+        <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reload} />
       ) : null}
 
       <DataTable

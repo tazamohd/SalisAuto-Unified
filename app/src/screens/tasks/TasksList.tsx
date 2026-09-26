@@ -71,8 +71,8 @@ const PRIORITY_LABEL: Record<string, string> = {
 const PRIORITY_STYLES: Record<string, { bg: string; fg: string }> = {
   low: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   medium: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  high: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  urgent: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  high: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  urgent: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 const STATUS_LABEL: Record<string, string> = {
@@ -142,8 +142,8 @@ export function TasksList() {
 
     return [
       { label: t('Total Tasks'), value: String(tasks.length), icon: 'CheckSquare', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-      { label: t('In Progress'), value: String(inProgress), icon: 'Loader', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-      { label: t('Overdue'), value: String(overdue), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+      { label: t('In Progress'), value: String(inProgress), icon: 'Loader', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+      { label: t('Overdue'), value: String(overdue), icon: 'AlertTriangle', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
       /* Not "Completed Today" — nothing records when a task was completed. */
       { label: t('Completed'), value: String(done), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     ]

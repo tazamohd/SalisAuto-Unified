@@ -36,7 +36,7 @@ const LEDGER_STATUS: Record<string, readonly [string, string]> = {
   unposted: ['var(--tint-neutral)', 'var(--text-muted)'],
   approved: ['var(--tint-blue)', 'var(--salis-blue)'],
   cleared: ['var(--tint-blue)', 'var(--salis-blue)'],
-  pending: ['var(--tint-orange)', 'var(--salis-orange)'],
+  pending: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   rejected: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -53,9 +53,9 @@ function LedgerStatus({ value }: { value: string }) {
 /** Account-type palette for the chart of accounts. */
 const ACCOUNT_TYPE: Record<string, readonly [string, string]> = {
   Assets: ['var(--tint-blue)', 'var(--salis-blue)'],
-  Liabilities: ['var(--tint-orange)', 'var(--salis-orange)'],
+  Liabilities: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
   Equity: ['var(--tint-navy)', 'var(--salis-navy)'],
-  Revenue: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  Revenue: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   Expense: ['var(--tint-neutral)', 'var(--text-muted)'],
 }
 
@@ -208,7 +208,7 @@ export function JournalEntries() {
           'flex rounded p-2 ' +
           (balanced
             ? 'bg-tint-blue text-salis-blue'
-            : 'bg-salis-orange/[.12] text-salis-orange')
+            : 'bg-salis-orange/[.12] text-salis-orange-ink')
         }
       >
         <Icon name={balanced ? 'Scale' : 'AlertTriangle'} size={18} />

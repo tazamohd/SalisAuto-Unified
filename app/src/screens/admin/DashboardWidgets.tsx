@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
+import { ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -58,7 +59,7 @@ const CATALOG: WidgetCatalogEntry[] = [
 const SIZE_STYLES: Record<string, { bg: string; fg: string }> = {
   Small: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   Medium: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  Large: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  Large: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 interface ResolvedWidget extends WidgetCatalogEntry {
@@ -71,7 +72,12 @@ export function DashboardWidgets() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
-  const { data: prefs = [], isLoading } = useCollection('dashboardWidgets')
+  const prefsQuery = useCollection('dashboardWidgets')
+  const { data: prefs = [], isLoading } = prefsQuery
+  /* A failed read is not "no customizations": falling back to the catalog
+   * defaults would show — and let the user toggle against — settings that are
+   * not this org's. So a failure replaces the list with a retry. */
+  const loadFailed = prefsQuery.isError
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   const canWriteLive = dashboardWidgetsApi !== null
@@ -120,6 +126,8 @@ export function DashboardWidgets() {
         ) : null}
         {isLoading
           ? null
+          : loadFailed
+          ? <ErrorState onRetry={() => void prefsQuery.refetch()} />
           : widgets.map((widget) => (
               <MobileCard key={widget.key}>
                 <MobileCardHeader
@@ -162,6 +170,12 @@ export function DashboardWidgets() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         {isLoading
           ? null
+          : loadFailed
+          ? (
+            <div className="sm:col-span-3">
+              <ErrorState onRetry={() => void prefsQuery.refetch()} />
+            </div>
+          )
           : widgets.map((widget) => (
               <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
                 <div className="flex items-start justify-between">

@@ -136,7 +136,7 @@ export function Register() {
               invalid={!!errors.name}
               aria-describedby={errors.name ? 'reg-name-error' : undefined}
             />
-            {errors.name && <p id="reg-name-error" className="text-xs text-salis-orange">{t(errors.name)}</p>}
+            {errors.name && <p id="reg-name-error" className="text-xs text-salis-orange-ink">{t(errors.name)}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -158,7 +158,7 @@ export function Register() {
               invalid={!!errors.email}
               aria-describedby={errors.email ? 'reg-email-error' : undefined}
             />
-            {errors.email && <p id="reg-email-error" className="text-xs text-salis-orange">{t(errors.email)}</p>}
+            {errors.email && <p id="reg-email-error" className="text-xs text-salis-orange-ink">{t(errors.email)}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -181,7 +181,7 @@ export function Register() {
               invalid={!!errors.phone}
               aria-describedby={errors.phone ? 'reg-phone-error' : undefined}
             />
-            {errors.phone && <p id="reg-phone-error" className="text-xs text-salis-orange">{t(errors.phone)}</p>}
+            {errors.phone && <p id="reg-phone-error" className="text-xs text-salis-orange-ink">{t(errors.phone)}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -213,7 +213,7 @@ export function Register() {
                 </button>
               }
             />
-            {errors.password && <p id="reg-pw-error" className="text-xs text-salis-orange">{t(errors.password)}</p>}
+            {errors.password && <p id="reg-pw-error" className="text-xs text-salis-orange-ink">{t(errors.password)}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -245,7 +245,7 @@ export function Register() {
                 </button>
               }
             />
-            {errors.confirmPassword && <p id="reg-confirm-error" className="text-xs text-salis-orange">{t(errors.confirmPassword)}</p>}
+            {errors.confirmPassword && <p id="reg-confirm-error" className="text-xs text-salis-orange-ink">{t(errors.confirmPassword)}</p>}
           </div>
 
           <button
@@ -267,7 +267,7 @@ export function Register() {
             </span>
             <span>{t('I agree to the Terms & Privacy Policy')}</span>
           </button>
-          {errors.agreed && <p className="text-xs text-salis-orange">{t(errors.agreed)}</p>}
+          {errors.agreed && <p className="text-xs text-salis-orange-ink">{t(errors.agreed)}</p>}
 
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? t('Creating your account…') : t('Register')}

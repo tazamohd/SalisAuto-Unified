@@ -6,6 +6,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
 import { isLive } from '@/data/repository'
 import { useCollection } from '@/data/useCollection'
+import { ErrorState } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
 
 function getGreeting(t: (s: string) => string): string {
@@ -40,19 +41,28 @@ export function useQuickStats() {
   const activeJobs = (jobs.data ?? []).filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
   const pendingInvoices = (invoices.data ?? []).filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue').length
 
+  /* A read that failed is not a count of zero: its tile shows "—" and the
+   * page offers a retry for exactly the reads that failed. */
+  const shown = (read: { isError: boolean }, count: number) => (loading ? '…' : read.isError ? '—' : String(count))
   const stats = [
-    { label: 'Appointments', value: loading ? '…' : String(appointments.data?.length ?? 0), icon: 'Calendar', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: 'Active Jobs', value: loading ? '…' : String(activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: 'Pending Invoices', value: loading ? '…' : String(pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: 'Appointments', value: shown(appointments, appointments.data?.length ?? 0), icon: 'Calendar', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: 'Active Jobs', value: shown(jobs, activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: 'Pending Invoices', value: shown(invoices, pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
-  return stats
+  const failed = [appointments, jobs, invoices].filter((read) => read.isError)
+  return {
+    stats,
+    isError: failed.length > 0,
+    retry: () => failed.forEach((read) => void read.refetch()),
+  }
 }
 
 export function WelcomePage() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const QUICK_STATS = useQuickStats()
+  const { stats: QUICK_STATS, isError: statsFailed, retry: retryStats } = useQuickStats()
+  const statsError = statsFailed ? <ErrorState onRetry={retryStats} /> : null
 
   const greeting = getGreeting(t)
 
@@ -71,6 +81,7 @@ export function WelcomePage() {
             </Card>
           ))}
         </div>
+        {statsError}
         <h2 className="text-sm font-bold text-heading">{t('Quick Actions')}</h2>
         {QUICK_ACTIONS.map((a) => (
           <MobileCard key={a.label} onClick={() => navigate(a.route)}>
@@ -104,6 +115,7 @@ export function WelcomePage() {
           </Card>
         ))}
       </div>
+      {statsError}
 
       <div>
         <h2 className="mb-3 text-base font-bold text-heading">{t('Quick Actions')}</h2>

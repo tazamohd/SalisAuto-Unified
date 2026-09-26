@@ -75,7 +75,7 @@ export function TestRoleBar() {
       )}
 
       {error && (
-        <p role="alert" className="max-w-[240px] rounded-md bg-card px-2 py-1 text-xs text-salis-orange shadow-sm">
+        <p role="alert" className="max-w-[240px] rounded-md bg-card px-2 py-1 text-xs text-salis-orange-ink shadow-sm">
           {error}
         </p>
       )}

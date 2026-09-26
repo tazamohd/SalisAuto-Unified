@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { KanbanView, type KanbanColumn } from '@/components/ui/KanbanView'
-import { ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -46,8 +46,8 @@ const PRIORITY_LABEL: Record<string, string> = {
 const PRIORITY_STYLES: Record<string, { bg: string; fg: string }> = {
   low: { bg: 'var(--tint-neutral)', fg: 'var(--text-muted)' },
   medium: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-  high: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-  urgent: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+  high: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+  urgent: { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
 }
 
 export function TaskManagement() {
@@ -113,7 +113,15 @@ export function TaskManagement() {
     </Button>
   ) : null
 
-  const board = isLoading ? null : <KanbanView columns={columns} onCardClick={handleCardClick} />
+  const board = isLoading ? null : tasks.length === 0 ? (
+    <EmptyState
+      icon="ListTodo"
+      title={t('No tasks yet')}
+      description={t('Tasks raised against customers and jobs appear here.')}
+    />
+  ) : (
+    <KanbanView columns={columns} onCardClick={handleCardClick} />
+  )
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
