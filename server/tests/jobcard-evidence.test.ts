@@ -9,7 +9,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { SEED, startHarness, type Harness } from './harness'
-import { auditFor, client, expectStatus } from './route-client'
+import { auditFor, client, expectStatus, fill } from './route-client'
 
 let harness: Harness
 let api: ReturnType<typeof client>
@@ -31,7 +31,15 @@ afterAll(async () => {
   await harness?.close()
 })
 
-async function upload(url: string, role: 'manager' | 'technician' | 'owner', mime: string, overrides = {}) {
+async function upload(
+  pattern: string,
+  params: Record<string, string>,
+  role: 'manager' | 'technician' | 'owner',
+  mime: string,
+  query = '',
+  overrides = {},
+) {
+  const url = `${fill(pattern, params)}${query}`
   const token = await harness.token(role, overrides)
   const payload = Buffer.concat([
     Buffer.from(
@@ -120,10 +128,10 @@ describe('inspection media', () => {
   it('stores the photo, streams the same bytes back, and takes annotations', async () => {
     const job = await newJob()
     const f = await finding(job._id, 'Rotor scoring')
-    const uploaded = await upload(`/api/v1/inspection-findings/${f._id}/media?stage=after`, 'technician', 'image/png')
+    const uploaded = await upload('/api/v1/inspection-findings/:id/media', { id: f._id }, 'technician', 'image/png', '?stage=after')
     /* The technician is not assigned to this job, so RLS hides the finding. */
     expect(uploaded.status, uploaded.text).toBe(404)
-    const created = await upload(`/api/v1/inspection-findings/${f._id}/media?stage=after`, 'manager', 'image/png')
+    const created = await upload('/api/v1/inspection-findings/:id/media', { id: f._id }, 'manager', 'image/png', '?stage=after')
     expect(created.status, created.text).toBe(201)
     const media = created.body
     expect(media).toMatchObject({ kind: 'photo', stage: 'after', findingId: f._id })
@@ -171,13 +179,13 @@ describe('inspection media', () => {
 describe('delivery sign-off', () => {
   it('captures one signature per job, streams it back, and edits only the checklist and odometer', async () => {
     const job = await newJob('Signing Customer')
-    const wrongType = await upload(`/api/v1/job-cards/${job._id}/delivery-signoff`, 'manager', 'image/jpeg')
+    const wrongType = await upload('/api/v1/job-cards/:id/delivery-signoff', { id: job._id }, 'manager', 'image/jpeg')
     expect(wrongType.status, wrongType.text).toBe(400)
 
-    const signed = await upload(`/api/v1/job-cards/${job._id}/delivery-signoff`, 'manager', 'image/png')
+    const signed = await upload('/api/v1/job-cards/:id/delivery-signoff', { id: job._id }, 'manager', 'image/png')
     expect(signed.status, signed.text).toBe(201)
     expect(signed.body).toMatchObject({ jobCardId: job._id, signedByName: 'Signing Customer' })
-    const twice = await upload(`/api/v1/job-cards/${job._id}/delivery-signoff`, 'manager', 'image/png')
+    const twice = await upload('/api/v1/job-cards/:id/delivery-signoff', { id: job._id }, 'manager', 'image/png')
     expect(twice.status, twice.text).toBe(409)
 
     const read = await api('advisor').get('/api/v1/delivery-signoffs/:id', { id: signed.body._id })

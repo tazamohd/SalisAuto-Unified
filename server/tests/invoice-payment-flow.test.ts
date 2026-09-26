@@ -89,6 +89,16 @@ describe('draft → issued → partially paid → paid', () => {
     expect(expectStatus(one, 200)).toMatchObject({ desc: 'Brake pads', part: 'BP-01', invoiceId: invoice._id })
   })
 
+  it('filters the invoice-lines collection to exactly this invoice\'s lines', async () => {
+    const filtered = expectStatus(
+      await api('accountant').get('/api/v1/invoice-lines', undefined, { query: { 'filter[invoiceId]': invoice._id } }),
+      200,
+    ).rows as { invoiceId: string; unitPriceHalalas: number; qty: number }[]
+    expect(filtered).toHaveLength(2)
+    expect(filtered.every((line) => line.invoiceId === invoice._id)).toBe(true)
+    expect(filtered.reduce((sum, line) => sum + line.qty * line.unitPriceHalalas, 0)).toBe(invoice.subtotalHalalas)
+  })
+
   it('issues once: captures the seller VAT number and freezes the invoice', async () => {
     const issued = await api('accountant').post('/api/v1/invoices/:id/issue', { id: invoice.id })
     const body = expectStatus(issued, 200) as Invoice
