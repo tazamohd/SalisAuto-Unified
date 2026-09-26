@@ -1221,7 +1221,16 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select()
           .from(customers)
-          .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+          /* This org's customer only (DEF-010): a platform principal's RLS
+           * admits every tenant's, and the login below is stamped with
+           * `principal.orgId`. */
+          .where(
+            and(
+              eq(customers.id, customerId),
+              eq(customers.orgId, principal.orgId),
+              isNull(customers.deletedAt),
+            ),
+          )
           .limit(1),
       )
       if (!customer) {

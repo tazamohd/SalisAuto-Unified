@@ -184,6 +184,25 @@ describe('superadmin writes are audited under the target org', () => {
   })
 })
 
+describe('customer portal grant is pinned to the caller’s org', () => {
+  /* No route lets a superadmin reach this today (it holds customers:v, the
+   * route needs e), so the service is called directly: were the grant ever
+   * opened to it, another tenant's customer must not be paired with a login
+   * stamped with the home org. */
+  it('refuses another tenant’s customer for a platform principal', async () => {
+    const principal: Principal = {
+      userId: '01JUSERSUPERADMINXXXXXXXXX',
+      orgId: SEED.orgId,
+      branchId: SEED.mainBranchId,
+      role: 'superadmin',
+      scope: 'platform',
+    }
+    await expect(
+      harness.app.auth.service.grantCustomerPortalAccess(principal, neighbour.customerId, {}),
+    ).rejects.toThrow('That customer does not exist.')
+  })
+})
+
 describe('superadmin reads through tenant endpoints are audited', () => {
   it('records a detail read in the owning org’s log only', async () => {
     const response = await inject('GET', `/customers/${neighbour.customerId}`, await superadmin())
@@ -252,6 +271,69 @@ describe('superadmin reads through tenant endpoints are audited', () => {
     expect(rows.length).toBeGreaterThan(0)
     expect(rows.every((row) => row.action === 'export')).toBe(true)
     expect(new Set(rows.map((row) => row.org_id)).size).toBe(rows.length)
+  })
+
+  it('records the query parameter names, never their values', async () => {
+    const needle = 'Zz-def010-needle'
+    const response = await inject('GET', `/customers?pageSize=200&q=${encodeURIComponent('a')}&sort=name`, await superadmin())
+    expect(response.statusCode, response.body).toBe(200)
+    const rows = await auditRowsFor(response.headers['x-request-id'] as string)
+    expect(rows.length).toBeGreaterThan(0)
+    for (const row of rows) {
+      expect(row.after?.queryKeys).toEqual(['pageSize', 'q', 'sort'])
+      expect(row.after).not.toHaveProperty('query')
+    }
+    /* An aggregate's actor-org row carries names only, too. */
+    const summary = await inject('GET', `/invoices/summary?q=${needle}`, await superadmin())
+    const [aggregate] = await auditRowsFor(summary.headers['x-request-id'] as string)
+    expect(JSON.stringify(aggregate)).not.toContain(needle)
+  })
+
+  it('audits HEAD like GET, since it runs the same handler', async () => {
+    const response = await harness.app.inject({
+      method: 'HEAD',
+      url: `/api/v1/customers/${neighbour.customerId}`,
+      headers: { authorization: `Bearer ${await superadmin()}` },
+    })
+    expect(response.statusCode).toBe(200)
+    const rows = await auditRowsFor(response.headers['x-request-id'] as string)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ org_id: SEED.otherOrgId, action: 'read', entity_id: neighbour.customerId })
+  })
+
+  it('files a read by a business code several tenants share with each of them, not a guess', async () => {
+    const shared = `INV-DEF010-${Date.now()}`
+    let homeInvoiceId = ''
+    let homeInvoiceCode = ''
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      const [own] = await tx
+        .select({ id: invoices.id, code: invoices.code })
+        .from(invoices)
+        .where(eq(invoices.orgId, SEED.orgId))
+        .limit(1)
+      homeInvoiceId = own?.id ?? ''
+      homeInvoiceCode = own?.code ?? ''
+      await tx.update(invoices).set({ code: shared }).where(eq(invoices.id, homeInvoiceId))
+      await tx.update(invoices).set({ code: shared }).where(eq(invoices.id, neighbour.invoiceId))
+    })
+    expect(homeInvoiceId).not.toBe('')
+    try {
+      const response = await inject('GET', `/invoices/${shared}/lines`, await superadmin())
+      expect(response.statusCode, response.body).toBe(200)
+      const rows = await auditRowsFor(response.headers['x-request-id'] as string)
+      expect(rows.map((row) => row.org_id).sort()).toEqual([SEED.orgId, SEED.otherOrgId].sort())
+      expect(rows.every((row) => row.after?.attribution === 'ambiguous_code')).toBe(true)
+      /* The id always names exactly one owner. */
+      const byId = await inject('GET', `/invoices/${neighbour.invoiceId}/lines`, await superadmin())
+      const [one, ...rest] = await auditRowsFor(byId.headers['x-request-id'] as string)
+      expect(rest).toHaveLength(0)
+      expect(one?.org_id).toBe(SEED.otherOrgId)
+    } finally {
+      await withAuthPlane(harness.handle.db, async (tx) => {
+        await tx.update(invoices).set({ code: neighbour.invoiceCode }).where(eq(invoices.id, neighbour.invoiceId))
+        await tx.update(invoices).set({ code: homeInvoiceCode }).where(eq(invoices.id, homeInvoiceId))
+      })
+    }
   })
 
   it('does not audit a tenant principal’s ordinary reads', async () => {

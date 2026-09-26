@@ -16,7 +16,7 @@
  *     `:id` up in the table of the collection its path belongs to.
  *   - A GET that returns neither — an aggregate such as `/invoices/summary` —
  *     is filed under the actor's own org, marked `attribution: 'actor_org'`.
- *     It carries only the route and the query string, never another tenant's
+ *     It carries only the route and the query parameter names, never another tenant's
  *     identifiers, so it cannot leak one into the home org's log.
  *
  *  One `read` row is written per organization whose rows were returned, under
@@ -33,8 +33,8 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Database } from '../db/client'
 import { withTenant, type Principal } from '../db/tenant'
 import { metaOf } from '../http/context'
-import { scrub, writeAudit } from './audit'
-import { entityForRoute, lookupEntityTenant } from './target'
+import { writeAudit } from './audit'
+import { entityForRoute, lookupEntityTenants } from './target'
 
 /** Ids listed per organization in one audit row. A page is at most 200 rows
  *  (the contract's ceiling), so this only trims an export-sized read; the
@@ -65,7 +65,8 @@ const API_PREFIX = '/api/v1/'
 
 function isTenantRead(request: FastifyRequest, principal: Principal | undefined): boolean {
   if (!principal || principal.scope !== 'platform') return false
-  if (request.method !== 'GET') return false
+  /* HEAD runs the GET handler too (Fastify exposes it for every GET). */
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false
   const url = request.routeOptions.url ?? ''
   if (!url.startsWith(API_PREFIX)) return false
   return !url.startsWith(`${API_PREFIX}auth/`) && !url.startsWith(`${API_PREFIX}public/`)
@@ -119,9 +120,12 @@ export function registerPlatformReadAudit(app: FastifyInstance, db: Database): v
     const params = (request.params ?? {}) as Record<string, unknown>
     const recordId = typeof params.id === 'string' ? params.id : null
     const entity = entityForRoute(route)
+    /* The names of the query parameters, never their values: a search term
+     * or filter can name another tenant's record (a phone number, an id), and
+     * this row goes to every org whose rows the read returned. */
     const base = {
-      route: `GET ${route}`,
-      query: scrub(request.query ?? {}),
+      route: `${request.method} ${route}`,
+      queryKeys: Object.keys((request.query ?? {}) as Record<string, unknown>).sort(),
     }
 
     await withTenant(db, principal, async (tx) => {
@@ -143,8 +147,11 @@ export function registerPlatformReadAudit(app: FastifyInstance, db: Database): v
       }
 
       if (recordId && entity) {
-        const owner = await lookupEntityTenant(tx, entity, recordId)
-        if (owner) {
+        /* An id names one row. A business code is unique only within an org,
+         * so a code several tenants share is filed with each of them — each
+         * already has that code in its own books — rather than guessed. */
+        const owners = await lookupEntityTenants(tx, entity, recordId)
+        for (const owner of owners) {
           await writeAudit(tx, {
             actor: principal,
             action: 'read',
@@ -152,15 +159,15 @@ export function registerPlatformReadAudit(app: FastifyInstance, db: Database): v
             entityId: recordId,
             orgId: owner.orgId,
             branchId: owner.branchId,
-            after: base,
+            after: owners.length > 1 ? { ...base, attribution: 'ambiguous_code' } : base,
             ...metaOf(request),
           })
-          return
         }
+        if (owners.length > 0) return
       }
 
       /* An aggregate, or a record this lookup cannot place: the actor's own
-       * org, with nothing in it but the route and the query string. */
+       * org, with nothing in it but the route and the query parameter names. */
       await writeAudit(tx, {
         actor: principal,
         action: 'read',
