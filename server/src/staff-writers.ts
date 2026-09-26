@@ -29,7 +29,8 @@ import {
 import { checkShiftFree } from '@salis/contract/rules'
 import { employees, performanceCriteria, staffSchedules, users } from './db/schema'
 import type { Tx } from './db/tenant'
-import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
+import { hasPermission } from './security/permissions'
 import type { Writer } from './writers'
 
 /** The employee facts this pack's writers and routes need. Separate from
@@ -259,6 +260,13 @@ export const STAFF_WRITERS: Record<string, Writer> = {
         if (link?.userId) {
           if (link.userId === ctx.principal.userId) throw notFound('Performance review')
           value.employeeUserId = link.userId
+        }
+        /* A draft is its reviewer's own: another holder of `performance:e`
+         * (a second branch manager) may not rewrite it and have it submitted
+         * under the reviewer's name. HR's `a` may, exactly as the submit
+         * route allows it to submit on the reviewer's behalf. */
+        if (existing.reviewerId !== ctx.principal.userId && !hasPermission(ctx.principal, 'performance', 'a')) {
+          throw forbidden('Only the reviewer, or HR, may edit this draft.')
         }
         const periodStart = String(value.periodStart ?? existing.periodStart)
         const periodEnd = String(value.periodEnd ?? existing.periodEnd)

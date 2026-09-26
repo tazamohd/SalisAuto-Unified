@@ -3195,6 +3195,13 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
     },
     async resetBranch(branchId, version) {
       return request<void>(`${root}/org-settings/branches/${encodeURIComponent(branchId)}`, { method: 'DELETE', version })
+    },
+  }
+}
+
+export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
+/* ── end pack P ── */
+
 /* ── BLK-013 pack Q: platform administration ── */
 
 /** The platform operator's tenant directory and audit feed (`/platform/*`,
@@ -3320,6 +3327,15 @@ export function createPlatformApi(baseUrl: string): PlatformApi {
     },
     async listAudit(query = {}) {
       return request<{ rows: PlatformAuditRow[] }>(`${root}/platform/audit?${platformParams({ ...query })}`)
+    },
+  }
+}
+
+/** Null on the fixtures, and deliberately with no mock: a platform-wide tenant
+ *  list invented locally is exactly what these two screens used to show. */
+export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_URL) : null
+/* ── end pack Q ── */
+
 /* ── BLK-013 pack R: call center ── */
 
 /** `GET /call-center/follow-ups?on=YYYY-MM-DD` — the open follow-ups due on or
@@ -3344,6 +3360,17 @@ export function createCallCenterApi(baseUrl: string): CallCenterApi {
   return {
     async followUps(on) {
       return request<CallLogFollowUps>(`${root}/call-center/follow-ups?on=${encodeURIComponent(on)}`)
+    },
+  }
+}
+
+/** The follow-up queue, live only. Null on the fixtures and with no mock: the
+ *  queue is a cross-record read the server owns, and an invented overdue
+ *  callback is exactly the fabricated queue the console used to show. */
+export const callCenterApi: CallCenterApi | null = API_URL ? createCallCenterApi(API_URL) : null
+
+/* ── end pack R ── */
+
 /* ── BLK-013 pack S: accounts payable & refunds ─────────────────────────── */
 
 export type SupplierBillStatus = 'draft' | 'posted' | 'partially_paid' | 'paid' | 'void'
@@ -3492,116 +3519,6 @@ export function createPayablesApi(baseUrl: string): PayablesApi {
     },
     async void(id, reason) {
       return request<SupplierBillRow>(`${root}/accounting/supplier-bills/${encodeURIComponent(id)}/void`, {
-/* ── BLK-013 pack T: time & attendance ── */
-
-/** The org's attendance policy as the time-clock routes report it. `null` on
- *  the shift start or the standard day means lateness or overtime is not
- *  tracked, and a screen says "Not configured" rather than showing a zero. */
-export interface TimeClockPolicy {
-  timeZone: string
-  weekStartsOn: number
-  shiftStartMinute: number | null
-  lateGraceMinutes: number
-  standardDayMinutes: number | null
-  paidBreaks: boolean
-  maxShiftMinutes: number
-  configured: boolean
-}
-
-/** `GET /time-clock/current` — the caller's live shift, if any, read with the
- *  server's own clock beside it so a running timer is anchored to it. */
-export interface TimeClockCurrent {
-  serverNow: string
-  linked: boolean
-  technician: { id: string; name: string } | null
-  entry: TimeClockEntryRow | null
-  needsCorrection: boolean
-  policy: TimeClockPolicy
-}
-
-export interface TimeClockSummaryDay {
-  date: string
-  technicianId: string
-  technicianName: string
-  shifts: number
-  firstInAt: string
-  lastOutAt: string | null
-  workedMinutes: number
-  breakMinutes: number
-  openShift: boolean
-  late: boolean | null
-  overtimeMinutes: number | null
-}
-
-/** `GET /time-clock/summary` — attendance aggregated on the server (§A10), so a
- *  screen never sums the page of entries it happens to hold. Minutes only. */
-export interface TimeClockSummary {
-  from: string
-  to: string
-  timeZone: string
-  weekStartsOn: number
-  lateTracked: boolean
-  overtimeTracked: boolean
-  days: TimeClockSummaryDay[]
-  weeks: { weekStart: string; technicianId: string; workedMinutes: number; overtimeMinutes: number | null }[]
-  totals: {
-    presentDays: number
-    workedMinutes: number
-    breakMinutes: number
-    lateDays: number | null
-    overtimeMinutes: number | null
-    openShifts: number
-    needsCorrection: number
-  }
-}
-
-export interface TimeClockCorrectionInput {
-  clockInAt?: string
-  clockOutAt?: string
-  breakMinutes?: number
-  reason: string
-}
-
-export interface TimeClockApi {
-  current(): Promise<TimeClockCurrent>
-  clockIn(note?: string): Promise<TimeClockEntryRow>
-  clockOut(note?: string): Promise<TimeClockEntryRow>
-  startBreak(): Promise<TimeClockEntryRow>
-  endBreak(): Promise<TimeClockEntryRow>
-  correct(id: string, input: TimeClockCorrectionInput, version?: number): Promise<TimeClockEntryRow>
-  voidEntry(id: string, reason: string): Promise<TimeClockEntryRow>
-  summary(q?: { from?: string; to?: string; technicianId?: string }): Promise<TimeClockSummary>
-  policy(): Promise<TimeClockPolicy>
-}
-
-export function createTimeClockApi(baseUrl: string): TimeClockApi {
-  const root = baseUrl.replace(/\/$/, '')
-  const punch = (note?: string) => JSON.stringify(note ? { note } : {})
-  return {
-    async current() {
-      return request<TimeClockCurrent>(`${root}/time-clock/current`)
-    },
-    async clockIn(note) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/clock-in`, { method: 'POST', body: punch(note) })
-    },
-    async clockOut(note) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/clock-out`, { method: 'POST', body: punch(note) })
-    },
-    async startBreak() {
-      return request<TimeClockEntryRow>(`${root}/time-clock/break/start`, { method: 'POST', body: '{}' })
-    },
-    async endBreak() {
-      return request<TimeClockEntryRow>(`${root}/time-clock/break/end`, { method: 'POST', body: '{}' })
-    },
-    async correct(id, input, version) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/correct`, {
-        method: 'POST',
-        body: JSON.stringify(input),
-        version,
-      })
-    },
-    async voidEntry(id, reason) {
-      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/void`, {
         method: 'POST',
         body: JSON.stringify({ reason }),
       })
@@ -3610,29 +3527,10 @@ export function createTimeClockApi(baseUrl: string): TimeClockApi {
       /* The query is appended outside the template so the registry reads this
        * method's endpoint as `accounting/payables/summary`. */
       return request<PayablesSummary>(`${root}/accounting/payables/summary?` + (asOf ? `asOf=${encodeURIComponent(asOf)}` : ''))
-    async summary(q = {}) {
-      const params = new URLSearchParams()
-      for (const [key, value] of Object.entries(q)) if (value) params.set(key, value)
-      return request<TimeClockSummary>(`${root}/time-clock/summary?${params.toString()}`)
-    },
-    async policy() {
-      return request<TimeClockPolicy>(`${root}/time-clock/policy`)
     },
   }
 }
 
-export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
-/* ── end pack P ── */
-/** Null on the fixtures, and deliberately with no mock: a platform-wide tenant
- *  list invented locally is exactly what these two screens used to show. */
-export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_URL) : null
-/* ── end pack Q ── */
-/** The follow-up queue, live only. Null on the fixtures and with no mock: the
- *  queue is a cross-record read the server owns, and an invented overdue
- *  callback is exactly the fabricated queue the console used to show. */
-export const callCenterApi: CallCenterApi | null = API_URL ? createCallCenterApi(API_URL) : null
-
-/* ── end pack R ── */
 /** Null on the fixtures, and deliberately with no mock (see `PayablesApi`). */
 export const payablesApi: PayablesApi | null = API_URL ? createPayablesApi(API_URL) : null
 
@@ -3748,6 +3646,132 @@ export function createCreditNotesApi(baseUrl: string): CreditNotesApi {
 /** Null on the fixtures, and deliberately with no mock (see `CreditNotesApi`). */
 export const creditNotesApi: CreditNotesApi | null = API_URL ? createCreditNotesApi(API_URL) : null
 /* ── end pack S ── */
+
+/* ── BLK-013 pack T: time & attendance ── */
+
+/** The org's attendance policy as the time-clock routes report it. `null` on
+ *  the shift start or the standard day means lateness or overtime is not
+ *  tracked, and a screen says "Not configured" rather than showing a zero. */
+export interface TimeClockPolicy {
+  timeZone: string
+  weekStartsOn: number
+  shiftStartMinute: number | null
+  lateGraceMinutes: number
+  standardDayMinutes: number | null
+  paidBreaks: boolean
+  maxShiftMinutes: number
+  configured: boolean
+}
+
+/** `GET /time-clock/current` — the caller's live shift, if any, read with the
+ *  server's own clock beside it so a running timer is anchored to it. */
+export interface TimeClockCurrent {
+  serverNow: string
+  linked: boolean
+  technician: { id: string; name: string } | null
+  entry: TimeClockEntryRow | null
+  needsCorrection: boolean
+  policy: TimeClockPolicy
+}
+
+export interface TimeClockSummaryDay {
+  date: string
+  technicianId: string
+  technicianName: string
+  shifts: number
+  firstInAt: string
+  lastOutAt: string | null
+  workedMinutes: number
+  breakMinutes: number
+  openShift: boolean
+  late: boolean | null
+  overtimeMinutes: number | null
+}
+
+/** `GET /time-clock/summary` — attendance aggregated on the server (§A10), so a
+ *  screen never sums the page of entries it happens to hold. Minutes only. */
+export interface TimeClockSummary {
+  from: string
+  to: string
+  timeZone: string
+  weekStartsOn: number
+  lateTracked: boolean
+  overtimeTracked: boolean
+  days: TimeClockSummaryDay[]
+  weeks: { weekStart: string; technicianId: string; workedMinutes: number; overtimeMinutes: number | null }[]
+  totals: {
+    presentDays: number
+    workedMinutes: number
+    breakMinutes: number
+    lateDays: number | null
+    overtimeMinutes: number | null
+    openShifts: number
+    needsCorrection: number
+  }
+}
+
+export interface TimeClockCorrectionInput {
+  clockInAt?: string
+  clockOutAt?: string
+  breakMinutes?: number
+  reason: string
+}
+
+export interface TimeClockApi {
+  current(): Promise<TimeClockCurrent>
+  clockIn(note?: string): Promise<TimeClockEntryRow>
+  clockOut(note?: string): Promise<TimeClockEntryRow>
+  startBreak(): Promise<TimeClockEntryRow>
+  endBreak(): Promise<TimeClockEntryRow>
+  correct(id: string, input: TimeClockCorrectionInput, version?: number): Promise<TimeClockEntryRow>
+  voidEntry(id: string, reason: string): Promise<TimeClockEntryRow>
+  summary(q?: { from?: string; to?: string; technicianId?: string }): Promise<TimeClockSummary>
+  policy(): Promise<TimeClockPolicy>
+}
+
+export function createTimeClockApi(baseUrl: string): TimeClockApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const punch = (note?: string) => JSON.stringify(note ? { note } : {})
+  return {
+    async current() {
+      return request<TimeClockCurrent>(`${root}/time-clock/current`)
+    },
+    async clockIn(note) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/clock-in`, { method: 'POST', body: punch(note) })
+    },
+    async clockOut(note) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/clock-out`, { method: 'POST', body: punch(note) })
+    },
+    async startBreak() {
+      return request<TimeClockEntryRow>(`${root}/time-clock/break/start`, { method: 'POST', body: '{}' })
+    },
+    async endBreak() {
+      return request<TimeClockEntryRow>(`${root}/time-clock/break/end`, { method: 'POST', body: '{}' })
+    },
+    async correct(id, input, version) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/correct`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+        version,
+      })
+    },
+    async voidEntry(id, reason) {
+      return request<TimeClockEntryRow>(`${root}/time-clock/entries/${encodeURIComponent(id)}/void`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+    async summary(q = {}) {
+      const params = new URLSearchParams()
+      for (const [key, value] of Object.entries(q)) if (value) params.set(key, value)
+      return request<TimeClockSummary>(`${root}/time-clock/summary?${params.toString()}`)
+    },
+    async policy() {
+      return request<TimeClockPolicy>(`${root}/time-clock/policy`)
+    },
+  }
+}
+
 /** The technician time clock (BLK-013), live only. Null on the fixtures and
  *  with no mock: an invented punch or an invented "hours today" is exactly the
  *  defect the gap state refused, and a demo Clock In that "worked" would be a
@@ -3809,6 +3833,7 @@ export const technicianProfileApi: TechnicianProfileApi | null = API_URL
   ? createTechnicianProfileApi(API_URL)
   : null
 /* ── end pack T ── */
+
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 
 /** One shift, as `GET /staff-schedules` presents it. `startMinute`/`endMinute`

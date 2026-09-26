@@ -717,6 +717,8 @@ export const PERMS: PermissionMatrix = {
     "technician": "vc",
     "hr": "vex",
     "superadmin": "v",
+    "test": "vcedax"
+  },
   "performance": {
     "owner": "vcedax",
     "manager": "vce",
@@ -917,12 +919,12 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Email-Marketing-Campaigns": "crm",
   "Customers-List": "customers",
   "Accounts-Payable": "accounting",
-  "Refund-Management": "invoices"
+  "Refund-Management": "invoices",
   "Technician-Portal-Time-Clock": "timeclock",
   "Technician-App-Clock": "timeclock",
   "Technician-Portal-Attendance": "timeclock",
   "Technician-Portal-Profile": "portaltech",
-  "Technician-App-Profile": "portaltech"
+  "Technician-App-Profile": "portaltech",
   "Staff-Scheduling": "technicians",
   "Staff-Performance-Review": "dashboard"
 }
