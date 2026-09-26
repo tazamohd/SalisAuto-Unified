@@ -37,6 +37,10 @@ import { DigitalVehicleWalkaround, VehicleChecklist, VideoEstimates } from '../w
 import { DiagnosticsObdHub } from '../workshop-ops/DiagnosticsObdHub'
 import { OemSoftwareSubscriptions } from '../workshop-ops/OemSoftwareSubscriptions'
 import { AppointmentReminders } from '../workshop-ops/AppointmentReminders'
+import { VehicleStorage } from '../mobility/VehicleStorage'
+import { TireManagement } from '../mobility/TireManagement'
+import { VehicleHealthMonitoring } from '../mobility/VehicleHealthMonitoring'
+import { VinDecoder } from '../mobility/VinDecoder'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -75,4 +79,10 @@ export const SCREENS: DomainScreens = {
   'Diagnostics-OBD-Hub': DiagnosticsObdHub,
   'OEM-Software-Subscriptions': OemSoftwareSubscriptions,
   'Appointment-Reminders': AppointmentReminders,
+  // BLK-013 wave 2 (pack AD): four vehicle feature-map screens graduate from
+  // the generic kit to real implementations over the mobility registers.
+  'Vehicle-Storage': VehicleStorage,
+  'Tire-Management': TireManagement,
+  'Vehicle-Health-Monitoring': VehicleHealthMonitoring,
+  'VIN-Decoder': VinDecoder,
 }

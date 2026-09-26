@@ -262,6 +262,10 @@ export const SCREEN_ENTRIES = composeScreens({
     'Diagnostics-OBD-Hub',
     'OEM-Software-Subscriptions',
     'Appointment-Reminders',
+    'Vehicle-Storage',
+    'Tire-Management',
+    'Vehicle-Health-Monitoring',
+    'VIN-Decoder',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',

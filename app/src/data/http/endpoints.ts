@@ -103,6 +103,15 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   staffShifts: '/hr/shifts',
   performanceReviews: '/hr/performance-reviews',
 
+  // ─── Vehicle & mobility registers (BLK-013 wave 2, pack AD) ──────────────
+  loanerVehicles: '/loaners/vehicles',
+  loanerLoans: '/loaners/loans',
+  towProviders: '/towing/providers',
+  towRequests: '/towing/requests',
+  vehicleStorage: '/vehicle-storage/records',
+  tireRecords: '/tires/records',
+  tireTreadReadings: '/tires/readings',
+
   // ─── Not in the contract ─────────────────────────────────────────────────
   invoiceLines: null,
   invoicePayments: null,
