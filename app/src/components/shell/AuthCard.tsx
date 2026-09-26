@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
+import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** The bordered card most auth screens sit inside — logo or icon chip, title,
  *  optional description, then content. */
@@ -36,7 +37,7 @@ export function AuthCard({
     >
       <div className={cn('mb-4 flex flex-col gap-2.5', center ? 'items-center' : 'items-center')}>
         {logo ? (
-          <img src="/assets/logo-blue-orange.png" alt="SALIS AUTO" width={1024} height={1024} className="h-auto w-[120px]" />
+          <BrandLogo className="h-auto w-[120px]" />
         ) : null}
         {icon ? (
           <span className="mb-3.5 inline-flex rounded-full bg-tint-blue p-3.5 text-salis-blue">
