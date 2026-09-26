@@ -20,6 +20,14 @@
       "destination": "/2030/index.html"
     },
     {
+      "source": "/2030/ar",
+      "destination": "/2030/ar/index.html"
+    },
+    {
+      "source": "/2030/ar/",
+      "destination": "/2030/ar/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
