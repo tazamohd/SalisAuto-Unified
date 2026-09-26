@@ -1,0 +1,198 @@
+{
+  "base": [
+    6,
+    6,
+    7,
+    6,
+    7,
+    6,
+    6,
+    7,
+    6,
+    6,
+    6,
+    7
+  ],
+  "scenes": [
+    {
+      "tag": [
+        "HOOK · PROBLEM",
+        "الاستهلال · المشكلة"
+      ],
+      "onscreen": [
+        "The workshop runs on paper.",
+        "الورشة تُدار بالورق."
+      ],
+      "visual": "Dusk workshop. Oil-smudged paper job cards on a corkboard; phone buzzing with unread WhatsApp; invoices sliding off a desk. Muted, tense grade. Slow push-in.",
+      "vo": [
+        "Across the region, the workshop still runs on paper, WhatsApp, and guesswork.",
+        "ورش المنطقة ما زالت تُدار بالورق و«الواتساب» والتخمين."
+      ]
+    },
+    {
+      "tag": [
+        "PROBLEM · SCALE",
+        "المشكلة · الحجم"
+      ],
+      "onscreen": [
+        "23.7M vehicles · avg age 7.8 yrs",
+        "23.7 مليون مركبة · متوسط العمر 7.8 سنة"
+      ],
+      "visual": "An abstract field of car icons multiplying. A counter ticks up; a gauge shows fleet age climbing 5.2 → 7.8.",
+      "vo": [
+        "Saudi Arabia has 23.7 million vehicles — and the fleet keeps getting older.",
+        "في السعودية 23.7 مليون مركبة... وأسطولٌ يتقادم عاماً بعد عام."
+      ]
+    },
+    {
+      "tag": [
+        "WHY NOW",
+        "لماذا الآن"
+      ],
+      "onscreen": [
+        "ZATCA is now mandatory · 75% still offline",
+        "«فاتورة» أصبحت إلزامية · 75% خارج الرقمنة"
+      ],
+      "visual": "Split screen: a ZATCA / Fatoora compliance stamp locks in; a pie fills to show 75% of the market greyed-out offline. Orange flare on the seal.",
+      "vo": [
+        "ZATCA e-invoicing is now mandatory. Yet 75% of workshops are still offline. The moment is now.",
+        "الفوترة الإلكترونية أصبحت إلزامية، ومع ذلك 75% من الورش ما زالت خارج الرقمنة. اللحظة الآن."
+      ]
+    },
+    {
+      "tag": [
+        "THE REVEAL",
+        "الكشف"
+      ],
+      "onscreen": [
+        "SALIS AUTO",
+        "سلس أوتو"
+      ],
+      "visual": "The signature moment: a blade of SALIS Blue light sweeps across; paper snaps into structured tiles that lock into a navy command deck. The logo resolves centre-frame.",
+      "vo": [
+        "This is SALIS AUTO — the enterprise, ZATCA-compliant, bilingual garage system built for this market.",
+        "هذا هو «سلس أوتو» — نظام ورش مؤسسي، متوافق مع «فاتورة»، وثنائي اللغة."
+      ]
+    },
+    {
+      "tag": [
+        "PRODUCT · LIFECYCLE",
+        "المنتج · دورة العمل"
+      ],
+      "onscreen": [
+        "One workflow, end to end",
+        "مسار عمل واحد، من البداية للنهاية"
+      ],
+      "visual": "A horizontal flow lights up node by node: Intake & VIN → Estimate → Job Card → Parts → ZATCA e-Invoice → Payment → Retention.",
+      "vo": [
+        "One connected workflow — intake and VIN, estimate, job card, parts, e-invoice, payment.",
+        "مسار واحد متصل: الاستقبال، التقدير، بطاقة العمل، القطع، الفاتورة، والدفع."
+      ]
+    },
+    {
+      "tag": [
+        "CAPABILITIES",
+        "القدرات"
+      ],
+      "onscreen": [
+        "Inventory · Workshop floor · Payments · Retention · Diagnostics",
+        "المخزون · أرضية الورشة · المدفوعات · الاحتفاظ · التشخيص"
+      ],
+      "visual": "Fast, rhythmic montage of module cards: Inventory (TecDoc), technician tracking, payments, WhatsApp reminders, OBD diagnostics, governance. Labels flip EN ↔ AR.",
+      "vo": [
+        "Inventory, technicians, payments, retention, diagnostics — the whole operation, in one place.",
+        "المخزون، الفنيون، المدفوعات، الاحتفاظ بالعملاء، والتشخيص — في مكان واحد."
+      ]
+    },
+    {
+      "tag": [
+        "SAHEL AI",
+        "SAHEL AI"
+      ],
+      "onscreen": [
+        "SAHEL — AI Chief of Staff",
+        "SAHEL — كبير مستشاري الذكاء الاصطناعي"
+      ],
+      "visual": "The deck darkens; a luminous AI layer comes online like a heartbeat over the operation. Agent nodes orchestrate; advisory cards surface automatically.",
+      "vo": [
+        "Above it all, SAHEL — our AI layer that advises, automates, and compounds.",
+        "وفوق ذلك كله «سهل»: ذكاء اصطناعي ينصح، ويؤتمت، ويتراكم."
+      ]
+    },
+    {
+      "tag": [
+        "MARKET SIZE",
+        "حجم السوق"
+      ],
+      "onscreen": [
+        "23.7M · $2.47B · 9.8%",
+        "23.7M · $2.47B · 9.8%"
+      ],
+      "visual": "Three hero numbers count up in sequence, orange accent bars filling: 23.7M vehicles, $2.47B service market by 2030, 9.8% software CAGR.",
+      "vo": [
+        "The opportunity: a $2.47 billion service market, and garage software growing nearly 10% a year.",
+        "سوق خدمات بقيمة 2.47 مليار دولار، وبرمجيات ورش تنمو قرابة 10% سنوياً."
+      ]
+    },
+    {
+      "tag": [
+        "BUSINESS MODEL",
+        "نموذج العمل"
+      ],
+      "onscreen": [
+        "Recurring SaaS · per branch & seat",
+        "اشتراك متكرر · لكل فرع ومقعد"
+      ],
+      "visual": "Three subscription tiers slide in — Starter / Professional / Enterprise — with add-on chips (e-invoicing, WhatsApp, SAHEL AI) riding a recurring-revenue loop.",
+      "vo": [
+        "Recurring SaaS — per branch and seat, built to scale with chains.",
+        "اشتراك متكرر بحسب الفرع والمقعد، مبنيّ للتوسّع مع السلاسل."
+      ]
+    },
+    {
+      "tag": [
+        "THE MOAT",
+        "الميزة التنافسية"
+      ],
+      "onscreen": [
+        "Only enterprise, AI-native, KSA-compliant GMS",
+        "النظام المؤسسي الوحيد المتوافق محلياً والمدعوم بالذكاء"
+      ],
+      "visual": "Four shields snap into a row: KSA-native compliance, true bilingual / RTL, multi-tenant for chains, SAHEL AI. Greyed-out global tools fall away behind.",
+      "vo": [
+        "Global tools aren't compliant here. We're the only enterprise, AI-native, KSA-compliant, bilingual system.",
+        "الأدوات العالمية غير متوافقة هنا. نحن النظام المؤسسي الوحيد المدعوم بالذكاء والمتوافق محلياً."
+      ]
+    },
+    {
+      "tag": [
+        "THE ASK",
+        "الطلب"
+      ],
+      "onscreen": [
+        "Raising to capture the beachhead",
+        "نجمع التمويل للانطلاق من رأس الجسر"
+      ],
+      "visual": "A use-of-funds ring builds: Product 40% · GTM 30% · SAHEL AI 15% · Compliance & Ops 15%. Milestone line: pilot → paid → chains → GCC. Marked illustrative.",
+      "vo": [
+        "We're raising to launch our Riyadh pilot and win the first paying workshops — our beachhead for the GCC.",
+        "نجمع التمويل لإطلاق تجربة الرياض وكسب أوّل الورش المدفوعة — رأس الجسر نحو الخليج."
+      ]
+    },
+    {
+      "tag": [
+        "CLOSING · CTA",
+        "الختام"
+      ],
+      "onscreen": [
+        "Let's build the OS for MENA's auto service industry.",
+        "لنبنِ النظام التشغيلي لقطاع خدمات السيارات."
+      ],
+      "visual": "Everything recedes to the SALIS mark, orange underline igniting. Contact resolves beneath. Hold, then a slow fade out.",
+      "vo": [
+        "Let's build the operating system for MENA's auto service industry. SALIS AUTO. Let's talk.",
+        "لنبنِ معاً النظام التشغيلي لقطاع خدمات السيارات. «سلس أوتو». لنتحدّث."
+      ]
+    }
+  ]
+}
