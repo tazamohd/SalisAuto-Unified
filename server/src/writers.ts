@@ -686,7 +686,14 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
         value.memberName = member.name
       }
       /* `accepted` is unreachable here — the contract's update schema omits it,
-       * because accepting also rejects the siblings and raises the order. */
+       * because accepting also rejects the siblings and raises the order. The
+       * way back out is closed for the same reason: an accepted quotation has
+       * an order raised on it and its request is `ordered`, so moving it to
+       * pending/withdrawn/rejected by an edit would leave that order resting
+       * on an offer the record says was never taken. */
+      if ('status' in value && existing?.status === 'accepted' && value.status !== 'accepted') {
+        throw conflict('An accepted quotation has an order raised on it; its status cannot be changed.')
+      }
       if ('status' in value) {
         value.rejectedAt = value.status === 'rejected' ? new Date() : null
       }
