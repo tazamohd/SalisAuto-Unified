@@ -26,6 +26,15 @@ digital, mockups and the brand book. Vector masters are committed in
 
 PowerPoint deck (EN/AR, with brand slide masters) and Word templates. See `office/README.md`.
 
+## Motion — `motion/`
+
+Animated logo intros (16:9, 9:16, 1:1), stings (incl. transparent WebM/ProRes 4444) and 9-second reel
+templates in EN/AR. The original logo is inlined unchanged; motion only reveals its own groups.
+
+```bash
+python3 motion/motion.py && node motion/frames.mjs && python3 motion/encode.py   # -> motion/out/
+```
+
 ## Identity templates — `templates/`
 
 Every asset is an exact-size HTML page. Print pieces are in mm with 3 mm bleed;
@@ -35,7 +44,7 @@ All templates use the **original logo artwork untouched** (`assets/logo/`).
 
 ```bash
 cd templates
-python3 build.py foundations stationery printing social mockups book workshop   # writes html/ + manifest.json
+python3 build.py foundations stationery printing social mockups book workshop appstore   # writes html/ + manifest.json
 node render.mjs "$PWD/out"                                               # all ~500 assets
 node render.mjs "$PWD/out" "01_stationery"                               # or a subset (regex)
 ```
@@ -48,6 +57,7 @@ node render.mjs "$PWD/out" "01_stationery"                               # or a 
 | `social.py` | Profiles for 12 platforms, 12 cover types with safe-area guides, 20 post subjects × 4 formats × EN/AR, highlight covers, IAB display ads, video graphics, presentation slides |
 | `mockups.py` | 12 presentation mockups built from the rendered assets |
 | `book.py` | Brand book pages (merge with `pypdf` into one PDF) |
+| `appstore.py` | App Store frames (iPhone 6.9/6.7/6.5, iPad 13, Android) × 5 captions × EN/AR, Play feature graphic, bilingual email newsletter (HTML), photography and motion guide pages |
 | `workshop.py` | Job card, estimate, multi-point inspection, handover note, 80 mm thermal receipt, warranty and feedback cards, mirror hang-tag, appointment/loyalty cards, gift voucher, parking sign, plate-frame strip, booth back wall and counter, feather flag, table tent, event badge, SALISCO endorsement lockup |
 
 Placeholders in `[brackets]` (names, CR/VAT, quotes, statistics, dates) are
