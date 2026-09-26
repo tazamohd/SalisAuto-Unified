@@ -1,0 +1,8 @@
+# False positives, by fingerprint (commit:file:rule:line). Each entry is a
+# dummy credential in a test, never a real one — say which and why.
+#
+# server/tests/storage-s3.test.ts used 'AKIATESTCONTRACT0001' as the access key
+# a local S3 mock checks SigV4 signatures against. It was renamed to a value
+# that does not look like an AWS key, but the commit that introduced it stays
+# in history and in every PR scan range until it merges.
+f8568f364a700e57737b3e2d9a4b9a95b5c05122:server/tests/storage-s3.test.ts:aws-access-token:23
