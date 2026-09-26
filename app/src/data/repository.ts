@@ -4042,3 +4042,372 @@ export function createPortalApi(baseUrl: string): PortalApi {
  *  records, and a fixture person's would be the fabrication the portal's
  *  row-level narrowing exists to rule out. */
 export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
+
+/* ------------------------------------------- predictive read models (AJ) */
+
+/** Forecasting, recommendation and optimization read models (BLK-013 wave 2,
+ *  pack AJ; `server/src/routes/predictive.ts`). There is no trained model:
+ *  each response names the deterministic method it ran (`method`) and echoes
+ *  every organization setting it ran on with its `[D]` decision, so a screen
+ *  can state the method and say "not configured" instead of guessing. Live
+ *  only — a forecast or a recommendation computed from fixtures would be the
+ *  invention these screens exist to avoid. */
+export interface PredictiveSetting<V = unknown> {
+  key: string
+  decision: string
+  configured: boolean
+  value: V | null
+}
+
+export interface PredictivePage<T> {
+  page: { page: number; pageSize: number; total: number; totalPages: number }
+  rows: T[]
+}
+
+export interface ForecastRow {
+  _id: string
+  sku: string
+  name: string
+  onHand: number
+  reserved: number
+  available: number
+  weeklySeries: number[]
+  issuedInWindow: number
+  weeklyForecast: number | null
+  dailyForecast: number | null
+  daysOfCover: number | null
+  projectedNeed: number | null
+  shortfall: number | null
+  suggestedReorderPoint: number | null
+  reorderRule: { reorderPoint: number; status: string | null } | null
+}
+
+export interface InventoryForecast extends PredictivePage<ForecastRow> {
+  method: string
+  demandSource: string
+  configured: boolean
+  missing: string[]
+  settings: {
+    method: PredictiveSetting<'moving_average' | 'exponential_smoothing'>
+    window: PredictiveSetting<number>
+    alpha: PredictiveSetting<number>
+    horizon: PredictiveSetting<number>
+    leadTime: PredictiveSetting<number>
+  }
+  summary: { parts: number; withDemand: number; shortfalls: number | null; unitsIssuedInWindow: number } | null
+}
+
+export interface AssociationRuleRow {
+  antecedent: string
+  consequent: string
+  antecedentName: string
+  consequentName: string
+  support: number
+  antecedentCount: number
+  confidenceBps: number
+}
+
+export interface SegmentItemRow {
+  segment: string
+  item: string
+  itemName: string
+  support: number
+  segmentBaskets: number
+  confidenceBps: number
+}
+
+export interface PartsAssociations {
+  method: string
+  basketSource: string
+  configured: boolean
+  missing: string[]
+  settings: { minSupport: PredictiveSetting<number>; minConfidence: PredictiveSetting<number> }
+  baskets: number
+  truncated: boolean
+  totals?: { rules: number; byMakeModel: number; byService: number }
+  rules: AssociationRuleRow[]
+  byMakeModel: SegmentItemRow[]
+  byService: SegmentItemRow[]
+}
+
+export type RecommendationReason =
+  | { kind: 'co_occurrence'; with: string; support: number; confidenceBps: number; baseCount: number }
+  | { kind: 'make_model' | 'service'; segment: string; support: number; confidenceBps: number; baseCount: number }
+
+export interface JobPartsRecommendations {
+  method: string
+  configured: boolean
+  missing: string[]
+  settings: { minSupport: PredictiveSetting<number>; minConfidence: PredictiveSetting<number> }
+  job: {
+    _id: string
+    code: string
+    vehicleLabel: string
+    makeModel: string | null
+    service: string
+    partsOnJob: ({ sku: string; name: string } | string)[]
+  }
+  baskets: number
+  suggestions: {
+    sku: string
+    name: string
+    partId: string | null
+    available: number | null
+    topSupport: number
+    reasons: RecommendationReason[]
+  }[]
+}
+
+export interface MaintenanceRow {
+  _id: string
+  plate: string
+  makeModel: string
+  recordedServices: number
+  recordedIntervals: number
+  lastServiceOn: string | null
+  method: 'own_average' | 'configured_interval' | null
+  reason: 'no_service_recorded' | 'not_configured' | null
+  intervalDays: number | null
+  dueOn: string | null
+  daysUntilDue: number | null
+  status: 'overdue' | 'due_soon' | 'scheduled' | 'no_projection'
+  nextBooking: string | null
+}
+
+export interface MaintenanceForecast extends PredictivePage<MaintenanceRow> {
+  method: string
+  serviceSource: string
+  mileageTracked: false
+  today: string
+  settings: {
+    minIntervals: PredictiveSetting<number>
+    dueSoon: PredictiveSetting<number>
+    interval: PredictiveSetting<number>
+  }
+  summary: {
+    vehicles: number
+    projected: number
+    ownAverage: number
+    configuredInterval: number
+    overdue: number
+    dueSoon: number | null
+    booked: number
+  }
+}
+
+export interface DiagnosticsFrequency {
+  method: string
+  dtcSource: string
+  dtcAttribution: 'device'
+  mockReadingsExcluded: number
+  dtc: { code: string; description: string | null; severity: string | null; readings: number; devices: number; lastReadAt: string | null }[]
+  findings: {
+    makeModel: string
+    category: string
+    item: string
+    occurrences: number
+    jobs: number
+    vehicles: number
+    inspectedJobs: number
+    shareBps: number
+    worstSeverity: string
+    lastRecordedAt: string | null
+  }[]
+  summary: { distinctCodes: number; readings: number; makeModelsInspected: number; recurringFindings: number }
+}
+
+export interface AssignmentQueue {
+  techniciansIncluded: boolean
+  totals: { open: number; unassigned: number }
+  truncated: boolean
+  jobs: {
+    _id: string
+    code: string
+    customerName: string
+    vehicleLabel: string
+    service: string
+    status: string
+    stage: string
+    priority: string
+    assignedTechId: string | null
+    assignedTechName: string | null
+    version: number
+    openedAt: string | null
+  }[]
+  technicians: { _id: string; name: string; specialty: string | null; openJobs: number; appointmentsToday: number }[]
+}
+
+export interface RankedTechnicianRow {
+  id: string
+  name: string
+  specialty: string | null
+  openJobs: number
+  sameServiceCompleted: number
+  rank: number
+  skillMatch: boolean | null
+  appointmentsToday?: number
+  current?: boolean
+}
+
+export interface AssignmentRanking {
+  method: string
+  settings: { specialties: PredictiveSetting<Record<string, string[]>> }
+  skillMatchUsed: boolean
+  qualifyingSpecialties: string[] | null
+  mayAssign: boolean
+  job: {
+    _id: string
+    code: string
+    customerName: string
+    vehicleLabel: string
+    service: string
+    status: string
+    priority: string
+    assignedTechId: string | null
+    version: number
+  }
+  candidates: RankedTechnicianRow[]
+}
+
+export interface SchedulingSuggestions {
+  method: string
+  settings: {
+    bays: PredictiveSetting<string[]>
+    start: PredictiveSetting<number>
+    end: PredictiveSetting<number>
+    specialties: PredictiveSetting<Record<string, string[]>>
+  }
+  configured: boolean
+  missing: string[]
+  invertedHours: boolean
+  techniciansIncluded: boolean
+  date: string
+  durationMins: number
+  service: string | null
+  appointmentsOnDate: number
+  skillMatchUsed?: boolean
+  bookedMinutes?: number
+  capacityMinutes?: number
+  utilisationBps: number | null
+  totalSuggestions?: number
+  suggestions: {
+    bay: string
+    startMinute: number
+    endMinute: number
+    gapEndMinute: number
+    freeTechnicians: RankedTechnicianRow[] | null
+    freeTechnicianCount: number | null
+  }[]
+}
+
+export interface PricingRow {
+  _id: string
+  sku: string
+  name: string
+  version: number
+  priceHalalas: number
+  costHalalas: number | null
+  marginBps: number | null
+  invoiced: {
+    lines: number
+    qty: number
+    minUnitPriceHalalas: number | null
+    maxUnitPriceHalalas: number | null
+    lastUnitPriceHalalas: number | null
+    lastInvoicedAt: string | null
+  }
+  position: 'below' | 'within' | 'above' | null
+  suggestedPriceHalalas: number | null
+}
+
+export interface PricingReport extends PredictivePage<PricingRow> {
+  method: string
+  costVisible: boolean
+  bandConfigured: boolean
+  invertedBand: boolean
+  settings: { min: PredictiveSetting<number>; max: PredictiveSetting<number> }
+  summary: {
+    parts: number
+    costRecorded: number | null
+    invoicedParts: number
+    below: number | null
+    within: number | null
+    above: number | null
+  }
+  mayChangePrice: boolean
+}
+
+export interface PriceHistory {
+  part: { _id: string; sku: string; name: string; priceHalalas: number }
+  invoicesVisible: boolean
+  total: number
+  history: { invoiceCode: string | null; status: string; at: string | null; qty: number; unitPriceHalalas: number }[]
+}
+
+export interface PredictiveApi {
+  inventoryForecast(query?: { q?: string; page?: number; pageSize?: number }): Promise<InventoryForecast>
+  partsAssociations(query?: { sku?: string }): Promise<PartsAssociations>
+  jobPartsRecommendations(jobId: string): Promise<JobPartsRecommendations>
+  maintenance(query?: { q?: string; page?: number; pageSize?: number }): Promise<MaintenanceForecast>
+  diagnostics(): Promise<DiagnosticsFrequency>
+  assignmentQueue(): Promise<AssignmentQueue>
+  assignmentRanking(jobId: string): Promise<AssignmentRanking>
+  scheduling(query: { date?: string; durationMins: number; service?: string }): Promise<SchedulingSuggestions>
+  pricing(query?: { q?: string; page?: number; pageSize?: number; position?: string }): Promise<PricingReport>
+  priceHistory(partId: string): Promise<PriceHistory>
+}
+
+function predictivePageQuery(query: { q?: string; page?: number; pageSize?: number } = {}) {
+  return {
+    q: query.q,
+    page: query.page === undefined ? undefined : String(query.page),
+    pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
+  }
+}
+
+export function createPredictiveApi(baseUrl: string): PredictiveApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async inventoryForecast(query = {}) {
+      return request<InventoryForecast>(reportUrl(baseUrl, 'predictive/inventory-forecast', predictivePageQuery(query)))
+    },
+    async partsAssociations(query = {}) {
+      return request<PartsAssociations>(reportUrl(baseUrl, 'predictive/parts-associations', { sku: query.sku }))
+    },
+    async jobPartsRecommendations(jobId) {
+      return request<JobPartsRecommendations>(`${root}/predictive/parts-recommendations/${encodeURIComponent(jobId)}`)
+    },
+    async maintenance(query = {}) {
+      return request<MaintenanceForecast>(reportUrl(baseUrl, 'predictive/maintenance', predictivePageQuery(query)))
+    },
+    async diagnostics() {
+      return request<DiagnosticsFrequency>(`${root}/predictive/diagnostics`)
+    },
+    async assignmentQueue() {
+      return request<AssignmentQueue>(`${root}/predictive/assignment`)
+    },
+    async assignmentRanking(jobId) {
+      return request<AssignmentRanking>(`${root}/predictive/assignment/${encodeURIComponent(jobId)}`)
+    },
+    async scheduling(query) {
+      return request<SchedulingSuggestions>(
+        reportUrl(baseUrl, 'predictive/scheduling', {
+          date: query.date,
+          durationMins: String(query.durationMins),
+          service: query.service,
+        }),
+      )
+    },
+    async pricing(query = {}) {
+      return request<PricingReport>(
+        reportUrl(baseUrl, 'predictive/pricing', { ...predictivePageQuery(query), position: query.position }),
+      )
+    },
+    async priceHistory(partId) {
+      return request<PriceHistory>(`${root}/predictive/pricing/${encodeURIComponent(partId)}/history`)
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: see the interface comment above. */
+export const predictiveApi: PredictiveApi | null = API_URL ? createPredictiveApi(API_URL) : null
