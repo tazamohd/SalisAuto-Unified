@@ -10,7 +10,7 @@
 
 # API — network
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 37 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 38 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,7 @@
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/parts-network/requests/export` | network:x | token | `partsNetworkRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/procurement/reports/price-compare` | network:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 
 ## Query contract for generated collection routes
 

@@ -9,7 +9,7 @@
 
 **Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-09-26
 
-33 modules × 15 roles = 495 cells, of which 216 carry at least one grant.
+36 modules × 15 roles = 540 cells, of which 230 carry at least one grant.
 
 ## Grant alphabet
 
@@ -49,8 +49,8 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | approvals | vax | vx | vax | va | · | · | va | vax | va | · | · | vax | · | · | vcedax |
 | kiosk | v | v | v | v | · | · | · | · | · | vcex | v | · | · | · | vcedax |
 | execreports | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | vcedax |
-| portaltech | v | v | v | v | vx | vx | · | · | · | · | · | · | · | · | vcedax |
-| portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vx | vcedax |
+| portaltech | v | v | v | v | vcex | vx | · | · | · | · | · | · | · | · | vcedax |
+| portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vcex | vcedax |
 | portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | vcedax |
 | portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | vcedax |
 | s    * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:    * these were gated on `accounting`, which conflated ledger authority with    * claim adjudication; no dedicated role exists to hold different grants    * here yet, so every cell below is copied verbatim from what `accounting`    * granted, on its own column so the two can diverge without touching    * ledger access. */    | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -63,6 +63,9 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | superadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | audit | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | vcedax |
 | network | vcedax | v | vcedx | · | · | · | vced | · | · | · | · | vcedax | vce | · | vcedax |
+| compliance | vcedax | v | vce | · | · | · | · | · | · | · | · | · | · | · | vcedax |
+| quality | vcedax | v | vce | · | · | vce | · | · | · | · | · | · | · | · | vcedax |
+| safety | vcedax | v | vce | · | · | · | · | · | v | · | · | · | · | · | vcedax |
 
 ## Roles: data scope and approval ceiling
 

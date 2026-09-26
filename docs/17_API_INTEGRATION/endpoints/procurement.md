@@ -10,12 +10,13 @@
 
 # API — procurement
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 28 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 31 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/procurement/purchase-orders` | procurement:v | token | `purchaseOrders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 1 | `server/src/routes/procurement.ts` |
+| GET | `/api/v1/procurement/deliveries` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
+| GET | `/api/v1/procurement/purchase-orders` | procurement:v | token | `purchaseOrders` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | token | — | — | 2 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | token | `purchaseOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | token | — | — | — | `server/src/routes/procurement.ts` |
 | POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | token | — | — | 1 | `server/src/routes/procurement.ts` |
@@ -23,8 +24,9 @@
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | token | — | — | — | `server/src/routes/procurement.ts` |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | token | — | yes | — | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | token | `purchaseOrders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/procurement/requisitions` | procurement:v | token | `requisitions` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | token | — | — | 1 | `server/src/routes/procurement.ts` |
+| GET | `/api/v1/procurement/reports/summary` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
+| GET | `/api/v1/procurement/requisitions` | procurement:v | token | `requisitions` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | token | — | — | 2 | `server/src/routes/procurement.ts` |
 | GET | `/api/v1/procurement/requisitions/:id` | procurement:v | token | `requisitions` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | token | — | — | — | `server/src/routes/procurement.ts` |
 | POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | token | — | — | 1 | `server/src/routes/procurement.ts` |
@@ -42,6 +44,7 @@
 | POST | `/api/v1/procurement/suppliers/bulk-delete` | procurement:d | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/procurement/suppliers/bulk-update` | procurement:e | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/procurement/suppliers/export` | procurement:x | token | `suppliers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/procurement/tasks` | procurement:v | token | — | — | 1 | `server/src/routes/procurement-reports.ts` |
 
 ## Query contract for generated collection routes
 

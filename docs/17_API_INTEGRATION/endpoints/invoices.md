@@ -27,7 +27,7 @@
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | token | — | — | — | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | token | — | — | — | `server/src/routes/invoices.ts` |
 | GET | `/api/v1/invoices/export` | invoices:x | token | `invoices` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 1 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/invoices/summary` | invoices:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
 
 ## Query contract for generated collection routes
 

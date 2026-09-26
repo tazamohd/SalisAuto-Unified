@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**81 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 80 tenant-scoped tables, **0 lack a policy**.
+**93 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 92 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -138,6 +138,62 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `dashboard_widget_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `org_settings` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `org_settings` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `budgets` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `budgets` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `budgets` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_external` | `budgets` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `p_tenant` | `reorder_rules` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `reorder_rules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `reorder_rules` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_external` | `reorder_rules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `portal_contact_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `portal_contact_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `portal_contact_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
+| `r_own` | `portal_contact_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR user_id = app_user()` |
+| `r_external` | `portal_contact_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR user_id = app_user()` |
+| `p_tenant` | `portal_messages` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `portal_messages` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `portal_messages` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR customer_id = app_customer()` |
+| `r_own` | `portal_messages` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned')` |
+| `r_external` | `portal_messages` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_own` | `employees` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR user_id = app_user()` |
+| `r_own` | `timesheets` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR employee_id IN (SELECT id FROM employees WHERE user_id = app_user())` |
+| `r_own` | `payroll_runs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned')` |
+| `r_own` | `payroll_lines` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned')` |
+| `r_own` | `leave_requests` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned')` |
+| `r_self` | `org_settings` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR key LIKE 'portal.%'` |
+| `r_external` | `org_settings` | RESTRICTIVE | ALL | `app_scope() <> 'external' OR key LIKE 'portal.%'` |
+| `r_portal_delete` | `org_settings` | RESTRICTIVE | DELETE | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `compliance_obligations` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `compliance_obligations` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `compliance_obligations` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `quality_nonconformities` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `quality_nonconformities` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `quality_nonconformities` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `waste_disposals` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `waste_disposals` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `waste_disposals` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `safety_incidents` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `safety_incidents` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `safety_incidents` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `calibration_equipment` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `calibration_equipment` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `calibration_equipment` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `calibration_records` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `calibration_records` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `calibration_records` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `p_tenant` | `contracts` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `contracts` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `contracts` | RESTRICTIVE | ALL | `app_scope() NOT IN ('self','external')` |
+| `r_external` | `compliance_obligations` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `quality_nonconformities` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `waste_disposals` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `safety_incidents` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `calibration_equipment` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `calibration_records` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
+| `r_external` | `contracts` | RESTRICTIVE | ALL | `app_scope() <> 'external'` |
 
 ## Triggers
 
@@ -184,6 +240,18 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_courses_bump_version` | `training_courses` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `training_enrolments_bump_version` | `training_enrolments` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `dashboard_widget_prefs_bump_version` | `dashboard_widget_prefs` | `bump_version` | `server/drizzle/0028_dashboard_widget_prefs.sql` |
+| `org_settings_bump_version` | `org_settings` | `bump_version` | `server/drizzle/0029_org_settings.sql` |
+| `budgets_bump_version` | `budgets` | `bump_version` | `server/drizzle/0030_budgets.sql` |
+| `reorder_rules_bump_version` | `reorder_rules` | `bump_version` | `server/drizzle/0031_reorder_rules.sql` |
+| `portal_contact_prefs_bump_version` | `portal_contact_prefs` | `bump_version` | `server/drizzle/0032_portal_scopes.sql` |
+| `portal_messages_bump_version` | `portal_messages` | `bump_version` | `server/drizzle/0032_portal_scopes.sql` |
+| `compliance_obligations_bump_version` | `compliance_obligations` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
+| `quality_nonconformities_bump_version` | `quality_nonconformities` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
+| `waste_disposals_bump_version` | `waste_disposals` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
+| `safety_incidents_bump_version` | `safety_incidents` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
+| `calibration_equipment_bump_version` | `calibration_equipment` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
+| `calibration_records_bump_version` | `calibration_records` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
+| `contracts_bump_version` | `contracts` | `bump_version` | `server/drizzle/0033_compliance_registers.sql` |
 
 ## Sequence: a request that reads tenant data
 

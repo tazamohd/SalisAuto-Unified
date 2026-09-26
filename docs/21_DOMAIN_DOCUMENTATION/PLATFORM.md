@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 37 screens, 99 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -105,6 +105,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:d | generated | — | **0** |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | **0** |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | **0** |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/organization` | — | explicit | — | 1 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 1 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 1 |
@@ -143,6 +144,23 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | **0** |
+| GET | `/api/v1/portal/customer/messages` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/profile` | — | explicit | — | 2 |
+| PATCH | `/api/v1/portal/customer/profile` | — | explicit | — | 2 |
+| GET | `/api/v1/portal/customer/reminders` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/customer/reviews` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/customer/summary` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/supplier/overview` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/technician/clock-in` | — | explicit | — | 1 |
+| POST | `/api/v1/portal/technician/clock-out` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/documentation` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/profile` | — | explicit | — | 2 |
+| PATCH | `/api/v1/portal/technician/profile` | — | explicit | — | 2 |
+| GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
+| GET | `/api/v1/portal/technician/timesheets` | — | explicit | — | 2 |
+| GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 1 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
@@ -197,11 +215,13 @@ _No lifecycle in the contract belongs to this domain._
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | — | — | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
+| F-065 | `/parts-marketplace` | app | yes | yes | yes | yes | verified | yes |
+| F-087 | `/purchase-agent-price-compare` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **23 of 37 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **58 of 99 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

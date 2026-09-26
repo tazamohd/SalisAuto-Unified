@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 11 screens, 0 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 25 screens, 0 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -27,7 +27,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | superadmin | platform | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
 | manager | branch | SAR 50,000 | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
 | advisor | branch | SAR 5,000 | `portaltech:v` `portalcustomer:v` `kiosk:v` |
-| technician | own | may not approve | `portaltech:vx` |
+| technician | own | may not approve | `portaltech:vcex` |
 | qc | branch | may not approve | `portaltech:vx` |
 | parts | branch | SAR 10,000 | `portalsupplier:v` `portalprocure:v` |
 | accountant | all | SAR 25,000 | `portalprocure:v` |
@@ -35,7 +35,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | callcenter | all | may not approve | `portalcustomer:v` `kiosk:v` |
 | procurement | all | SAR 20,000 | `portalsupplier:v` `portalprocure:vx` |
 | supplier | external | may not approve | `portalsupplier:vx` |
-| customer | self | may not approve | `portalcustomer:vx` |
+| customer | self | may not approve | `portalcustomer:vcex` |
 | test | all | unlimited | `portaltech:vcedax` `portalcustomer:vcedax` `portalsupplier:vcedax` `portalprocure:vcedax` `kiosk:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
@@ -73,10 +73,24 @@ _No lifecycle in the contract belongs to this domain._
 | D-SupplierPortal.Orders | `/supplier-portal/orders` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
+| F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
+| F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
+| F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
+| F-095 | `/technician-portal-profile` | app | yes | yes | yes | — | verified | yes |
+| F-096 | `/technician-portal-attendance` | app | yes | yes | yes | — | verified | yes |
+| F-098 | `/technician-portal-software` | app | yes | yes | yes | yes | verified | yes |
+| F-105 | `/technician-app-clock` | app | yes | yes | yes | — | verified | yes |
+| F-107 | `/technician-app-profile` | app | yes | yes | yes | — | verified | yes |
+| F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-115 | `/client-portal-reminders` | app | yes | yes | yes | yes | verified | yes |
+| F-116 | `/client-portal-review-chat` | app | yes | yes | yes | yes | verified | yes |
+| F-122 | `/portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-126 | `/portal-communications` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 11 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 25 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence

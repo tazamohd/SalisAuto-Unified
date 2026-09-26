@@ -10,7 +10,7 @@
 
 # API — crm
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 52 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 55 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -43,6 +43,8 @@
 | POST | `/api/v1/crm/opportunities/bulk-delete` | crm:d | token | `opportunities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/crm/opportunities/bulk-update` | crm:e | token | `opportunities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/opportunities/export` | crm:x | token | `opportunities` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/crm/portal-messages` | crm:c | token | — | — | 1 | `server/src/routes/portal.ts` |
+| GET | `/api/v1/crm/reports/customer-value` | crm:v | token | — | — | 1 | `server/src/routes/bi-reports.ts` |
 | GET | `/api/v1/crm/reports/feedback-summary` | crm:v | token | — | — | 1 | `server/src/routes/crm-reports.ts` |
 | GET | `/api/v1/crm/segments` | crm:v | token | `segments` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id` | crm:v | token | `segments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -66,6 +68,7 @@
 | POST | `/api/v1/customer-feedback/bulk-delete` | crm:d | token | `customerFeedback` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customer-feedback/bulk-update` | crm:e | token | `customerFeedback` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/customer-feedback/export` | crm:x | token | `customerFeedback` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/portal/customer/messages` | crm:v | token | — | — | 1 | `server/src/routes/portal.ts` |
 
 ## Query contract for generated collection routes
 

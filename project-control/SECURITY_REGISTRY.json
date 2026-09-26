@@ -15,10 +15,15 @@
       "audit_log",
       "bank_statements",
       "branches",
+      "budgets",
+      "calibration_equipment",
+      "calibration_records",
       "campaigns",
       "canned_job_lines",
       "canned_jobs",
       "chart_of_accounts",
+      "compliance_obligations",
+      "contracts",
       "conversations",
       "crm_tasks",
       "customer_feedback",
@@ -61,6 +66,7 @@
       "obd_dtc_readings",
       "oem_tools",
       "opportunities",
+      "org_settings",
       "organizations",
       "parts",
       "parts_network_members",
@@ -70,12 +76,17 @@
       "payments",
       "payroll_lines",
       "payroll_runs",
+      "portal_contact_prefs",
+      "portal_messages",
       "public_leads",
       "purchase_order_lines",
       "purchase_orders",
+      "quality_nonconformities",
       "receipts",
+      "reorder_rules",
       "requisition_lines",
       "requisitions",
+      "safety_incidents",
       "saved_reports",
       "segments",
       "services",
@@ -89,7 +100,8 @@
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "waste_disposals"
     ],
     "forcedTables": [
       "ai_agents",
@@ -98,10 +110,15 @@
       "audit_log",
       "bank_statements",
       "branches",
+      "budgets",
+      "calibration_equipment",
+      "calibration_records",
       "campaigns",
       "canned_job_lines",
       "canned_jobs",
       "chart_of_accounts",
+      "compliance_obligations",
+      "contracts",
       "conversations",
       "crm_tasks",
       "customer_feedback",
@@ -144,6 +161,7 @@
       "obd_dtc_readings",
       "oem_tools",
       "opportunities",
+      "org_settings",
       "organizations",
       "parts",
       "parts_network_members",
@@ -153,12 +171,17 @@
       "payments",
       "payroll_lines",
       "payroll_runs",
+      "portal_contact_prefs",
+      "portal_messages",
       "public_leads",
       "purchase_order_lines",
       "purchase_orders",
+      "quality_nonconformities",
       "receipts",
+      "reorder_rules",
       "requisition_lines",
       "requisitions",
+      "safety_incidents",
       "saved_reports",
       "segments",
       "services",
@@ -172,7 +195,8 @@
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "waste_disposals"
     ],
     "policies": [
       {
@@ -1101,6 +1125,510 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "org_settings",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_org_settings.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "org_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0029_org_settings.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "budgets",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0030_budgets.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "budgets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0030_budgets.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "budgets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0030_budgets.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "budgets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0030_budgets.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "reorder_rules",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0031_reorder_rules.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "reorder_rules",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0031_reorder_rules.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "reorder_rules",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0031_reorder_rules.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "reorder_rules",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0031_reorder_rules.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "portal_contact_prefs",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "portal_contact_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "portal_contact_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "portal_contact_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned') OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "portal_contact_prefs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "portal_messages",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "portal_messages",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "portal_messages",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR customer_id = app_customer()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "portal_messages",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "portal_messages",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "employees",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned') OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "timesheets",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned') OR employee_id IN (SELECT id FROM employees WHERE user_id = app_user())",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "payroll_runs",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "payroll_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_own",
+        "appliesTo": "leave_requests",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('own','assigned')",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "org_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR key LIKE 'portal.%'",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "org_settings",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external' OR key LIKE 'portal.%'",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "r_portal_delete",
+        "appliesTo": "org_settings",
+        "type": "RESTRICTIVE",
+        "command": "DELETE",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "compliance_obligations",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "compliance_obligations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "compliance_obligations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "quality_nonconformities",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "quality_nonconformities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "quality_nonconformities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "waste_disposals",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "waste_disposals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "waste_disposals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "safety_incidents",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "safety_incidents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "safety_incidents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "calibration_equipment",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "calibration_equipment",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "calibration_equipment",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "calibration_records",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "calibration_records",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "calibration_records",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "contracts",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "contracts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "contracts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('self','external')",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "compliance_obligations",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "quality_nonconformities",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "waste_disposals",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "safety_incidents",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "calibration_equipment",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "calibration_records",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "r_external",
+        "appliesTo": "contracts",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'external'",
+        "purpose": null,
+        "file": "server/drizzle/0033_compliance_registers.sql"
       }
     ],
     "triggers": [
@@ -1350,6 +1878,78 @@
         "table": "dashboard_widget_prefs",
         "function": "bump_version",
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "org_settings_bump_version",
+        "table": "org_settings",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_org_settings.sql"
+      },
+      {
+        "name": "budgets_bump_version",
+        "table": "budgets",
+        "function": "bump_version",
+        "file": "server/drizzle/0030_budgets.sql"
+      },
+      {
+        "name": "reorder_rules_bump_version",
+        "table": "reorder_rules",
+        "function": "bump_version",
+        "file": "server/drizzle/0031_reorder_rules.sql"
+      },
+      {
+        "name": "portal_contact_prefs_bump_version",
+        "table": "portal_contact_prefs",
+        "function": "bump_version",
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "portal_messages_bump_version",
+        "table": "portal_messages",
+        "function": "bump_version",
+        "file": "server/drizzle/0032_portal_scopes.sql"
+      },
+      {
+        "name": "compliance_obligations_bump_version",
+        "table": "compliance_obligations",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "quality_nonconformities_bump_version",
+        "table": "quality_nonconformities",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "waste_disposals_bump_version",
+        "table": "waste_disposals",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "safety_incidents_bump_version",
+        "table": "safety_incidents",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "calibration_equipment_bump_version",
+        "table": "calibration_equipment",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "calibration_records_bump_version",
+        "table": "calibration_records",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
+      },
+      {
+        "name": "contracts_bump_version",
+        "table": "contracts",
+        "function": "bump_version",
+        "file": "server/drizzle/0033_compliance_registers.sql"
       }
     ],
     "contextFunctions": [
@@ -1359,9 +1959,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 80,
-      "rlsEnabled": 81,
-      "forced": 81,
+      "tenantScopedTables": 92,
+      "rlsEnabled": 93,
+      "forced": 93,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1394,7 +1994,12 @@
       "server/drizzle/0025_warehouse_zones.sql",
       "server/drizzle/0026_training_lms.sql",
       "server/drizzle/0027_money_and_quantity_invariants.sql",
-      "server/drizzle/0028_dashboard_widget_prefs.sql"
+      "server/drizzle/0028_dashboard_widget_prefs.sql",
+      "server/drizzle/0029_org_settings.sql",
+      "server/drizzle/0030_budgets.sql",
+      "server/drizzle/0031_reorder_rules.sql",
+      "server/drizzle/0032_portal_scopes.sql",
+      "server/drizzle/0033_compliance_registers.sql"
     ]
   },
   "authenticationSurface": [

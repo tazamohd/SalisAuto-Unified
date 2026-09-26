@@ -25,11 +25,13 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/audit.md`](endpoints/audit.md) | generated |
 | [`endpoints/auth.md`](endpoints/auth.md) | generated |
 | [`endpoints/callcenter.md`](endpoints/callcenter.md) | generated |
+| [`endpoints/compliance.md`](endpoints/compliance.md) | generated |
 | [`endpoints/crm.md`](endpoints/crm.md) | generated |
 | [`endpoints/customers.md`](endpoints/customers.md) | generated |
 | [`endpoints/dashboard.md`](endpoints/dashboard.md) | generated |
 | [`endpoints/departments.md`](endpoints/departments.md) | generated |
 | [`endpoints/estimates.md`](endpoints/estimates.md) | generated |
+| [`endpoints/execreports.md`](endpoints/execreports.md) | generated |
 | [`endpoints/hr.md`](endpoints/hr.md) | generated |
 | [`endpoints/insurance.md`](endpoints/insurance.md) | generated |
 | [`endpoints/inventory.md`](endpoints/inventory.md) | generated |
@@ -39,6 +41,8 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/payments.md`](endpoints/payments.md) | generated |
 | [`endpoints/platform.md`](endpoints/platform.md) | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | generated |
+| [`endpoints/quality.md`](endpoints/quality.md) | generated |
+| [`endpoints/safety.md`](endpoints/safety.md) | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | generated |

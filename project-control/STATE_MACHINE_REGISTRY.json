@@ -8,11 +8,357 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 29,
-    "withDeclaredTransitions": 1,
+    "machines": 38,
+    "withDeclaredTransitions": 10,
     "stateSetOnly": 28
   },
   "machines": [
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-BUDGET-BUDGET_TRANSITIONS",
+      "entity": "budget",
+      "name": "BUDGET_TRANSITIONS",
+      "statement": "The budget state machine. A transition not listed here is refused with 422.",
+      "states": [
+        "draft",
+        "submitted",
+        "approved",
+        "closed"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "draft"
+        },
+        {
+          "from": "approved",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
+      "evidence": "packages/contract/src/entities/budget.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMPLIANCE-COMPLIANCE_OBLIGATION_TRANSITIONS",
+      "entity": "compliance",
+      "name": "COMPLIANCE_OBLIGATION_TRANSITIONS",
+      "statement": "Work starts, and the duty is met or formally waived. A met or waived obligation can be reopened — a renewed licence that was refused, a waiver withdrawn — but it cannot jump from met to waived or back without passing through `open` again, so the history shows the reopening.",
+      "states": [
+        "open",
+        "in_progress",
+        "met",
+        "waived"
+      ],
+      "transitions": [
+        {
+          "from": "open",
+          "to": "in_progress"
+        },
+        {
+          "from": "open",
+          "to": "met"
+        },
+        {
+          "from": "open",
+          "to": "waived"
+        },
+        {
+          "from": "in_progress",
+          "to": "open"
+        },
+        {
+          "from": "in_progress",
+          "to": "met"
+        },
+        {
+          "from": "in_progress",
+          "to": "waived"
+        },
+        {
+          "from": "met",
+          "to": "open"
+        },
+        {
+          "from": "waived",
+          "to": "open"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/compliance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMPLIANCE-NONCONFORMITY_TRANSITIONS",
+      "entity": "compliance",
+      "name": "NONCONFORMITY_TRANSITIONS",
+      "statement": "The CAPA loop. An action that proves ineffective sends the record back to investigation; verification that fails sends it back to action. Closing is only possible from `verified` — an unverified corrective action is exactly what an ISO 9001 auditor looks for — and a closed record stays closed: a recurrence is a new nonconformity, so the register keeps both.",
+      "states": [
+        "raised",
+        "investigating",
+        "action",
+        "verified",
+        "closed"
+      ],
+      "transitions": [
+        {
+          "from": "raised",
+          "to": "investigating"
+        },
+        {
+          "from": "investigating",
+          "to": "action"
+        },
+        {
+          "from": "action",
+          "to": "verified"
+        },
+        {
+          "from": "action",
+          "to": "investigating"
+        },
+        {
+          "from": "verified",
+          "to": "closed"
+        },
+        {
+          "from": "verified",
+          "to": "action"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
+      "evidence": "packages/contract/src/entities/compliance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMPLIANCE-WASTE_DISPOSAL_TRANSITIONS",
+      "entity": "compliance",
+      "name": "WASTE_DISPOSAL_TRANSITIONS",
+      "statement": "Arranged, collected by the licensed carrier, and confirmed when the carrier's signed manifest (the disposal certificate) comes back. The server also requires a collection date to enter `collected` and a manifest reference to enter `confirmed` — a disposal \"confirmed\" with no manifest is exactly the undocumented disposal this register exists to expose.",
+      "states": [
+        "pending_collection",
+        "collected",
+        "cancelled",
+        "confirmed"
+      ],
+      "transitions": [
+        {
+          "from": "pending_collection",
+          "to": "collected"
+        },
+        {
+          "from": "pending_collection",
+          "to": "cancelled"
+        },
+        {
+          "from": "collected",
+          "to": "confirmed"
+        },
+        {
+          "from": "confirmed",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "confirmed"
+      ],
+      "evidence": "packages/contract/src/entities/compliance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMPLIANCE-SAFETY_INCIDENT_TRANSITIONS",
+      "entity": "compliance",
+      "name": "SAFETY_INCIDENT_TRANSITIONS",
+      "statement": "Reported, investigated, corrective actions taken, closed. Actions that turn out not to address the cause return it to investigation. Closed is final: a recurrence is a new incident.",
+      "states": [
+        "reported",
+        "investigating",
+        "actions",
+        "closed"
+      ],
+      "transitions": [
+        {
+          "from": "reported",
+          "to": "investigating"
+        },
+        {
+          "from": "investigating",
+          "to": "actions"
+        },
+        {
+          "from": "actions",
+          "to": "closed"
+        },
+        {
+          "from": "actions",
+          "to": "investigating"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
+      "evidence": "packages/contract/src/entities/compliance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMPLIANCE-CALIBRATION_EQUIPMENT_TRANSITIONS",
+      "entity": "compliance",
+      "name": "CALIBRATION_EQUIPMENT_TRANSITIONS",
+      "statement": "Taken out of service and returned; retired for good.",
+      "states": [
+        "active",
+        "out_of_service",
+        "retired"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "out_of_service"
+        },
+        {
+          "from": "active",
+          "to": "retired"
+        },
+        {
+          "from": "out_of_service",
+          "to": "active"
+        },
+        {
+          "from": "out_of_service",
+          "to": "retired"
+        },
+        {
+          "from": "retired",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "retired"
+      ],
+      "evidence": "packages/contract/src/entities/compliance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-COMPLIANCE-CONTRACT_TRANSITIONS",
+      "entity": "compliance",
+      "name": "CONTRACT_TRANSITIONS",
+      "statement": "Drafted, signed (active), and ended — by running its term (expired) or by one side ending it early (terminated). Both ends are final: a renewal is a new contract, so the register keeps each term's value and dates. A draft that is never signed is deleted, not terminated.",
+      "states": [
+        "draft",
+        "active",
+        "expired",
+        "terminated"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "expired"
+        },
+        {
+          "from": "active",
+          "to": "terminated"
+        },
+        {
+          "from": "expired",
+          "to": null
+        },
+        {
+          "from": "terminated",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "expired",
+        "terminated"
+      ],
+      "evidence": "packages/contract/src/entities/compliance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-HR-TIMESHEET_TRANSITIONS",
+      "entity": "hr",
+      "name": "TIMESHEET_TRANSITIONS",
+      "statement": "Which status a timesheet may move to from each. The decided statuses keep the freedom HR has always had among themselves; the new rules are only that nothing moves *into* `open`, and `open` leaves only to `submitted`. Enforced server-side by the `timesheets` writer and by the clock routes.",
+      "states": [
+        "open",
+        "submitted",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "open",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": "submitted"
+        },
+        {
+          "from": "approved",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
+          "to": "submitted"
+        },
+        {
+          "from": "rejected",
+          "to": "approved"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/hr.ts"
+    },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
@@ -76,6 +422,30 @@
         "closed"
       ],
       "evidence": "packages/contract/src/entities/jobCard.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-REORDER-REORDER_RULE_TRANSITIONS",
+      "entity": "reorder",
+      "name": "REORDER_RULE_TRANSITIONS",
+      "statement": "Every allowed move. Anything absent is refused server-side (`writers.ts`); staying in the same status is not a transition and is always allowed.",
+      "states": [
+        "active",
+        "paused"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "paused"
+        },
+        {
+          "from": "paused",
+          "to": "active"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/reorder.ts"
     },
     {
       "id": "SM-APPOINTMENT-appointmentStatus",
@@ -205,11 +575,11 @@
       "evidence": "packages/contract/src/entities/hr.ts"
     },
     {
-      "id": "SM-HR-timesheetStatus",
+      "id": "SM-HR-hrTimesheetStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "hr",
-      "name": "timesheetStatus",
-      "statement": null,
+      "name": "hrTimesheetStatus",
+      "statement": "The statuses HR sets through the generic `timesheets` collection. `open` is not one of them: nothing enters it except a clock-in.",
       "states": [
         "submitted",
         "approved",
