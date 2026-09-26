@@ -39,7 +39,10 @@ const skippedReasons = {}
 for (const entry of entries) {
   if (entry.category === 'REDIRECT' || entry.category === 'DEPRECATED') continue
   if (!entry.route || !entry.title) continue
-  if (entry.status !== 'IMPLEMENTED') continue
+  /* The PLACEHOLDER flag, not `status`: `status` is a cumulative ladder, so
+   * `!== 'IMPLEMENTED'` skips every screen built better than the floor as
+   * well as the ones never built. */
+  if ((entry.flags ?? []).includes('PLACEHOLDER')) continue
   if (entry.route === '/splash') continue
   if (entry.shell === 'none' && entry.category !== 'REFERENCE_ONLY') continue
   if (redirects.has(entry.route)) continue
