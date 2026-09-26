@@ -65,9 +65,14 @@
  *    credit issue    invoice FOR UPDATE → credit_note FOR UPDATE → INV-CHAIN
  *                      (an onboarded org's notes are chained) → submissions
  *                      insert → chart_of_accounts → JE;
- *    queue apply     zatca_submissions FOR UPDATE → invoice | credit_note
- *                      FOR UPDATE → chart_of_accounts → JE (the clearance
- *                      posting). It never takes INV-CHAIN.
+ *    queue apply     zatca_submissions FOR UPDATE, then the document:
+ *                      invoice FOR UPDATE; or invoice → credit_note FOR
+ *                      UPDATE (the invoice first, as the issue and refund
+ *                      routes take them — a standard note's deferred effects
+ *                      move the invoice); or the debit_note alone (it never
+ *                      touches its invoice) → chart_of_accounts → JE. It
+ *                      never takes INV-CHAIN, and an issue only inserts a new
+ *                      submission row, so issue and apply cannot cycle.
  *    queue lease     the zatca_submissions row alone, released before the
  *                      network call — no lock is held across Fatoora.
  *  An issue inserts its submission row (a fresh key) and never locks an

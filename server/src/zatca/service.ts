@@ -32,6 +32,7 @@ import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyBaseLogger } from 'fastify'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { applyCreditNoteEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -572,9 +573,30 @@ export class ZatcaService {
         source: 'job',
       })
     } else {
+      /* Lock order, as every credit-note path takes it: the invoice first,
+       * then the note (`db/document-sequences.ts`). The note's invoice id is
+       * read unlocked — it never changes. */
+      const [ref] = await tx
+        .select({ invoiceId: creditNotes.invoiceId })
+        .from(creditNotes)
+        .where(eq(creditNotes.id, row.documentId))
+      if (!ref) return
+      const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, ref.invoiceId)).for('update')
       const [note] = await tx.select().from(creditNotes).where(eq(creditNotes.id, row.documentId)).for('update')
-      if (!note) return
+      if (!note || !invoice) return
       assertTransition('invoiceZatca', String(note.zatcaStatus), zatcaNext)
+      /* A standard note's effects wait for this moment: accepted, it now
+       * reduces the invoice and reverses the posting (idempotent — a note
+       * applied at issue is already posted and is skipped); rejected, it
+       * never does. Applied BEFORE the status moves: `credit_notes_issued_split`
+       * admits a 0/0 split only while the note is pending or rejected. */
+      if (accepted) {
+        await applyCreditNoteEffects(tx, { ...principal, branchId: invoice.branchId }, {
+          invoice,
+          note,
+          source: 'job',
+        })
+      }
       await tx
         .update(creditNotes)
         .set({
