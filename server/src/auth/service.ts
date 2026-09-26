@@ -58,7 +58,14 @@ import {
 import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
 
 export class AuthFailure extends Error {
-  readonly code: 'invalid_credentials' | 'account_disabled' | 'session_invalid' | 'reuse_detected'
+  readonly code:
+    | 'invalid_credentials'
+    | 'account_disabled'
+    | 'session_invalid'
+    | 'reuse_detected'
+    /* ── BLK-013 pack Q: platform administration ── */
+    | 'organization_suspended'
+    /* ── end pack Q ── */
   constructor(code: AuthFailure['code'], message: string) {
     super(message)
     this.name = 'AuthFailure'
@@ -438,6 +445,33 @@ function principalOf(user: AuthenticatedUser): Principal {
 }
 
 
+/* ── BLK-013 pack Q: platform administration ── */
+/** Refuses a session for a tenant the platform has suspended (or that no
+ *  longer exists). Called where a token is minted — `openSession` (login,
+ *  register, role switch) and `refresh` — so suspension stops every way back
+ *  in, not only the front door. Runs under the session principal: `p_self`
+ *  admits the user's own organization row and no other, so this cannot be
+ *  pointed at somebody else's tenant.
+ *
+ *  In `login` it runs only after the password verified and the throttle was
+ *  settled: the tenant's state is disclosed only to someone who proved the
+ *  credential, and a suspended tenant's users are not also rate-locked for
+ *  the attempts they make while it is suspended. */
+async function assertOrganizationActive(tx: Tx, orgId: string): Promise<void> {
+  const [org] = await tx
+    .select({ status: organizations.status, deletedAt: organizations.deletedAt })
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+    .limit(1)
+  if (!org || org.deletedAt || org.status !== 'active') {
+    throw new AuthFailure(
+      'organization_suspended',
+      'This organization is suspended. Contact the platform administrator.',
+    )
+  }
+}
+/* ── end pack Q ── */
+
 /** A URL-safe, unique-in-the-database slug for a newly registered tenant.
  *
  *  Derived from the organization's name, falling back to the local part of the
@@ -485,6 +519,9 @@ export function createAuthService(deps: AuthDeps) {
       branchId: user.branchId,
     })
     return withTenant(db, principal, async (tx) => {
+      /* ── BLK-013 pack Q ── */
+      await assertOrganizationActive(tx, user.orgId)
+      /* ── end pack Q ── */
       await createSession(tx, principal, {
         id: sessionId,
         familyId,
@@ -1426,6 +1463,10 @@ export function createAuthService(deps: AuthDeps) {
       const secretHash = hashSecret(claims.secret)
 
       const outcome = await withTenant(db, principal, async (tx) => {
+        /* ── BLK-013 pack Q: before `judge`, so a suspended tenant's refresh is
+         * the clear 401 and never read as token reuse. Nothing is written. ── */
+        await assertOrganizationActive(tx, user.orgId)
+        /* ── end pack Q ── */
         const session = await loadSession(tx, claims.sessionId)
         const verdict = judge(session, secretHash, new Date(), config.REFRESH_REUSE_GRACE_SECONDS)
 

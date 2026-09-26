@@ -138,6 +138,10 @@ describe('superadmin writes are audited under the target org', () => {
     expect(update?.branch_id).not.toBe(SEED.mainBranchId)
     /* And nothing about the neighbour's department landed in the home log. */
     expect(await mentionsIn(SEED.orgId, department._id)).toBe(0)
+    /* Nor in what the home tenant's own staff read: its owner's /audit-log. */
+    const homeLog = await inject('GET', '/audit-log?pageSize=200', await harness.token('owner'))
+    expect(homeLog.statusCode, homeLog.body).toBe(200)
+    expect(homeLog.body).not.toContain(department._id)
   })
 
   it('resolves the target org by lookup when the payload is a summary rather than a row', async () => {

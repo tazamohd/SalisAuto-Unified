@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 303,
-    "cases": 3104,
+    "suites": 331,
+    "cases": 3487,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
-      "FINANCIAL_INTEGRITY": 237,
-      "SECURITY": 248,
-      "UNIT_OR_API": 1879,
-      "CONTRACT": 204,
+      "FINANCIAL_INTEGRITY": 241,
+      "SECURITY": 253,
+      "UNIT_OR_API": 2241,
+      "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
   },
@@ -188,7 +188,7 @@
       "describes": [
         "Call Center (Golden Path 22)",
         "Call center lifecycle",
-        "Call centre — no telephony backend"
+        "Call centre — agent console without a telephony feed"
       ],
       "cases": [
         "Call Center (Golden Path 22)",
@@ -196,13 +196,15 @@
         "call center logs page loads",
         "Call center lifecycle",
         "call center → call logs",
-        "Call centre — no telephony backend",
-        "the console says plainly that it has no data source, rather than showing an invented queue"
+        "Call centre — agent console without a telephony feed",
+        "the console offers call logging honestly and invents no queue"
       ],
       "caseCount": 7,
       "touchesPaths": [
         "/call-center",
-        "/call-center/logs"
+        "/call-center/logs",
+        "/call-logs",
+        "/call-center/follow-ups"
       ],
       "touchesRoles": [
         "owner"
@@ -1870,6 +1872,57 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ACCOUNTS-PAYABLE-TEST-TSX",
+      "file": "app/tests/component/accounts-payable.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AccountsPayable — demo build",
+        "AccountsPayable — live build",
+        "agingBucket (screen) agrees with the contract apAgingBucket"
+      ],
+      "cases": [
+        "shows the empty state and the live-API note, with no GapCard and no invented figures",
+        "renders the rows, the server aging and the KPIs",
+        "posts a draft through the API",
+        "shows an approval_required refusal in the server's own words",
+        "disables Post above the reported ceiling, with the ceiling in its reason",
+        "records a payment with an idempotency key, defaulting to the balance",
+        "on every boundary"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-TEST-TSX",
+      "file": "app/tests/component/advanced-settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AdvancedSettings"
+      ],
+      "cases": [
+        "fixture: shows the honest gap — no invented hours, prefixes or Save",
+        "live, loading and error states",
+        "owner, empty: opening Saturday sends the whole week once, with no version",
+        "owner, populated: a display prefix is upper-cased and saved with the version",
+        "a server error on one weekday lands on that row",
+        "shows the VAT rate read-only, as deployment configuration",
+        "manager: locked to their branch, no org-only sections, can revert the override",
+        "manager: saving hours writes the branch override, never the org row",
+        "renders in Arabic"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-AI-ANALYTICS-TEST-TSX",
       "file": "app/tests/component/ai-analytics.test.tsx",
       "kind": "UNIT_OR_API",
@@ -1944,6 +1997,59 @@
       "caseCount": 2,
       "touchesPaths": [],
       "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CALL-CENTER-LOGS-TEST-TSX",
+      "file": "app/tests/component/call-center-logs.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CallCenterLogs"
+      ],
+      "cases": [
+        "demo build with no calls: the honest empty state, no invented rows",
+        "lists a logged call with its code, customer, agent and duration",
+        "sends search and filters to the server and goes back to page 1",
+        "offers only the legal status moves, and none from a resolved call",
+        "does not offer a logged call a follow-up it cannot set without a date",
+        "moves a status through the collection update",
+        "a view-only role sees statuses as badges, not selects",
+        "a manager in a live build may export",
+        "a failed read is an error state with a retry"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "callcenter",
+        "frontdesk",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CALL-CENTER-TEST-TSX",
+      "file": "app/tests/component/call-center.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CallCenter — demo build",
+        "CallCenter — live build"
+      ],
+      "cases": [
+        "renders the console with the form disabled and nothing invented",
+        "keeps the quick actions as real navigation",
+        "renders the server's follow-up queue with its overdue badge and counts",
+        "submits the facts of the call as ISO timestamps and nothing server-owned",
+        "shows a server field refusal inline, next to the field",
+        "resolves a follow-up through the collection update, claiming its version",
+        "an owner views the console read-only, and is told why",
+        "a failed queue read is an error state with a retry, never an invented queue"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "callcenter",
         "owner"
       ]
     },
@@ -2722,6 +2828,37 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
+      "file": "app/tests/component/organizations.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Organizations"
+      ],
+      "cases": [
+        "demo: shows the honest empty state and no invented organization",
+        "live ${role}: refused, and the API is never asked",
+        "live superadmin: lists the real tenants with status, plan change and counts",
+        "live superadmin: filtering by status asks the server with that filter",
+        "live superadmin: an empty directory says so",
+        "live superadmin: an error offers a retry",
+        "suspend: the reason is required, then the real endpoint is called with reason and version",
+        "suspend: a server refusal shows as an error toast in the user’s words",
+        "activate: a suspended tenant is activated through the real endpoint",
+        "detail: opening a row reads that tenant and shows its registration numbers",
+        "Arabic: the directory is translated"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [
+        "/platform/organizations"
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner",
+        "test"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
       "file": "app/tests/component/parts-catalog-seam.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2853,6 +2990,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-REFUND-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/refund-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RefundManagement — demo build",
+        "RefundManagement — live build"
+      ],
+      "cases": [
+        "shows the empty state and the live-API note, and no rows",
+        "renders the rows and the server summary",
+        "pays a refund with an idempotency key, defaulting to the refund balance",
+        "disables a refund above the ceiling the server reported, and says so",
+        "issues a draft through the API"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
       "file": "app/tests/component/retained-earnings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2896,6 +3055,95 @@
       "caseCount": 9,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
+      "file": "app/tests/component/settings.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Settings"
+      ],
+      "cases": [
+        "fixture: shows the honest gap — no invented phone, no Save",
+        "live, loading: says it is reading",
+        "live, error: offers a retry",
+        "live, 403: permission denied rather than an error",
+        "live, empty: says nothing is recorded and the first save sends no version",
+        "live, populated: renders the recorded values and saves only the change with its version",
+        "live, 409: says it reloaded and reads again",
+        "live, field error: lands inline on the control",
+        "manager: edits their own branch's override, showing what is inherited",
+        "a role without settings:e sees a read-only form",
+        "renders in Arabic"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-STAFF-PERFORMANCE-REVIEW-TEST-TSX",
+      "file": "app/tests/component/staff-performance-review.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the management list",
+        "rating and submitting",
+        "my reviews",
+        "in Arabic"
+      ],
+      "cases": [
+        "shows a dash, never a zero, for an unrated review",
+        "shows the loading state",
+        "shows an error with a Retry that re-reads",
+        "shows the empty state with no reviews",
+        "says whose job it is when no criteria are configured, and offers HR the form",
+        "keeps Submit disabled until every criterion is rated, and saves a draft",
+        "submits a fully rated draft through the action, not a PATCH",
+        "offers no Submit to a manager on someone else’s draft",
+        "hides the management list from a technician and shows only their own",
+        "acknowledges a submitted review with the optional comment",
+        "shows loading, error with Retry, and empty for my reviews",
+        "renders the Arabic title and criterion labels"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "hr",
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-STAFF-SCHEDULING-TEST-TSX",
+      "file": "app/tests/component/staff-scheduling.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the roster",
+        "actions follow the grant",
+        "in Arabic"
+      ],
+      "cases": [
+        "renders each shift with the server times, the overnight marker and its status",
+        "shows the loading state while the day is read",
+        "shows an error with a Retry that re-reads",
+        "shows the empty state for a day with no shifts",
+        "lets a manager publish a draft and publish the day",
+        "sends an overnight shift with its end past midnight",
+        "hides every write for a technician and says drafts are not shown",
+        "renders the Arabic title and states"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "manager",
+        "technician"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-STATES-TEST-TSX",
@@ -2947,6 +3195,34 @@
       "touchesPaths": [],
       "touchesRoles": [
         "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPER-ADMIN-TEST-TSX",
+      "file": "app/tests/component/super-admin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SuperAdmin"
+      ],
+      "cases": [
+        "demo: shows the honest empty state, no invented tenant, and asks nothing",
+        "live superadmin: loading first, then the real KPIs, tenants and platform activity",
+        "live superadmin: an error offers a retry that asks again",
+        "live superadmin: a server 403 renders the refusal, not an error",
+        "live superadmin: empty lists say so rather than showing invented rows",
+        "live ${role}: refused, and the API is never asked",
+        "Arabic: the console headings are translated"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/organizations"
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner",
+        "test",
         "manager"
       ]
     },
@@ -3041,6 +3317,41 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TAX-MANAGEMENT-INPUT-VAT-TEST-TSX",
+      "file": "app/tests/component/tax-management-input-vat.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TaxManagement — recorded input VAT"
+      ],
+      "cases": [
+        "shows the input VAT and the net payable the server computed"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-ATTENDANCE-TEST-TSX",
+      "file": "app/tests/component/technician-attendance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortalAttendance"
+      ],
+      "cases": [
+        "demo: no summary, no invented days, and says a live server is needed",
+        "live: shows the server's month, with late and overtime not configured"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
       "file": "app/tests/component/technician-leaderboards.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3124,6 +3435,41 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-PROFILE-TEST-TSX",
+      "file": "app/tests/component/technician-profile.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "demo: disables the form and says why, inventing no contact details",
+        "live: shows the real technician and saves only the changed whitelisted key",
+        "live: an unlinked account cannot edit"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-TIME-CLOCK-TEST-TSX",
+      "file": "app/tests/component/technician-time-clock.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "demo: offers no punch, says why, and invents no hours",
+        "live: shows the open shift and clocks out through the API",
+        "live: the hour tiles are the server's totals, not a sum of the rows",
+        "live: tells an unlinked technician so, with no punch button"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TOOLTIP-TEST-TSX",
       "file": "app/tests/component/Tooltip.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3165,6 +3511,79 @@
       "touchesRoles": [
         "hr",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-UX-STATES-LIVE-TEST-TSX",
+      "file": "app/tests/component/ux-states-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "live error states"
+      ],
+      "cases": [
+        "Users & Teams: a failed staff read retries rather than reading as an empty directory",
+        "Role Management: the staff counts fail as an alert with Retry, and the roles still render",
+        "Audit Log: a failed read is an error, not \"No audit entries\"",
+        "Insurance and Loan reports: a failed summary retries instead of showing the no-API card"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-UX-STATES-TEST-TSX",
+      "file": "app/tests/component/ux-states.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "error states — a failed read is an alert with a working Retry",
+        "empty states — a read that answered with nothing says so"
+      ],
+      "cases": [
+        "Welcome page: failed figures read \"—\" and retry",
+        "Vehicle History",
+        "Technician App Home: a failed read shows \"—\", never 0",
+        "Client Portal Dashboard",
+        "Dashboard Widgets: no widget list over a failed read",
+        "Global Search: a failed source is not \"no results\"",
+        "Global Search: a forbidden source is a permission fact, not an error",
+        "Invoice Create: the customer picker",
+        "Invoice Preview: the line items",
+        "Workshop Signature: the invoice",
+        "Workshop Delivery: the signature",
+        "Workshop Reports: technicians and jobs",
+        "Welcome page",
+        "Vehicle History",
+        "Appointment Calendar",
+        "Financial Reports",
+        "Operational Reports",
+        "Customer Portal booking: no bookable services",
+        "Workshop Reports: no technicians",
+        "Purchase-agent inventory",
+        "Technician parts lookup: a search with no match",
+        "Client service history",
+        "Technician Management",
+        "Task Management",
+        "Invoice Create: no customers yet",
+        "Invoice Preview: no line items",
+        "User Profile on a build with no account",
+        "Profile on a build with no account"
+      ],
+      "caseCount": 28,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician",
+        "customer",
+        "accountant",
+        "advisor",
+        "parts",
+        "procurement"
       ]
     },
     {
@@ -3990,7 +4409,7 @@
       "surface": "app",
       "describes": [
         "the honest fixture gap",
-        "GAP: HR feature-map screens with no backend collection"
+        "Staff Scheduling and Performance Review on the fixture build (BLK-013 pack U)"
       ],
       "cases": [
         "StaffDirectory names the employees collection and renders no table",
@@ -3998,8 +4417,8 @@
         "Timesheets names the timesheets collection",
         "LeaveRequests names the leaveRequests collection",
         "HRPayroll names all three source collections and still links onward",
-        "Staff-Scheduling declares its missing staffSchedules source",
-        "Staff-Performance-Review declares its missing performanceReviews source"
+        "Staff-Scheduling names the staffSchedules collection and shows no roster",
+        "Staff-Performance-Review names the performanceReviews collection and shows no rating"
       ],
       "caseCount": 7,
       "touchesPaths": [
@@ -5106,7 +5525,7 @@
       ],
       "cases": [
         "defines exactly 15 roles",
-        "defines exactly 32 modules",
+        "defines exactly 34 modules",
         "ROLES ids match the expected list",
         "PERMS keys match the expected module list",
         "every role has required metadata fields",
@@ -5513,6 +5932,29 @@
         "supplier",
         "customer"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-CALL-LOG-TRANSITIONS-TEST-TS",
+      "file": "app/tests/unit/call-log-transitions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "call-log transcription parity",
+        "rowStatusOptions",
+        "call-log formatting"
+      ],
+      "cases": [
+        "has the same lifecycle table as the contract",
+        "has the same enums as the contract",
+        "offers only the current status and its legal targets",
+        "drops follow_up_required from a row with no follow-up date, which the writer would 422",
+        "keeps it when the saved row already carries a date",
+        "formats a duration as m:ss, and an unknown one as a dash rather than 0:00",
+        "reads today's date from the local calendar, not UTC"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-UNIT-CONTRACT-PRIMITIVES-TEST-TS",
@@ -6045,10 +6487,11 @@
         "DEFAULT_ROLE and UNKNOWN_ROLE constants",
         "fieldRuleIsLive()",
         "canApprove edge cases",
-        "navFor unknown and edge roles"
+        "navFor unknown and edge roles",
+        "canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)"
       ],
       "cases": [
-        "is the documented 15 roles × 32 modules × 5 actions",
+        "is the documented 15 roles × 34 modules × 5 actions",
         "grants no action to a role the module never names",
         "denies an unknown module and an unknown role outright",
         "agrees with the matrix for all role × module × action combinations",
@@ -6059,6 +6502,9 @@
         "confines a self-scoped role to its portal, whatever the matrix grants it",
         "gates Productivity on hr, and keeps it shut to the roles without that grant",
         "gates Support Chat Dashboard on callcenter, and on nothing wider",
+        "gates the three clock screens on timeclock, and the two profiles on portaltech",
+        "gives technician punch rights on timeclock and still no hr at all",
+        "gates Staff Scheduling on technicians, and Staff Performance Review on dashboard",
         "leaves the ungated screens open to all 14 roles, and none of them is module-mapped",
         "opens an unmapped screen rather than closing it",
         "denies the operational screens to the roles the matrix excludes",
@@ -6109,9 +6555,11 @@
         "denies when the module itself has no approve action for that role",
         "gives an unknown role no sidebar items at all",
         "preserves group ordering from the source nav",
-        "never duplicates a nav item within a role"
+        "never duplicates a nav item within a role",
+        "gates Accounts Payable on accounting, and on nothing wider",
+        "gates Refund Management on invoices, and keeps the customer in its portal"
       ],
-      "caseCount": 62,
+      "caseCount": 67,
       "touchesPaths": [
         "/super-admin",
         "/roles-permissions",
@@ -6126,14 +6574,15 @@
         "technician",
         "hr",
         "callcenter",
-        "accountant",
         "advisor",
-        "test",
         "manager",
+        "accountant",
         "supplier",
+        "test",
         "procurement",
         "qc",
-        "frontdesk"
+        "frontdesk",
+        "parts"
       ]
     },
     {
@@ -6802,6 +7251,84 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
+      "file": "server/tests/call-logs.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "call logs · CRUD through the generic router",
+        "call logs · RBAC is the matrix, unchanged",
+        "call logs · validation names the field",
+        "call logs · links are same-org and their labels come from the row",
+        "call logs · the lifecycle",
+        "call logs · the tenant boundary",
+        "GET /call-center/follow-ups",
+        "call_logs · the CHECK constraints are the backstop"
+      ],
+      "cases": [
+        "creates a call with a CALL code, the principal as agent and a derived duration",
+        "has no duration when no end time was logged — unknown, not zero",
+        "reads a call by ULID and by code, and edits it under If-Match",
+        "keeps the facts of the call fixed after creation",
+        "soft-deletes, and the list no longer shows the call",
+        "searches phone, customer name and notes server-side",
+        "filters by status, direction and agent, and refuses an unknown filter",
+        "lists newest call first by default",
+        "exports CSV for a manager",
+        "owner and manager view and export but cannot record or edit a call",
+        "advisor and front desk view only",
+        "every role without callcenter:v is refused the log and the queue",
+        "refuses an end before the start",
+        "refuses an end before the start on an edit too",
+        "refuses a start more than five minutes in the future, and allows ordinary clock skew",
+        "refuses a follow-up with no due date, on create and on edit",
+        "refuses a vehicle, appointment or job card belonging to a different customer",
+        "refuses an unknown status or disposition as a bad request",
+        "fills every snapshot from the linked rows, never from the body",
+        "adopts the customer the linked records agree on",
+        "clears a snapshot when its link is set to null",
+        "refuses another organization's customer with 404, and writes nothing",
+        "refuses a soft-deleted link with 404",
+        "refuses an unknown vehicle id with 404",
+        "moves logged → follow_up_required → resolved and stamps the resolution",
+        "refuses to reopen a resolved call — resolved is final",
+        "refuses follow_up_required → logged",
+        "refuses an illegal bulk move with 422",
+        "a neighbour sees none of the primary org's calls, and gets 404 — not 403 — on their ids",
+        "a neighbour's own call gets its own CALL series and stays theirs",
+        "counts overdue and due-today, excludes future and resolved, and orders by due date",
+        "requires an explicit calendar date",
+        "serves rows in the list wire shape",
+        "accepts a well-formed row"
+      ],
+      "caseCount": 34,
+      "touchesPaths": [
+        "/call-logs",
+        "/customers",
+        "/vehicles",
+        "/appointments",
+        "/jobs",
+        "/call-logs/export",
+        "/call-logs/bulk-update",
+        "/call-center/follow-ups"
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "technician",
+        "qc",
+        "parts",
+        "accountant",
+        "hr",
+        "procurement",
+        "supplier",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
       "file": "server/tests/canned-jobs.test.ts",
       "kind": "UNIT_OR_API",
@@ -6955,6 +7482,36 @@
       "caseCount": 22,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
+      "file": "server/tests/credit-notes-list.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /credit-notes"
+      ],
+      "cases": [
+        "pages the whole scope, newest first by default",
+        "filters by status, searches, and sorts over a whitelist",
+        "reports a summary over the whole scope — the page and the filter do not move it",
+        "presents each row's standing: what this caller may do, as the action routes will judge it",
+        "flips refundWithinCeiling across the accountant's ceiling, where the refund route refuses",
+        "is gated on invoices:v — a technician is refused",
+        "gives a customer (invoices:v, self scope) an empty page and a zero summary",
+        "shows a neighbour organization none of this organization's credit notes"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/invoices",
+        "/credit-notes"
+      ],
+      "touchesRoles": [
+        "accountant",
+        "owner",
+        "technician",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
@@ -7566,6 +8123,32 @@
       "touchesRoles": [
         "owner",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
+      "file": "server/tests/estimate-invoice-stage.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "DEF-007: POST /estimates/:id/invoice runs checkInvoiceable when a job card is linked"
+      ],
+      "cases": [
+        "refuses an approved estimate against a job still at check-in, writing nothing",
+        "refuses every stage short of delivery",
+        "raises the invoice once the job has reached delivery, or is already invoiced",
+        "leaves POST /invoices refusing a pre-delivery job exactly as before (the shared helper)"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [
+        "/estimates",
+        "/api/v1/invoices"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner",
+        "accountant",
+        "qc"
       ]
     },
     {
@@ -8495,6 +9078,66 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS",
+      "file": "server/tests/org-settings.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "fresh org: not configured, never invented",
+        "validation names the field",
+        "org row: create, update, version rules, audit",
+        "who may write what (D1/D2)",
+        "effective resolution",
+        "reverting a branch override",
+        "cross-tenant isolation",
+        "database-level defence",
+        "concurrency"
+      ],
+      "cases": [
+        "every staff role reads effective settings as unset",
+        "customer and supplier logins are refused, anonymous is 401",
+        "the admin read is gated on settings:v",
+        "refuses ${name}",
+        "owner creates the org row with no version header (201, v1, audited)",
+        "updates with the right version (200, v2, audit carries before and after)",
+        "a stale version is 409, and so is no version on an existing row",
+        "null clears a field",
+        "roles without settings:e are refused on the org row",
+        "a manager may not change the org row",
+        "a manager may not send org-only fields to their branch",
+        "a manager may not touch another branch",
+        "a manager creates their own branch's override",
+        "the manager admin read sees the org row and their own override",
+        "the main branch sees its own phone and the org hours",
+        "the second branch sees the org phone",
+        "a branch-scoped role may not ask for another branch's view",
+        "an org-wide role may ask for any branch of its own org",
+        "needs the version, soft-deletes with an audit, and falls back to the org",
+        "a reverted branch can be overridden again",
+        "another org's owner sees none of this org's settings",
+        "another org cannot reach this org's branch — 404, never 403",
+        "a branch-scoped principal cannot update the org row even bypassing the route",
+        "a second live org row is refused by the partial unique index",
+        "org-only fields cannot land on a branch row",
+        "two racing first saves produce one row and one 409"
+      ],
+      "caseCount": 26,
+      "touchesPaths": [
+        "/org-settings/effective",
+        "/org-settings",
+        "/org-settings/org"
+      ],
+      "touchesRoles": [
+        "customer",
+        "supplier",
+        "owner",
+        "advisor",
+        "technician",
+        "accountant",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
       "file": "server/tests/organization-read.test.ts",
       "kind": "UNIT_OR_API",
@@ -8636,6 +9279,138 @@
       "touchesRoles": [
         "accountant",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS",
+      "file": "server/tests/performance-reviews.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the seeded criteria and reviews",
+        "creating a review",
+        "no self-review",
+        "a login linked after the draft was written",
+        "an HR officer who is the subject of a draft",
+        "a draft is its reviewer's own",
+        "the ratings CHECK",
+        "the lifecycle",
+        "acknowledging, and what the employee sees",
+        "who may read the management list",
+        "an organization with no criteria",
+        "tenant isolation"
+      ],
+      "cases": [
+        "serves the four demo criteria, org-wide",
+        "derives the average and never stores it",
+        "lets a manager draft one, recording them as the reviewer",
+        "lets HR draft one, with no ratings yet — and the average is null, not 0",
+        "refuses a second live review of the same person for the same period",
+        "refuses a period that ends before it starts, and an unknown or out-of-range rating",
+        "refuses a review of the employee linked to the caller",
+        "refuses linking an employee to a login of another organization",
+        "is a CHECK in the database, not only a rule in the API",
+        "is a colleague\\'s draft before the link, and invisible to its subject after it",
+        "refuses the subject\\'s edit in the writer too, when the copy is stale",
+        "refuses linking the employee to the reviewer of their open review",
+        "keeps the last known subject on an unlink, and leaves no link behind for later tests",
+        "may not link a record to their own login",
+        "is linked by another HR officer, and then cannot see the draft about them",
+        "may not unlink or re-link their own record",
+        "stays shut out of the draft after someone else unlinks them: read, patch, submit, relink",
+        "refuses another manager's edit and lets HR (performance:a) edit",
+        "refuses ${label} written directly",
+        "accepts integers from 1 to 5",
+        "refuses a status carried by a PATCH, naming the actions",
+        "refuses submission until every active criterion is rated",
+        "refuses submission by a manager who is not the reviewer, and lets HR submit on their behalf",
+        "answers a second submit with 409, and freezes the content",
+        "writes an audit row for the submission",
+        "never shows the employee a draft about them",
+        "hides the draft from its subject under RLS, so acknowledging it is a 404",
+        "refuses acknowledgement by anyone but the employee reviewed — the owner included",
+        "lets the employee acknowledge, with a comment, and audits it",
+        "treats acknowledged as final",
+        "refuses /mine to portal accounts",
+        "refuses accountant, superadmin and technician",
+        "cannot submit a review — nothing is provisioned for a new tenant",
+        "never shows another organization this org's reviews"
+      ],
+      "caseCount": 34,
+      "touchesPaths": [
+        "/mine",
+        "/performance/criteria",
+        "/performance-reviews",
+        "/performance-reviews/mine",
+        "/employees"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "hr",
+        "technician",
+        "customer",
+        "supplier",
+        "accountant",
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
+      "file": "server/tests/platform-admin.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "who may use /platform/*",
+        "an organization admin cannot see other organizations",
+        "the directory and detail, as the platform operator",
+        "the lifecycle",
+        "platform audit rows",
+        "no platform data leaks into tenant endpoints",
+        "suspension cuts the tenant off"
+      ],
+      "cases": [
+        "is exactly the superadmin role, derived from scope and module",
+        "refuses every other role with 403 on all five endpoints — owner and test included",
+        "refuses no token at all with 401",
+        "refuses the real switch-role test account, as itself and as owner, and it cannot become superadmin",
+        "gets 403 — the same answer as for its own id — on another org's detail",
+        "reads only its own organization through GET /organization",
+        "has no generic collection route to the organization directory",
+        "sees exactly its own organization row under RLS",
+        "lists every tenant with real counts, as numbers",
+        "filters by search term and by status",
+        "shows one tenant with counts, subscription requests and no user list",
+        "answers 404 for an unknown id and 400 for a malformed one",
+        "suspends once, then 409 on a repeat; activates once, then 409 on a repeat",
+        "refuses to suspend the platform operator's own organization with 422 on 'id'",
+        "refuses a stale version with 409 and changes nothing",
+        "requires a reason of at least 3 characters to suspend",
+        "refuses a tenant changing its own status in the database, even though p_self allows the UPDATE",
+        "refuses a status outside the closed set at the database",
+        "records every platform read and write under the platform actor, with no organization",
+        "serves them in the platform feed, newest first, with the actor and org named",
+        "shows the status history on the detail",
+        "keeps platform rows out of every tenant's /audit-log",
+        "shows a tenant principal zero NULL-org audit rows, and refuses it writing one",
+        "revokes sessions and refuses login and refresh until re-activated"
+      ],
+      "caseCount": 24,
+      "touchesPaths": [
+        "/platform/organizations",
+        "/platform/audit",
+        "/auth/login",
+        "/auth/switch-role",
+        "/organization",
+        "/organizations",
+        "/platform/organizations/not-an-id",
+        "/auth/refresh"
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner",
+        "test",
+        "accountant"
       ]
     },
     {
@@ -9050,6 +9825,55 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS",
+      "file": "server/tests/staff-scheduling.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the seeded roster",
+        "creating, editing and deleting a shift",
+        "branch scoping",
+        "overlap",
+        "validation",
+        "publishing",
+        "who may read and write",
+        "tenant isolation"
+      ],
+      "cases": [
+        "serves the demo shifts, formatted at the boundary",
+        "round-trips as the owner, and the branch comes from the employee",
+        "lets HR schedule too",
+        "lets a manager schedule their own branch, with the branch taken from the employee",
+        "refuses another branch's employee as though they did not exist",
+        "answers 404 to a manager editing another branch's shift",
+        "refuses an overlapping shift for the same employee on the same day, naming the clash",
+        "accepts shifts that only touch",
+        "catches an overnight shift running into the next morning",
+        "refuses moving a shift into an overlap",
+        "holds the rule across branches the writer cannot see: 409 from the exclusion constraint",
+        "refuses a shift that ends before it starts, or runs past 24 hours",
+        "refuses a branch in the body — the server owns it",
+        "refuses to schedule a terminated employee",
+        "derives publishedAt from the flag, ignores a posted one, and clears it on unpublish",
+        "refuses the roles the technicians module does not grant",
+        "lets a technician read the published roster only, and write nothing",
+        "never shows or lets another organization touch this org's shifts"
+      ],
+      "caseCount": 18,
+      "touchesPaths": [
+        "/staff-schedules"
+      ],
+      "touchesRoles": [
+        "owner",
+        "hr",
+        "manager",
+        "accountant",
+        "parts",
+        "customer",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS",
       "file": "server/tests/subscription.test.ts",
       "kind": "UNIT_OR_API",
@@ -9076,6 +9900,82 @@
         "owner",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
+      "file": "server/tests/supplier-bills.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /accounting/supplier-bills — a draft",
+        "PATCH /accounting/supplier-bills/:id — a draft only, version-checked",
+        "the generic router does not write supplier bills",
+        "RBAC",
+        "posting",
+        "POST /accounting/supplier-bills/:id/payments",
+        "POST /accounting/supplier-bills/:id/void",
+        "tenant isolation",
+        "GET /accounting/payables/summary",
+        "apAgingBucket / checkBillPayment"
+      ],
+      "cases": [
+        "creates BILL-YYYY-0001 as the accountant: draft, gross = net + VAT, audited",
+        "refuses a due date before the bill date (400, dueDate)",
+        "refuses VAT without the supplier's VAT number (400, supplierVatNumber)",
+        "refuses an unknown supplier (400, supplierId)",
+        "refuses another supplier's purchase order (422, purchaseOrderId)",
+        "refuses a purchase order nothing has been received against (422)",
+        "refuses a non-expense account (400) and accepts another expense account",
+        "is the duplicate-bill control: one live bill per supplier's number, case-insensitive; a void frees it",
+        "edits a draft, recomputing gross; a stale version is 409 version_conflict",
+        "refuses a status in the body (400): every move is an action",
+        "refuses to edit a posted bill (409)",
+        "registers no DELETE: 404, and the row survives",
+        "lists through the generic GET, searchable by the supplier number",
+        "gates reads on accounting:v",
+        "gates creation on accounting:c — neither the manager nor the owner records bills",
+        "refuses the recorder posting their own bill (segregation of duties, 403 forbidden)",
+        "refuses a colleague who edited the draft posting it: the last editor is barred",
+        "bars an earlier editor too, even after someone else edited last (the audit trail)",
+        "refuses posting above the accountant's ceiling (403 approval_required); the owner may",
+        "posts an unlinked bill: Dr 6000 net, Dr 1400 VAT / Cr 2000 gross — once",
+        "posts a PO-linked bill against the receipt accrual, never crediting 2000 twice",
+        "requires an Idempotency-Key, pays in part and in full, and replays without paying twice",
+        "refuses paying a draft (422 from the lifecycle)",
+        "holds the ceiling on the CUMULATIVE paid total, writing nothing above it",
+        "lets the owner settle a bill above the accountant's ceiling (payments:c + unlimited approvals)",
+        "refuses a role that moves cash but cannot see the books (frontdesk: payments:c, no accounting:v)",
+        "lists a bill\\'s payments",
+        "voids a draft with a reason and posts nothing",
+        "voids a posted bill with the exact mirror entry, returning every balance",
+        "refuses voiding a partially paid bill (422)",
+        "hides this organization's bills from a neighbour: list, detail and every action are 404",
+        "ages open bills into the five buckets, balance = gross − paid, excluding draft, void and paid",
+        "agrees with the contract apAgingBucket on every open bill",
+        "reports the caller's authority: the accountant's ceiling, the owner's unlimited",
+        "refuses a malformed asOf (400)",
+        "draws the bucket boundaries at 0, 30, 60 and 90 days past due",
+        "refuses a payment above the remaining balance, or of nothing"
+      ],
+      "caseCount": 37,
+      "touchesPaths": [
+        "/api/v1",
+        "/procurement/suppliers",
+        "/accounting/supplier-bills",
+        "/procurement/purchase-orders",
+        "/accounting/supplier-bills/bulk-delete",
+        "/accounting/payables/summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant",
+        "procurement",
+        "technician",
+        "advisor",
+        "manager",
+        "test",
+        "frontdesk"
       ]
     },
     {
@@ -9141,6 +10041,139 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS",
+      "file": "server/tests/technician-profile.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "technician profile · self-service",
+        "technician profile · isolation and refusal"
+      ],
+      "cases": [
+        "reads the linked technician, with no profile yet",
+        "saves the whitelisted fields and audits the save",
+        "refuses a body naming ${key}",
+        "leaves the roster row untouched",
+        "does not show one technician another's profile, at the route or the database",
+        "refuses a customer",
+        "tells an unlinked account it is unlinked"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/api/v1/technician-profile/me"
+      ],
+      "touchesRoles": [
+        "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-TIME-CLOCK-RULES-TEST-TS",
+      "file": "server/tests/time-clock-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "workedMinutes",
+        "isLate",
+        "overtimeMinutes",
+        "needsCorrection",
+        "calendar helpers",
+        "defaults"
+      ],
+      "cases": [
+        "floors partial minutes and subtracts an unpaid break",
+        "keeps a paid break in the worked time",
+        "never goes negative",
+        "is null when no shift start is configured",
+        "allows the grace period, inclusive",
+        "is null when no standard day is configured, never 0",
+        "counts only the minutes beyond the standard day",
+        "flags an open shift only once it is older than the maximum",
+        "finds the week start for a Sunday week and a Monday week",
+        "moves and counts days across a month end",
+        "rejects a non-date",
+        "tracks neither lateness nor overtime until configured, and breaks are unpaid"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS",
+      "file": "server/tests/time-clock.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "punches · the server clock is the only clock",
+        "punches · breaks and clock-out",
+        "scope · own, branch and tenant",
+        "RBAC refusal",
+        "corrections · a manager, with a reason",
+        "transitions · voided is final",
+        "summary · server-computed, local dates, rules only once configured",
+        "policy · a platform scope reads and writes only its own org"
+      ],
+      "cases": [
+        "refuses a client-supplied time outright",
+        "clocks in at the database now()",
+        "refuses a second clock-in while a shift is open",
+        "lets exactly one of two simultaneous clock-ins win",
+        "refuses a user with no technician record",
+        "reports the live shift on /current",
+        "refuses to end a break that was never started",
+        "starts a break once, then accrues it at clock-out",
+        "refuses a clock-out with no open shift",
+        "ends a break, accrues its minutes, then clocks out",
+        "audits every punch",
+        "shows a technician only their own entries",
+        "answers 404 for another technician's entry, never 403",
+        "refuses a technician the correction grant",
+        "shows a manager their branch's entries, and another branch's manager none",
+        "shows another organization nothing, and 404s its writes",
+        "refuses ${role} the entries list",
+        "refuses a technician the export",
+        "gates the policy on settings:e, not on timeclock",
+        "refuses an unknown time zone",
+        "requires a reason",
+        "recomputes, stamps, keeps the original and audits",
+        "refuses a clock-out at or before the clock-in",
+        "refuses times in the future",
+        "refuses a correction that overlaps another shift",
+        "refuses anyone correcting or voiding their own entry",
+        "voids a closed entry, then refuses to void or correct it again",
+        "requires a reason to void",
+        "files a shift on its local clock-in date, with late and overtime not tracked",
+        "computes late and overtime once the policy sets them",
+        "reports the org to a manager and only the caller to a technician",
+        "refuses a range longer than 62 days",
+        "defaults to the current policy week",
+        "never touches another tenant's policy"
+      ],
+      "caseCount": 34,
+      "touchesPaths": [
+        "/time-clock/clock-in",
+        "/time-clock/current",
+        "/time-clock/break/end",
+        "/time-clock/break/start",
+        "/time-clock/clock-out",
+        "/time-clock/entries",
+        "/time-clock/entries/export",
+        "/time-clock/policy",
+        "/time-clock/summary"
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager",
+        "owner",
+        "advisor",
+        "accountant",
+        "customer",
+        "supplier",
+        "hr",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
       "file": "server/tests/training-lms.test.ts",
       "kind": "UNIT_OR_API",
@@ -9197,7 +10230,8 @@
         "checkStageTransition · parity with JOB_STAGE_TRANSITIONS after the move onto the framework",
         "checkTransition · the generic collection writer guard",
         "checkTransition · the remaining lifecycles are wired to their writers (S3-T3)",
-        "JOB_STATUS_TRANSITIONS · the board status is a projection of the stage machine"
+        "JOB_STATUS_TRANSITIONS · the board status is a projection of the stage machine",
+        "organization · the platform-only lifecycle"
       ],
       "cases": [
         "covers every declared lifecycle",
@@ -9225,9 +10259,12 @@
         "guards the fleet contract inline on 'contractStatus', because the wrapper reads 'status'",
         "refuses a job card created past check-in, before any database read",
         "maps every stage onto a declared status",
-        "projects every stage edge onto a same-status move or a declared status edge"
+        "projects every stage edge onto a same-status move or a declared status edge",
+        "is reversible both ways as an action",
+        "refuses every move as an edit: nothing is editable, the platform action is the only way",
+        "fails closed on a status the table does not name"
       ],
-      "caseCount": 26,
+      "caseCount": 29,
       "touchesPaths": [],
       "touchesRoles": [
         "supplier"
@@ -9240,7 +10277,8 @@
       "surface": "server",
       "describes": [
         "GET /accounting/tax/return · the period is the tax point",
-        "GET /accounting/tax/return · rate and input VAT"
+        "GET /accounting/tax/return · rate and input VAT",
+        "input VAT from posted supplier bills"
       ],
       "cases": [
         "reports an invoice in the month it was issued, not the month it was created",
@@ -9249,14 +10287,18 @@
         "leaves a draft out even when it carries a back-dated tax point",
         "refuses a date that has the right shape but is not on the calendar",
         "echoes the contract rate the VAT was charged at, whatever the env says",
-        "reports input VAT as not recorded — null with a reason — and no net payable"
+        "reports input VAT as recorded from supplier bills, with a net payable",
+        "sums the VAT of posted bills dated in the period, and nothing else"
       ],
-      "caseCount": 7,
+      "caseCount": 8,
       "touchesPaths": [
-        "/api/v1/invoices"
+        "/api/v1/invoices",
+        "/procurement/suppliers",
+        "/accounting/supplier-bills"
       ],
       "touchesRoles": [
-        "accountant"
+        "accountant",
+        "owner"
       ]
     },
     {

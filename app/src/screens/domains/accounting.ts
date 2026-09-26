@@ -49,6 +49,9 @@ import { AccountingIntegration } from '../accounting/AccountingIntegration'
 import { WarrantyManagement } from '../accounting/WarrantyManagement'
 import { ContractManagement } from '../accounting/ContractManagement'
 import { AccountingConfig } from '../accounting/AccountingConfig'
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { RefundManagement } from '../accounting/RefundManagement'
+/* ── end pack S ── */
 
 export const SCREENS: DomainScreens = {
   InvoicePreview,
@@ -84,4 +87,10 @@ export const SCREENS: DomainScreens = {
   'Warranty-Management': WarrantyManagement,
   'Contract-Management': ContractManagement,
   'Accounting-Config': AccountingConfig,
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * Refund-Management was rendered by the feature kit (definitions.ts id 053,
+   * left in place — the domain component outranks it, as Accounts-Payable's
+   * already does). It now reads GET /credit-notes. */
+  'Refund-Management': RefundManagement,
+  /* ── end pack S ── */
 }

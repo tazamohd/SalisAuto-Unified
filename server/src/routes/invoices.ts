@@ -67,6 +67,10 @@ import { redact, requireApproval, requirePermission } from '../security/permissi
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { creditNoteStatus } from '@salis/contract'
+import { canApprove, ceilingHalalas, granted } from '../security/permissions'
+/* ── end pack S ── */
 
 const INVOICES = () => must('invoices')
 const LINES = () => must('invoiceLines')
@@ -211,16 +215,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
          * requiring one would be a different and larger change than this
          * finding asks for. That remaining gap is recorded rather than closed
          * quietly: see DF-002 in project-control/DOCUMENTATION_FINDINGS.json. */
-        if (input.jobCardId) {
-          const [job] = await tx
-            .select({ stage: jobCards.stage, status: jobCards.status })
-            .from(jobCards)
-            .where(and(eq(jobCards.id, input.jobCardId), isNull(jobCards.deletedAt)))
-            .limit(1)
-          if (!job) throw badRequest('That job card does not exist.', 'jobCardId')
-          const stageFailure = checkInvoiceable({ stage: job.stage as never, status: job.status })
-          if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
-        }
+        if (input.jobCardId) await assertJobInvoiceable(tx, input.jobCardId)
 
         const totals = computeInvoiceTotals(
           input.lines.map((line: (typeof input.lines)[number]) => ({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas })),
@@ -429,6 +424,16 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
             'status',
           )
         }
+
+        /* DEF-007 closes the bypass of DF-002. This route copies the
+         * estimate's `jobCardId` onto the invoice, so it is the same link
+         * `POST /invoices` makes — and it never ran `checkInvoiceable`, so an
+         * approved estimate turned into an invoice against a job still on the
+         * ramp. The same guard runs here now, through the one helper both
+         * routes share, before any insert: a refusal writes nothing and
+         * consumes no INV number. An estimate with no job card (a parts-only
+         * quote) is unaffected, exactly as on invoice create. */
+        if (estimate.jobCardId) await assertJobInvoiceable(tx, estimate.jobCardId)
 
         /* The route's own check, so the caller gets the existing invoice's code
          * rather than a bare unique-violation. The index behind it is what
@@ -1364,9 +1369,179 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       }
     })
   })
+
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+
+  /** `GET /credit-notes` — every credit note in the caller's scope, paged, for
+   *  the Refund Management screen. There was no list: a note could only be
+   *  reached through its invoice.
+   *
+   *  Not a generic collection, deliberately. The generic router would register
+   *  `GET /credit-notes/:id` beside the bespoke one above (a duplicate route),
+   *  and its presenter would be a second wire shape for the same document.
+   *  This list presents a SUMMARY of each note — no lines, no refunds, no ZATCA
+   *  block; `GET /credit-notes/:id` is the full document.
+   *
+   *  `summary` is computed in SQL over the caller's whole RLS scope, not the
+   *  page and not the filter, so the screen's KPIs do not change with a
+   *  search (§A10).
+   *
+   *  `standing` is the approvals.ts pattern: the caller's position on each
+   *  note's two actions, as the action routes will judge it. Issue is
+   *  ceiling-checked on the invoice's RUNNING credited total plus this note,
+   *  and refund on the invoice's running refunded total plus this note's
+   *  remaining refundable — the same sums `POST /credit-notes/:id/issue` and
+   *  `…/refund` check under the invoice lock. The figures come from one
+   *  grouped query over the page's invoices. The server remains the boundary:
+   *  both actions re-check everything under lock.
+   *
+   *  A customer holds `invoices:v` but credit notes carry `r_self` deny, so a
+   *  portal login gets an empty page and a zero summary, not an error. */
+  app.get('/credit-notes', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'v')
+    const query = parseCreditNoteListQuery(request.query)
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const conditions = [isNull(creditNotes.deletedAt)]
+      if (query.status) conditions.push(eq(creditNotes.status, query.status))
+      if (query.q) {
+        const like = `%${query.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+        conditions.push(
+          sql`(${creditNotes.code} ilike ${like} or ${creditNotes.invoiceCode} ilike ${like} or ${creditNotes.customerName} ilike ${like})`,
+        )
+      }
+      const where = and(...conditions)
+
+      const [totalRow] = await tx.select({ n: sql<number>`count(*)::int` }).from(creditNotes).where(where)
+      const total = Number(totalRow?.n ?? 0)
+
+      const column = {
+        code: creditNotes.code,
+        issuedAt: creditNotes.issuedAt,
+        totalHalalas: creditNotes.totalHalalas,
+        createdAt: creditNotes.createdAt,
+      }[query.sort.column]
+      const order = query.sort.dir === 'asc' ? sql`${column} asc nulls last` : sql`${column} desc nulls last`
+      const notes = await tx
+        .select()
+        .from(creditNotes)
+        .where(where)
+        .orderBy(order, creditNotes.id)
+        .limit(query.pageSize)
+        .offset((query.page - 1) * query.pageSize)
+
+      /* The running totals each note's standing is judged against, per
+       * invoice: credited (issued notes) and refunded (across all its notes). */
+      const invoiceIds = [...new Set(notes.map((note) => note.invoiceId))]
+      const running = new Map<string, { credited: number; refunded: number }>()
+      if (invoiceIds.length) {
+        const sums = (await tx.execute(sql`
+          select i.id as invoice_id,
+                 i.credited_halalas as credited,
+                 coalesce((select sum(r.amount_halalas)
+                             from credit_note_refunds r
+                            where r.invoice_id = i.id and r.deleted_at is null), 0)::bigint as refunded
+            from invoices i
+           where i.id in (${sql.join(invoiceIds.map((invoiceId) => sql`${invoiceId}`), sql`, `)})
+        `)) as unknown as { invoice_id: string; credited: string | number; refunded: string | number }[]
+        for (const row of sums) {
+          running.set(row.invoice_id, { credited: Number(row.credited), refunded: Number(row.refunded) })
+        }
+      }
+
+      const [summaryRow] = (await tx.execute(sql`
+        select count(*) filter (where status = 'draft')::int                                  as draft_count,
+               count(*) filter (where status = 'issued')::int                                 as issued_count,
+               count(*) filter (where status = 'cancelled')::int                              as cancelled_count,
+               coalesce(sum(refundable_halalas - refunded_halalas)
+                        filter (where status = 'issued'), 0)::bigint                          as refund_outstanding,
+               coalesce(sum(refunded_halalas), 0)::bigint                                     as refunded
+          from credit_notes
+         where deleted_at is null
+      `)) as unknown as {
+        draft_count: number
+        issued_count: number
+        cancelled_count: number
+        refund_outstanding: string | number
+        refunded: string | number
+      }[]
+
+      const role = principal.role
+      const ceiling = ceilingHalalas(role)
+      const mayEdit = granted('invoices', 'e', role)
+      const mayRefund = granted('payments', 'c', role) && mayEdit
+      return {
+        rows: notes.map((note) => {
+          const totals = running.get(note.invoiceId) ?? { credited: 0, refunded: 0 }
+          const balance = count(note.refundableHalalas) - count(note.refundedHalalas)
+          /* The exact sums the two action routes put to requireApproval. */
+          const issueWithinCeiling = canApprove(role, totals.credited + count(note.totalHalalas))
+          const refundWithinCeiling = canApprove(role, totals.refunded + balance)
+          return redact(principal, {
+            ...meta(note),
+            id: note.code,
+            code: note.code,
+            invoiceId: note.invoiceId,
+            invoiceCode: note.invoiceCode,
+            customerName: note.customerName,
+            status: note.status,
+            reasonCode: note.reasonCode,
+            reason: note.reason,
+            totalHalalas: count(note.totalHalalas),
+            amount: sarString(note.totalHalalas),
+            taxHalalas: count(note.taxHalalas),
+            refundableHalalas: count(note.refundableHalalas),
+            refundedHalalas: count(note.refundedHalalas),
+            refundBalanceHalalas: balance,
+            issuedAt: note.issuedAt ? new Date(note.issuedAt).toISOString() : null,
+            standing: {
+              ceilingHalalas: ceiling,
+              issueWithinCeiling,
+              refundWithinCeiling,
+              canIssue: note.status === 'draft' && mayEdit && issueWithinCeiling,
+              canCancel: note.status === 'draft' && mayEdit,
+              canRefund: note.status === 'issued' && mayRefund && refundWithinCeiling && balance > 0,
+            },
+          })
+        }),
+        page: {
+          page: query.page,
+          pageSize: query.pageSize,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
+        },
+        summary: {
+          draftCount: Number(summaryRow?.draft_count ?? 0),
+          issuedCount: Number(summaryRow?.issued_count ?? 0),
+          cancelledCount: Number(summaryRow?.cancelled_count ?? 0),
+          refundOutstandingHalalas: Number(summaryRow?.refund_outstanding ?? 0),
+          refundedHalalas: Number(summaryRow?.refunded ?? 0),
+        },
+      }
+    })
+  })
+  /* ── end pack S ── */
 }
 
 type InvoiceRow = typeof invoices.$inferSelect
+
+/** DF-002 / DEF-007: an invoice may only be raised against a job card that
+ *  has reached delivery (`checkInvoiceable`). Shared by `POST /invoices` and
+ *  `POST /estimates/:id/invoice` — the two routes that link an invoice to a
+ *  job — so neither can drift from the other. The card is read under the
+ *  caller's RLS context, so another tenant's (or a deleted) card is the same
+ *  400 as a card that never existed. */
+async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
+  const [job] = await tx
+    .select({ stage: jobCards.stage, status: jobCards.status })
+    .from(jobCards)
+    .where(and(eq(jobCards.id, jobCardId), isNull(jobCards.deletedAt)))
+    .limit(1)
+  if (!job) throw badRequest('That job card does not exist.', 'jobCardId')
+  const stageFailure = checkInvoiceable({ stage: job.stage as never, status: job.status })
+  if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
+}
 
 async function loadInvoice(
   tx: Tx,
@@ -1901,3 +2076,62 @@ function zatcaQr(
  *  estimate router numbers its own EST- series through the same sequence
  *  module, not through this function. */
 export { nextCode }
+
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+
+const CREDIT_NOTE_SORTS = ['code', 'issuedAt', 'totalHalalas', 'createdAt'] as const
+type CreditNoteSort = (typeof CREDIT_NOTE_SORTS)[number]
+
+/** `GET /credit-notes`' query: `page`, `pageSize` (≤ 200, the list ceiling
+ *  everywhere), `filter[status]` (a credit-note status, else 400 — a filter
+ *  that silently matches nothing reads as "no credit notes"), `q`, and
+ *  `sort=field[:asc|:desc]` over a fixed whitelist (default newest first).
+ *  Fastify leaves `filter[status]` as a flat key; a nested `filter.status` is
+ *  accepted too. */
+function parseCreditNoteListQuery(raw: unknown): {
+  page: number
+  pageSize: number
+  status?: string
+  q?: string
+  sort: { column: CreditNoteSort; dir: 'asc' | 'desc' }
+} {
+  const flat = (raw ?? {}) as Record<string, unknown>
+  const intOf = (value: unknown, name: string, fallback: number, max: number): number => {
+    if (value === undefined || value === '') return fallback
+    const n = Number(value)
+    if (!Number.isInteger(n) || n < 1 || n > max) {
+      throw badRequest(`"${name}" must be a whole number from 1 to ${max}.`, name)
+    }
+    return n
+  }
+  const page = intOf(flat.page, 'page', 1, 1_000_000)
+  const pageSize = intOf(flat.pageSize, 'pageSize', 25, 200)
+
+  const nested = (flat.filter ?? {}) as Record<string, unknown>
+  const statusRaw = flat['filter[status]'] ?? nested.status
+  let status: string | undefined
+  if (statusRaw !== undefined && statusRaw !== '') {
+    const parsed = creditNoteStatus.safeParse(statusRaw)
+    if (!parsed.success) {
+      throw badRequest(`"filter[status]" must be one of ${creditNoteStatus.options.join(', ')}.`, 'filter.status')
+    }
+    status = parsed.data
+  }
+
+  let q: string | undefined
+  if (flat.q !== undefined && flat.q !== '') {
+    if (typeof flat.q !== 'string' || flat.q.length > 100) throw badRequest('"q" must be at most 100 characters.', 'q')
+    q = flat.q.trim() || undefined
+  }
+
+  let sort: { column: CreditNoteSort; dir: 'asc' | 'desc' } = { column: 'createdAt', dir: 'desc' }
+  if (flat.sort !== undefined && flat.sort !== '') {
+    const [column, dir = 'asc'] = String(flat.sort).split(':')
+    if (!(CREDIT_NOTE_SORTS as readonly string[]).includes(column ?? '') || (dir !== 'asc' && dir !== 'desc')) {
+      throw badRequest(`"sort" must be one of ${CREDIT_NOTE_SORTS.join(', ')}, optionally with :asc or :desc.`, 'sort')
+    }
+    sort = { column: column as CreditNoteSort, dir }
+  }
+  return { page, pageSize, status, q, sort }
+}
+/* ── end pack S ── */

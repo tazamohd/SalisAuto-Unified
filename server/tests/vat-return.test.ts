@@ -21,7 +21,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { startHarness, type Harness } from './harness'
+import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
 
@@ -216,14 +216,134 @@ describe('GET /accounting/tax/return · rate and input VAT', () => {
     }
   })
 
-  it('reports input VAT as not recorded — null with a reason — and no net payable', async () => {
-    const ret = await taxReturn()
-    expect(ret.inputVatModelled).toBe(false)
-    expect(ret.inputVatStatus).toBe('not_recorded')
-    expect(ret.inputVatReason.length).toBeGreaterThan(0)
-    expect(ret.inputVatHalalas).toBeNull()
-    /* A net payable of output − 0 would overstate what is owed by every riyal
-     * of VAT paid on purchases; there is no honest figure without input VAT. */
-    expect(ret.netVatPayableHalalas).toBeNull()
+  /* BLK-013 pack S: input VAT is recorded now, on posted supplier bills. With
+   * none in the period it is a recorded zero — not null — and the net payable
+   * is computable. The caveat still names what contributes nothing. */
+  it('reports input VAT as recorded from supplier bills, with a net payable', async () => {
+    const ret = await taxReturn('?from=2024-01-01&to=2024-01-31')
+    expect(ret.inputVatModelled).toBe(true)
+    expect(ret.inputVatStatus).toBe('recorded')
+    expect(ret.inputVatReason).toMatch(/supplier bills/)
+    expect(ret.inputVatHalalas).toBe(0)
+    expect(ret.netVatPayableHalalas).toBe(ret.outputVatHalalas)
   })
 })
+
+/* ── BLK-013 pack S: accounts payable & refunds ──
+ *
+ * Input VAT from supplier bills, by the bill's own tax point (bill_date).
+ * May 2024 is used by this block alone. Only bills on the books count —
+ * posted, partially paid, paid — so a draft and a void bill dated in the
+ * period contribute nothing, nor does a bill dated outside it, nor a
+ * neighbouring organization's bill. */
+describe('input VAT from posted supplier bills', () => {
+  const VAT_NO = '300000000000003'
+  let n = 0
+
+  async function inject(method: 'GET' | 'POST', url: string, token: string, payload?: unknown) {
+    return harness.app.inject({
+      method,
+      url: `/api/v1${url}`,
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      payload: (payload ?? {}) as Record<string, unknown>,
+    })
+  }
+
+  async function supplier(token: string): Promise<string> {
+    const res = await inject('POST', '/procurement/suppliers', token, { name: `VAT Supplier ${++n}` })
+    expect(res.statusCode, res.body).toBe(201)
+    return (res.json() as { _id: string })._id
+  }
+
+  async function bill(token: string, supplierId: string, billDate: string, vatHalalas: number): Promise<string> {
+    const res = await inject('POST', '/accounting/supplier-bills', token, {
+      supplierId,
+      supplierBillNumber: `VAT-${++n}`,
+      billDate,
+      dueDate: billDate,
+      netHalalas: vatHalalas * 10,
+      vatHalalas,
+      supplierVatNumber: VAT_NO,
+    })
+    expect(res.statusCode, res.body).toBe(201)
+    return (res.json() as { _id: string })._id
+  }
+
+  async function postBill(token: string, id: string) {
+    const res = await inject('POST', `/accounting/supplier-bills/${id}/post`, token)
+    expect(res.statusCode, res.body).toBe(200)
+  }
+
+  it('sums the VAT of posted bills dated in the period, and nothing else', async () => {
+    const accountant = await harness.token('accountant')
+    const owner = await harness.token('owner')
+    const supplierId = await supplier(owner)
+
+    const counted = await bill(accountant, supplierId, '2024-05-10', 3_000)
+    await postBill(owner, counted)
+    /* A partially paid bill is still on the books. */
+    const partPaid = await bill(accountant, supplierId, '2024-05-31', 500)
+    await postBill(owner, partPaid)
+    const paid = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1/accounting/supplier-bills/${partPaid}/payments`,
+      headers: {
+        authorization: `Bearer ${accountant}`,
+        'content-type': 'application/json',
+        'idempotency-key': `vat-part-${crypto.randomUUID()}`,
+      },
+      payload: { method: 'Cash', amountHalalas: 100 },
+    })
+    expect(paid.statusCode, paid.body).toBe(201)
+    expect(paid.json()).toMatchObject({ bill: { status: 'partially_paid' } })
+    /* A draft and a void bill in the period. */
+    await bill(accountant, supplierId, '2024-05-12', 1_000)
+    const voided = await bill(accountant, supplierId, '2024-05-13', 2_000)
+    await postBill(owner, voided)
+    const v = await inject('POST', `/accounting/supplier-bills/${voided}/void`, owner, { reason: 'Issued in error' })
+    expect(v.statusCode, v.body).toBe(200)
+    /* A posted bill outside the period. */
+    const june = await bill(accountant, supplierId, '2024-06-01', 4_000)
+    await postBill(owner, june)
+    /* A neighbour's posted bill in the period. Written on the platform plane:
+     * the neighbour has no seeded chart of accounts, so it cannot post through
+     * the API, and the ledger is not what this asserts — the return's RLS is. */
+    const neighbourOwner = await harness.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`
+        insert into suppliers (id, org_id, branch_id, code, name)
+        values ('01JBBBBBBBBBBBBBBBBBBSUP01', ${SEED.otherOrgId}, ${SEED.otherBranchId}, 'SUP-N-0001', 'Neighbour Supplier')`)
+      await tx.execute(sql`
+        insert into supplier_bills (id, org_id, branch_id, code, supplier_id, supplier_name, supplier_vat_number,
+                                    supplier_bill_number, bill_date, due_date, status, net_halalas, vat_halalas,
+                                    gross_halalas, posted_at)
+        values ('01JBBBBBBBBBBBBBBBBBBBIL01', ${SEED.otherOrgId}, ${SEED.otherBranchId}, 'BILL-2024-0001',
+                '01JBBBBBBBBBBBBBBBBBBSUP01', 'Neighbour Supplier', ${VAT_NO}, 'N-1', '2024-05-15', '2024-05-15',
+                'posted', 90000, 9000, 99000, now())`)
+    })
+
+    const may = (await taxReturn('?from=2024-05-01&to=2024-05-31')) as TaxReturn & {
+      supplierBillCount: number
+      inputTaxablePurchasesHalalas: number
+      inputVatSource: string
+    }
+    expect(may.inputVatSource).toBe('supplier-bills-by-bill-date')
+    expect(may.supplierBillCount).toBe(2)
+    expect(may.inputVatHalalas).toBe(3_500)
+    expect(may.inputTaxablePurchasesHalalas).toBe(35_000)
+    expect(may.netVatPayableHalalas).toBe(may.outputVatHalalas - 3_500)
+
+    const juneReturn = await taxReturn('?from=2024-06-01&to=2024-06-30')
+    expect(juneReturn.inputVatHalalas).toBe(4_000)
+
+    /* The neighbour's own return sees only its own bill. */
+    const res = await harness.app.inject({
+      method: 'GET',
+      url: '/api/v1/accounting/tax/return?from=2024-05-01&to=2024-05-31',
+      ...auth(neighbourOwner),
+    })
+    expect(res.statusCode, res.body).toBe(200)
+    expect((res.json() as TaxReturn).inputVatHalalas).toBe(9_000)
+  })
+})
+/* ── end pack S ── */

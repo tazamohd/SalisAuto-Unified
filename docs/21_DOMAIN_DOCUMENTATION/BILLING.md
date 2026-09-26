@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 6 screens, 31 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 7 screens, 33 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -65,6 +65,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| POST | `/api/v1/accounting/supplier-bills/:id/payments` | payments:c | explicit | yes | 2 |
+| GET | `/api/v1/credit-notes` | invoices:v | explicit | — | 1 |
 | GET | `/api/v1/credit-notes/:id` | invoices:v | explicit | — | **0** |
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | **0** |
 | POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | **0** |
@@ -74,12 +76,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | **0** |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 18 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 18 |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 20 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 20 |
 | GET | `/api/v1/invoices/:id` | invoices:v | generated | — | **0** |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | **0** |
-| GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | **0** |
-| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | **0** |
+| GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 1 |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | **0** |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | **0** |
@@ -128,16 +130,17 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | yes | yes | — | — | verified | yes |
+| D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-InvoicePreview | `/invoice-preview` | app | yes | yes | — | — | verified | yes |
+| D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
 | D-Payments | `/payments` | app | yes | yes | yes | yes | verified | yes |
 | D-Receipts | `/receipts` | app | yes | yes | yes | yes | verified | yes |
+| F-053 | `/refund-management` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **23 of 31 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **21 of 33 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
@@ -146,7 +149,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/invoices.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/finance-reports.ts` |
+| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

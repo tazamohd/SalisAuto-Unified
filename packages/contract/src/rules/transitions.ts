@@ -14,11 +14,12 @@
  *   - money — estimate, invoice, requisition, purchase order, payroll run,
  *     insurance policy and claim, loan contract and repayment;
  *   - people — employment, timesheet, leave request, training course and
- *     enrolment;
+ *     enrolment, and time & attendance (the technician punch ledger);
  *   - supply — supplier, warehouse zone, warranty, and the parts network's
  *     member, request, quotation and order;
  *   - customers — vehicle, fleet contract (on `contractStatus`), CRM task, and
- *     the tenant's subscription request.
+ *     the tenant's subscription request;
+ *   - call center — the call log (logged → follow-up → resolved; pack R).
  *
  *  Four rules shape every table:
  *
@@ -97,7 +98,22 @@ import {
   LOAN_CONTRACT_STATUS_TRANSITIONS,
   LOAN_REPAYMENT_STATUS_TRANSITIONS,
 } from '../entities/loan'
+/* ── BLK-013 pack T: time & attendance ── */
+import { TIME_CLOCK_STATUS_TRANSITIONS } from '../entities/time-clock'
+/* ── end pack T ── */
 import type { RuleFailure } from './money'
+/* ── BLK-013 pack Q: platform administration ── */
+import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
+/* ── end pack Q ── */
+/* ── BLK-013 pack R: call center ── */
+import { CALL_LOG_STATUS_TRANSITIONS } from '../entities/call-log'
+/* ── end pack R ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { SUPPLIER_BILL_STATUS_TRANSITIONS } from '../entities/supplierBill'
+/* ── end pack S ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS } from '../entities/staff'
+/* ── end pack U ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -131,6 +147,21 @@ export type LifecycleKey =
   | 'subscriptionRequest'
   | 'fleetContract'
   | 'vehicle'
+  /* ── BLK-013 pack Q: platform administration ── */
+  | 'organization'
+  /* ── end pack Q ── */
+  /* ── BLK-013 pack R: call center ── */
+  | 'callLog'
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  | 'supplierBill'
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  | 'timeClockEntry'
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  | 'performanceReview'
+  /* ── end pack U ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -367,6 +398,70 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: [],
     editHint: 'The platform approves or rejects it.',
   },
+  /* ── BLK-013 pack Q: platform administration ── */
+  /* The tenant itself (`organizations.status`). No writer and no collection:
+   * the platform route (`server/src/routes/platform.ts`) is the only path that
+   * moves it, via `assertTransition('organization', …)` as an action, and
+   * 0036's trigger refuses the move outside the platform scope. Nothing is
+   * editable, so even a future generic edit path could not set it. */
+  organization: {
+    table: ORGANIZATION_STATUS_TRANSITIONS,
+    label: 'An organization',
+    field: 'status',
+    editable: [],
+    editHint: 'The platform suspends or activates it.',
+  },
+  /* ── end pack Q ── */
+
+  /* ── BLK-013 pack R: call center ── */
+  callLog: {
+    table: CALL_LOG_STATUS_TRANSITIONS,
+    label: 'A call log',
+    field: 'status',
+    /* Every state: no call-log move has a named action of its own, the same as
+     * `crmTask`. `logged` is listed but no edge enters it, and `resolved` has
+     * no way out, so the table alone refuses a reopened call (R1). */
+    editable: ['logged', 'follow_up_required', 'resolved'],
+  },
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBill: {
+    table: SUPPLIER_BILL_STATUS_TRANSITIONS,
+    label: 'A supplier bill',
+    field: 'status',
+    /* Every move is an action with a ledger consequence — post (ceiling and
+     * segregation of duties), pay (Idempotency-Key, cumulative ceiling), void
+     * (a reason, and the mirror entry) — so nothing is set by an edit. */
+    editable: [],
+    editHint: 'Post it, record a payment against it, or void it.',
+  },
+  /* ── end pack S ── */
+
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntry: {
+    table: TIME_CLOCK_STATUS_TRANSITIONS,
+    label: 'A time entry',
+    field: 'status',
+    /* Clock-out, break start/end and void are actions on
+     * `routes/time-clock.ts`. The one edit-shaped move is a manager correction
+     * that adds a clock-out to a live shift, which closes it. */
+    editable: ['closed'],
+    editHint: 'Clock in, clock out and breaks are punches; a manager voids an entry with a reason.',
+  },
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /* Both moves are actions: submit freezes the ratings (reviewer or HR), and
+   * acknowledge is the employee's alone. Nothing is set by an edit. Staff
+   * schedules carry a `published` flag, not a status, so they have no
+   * lifecycle here. */
+  performanceReview: {
+    table: PERFORMANCE_REVIEW_STATUS_TRANSITIONS,
+    label: 'A performance review',
+    field: 'status',
+    editable: [],
+    editHint: 'Submit it, or have the employee acknowledge it.',
+  },
+  /* ── end pack U ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

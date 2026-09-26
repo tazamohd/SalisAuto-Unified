@@ -92,8 +92,23 @@ import {
   type LifecycleKey,
 } from '@salis/contract/rules'
 import { ApiError } from '../src/http/errors'
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { SUPPLIER_BILL_STATUS_TRANSITIONS, supplierBillStatus } from '@salis/contract'
+/* ── end pack S ── */
 import { STATUS_FOR_STAGE } from '../src/routes/workshop'
+/* ── BLK-013 pack R: call center ── */
+import { CALL_LOG_STATUS_TRANSITIONS, callLogStatus } from '@salis/contract'
+/* ── end pack R ── */
 import { WRITERS } from '../src/writers'
+/* ── BLK-013 pack Q: platform administration ── */
+import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/contract'
+/* ── end pack Q ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
+/* ── end pack T ── */
+/* ── BLK-013 pack U ── */
+import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
+/* ── end pack U ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -257,6 +272,43 @@ const CASES: readonly {
     terminal: [],
   },
   { key: 'vehicle', table: VEHICLE_STATUS_TRANSITIONS, states: vehicleStatus.options, terminal: [] },
+  /* ── BLK-013 pack Q: platform administration. Not in WIRED below: there is
+   * no writer — `routes/platform.ts` moves it as an action, backed by 0036's
+   * trigger. ── */
+  {
+    key: 'organization',
+    table: ORGANIZATION_STATUS_TRANSITIONS,
+    states: organizationStatus.options,
+    terminal: [],
+  },
+  /* ── end pack Q ── */
+  /* ── BLK-013 pack R: call center ── */
+  { key: 'callLog', table: CALL_LOG_STATUS_TRANSITIONS, states: callLogStatus.options, terminal: ['resolved'] },
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  {
+    key: 'supplierBill',
+    table: SUPPLIER_BILL_STATUS_TRANSITIONS,
+    states: supplierBillStatus.options,
+    terminal: ['paid', 'void'],
+  },
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  {
+    key: 'timeClockEntry',
+    table: TIME_CLOCK_STATUS_TRANSITIONS,
+    states: timeClockStatus.options,
+    terminal: ['voided'],
+  },
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  {
+    key: 'performanceReview',
+    table: PERFORMANCE_REVIEW_STATUS_TRANSITIONS,
+    states: performanceReviewStatus.options,
+    terminal: ['acknowledged'],
+  },
+  /* ── end pack U ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -478,6 +530,18 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     partsNetworkQuotations: 'partsNetworkQuotation',
     partsNetworkOrders: 'partsNetworkOrder',
     declinedJobs: 'declinedJob',
+    /* ── BLK-013 pack R: call center ── */
+    callLogs: 'callLog',
+    /* ── end pack R ── */
+    /* ── BLK-013 pack S: accounts payable & refunds ── */
+    supplierBills: 'supplierBill',
+    /* ── end pack S ── */
+    /* ── BLK-013 pack T: time & attendance ── */
+    timeClockEntries: 'timeClockEntry',
+    /* ── end pack T ── */
+    /* ── BLK-013 pack U ── */
+    performanceReviews: 'performanceReview',
+    /* ── end pack U ── */
   }
   for (const [writer, lifecycle] of Object.entries(WIRED)) {
     it(`${writer} declares the ${lifecycle} lifecycle`, () => {
@@ -544,3 +608,27 @@ describe('JOB_STATUS_TRANSITIONS · the board status is a projection of the stag
     }
   })
 })
+
+/* ── BLK-013 pack Q: platform administration ── */
+describe('organization · the platform-only lifecycle', () => {
+  it('is reversible both ways as an action', () => {
+    expect(checkTransition('organization', 'active', 'suspended', { via: 'action' })).toBeNull()
+    expect(checkTransition('organization', 'suspended', 'active', { via: 'action' })).toBeNull()
+  })
+
+  it('refuses every move as an edit: nothing is editable, the platform action is the only way', () => {
+    expect(checkTransition('organization', 'active', 'suspended', { via: 'edit' })).toMatchObject({
+      code: 'rule_violated',
+      field: 'status',
+    })
+    expect(checkTransition('organization', 'suspended', 'active', { via: 'edit' })?.message).toContain(
+      'The platform suspends or activates it.',
+    )
+  })
+
+  it('fails closed on a status the table does not name', () => {
+    expect(checkTransition('organization', 'closed', 'active')).not.toBeNull()
+    expect(checkTransition('organization', 'active', 'closed')).not.toBeNull()
+  })
+})
+/* ── end pack Q ── */

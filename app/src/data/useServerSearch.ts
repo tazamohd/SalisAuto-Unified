@@ -41,5 +41,7 @@ export function useServerSearch<K extends CollectionKey>(
      *  the debounce, so "Searching…" shows from the first keystroke. */
     searching: result.isFetching || needle !== term.trim(),
     isError: result.isError,
+    error: result.error,
+    refetch: result.refetch,
   }
 }

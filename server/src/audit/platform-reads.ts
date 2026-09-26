@@ -26,8 +26,10 @@
  *  served unrecorded.
  *
  *  `/auth/*` (the actor's own session and profile) and `/public/*` are not
- *  tenant endpoints and are not recorded. Non-GET requests are writes, which
- *  `writeAudit` records under the target org itself (`target.ts`).
+ *  tenant endpoints and are not recorded; `/platform/*` writes its own
+ *  NULL-org platform rows (`platform.ts`) and is not recorded twice.
+ *  Non-GET requests are writes, which `writeAudit` records under the target
+ *  org itself (`target.ts`).
  */
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import type { Database } from '../db/client'
@@ -69,7 +71,8 @@ function isTenantRead(request: FastifyRequest, principal: Principal | undefined)
   if (request.method !== 'GET' && request.method !== 'HEAD') return false
   const url = request.routeOptions.url ?? ''
   if (!url.startsWith(API_PREFIX)) return false
-  return !url.startsWith(`${API_PREFIX}auth/`) && !url.startsWith(`${API_PREFIX}public/`)
+  /* `/platform/*` audits itself (pack Q, `platform.ts`: NULL-org rows). */
+  return !['auth/', 'public/', 'platform/'].some((prefix) => url.startsWith(`${API_PREFIX}${prefix}`))
 }
 
 function trailOf(request: FastifyRequest): PlatformReadTrail | undefined {

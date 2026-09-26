@@ -1,7 +1,7 @@
 import { KpiCard } from '@/components/ui/KpiCard'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Loading, ErrorState } from '@/components/ui/States'
+import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Money, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -70,6 +70,7 @@ export function PurchaseAgentInventory() {
         columns={columns}
         rows={parts}
         rowKey={(p) => p.sku}
+        empty={<EmptyState icon="Package" title={t('No parts in stock records')} description={t('Parts appear here once they are added to inventory.')} />}
         mobileCard={(p) => (
           <>
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />

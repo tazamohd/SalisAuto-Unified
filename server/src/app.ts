@@ -52,7 +52,23 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
+/* ── BLK-013 pack P: settings ── */
+import { registerOrgSettingsRoutes } from './routes/org-settings'
+/* ── end pack P ── */
+/* ── BLK-013 pack Q: platform administration ── */
+import { registerPlatformRoutes } from './routes/platform'
+/* ── end pack Q ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { registerPayablesRoutes } from './routes/payables'
+/* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { registerTimeClockRoutes } from './routes/time-clock'
+import { registerTechnicianProfileRoutes } from './routes/technician-profile'
+/* ── end pack T ── */
 import { bearerToken, createVerifier } from './security/principal'
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+/* ── end pack U ── */
 /* ── a6-defects/DEF-010 ── */
 import { registerPlatformReadAudit } from './audit/platform-reads'
 /* ── end ── */
@@ -64,6 +80,9 @@ import { messagingTransportFor, type MessagingTransport } from './integrations/m
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
+/* ── BLK-013 pack R: call center ── */
+import { registerCallCenterRoutes } from './routes/call-center'
+/* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
@@ -366,6 +385,61 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* ── BLK-013 pack U: staff scheduling & reviews ── */
+    /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
+     * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
+     * one employee's shifts never overlap, across branches the writer's own
+     * check cannot see. It is a clash with an existing row, so 409 like a
+     * unique violation, not a 500. */
+    if (driverCode === '23P01') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      reply.code(409)
+      return reply.send({
+        error: {
+          code: 'conflict',
+          message:
+            name === 'staff_schedules_no_overlap'
+              ? 'That shift overlaps another shift for the same employee.'
+              : 'That conflicts with an existing record.',
+          ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
+          requestId: request.id,
+        },
+      })
+    }
+    /* 23514 check_violation, for two named constraints only. Linking an employee to a
+     * login re-copies it onto their open reviews (the
+     * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
+     * is the reviewer of one of them, `performance_reviews_no_self_review`
+     * refuses the copy and with it the link. That is a rule the caller can act
+     * on, so 422 — every other CHECK falls through to the 500 it was before. */
+    if (driverCode === '23514') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      if (name === 'performance_reviews_no_self_review') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+      /* `employees_no_self_link` (drizzle/0040): the caller's own login is the
+       * old or the new value of the link. Someone else moves it. */
+      if (name === 'employees_no_self_link') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'You cannot link or unlink the employee record tied to your own login; another HR officer or the owner does that.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+    }
+    /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate
      * limiter's 429. Only 429 used to be honoured; everything else fell
@@ -454,7 +528,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
+      /* ── BLK-013 pack S: accounts payable & refunds ── */
+      registerPayablesRoutes(api, { db: deps.db })
+      /* ── end pack S ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      /* ── BLK-013 pack P: settings ── */
+      registerOrgSettingsRoutes(api, { db: deps.db })
+      /* ── end pack P ── */
+      /* ── BLK-013 pack Q: platform administration ── */
+      registerPlatformRoutes(api, { db: deps.db })
+      /* ── end pack Q ── */
+      /* ── BLK-013 pack R: call center ── */
+      registerCallCenterRoutes(api, { db: deps.db })
+      /* ── end pack R ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      registerTimeClockRoutes(api, { db: deps.db })
+      registerTechnicianProfileRoutes(api, { db: deps.db })
+      /* ── end pack T ── */
+      /* ── BLK-013 pack U: staff scheduling & reviews ── */
+      registerPerformanceReviewRoutes(api, { db: deps.db })
+      /* ── end pack U ── */
     },
     { prefix: '/api/v1' },
   )
