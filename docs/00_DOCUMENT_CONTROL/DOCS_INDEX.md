@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-26 · 523 documents, 161 in the numbered architecture
+**Sources as of:** 2026-09-26 · 535 documents, 173 in the numbered architecture
 
 ## Start here
 
@@ -22,7 +22,7 @@ An executive or an agent should be able to understand the state of this project 
 | [Business capability map](../07_BUSINESS_ANALYSIS/BUSINESS_CAPABILITY_MAP.md) | What the product does, by capability |
 | [Master architecture](../14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md) | How it is built, current versus target |
 | [Requirements traceability](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md) | Objective → capability → API → test, and where the chain breaks |
-| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 690-endpoint surface and its cross-cutting contract |
+| [API overview](../17_API_INTEGRATION/API_OVERVIEW.md) | The 774-endpoint surface and its cross-cutting contract |
 | [RBAC matrix](../19_SECURITY/RBAC_MATRIX.md) | Who may do what, and the six-letter grant alphabet |
 | [Production readiness](../30_RELEASE_CERTIFICATION/PRODUCTION_READINESS.md) | What still blocks a release |
 
@@ -33,7 +33,7 @@ An executive or an agent should be able to understand the state of this project 
 | `00_DOCUMENT_CONTROL/` | The index, the registry, the standards and the traceability model. Start here. | 13 |
 | `01_EXECUTIVE_STRATEGY/` | Why SALIS AUTO exists, what it is for, and what success is. | 2 |
 | `02_MARKET_BUSINESS_RESEARCH/` | Market, segments, personas and competitors — with claims marked by evidence level. | 1 |
-| `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 3 |
+| `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 4 |
 | `04_PROJECT_MANAGEMENT/` | The live control centre: dashboard, plan, risks, blockers, decisions. | 2 |
 | `05_PLANNING/` | Roadmap, work breakdown, milestones, dependencies, release plan. | 1 |
 | `06_AGILE_DELIVERY/` | Epics, features, stories, acceptance criteria, definition of done. | 1 |
@@ -47,11 +47,11 @@ An executive or an agent should be able to understand the state of this project 
 | `14_SOLUTION_ARCHITECTURE/` | Master architecture, principles, constraints, risks — current versus target. | 2 |
 | `15_C4_ARCHITECTURE_DIAGRAMS/` | Context, container and component views, and dynamic views. | 2 |
 | `16_SYSTEM_DESIGN/` | High- and low-level design of each cross-cutting mechanism. | 5 |
-| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 29 |
+| `17_API_INTEGRATION/` | The API surface, per domain, generated from the routers. | 32 |
 | `18_DATABASE/` | Physical model, migrations, RLS, backup, retention. | 2 |
-| `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 4 |
+| `19_SECURITY/` | Authentication, authorization, isolation, audit, threat model. | 5 |
 | `20_UI_UX_EXPERIENCE/` | Information architecture, screen registry, states, accessibility, Arabic and RTL. | 2 |
-| `21_DOMAIN_DOCUMENTATION/` | One document per business domain, to a single standard. | 20 |
+| `21_DOMAIN_DOCUMENTATION/` | One document per business domain, to a single standard. | 21 |
 | `22_PORTALS_CHANNELS/` | Customer, technician, supplier, procurement, kiosk, call centre, website, mobile. | 1 |
 | `23_BUSINESS_OPERATIONS/` | Operating model, SOPs, support and escalation. | 1 |
 | `24_COMMERCIAL_FINANCIAL/` | Pricing, revenue and cost model — projections labelled as projections. | 1 |
@@ -59,9 +59,9 @@ An executive or an agent should be able to understand the state of this project 
 | `26_LEGAL_COMPLIANCE/` | ZATCA, VAT, privacy, retention — system requirements, not legal advice. | 1 |
 | `27_TESTING_VALIDATION/` | Strategy, catalogue, coverage and the requirement-to-test trace. | 2 |
 | `28_ITIL_SERVICE_MANAGEMENT/` | Service catalogue, SLAs, incident, problem, change, release. | 3 |
-| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 4 |
+| `29_OPERATIONS_DEVOPS/` | Environments, deployment, observability, backup, runbooks. | 6 |
 | `30_RELEASE_CERTIFICATION/` | Release plan, readiness, known limitations, certification against evidence. | 5 |
-| `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 1 |
+| `31_ARCHITECTURE_DECISIONS/` | ADRs for the decisions the code actually reflects. | 5 |
 | `32_METRICS_KPI_REPORTING/` | What is measured, where the number comes from, and what it is for. | 1 |
 | `33_MASTER_DIAGRAM_LIBRARY/` | Every diagram, in version-controlled source form. | 16 |
 | `99_ARCHIVE/` | Superseded material, retained for history. Never current truth. | 14 |
@@ -98,13 +98,13 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 
 | Registry | Holds | Generated from |
 | --- | --- | --- |
-| `project-control/ENTITY_REGISTRY.json` | 121 tables with every column | `server/src/db/schema.ts` |
-| `project-control/RELATIONSHIP_REGISTRY.json` | 316 relationships, declared versus inferred | `server/src/db/schema.ts` |
-| `project-control/API_REGISTRY.json` | 690 endpoints with guards and scopes | the route files |
-| `project-control/PERMISSION_REGISTRY.json` | 495 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
-| `project-control/BUSINESS_RULES.json` | 30 rules, each naming its function | `packages/contract/src/rules/*.ts` |
-| `project-control/STATE_MACHINE_REGISTRY.json` | 50 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 327 suites, 3201 cases | the spec files |
+| `project-control/ENTITY_REGISTRY.json` | 136 tables with every column | `server/src/db/schema.ts` |
+| `project-control/RELATIONSHIP_REGISTRY.json` | 364 relationships, declared versus inferred | `server/src/db/schema.ts` |
+| `project-control/API_REGISTRY.json` | 774 endpoints with guards and scopes | the route files |
+| `project-control/PERMISSION_REGISTRY.json` | 540 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
+| `project-control/BUSINESS_RULES.json` | 52 rules, each naming its function | `packages/contract/src/rules/*.ts` |
+| `project-control/STATE_MACHINE_REGISTRY.json` | 57 lifecycles | `packages/contract/src/entities/*.ts` |
+| `project-control/TEST_REGISTRY.json` | 389 suites, 3957 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 435 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

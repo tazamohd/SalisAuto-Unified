@@ -3,7 +3,7 @@
  *
  *  `Referral-Program` was a declarative feature page whose four tiles were
  *  literal zeros ("Converted", "Pending Reward", "Rewards Paid SAR 0.00") over
- *  nothing. Two tables now back it (`drizzle/0031_crm_loyalty.sql`):
+ *  nothing. Two tables now back it (`drizzle/0043_crm_loyalty.sql`):
  *
  *    referral_codes   one live code per customer, unique per org
  *    referrals        who referred whom, through which code, and — once

@@ -20,7 +20,7 @@
  *  on), which leaves out:
  *    - the platform operator (`superadmin`), whose `platform` scope would
  *      otherwise read every tenant's drills; `r_not_platform` in
- *      `drizzle/0032` refuses that scope at the database as well, so the rule
+ *      `drizzle/0044` refuses that scope at the database as well, so the rule
  *      does not rest on this check alone;
  *    - the all-access `test` account, which holds every module but is not
  *      the business's owner;

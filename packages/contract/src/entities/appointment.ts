@@ -7,6 +7,29 @@ import { appRow } from './common'
 export const appointmentStatus = z.enum(['confirmed', 'awaiting', 'no-show', 'cancelled', 'completed'])
 export type AppointmentStatus = z.infer<typeof appointmentStatus>
 
+/** The appointment lifecycle (enforced by `checkTransition('appointment', …)`
+ *  in `rules/transitions.ts`).
+ *
+ *  A booking is `awaiting` or `confirmed` while it is open, and the two may
+ *  swap freely. It ends one of three ways, each final:
+ *
+ *   - `completed` — the booking was kept. Only `POST /appointments/:id/job-card`
+ *     enters it, from either open state, because a kept booking is one with a
+ *     job card behind it; a PATCH cannot set it (it is left out of the edit
+ *     whitelist), so a booking is never closed with no work recorded;
+ *   - `cancelled` and `no-show` — the booking was not kept; set by an edit.
+ *
+ *  Nothing leaves a final state: a customer who rebooks gets a new
+ *  appointment, so the history of the missed one survives. Creation is not a
+ *  transition; a new booking starts where its create body says. */
+export const APPOINTMENT_STATUS_TRANSITIONS: Readonly<Record<AppointmentStatus, readonly AppointmentStatus[]>> = {
+  awaiting: ['confirmed', 'cancelled', 'no-show', 'completed'],
+  confirmed: ['awaiting', 'cancelled', 'no-show', 'completed'],
+  completed: [],
+  cancelled: [],
+  'no-show': [],
+}
+
 /** `"9:00 AM"` — the wall-clock label the design shows. Stored alongside the
  *  machine value so the render is exact and the arithmetic is still possible. */
 export const timeLabel = z

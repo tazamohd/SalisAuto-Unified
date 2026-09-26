@@ -1,7 +1,8 @@
 /** BLK-013 wave 2, pack AH2 — the admin remainder, on the real database.
  *
- *  Six screens: Templates, Document Management, Franchise Management,
- *  Globalization Layer, Tools and Sales Guide. For each: the happy path,
+ *  Five screens with a backend of their own — Templates, Document Management,
+ *  Franchise Management, Tools and Sales Guide (the Globalization Layer reads
+ *  org_settings and owns no table). For each: the happy path,
  *  validation 400s, an RBAC refusal for a role without the module, a
  *  cross-tenant read answered 404 (never 403), branch narrowing where the row
  *  is branch-owned, and every invariant the migration adds — including the
@@ -469,6 +470,37 @@ describe('Franchise Management (franchise_units + royalty from real invoices)', 
     expect(july.units.find((u) => u.code === unitCode)!.revenueHalalas).toBe(10_000)
   })
 
+  it('takes the time zone from the org_settings org row, and Asia/Riyadh when it is unset', async () => {
+    const owner = await tokenFor('owner')
+    /* 20:30 UTC on 30 June: 23:30 in Riyadh (June), 00:30 in Dubai (July). */
+    await insertInvoice({ branchId: SEED.secondBranchId, status: 'issued', subtotal: 5_000, issuedAt: '2026-06-30T20:30:00Z' })
+    const revenue = async (from: string, to: string) =>
+      ((await call('GET', `/franchise/royalty-summary?from=${from}&to=${to}`, owner)).json() as RoyaltyBody).units.find(
+        (u) => u.code === unitCode,
+      )!.revenueHalalas
+
+    /* No org_settings row yet: the documented fallback. */
+    expect(await revenue('2026-06-01', '2026-06-30')).toBe(138_333)
+
+    /* Advanced Settings' own write is the one place the locale changes. */
+    const saved = await call('PATCH', '/org-settings/org', owner, { timezone: 'Asia/Dubai' })
+    expect(saved.statusCode, saved.body).toBe(201)
+    const summary = (await call('GET', '/franchise/royalty-summary?from=2026-07-01&to=2026-07-31', owner)).json() as RoyaltyBody
+    expect(summary.timezone).toBe('Asia/Dubai')
+    expect(await revenue('2026-06-01', '2026-06-30')).toBe(133_333)
+    expect(await revenue('2026-07-01', '2026-07-31')).toBe(15_000)
+
+    /* Put the org back to "not configured" for the suites after this one. */
+    const version = String((saved.json() as { _version: number })._version)
+    const reset = await harness.app.inject({
+      method: 'PATCH',
+      url: '/api/v1/org-settings/org',
+      headers: { authorization: `Bearer ${owner}`, 'if-match-version': version },
+      payload: { timezone: null },
+    })
+    expect(reset.statusCode, reset.body).toBe(200)
+  })
+
   it('names a prospect’s royalty as absent rather than zero', async () => {
     const owner = await tokenFor('owner')
     const created = await call('POST', '/franchise/units', owner, {
@@ -519,61 +551,6 @@ describe('Franchise Management (franchise_units + royalty from real invoices)', 
       values (${ulid()}, ${SEED.otherOrgId}, ${SEED.otherBranchId}, 'FRN-RAW', 'raw', '2026-01-01', 20000)
     `)
     expect(code).toBe('23514')
-  })
-})
-
-/* =================================================== Globalization Layer */
-
-describe('Globalization Layer (organizations locale columns)', () => {
-  it('reads the organization’s real defaults, with currency fixed at SAR', async () => {
-    const owner = await tokenFor('owner', { orgId: SEED.otherOrgId })
-    const response = await call('GET', '/organization/locale', owner)
-    expect(response.statusCode, response.body).toBe(200)
-    expect(response.json()).toEqual({
-      defaultLanguage: 'ar',
-      timezone: 'Asia/Riyadh',
-      calendar: 'gregorian',
-      numberFormat: 'latn',
-      currency: 'SAR',
-      currencyConfigurable: false,
-    })
-  })
-
-  it('updates the settings, validates the zone, and refuses a currency', async () => {
-    const owner = await tokenFor('owner')
-    const updated = await call('PATCH', '/organization/locale', owner, { calendar: 'both', numberFormat: 'arab' })
-    expect(updated.statusCode, updated.body).toBe(200)
-    expect(updated.json().calendar).toBe('both')
-
-    expect((await call('PATCH', '/organization/locale', owner, { timezone: 'Mars/Olympus_Mons' })).statusCode).toBe(400)
-    expect((await call('PATCH', '/organization/locale', owner, { currency: 'USD' })).statusCode).toBe(400)
-    expect((await call('PATCH', '/organization/locale', owner, { calendar: 'lunar' })).statusCode).toBe(400)
-    expect((await call('PATCH', '/organization/locale', owner, {})).statusCode).toBe(400)
-
-    /* Another tenant's settings are untouched. */
-    const foreign = await tokenFor('owner', { orgId: SEED.otherOrgId })
-    expect((await call('GET', '/organization/locale', foreign)).json().calendar).toBe('gregorian')
-
-    /* And the write is audited. */
-    const [row] = (await asPlatform((tx) =>
-      tx.execute(sql`select count(*)::int as n from audit_log where entity = 'organization_locale' and org_id = ${SEED.orgId}`),
-    )) as unknown as { n: number }[]
-    expect(row!.n).toBeGreaterThan(0)
-
-    await call('PATCH', '/organization/locale', owner, { calendar: 'gregorian', numberFormat: 'latn' })
-  })
-
-  it('is gated on settings: an advisor may not read, a manager may edit', async () => {
-    expect((await call('GET', '/organization/locale', await tokenFor('advisor'))).statusCode).toBe(403)
-    expect((await call('PATCH', '/organization/locale', await tokenFor('accountant'), { calendar: 'hijri' })).statusCode).toBe(403)
-    const manager = await tokenFor('manager')
-    const response = await call('PATCH', '/organization/locale', manager, { timezone: 'Asia/Dubai' })
-    expect(response.statusCode, response.body).toBe(200)
-    await call('PATCH', '/organization/locale', manager, { timezone: 'Asia/Riyadh' })
-  })
-
-  it('refuses an unknown calendar at the database', async () => {
-    expect(await rejectionOf(sql`update organizations set calendar = 'lunar' where id = ${SEED.orgId}`)).toBe('23514')
   })
 })
 

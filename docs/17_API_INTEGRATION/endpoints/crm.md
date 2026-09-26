@@ -64,8 +64,8 @@
 | GET | `/api/v1/crm/segments/:id` | crm:v | token | `segments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/segments/:id/history` | crm:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/crm/segments/export` | crm:x | token | `segments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/crm/tasks` | crm:v | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/crm/tasks` | crm:c | token | `crmTasks` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/crm/tasks` | crm:v | token | `crmTasks` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/crm/tasks` | crm:c | token | `crmTasks` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/crm/tasks/:id` | crm:d | token | `crmTasks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/crm/tasks/:id` | crm:v | token | `crmTasks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/crm/tasks/:id` | crm:e | token | `crmTasks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

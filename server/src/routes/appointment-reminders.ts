@@ -5,7 +5,7 @@
  *  `Appointment-Reminders` was a declarative feature page with literal-zero
  *  tiles — including "Sent Today · Delivered" and a "No-Show Rate", neither of
  *  which anything here could ever measure. `appointment_reminders`
- *  (`drizzle/0031_crm_loyalty.sql`) now records each reminder against a row in
+ *  (`drizzle/0043_crm_loyalty.sql`) now records each reminder against a row in
  *  `appointments`, the table the booking and schedule screens already use.
  *
  *  **A reminder is sent when staff send it.** There is no scheduler in this

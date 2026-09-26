@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
-import { RepositoryError, useCollection, useCreate, type RowOf } from '@/data/useCollection'
+import { RepositoryError, useCollection, useCreate, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { NoWritesNotice, asPatch } from './writes'
@@ -51,7 +51,14 @@ export function CustomerFeedback() {
   const [params] = useSearchParams()
   const jobRef = params.get('job') ?? ''
 
-  const jobs = useCollection('jobs')
+  /* `?job=` names one job card, so it is fetched by that id (the server
+   * resolves the code) — not found in page 1 of the job list, where a job
+   * past row 25 vanished on reload (DEF-002). Without it, the design's own
+   * fallback stands: the first finished job on page 1, else the first job.
+   * Both reads share the `['jobs']` page-1 cache entry. */
+  const record = useRecord('jobs', jobRef || null)
+  const list = useCollection('jobs', undefined, { enabled: !jobRef })
+  const jobs = jobRef ? record : list
   const submit = useCreate('feedback')
 
   const [rating, setRating] = useState(0)
@@ -60,9 +67,9 @@ export function CustomerFeedback() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const rows = (jobs.data ?? []) as readonly Job[]
+  const rows = (list.data ?? []) as readonly Job[]
   const job = jobRef
-    ? rows.find((row) => row.id === jobRef)
+    ? (record.data as Job | undefined)
     : rows.find((row) => DONE.has(row.st)) ?? rows[0]
 
   const shell = (children: ReactNode) => (

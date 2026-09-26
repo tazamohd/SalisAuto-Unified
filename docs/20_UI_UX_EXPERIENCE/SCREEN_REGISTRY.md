@@ -20,13 +20,14 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 230 | 435 |
-| Mock-only (design fixtures) | 0 | 435 |
+| Data-backed (live API) | 244 | 435 |
+| Mock-only (design fixtures) | 1 | 435 |
+| No backend collection yet | 65 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
-| Has a loading state | 253 | 435 |
-| Has an error state | 213 | 435 |
-| Has an empty state | 287 | 435 |
+| Has a loading state | 273 | 435 |
+| Has an error state | 245 | 435 |
+| Has an empty state | 315 | 435 |
 | Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
 | Tablet verified | 435 | 435 |
@@ -34,15 +35,15 @@
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **0 of 435 still read design fixtures rather than the API**, and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **66 of 435 product screens are not yet connected to the API** (65 with no backend collection, 1 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 315 | 210 | 88 |
-| call-center | 2 | 0 | 2 |
+| app | 315 | 222 | 88 |
+| call-center | 2 | 2 | 2 |
 | customer-app | 11 | 10 | 0 |
 | portal | 8 | 8 | 4 |
 | reference | 28 | 0 | 0 |
@@ -54,24 +55,24 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 37 | 37 | 36 | 35 | 32 | 37 |
+| CAP-WORKSHOP | 37 | 37 | 37 | 37 | 37 | 37 |
 | CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
 | CAP-VEHICLES | 10 | 10 | 10 | 10 | 10 | 10 |
 | CAP-INVENTORY | 10 | 10 | 10 | 10 | 10 | 10 |
 | CAP-PROCUREMENT | 3 | 3 | 3 | 3 | 3 | 3 |
-| CAP-BILLING | 6 | 6 | 6 | 4 | 4 | 6 |
-| CAP-ACCOUNTING | 12 | 12 | 12 | 12 | 8 | 12 |
-| CAP-HR | 14 | 14 | 14 | 14 | 12 | 14 |
-| CAP-CRM | 21 | 19 | 19 | 19 | 21 | 21 |
-| CAP-REPORTING | 11 | 11 | 11 | 9 | 7 | 11 |
-| CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 2 |
-| CAP-PORTALS | 15 | 13 | 13 | 13 | 12 | 15 |
+| CAP-BILLING | 7 | 7 | 7 | 7 | 7 | 7 |
+| CAP-ACCOUNTING | 13 | 13 | 13 | 13 | 11 | 13 |
+| CAP-HR | 18 | 18 | 18 | 18 | 16 | 18 |
+| CAP-CRM | 21 | 21 | 21 | 21 | 21 | 21 |
+| CAP-REPORTING | 11 | 11 | 11 | 11 | 11 | 11 |
+| CAP-GOVERNANCE | 2 | 2 | 2 | 2 | 2 | 2 |
+| CAP-PORTALS | 17 | 15 | 15 | 15 | 13 | 17 |
 | CAP-AI | 19 | 5 | 5 | 5 | 18 | 19 |
-| CAP-PLATFORM | 41 | 20 | 23 | 16 | 25 | 35 |
+| CAP-PLATFORM | 42 | 24 | 30 | 24 | 27 | 36 |
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 39 |
 | CAP-CUSTOMERAPP | 7 | 6 | 7 | 7 | 7 | 7 |
-| CAP-DESIGNSYSTEM | 165 | 57 | 77 | 50 | 110 | 143 |
+| CAP-DESIGNSYSTEM | 156 | 57 | 79 | 57 | 116 | 134 |
 
 ## Full registry
 

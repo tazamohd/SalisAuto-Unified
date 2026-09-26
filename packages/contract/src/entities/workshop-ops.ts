@@ -2,7 +2,7 @@
  *  checklists, walkarounds, tyres, storage and loaner cars.
  *
  *  Nine feature-map screens showed a zero-stat kit or an honest GapCard. Each
- *  now reads a real, tenant-isolated table (`server/drizzle/0029_workshop_ops_a.sql`)
+ *  now reads a real, tenant-isolated table (`server/drizzle/0041_workshop_ops_a.sql`)
  *  or, where the data already lived somewhere, that place:
  *
  *   - Service templates ARE `canned_jobs` (`./cannedJob.ts`) — no second table.

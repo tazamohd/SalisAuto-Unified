@@ -113,13 +113,35 @@
 // both screens further, to `owner` alone: drill results are the tenant's own
 // owner's, and the platform operator (whose scope spans every tenant) and the
 // all-access test account are refused, by the route's owner check and, for
-// the platform scope, by `r_not_platform` in `drizzle/0032`. A branch manager
+// the platform scope, by `r_not_platform` in `drizzle/0044`. A branch manager
 // held `settings:ve` and could open Backup; no cell of PERMS moves to say so.
 // "Data-Import-Export": "admin" — bulk import is an administrative act. The
 // server needs the entity module's `c` for a dry run and `admin:c` as well for
 // a real run, so the roles holding `admin` (owner/superadmin `vcedax`,
 // manager `v`, test) may open the screen; a manager can check a file but only
 // the owner commits one. No grant moves.
+// ── BLK-013 pack T: time & attendance ──
+// Also hand-applied: the "timeclock" module in PERMS below (packages/contract's
+// PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
+// two in step) and five SCREEN_MODULE entries. The three clock screens —
+// "Technician-Portal-Time-Clock", "Technician-App-Clock",
+// "Technician-Portal-Attendance" — read `timeClockEntries`
+// (`GET /time-clock/entries`) and `GET /time-clock/current|summary`, all gated
+// server-side on `timeclock:v`, so the screens are gated on the same module:
+// owner/test `vcedax`, manager `vcex`, hr `vex`, technician `vc`, superadmin
+// `v`. A new module rather than a reuse, and a narrowing that widens nothing
+// else: it is emphatically NOT `hr` for technician (which would hand over
+// employees, payroll lines and leave), not `portaltech` (which advisor holds,
+// and which would open branch attendance to advisors), and not `technicians`
+// (whose roster grants advisor/qc/frontdesk would inherit punch and correct
+// letters). Technician gets `vc` — punch their own shift — with no `e` (no
+// self-correction) and no `x` (technician export stays pinned to
+// `portaltech`). The two profile screens — "Technician-Portal-Profile",
+// "Technician-App-Profile" — read `GET /technician-profile/me`, which the
+// server gates on `portaltech:v`, so they are mapped to `portaltech`, a module
+// and grants that already existed; they were ungated before.
+// ── end pack T ──
+//
 // Also hand-applied: `e`/`d` added to every role already holding `v` on
 // "dashboard" below (BLK-004, Notification Center — packages/contract's
 // PERMS carries the matching change and server/tests/rbac-parity.test.ts
@@ -163,8 +185,9 @@
 //   "Franchise-Management": "admin" — `franchiseUnits` and
 //     `GET /franchise/royalty-summary` (`admin:v` and `invoices:v`; every
 //     `admin:v` holder already holds `invoices:v`).
-//   "Globalization-Layer": "settings" — `GET/PATCH /organization/locale`
-//     (`settings:v` / `settings:e`: owner/superadmin/test full, manager `ve`).
+//   "Globalization-Layer": "settings" — shows the org's locale from
+//     `GET /org-settings/effective` (any staff) and links to Advanced
+//     Settings, the one editor (`settings:e`). The screen stays on `settings`.
 //   "Tools": "inventory" — `workshopTools`, `workshopToolCheckouts`,
 //     `GET /workshop-tools/summary` and checkout/return (`inventory:v` / `:e`).
 //     Technicians keep `v` (they see the register) and cannot record a
@@ -193,6 +216,26 @@
 //   tyre sets, storage slots and stays, and the courtesy fleet are gated on
 //   `vehicles:v` (owner/manager/test, advisor, technician, qc, accountant,
 //   frontdesk, callcenter, superadmin; not parts, hr, procurement, supplier).
+//
+// ── BLK-013 pack U: staff scheduling & reviews ──
+// Also hand-applied, and committed although it sits under `generated/`, for
+// the same reason as everything above: the `performance` PERMS row, and two
+// SCREEN_MODULE entries. `performance` is a NEW module (packages/contract's
+// PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
+// two in step): owner/hr/test `vcedax`, manager `vce`, nobody else — superadmin
+// and accountant included, since a performance review is a personnel judgement
+// about a named employee. "Staff-Scheduling" is gated on the existing
+// `technicians` module, whose `staffSchedules` collection it reads — a
+// narrowing (it was ungated) that widens nothing. "Staff-Performance-Review" is
+// gated on `dashboard`, the every-operating-role gate, NOT on `performance`:
+// the employee under review (a technician, say) must open the screen to read
+// and acknowledge their own reviews, which `GET /performance-reviews/mine`
+// authorises by identity rather than by module. Customers and suppliers hold
+// no dashboard grant and stay out. Management inside the screen is gated on
+// `can('performance', …)`. The PERMS row and the two SCREEN_MODULE entries are
+// the last in their objects, carrying no inline marker because
+// scripts/build-registry.mjs parses those object bodies as JSON.
+// ── end pack U ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -777,6 +820,20 @@ export const PERMS: PermissionMatrix = {
     "supplier": "vce",
     "superadmin": "v",
     "test": "vcedax"
+  },
+  "timeclock": {
+    "owner": "vcedax",
+    "manager": "vcex",
+    "technician": "vc",
+    "hr": "vex",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
+  "performance": {
+    "owner": "vcedax",
+    "manager": "vce",
+    "hr": "vcedax",
+    "test": "vcedax"
   }
 }
 
@@ -800,6 +857,29 @@ export const RBAC_UNGATED: readonly string[] = [
   "TermsConditions"
 ]
 
+// ── BLK-013 pack S: accounts payable & refunds ──
+// "Accounts-Payable": "accounting" and "Refund-Management": "invoices" — the last
+// two entries of SCREEN_MODULE below — are hand-applied like the exception
+// entries named in this file's header (precedent: Support Chat Dashboard).
+// Both narrow access and widen nothing: no cell in PERMS moves.
+//
+// Accounts Payable reads `supplierBills` and GET /accounting/payables/summary,
+// both gated server-side on `accounting:v`, and every action in it is an
+// `accounting` grant (c record, e pay / void a draft, a post / void a posted
+// bill). Gating the screen on the same module means the roles without it —
+// advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement,
+// supplier, customer — cannot open a screen whose only reads answer 403; it
+// carried no module until now, so every role reached it.
+//
+// Refund Management reads GET /credit-notes, gated on `invoices:v`, so the
+// screen is gated on `invoices`. That module already reaches advisor and
+// frontdesk (`vc`) and callcenter (`v`): they may see the list, exactly as
+// they may already read the invoices it credits; issuing (`invoices:e`) and
+// paying a refund (`payments:c` + `invoices:e`) stay refused by the server
+// and disabled by each row's server-reported standing. `customer` holds
+// `invoices:v` but is self-scoped, so canScreen confines it to its portal —
+// and the server's r_self deny would give it an empty list regardless.
+// ── end pack S ──
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -981,7 +1061,16 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Service-Templates": "estimates",
   "Tire-Management": "vehicles",
   "Vehicle-Storage": "vehicles",
-  "Loaner-Vehicles": "vehicles"
+  "Loaner-Vehicles": "vehicles",
+  "Accounts-Payable": "accounting",
+  "Refund-Management": "invoices",
+  "Technician-Portal-Time-Clock": "timeclock",
+  "Technician-App-Clock": "timeclock",
+  "Technician-Portal-Attendance": "timeclock",
+  "Technician-Portal-Profile": "portaltech",
+  "Technician-App-Profile": "portaltech",
+  "Staff-Scheduling": "technicians",
+  "Staff-Performance-Review": "dashboard"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

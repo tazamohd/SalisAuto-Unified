@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 79 collections once. `server/src/routes/collections.ts` generates 437 endpoints from those descriptions — list, export, detail, and for the 40 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 85 collections once. `server/src/routes/collections.ts` generates 475 endpoints from those descriptions — list, export, detail, and for the 44 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 114 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 127 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -134,3 +134,9 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | workshopTools | `/workshop-tools` | inventory | yes | 4 | 6 | 4 |
 | workshopToolCheckouts | `/workshop-tool-checkouts` | inventory | read-only | 2 | 2 | 3 |
 | salesPlaybookEntries | `/sales-playbook` | crm | yes | 2 | 4 | 3 |
+| callLogs | `/call-logs` | callcenter | yes | 7 | 8 | 9 |
+| supplierBills | `/accounting/supplier-bills` | accounting | read-only | 3 | 7 | 3 |
+| timeClockEntries | `/time-clock/entries` | timeclock | read-only | 2 | 5 | 3 |
+| staffSchedules | `/staff-schedules` | technicians | yes | 3 | 4 | 3 |
+| performanceCriteria | `/performance/criteria` | hr | yes | 3 | 3 | 1 |
+| performanceReviews | `/performance-reviews` | performance | yes | 2 | 4 | 3 |

@@ -29,7 +29,7 @@ import { EndpointLabel, OpsNote, sarFromHalalas } from '../workshop/ops-notes'
  *  Cost SAR 0.00" and "Seats In Use 0".
  *
  *  Not a new list: the tools are `oemTools`, the same rows OEM Integrations
- *  shows. `drizzle/0030` gave each tool its subscription terms — seats, seats
+ *  shows. `drizzle/0042` gave each tool its subscription terms — seats, seats
  *  in use, annual cost in halalas, a subscription status — and its existing
  *  expiry date is the renewal date, so the two screens show one date, not two.
  *  The totals come from `GET /integrations/oem-subscriptions/summary`.

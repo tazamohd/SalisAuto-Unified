@@ -5,7 +5,7 @@
  *  obvious candidate, `support_tickets.thread`, is deliberately NOT reused: it
  *  is `jsonb` of unvalidated shape, which is exactly why the Support Chat
  *  Dashboard serves it as a count and never as a transcript. `chat_threads`
- *  and `chat_messages` (`drizzle/0031_crm_loyalty.sql`) are a conversation the
+ *  and `chat_messages` (`drizzle/0043_crm_loyalty.sql`) are a conversation the
  *  platform owns: every message is a row whose author is the authenticated
  *  principal that posted it and whose timestamp the server set, and messages
  *  are append-only in the database — a message said is never edited away.

@@ -8,7 +8,7 @@
  *    becomes, or stops being, `checked_out`. Each moves the tool's status and
  *    holder **and** appends a row to `workshop_tool_checkouts` in one
  *    transaction, so the register and its history cannot disagree. The log is
- *    append-only at the database (`drizzle/0033`): who had a tool when is a
+ *    append-only at the database (`drizzle/0045`): who had a tool when is a
  *    history, and a history that can be edited is not one. A checkout of a tool
  *    that is not `available` is a 409, as is a return of one nobody holds.
  *  - `GET /workshop-tools/summary` — counts over every tool in scope (§A10),
@@ -29,7 +29,8 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { TOOL_CALIBRATION_WINDOW_DAYS, toolCheckoutBody, toolReturnBody } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { organizations, technicians, workshopToolCheckouts, workshopTools } from '../db/schema'
+import { technicians, workshopToolCheckouts, workshopTools } from '../db/schema'
+import { orgTimeZone } from '../db/org-timezone'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -65,12 +66,7 @@ export function registerWorkshopToolRoutes(app: FastifyInstance, deps: RouteDeps
     requirePermission(principal, MODULE, 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const [org] = await tx
-        .select({ timezone: organizations.timezone })
-        .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
-        .limit(1)
-      const timezone = org?.timezone ?? 'Asia/Riyadh'
+      const timezone = await orgTimeZone(tx, principal.orgId)
       const today = sql`(now() at time zone ${timezone})::date`
 
       const [totals] = await rows<{

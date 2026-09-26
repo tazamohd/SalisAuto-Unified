@@ -20,6 +20,7 @@ import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
 import { registerEstimateRoutes } from './routes/estimates'
+import { registerExpenseRoutes } from './routes/expenses'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
 import { registerAiReportRoutes } from './routes/ai-reports'
@@ -33,6 +34,7 @@ import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
+import { registerMetrics } from './observability/plugin'
 import { registerInsuranceClaimRoutes } from './routes/insurance-claims'
 import { registerInspectionRoutes } from './routes/inspection'
 import { registerInventoryRoutes } from './routes/inventory'
@@ -57,7 +59,23 @@ import { registerVehicleHealthRoutes } from './routes/vehicle-health'
 import { registerEstimateVideoRoutes } from './routes/estimate-videos'
 import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
 import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
+/* ── BLK-013 pack P: settings ── */
+import { registerOrgSettingsRoutes } from './routes/org-settings'
+/* ── end pack P ── */
+/* ── BLK-013 pack Q: platform administration ── */
+import { registerPlatformRoutes } from './routes/platform'
+/* ── end pack Q ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { registerPayablesRoutes } from './routes/payables'
+/* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { registerTimeClockRoutes } from './routes/time-clock'
+import { registerTechnicianProfileRoutes } from './routes/technician-profile'
+/* ── end pack T ── */
 import { bearerToken, createVerifier } from './security/principal'
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
+/* ── end pack U ── */
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
@@ -85,16 +103,25 @@ import { createLocalDocumentStore } from './storage/documents'
 import { registerDocumentRoutes } from './routes/documents'
 import { registerDocumentTemplateRoutes } from './routes/document-templates'
 import { registerFranchiseRoutes } from './routes/franchise'
-import { registerOrgLocaleRoutes } from './routes/org-locale'
 import { registerWorkshopToolRoutes } from './routes/workshop-tools'
+/* ── BLK-013 pack R: call center ── */
+import { registerCallCenterRoutes } from './routes/call-center'
+/* ── end pack R ── */
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
  *  The authentication routes are the other entry: `isPublicAuthPath` keeps that
  *  list beside the handlers it describes rather than duplicating it here, where
  *  the two copies would drift. Everything else — including `/auth/me` and the
- *  device list — is authenticated by default. */
-const PUBLIC_PATHS = new Set(['/health', '/ready', '/api/v1/public/leads'])
+ *  device list — is authenticated by default.
+ *
+ *  `/metrics` is listed but is not public: it authenticates itself against
+ *  `METRICS_TOKEN` (src/observability/plugin.ts) and answers the not-found
+ *  envelope to anyone without it — including when metrics are disabled — so
+ *  its existence is not disclosed. Without the entry the JWT hook would answer
+ *  401 first, which both confirms the endpoint and rejects the scraper's
+ *  non-JWT bearer. */
+const PUBLIC_PATHS = new Set(['/health', '/ready', '/metrics', '/api/v1/public/leads'])
 
 const API_PREFIX = '/api/v1'
 
@@ -220,9 +247,14 @@ declare module 'fastify' {
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: loggerOptions(deps.env.LOG_LEVEL),
-    /** Trust the proxy only for the client IP, which the rate limiter and the
-     *  audit log need. */
-    trustProxy: true,
+    /** Whose `X-Forwarded-For` to believe — `env.TRUST_PROXY`, false unless
+     *  configured. With false, `request.ip` is the socket peer, so a spoofed
+     *  header can neither mint a fresh rate-limit bucket per request nor forge
+     *  the IP the audit log and session rows record. A deployment behind a
+     *  reverse proxy MUST set it to the proxy's address(es)/CIDR(s) (a hop
+     *  count is refused at boot — see `env.ts`); otherwise every client shares the proxy's IP, and with it one
+     *  rate-limit bucket per organization. */
+    trustProxy: deps.env.TRUST_PROXY,
   })
 
   /** This process serves JSON and nothing else — no HTML, no static files, no
@@ -379,6 +411,61 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* ── BLK-013 pack U: staff scheduling & reviews ── */
+    /* 23P01 exclusion_violation. The first exclusion constraint in the schema is
+     * `staff_schedules_no_overlap` (drizzle/0040): the database's guarantee that
+     * one employee's shifts never overlap, across branches the writer's own
+     * check cannot see. It is a clash with an existing row, so 409 like a
+     * unique violation, not a 500. */
+    if (driverCode === '23P01') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      reply.code(409)
+      return reply.send({
+        error: {
+          code: 'conflict',
+          message:
+            name === 'staff_schedules_no_overlap'
+              ? 'That shift overlaps another shift for the same employee.'
+              : 'That conflicts with an existing record.',
+          ...(name === 'staff_schedules_no_overlap' ? { field: 'startMinute' } : {}),
+          requestId: request.id,
+        },
+      })
+    }
+    /* 23514 check_violation, for two named constraints only. Linking an employee to a
+     * login re-copies it onto their open reviews (the
+     * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
+     * is the reviewer of one of them, `performance_reviews_no_self_review`
+     * refuses the copy and with it the link. That is a rule the caller can act
+     * on, so 422 — every other CHECK falls through to the 500 it was before. */
+    if (driverCode === '23514') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      if (name === 'performance_reviews_no_self_review') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+      /* `employees_no_self_link` (drizzle/0040): the caller's own login is the
+       * old or the new value of the link. Someone else moves it. */
+      if (name === 'employees_no_self_link') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'You cannot link or unlink the employee record tied to your own login; another HR officer or the owner does that.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+    }
+    /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate
      * limiter's 429. Only 429 used to be honoured; everything else fell
@@ -423,6 +510,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   })
 
   registerHealthRoutes(app, { db: deps.db })
+  /* Before the prefixed API registration below: the metrics `onResponse` hook
+   * lives on the root instance, and the child context only inherits root hooks
+   * that exist when it is registered. METRICS_TOKEN is read from process.env
+   * (loadEnv has already folded server/.env into it); it belongs in env.ts's
+   * schema eventually. */
+  registerMetrics(app, { token: process.env.METRICS_TOKEN, production: deps.env.NODE_ENV === 'production' })
   await app.register(
     async (api) => {
       registerAuth(api, auth)
@@ -455,11 +548,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFleetRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })
       registerPayrollRoutes(api, { db: deps.db })
+      registerExpenseRoutes(api, { db: deps.db })
       registerLeaveRoutes(api, { db: deps.db })
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
+      /* ── BLK-013 pack S: accounts payable & refunds ── */
+      registerPayablesRoutes(api, { db: deps.db })
+      /* ── end pack S ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
       // ── BLK-013 wave 2 · pack AH1 ──
       registerCustomerAppRoutes(api, {
@@ -489,7 +586,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
       })
       registerFranchiseRoutes(api, { db: deps.db })
-      registerOrgLocaleRoutes(api, { db: deps.db })
       registerWorkshopToolRoutes(api, { db: deps.db })
       // ── BLK-013 wave 2 · pack AC ──
       registerWorkshopOpsRoutes(api, {
@@ -498,6 +594,22 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
         config: integrationConfig,
       })
+      /* ── BLK-013 pack P: settings ── */
+      registerOrgSettingsRoutes(api, { db: deps.db })
+      /* ── end pack P ── */
+      /* ── BLK-013 pack Q: platform administration ── */
+      registerPlatformRoutes(api, { db: deps.db })
+      /* ── end pack Q ── */
+      /* ── BLK-013 pack R: call center ── */
+      registerCallCenterRoutes(api, { db: deps.db })
+      /* ── end pack R ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      registerTimeClockRoutes(api, { db: deps.db })
+      registerTechnicianProfileRoutes(api, { db: deps.db })
+      /* ── end pack T ── */
+      /* ── BLK-013 pack U: staff scheduling & reviews ── */
+      registerPerformanceReviewRoutes(api, { db: deps.db })
+      /* ── end pack U ── */
     },
     { prefix: '/api/v1' },
   )
