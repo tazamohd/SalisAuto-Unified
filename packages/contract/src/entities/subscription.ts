@@ -19,6 +19,22 @@ export type SubscriptionRequestDirection = z.infer<typeof subscriptionRequestDir
 export const subscriptionRequestStatus = z.enum(['pending', 'approved', 'rejected'])
 export type SubscriptionRequestStatus = z.infer<typeof subscriptionRequestStatus>
 
+/** The subscription-request lifecycle (enforced by
+ *  `checkTransition('subscriptionRequest', …)` in `rules/transitions.ts`).
+ *
+ *  A request is filed `pending` and decided once by the platform. No write
+ *  path decides it today; the platform review endpoint, when it is built, must
+ *  call `assertTransition('subscriptionRequest', …)` rather than re-derive
+ *  this. Both decisions are final: a tenant who wants a different plan files a
+ *  new request. */
+export const SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS: Readonly<
+  Record<SubscriptionRequestStatus, readonly SubscriptionRequestStatus[]>
+> = {
+  pending: ['approved', 'rejected'],
+  approved: [],
+  rejected: [],
+}
+
 export const subscriptionRequestCreate = z.object({
   toPlan: nonEmpty.max(40),
   direction: subscriptionRequestDirection,

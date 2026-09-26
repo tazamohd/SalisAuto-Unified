@@ -15,6 +15,24 @@ export type FleetContractType = z.infer<typeof fleetContractType>
 export const fleetContractStatus = z.enum(['active', 'renewal', 'expired', 'suspended'])
 export type FleetContractStatus = z.infer<typeof fleetContractStatus>
 
+/** The fleet-contract lifecycle (enforced by
+ *  `checkTransition('fleetContract', …)`, on the `contractStatus` column).
+ *
+ *  `active` is entered only by `POST /fleets/:id/renew`, which moves the term
+ *  forward and records the new value — a contract never becomes active again
+ *  without a term to be active for. That is why an expired contract has a way
+ *  out (renewal is exactly the cure for expiry) and why no state is final. An
+ *  edit may flag a contract for renewal, suspend it, or record that it
+ *  expired. */
+export const FLEET_CONTRACT_STATUS_TRANSITIONS: Readonly<
+  Record<FleetContractStatus, readonly FleetContractStatus[]>
+> = {
+  active: ['renewal', 'expired', 'suspended'],
+  renewal: ['active', 'expired', 'suspended'],
+  suspended: ['active', 'expired'],
+  expired: ['active'],
+}
+
 export const fleetCreate = z.object({
   name: nonEmpty.max(200),
   contractStatus: fleetContractStatus.default('active'),

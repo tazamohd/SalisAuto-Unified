@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/Card'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { formatSar, parseSar } from '@/components/ui/Money'
 import { useToast } from '@/components/ui/Toast'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection, type RowOf } from '@/data/useCollection'
 import { RepositoryError } from '@/data/repository'
@@ -160,11 +161,38 @@ export function WorkshopSignature() {
           <ReadField label={t('Service')} value={stage.job?.svc ? t(stage.job.svc) : '—'} />
           <ReadField
             label={t('Total Amount')}
-            value={totalSar != null ? formatSar(totalSar) : t('No invoice yet')}
+            value={
+              invoices.isLoading
+                ? t('Loading...')
+                : invoices.isError
+                  ? '—'
+                  : totalSar != null
+                    ? formatSar(totalSar)
+                    : t('No invoice yet')
+            }
             code emphasis
           />
           <ReadField label={t('Date & Time')} value={signedAt} />
         </FieldGrid>
+        {/* The invoice read's own states (BLK-013 pack U). A failed read used
+          * to print "No invoice yet" — a claim about the job the screen could
+          * not make — and a job with no invoice now says what that means for
+          * the signature. */}
+        {invoices.isLoading ? (
+          <Loading inline label="Loading invoice..." className="mt-3" />
+        ) : invoices.isError ? (
+          <ErrorState
+            title={t('The invoice could not be loaded')}
+            description={invoices.error?.message}
+            onRetry={() => void invoices.refetch()}
+          />
+        ) : !invoice && stage.job ? (
+          <EmptyState
+            icon="ReceiptText"
+            title={t('No invoice raised for this job yet')}
+            description={t('The customer can still sign for the work; the total appears here once an invoice is raised.')}
+          />
+        ) : null}
       </Panel>
 
       <Card className="flex flex-col gap-3.5 rounded-lg p-5">

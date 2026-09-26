@@ -29,6 +29,12 @@ function appRoleFrom(url: string): { role: string; password: string | null } {
 
 export async function runMigrations(options: { reset?: boolean } = {}): Promise<void> {
   const config = loadEnv()
+  /* `--reset` drops the public schema — every tenant's data. `npm run db:reset`
+   * runs it before seed.ts, so the seed's own production guard would only fire
+   * after the damage; the refusal has to live here, before any connection. */
+  if (options.reset && config.NODE_ENV === 'production') {
+    throw new Error('migrate --reset refuses to run with NODE_ENV=production: it drops the public schema.')
+  }
   const adminUrl = config.DATABASE_ADMIN_URL ?? config.DATABASE_URL
   const client = postgres(adminUrl, { max: 1, onnotice: () => {} })
   const db = drizzle(client)
