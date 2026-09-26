@@ -42,7 +42,7 @@ const CAPABILITIES = [
   { id: 'CAP-PROCUREMENT', name: 'Procurement', modules: ['procurement'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-BILLING', name: 'Invoicing and payments', modules: ['invoices', 'payments'], objective: 'OBJ-CASH' },
   { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance'], objective: 'OBJ-CASH' },
-  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians'], objective: 'OBJ-CAPACITY' },
+  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians', 'performance'], objective: 'OBJ-CAPACITY' },
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
   { id: 'CAP-GOVERNANCE', name: 'Approvals and governance', modules: ['approvals', 'audit'], objective: 'OBJ-CONTROL' },
@@ -61,6 +61,14 @@ const CAPABILITIES = [
   { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], objective: 'OBJ-VISIBILITY' },
 ]
 
+/* ── BLK-013 pack T: time & attendance ── */
+// `timeclock` (the technician punch ledger, attendance summary and policy) is
+// workforce capacity, so it joins CAP-HR beside 'hr' and 'technicians'. Pushed
+// here rather than edited into the literal above so parallel packs touching the
+// map merge as appends, not as conflicting edits to one line.
+CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
+/* ── end pack T ── */
+
 const OBJECTIVES = [
   { id: 'OBJ-THROUGHPUT', name: 'Increase workshop throughput', benefit: 'More jobs completed per bay per day' },
   { id: 'OBJ-MARGIN', name: 'Protect parts and labour margin', benefit: 'Cost visibility and controlled procurement' },
@@ -70,6 +78,51 @@ const OBJECTIVES = [
   { id: 'OBJ-VISIBILITY', name: 'Give owners operational visibility', benefit: 'Decisions on current numbers' },
   { id: 'OBJ-CONTROL', name: 'Keep financial control auditable', benefit: 'Approvals, segregation of duties, audit trail' },
 ]
+
+/** One measured answer to "how many screens are wired", from the registry
+ *  entries themselves rather than from the STATUS.json rollup.
+ *
+ *  The gap report used to read `statusTotals.mockOnly` as "screens still to
+ *  connect". That held while every unwired product screen carried MOCK_ONLY;
+ *  once build-registry.mjs split NO_BACKEND (honest gap state, no collection
+ *  yet) and CONTENT_ONLY (auth, public, identity and native-build pages that
+ *  read no collection by design) out of it, mockOnly fell to 0 while 241 of
+ *  435 screens were still unwired, and the report printed "connect the
+ *  remaining 0 screens" beside a table showing 194 of 435 wired. Both numbers
+ *  now come from one pass over one list.
+ *
+ *  The buckets are disjoint by construction in build-registry.mjs's flag pass:
+ *  MOCK_ONLY, NO_BACKEND and CONTENT_ONLY each need PRODUCT && rendered and are
+ *  mutually exclusive on contentSurface/noBackend; PLACEHOLDER needs PRODUCT &&
+ *  !rendered; REFERENCE_ONLY and EXTERNAL_DEPENDENCY are not PRODUCT. So they
+ *  add up to notWired exactly, and `unclassified` is non-zero only when the
+ *  registry grows a flag this function has not been taught — which the report
+ *  then says, rather than silently losing screens. */
+function screenWiring(screens) {
+  const has = (e, flag) => (e.flags ?? []).includes(flag)
+  const total = screens.length
+  const wired = screens.filter((e) => e.dataBacked).length
+  const unwired = screens.filter((e) => !e.dataBacked)
+  const n = (pred) => unwired.filter(pred).length
+  const w = {
+    total,
+    wired,
+    notWired: total - wired,
+    mockOnly: n((e) => has(e, 'MOCK_ONLY')),
+    noBackend: n((e) => has(e, 'NO_BACKEND')),
+    contentOnly: n((e) => has(e, 'CONTENT_ONLY')),
+    placeholder: n((e) => has(e, 'PLACEHOLDER')),
+    referenceOnly: n((e) => e.category === 'REFERENCE_ONLY'),
+    externalDependency: n((e) => e.category === 'EXTERNAL_DEPENDENCY'),
+  }
+  // toConnect is the real outstanding product work; byDesign reads no
+  // collection and never will. Keep them apart: "connect the remaining 241"
+  // would be as wrong as "connect the remaining 0".
+  w.toConnect = w.mockOnly + w.noBackend
+  w.byDesign = w.contentOnly + w.referenceOnly + w.externalDependency
+  w.unclassified = w.notWired - w.toConnect - w.byDesign - w.placeholder
+  return w
+}
 
 export function buildModel() {
   const { entities, unparsed } = extractEntities()
@@ -165,6 +218,7 @@ export function buildModel() {
     screens,
     screenTotals: screenRegistry.totals ?? {},
     statusTotals: status.totals ?? {},
+    wiring: screenWiring(screens),
     goldenPaths,
     releaseGates,
     risks,

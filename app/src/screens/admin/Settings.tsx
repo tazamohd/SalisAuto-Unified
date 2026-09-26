@@ -1,55 +1,356 @@
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
+import { Input } from '@/components/ui/Input'
+import { Toggle } from '@/components/ui/Toggle'
+import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import {
+  orgSettingsApi,
+  organizationApi,
+  subscriptionApi,
+  type EffectiveOrgSettings,
+  type OrgSettingsAdmin,
+  type OrgSettingsRow,
+  type OrgSettingsValues,
+  type OrgTaxProfile,
+  type SettingSource,
+  type SubscriptionOverview,
+} from '@/data/repository'
+import {
+  FieldError,
+  ORG_SETTINGS_ADMIN_KEY,
+  ORG_SETTINGS_EFFECTIVE_KEY,
+  ORG_SETTINGS_KEY,
+  ORG_TAX_PROFILE_KEY,
+  RecordedNotice,
+  SettingsSection,
+  SourceBadge,
+  classifySaveError,
+  isForbidden,
+  isOrgWideScope,
+  type SaveOutcome,
+} from './org-settings-shared'
 
-/* This screen was MOCK_ONLY (BLK-004): the workshop name and phone number
- * were literal `useState` defaults ("Al-Amri Auto Center", a fake phone
- * number), the notification toggles had no backing state, and "Current
- * Plan: PRO" duplicated Subscription.tsx's own fabrication — none of it
- * read from anywhere, none of it saved anywhere (`Save Changes` only
- * fires a toast).
+type GeneralField = 'contactPhone' | 'notifyEmail' | 'notifySms'
+
+/** The general form: contact phone and the two notification toggles, for
+ *  whichever row the caller writes — the org defaults for an org-wide role, or
+ *  their own branch's override for a branch-scoped one. `inherited` is the org
+ *  row a branch falls back to (null for the org form itself).
  *
- * There is no settings/workshop-profile collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json, the same gap as
- * AdvancedSettings.tsx. Rather than invent a configuration state, this is
- * an honest GAP state, following CallCenterLogs.tsx's pattern. */
-export function Settings() {
+ *  Keyed on the row's id and version by the screen, so a reload after a save
+ *  or a 409 resets the draft to what the server now holds. Only changed fields
+ *  are sent: a whole-form PATCH would overwrite a field someone else changed
+ *  that this form never touched. */
+function GeneralForm({
+  row,
+  inherited,
+  canEdit,
+  onSave,
+}: {
+  row: OrgSettingsRow | null
+  inherited: OrgSettingsRow | null
+  canEdit: boolean
+  onSave: (patch: Partial<OrgSettingsValues>, version: number | undefined) => Promise<SaveOutcome>
+}) {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
+  const [phone, setPhone] = useState(row?.contactPhone ?? '')
+  const [notifyEmail, setNotifyEmail] = useState<boolean | null>(row?.notifyEmail ?? null)
+  const [notifySms, setNotifySms] = useState<boolean | null>(row?.notifySms ?? null)
+  const [saving, setSaving] = useState(false)
+  const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
 
-  const gap = (
-    <Card className="p-6">
-      <EmptyState
-        icon="Settings"
-        title={t('Settings has no data source yet')}
-        description={t(
-          'Workshop profile, notification preferences and billing plan have no collection this API serves. Nothing is shown here rather than invented settings.',
-        )}
-      />
-      <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-        <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-        {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" translate="no" className="font-mono text-body">workshopSettings</span>
-      </p>
-    </Card>
+  const patch: Partial<OrgSettingsValues> = {}
+  if (phone.trim() !== (row?.contactPhone ?? '')) patch.contactPhone = phone.trim() || null
+  if (notifyEmail !== (row?.notifyEmail ?? null)) patch.notifyEmail = notifyEmail
+  if (notifySms !== (row?.notifySms ?? null)) patch.notifySms = notifySms
+  const dirty = Object.keys(patch).length > 0
+
+  const source = (field: GeneralField): SettingSource => {
+    const own = field === 'contactPhone' ? phone.trim() || null : field === 'notifyEmail' ? notifyEmail : notifySms
+    if (own !== null) return inherited ? 'branch' : 'org'
+    return inherited && inherited[field] !== null ? 'org' : 'unset'
+  }
+  const shown = (value: boolean | null, field: 'notifyEmail' | 'notifySms') => value ?? inherited?.[field] ?? false
+
+  const save = async () => {
+    setSaving(true)
+    setFieldError(null)
+    const outcome = await onSave(patch, row?._version)
+    if (typeof outcome === 'object') setFieldError(outcome)
+    setSaving(false)
+  }
+
+  const phoneError = fieldError?.field === 'contactPhone' ? fieldError.message : null
+  const toggles = [
+    { field: 'notifyEmail' as const, label: t('Email notifications'), value: notifyEmail, set: setNotifyEmail },
+    { field: 'notifySms' as const, label: t('SMS notifications'), value: notifySms, set: setNotifySms },
+  ]
+
+  return (
+    <>
+      <SettingsSection icon="Phone" title={t('Contact phone')}>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <label htmlFor="settings-contact-phone" className="text-[12px] font-medium text-body">
+            {t('Workshop phone number')}
+          </label>
+          <SourceBadge source={source('contactPhone')} />
+        </div>
+        <Input
+          id="settings-contact-phone"
+          dir="ltr"
+          type="tel"
+          inputSize="md"
+          value={phone}
+          placeholder={inherited?.contactPhone ?? ''}
+          onChange={(e) => setPhone(e.target.value)}
+          disabled={!canEdit}
+          invalid={phoneError !== null}
+          aria-describedby={phoneError ? 'settings-contact-phone-error' : undefined}
+        />
+        <FieldError id="settings-contact-phone-error" message={phoneError} />
+      </SettingsSection>
+
+      <SettingsSection icon="Bell" title={t('Notification preferences')}>
+        <div className="grid gap-3">
+          {toggles.map(({ field, label, value, set }) => (
+            <div
+              key={field}
+              className="flex items-center justify-between gap-3 border-b border-border/50 pb-3 last:border-0 last:pb-0"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm text-heading">{label}</span>
+                <SourceBadge source={source(field)} />
+              </div>
+              <Toggle
+                label={label}
+                on={shown(value, field)}
+                disabled={!canEdit}
+                onToggle={() => set(!shown(value, field))}
+              />
+            </div>
+          ))}
+        </div>
+        <RecordedNotice />
+      </SettingsSection>
+
+      {canEdit ? (
+        <div className="flex justify-end">
+          <Button onClick={() => void save()} disabled={!dirty || saving}>
+            <Icon name="Save" size={15} />
+            {saving ? t('Saving…') : t('Save Changes')}
+          </Button>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
+/** General settings (BLK-013, pack P).
+ *
+ *  This screen was MOCK_ONLY (BLK-004) — a literal workshop name, a fake phone
+ *  number, toggles backed by nothing and a fabricated "Current Plan: PRO" —
+ *  and then an honest gap naming `workshopSettings`. It now reads and writes
+ *  `org_settings` through `orgSettingsApi` (`routes/org-settings.ts`):
+ *
+ *  - **Workshop profile.** The name is `organizations.name` via
+ *    `organizationApi`, read-only here: it is the seller identity stamped on
+ *    every invoice and changes under organization administration, not a
+ *    preference. The contact phone is a setting and is editable.
+ *  - **Notification preferences.** Email and SMS toggles, recorded but not yet
+ *    read by the messaging transport — the screen says so (D3).
+ *  - **Plan.** `organizations.plan` via `subscriptionApi`, read-only, linking
+ *    to the Subscription screen that owns plan changes.
+ *
+ *  An org-wide role (owner, superadmin, test) edits the organization defaults.
+ *  A branch-scoped role holding `settings:e` (manager) edits only its own
+ *  branch's override, with each value marked as its own or inherited; the
+ *  server enforces the same split. Without `settings:e` the form is
+ *  read-only. With no API the screen keeps the honest gap below — nothing
+ *  invented in its place. */
+export function Settings() {
+  const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
+  const toast = useToast()
+  const client = useQueryClient()
+  const { can, roleMeta } = useSession()
+  const canEdit = can('settings', 'e')
+  const orgWide = isOrgWideScope(roleMeta.scope)
+
+  const admin = useQuery<OrgSettingsAdmin>({
+    queryKey: ORG_SETTINGS_ADMIN_KEY,
+    queryFn: () => orgSettingsApi!.admin(),
+    enabled: orgSettingsApi !== null,
+  })
+  /* A branch-scoped role needs to know which branch it is: the server's
+   * effective read answers with the branch it resolved for the caller. */
+  const effective = useQuery<EffectiveOrgSettings>({
+    queryKey: ORG_SETTINGS_EFFECTIVE_KEY,
+    queryFn: () => orgSettingsApi!.effective(),
+    enabled: orgSettingsApi !== null && !orgWide,
+  })
+  const profile = useQuery<OrgTaxProfile>({
+    queryKey: ORG_TAX_PROFILE_KEY,
+    queryFn: () => organizationApi!.taxProfile(),
+    enabled: organizationApi !== null,
+  })
+  const plan = useQuery<SubscriptionOverview>({
+    queryKey: ['subscription'],
+    queryFn: () => subscriptionApi!.overview(),
+    enabled: subscriptionApi !== null,
+  })
+
+  const branchId = orgWide ? null : (effective.data?.branchId ?? null)
+
+  const onSave = async (patch: Partial<OrgSettingsValues>, version: number | undefined): Promise<SaveOutcome> => {
+    try {
+      if (branchId === null) await orgSettingsApi!.saveOrg(patch, version)
+      else await orgSettingsApi!.saveBranch(branchId, patch, version)
+      toast.show({ title: t('Settings saved') })
+      await client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })
+      return 'ok'
+    } catch (cause) {
+      const failure = classifySaveError(cause)
+      if (failure.kind === 'conflict') {
+        toast.show({ title: t('Settings changed since you loaded them — reloaded'), error: true })
+        await client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })
+        return 'failed'
+      }
+      if (failure.kind === 'field') return { field: failure.field, message: failure.message }
+      toast.show({ title: t('Could not save settings'), description: failure.message, error: true })
+      return 'failed'
+    }
+  }
+
+  const header = isMobile ? (
+    <MobilePageHeader icon="Settings" title={t('Settings')} />
+  ) : (
+    <h1 className="font-display text-[30px] font-black text-heading">{t('Settings')}</h1>
+  )
+  const frame = (children: ReactNode) => (
+    <div
+      className={
+        isMobile
+          ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
+          : 'flex max-w-[760px] animate-fade-up flex-col gap-6 motion-reduce:animate-none'
+      }
+    >
+      {header}
+      {children}
+    </div>
   )
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Settings" title={t('Settings')} />
-        {gap}
-      </div>
+  if (orgSettingsApi === null) {
+    return frame(
+      <Card className="p-6">
+        <EmptyState
+          icon="Settings"
+          title={t('Settings has no data source yet')}
+          description={t(
+            'Workshop profile, notification preferences and billing plan have no collection this API serves. Nothing is shown here rather than invented settings.',
+          )}
+        />
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+          {t('Connect the API — no data source yet:')}{' '}
+          <span dir="ltr" translate="no" className="font-mono text-body">org-settings</span>
+        </p>
+      </Card>,
     )
   }
 
-  return (
-    <div className="flex max-w-[760px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <h1 className="font-display text-[30px] font-black text-heading">{t('Settings')}</h1>
-      {gap}
-    </div>
+  if (admin.isLoading || (!orgWide && effective.isLoading)) {
+    return frame(
+      <Card className="p-6">
+        <Loading label={t('Reading settings…')} />
+      </Card>,
+    )
+  }
+
+  const failed = admin.error ?? (orgWide ? null : effective.error)
+  if (failed || !admin.data) {
+    return frame(
+      <Card className="p-6">
+        {isForbidden(failed) ? (
+          <PermissionDenied />
+        ) : (
+          <ErrorState
+            title={t('Could not read settings')}
+            description={failed instanceof Error ? failed.message : undefined}
+            onRetry={() => void client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })}
+          />
+        )}
+      </Card>,
+    )
+  }
+
+  const orgRow = admin.data.org
+  const row = branchId === null ? orgRow : (admin.data.branches.find((b) => b.branchId === branchId) ?? null)
+  /* A branch-scoped role with no branch on its token has no row it may write. */
+  const writable = canEdit && (orgWide || branchId !== null)
+
+  return frame(
+    <>
+      {!writable ? (
+        <ReadOnlyNotice message={t('Read-only — your role can view these settings but not change them.')} />
+      ) : null}
+      {!orgWide && writable ? (
+        <p className="flex items-start gap-1.5 text-[12px] text-muted">
+          <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+          <span>{t('You are editing your branch. Organization-wide settings are changed by an owner.')}</span>
+        </p>
+      ) : null}
+      {row === null && orgRow === null ? (
+        <p className="flex items-start gap-1.5 rounded border border-border bg-inset px-3 py-2 text-[12px] text-body">
+          <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+          <span>{t('No settings recorded yet. Fields show Not set until saved.')}</span>
+        </p>
+      ) : null}
+
+      <SettingsSection icon="Building" title={t('Workshop profile')}>
+        <div className="flex flex-col gap-1">
+          <span className="text-[12px] font-medium text-body">{t('Workshop name')}</span>
+          {organizationApi === null || profile.isError ? (
+            <span className="text-sm text-muted">{t('Not available')}</span>
+          ) : profile.isLoading ? (
+            <Loading label={t('Reading organization details…')} />
+          ) : (
+            <span className="text-sm font-semibold text-heading">
+              {language === 'ar' && profile.data?.nameAr ? profile.data.nameAr : profile.data?.name}
+            </span>
+          )}
+          <span className="text-[11px] text-muted">{t('Changed under organization administration')}</span>
+        </div>
+        {plan.data ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-3">
+            <span className="text-sm text-body">
+              {t('Current plan')}:{' '}
+              <span dir="ltr" className="font-semibold text-heading">
+                {plan.data.plan}
+              </span>
+            </span>
+            <Link to="/subscription" className="text-[13px] font-medium text-salis-blue hover:underline">
+              {t('Manage subscription')}
+            </Link>
+          </div>
+        ) : null}
+      </SettingsSection>
+
+      <GeneralForm
+        key={`${row?._id ?? 'new'}:${row?._version ?? 0}`}
+        row={row}
+        inherited={branchId === null ? null : orgRow}
+        canEdit={writable}
+        onSave={onSave}
+      />
+    </>,
   )
 }

@@ -178,7 +178,8 @@ password, a 9 MB agent-transcript dump, shell-quoting accident files (`'`, `` `.
 that existed only in `app pages/` was kept at `project/handoff/PublicPortal.Marketplace.dc.html`.
 
 Kept on purpose and flagged for a decision: `audits/video-series/` (145 MB of renders and
-voice tracks that belong in object storage, not git), `audits/slsdb.sql` (4.4 MB dump),
-`project/2/PROMO_MAX_BEST_YOU_COULD.mp4` (6 MB), the eight overlapping `project/{a..h}` doc
-estates, and the docs listed in §5 and §6 (the manifest's ARCHIVE/MERGE plan is the right
+voice tracks that belong in object storage, not git), `audits/slsdb.sql` (4.4 MB pg_dump of
+a live database with real user rows and password hashes — since removed from the tree;
+purging it from history is an owner action, pending), `project/2/PROMO_MAX_BEST_YOU_COULD.mp4`
+(6 MB), the eight overlapping `project/{a..h}` doc estates, and the docs listed in §5 and §6 (the manifest's ARCHIVE/MERGE plan is the right
 instrument for those; executing it is a documentation decision, not a hygiene one).
