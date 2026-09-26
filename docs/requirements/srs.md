@@ -590,7 +590,7 @@ The database contains 50+ tables organized across domains. All tables use ULID p
 
 ### Appendix A — RBAC Permission Matrix
 
-The complete 15-role x 32-module permission matrix is maintained in `app/src/data/generated/rbac.ts` and documented in the [RBAC Matrix Reference](./rbac-matrix.md).
+The complete 15-role x 32-module permission matrix is maintained in `app/src/data/generated/rbac.ts` and documented in the [RBAC Matrix Reference](../19_SECURITY/RBAC_MATRIX.md).
 
 **Grant Alphabet:**
 
@@ -650,7 +650,7 @@ Six SOD pairs are declared. Enforcement status depends on the availability of au
 
 ### Appendix D — Glossary
 
-A comprehensive glossary of domain terms is maintained in the project [Glossary](./glossary.md).
+A comprehensive glossary of domain terms is maintained in the project [Glossary](../00_DOCUMENT_CONTROL/MASTER_GLOSSARY.md).
 
 Key domain terms:
 

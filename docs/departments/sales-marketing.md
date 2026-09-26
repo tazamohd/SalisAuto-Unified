@@ -359,9 +359,9 @@ All prices are exclusive of 15% VAT.
 | Document                                                                          | Relevance                         |
 |-----------------------------------------------------------------------------------|-----------------------------------|
 | [Sales Management Plan](../management/sales-management-plan.md)                   | Detailed sales procedures         |
-| [Marketing Management Plan](../marketing/marketing-management-plan.md)            | Marketing strategy and execution  |
-| [Demo Script](../knowledge-base/demo-script.md)                                  | Standardized demo walkthrough     |
-| [Pricing Guide](../knowledge-base/pricing-guide.md)                              | Detailed pricing and packaging    |
+| [Marketing Management Plan](../management/marketing-management-plan.md)            | Marketing strategy and execution  |
+| [Demo Script](../marketing/demo-script.md)                                  | Standardized demo walkthrough     |
+| [Pricing Guide](../marketing/pricing-guide.md)                              | Detailed pricing and packaging    |
 | [Business Rules](../MASTER_BUSINESS_RULES.md)                                    | Sales-related business rules      |
 | [Scope Registry](../MASTER_SCOPE_REGISTRY.md)                                    | Feature availability per tier     |
 

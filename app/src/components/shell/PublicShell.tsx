@@ -5,6 +5,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useMediaQuery } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { Footer } from '@/screens/public/sections/Footer'
+import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** The marketing chrome the nine remaining `PublicPortal.*.dc.html` designs
  *  share: a 64px sticky header — logo, centred nav, theme toggle, sign-in —
@@ -79,11 +80,8 @@ export function PublicShell({ children }: { children: ReactNode }) {
           className="flex flex-shrink-0 items-center gap-2 no-underline hover:no-underline"
           aria-label={t('SALIS AUTO home')}
         >
-          <img
-            src="/assets/logo-blue-orange.png"
+          <BrandLogo
             alt=""
-            width={500}
-            height={500}
             className="h-9 w-9 flex-shrink-0 object-contain md:h-10 md:w-10"
           />
           {/* Below the 360px floor (docs/MOBILE_RESPONSIVE.md §3) the Arabic

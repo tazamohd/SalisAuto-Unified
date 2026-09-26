@@ -1,0 +1,4 @@
+img/
+out/
+node_modules/
+package*.json
