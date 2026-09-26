@@ -1017,6 +1017,14 @@ export const journalEntries = pgTable(
   (t) => ({
     codePerOrg: uniqueIndex('journal_org_code_idx').on(t.orgId, t.code),
     bySource: index('journal_entries_source_idx').on(t.orgId, t.source, t.sourceId),
+    /* ── a6-defects/DEF-009 ── */
+    /** One posting per business event (DEF-009, drizzle/0048). The database
+     *  half of `alreadyPosted`/`postOnce`, with the same predicate: manual
+     *  entries (no source) and soft-deleted entries are outside it. */
+    oncePerSource: uniqueIndex('journal_entries_source_uniq')
+      .on(t.orgId, t.source, t.sourceId)
+      .where(sql`${t.source} is not null and ${t.deletedAt} is null`),
+    /* ── end ── */
   }),
 )
 
