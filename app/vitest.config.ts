@@ -30,9 +30,13 @@ export default defineConfig({
     pool: 'forks',
     globals: false,
     setupFiles: ['./src/test-setup.ts'],
-    include: ['tests/**/*.test.{ts,tsx}'],
+    // `src/**` is included too: five co-located suites (ar-coverage, the two
+    // repository suites, the http client, the icon registry) sat under src/
+    // and never ran while only `tests/**` was matched — a suite that is never
+    // executed asserts nothing. New tests still belong in tests/.
+    include: ['tests/**/*.test.{ts,tsx}', 'src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
-    // 77 files of jsdom component rendering across forked workers oversubscribe
+    // Hundreds of files of jsdom component rendering across forked workers oversubscribe
     // a developer machine, and the 5 s default was expiring on tests that pass
     // in 300 ms when run alone — a different handful on every run. A timeout
     // that fires on scheduling latency reports a problem the code does not
@@ -52,6 +56,9 @@ export default defineConfig({
         'src/test-setup.ts',
         'src/main.tsx',
         'src/vite-env.d.ts',
+        // A user-supplied `exclude` replaces vitest's defaults, so the
+        // co-located test files must be named or they count as covered source.
+        'src/**/*.test.{ts,tsx}',
       ],
       thresholds: {
         // Measured 28.4% lines / 81.8% branches / 65.2% functions with this

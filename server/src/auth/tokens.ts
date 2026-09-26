@@ -14,11 +14,22 @@
  *    revocation and reuse detection possible at all — a self-contained
  *    refresh token cannot be taken back.
  *
- *  The refresh token carries a random `jti` whose SHA-256 is stored on the
- *  session row. The database never holds a usable token, only a digest of one,
- *  so a leaked table dump cannot be replayed.
+ *  The refresh token carries a secret whose SHA-256 is stored on the session
+ *  row. The database never holds a usable token, only a digest of one, so a
+ *  leaked table dump cannot be replayed.
+ *
+ *  A session's *first* secret is random. A *rotated* session's secret is
+ *  derived: `HMAC-SHA256(JWT_SECRET, "refresh-successor\0" + successorId +
+ *  "\0" + presentedSecret)`. That is what lets the refresh-reuse grace window
+ *  (DEF-003, `sessions.ts`) hand back the byte-identical successor token to a
+ *  client that lost the first response, without the successor token — even
+ *  encrypted — ever being stored: re-deriving it needs both the presented
+ *  predecessor token *and* the server key. The database still holds digests
+ *  only. The derived secret is as unpredictable as the random one to anyone
+ *  without the key, and it is bound to the successor's id so two successors
+ *  can never share a secret.
  */
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { SignJWT, jwtVerify } from 'jose'
 import { scopeOf, type RoleId } from '@salis/contract'
 
@@ -41,7 +52,16 @@ export interface AccessTokenInput {
 
 export interface TokenSigner {
   signAccessToken(input: AccessTokenInput): Promise<string>
-  signRefreshToken(input: RefreshTokenInput): Promise<{ token: string; secretHash: string }>
+  /** Signs a refresh token. `opts.secret` and `opts.issuedAtSeconds` make the
+   *  output deterministic: the same inputs give the byte-identical JWT, which
+   *  is how an idempotent rotation re-issues a successor it did not store. */
+  signRefreshToken(
+    input: RefreshTokenInput,
+    opts?: { secret?: string; issuedAtSeconds?: number },
+  ): Promise<{ token: string; secretHash: string; expiresAt: Date }>
+  /** The secret a rotation gives the session that succeeds the one whose
+   *  secret was `presentedSecret`. Needs the server key; see the header. */
+  deriveSuccessorSecret(presentedSecret: string, successorSessionId: string): string
   verifyRefreshToken(token: string): Promise<RefreshClaims>
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
@@ -126,8 +146,20 @@ export function createTokenSigner(config: {
         .sign(key)
     },
 
-    async signRefreshToken(input) {
-      const secret = randomBytes(32).toString('base64url')
+    deriveSuccessorSecret(presentedSecret, successorSessionId) {
+      return createHmac('sha256', key)
+        .update(`refresh-successor\0${successorSessionId}\0${presentedSecret}`)
+        .digest('base64url')
+    },
+
+    async signRefreshToken(input, opts) {
+      const secret = opts?.secret ?? randomBytes(32).toString('base64url')
+      /* Whole seconds, and `exp` computed from `iat` rather than from a second
+       * clock read, so `(secret, iat)` fully determines the token. The claim
+       * insertion order below is fixed for the same reason: HS256 over the
+       * same bytes is the same signature. */
+      const iat = opts?.issuedAtSeconds ?? Math.floor(Date.now() / 1000)
+      const exp = iat + config.refreshTokenTtlSeconds
       const token = await new SignJWT({
         sid: input.sessionId,
         fid: input.familyId,
@@ -139,10 +171,10 @@ export function createTokenSigner(config: {
         .setSubject(input.userId)
         .setIssuer(config.issuer)
         .setAudience(refreshAudience)
-        .setIssuedAt()
-        .setExpirationTime(`${config.refreshTokenTtlSeconds}s`)
+        .setIssuedAt(iat)
+        .setExpirationTime(exp)
         .sign(key)
-      return { token, secretHash: hashSecret(secret) }
+      return { token, secretHash: hashSecret(secret), expiresAt: new Date(exp * 1000) }
     },
 
     async verifyRefreshToken(token) {

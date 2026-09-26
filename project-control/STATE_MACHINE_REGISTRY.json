@@ -8,11 +8,810 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 29,
-    "withDeclaredTransitions": 1,
-    "stateSetOnly": 28
+    "machines": 36,
+    "withDeclaredTransitions": 36,
+    "stateSetOnly": 0
   },
   "machines": [
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-APPOINTMENT-APPOINTMENT_STATUS_TRANSITIONS",
+      "entity": "appointment",
+      "name": "APPOINTMENT_STATUS_TRANSITIONS",
+      "statement": "The appointment lifecycle (enforced by `checkTransition('appointment', …)` in `rules/transitions.ts`). A booking is `awaiting` or `confirmed` while it is open, and the two may swap freely. It ends one of three ways, each final: - `completed` — the booking was kept. Only `POST /appointments/:id/job-card` enters it, from either open state, because a kept booking is one with a job card behind it; a PATCH cannot set it (it is left out of the edit whitelist), so a booking is never closed with no work recorded; - `cancelled` and `no-show` — the booking was not kept; set by an edit. Nothing leaves a final state: a customer who rebooks gets a new appointment, so the history of the missed one survives. Creation is not a transition; a new booking starts where its create body says.",
+      "states": [
+        "awaiting",
+        "confirmed",
+        "cancelled",
+        "no-show",
+        "completed"
+      ],
+      "transitions": [
+        {
+          "from": "awaiting",
+          "to": "confirmed"
+        },
+        {
+          "from": "awaiting",
+          "to": "cancelled"
+        },
+        {
+          "from": "awaiting",
+          "to": "no-show"
+        },
+        {
+          "from": "awaiting",
+          "to": "completed"
+        },
+        {
+          "from": "confirmed",
+          "to": "awaiting"
+        },
+        {
+          "from": "confirmed",
+          "to": "cancelled"
+        },
+        {
+          "from": "confirmed",
+          "to": "no-show"
+        },
+        {
+          "from": "confirmed",
+          "to": "completed"
+        },
+        {
+          "from": "completed",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "no-show",
+        "completed"
+      ],
+      "evidence": "packages/contract/src/entities/appointment.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-CALL-LOG-CALL_LOG_STATUS_TRANSITIONS",
+      "entity": "call-log",
+      "name": "CALL_LOG_STATUS_TRANSITIONS",
+      "statement": "The call-log lifecycle (enforced by `checkTransition('callLog', …)` in `rules/transitions.ts`). A logged call either needs nothing more (`resolved`) or somebody owes the caller a follow-up (`follow_up_required`), which is resolved when it is made. `resolved` is final (R1): a callback that turns up something new is a new logged call, with its own time, agent and notes, rather than an old record reopened and rewritten. Rescheduling a follow-up is a PATCH of `followUpDue` with no status move.",
+      "states": [
+        "logged",
+        "follow_up_required",
+        "resolved"
+      ],
+      "transitions": [
+        {
+          "from": "logged",
+          "to": "follow_up_required"
+        },
+        {
+          "from": "logged",
+          "to": "resolved"
+        },
+        {
+          "from": "follow_up_required",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "resolved"
+      ],
+      "evidence": "packages/contract/src/entities/call-log.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-CREDITNOTE-CREDIT_NOTE_STATUS_TRANSITIONS",
+      "entity": "creditNote",
+      "name": "CREDIT_NOTE_STATUS_TRANSITIONS",
+      "statement": "The credit-note lifecycle (enforced by `checkTransition('creditNote', …)` in `rules/transitions.ts`). - draft to issued is `POST /credit-notes/:id/issue`. The amounts are recomputed under the invoice row lock at that moment, the approval ceiling is applied, and the ledger reversal is posted in the same transaction. A draft reserves nothing: two drafts may each name the whole remaining quantity, and the second to issue is refused. - draft to cancelled is `POST /credit-notes/:id/cancel`. It touches neither the invoice nor the ledger, because a draft moved neither. - issued and cancelled are final. An issued credit note is a tax document and is never edited or withdrawn; a mistaken one is corrected by a new document. The refund state of an issued note lives in its money columns (`refundableHalalas`, `refundedHalalas`), not in its status, so paying a refund is not a transition.",
+      "states": [
+        "draft",
+        "issued",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "issued"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "issued",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "issued",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/creditNote.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-CRM-CRM_TASK_STATUS_TRANSITIONS",
+      "entity": "crm",
+      "name": "CRM_TASK_STATUS_TRANSITIONS",
+      "statement": "The CRM task lifecycle (enforced by `checkTransition('crmTask', …)`). A to-do list, not a workflow: any state may move to any other, and reopening a done task is normal. The table is still declared so a status it does not recognise fails closed.",
+      "states": [
+        "todo",
+        "in_progress",
+        "done"
+      ],
+      "transitions": [
+        {
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "from": "todo",
+          "to": "done"
+        },
+        {
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "from": "in_progress",
+          "to": "done"
+        },
+        {
+          "from": "done",
+          "to": "todo"
+        },
+        {
+          "from": "done",
+          "to": "in_progress"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/crm.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-DECLINED-JOB-DECLINED_JOB_STATUS_TRANSITIONS",
+      "entity": "declined-job",
+      "name": "DECLINED_JOB_STATUS_TRANSITIONS",
+      "statement": "The declined-job follow-up lifecycle (enforced by `checkTransition('declinedJob', …)` in `rules/transitions.ts`). `declined` is the birth state — only the estimate decline action enters it, so nothing moves back into it. The active follow-up states (`follow_up_scheduled`, `contacted`, `reconsidering`) move freely among themselves and on to a resolution. `approved_later` may fall back to `reconsidering` (a customer who changes their mind again). `permanently_declined` and `expired` are final.",
+      "states": [
+        "declined",
+        "follow_up_scheduled",
+        "contacted",
+        "reconsidering",
+        "approved_later",
+        "permanently_declined",
+        "expired"
+      ],
+      "transitions": [
+        {
+          "from": "declined",
+          "to": "follow_up_scheduled"
+        },
+        {
+          "from": "declined",
+          "to": "contacted"
+        },
+        {
+          "from": "declined",
+          "to": "reconsidering"
+        },
+        {
+          "from": "declined",
+          "to": "approved_later"
+        },
+        {
+          "from": "declined",
+          "to": "permanently_declined"
+        },
+        {
+          "from": "declined",
+          "to": "expired"
+        },
+        {
+          "from": "follow_up_scheduled",
+          "to": "contacted"
+        },
+        {
+          "from": "follow_up_scheduled",
+          "to": "reconsidering"
+        },
+        {
+          "from": "follow_up_scheduled",
+          "to": "approved_later"
+        },
+        {
+          "from": "follow_up_scheduled",
+          "to": "permanently_declined"
+        },
+        {
+          "from": "follow_up_scheduled",
+          "to": "expired"
+        },
+        {
+          "from": "contacted",
+          "to": "follow_up_scheduled"
+        },
+        {
+          "from": "contacted",
+          "to": "reconsidering"
+        },
+        {
+          "from": "contacted",
+          "to": "approved_later"
+        },
+        {
+          "from": "contacted",
+          "to": "permanently_declined"
+        },
+        {
+          "from": "contacted",
+          "to": "expired"
+        },
+        {
+          "from": "reconsidering",
+          "to": "follow_up_scheduled"
+        },
+        {
+          "from": "reconsidering",
+          "to": "contacted"
+        },
+        {
+          "from": "reconsidering",
+          "to": "approved_later"
+        },
+        {
+          "from": "reconsidering",
+          "to": "permanently_declined"
+        },
+        {
+          "from": "reconsidering",
+          "to": "expired"
+        },
+        {
+          "from": "approved_later",
+          "to": "reconsidering"
+        },
+        {
+          "from": "permanently_declined",
+          "to": null
+        },
+        {
+          "from": "expired",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "permanently_declined",
+        "expired"
+      ],
+      "evidence": "packages/contract/src/entities/declined-job.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ESTIMATE-ESTIMATE_STATUS_TRANSITIONS",
+      "entity": "estimate",
+      "name": "ESTIMATE_STATUS_TRANSITIONS",
+      "statement": "The estimate lifecycle (`MASTER_BUSINESS_RULES.md` §Workshop; enforced by `checkTransition('estimate', …)` in `rules/transitions.ts`). `approved` and `rejected` are reached only through the named actions, `POST /estimates/:id/approve` (permission, SAR ceiling, segregation of duties, freshness) and `POST /estimates/:id/reject` (a mandatory reason, and every line captured as a declined job). A plain edit, `PATCH /estimates/:id`, may move only among draft, sent and expired: letting it write `approved` was an approval bypass, and letting it write `rejected` skipped the reason and the declined-job capture. Both decisions are final. A changed quote after approval or rejection is a new estimate, never a resurrected one. An expired estimate may be revised back to a draft (and then re-sent and approved, which re-runs every approval control) or declined, but never approved directly: it is past the validity the customer was quoted. Derived from what the routes already allowed: PATCH moved draft and sent both ways and to expired; approve accepted draft and sent (the approvals inbox approves fresh drafts); reject accepted draft, sent and expired.",
+      "states": [
+        "draft",
+        "sent",
+        "approved",
+        "rejected",
+        "expired"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "sent"
+        },
+        {
+          "from": "draft",
+          "to": "approved"
+        },
+        {
+          "from": "draft",
+          "to": "rejected"
+        },
+        {
+          "from": "draft",
+          "to": "expired"
+        },
+        {
+          "from": "sent",
+          "to": "draft"
+        },
+        {
+          "from": "sent",
+          "to": "approved"
+        },
+        {
+          "from": "sent",
+          "to": "rejected"
+        },
+        {
+          "from": "sent",
+          "to": "expired"
+        },
+        {
+          "from": "approved",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "expired",
+          "to": "draft"
+        },
+        {
+          "from": "expired",
+          "to": "rejected"
+        }
+      ],
+      "terminal": [
+        "approved",
+        "rejected"
+      ],
+      "evidence": "packages/contract/src/entities/estimate.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-FLEET-FLEET_CONTRACT_STATUS_TRANSITIONS",
+      "entity": "fleet",
+      "name": "FLEET_CONTRACT_STATUS_TRANSITIONS",
+      "statement": "The fleet-contract lifecycle (enforced by `checkTransition('fleetContract', …)`, on the `contractStatus` column). `active` is entered only by `POST /fleets/:id/renew`, which moves the term forward and records the new value — a contract never becomes active again without a term to be active for. That is why an expired contract has a way out (renewal is exactly the cure for expiry) and why no state is final. An edit may flag a contract for renewal, suspend it, or record that it expired.",
+      "states": [
+        "active",
+        "renewal",
+        "expired",
+        "suspended"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "renewal"
+        },
+        {
+          "from": "active",
+          "to": "expired"
+        },
+        {
+          "from": "active",
+          "to": "suspended"
+        },
+        {
+          "from": "renewal",
+          "to": "active"
+        },
+        {
+          "from": "renewal",
+          "to": "expired"
+        },
+        {
+          "from": "renewal",
+          "to": "suspended"
+        },
+        {
+          "from": "suspended",
+          "to": "active"
+        },
+        {
+          "from": "suspended",
+          "to": "expired"
+        },
+        {
+          "from": "expired",
+          "to": "active"
+        }
+      ],
+      "terminal": [],
+      "evidence": "packages/contract/src/entities/fleet.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-HR-EMPLOYMENT_STATUS_TRANSITIONS",
+      "entity": "hr",
+      "name": "EMPLOYMENT_STATUS_TRANSITIONS",
+      "statement": "The employment lifecycle (enforced by `checkTransition('employment', …)`). An active employee may go on leave and come back, and either may be terminated. Termination is final: a rehire is a new employee record, so the first engagement's payroll and leave history stay attached to the person they were paid as.",
+      "states": [
+        "active",
+        "on_leave",
+        "terminated"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "on_leave"
+        },
+        {
+          "from": "active",
+          "to": "terminated"
+        },
+        {
+          "from": "on_leave",
+          "to": "active"
+        },
+        {
+          "from": "on_leave",
+          "to": "terminated"
+        },
+        {
+          "from": "terminated",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "terminated"
+      ],
+      "evidence": "packages/contract/src/entities/hr.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-HR-PAYROLL_RUN_STATUS_TRANSITIONS",
+      "entity": "hr",
+      "name": "PAYROLL_RUN_STATUS_TRANSITIONS",
+      "statement": "The payroll-run lifecycle (§5b; enforced by `checkTransition('payrollRun', …)` in `rules/transitions.ts`). A draft run moves to posted only through `POST /payroll/runs/:id/post`, which freezes the totals from the lines. A posted run is never reopened.",
+      "states": [
+        "draft",
+        "posted"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "posted"
+        },
+        {
+          "from": "posted",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "posted"
+      ],
+      "evidence": "packages/contract/src/entities/hr.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-HR-TIMESHEET_STATUS_TRANSITIONS",
+      "entity": "hr",
+      "name": "TIMESHEET_STATUS_TRANSITIONS",
+      "statement": "The timesheet lifecycle (enforced by `checkTransition('timesheet', …)`). A submitted sheet is approved or rejected; a rejected one is corrected and resubmitted. Approval is final — the hours it approved are what payroll is prepared from. Approval is a plain edit today (no action route); the table is what stops an approved sheet being quietly reopened.",
+      "states": [
+        "submitted",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
+          "to": "submitted"
+        },
+        {
+          "from": "approved",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "approved"
+      ],
+      "evidence": "packages/contract/src/entities/hr.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-HR-LEAVE_STATUS_TRANSITIONS",
+      "entity": "hr",
+      "name": "LEAVE_STATUS_TRANSITIONS",
+      "statement": "The leave-request lifecycle (enforced by `checkTransition('leaveRequest', …)`). A request is born `submitted` (the writer sets it; the create body carries no status) and is decided exactly once, by `POST /leave-requests/:id/approve` or `/reject`, which record the approver for segregation of duties. Both decisions are final; nothing moves by edit.",
+      "states": [
+        "submitted",
+        "approved",
+        "rejected"
+      ],
+      "transitions": [
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "approved",
+        "rejected"
+      ],
+      "evidence": "packages/contract/src/entities/hr.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INSPECTION-INSPECTION_MEDIA_STAGE_TRANSITIONS",
+      "entity": "inspection",
+      "name": "INSPECTION_MEDIA_STAGE_TRANSITIONS",
+      "statement": "The inspection-media stage (`checkTransition('inspectionMediaStage', …)`). Fixed at upload: a photo is a before or an after photo and stays one, and `inspectionMediaUpdate` carries no stage. Declared with no moves so the registry says so, rather than listing it as an undeclared lifecycle.",
+      "states": [
+        "before",
+        "after"
+      ],
+      "transitions": [
+        {
+          "from": "before",
+          "to": null
+        },
+        {
+          "from": "after",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "before",
+        "after"
+      ],
+      "evidence": "packages/contract/src/entities/inspection.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INSURANCE-INSURANCE_POLICY_STATUS_TRANSITIONS",
+      "entity": "insurance",
+      "name": "INSURANCE_POLICY_STATUS_TRANSITIONS",
+      "statement": "The insurance-policy lifecycle (enforced by `checkTransition('insurancePolicy', …)` in `rules/transitions.ts`). No write route exists yet; any future one must call `assertTransition`. A lapsed or cancelled policy is final, and a renewal is a new policy.",
+      "states": [
+        "active",
+        "expired",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "active",
+          "to": "expired"
+        },
+        {
+          "from": "active",
+          "to": "cancelled"
+        },
+        {
+          "from": "expired",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "expired",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/insurance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INSURANCE-INSURANCE_CLAIM_STATUS_TRANSITIONS",
+      "entity": "insurance",
+      "name": "INSURANCE_CLAIM_STATUS_TRANSITIONS",
+      "statement": "The insurance-claim lifecycle (enforced by `checkTransition('insuranceClaim', …)` in `rules/transitions.ts`), matching `routes/insurance-claims.ts`: approve and reject act on a submitted claim or one under review; pay settles an approved claim. Nothing writes under_review yet (seed rows only). Rejected and paid are final.",
+      "states": [
+        "submitted",
+        "under_review",
+        "approved",
+        "rejected",
+        "paid"
+      ],
+      "transitions": [
+        {
+          "from": "submitted",
+          "to": "under_review"
+        },
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "under_review",
+          "to": "approved"
+        },
+        {
+          "from": "under_review",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": "paid"
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "paid",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "rejected",
+        "paid"
+      ],
+      "evidence": "packages/contract/src/entities/insurance.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INVOICE-INVOICE_STATUS_TRANSITIONS",
+      "entity": "invoice",
+      "name": "INVOICE_STATUS_TRANSITIONS",
+      "statement": "The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported` and `rejected`. Issue will then move draft to pending_clearance, and the clearance or reporting response will move it to cleared or reported (from which payments apply) or to rejected. That ZATCA `rejected` is a submission failure to be corrected and resubmitted; it is not a customer refusal and must not inherit terminal semantics by analogy with the estimate's `rejected`. Adding those enum members makes this Record fail to compile until their edges are declared here, which is intended.",
+      "states": [
+        "draft",
+        "unpaid",
+        "cancelled",
+        "partial",
+        "paid",
+        "overdue",
+        "credited"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "unpaid"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "unpaid",
+          "to": "partial"
+        },
+        {
+          "from": "unpaid",
+          "to": "paid"
+        },
+        {
+          "from": "unpaid",
+          "to": "overdue"
+        },
+        {
+          "from": "unpaid",
+          "to": "credited"
+        },
+        {
+          "from": "partial",
+          "to": "paid"
+        },
+        {
+          "from": "partial",
+          "to": "overdue"
+        },
+        {
+          "from": "partial",
+          "to": "credited"
+        },
+        {
+          "from": "overdue",
+          "to": "partial"
+        },
+        {
+          "from": "overdue",
+          "to": "paid"
+        },
+        {
+          "from": "overdue",
+          "to": "credited"
+        },
+        {
+          "from": "paid",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        },
+        {
+          "from": "credited",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "paid",
+        "credited"
+      ],
+      "evidence": "packages/contract/src/entities/invoice.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-JOBCARD-JOB_STATUS_TRANSITIONS",
+      "entity": "jobCard",
+      "name": "JOB_STATUS_TRANSITIONS",
+      "statement": "The job board status (enforced by `checkTransition('jobStatus', …)`). Not a lifecycle of its own: it is the projection of the stage machine below through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves only when the stage does (`POST /jobs/:id/transition`). The update schema carries no status, and a consistency test proves every stage edge projects onto an edge here. `delivered` is final. Nothing writes `cancelled` today; it is declared final so a cancelled job is never revived.",
+      "states": [
+        "pending",
+        "in_progress",
+        "completed",
+        "delivered",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "in_progress"
+        },
+        {
+          "from": "in_progress",
+          "to": "completed"
+        },
+        {
+          "from": "completed",
+          "to": "delivered"
+        },
+        {
+          "from": "delivered",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "delivered",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/jobCard.ts"
+    },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
@@ -78,298 +877,149 @@
       "evidence": "packages/contract/src/entities/jobCard.ts"
     },
     {
-      "id": "SM-APPOINTMENT-appointmentStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "appointment",
-      "name": "appointmentStatus",
-      "statement": null,
-      "states": [
-        "confirmed",
-        "awaiting",
-        "no-show",
-        "cancelled",
-        "completed"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/appointment.ts"
-    },
-    {
-      "id": "SM-CRM-crmTaskStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "crm",
-      "name": "crmTaskStatus",
-      "statement": null,
-      "states": [
-        "todo",
-        "in_progress",
-        "done"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/crm.ts"
-    },
-    {
-      "id": "SM-DECLINED-JOB-declinedJobStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "declined-job",
-      "name": "declinedJobStatus",
-      "statement": null,
-      "states": [
-        "declined",
-        "follow_up_scheduled",
-        "contacted",
-        "reconsidering",
-        "approved_later",
-        "permanently_declined",
-        "expired"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/declined-job.ts"
-    },
-    {
-      "id": "SM-ESTIMATE-estimateStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "estimate",
-      "name": "estimateStatus",
-      "statement": null,
-      "states": [
-        "draft",
-        "sent",
-        "approved",
-        "rejected",
-        "expired"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/estimate.ts"
-    },
-    {
-      "id": "SM-FLEET-fleetContractStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "fleet",
-      "name": "fleetContractStatus",
-      "statement": null,
-      "states": [
-        "active",
-        "renewal",
-        "expired",
-        "suspended"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/fleet.ts"
-    },
-    {
-      "id": "SM-HR-employmentStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "hr",
-      "name": "employmentStatus",
-      "statement": null,
-      "states": [
-        "active",
-        "on_leave",
-        "terminated"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/hr.ts"
-    },
-    {
-      "id": "SM-HR-payrollRunStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "hr",
-      "name": "payrollRunStatus",
-      "statement": null,
-      "states": [
-        "draft",
-        "posted"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/hr.ts"
-    },
-    {
-      "id": "SM-HR-timesheetStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "hr",
-      "name": "timesheetStatus",
-      "statement": null,
-      "states": [
-        "submitted",
-        "approved",
-        "rejected"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/hr.ts"
-    },
-    {
-      "id": "SM-INSPECTION-inspectionMediaStage",
-      "kind": "STATE_SET_ONLY",
-      "entity": "inspection",
-      "name": "inspectionMediaStage",
-      "statement": null,
-      "states": [
-        "before",
-        "after"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/inspection.ts"
-    },
-    {
-      "id": "SM-INSURANCE-insurancePolicyStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "insurance",
-      "name": "insurancePolicyStatus",
-      "statement": null,
-      "states": [
-        "active",
-        "expired",
-        "cancelled"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/insurance.ts"
-    },
-    {
-      "id": "SM-INSURANCE-insuranceClaimStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "insurance",
-      "name": "insuranceClaimStatus",
-      "statement": null,
-      "states": [
-        "submitted",
-        "under_review",
-        "approved",
-        "rejected",
-        "paid"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/insurance.ts"
-    },
-    {
-      "id": "SM-INVOICE-invoiceStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "invoice",
-      "name": "invoiceStatus",
-      "statement": null,
-      "states": [
-        "draft",
-        "unpaid",
-        "partial",
-        "paid",
-        "overdue",
-        "cancelled"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/invoice.ts"
-    },
-    {
-      "id": "SM-JOBCARD-jobStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "jobCard",
-      "name": "jobStatus",
-      "statement": null,
-      "states": [
-        "pending",
-        "in_progress",
-        "completed",
-        "delivered",
-        "cancelled"
-      ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
-      "evidence": "packages/contract/src/entities/jobCard.ts"
-    },
-    {
-      "id": "SM-LOAN-loanContractStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-LOAN-LOAN_CONTRACT_STATUS_TRANSITIONS",
       "entity": "loan",
-      "name": "loanContractStatus",
-      "statement": null,
+      "name": "LOAN_CONTRACT_STATUS_TRANSITIONS",
+      "statement": "The loan-contract lifecycle (enforced by `checkTransition('loanContract', …)` in `rules/transitions.ts`). No write route exists yet; any future one must call `assertTransition`. Deliberately conservative: a defaulted contract may still be settled, but there is no cure path from defaulted back to active until a route and a test exist for one. Settled and cancelled are final.",
       "states": [
         "active",
         "settled",
         "defaulted",
         "cancelled"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "active",
+          "to": "settled"
+        },
+        {
+          "from": "active",
+          "to": "defaulted"
+        },
+        {
+          "from": "active",
+          "to": "cancelled"
+        },
+        {
+          "from": "settled",
+          "to": null
+        },
+        {
+          "from": "defaulted",
+          "to": "settled"
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "settled",
+        "cancelled"
+      ],
       "evidence": "packages/contract/src/entities/loan.ts"
     },
     {
-      "id": "SM-LOAN-loanRepaymentStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-LOAN-LOAN_REPAYMENT_STATUS_TRANSITIONS",
       "entity": "loan",
-      "name": "loanRepaymentStatus",
-      "statement": null,
+      "name": "LOAN_REPAYMENT_STATUS_TRANSITIONS",
+      "statement": "The loan-repayment lifecycle (enforced by `checkTransition('loanRepayment', …)` in `rules/transitions.ts`). No write route exists yet; any future one must call `assertTransition`. An instalment falls due, may go overdue, and is paid; a paid instalment is final.",
       "states": [
         "due",
         "paid",
         "overdue"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "due",
+          "to": "paid"
+        },
+        {
+          "from": "due",
+          "to": "overdue"
+        },
+        {
+          "from": "paid",
+          "to": null
+        },
+        {
+          "from": "overdue",
+          "to": "paid"
+        }
+      ],
+      "terminal": [
+        "paid"
+      ],
       "evidence": "packages/contract/src/entities/loan.ts"
     },
     {
-      "id": "SM-PARTS-NETWORK-partsNetworkMemberStatus",
-      "kind": "STATE_SET_ONLY",
-      "entity": "parts-network",
-      "name": "partsNetworkMemberStatus",
-      "statement": null,
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-ORGANIZATION-ORGANIZATION_STATUS_TRANSITIONS",
+      "entity": "organization",
+      "name": "ORGANIZATION_STATUS_TRANSITIONS",
+      "statement": "The organization lifecycle (enforced by `checkTransition('organization', …)` in `rules/transitions.ts`, and by the CHECK constraint in `drizzle/0036_platform_admin.sql`). R4 directory-style: both moves are reversible and nothing is final — a suspension is a lever, not an ending. Closing a tenant for good (`deleted_at`) is deliberately not exposed. Every state is still named, so a legacy or corrupt stored value fails closed rather than moving.",
       "states": [
         "active",
-        "pending",
         "suspended"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
+      "transitions": [
+        {
+          "from": "active",
+          "to": "suspended"
+        },
+        {
+          "from": "suspended",
+          "to": "active"
+        }
+      ],
       "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/organization.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTS-NETWORK-PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS",
+      "entity": "parts-network",
+      "name": "PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS",
+      "statement": "The network-member lifecycle (enforced by `checkTransition('partsNetworkMember', …)` in `rules/transitions.ts`). A directory status. A `pending` member is activated or suspended; an active one may be suspended and a suspended one reinstated. Nothing goes back to `pending` — once the workshop has decided about a member, \"not yet decided\" is no longer true. No state is final, but every state is declared, so a status the table does not recognise fails closed.",
+      "states": [
+        "pending",
+        "active",
+        "suspended"
+      ],
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "active"
+        },
+        {
+          "from": "pending",
+          "to": "suspended"
+        },
+        {
+          "from": "active",
+          "to": "suspended"
+        },
+        {
+          "from": "suspended",
+          "to": "active"
+        }
+      ],
+      "terminal": [],
       "evidence": "packages/contract/src/entities/parts-network.ts"
     },
     {
-      "id": "SM-PARTS-NETWORK-partsNetworkRequestStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTS-NETWORK-PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS",
       "entity": "parts-network",
-      "name": "partsNetworkRequestStatus",
-      "statement": null,
+      "name": "PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS",
+      "statement": "The network-request lifecycle (enforced by `checkTransition('partsNetworkRequest', …)`). `quoted` and `ordered` are entered only by what they describe: the first quotation arriving (the quotation writer) and a quotation being accepted (`POST /parts-network/quotations/:id/accept`, which also raises the order). Neither is in the edit whitelist, so a PATCH cannot mark a request ordered with no order behind it. An edit may cancel an open or quoted request and close an ordered one — the actions the Parts Network screen offers. `closed` and `cancelled` are final: a need that comes back is a new request, so the quotations the closed one gathered stay attached to it.",
       "states": [
         "open",
         "quoted",
@@ -377,89 +1027,230 @@
         "closed",
         "cancelled"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "open",
+          "to": "quoted"
+        },
+        {
+          "from": "open",
+          "to": "ordered"
+        },
+        {
+          "from": "open",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "to": "cancelled"
+        },
+        {
+          "from": "quoted",
+          "to": "ordered"
+        },
+        {
+          "from": "quoted",
+          "to": "closed"
+        },
+        {
+          "from": "quoted",
+          "to": "cancelled"
+        },
+        {
+          "from": "ordered",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed",
+        "cancelled"
+      ],
       "evidence": "packages/contract/src/entities/parts-network.ts"
     },
     {
-      "id": "SM-PARTS-NETWORK-partsNetworkQuotationStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTS-NETWORK-PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS",
       "entity": "parts-network",
-      "name": "partsNetworkQuotationStatus",
-      "statement": null,
+      "name": "PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS",
+      "statement": "The quotation lifecycle (enforced by `checkTransition('partsNetworkQuotation', …)`). A quotation is born `pending` and leaves it exactly once. `accepted` is entered only by the accept action, which rejects the siblings and raises the order in the same transaction; `rejected` and `withdrawn` are edits (the edit whitelist mirrors `partsNetworkQuotationUpdate`). All three are final, so an accepted quotation — one an order was raised against — can no longer be edited to rejected.",
       "states": [
         "pending",
         "accepted",
         "rejected",
         "withdrawn"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "accepted"
+        },
+        {
+          "from": "pending",
+          "to": "rejected"
+        },
+        {
+          "from": "pending",
+          "to": "withdrawn"
+        },
+        {
+          "from": "accepted",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "withdrawn",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "accepted",
+        "rejected",
+        "withdrawn"
+      ],
       "evidence": "packages/contract/src/entities/parts-network.ts"
     },
     {
-      "id": "SM-PARTS-NETWORK-partsNetworkOrderStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PARTS-NETWORK-PARTS_NETWORK_ORDER_STATUS_TRANSITIONS",
       "entity": "parts-network",
-      "name": "partsNetworkOrderStatus",
-      "statement": null,
+      "name": "PARTS_NETWORK_ORDER_STATUS_TRANSITIONS",
+      "statement": "The network-order lifecycle (enforced by `checkTransition('partsNetworkOrder', …)`). An order is born `placed` by the accept action. It may ship and then be received, be received directly (a counter collection), or be cancelled until it arrives. `received` and `cancelled` are final.",
       "states": [
         "placed",
         "shipped",
         "received",
         "cancelled"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "placed",
+          "to": "shipped"
+        },
+        {
+          "from": "placed",
+          "to": "received"
+        },
+        {
+          "from": "placed",
+          "to": "cancelled"
+        },
+        {
+          "from": "shipped",
+          "to": "received"
+        },
+        {
+          "from": "shipped",
+          "to": "cancelled"
+        },
+        {
+          "from": "received",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "received",
+        "cancelled"
+      ],
       "evidence": "packages/contract/src/entities/parts-network.ts"
     },
     {
-      "id": "SM-PROCUREMENT-supplierStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PROCUREMENT-SUPPLIER_STATUS_TRANSITIONS",
       "entity": "procurement",
-      "name": "supplierStatus",
-      "statement": null,
+      "name": "SUPPLIER_STATUS_TRANSITIONS",
+      "statement": "The supplier lifecycle (enforced by `checkTransition('supplier', …)`). A directory status, not a workflow: a supplier is switched off and on again as the relationship changes, so neither state is final. The table still names both, so a stored status it does not recognise (a legacy import) fails closed rather than being edited around.",
       "states": [
         "active",
         "inactive"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
+      "transitions": [
+        {
+          "from": "active",
+          "to": "inactive"
+        },
+        {
+          "from": "inactive",
+          "to": "active"
+        }
+      ],
       "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/procurement.ts"
     },
     {
-      "id": "SM-PROCUREMENT-requisitionStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PROCUREMENT-REQUISITION_STATUS_TRANSITIONS",
       "entity": "procurement",
-      "name": "requisitionStatus",
-      "statement": null,
+      "name": "REQUISITION_STATUS_TRANSITIONS",
+      "statement": "The requisition lifecycle (F-022; enforced by `checkTransition('requisition', …)` in `rules/transitions.ts`). Every move is a named action; the requisition PATCH carries no status. Submit takes a draft to submitted. Approve takes a submitted requisition to approved, behind the procurement ceiling and segregation of duties. Reject (with a reason) takes a draft or a submitted one to rejected. Raising a purchase order from an approved requisition marks it ordered, so it cannot be raised twice. Rejected and ordered are final.",
       "states": [
         "draft",
         "submitted",
+        "rejected",
         "approved",
+        "ordered"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "submitted"
+        },
+        {
+          "from": "draft",
+          "to": "rejected"
+        },
+        {
+          "from": "submitted",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": "ordered"
+        },
+        {
+          "from": "rejected",
+          "to": null
+        },
+        {
+          "from": "ordered",
+          "to": null
+        }
+      ],
+      "terminal": [
         "rejected",
         "ordered"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/procurement.ts"
     },
     {
-      "id": "SM-PROCUREMENT-purchaseOrderStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-PROCUREMENT-PURCHASE_ORDER_STATUS_TRANSITIONS",
       "entity": "procurement",
-      "name": "purchaseOrderStatus",
-      "statement": null,
+      "name": "PURCHASE_ORDER_STATUS_TRANSITIONS",
+      "statement": "The purchase-order lifecycle (F-022; enforced by `checkTransition('purchaseOrder', …)` in `rules/transitions.ts`). Approve takes a draft to approved, behind the ceiling and segregation of duties. Receiving books quantities against the lines and moves the order to receiving (some lines short) or received (every line met). A further partial receipt of a receiving order is a same-state repeat, which the guard allows. No route writes sent or closed yet; both are declared so the lifecycle is complete, and closed is the only final state.",
       "states": [
         "draft",
         "approved",
@@ -468,113 +1259,424 @@
         "received",
         "closed"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "to": "sent"
+        },
+        {
+          "from": "approved",
+          "to": "receiving"
+        },
+        {
+          "from": "approved",
+          "to": "received"
+        },
+        {
+          "from": "sent",
+          "to": "receiving"
+        },
+        {
+          "from": "sent",
+          "to": "received"
+        },
+        {
+          "from": "receiving",
+          "to": "received"
+        },
+        {
+          "from": "received",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
       "evidence": "packages/contract/src/entities/procurement.ts"
     },
     {
-      "id": "SM-SUBSCRIPTION-subscriptionRequestStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-STAFF-PERFORMANCE_REVIEW_STATUS_TRANSITIONS",
+      "entity": "staff",
+      "name": "PERFORMANCE_REVIEW_STATUS_TRANSITIONS",
+      "statement": "The review lifecycle (enforced by `checkTransition('performanceReview', …)`). Forward only. A submitted review is frozen — it is what the employee is shown — and `acknowledged` is final: the employee has read it. There is no \"return to draft\": nothing asked for one, and a review quietly rewritten after the employee saw it is the thing a frozen submission prevents.",
+      "states": [
+        "draft",
+        "submitted",
+        "acknowledged"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "to": "acknowledged"
+        },
+        {
+          "from": "acknowledged",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "acknowledged"
+      ],
+      "evidence": "packages/contract/src/entities/staff.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-SUBSCRIPTION-SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS",
       "entity": "subscription",
-      "name": "subscriptionRequestStatus",
-      "statement": null,
+      "name": "SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS",
+      "statement": "The subscription-request lifecycle (enforced by `checkTransition('subscriptionRequest', …)` in `rules/transitions.ts`). A request is filed `pending` and decided once by the platform. No write path decides it today; the platform review endpoint, when it is built, must call `assertTransition('subscriptionRequest', …)` rather than re-derive this. Both decisions are final: a tenant who wants a different plan files a new request.",
       "states": [
         "pending",
         "approved",
         "rejected"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "pending",
+          "to": "approved"
+        },
+        {
+          "from": "pending",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "approved",
+        "rejected"
+      ],
       "evidence": "packages/contract/src/entities/subscription.ts"
     },
     {
-      "id": "SM-TRAINING-trainingCourseStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-SUPPLIERBILL-SUPPLIER_BILL_STATUS_TRANSITIONS",
+      "entity": "supplierBill",
+      "name": "SUPPLIER_BILL_STATUS_TRANSITIONS",
+      "statement": "The supplier-bill lifecycle (enforced by `checkTransition('supplierBill', …)` in `rules/transitions.ts`). Each move is one action: - draft → posted is **post** (`POST /accounting/supplier-bills/:id/post`): `accounting:a`, the approval ceiling on the gross, segregation of duties against whoever recorded it, and the ledger entry (expense-or-accrual + input VAT against accounts payable) in the same transaction. - posted → partially_paid / paid, and partially_paid → paid, are **pay** (`POST …/:id/payments`, `Idempotency-Key` required): Dr accounts payable / Cr cash for the amount, under a cumulative-per-bill ceiling. - draft → void and posted → void are **void** (`POST …/:id/void`, a reason required). A posted bill may be voided only while nothing has been paid against it — which the table enforces on its own, because a posted bill has `paid = 0` by CHECK (`supplier_bills_paid_matches_status`), and the moment money moves it is partially_paid or paid, neither of which lists void. Voiding a posted bill posts the exact mirror of its entry. - paid and void are final. A mistaken paid bill is corrected by a new document (a supplier credit), not by moving this one.",
+      "states": [
+        "draft",
+        "posted",
+        "void",
+        "partially_paid",
+        "paid"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "posted"
+        },
+        {
+          "from": "draft",
+          "to": "void"
+        },
+        {
+          "from": "posted",
+          "to": "partially_paid"
+        },
+        {
+          "from": "posted",
+          "to": "paid"
+        },
+        {
+          "from": "posted",
+          "to": "void"
+        },
+        {
+          "from": "partially_paid",
+          "to": "paid"
+        },
+        {
+          "from": "paid",
+          "to": null
+        },
+        {
+          "from": "void",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "void",
+        "paid"
+      ],
+      "evidence": "packages/contract/src/entities/supplierBill.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-TIME-CLOCK-TIME_CLOCK_STATUS_TRANSITIONS",
+      "entity": "time-clock",
+      "name": "TIME_CLOCK_STATUS_TRANSITIONS",
+      "statement": "The shift lifecycle (enforced by `checkTransition('timeClockEntry', …)`). Breaks toggle `open` ⇄ `on_break`; either live state closes. Any non-voided entry may be voided. `voided` is final: a voided punch is never revived by a correction — a new, correct entry is recorded instead, so the ledger keeps the history of what was thrown away.",
+      "states": [
+        "open",
+        "on_break",
+        "closed",
+        "voided"
+      ],
+      "transitions": [
+        {
+          "from": "open",
+          "to": "on_break"
+        },
+        {
+          "from": "open",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "to": "voided"
+        },
+        {
+          "from": "on_break",
+          "to": "open"
+        },
+        {
+          "from": "on_break",
+          "to": "closed"
+        },
+        {
+          "from": "on_break",
+          "to": "voided"
+        },
+        {
+          "from": "closed",
+          "to": "voided"
+        },
+        {
+          "from": "voided",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "voided"
+      ],
+      "evidence": "packages/contract/src/entities/time-clock.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-TRAINING-TRAINING_COURSE_STATUS_TRANSITIONS",
       "entity": "training",
-      "name": "trainingCourseStatus",
-      "statement": "The course's own lifecycle: a draft nobody can be sent on yet, a published course, and one retired from the catalogue. Deliberately *not* anything about how full or how complete it is — that is derived from enrolments.",
+      "name": "TRAINING_COURSE_STATUS_TRANSITIONS",
+      "statement": "The course lifecycle (enforced by `checkTransition('trainingCourse', …)`). A catalogue status, so nothing is final: a draft is published (`active`), a published course may be taken back to draft or retired (`archived`), and a retired one may be published again — the Training screen's Publish button — or taken back to draft. The one refusal is retiring a draft: a course that was never published is deleted, not archived, so `archivedAt` always means \"was in the catalogue and was withdrawn\".",
       "states": [
         "draft",
         "active",
         "archived"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "to": "draft"
+        },
+        {
+          "from": "active",
+          "to": "archived"
+        },
+        {
+          "from": "archived",
+          "to": "active"
+        },
+        {
+          "from": "archived",
+          "to": "draft"
+        }
+      ],
       "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/training.ts"
     },
     {
-      "id": "SM-TRAINING-trainingEnrolmentStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-TRAINING-TRAINING_ENROLMENT_STATUS_TRANSITIONS",
       "entity": "training",
-      "name": "trainingEnrolmentStatus",
-      "statement": "Where one employee has got to on one course. `withdrawn` is a real state rather than a deletion, because someone who started and stopped is a fact about the course. It is excluded from the head count and from the completion denominator: a withdrawn enrolment is not an enrolment any more, and counting it would quietly depress every percentage.",
+      "name": "TRAINING_ENROLMENT_STATUS_TRANSITIONS",
+      "statement": "The enrolment lifecycle (enforced by `checkTransition('trainingEnrolment', …)`). Enrolled, in progress and completed move forward; any of them may be withdrawn, completed included (a completion recorded in error is withdrawn rather than rewritten). `withdrawn` is final. Re-enrolling a withdrawn employee on the same course means deleting the withdrawn row first: the enrolment writer's duplicate check counts withdrawn rows, so a second enrolment beside one is a 409, and a withdrawn row cannot be revived.",
       "states": [
         "enrolled",
         "in_progress",
         "completed",
         "withdrawn"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "enrolled",
+          "to": "in_progress"
+        },
+        {
+          "from": "enrolled",
+          "to": "completed"
+        },
+        {
+          "from": "enrolled",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in_progress",
+          "to": "completed"
+        },
+        {
+          "from": "in_progress",
+          "to": "withdrawn"
+        },
+        {
+          "from": "completed",
+          "to": "withdrawn"
+        },
+        {
+          "from": "withdrawn",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "withdrawn"
+      ],
       "evidence": "packages/contract/src/entities/training.ts"
     },
     {
-      "id": "SM-VEHICLE-vehicleStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-VEHICLE-VEHICLE_STATUS_TRANSITIONS",
       "entity": "vehicle",
-      "name": "vehicleStatus",
-      "statement": null,
+      "name": "VEHICLE_STATUS_TRANSITIONS",
+      "statement": "The vehicle lifecycle (enforced by `checkTransition('vehicle', …)`). A directory status: a car is on the road, in for service, or no longer serviced here, and any may become any other. The table is declared so a status it does not recognise fails closed.",
       "states": [
         "active",
         "service",
         "inactive"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
+      "transitions": [
+        {
+          "from": "active",
+          "to": "service"
+        },
+        {
+          "from": "active",
+          "to": "inactive"
+        },
+        {
+          "from": "service",
+          "to": "active"
+        },
+        {
+          "from": "service",
+          "to": "inactive"
+        },
+        {
+          "from": "inactive",
+          "to": "active"
+        },
+        {
+          "from": "inactive",
+          "to": "service"
+        }
+      ],
       "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/vehicle.ts"
     },
     {
-      "id": "SM-WAREHOUSE-warehouseZoneStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WAREHOUSE-WAREHOUSE_ZONE_STATUS_TRANSITIONS",
       "entity": "warehouse",
-      "name": "warehouseZoneStatus",
-      "statement": "The zone's own lifecycle. Deliberately **not** `full`: whether a zone is full is derived from the stock in it against `capacityUnits`, and a recorded `full` flag would be a second, drifting answer to a question the inventory already answers.",
+      "name": "WAREHOUSE_ZONE_STATUS_TRANSITIONS",
+      "statement": "The zone lifecycle (enforced by `checkTransition('warehouseZone', …)`). A zone goes out of service (`maintenance`) and comes back, or is closed. `closed` is final: a bay that is reopened is a new zone, so the history of what was put away in the closed one is not rewritten.",
       "states": [
         "active",
         "maintenance",
         "closed"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "active",
+          "to": "maintenance"
+        },
+        {
+          "from": "active",
+          "to": "closed"
+        },
+        {
+          "from": "maintenance",
+          "to": "active"
+        },
+        {
+          "from": "maintenance",
+          "to": "closed"
+        },
+        {
+          "from": "closed",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "closed"
+      ],
       "evidence": "packages/contract/src/entities/warehouse.ts"
     },
     {
-      "id": "SM-WARRANTY-warrantyStatus",
-      "kind": "STATE_SET_ONLY",
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-WARRANTY-WARRANTY_STATUS_TRANSITIONS",
       "entity": "warranty",
-      "name": "warrantyStatus",
-      "statement": null,
+      "name": "WARRANTY_STATUS_TRANSITIONS",
+      "statement": "The warranty lifecycle (enforced by `checkTransition('warranty', …)`). An active warranty is claimed against or lapses. A claim may be withdrawn, which returns the warranty to active (and clears `claimedAt`). `expired` is final: cover that has run out is not reinstated by an edit.",
       "states": [
         "active",
         "claimed",
         "expired"
       ],
-      "transitions": [],
-      "transitionsDeclared": false,
-      "terminal": [],
-      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "transitions": [
+        {
+          "from": "active",
+          "to": "claimed"
+        },
+        {
+          "from": "active",
+          "to": "expired"
+        },
+        {
+          "from": "claimed",
+          "to": "active"
+        },
+        {
+          "from": "claimed",
+          "to": "expired"
+        },
+        {
+          "from": "expired",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "expired"
+      ],
       "evidence": "packages/contract/src/entities/warranty.ts"
     }
   ]

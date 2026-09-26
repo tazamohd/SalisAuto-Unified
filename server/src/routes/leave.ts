@@ -23,6 +23,7 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const LEAVE_MODULE = 'hr'
 
@@ -45,6 +46,9 @@ export function registerLeaveRoutes(app: FastifyInstance, deps: RouteDeps): void
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadDecidable(tx, id)
+      /* After `loadDecidable`'s "already approved/rejected" 409s, so those keep
+       * their words; the table refuses anything else (a legacy status). */
+      assertTransition('leaveRequest', before.status, 'approved', { allowSame: false })
       const [after] = await tx
         .update(leaveRequests)
         .set({
@@ -81,6 +85,7 @@ export function registerLeaveRoutes(app: FastifyInstance, deps: RouteDeps): void
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadDecidable(tx, id)
+      assertTransition('leaveRequest', before.status, 'rejected', { allowSame: false })
       const [after] = await tx
         .update(leaveRequests)
         .set({

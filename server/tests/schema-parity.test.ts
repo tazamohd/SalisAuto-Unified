@@ -24,6 +24,7 @@ interface DbColumn {
   column_name: string
   type: string
   not_null: boolean
+  generated: boolean
 }
 
 /** drizzle's spelling of a type → PostgreSQL's `format_type` spelling. */
@@ -55,7 +56,8 @@ async function databaseColumns(): Promise<DbColumn[]> {
     select c.relname as table_name,
            a.attname as column_name,
            format_type(a.atttypid, a.atttypmod) as type,
-           a.attnotnull as not_null
+           a.attnotnull as not_null,
+           a.attgenerated <> '' as generated
       from pg_attribute a
       join pg_class c on c.oid = a.attrelid
       join pg_namespace n on n.oid = c.relnamespace
@@ -102,8 +104,11 @@ describe('schema.ts matches the migrated database', () => {
           )
         }
       }
-      for (const name of actual.keys()) {
-        if (!declared.has(name)) drift.push(`${config.name}.${name}: in the database, not in schema.ts`)
+      for (const [name, column] of actual) {
+        /* A stored generated column no code writes can stay out of schema.ts:
+         * `staff_schedules.starts_at`/`ends_at` exist only so the exclusion
+         * constraint can index a tsrange, and drizzle never sees them. */
+        if (!declared.has(name) && !column.generated) drift.push(`${config.name}.${name}: in the database, not in schema.ts`)
       }
     }
     expect(drift).toEqual([])

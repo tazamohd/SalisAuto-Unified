@@ -38,6 +38,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
+import { nextDocumentCode } from '../db/document-sequences'
 import {
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
@@ -78,6 +79,7 @@ import {
   requirePermission,
 } from '../security/permissions'
 import { presentRow, type RouteDeps } from './collections'
+import { assertTransition } from '../writers'
 
 const MODULE = 'procurement'
 
@@ -115,7 +117,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           id,
           orgId: principal.orgId,
           branchId: principal.branchId,
-          code: await nextCode(tx, requisitions, 'REQ'),
+          code: await nextCode(tx, 'REQ'),
           requesterName: input.requesterName,
           department: input.department ?? null,
           priority: input.priority ?? 'normal',
@@ -195,9 +197,12 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRequisition(tx, id, { forUpdate: true })
-      if (before.status !== 'draft') {
-        throw conflict('Only a draft requisition can be submitted.')
-      }
+      /* Submitting twice is a 409 (it already happened; reload). Any other
+       * non-draft state is a 422 from the lifecycle table
+       * (`REQUISITION_STATUS_TRANSITIONS`); see `rules/transitions.ts` for the
+       * 409/422 split every lifecycle route follows. */
+      if (before.status === 'submitted') throw conflict('This requisition is already submitted.')
+      assertTransition('requisition', before.status, 'submitted', { allowSame: false })
       const after = await updateRow(tx, requisitions, before, {
         status: 'submitted',
         submittedBy: principal.userId,
@@ -225,11 +230,10 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRequisition(tx, id, { forUpdate: true })
+      /* Approving twice is a 409; draft, rejected and ordered cannot reach
+       * approved and are a 422 from the lifecycle table. */
       if (before.status === 'approved') throw conflict('This requisition is already approved.')
-      if (before.status === 'rejected') throw conflict('This requisition was rejected.')
-      if (before.status !== 'submitted') {
-        throw conflict('A requisition must be submitted before it can be approved.')
-      }
+      assertTransition('requisition', before.status, 'approved', { allowSame: false })
 
       /* Ceiling first (against the estimated total), then segregation of duties —
        * the same order as the estimate approval. */
@@ -265,8 +269,11 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRequisition(tx, id, { forUpdate: true })
-      if (before.status === 'approved') throw conflict('An approved requisition cannot be rejected.')
-      if (before.status === 'ordered') throw conflict('An ordered requisition cannot be rejected.')
+      /* Rejecting twice is a 409 (it used to be accepted, writing a second
+       * reject audit row); approved and ordered cannot reach rejected and are
+       * a 422 from the lifecycle table. */
+      if (before.status === 'rejected') throw conflict('This requisition is already rejected.')
+      assertTransition('requisition', before.status, 'rejected', { allowSame: false })
       const after = await updateRow(tx, requisitions, before, {
         status: 'rejected',
         updatedBy: principal.userId,
@@ -344,7 +351,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           id,
           orgId: principal.orgId,
           branchId: principal.branchId,
-          code: await nextCode(tx, purchaseOrders, 'PO'),
+          code: await nextCode(tx, 'PO'),
           supplierId: input.supplierId ?? null,
           supplierName,
           requisitionId,
@@ -366,6 +373,9 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
       if (requisitionId) {
         const requisition = await loadRequisition(tx, requisitionId, { forUpdate: true })
+        /* Backstop: the approved check above (422 on `requisitionId`) is what
+         * a caller meets; this cannot fire for legal data. */
+        assertTransition('requisition', requisition.status, 'ordered')
         await updateRow(tx, requisitions, requisition, {
           status: 'ordered',
           updatedBy: principal.userId,
@@ -449,8 +459,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadPurchaseOrder(tx, id, { forUpdate: true })
+      /* Approving twice is a 409 with the guard's own words; any other
+       * non-draft state is a 422 from the lifecycle table. */
       const notApprovable = checkPurchaseOrderApprovable(before.status)
-      if (notApprovable) throw conflict(notApprovable.message)
+      if (notApprovable) {
+        if (before.status === 'approved') throw conflict(notApprovable.message)
+        assertTransition('purchaseOrder', before.status, 'approved', { allowSame: false })
+      }
 
       /* The invariant: a purchase order cannot exceed the approver's ceiling.
        * Ceiling first (against the server-computed total), then segregation of
@@ -506,12 +521,14 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       const replay = await findReplay(tx, { orgId: principal.orgId, key, endpoint, requestHash })
       if (replay) return replay
 
+      /* After the replay lookup, so an idempotent retry still returns the
+       * stored response even if the order has moved on since. Approved, sent
+       * and receiving (a further partial receipt, a same-state move) may
+       * receive; draft, received and closed are a 422 from the lifecycle
+       * table — its sentence says why, where the old "Approve it first" was
+       * wrong for an order already received. */
       const order = await loadPurchaseOrder(tx, id, { forUpdate: true })
-      if (!['approved', 'sent', 'receiving'].includes(order.status)) {
-        throw ruleViolated(
-          `A ${order.status} purchase order cannot receive stock. Approve it first.`,
-        )
-      }
+      assertTransition('purchaseOrder', order.status, 'receiving')
 
       /* An over-receipt is only allowed when it is explicitly approved AND the
        * caller holds procurement approval authority — never silent (§5b). */
@@ -652,8 +669,12 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           ),
         )
       const complete = after.every((line) => line.receivedQty >= line.qty)
+      const nextStatus = complete ? 'received' : 'receiving'
+      /* Backstop against the table; the entry check above already admitted
+       * the order, so legal data cannot trip it. */
+      assertTransition('purchaseOrder', order.status, nextStatus)
       const updated = await updateRow(tx, purchaseOrders, order, {
-        status: complete ? 'received' : 'receiving',
+        status: nextStatus,
         updatedBy: principal.userId,
       })
 
@@ -898,13 +919,10 @@ async function updateRow<T extends { id: string; version: number }>(
   return after as unknown as T
 }
 
-/** The next `PREFIX-0001` within the tenant. Counted so two rows never collide
- *  on the unique `(org_id, code)` index. */
-async function nextCode(
-  tx: Tx,
-  table: typeof requisitions | typeof purchaseOrders,
-  prefix: string,
-): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(table)
-  return `${prefix}-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+/** The next `REQ-NNNN` / `PO-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter, so two rows never collide on the unique
+ *  `(org_id, code)` index — which a branch-narrowed `count(*)` under RLS, or
+ *  two concurrent requests, used to make them do. */
+async function nextCode(tx: Tx, prefix: 'REQ' | 'PO'): Promise<string> {
+  return nextDocumentCode(tx, prefix, { yearly: false })
 }

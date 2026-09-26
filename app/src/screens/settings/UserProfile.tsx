@@ -6,6 +6,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 
 /** A read-only profile view — editing lives on `Profile` (`/profile`).
  *
@@ -27,10 +28,37 @@ export function UserProfile() {
     ? (branches.data ?? []).find((b) => b._id === user.branchId)?.name
     : undefined
 
+  /* The branch is the one read on this screen, with states of its own
+   * (BLK-013 pack U): a failed read used to print "—" exactly as a user with
+   * no branch does. */
+  const branchValue =
+    user?.branchId && branches.isLoading ? (
+      <Loading inline label="Loading..." />
+    ) : (
+      (branchName ?? '—')
+    )
+  const branchFailed =
+    user?.branchId && branches.isError ? (
+      <ErrorState
+        title={t('The branch could not be loaded')}
+        description={branches.error?.message}
+        onRetry={() => void branches.refetch()}
+      />
+    ) : null
+  /* A demo build has a picked role and its persona, not an account: say so
+   * rather than presenting the persona as a signed-in user's record. */
+  const noAccount = !user ? (
+    <EmptyState
+      icon="UserCircle"
+      title={t('No signed-in account on this deployment')}
+      description={t('This build has no API, so the name and role shown are the demo persona, not an account.')}
+    />
+  ) : null
+
   const details = [
     { label: t('Role'), value: roleLabel },
     { label: t('Email'), value: user?.email ?? '—' },
-    { label: t('Branch'), value: branchName ?? '—' },
+    { label: t('Branch'), value: branchValue },
   ]
 
   if (isMobile) {
@@ -48,7 +76,9 @@ export function UserProfile() {
           {details.map((d) => (
             <MobileCardRow key={d.label} label={d.label} value={<span dir="ltr">{d.value}</span>} />
           ))}
+          {branchFailed}
         </MobileCard>
+        {noAccount ? <MobileCard>{noAccount}</MobileCard> : null}
       </div>
     )
   }
@@ -73,7 +103,9 @@ export function UserProfile() {
             </div>
           ))}
         </div>
+        {branchFailed}
       </Card>
+      {noAccount ? <Card className="rounded-2xl p-6 shadow-sm">{noAccount}</Card> : null}
     </div>
   )
 }

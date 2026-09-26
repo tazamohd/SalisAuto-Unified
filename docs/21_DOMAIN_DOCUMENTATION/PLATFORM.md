@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 87 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 36 screens, 98 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -111,9 +111,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | **0** |
 | POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 1 |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | **0** |
-| GET | `/api/v1/organization` | — | explicit | — | 1 |
-| GET | `/api/v1/parts-network/members` | network:v | generated | — | 1 |
-| POST | `/api/v1/parts-network/members` | network:c | generated | — | 1 |
+| GET | `/api/v1/org-settings` | settings:v | explicit | — | 1 |
+| DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
+| PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
+| GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 1 |
+| GET | `/api/v1/organization` | — | explicit | — | 3 |
+| GET | `/api/v1/parts-network/members` | network:v | generated | — | 2 |
+| POST | `/api/v1/parts-network/members` | network:c | generated | — | 2 |
 | DELETE | `/api/v1/parts-network/members/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/members/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/members/:id` | network:e | generated | — | **0** |
@@ -121,8 +126,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/members/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/members/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/members/export` | network:x | generated | — | **0** |
-| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 4 |
-| POST | `/api/v1/parts-network/orders` | network:c | generated | — | 4 |
+| GET | `/api/v1/parts-network/orders` | network:v | generated | — | 5 |
+| POST | `/api/v1/parts-network/orders` | network:c | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/orders/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/orders/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/orders/:id` | network:e | generated | — | **0** |
@@ -130,8 +135,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/orders/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/orders/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/orders/export` | network:x | generated | — | **0** |
-| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 4 |
-| POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 4 |
+| GET | `/api/v1/parts-network/quotations` | network:v | generated | — | 5 |
+| POST | `/api/v1/parts-network/quotations` | network:c | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/quotations/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/quotations/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/quotations/:id` | network:e | generated | — | **0** |
@@ -140,8 +145,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/quotations/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/quotations/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/quotations/export` | network:x | generated | — | **0** |
-| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 4 |
-| POST | `/api/v1/parts-network/requests` | network:c | generated | — | 4 |
+| GET | `/api/v1/parts-network/requests` | network:v | generated | — | 5 |
+| POST | `/api/v1/parts-network/requests` | network:c | generated | — | 5 |
 | DELETE | `/api/v1/parts-network/requests/:id` | network:d | generated | — | **0** |
 | GET | `/api/v1/parts-network/requests/:id` | network:v | generated | — | **0** |
 | PATCH | `/api/v1/parts-network/requests/:id` | network:e | generated | — | **0** |
@@ -149,11 +154,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/requests/bulk-delete` | network:d | generated | — | **0** |
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | **0** |
+| GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
+| GET | `/api/v1/platform/organizations` | — | explicit | — | 4 |
+| GET | `/api/v1/platform/organizations/:id` | — | explicit | — | **0** |
+| POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | **0** |
+| POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | **0** |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
-| GET | `/api/v1/security/summary` | — | explicit | — | 1 |
+| GET | `/api/v1/security/summary` | — | explicit | — | 2 |
 | GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
-| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 1 |
-| GET | `/health` | — | explicit | — | 2 |
+| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
+| PUT | `/api/v1/time-clock/policy` | settings:e | explicit | — | 1 |
+| GET | `/health` | — | explicit | — | 3 |
 | GET | `/ready` | — | explicit | — | 1 |
 
 ## Business rules
@@ -169,31 +180,31 @@ _No lifecycle in the contract belongs to this domain._
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
-| D-AdvancedSettings | `/advanced-settings` | app | **mock** | — | — | yes | verified | yes |
+| D-AdvancedSettings | `/advanced-settings` | app | yes | yes | yes | yes | verified | yes |
 | D-Backup | `/backup` | app | **mock** | — | — | yes | verified | yes |
 | D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
 | D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-GlobalSearch | `/global-search` | app | yes | yes | — | yes | verified | yes |
+| D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
 | D-Index | `/index` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
 | D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
 | D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
-| D-Organizations | `/organizations` | app | **mock** | — | — | yes | verified | yes |
+| D-Organizations | `/organizations` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-Profile | `/profile` | app | yes | — | — | — | verified | yes |
+| D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
 | D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
-| D-Settings | `/settings` | app | **mock** | — | — | yes | verified | yes |
+| D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
 | D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
 | D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
-| D-SuperAdmin | `/super-admin` | app | **mock** | — | — | yes | verified | yes |
+| D-SuperAdmin | `/super-admin` | app | yes | yes | yes | yes | verified | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | **mock** | — | — | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
@@ -201,16 +212,17 @@ _No lifecycle in the contract belongs to this domain._
 | D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
-| D-UsersTeams | `/users-teams` | app | yes | — | — | yes | verified | yes |
+| D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
+| F-138 | `/staff-performance-review` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **59 of 87 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **19 of 36 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **64 of 98 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **13 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

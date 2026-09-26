@@ -13,7 +13,7 @@ import { WORKSHOP_STAGES, WorkflowStepper } from '@/components/ui/WorkflowSteppe
 import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railIndexFor, railLabelFor, type JobRow } from './stages'
 
 /** The job card as one record: who, what vehicle, which stage, what it costs.
@@ -40,11 +40,13 @@ export function JobCardDetail() {
   const isMobile = useIsMobile()
   const [params] = useSearchParams()
 
-  const jobs = useCollection('jobs')
+  /* Fetched by the id the link carries — the server resolves the job's code
+   * (`JOB…`) or its ULID. Never found in `useCollection('jobs')`, which is
+   * page 1 of 25: a job card past it was "not found" after a reload
+   * (DEF-002). No id shows the first job, as the design does. */
   const requested = params.get('id')
-
-  const rows = (jobs.data ?? []) as readonly JobRow[]
-  const job = requested ? rows.find((row) => row.id === requested) : rows[0]
+  const jobs = useRecord('jobs', requested)
+  const job = jobs.data as JobRow | undefined
 
   /* The links the API models: an invoice names its job card, a line names its
    * invoice. Both are server-side filters rather than a list fetched and sieved
@@ -54,9 +56,14 @@ export function JobCardDetail() {
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
 
-  const customers = useCollection('customers')
-  const vehicles = useCollection('vehicles')
-  const technicians = useCollection('technicians')
+  /* The customer and vehicle are named on the job, not linked by id, so they
+   * are searched on the server by the customer's name (customers search
+   * `name`, vehicles `ownerName`) at the page-size ceiling and matched exactly
+   * below. The technician is linked by id and fetched by it. */
+  const byCustomer = { q: job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
+  const customers = useCollection('customers', byCustomer, { enabled: Boolean(job?.cust) })
+  const vehicles = useCollection('vehicles', byCustomer, { enabled: Boolean(job?.cust) })
+  const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   if (jobs.isLoading) return <Loading label="Loading job card..." />
 
@@ -94,9 +101,7 @@ export function JobCardDetail() {
     (row) => row.make === job.veh && row.owner === job.cust
   )
   const technician = job.assignedTechId
-    ? (technicians.data as readonly TechnicianRow[] | undefined)?.find(
-        (row) => row._id === job.assignedTechId
-      )
+    ? (technicians.data as TechnicianRow | undefined)
     : undefined
 
   const hideContact = fieldHidden('Customer contact details')

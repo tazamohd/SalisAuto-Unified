@@ -39,6 +39,22 @@ export type PartsNetworkMemberKind = z.infer<typeof partsNetworkMemberKind>
 export const partsNetworkMemberStatus = z.enum(['active', 'pending', 'suspended'])
 export type PartsNetworkMemberStatus = z.infer<typeof partsNetworkMemberStatus>
 
+/** The network-member lifecycle (enforced by
+ *  `checkTransition('partsNetworkMember', …)` in `rules/transitions.ts`).
+ *
+ *  A directory status. A `pending` member is activated or suspended; an active
+ *  one may be suspended and a suspended one reinstated. Nothing goes back to
+ *  `pending` — once the workshop has decided about a member, "not yet decided"
+ *  is no longer true. No state is final, but every state is declared, so a
+ *  status the table does not recognise fails closed. */
+export const PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS: Readonly<
+  Record<PartsNetworkMemberStatus, readonly PartsNetworkMemberStatus[]>
+> = {
+  pending: ['active', 'suspended'],
+  active: ['suspended'],
+  suspended: ['active'],
+}
+
 export const partsNetworkMemberCreate = z.object({
   name: nonEmpty.max(200),
   nameAr: z.string().max(200).optional(),
@@ -93,6 +109,27 @@ export type PartsNetworkUrgency = z.infer<typeof partsNetworkUrgency>
 
 export const partsNetworkRequestStatus = z.enum(['open', 'quoted', 'ordered', 'closed', 'cancelled'])
 export type PartsNetworkRequestStatus = z.infer<typeof partsNetworkRequestStatus>
+
+/** The network-request lifecycle (enforced by
+ *  `checkTransition('partsNetworkRequest', …)`).
+ *
+ *  `quoted` and `ordered` are entered only by what they describe: the first
+ *  quotation arriving (the quotation writer) and a quotation being accepted
+ *  (`POST /parts-network/quotations/:id/accept`, which also raises the order).
+ *  Neither is in the edit whitelist, so a PATCH cannot mark a request ordered
+ *  with no order behind it. An edit may cancel an open or quoted request and
+ *  close an ordered one — the actions the Parts Network screen offers.
+ *  `closed` and `cancelled` are final: a need that comes back is a new
+ *  request, so the quotations the closed one gathered stay attached to it. */
+export const PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS: Readonly<
+  Record<PartsNetworkRequestStatus, readonly PartsNetworkRequestStatus[]>
+> = {
+  open: ['quoted', 'ordered', 'closed', 'cancelled'],
+  quoted: ['ordered', 'closed', 'cancelled'],
+  ordered: ['closed'],
+  closed: [],
+  cancelled: [],
+}
 
 export const partsNetworkRequestCreate = z.object({
   direction: partsNetworkDirection.optional(),
@@ -149,6 +186,24 @@ export type PartsNetworkCondition = z.infer<typeof partsNetworkCondition>
 export const partsNetworkQuotationStatus = z.enum(['pending', 'accepted', 'rejected', 'withdrawn'])
 export type PartsNetworkQuotationStatus = z.infer<typeof partsNetworkQuotationStatus>
 
+/** The quotation lifecycle (enforced by
+ *  `checkTransition('partsNetworkQuotation', …)`).
+ *
+ *  A quotation is born `pending` and leaves it exactly once. `accepted` is
+ *  entered only by the accept action, which rejects the siblings and raises
+ *  the order in the same transaction; `rejected` and `withdrawn` are edits
+ *  (the edit whitelist mirrors `partsNetworkQuotationUpdate`). All three are
+ *  final, so an accepted quotation — one an order was raised against — can no
+ *  longer be edited to rejected. */
+export const PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS: Readonly<
+  Record<PartsNetworkQuotationStatus, readonly PartsNetworkQuotationStatus[]>
+> = {
+  pending: ['accepted', 'rejected', 'withdrawn'],
+  accepted: [],
+  rejected: [],
+  withdrawn: [],
+}
+
 /** `status` is **not** accepted on create: a quotation is born `pending`, and
  *  the only way to `accepted` is the accept route, which also has to reject the
  *  siblings and raise the order. A create that could declare itself accepted
@@ -204,6 +259,21 @@ export type PartsNetworkOrderDirection = z.infer<typeof partsNetworkOrderDirecti
 
 export const partsNetworkOrderStatus = z.enum(['placed', 'shipped', 'received', 'cancelled'])
 export type PartsNetworkOrderStatus = z.infer<typeof partsNetworkOrderStatus>
+
+/** The network-order lifecycle (enforced by
+ *  `checkTransition('partsNetworkOrder', …)`).
+ *
+ *  An order is born `placed` by the accept action. It may ship and then be
+ *  received, be received directly (a counter collection), or be cancelled
+ *  until it arrives. `received` and `cancelled` are final. */
+export const PARTS_NETWORK_ORDER_STATUS_TRANSITIONS: Readonly<
+  Record<PartsNetworkOrderStatus, readonly PartsNetworkOrderStatus[]>
+> = {
+  placed: ['shipped', 'received', 'cancelled'],
+  shipped: ['received', 'cancelled'],
+  received: [],
+  cancelled: [],
+}
 
 /** An order is normally *born* from the accept route, which is why nothing here
  *  accepts a total: `totalHalalas` is `qty × unitPriceHalalas`, summed by the
