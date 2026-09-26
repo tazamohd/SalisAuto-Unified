@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # API and integration
@@ -14,44 +15,57 @@ The API surface, per domain, generated from the routers.
 
 ## In this section
 
-| Document | Kind |
-| --- | --- |
-| [`API_OVERVIEW.md`](API_OVERVIEW.md) | generated |
-| [`endpoints/accounting.md`](endpoints/accounting.md) | generated |
-| [`endpoints/admin.md`](endpoints/admin.md) | generated |
-| [`endpoints/ai.md`](endpoints/ai.md) | generated |
-| [`endpoints/appointments.md`](endpoints/appointments.md) | generated |
-| [`endpoints/approvals.md`](endpoints/approvals.md) | generated |
-| [`endpoints/audit.md`](endpoints/audit.md) | generated |
-| [`endpoints/auth.md`](endpoints/auth.md) | generated |
-| [`endpoints/callcenter.md`](endpoints/callcenter.md) | generated |
-| [`endpoints/crm.md`](endpoints/crm.md) | generated |
-| [`endpoints/customers.md`](endpoints/customers.md) | generated |
-| [`endpoints/dashboard.md`](endpoints/dashboard.md) | generated |
-| [`endpoints/departments.md`](endpoints/departments.md) | generated |
-| [`endpoints/estimates.md`](endpoints/estimates.md) | generated |
-| [`endpoints/hr.md`](endpoints/hr.md) | generated |
-| [`endpoints/insurance.md`](endpoints/insurance.md) | generated |
-| [`endpoints/inventory.md`](endpoints/inventory.md) | generated |
-| [`endpoints/invoices.md`](endpoints/invoices.md) | generated |
-| [`endpoints/jobcards.md`](endpoints/jobcards.md) | generated |
-| [`endpoints/network.md`](endpoints/network.md) | generated |
-| [`endpoints/payments.md`](endpoints/payments.md) | generated |
-| [`endpoints/platform.md`](endpoints/platform.md) | generated |
-| [`endpoints/portalcustomer.md`](endpoints/portalcustomer.md) | generated |
-| [`endpoints/procurement.md`](endpoints/procurement.md) | generated |
-| [`endpoints/settings.md`](endpoints/settings.md) | generated |
-| [`endpoints/superadmin.md`](endpoints/superadmin.md) | generated |
-| [`endpoints/technicians.md`](endpoints/technicians.md) | generated |
-| [`endpoints/vehicles.md`](endpoints/vehicles.md) | generated |
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`API_OVERVIEW.md`](API_OVERVIEW.md) | API overview | generated |
+| [`endpoints/accounting.md`](endpoints/accounting.md) | API — accounting | generated |
+| [`endpoints/admin.md`](endpoints/admin.md) | API — admin | generated |
+| [`endpoints/ai.md`](endpoints/ai.md) | API — ai | generated |
+| [`endpoints/appointments.md`](endpoints/appointments.md) | API — appointments | generated |
+| [`endpoints/approvals.md`](endpoints/approvals.md) | API — approvals | generated |
+| [`endpoints/audit.md`](endpoints/audit.md) | API — audit | generated |
+| [`endpoints/auth.md`](endpoints/auth.md) | API — auth | generated |
+| [`endpoints/callcenter.md`](endpoints/callcenter.md) | API — callcenter | generated |
+| [`endpoints/crm.md`](endpoints/crm.md) | API — crm | generated |
+| [`endpoints/customers.md`](endpoints/customers.md) | API — customers | generated |
+| [`endpoints/dashboard.md`](endpoints/dashboard.md) | API — dashboard | generated |
+| [`endpoints/departments.md`](endpoints/departments.md) | API — departments | generated |
+| [`endpoints/estimates.md`](endpoints/estimates.md) | API — estimates | generated |
+| [`endpoints/hr.md`](endpoints/hr.md) | API — hr | generated |
+| [`endpoints/insurance.md`](endpoints/insurance.md) | API — insurance | generated |
+| [`endpoints/inventory.md`](endpoints/inventory.md) | API — inventory | generated |
+| [`endpoints/invoices.md`](endpoints/invoices.md) | API — invoices | generated |
+| [`endpoints/jobcards.md`](endpoints/jobcards.md) | API — jobcards | generated |
+| [`endpoints/network.md`](endpoints/network.md) | API — network | generated |
+| [`endpoints/payments.md`](endpoints/payments.md) | API — payments | generated |
+| [`endpoints/platform.md`](endpoints/platform.md) | API — platform | generated |
+| [`endpoints/portalcustomer.md`](endpoints/portalcustomer.md) | API — portalcustomer | generated |
+| [`endpoints/procurement.md`](endpoints/procurement.md) | API — procurement | generated |
+| [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
+| [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |
+| [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
+| [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |
 
-## Related material not yet migrated
+## Canonical registers
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/system/integration/` | ZATCA, payment gateway and third-party integrations |
-| `docs/system/api-versioning.md` | API versioning |
+The documents here are views; these are the sources. When a number disagrees, the register wins.
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+- [`project-control/API_REGISTRY.json`](../../project-control/API_REGISTRY.json)
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Pre-existing material destined for this section
+
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/management/integration-management-plan.md`](../management/integration-management-plan.md) | SALIS AUTO -- Integration Management Plan | `MOVE` |
+| [`docs/system/api-versioning.md`](../system/api-versioning.md) | SALIS AUTO -- API Versioning Strategy | `MOVE` |
+| [`docs/system/integration/payment-gateway.md`](../system/integration/payment-gateway.md) | Payment Gateway | `MOVE` |
+| [`docs/system/integration/third-party-services.md`](../system/integration/third-party-services.md) | Third-Party Services | `MOVE` |
+| [`docs/system/integration/zatca-integration.md`](../system/integration/zatca-integration.md) | ZATCA Integration | `MOVE` |
+
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
+
+## Around this section
+
+- Previous: [System design](../16_SYSTEM_DESIGN/README.md)
+- Next: [Database](../18_DATABASE/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)
