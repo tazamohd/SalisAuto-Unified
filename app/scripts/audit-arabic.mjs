@@ -67,6 +67,10 @@ const results = []
 
 async function audit(page, entry) {
   await page.goto(BASE + entry.route, { waitUntil: 'networkidle' }).catch(() => {})
+  // A fresh page fetches its route's chunk cold. Until it lands the route
+  // shows only the Suspense loader, so auditing then would pass the route on
+  // a spinner; wait for the screen itself.
+  await page.waitForFunction(() => !document.querySelector('[data-route-loader]'), null, { timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(200)
   const found = await page.evaluate(() => {
     const LATIN = /[A-Za-z]{2,}/
