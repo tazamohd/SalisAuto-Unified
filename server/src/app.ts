@@ -53,6 +53,9 @@ import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { bearerToken, createVerifier } from './security/principal'
+/* ── a6-defects/DEF-010 ── */
+import { registerPlatformReadAudit } from './audit/platform-reads'
+/* ── end ── */
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
@@ -293,6 +296,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     reply.header('x-request-id', request.id)
     return payload
   })
+
+  /* ── a6-defects/DEF-010 ── */
+  /* A superadmin's reads through tenant endpoints are recorded in the audit
+   * log of each organization whose rows they returned. Here, on the root
+   * instance and before the API context is registered, so every route
+   * inherits it. */
+  registerPlatformReadAudit(app, deps.db)
+  /* ── end ── */
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {
