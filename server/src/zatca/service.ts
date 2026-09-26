@@ -96,11 +96,15 @@ export function profileFor(buyerVatNumber: string | null | undefined): ZatcaProf
   return buyerVatNumber ? 'standard' : 'simplified'
 }
 
-export async function activeUnit(tx: Tx): Promise<EgsUnitRow | null> {
+/** The org's active unit. `orgId` is the *document's* org, never the
+ *  caller's: a platform-scoped superadmin issuing another org's invoice must
+ *  sign with that org's CSID and seller identity, as `lockChain` extends that
+ *  org's chain. For every staff scope RLS pins it to `app_org()` anyway. */
+export async function activeUnit(tx: Tx, orgId: string): Promise<EgsUnitRow | null> {
   const [unit] = await tx
     .select()
     .from(zatcaEgsUnits)
-    .where(and(eq(zatcaEgsUnits.status, 'active'), sql`${zatcaEgsUnits.orgId} = app_org()`))
+    .where(and(eq(zatcaEgsUnits.status, 'active'), eq(zatcaEgsUnits.orgId, orgId)))
     .limit(1)
   return unit ?? null
 }
@@ -263,10 +267,10 @@ export class ZatcaService {
     return { token, secret: unseal(kek, unit.orgId, which === 'production' ? 'production-secret' : 'compliance-secret', sealed) }
   }
 
-  /** The org's active unit, when this deployment can sign for it. */
-  async unitForSigning(tx: Tx): Promise<EgsUnitRow | null> {
+  /** The document org's active unit, when this deployment can sign for it. */
+  async unitForSigning(tx: Tx, orgId: string): Promise<EgsUnitRow | null> {
     if (!this.configured) return null
-    return activeUnit(tx)
+    return activeUnit(tx, orgId)
   }
 
   sign(doc: ZatcaDocument, unit: EgsUnitRow): SignedDocument {
@@ -282,7 +286,15 @@ export class ZatcaService {
    *  transaction as the signing. */
   async enqueue(
     tx: Tx,
-    args: { orgId: string; documentType: 'invoice' | 'credit_note'; documentId: string; profile: ZatcaProfile; issuedAt: Date },
+    args: {
+      orgId: string
+      documentType: 'invoice' | 'credit_note'
+      documentId: string
+      /** The unit that signed it — the CSID it is submitted under. */
+      egsUnitId: string
+      profile: ZatcaProfile
+      issuedAt: Date
+    },
   ): Promise<string> {
     const id = ulid()
     await tx.insert(zatcaSubmissions).values({
@@ -290,6 +302,7 @@ export class ZatcaService {
       orgId: args.orgId,
       documentType: args.documentType,
       documentId: args.documentId,
+      egsUnitId: args.egsUnitId,
       mode: args.profile === 'standard' ? 'clearance' : 'reporting',
       status: 'pending',
       deadlineAt: new Date(args.issuedAt.getTime() + REPORTING_WINDOW_MS),
@@ -322,7 +335,10 @@ export class ZatcaService {
         .returning()
       if (!row) return null
       const doc = await loadDocument(tx, row.documentType as 'invoice' | 'credit_note', row.documentId)
-      const unit = await activeUnit(tx)
+      /* The unit that signed the document, even if it has since been
+       * revoked and another onboarded: the XML carries its certificate, so
+       * only its CSID can submit it. */
+      const [unit] = await tx.select().from(zatcaEgsUnits).where(eq(zatcaEgsUnits.id, row.egsUnitId)).limit(1)
       if (!doc || !unit || !doc.signedXml || !doc.hashSelf || !doc.zatcaUuid) {
         return { row, doc: null, creds: null }
       }
@@ -336,9 +352,9 @@ export class ZatcaService {
     if (!leased) return { submissionId, outcome: 'not_due', status: 'not due', errors: [] }
     if (!leased.doc || !leased.creds) {
       await this.#applyRetry(principal, leased.row.id, leased.row.attempts, null, [
-        'no active EGS unit or no signed document to submit',
+        'the signing EGS unit or the signed document is missing',
       ])
-      return { submissionId, outcome: 'retry', status: 'unavailable', errors: ['no active EGS unit'] }
+      return { submissionId, outcome: 'retry', status: 'unavailable', errors: ['the signing EGS unit is missing'] }
     }
 
     let mode = leased.row.mode as 'clearance' | 'reporting'
@@ -433,8 +449,11 @@ export class ZatcaService {
       /* A standard invoice becomes a receivable when it is cleared — not
        * before (design §8.2). */
       if (accepted && invoice.status === 'pending_clearance' && !(await alreadyPosted(tx, 'invoice', invoice.id))) {
-        await postJournalEntry(tx, principal, {
-          entryDate: settledAt.toISOString().slice(0, 10),
+        /* On the invoice's branch (branch reports would otherwise lose B2B
+         * revenue) and dated at its tax point, as a B2C invoice's is. */
+        const issuedOn = invoice.issuedAt ? new Date(invoice.issuedAt) : settledAt
+        await postJournalEntry(tx, { ...principal, branchId: invoice.branchId }, {
+          entryDate: issuedOn.toISOString().slice(0, 10),
           ref: invoice.code,
           narration: `Invoice ${invoice.code} cleared by ZATCA, issued to ${invoice.customerName}`,
           source: 'invoice',

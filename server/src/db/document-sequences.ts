@@ -58,8 +58,20 @@
  *                    postJournalEntry's lock) → the JE sequence row;
  *    refund      the same order as issue;
  *    cancel      the credit_note row only.
- *  A credit note does not touch the INV-CHAIN row: its place in the ZATCA
- *  chain is Batch 6's decision.
+ *
+ *  ZATCA Phase 2 (`drizzle/0035`) keeps the same order:
+ *    invoice issue   invoice (read at the version it was loaded) → INV-CHAIN
+ *                      → zatca_submissions insert → chart_of_accounts → JE;
+ *    credit issue    invoice FOR UPDATE → credit_note FOR UPDATE → INV-CHAIN
+ *                      (an onboarded org's notes are chained) → submissions
+ *                      insert → chart_of_accounts → JE;
+ *    queue apply     zatca_submissions FOR UPDATE → invoice | credit_note
+ *                      FOR UPDATE → chart_of_accounts → JE (the clearance
+ *                      posting). It never takes INV-CHAIN.
+ *    queue lease     the zatca_submissions row alone, released before the
+ *                      network call — no lock is held across Fatoora.
+ *  An issue inserts its submission row (a fresh key) and never locks an
+ *  existing one, so issue and apply cannot wait on each other in a cycle.
  */
 import { and, eq, sql } from 'drizzle-orm'
 import { documentSequences } from './schema'

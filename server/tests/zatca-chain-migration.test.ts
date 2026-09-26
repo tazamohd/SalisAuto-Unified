@@ -48,7 +48,10 @@ function migrationsUpTo(lastIdx: number): string {
 const legacy = [
   { id: '01JMIGRATIONINV00000000001', code: 'INV-2026-0001', customer: 'First Customer', total: 11_500, tax: 1_500, at: '2026-01-05T09:00:00Z' },
   { id: '01JMIGRATIONINV00000000003', code: 'INV-2026-0002', customer: 'عميل ثانٍ', total: 23_000, tax: 3_000, at: '2026-01-06T09:00:00Z' },
-  { id: '01JMIGRATIONINV00000000002', code: 'INV-2026-0003', customer: 'Third Customer', total: 3_450, tax: 450, at: '2026-01-07T09:00:00Z' },
+  /* Chained third, but stamped a second BEFORE the second invoice: the clock
+   * of the instance that issued it ran behind. Chain order is the linkage,
+   * so it must still get ICV 3. */
+  { id: '01JMIGRATIONINV00000000002', code: 'INV-2026-0003', customer: 'Third Customer', total: 3_450, tax: 450, at: '2026-01-06T08:59:59Z' },
 ]
 const hashes: string[] = []
 
@@ -104,7 +107,7 @@ async function platform<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
 }
 
 describe('0035 migrates the v1 chain forward', () => {
-  it('assigns ICVs in chain order and marks the recipe, keeping every hash and version', async () => {
+  it('assigns ICVs in chain (linkage) order — not clock order — and marks the recipe, keeping every hash and version', async () => {
     const rows = (await platform((tx) =>
       tx.execute(sql`select id, code, icv, hash_scheme, hash_prev, hash_self, version from invoices where org_id = ${ORG} order by code`),
     )) as unknown as { id: string; code: string; icv: string | null; hash_scheme: string | null; hash_prev: string | null; hash_self: string | null; version: number }[]
@@ -116,6 +119,19 @@ describe('0035 migrates the v1 chain forward', () => {
     ])
     expect(rows.slice(0, 3).map((r) => r.hash_self)).toEqual(hashes)
     expect(rows.every((r) => r.version === 1)).toBe(true)
+  })
+
+  it('the head hands out an ICV above every assigned one', async () => {
+    const [head] = (await platform((tx) =>
+      tx.execute(sql`select last_value from document_sequences where org_id = ${ORG} and doc_type = 'INV-CHAIN'`),
+    )) as unknown as { last_value: string }[]
+    expect(Number(head!.last_value)).toBe(3)
+  })
+
+  it('a chained row can no longer be re-pointed or re-hashed', async () => {
+    await expect(
+      platform((tx) => tx.execute(sql`update invoices set hash_self = ${'0'.repeat(64)} where code = 'INV-2026-0002' and org_id = ${ORG}`)),
+    ).rejects.toThrow()
   })
 
   it('the migrated chain verifies, and its head counts three', async () => {

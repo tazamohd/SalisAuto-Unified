@@ -15,7 +15,7 @@
     "audited": 81,
     "withMoneyColumns": 39,
     "rlsEnabled": 88,
-    "columns": 1609
+    "columns": 1610
   },
   "entities": [
     {
@@ -6996,6 +6996,22 @@
           ]
         },
         {
+          "name": "invoices_org_icv_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "icv"
+          ]
+        },
+        {
+          "name": "invoices_org_zatca_uuid_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "zatcaUuid"
+          ]
+        },
+        {
           "name": "invoices_org_idx",
           "unique": false,
           "columns": [
@@ -8665,6 +8681,22 @@
           "columns": [
             "orgId",
             "code"
+          ]
+        },
+        {
+          "name": "credit_notes_org_icv_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "icv"
+          ]
+        },
+        {
+          "name": "credit_notes_org_zatca_uuid_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "zatcaUuid"
           ]
         },
         {
@@ -29380,7 +29412,15 @@
           "presentational": false
         }
       ],
-      "indexes": [],
+      "indexes": [
+        {
+          "name": "zatca_egs_units_one_live_idx",
+          "unique": true,
+          "columns": [
+            "orgId"
+          ]
+        }
+      ],
       "primaryKey": [
         "id"
       ],
@@ -29408,7 +29448,9 @@
       "relationshipsOut": [
         "REL-ZATCA-EGS-UNITS-ORG-ID"
       ],
-      "relationshipsIn": [],
+      "relationshipsIn": [
+        "REL-ZATCA-SUBMISSIONS-EGS-UNIT-ID"
+      ],
       "rlsEnabled": true,
       "tests": []
     },
@@ -29478,6 +29520,24 @@
           "hasDefault": false,
           "default": null,
           "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "egsUnitId",
+          "column": "egs_unit_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "zatcaEgsUnits",
+            "column": "id"
+          },
           "money": false,
           "presentational": false
         },
@@ -29641,6 +29701,22 @@
             "documentType",
             "documentId"
           ]
+        },
+        {
+          "name": "zatca_submissions_due_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "nextAttemptAt"
+          ]
+        },
+        {
+          "name": "zatca_submissions_recent_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "createdAt"
+          ]
         }
       ],
       "primaryKey": [
@@ -29652,6 +29728,12 @@
           "referencesProperty": "organizations",
           "referencesColumn": "id",
           "referencesTable": "organizations"
+        },
+        {
+          "column": "egs_unit_id",
+          "referencesProperty": "zatcaEgsUnits",
+          "referencesColumn": "id",
+          "referencesTable": "zatca_egs_units"
         }
       ],
       "tenantScoped": true,
@@ -29671,7 +29753,8 @@
       "endpoints": [],
       "collection": null,
       "relationshipsOut": [
-        "REL-ZATCA-SUBMISSIONS-ORG-ID"
+        "REL-ZATCA-SUBMISSIONS-ORG-ID",
+        "REL-ZATCA-SUBMISSIONS-EGS-UNIT-ID"
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,

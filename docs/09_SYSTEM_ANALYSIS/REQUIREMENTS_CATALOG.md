@@ -190,7 +190,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-IDEMPOTENCY-KEYS | `idempotency_keys` holds 8 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-DOCUMENT-SEQUENCES | `document_sequences` holds 6 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-ZATCA-EGS-UNITS | `zatca_egs_units` holds 31 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
-| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 14 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-ZATCA-SUBMISSIONS | `zatca_submissions` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
 ## Security requirements
 

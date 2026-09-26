@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-Every column of every table, 1609 in total.
+Every column of every table, 1610 in total.
 
 ## `organizations`
 
@@ -574,6 +574,8 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `invoices_org_code_idx` | yes | orgId, code |
+| `invoices_org_icv_idx` | yes | orgId, icv |
+| `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
 
@@ -706,6 +708,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes_org_icv_idx` | yes | orgId, icv |
+| `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `credit_notes_invoice_idx` | no | orgId, invoiceId |
 
 ## `credit_note_lines`
@@ -2440,6 +2444,10 @@ An EGS unit — the solution instance ZATCA issued a CSID to. One live unit per 
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `zatca_egs_units_one_live_idx` | yes | orgId |
+
 ## `zatca_submissions`
 
 The durable clearance/reporting queue: one row per signed document.
@@ -2450,6 +2458,7 @@ The durable clearance/reporting queue: one row per signed document.
 | `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
 | `document_type` | varchar(12) | NOT NULL | — | — | — |
 | `document_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `egs_unit_id` | varchar(ULID_LENGTH) | NOT NULL | FK → zatcaEgsUnits | — | — |
 | `mode` | varchar(10) | NOT NULL | — | — | — |
 | `status` | varchar(10) | NOT NULL | — | 'pending' | — |
 | `attempts` | integer | NOT NULL | — | 0 | — |
@@ -2464,3 +2473,5 @@ The durable clearance/reporting queue: one row per signed document.
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |
+| `zatca_submissions_due_idx` | no | orgId, nextAttemptAt |
+| `zatca_submissions_recent_idx` | no | orgId, createdAt |

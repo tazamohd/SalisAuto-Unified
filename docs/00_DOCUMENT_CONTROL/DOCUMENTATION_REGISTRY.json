@@ -692,8 +692,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 132174,
-      "lines": 2467,
+      "bytes": 132691,
+      "lines": 2478,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -725,8 +725,8 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 31222,
-      "lines": 282,
+      "bytes": 31366,
+      "lines": 283,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1132,8 +1132,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 12336,
-      "lines": 187,
+      "bytes": 12846,
+      "lines": 194,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1198,8 +1198,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 23690,
-      "lines": 236,
+      "bytes": 24065,
+      "lines": 239,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1374,7 +1374,7 @@
     {
       "path": "21_DOMAIN_DOCUMENTATION/PLATFORM.md",
       "section": "21_DOMAIN_DOCUMENTATION",
-      "bytes": 14867,
+      "bytes": 14863,
       "lines": 224,
       "type": "GENERATED",
       "archived": false,
@@ -1517,8 +1517,8 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 29884,
-      "lines": 357,
+      "bytes": 31284,
+      "lines": 363,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
