@@ -102,6 +102,7 @@ import {
 } from './db/schema'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from './http/errors'
 import { COMPLIANCE_WRITERS } from './compliance-writers'
+import { WORKSHOP_OPS_WRITERS } from './workshop-ops-writers'
 import type { Principal, Tx } from './db/tenant'
 
 export interface WriteContext {
@@ -858,6 +859,10 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
    * and records, and contracts. Each enforces its explicit transition table;
    * see `compliance-writers.ts`. */
   ...COMPLIANCE_WRITERS,
+
+  /* Pack AC (BLK-013 wave 2) — service bays, staff shifts, performance reviews
+   * and OEM subscription licence facts; see `workshop-ops-writers.ts`. */
+  ...WORKSHOP_OPS_WRITERS,
 }
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])

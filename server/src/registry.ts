@@ -1999,6 +1999,11 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     sortable: ['brand', 'vehicleCount', 'expiresOn'],
     filterable: ['status'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
+    /* Writable since BLK-013 wave 2 (pack AC): OEM Software Subscriptions
+     * records a subscription's seats, seats in use, annual cost and expiry.
+     * Still `settings` — owner creates, manager edits, as for every other
+     * integration setting; no grant moves. */
+    writable: true,
     present: (row) => ({
       ...meta(row),
       brand: row.brand,
@@ -2008,6 +2013,12 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       protocol: row.protocol ?? '',
       licence: row.licence ?? '',
       expires: row.expiresLabel ?? row.expiresOn ?? '',
+      /* The machine date beside the design's label, so a renewal window can be
+       * derived without parsing "—". Null when none is recorded. */
+      expiresOn: isoDateOf(row.expiresOn),
+      seats: row.seats ?? null,
+      seatsInUse: row.seatsInUse ?? null,
+      annualCostHalalas: row.annualCostHalalas ?? null,
     }),
   }),
 
@@ -2320,6 +2331,95 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       lastTriggeredAt: row.lastTriggeredAt ? new Date(row.lastTriggeredAt as Date).toISOString() : null,
       lastRequisitionId: row.lastRequisitionId ?? null,
       notes: row.notes ?? null,
+    }),
+  }),
+
+  /* ------------------------------ workshop service operations (pack AC) */
+
+  /* The service-bay register. Gated on `appointments`, the module whose
+   * bookings name the bays: the roles that book a bay are the roles that keep
+   * the list of them (D-103). The board itself is
+   * `GET /workshop/bays/board` (routes/workshop-ops.ts). */
+  define({
+    key: 'serviceBays',
+    path: 'workshop/bays',
+    table: s.serviceBays,
+    module: 'appointments',
+    entity: 'service_bay',
+    search: ['code', 'name'],
+    sortable: ['code', 'status', 'createdAt'],
+    filterable: ['status'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name ?? null,
+      status: row.status,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* The rota. `hr` — the same module as employees and timesheets, so no role
+   * sees a colleague's working hours that could not already see their
+   * timesheet. The employee's name is read from the employee row. */
+  define({
+    key: 'staffShifts',
+    path: 'hr/shifts',
+    table: s.staffShifts,
+    module: 'hr',
+    entity: 'staff_shift',
+    search: ['employeeName', 'assignment'],
+    sortable: ['shiftDate', 'startMinute', 'employeeName', 'status', 'createdAt'],
+    filterable: ['status', 'employeeId', 'shiftDate'],
+    defaultSort: { column: 'shiftDate', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      employeeId: row.employeeId,
+      employeeName: row.employeeName,
+      shiftDate: isoDateOf(row.shiftDate) ?? '',
+      startMinute: count(row.startMinute),
+      endMinute: count(row.endMinute),
+      assignment: row.assignment ?? null,
+      notes: row.notes ?? null,
+      status: row.status,
+      publishedAt: isoTimestamp(row.publishedAt),
+    }),
+  }),
+
+  /* Performance reviews, on `hr`. Submitted/acknowledged timestamps and the
+   * reviewer are the server's; the rating carries the scale it was given on. */
+  define({
+    key: 'performanceReviews',
+    path: 'hr/performance-reviews',
+    table: s.performanceReviews,
+    module: 'hr',
+    entity: 'performance_review',
+    search: ['code', 'employeeName', 'reviewerName'],
+    sortable: ['periodEnd', 'employeeName', 'status', 'createdAt'],
+    filterable: ['status', 'employeeId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      employeeId: row.employeeId,
+      employeeName: row.employeeName,
+      reviewerName: row.reviewerName ?? null,
+      periodStart: isoDateOf(row.periodStart) ?? '',
+      periodEnd: isoDateOf(row.periodEnd) ?? '',
+      rating: row.rating ?? null,
+      ratingMax: row.ratingMax ?? null,
+      strengths: row.strengths ?? null,
+      improvements: row.improvements ?? null,
+      goals: row.goals ?? null,
+      employeeComment: row.employeeComment ?? null,
+      status: row.status,
+      submittedAt: isoTimestamp(row.submittedAt),
+      acknowledgedAt: isoTimestamp(row.acknowledgedAt),
     }),
   }),
 ]
