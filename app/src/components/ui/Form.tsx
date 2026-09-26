@@ -407,6 +407,7 @@ export type FieldKind =
   | 'daterange'
   | 'select'
   | 'searchselect'
+  | 'combobox'
   | 'multiselect'
   | 'file'
   | 'vin'
@@ -415,8 +416,12 @@ export type FieldKind =
 
 export interface FieldOption {
   value: string
-  /** English source string — translated at render. */
+  /** English source string — translated at render. A record's own name (a
+   *  customer) passes through `t()` unchanged, since it has no entry. */
   label: string
+  /** A second line that tells two same-named records apart — a phone number.
+   *  Shown by `searchselect` and `combobox`, left to right. */
+  hint?: string
 }
 
 export interface FieldProps {
@@ -431,8 +436,19 @@ export interface FieldProps {
   required?: boolean
   readOnly?: boolean
   disabled?: boolean
-  /** Choices for `select` and `multiselect`. */
+  /** Choices for `select` and `multiselect`; for `searchselect` and
+   *  `combobox`, the choices to offer (the server's matches when `onSearch` is
+   *  given). */
   options?: readonly FieldOption[]
+  /** `searchselect` / `combobox`: the typed term goes to the caller, which asks
+   *  the server and passes the matches back as `options`, instead of the
+   *  options being filtered in the browser. For any list the server pages —
+   *  the browser only ever holds one page of it (DEF-008). */
+  onSearch?: (term: string) => void
+  /** The server has not answered the latest term yet. */
+  searching?: boolean
+  /** `combobox`: an option was chosen (the field's value becomes its label). */
+  onPick?: (option: FieldOption) => void
   rows?: number
   /** `file` only — the accept filter, e.g. `.pdf,image/*`. */
   accept?: string
@@ -455,6 +471,9 @@ export function Field({
   accept,
   multiple,
   className,
+  onSearch,
+  searching,
+  onPick,
 }: FieldProps) {
   const { t } = usePreferences()
   const form = useFormContext()
@@ -677,6 +696,34 @@ export function Field({
             form.setValue(name, value)
           }}
           describedBy={describedBy}
+          onSearch={onSearch}
+          searching={searching}
+        />
+      )
+      break
+
+    case 'combobox':
+      control = (
+        <ComboboxField
+          id={id}
+          name={name}
+          disabled={disabled}
+          readOnly={readOnly}
+          required={required}
+          placeholder={placeholder ? t(placeholder) : undefined}
+          options={options ?? []}
+          value={typeof raw === 'string' ? raw : ''}
+          invalid={showError}
+          onBlur={onBlur}
+          onChange={(value) => form.setValue(name, value)}
+          onPick={(option) => {
+            form.markTouched(name)
+            form.setValue(name, option.label)
+            onPick?.(option)
+          }}
+          describedBy={describedBy}
+          onSearch={onSearch}
+          searching={searching}
         />
       )
       break
@@ -902,7 +949,16 @@ function FileField({
   )
 }
 
-/** A select with a search/filter input. When the user types, options are filtered.
+/** A select with a search/filter input.
+ *
+ *  Two ways to search. With no `onSearch`, typing filters `options` in the
+ *  browser — right for a short, fixed list. With `onSearch`, the typed term
+ *  goes to the caller, which asks the server and passes its matches back as
+ *  `options`; nothing is filtered here, because a server match may be on a
+ *  column the label does not show (a phone number), and because the browser
+ *  holds only one page of a paged list — a picker that filters that page
+ *  cannot find the record on the next one (DEF-008).
+ *
  *  A native `<select>` sits behind the visual control so it works when JS is
  *  disabled and stays accessible to screen readers. */
 function SearchSelectField({
@@ -916,6 +972,8 @@ function SearchSelectField({
   onBlur,
   onChange,
   describedBy,
+  onSearch,
+  searching,
 }: {
   id: string
   name: string
@@ -927,17 +985,26 @@ function SearchSelectField({
   onBlur: () => void
   onChange: (value: string) => void
   describedBy?: string
+  onSearch?: (term: string) => void
+  searching?: boolean
 }) {
   const { t } = usePreferences()
   const [search, setSearch] = useState('')
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const serverSide = Boolean(onSearch)
 
   const filtered = useMemo(() => {
+    if (serverSide) return options
     const needle = search.trim().toLowerCase()
     if (!needle) return options
     return options.filter((option) => t(option.label).toLowerCase().includes(needle))
-  }, [options, search, t])
+  }, [options, search, t, serverSide])
+
+  const updateSearch = (term: string) => {
+    setSearch(term)
+    onSearch?.(term)
+  }
 
   // Close on outside click.
   useEffect(() => {
@@ -1004,15 +1071,17 @@ function SearchSelectField({
               type="text"
               aria-label={t('Search...')}
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => updateSearch(event.target.value)}
               placeholder={t('Search...')}
               className="w-full rounded border border-border bg-inset px-3 py-2 text-sm text-heading outline-none focus:border-salis-blue"
               autoFocus
             />
           </div>
-          <ul className="max-h-[200px] overflow-y-auto py-1" role="listbox">
+          <ul className="max-h-[200px] overflow-y-auto py-1" role="listbox" aria-busy={searching || undefined}>
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-muted">{t('No results found')}</li>
+              <li className="px-3 py-2 text-sm text-muted">
+                {searching ? t('Searching...') : t('No results found')}
+              </li>
             ) : (
               filtered.map((option) => (
                 <li key={option.value}>
@@ -1023,23 +1092,178 @@ function SearchSelectField({
                     onClick={() => {
                       onChange(option.value)
                       setOpen(false)
-                      setSearch('')
+                      updateSearch('')
                       onBlur()
                     }}
                     className={cn(
-                      'flex w-full cursor-pointer items-center border-none px-3 py-2 text-start text-sm transition-colors',
+                      'flex w-full cursor-pointer flex-col items-start border-none px-3 py-2 text-start text-sm transition-colors',
                       option.value === value
                         ? 'bg-salis-blue/[.08] font-semibold text-salis-blue'
                         : 'bg-transparent text-body hover:bg-inset'
                     )}
                   >
-                    {t(option.label)}
+                    <span>{t(option.label)}</span>
+                    {option.hint ? (
+                      <span dir="ltr" className="font-mono text-[11px] font-normal text-muted">
+                        {option.hint}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               ))
             )}
           </ul>
         </div>
+      ) : null}
+    </div>
+  )
+}
+
+/** A text field that suggests records as you type — the ARIA combobox pattern.
+ *
+ *  Unlike `searchselect` the typed text *is* the value: the suggestions help
+ *  find an existing record, but a name that matches none is still accepted (an
+ *  invoice to a walk-in is a real invoice). Choosing a suggestion sets the text
+ *  to its label and tells the caller which record it was, through `onPick`.
+ *
+ *  The suggestions are whatever the caller passes as `options` — with
+ *  `onSearch`, the server's answer for the typed term. Focus stays in the text
+ *  field; arrow keys move the highlighted suggestion, Enter takes it, Escape
+ *  closes the list. */
+function ComboboxField({
+  id,
+  name,
+  disabled,
+  readOnly,
+  required,
+  placeholder,
+  options,
+  value,
+  invalid,
+  onBlur,
+  onChange,
+  onPick,
+  describedBy,
+  onSearch,
+  searching,
+}: {
+  id: string
+  name: string
+  disabled?: boolean
+  readOnly?: boolean
+  required?: boolean
+  placeholder?: string
+  options: readonly FieldOption[]
+  value: string
+  invalid?: boolean
+  onBlur: () => void
+  onChange: (value: string) => void
+  onPick: (option: FieldOption) => void
+  describedBy?: string
+  onSearch?: (term: string) => void
+  searching?: boolean
+}) {
+  const { t } = usePreferences()
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const listId = `${id}-listbox`
+  const shown = open && !disabled && !readOnly
+  const optionId = (index: number) => `${id}-option-${index}`
+
+  const type = (text: string) => {
+    onChange(text)
+    onSearch?.(text)
+    setOpen(true)
+    setActive(-1)
+  }
+
+  const choose = (option: FieldOption) => {
+    onPick(option)
+    setOpen(false)
+    setActive(-1)
+  }
+
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        name={name}
+        type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={shown}
+        aria-controls={shown ? listId : undefined}
+        aria-activedescendant={shown && active >= 0 ? optionId(active) : undefined}
+        aria-describedby={describedBy}
+        autoComplete="off"
+        disabled={disabled}
+        readOnly={readOnly}
+        required={required}
+        placeholder={placeholder}
+        value={value}
+        invalid={invalid}
+        onFocus={() => setOpen(true)}
+        onBlur={() => {
+          setOpen(false)
+          onBlur()
+        }}
+        onChange={(event) => type(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown') {
+            event.preventDefault()
+            setOpen(true)
+            setActive((i) => Math.min(i + 1, options.length - 1))
+          } else if (event.key === 'ArrowUp') {
+            event.preventDefault()
+            setActive((i) => Math.max(i - 1, 0))
+          } else if (event.key === 'Enter' && shown && active >= 0 && options[active]) {
+            // Take the suggestion, not the form's submit.
+            event.preventDefault()
+            choose(options[active])
+          } else if (event.key === 'Escape' && shown) {
+            event.preventDefault()
+            setOpen(false)
+          }
+        }}
+      />
+      {shown && (options.length > 0 || searching) ? (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-label={t('Suggestions')}
+          aria-busy={searching || undefined}
+          className="absolute z-50 mt-1 max-h-[240px] w-full overflow-y-auto rounded-lg border border-border bg-card py-1 shadow-lg"
+        >
+          {options.length === 0 ? (
+            <li role="presentation" className="px-3 py-2 text-sm text-muted">
+              {t('Searching...')}
+            </li>
+          ) : (
+            options.map((option, index) => (
+              <li
+                key={option.value}
+                id={optionId(index)}
+                role="option"
+                tabIndex={-1}
+                aria-selected={index === active}
+                // Keeps focus (and the open list) in the field until the click lands.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => choose(option)}
+                className={cn(
+                  'flex cursor-pointer flex-col px-3 py-2 text-sm',
+                  index === active ? 'bg-salis-blue/[.08] text-salis-blue' : 'text-body hover:bg-inset'
+                )}
+              >
+                <span>{t(option.label)}</span>
+                {option.hint ? (
+                  <span dir="ltr" className="font-mono text-[11px] text-muted">
+                    {option.hint}
+                  </span>
+                ) : null}
+              </li>
+            ))
+          )}
+        </ul>
       ) : null}
     </div>
   )
