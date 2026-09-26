@@ -71,6 +71,13 @@ jobs:
       - name: No placeholders or fake completion
         run: npm run check-no-fake
 
+      # The registry's per-screen UX verdicts — RBAC module, success/error/
+      # empty/loading states, axe, tablet and Arabic coverage, oversized files,
+      # unused state libraries — against project-control/BASELINE.json
+      # (uxRatchet). Each is a gap count that may fall and never rise.
+      - name: UX ratchet
+        run: npm run check-ux
+
       - name: Design tokens and brand palette
         run: npm run check-tokens
 

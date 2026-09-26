@@ -1,0 +1,324 @@
+import { useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { ListPageHeader } from '@/components/shell/ListPage'
+import { StatRow } from '@/components/shell/FeatureScreen'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { Card } from '@/components/ui/Card'
+import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
+import { Money, parseSar } from '@/components/ui/Money'
+import { ErrorState } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { queryKeys, useCollection, type RowOf } from '@/data/useCollection'
+import { isMessagingUnavailable, sendCampaign } from './campaign-api'
+import { rowId } from '../registry/writes'
+import { CampaignFormModal } from './CampaignFormModal'
+import { SegmentFormModal } from './SegmentFormModal'
+import { STATUS_TONE, Tone } from './shared'
+
+// ── Campaigns ───────────────────────────────────────────────────────────────
+type Campaign = RowOf<'campaigns'>
+
+const CHANNEL_ICON: Record<string, string> = {
+  email: 'Mail',
+  sms: 'MessageSquare',
+  whatsapp: 'MessageCircle',
+}
+
+/** Campaign list, filtered by channel. Also backs EmailMarketing,
+ *  SMSCampaigns and WhatsAppCampaigns — same data, one channel each. */
+const SENDABLE_TYPES = new Set(['sms', 'whatsapp'])
+
+export function Campaigns({ channel }: { channel?: 'email' | 'sms' | 'whatsapp' }) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const isMobile = useIsMobile()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  const { data: all = [], isLoading, isError, error, refetch } = useCollection('campaigns')
+  const [creating, setCreating] = useState(false)
+  const [sendingId, setSendingId] = useState<string | null>(null)
+
+  const campaigns = useMemo(
+    () => (channel ? all.filter((c) => c.type === channel) : all),
+    [all, channel]
+  )
+
+  const mayDispatch = can('crm', 'e')
+
+  /** `POST /crm/campaigns/:id/send`, not a field write: the server hands the
+   *  campaign to the messaging transport before it moves the status.
+   *  Unconfigured by default (§40) — that refusal is met honestly, never as
+   *  a fabricated "Sent". */
+  const handleSend = async (campaign: Campaign) => {
+    const id = rowId(campaign)
+    if (!id) return
+    setSendingId(id)
+    try {
+      await sendCampaign(id)
+      await queryClient.invalidateQueries({ queryKey: queryKeys.all('campaigns') })
+      toast.show({ title: t('Campaign dispatched'), description: t(campaign.name) })
+    } catch (cause) {
+      if (isMessagingUnavailable(cause)) {
+        toast.show({
+          title: t('No messaging provider configured'),
+          description: cause instanceof Error ? cause.message : t('This deployment has no live SMS/WhatsApp provider.'),
+        })
+      } else {
+        toast.show({
+          title: t('Could not dispatch campaign'),
+          description: cause instanceof Error ? cause.message : String(cause),
+          error: true,
+        })
+      }
+    } finally {
+      setSendingId(null)
+    }
+  }
+
+  const totals = useMemo(() => {
+    const reach = campaigns.reduce((sum, c) => sum + c.reach, 0)
+    const opens = campaigns.reduce((sum, c) => sum + c.opens, 0)
+    const clicks = campaigns.reduce((sum, c) => sum + c.clicks, 0)
+    const conversions = campaigns.reduce((sum, c) => sum + c.conversions, 0)
+    return { reach, opens, clicks, conversions }
+  }, [campaigns])
+
+  if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+
+  const title =
+    channel === 'email'
+      ? 'Email Marketing'
+      : channel === 'sms'
+        ? 'SMS Campaigns'
+        : channel === 'whatsapp'
+          ? 'WhatsApp Campaigns'
+          : 'Campaigns'
+
+  const columns: Column<Campaign>[] = [
+    {
+      header: 'Name',
+      cell: (c) => (
+        <span className="flex items-center gap-2">
+          <Icon name={CHANNEL_ICON[c.type] ?? 'Megaphone'} size={15} className="text-salis-blue" />
+          {t(c.name)}
+        </span>
+      ),
+    },
+    { header: 'Status', cell: (c) => <Tone value={c.status} palette={STATUS_TONE} /> },
+    { header: 'Reach', cell: (c) => <span className="font-mono text-[13px]" dir="ltr">{c.reach.toLocaleString('en-US')}</span> },
+    {
+      header: 'Open Rate',
+      cell: (c) => (
+        <span className="font-mono text-[13px]" dir="ltr">
+          {c.reach ? `${Math.round((c.opens / c.reach) * 100)}%` : '—'}
+        </span>
+      ),
+    },
+    {
+      header: 'Click Rate',
+      cell: (c) => (
+        <span className="font-mono text-[13px]" dir="ltr">
+          {c.opens ? `${Math.round((c.clicks / c.opens) * 100)}%` : '—'}
+        </span>
+      ),
+    },
+    { header: 'Conversions', cell: (c) => c.conversions },
+    { header: 'Spent', cell: (c) => <Money sar={parseSar(c.spent)} /> },
+    { header: 'Budget', cell: (c) => <Money sar={parseSar(c.budget)} className="text-muted" /> },
+    ...(mayDispatch
+      ? [
+          {
+            header: 'Actions',
+            cell: (c: Campaign) =>
+              SENDABLE_TYPES.has(c.type) && c.status !== 'completed' ? (
+                <Button size="sm" variant="subtle" onClick={() => void handleSend(c)} disabled={sendingId === rowId(c)}>
+                  <Icon name="Send" size={13} />
+                  {sendingId === rowId(c) ? t('Sending...') : t('Send')}
+                </Button>
+              ) : null,
+          },
+        ]
+      : []),
+  ]
+
+  if (isMobile) {
+    return (
+      <>
+        <MobilePageHeader icon="Megaphone" title={t(title)} subtitle={t('Marketing')} />
+        <StatRow stats={[
+          { label: 'Reach', value: totals.reach.toLocaleString('en-US'), caption: 'Recipients', highlight: true },
+          { label: 'Conversions', value: totals.conversions, caption: 'Booked' },
+        ]} />
+        <DataTable
+          caption="Marketing campaigns"
+          columns={columns}
+          rows={campaigns}
+          rowKey={(c) => c.name}
+          loading={isLoading}
+          mobileCard={(c) => (
+            <>
+              <MobileCardHeader title={t(c.name)} trailing={<Tone value={c.status} palette={STATUS_TONE} />} />
+              <MobileCardRow label={t('Reach')}>{c.reach.toLocaleString('en-US')}</MobileCardRow>
+              <MobileCardRow label={t('Conversions')}>{c.conversions}</MobileCardRow>
+              <MobileCardRow label={t('Spent')}>
+                <Money sar={parseSar(c.spent)} className="font-semibold text-heading" />
+              </MobileCardRow>
+            </>
+          )}
+          empty={<EmptyState icon="Megaphone" title={t('No campaigns yet')} />}
+        />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <ListPageHeader
+        title={t(title)}
+        subtitle={t('Marketing')}
+        actions={
+          can('crm', 'c') ? (
+            <Button size="md" onClick={() => setCreating(true)}>
+              <Icon name="Plus" size={16} />
+              {t('New Campaign')}
+            </Button>
+          ) : null
+        }
+      />
+      <CampaignFormModal open={creating} onClose={() => setCreating(false)} />
+      <StatRow
+        stats={[
+          { label: 'Reach', value: totals.reach.toLocaleString('en-US'), caption: 'Recipients', highlight: true },
+          {
+            label: 'Open Rate',
+            value: totals.reach ? `${Math.round((totals.opens / totals.reach) * 100)}%` : '0%',
+            caption: 'Opened / reached',
+            tone: 'info',
+          },
+          {
+            label: 'Click Rate',
+            value: totals.opens ? `${Math.round((totals.clicks / totals.opens) * 100)}%` : '0%',
+            caption: 'Clicked / opened',
+            tone: 'info',
+          },
+          { label: 'Conversions', value: totals.conversions, caption: 'Booked' },
+        ]}
+      />
+      <DataTable
+        caption="Marketing campaigns"
+        columns={columns}
+        rows={campaigns}
+        rowKey={(c) => c.name}
+        loading={isLoading}
+        mobileCard={(c) => (
+          <>
+            <MobileCardHeader title={t(c.name)} trailing={<Tone value={c.status} palette={STATUS_TONE} />} />
+            <MobileCardRow label={t('Reach')}>{c.reach.toLocaleString('en-US')}</MobileCardRow>
+            <MobileCardRow label={t('Conversions')}>{c.conversions}</MobileCardRow>
+            <MobileCardRow label={t('Spent')}>
+              <Money sar={parseSar(c.spent)} className="font-semibold text-heading" />
+            </MobileCardRow>
+          </>
+        )}
+        empty={<EmptyState icon="Megaphone" title={t('No campaigns yet')} />}
+      />
+    </>
+  )
+}
+
+export function EmailMarketing() {
+  const isMobile = useIsMobile()
+  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><Campaigns channel="email" /></div>
+}
+export function SMSCampaigns() {
+  const isMobile = useIsMobile()
+  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><Campaigns channel="sms" /></div>
+}
+export function WhatsAppCampaigns() {
+  const isMobile = useIsMobile()
+  return <div className={isMobile ? 'flex flex-col gap-3' : undefined}><Campaigns channel="whatsapp" /></div>
+}
+
+// ── Segments ────────────────────────────────────────────────────────────────
+type Segment = RowOf<'segments'>
+
+export function CustomerSegments() {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const isMobile = useIsMobile()
+  const { data: segments = [], isLoading, isError, error, refetch } = useCollection('segments')
+  const [creating, setCreating] = useState(false)
+  if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
+
+  const columns: Column<Segment>[] = [
+    { header: 'Name', cell: (s) => t(s.name) },
+    { header: 'Customers', cell: (s) => s.count },
+    { header: 'Rules', cell: (s) => <span className="font-mono text-xs text-muted">{t(s.rules)}</span> },
+    { header: 'Last Updated', cell: (s) => s.lastUpdated },
+  ]
+
+  if (isMobile) {
+    return (
+      <>
+        <MobilePageHeader icon="Users" title={t('Customer Segments')} subtitle={t('CRM')} />
+        <DataTable
+          caption="Customer segments"
+          columns={columns}
+          rows={segments}
+          rowKey={(s) => s.name}
+          loading={isLoading}
+          mobileCard={(s) => (
+            <>
+              <MobileCardHeader title={t(s.name)} />
+              <MobileCardRow label={t('Customers')}>{s.count}</MobileCardRow>
+              <MobileCardRow label={t('Rules')}>
+                <span className="font-mono text-xs">{t(s.rules)}</span>
+              </MobileCardRow>
+            </>
+          )}
+          empty={<EmptyState icon="Users" title={t('No segments defined')} />}
+        />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <ListPageHeader
+        title={t('Customer Segments')}
+        subtitle={t('CRM')}
+        actions={
+          can('crm', 'c') ? (
+            <Button size="md" onClick={() => setCreating(true)}>
+              <Icon name="Plus" size={16} />
+              {t('New Segment')}
+            </Button>
+          ) : null
+        }
+      />
+      <SegmentFormModal open={creating} onClose={() => setCreating(false)} />
+      <DataTable
+        caption="Customer segments"
+        columns={columns}
+        rows={segments}
+        rowKey={(s) => s.name}
+        loading={isLoading}
+        mobileCard={(s) => (
+          <>
+            <MobileCardHeader title={t(s.name)} />
+            <MobileCardRow label={t('Customers')}>{s.count}</MobileCardRow>
+            <MobileCardRow label={t('Rules')}>
+              <span className="font-mono text-xs">{t(s.rules)}</span>
+            </MobileCardRow>
+          </>
+        )}
+        empty={<EmptyState icon="Users" title={t('No segments defined')} />}
+      />
+    </>
+  )
+}
