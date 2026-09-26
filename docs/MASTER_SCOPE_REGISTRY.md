@@ -16,16 +16,16 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | placeholder | 0 |
 | designed mobile owed | 0 |
 | untested | 0 |
-| mock only | 1 |
+| mock only | 0 |
 | no backend | 115 |
-| data backed | 193 |
+| data backed | 194 |
 | e2e covered | 435 |
 | content asserted | 435 |
 | rendered without assertion | 0 |
 | has loading state | 222 |
 | has error state | 182 |
 | has empty state | 274 |
-| tablet verified | 4 |
+| tablet verified | 435 |
 | arabic verified | 407 |
 | rtl hazards | 0 |
 | golden paths | 23 |
@@ -39,7 +39,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | crud delete | 32 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 0 |
+| production ready | 17 |
 
 ## By surface
 

@@ -27,9 +27,9 @@ This report exists to be read before anything else in the set is relied on. It i
 | Business rules documented | 40, each naming its enforcing function |
 | Lifecycles with a declared transition table | 31 of 31 |
 | Screens registered and mapped to a capability | 435 of 435 |
-| Screens wired to the live API | 193 of 435 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 116 of 435 |
-| Test suites catalogued | 302 containing 3102 cases |
+| Screens wired to the live API | 194 of 435 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 115 of 435 |
+| Test suites catalogued | 303 containing 3104 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 3 of 9 |
 | Direct contradictions between registers | 0 |
@@ -90,9 +90,9 @@ Some of these guard through a shared helper or a `preHandler` this parser does n
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
-### 5. 242 of 435 screens are not wired to the live API
+### 5. 241 of 435 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 115 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 1 still render design fixtures (MOCK_ONLY, BLK-004). The other 126 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 26 waiting on an external service. 435 of 435 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 115 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 126 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 26 waiting on an external service. 435 of 435 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -127,12 +127,12 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-09-25; 3 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-09-26; 3 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
 | `project-control/BASELINE.json` | 2026-09-03 | 23 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 6 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 7 |
 | `project-control/FINDINGS.json` | 2026-09-22 | 4 |
 
 _No cross-register contradictions detected._
@@ -201,5 +201,5 @@ _None — every required document is present._
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 391 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 116 product screens to the API** (115 with no backend collection, 1 still on design fixtures). This is the bulk of the product work still outstanding. The other 126 unwired screens read no collection by design.
+6. **Connect the remaining 115 product screens to the API** (115 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 126 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

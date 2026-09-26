@@ -11,8 +11,8 @@
       "P3": "Low. Cosmetic, copy, or minor UX. Backlog."
     },
     "mapping": {
-      "FINDINGS.json": "CRITICAL→P0, HIGH→P1, MEDIUM→P2, LOW→P3. Only unresolved findings count.",
-      "BLOCKERS.json": "Not mapped. It is computed scope, not a defect log."
+      "FINDINGS.json and BLOCKERS.json": "Graded by project-control/SEVERITY_MAPPING.json, the owner's separately ratified mapping (BLOCKER→P0, CRITICAL→P1; any other severity is ungraded, not cleared). This ledger does not re-map them.",
+      "DEFECTS.json": "Graded directly on the P0–P3 scale above when each defect is recorded."
     },
     "howToRecord": "Add an entry with id DEF-NNN, severity P0–P3, status open|closed, opened date, a title, the evidence path, and closeWhen (the observable condition that closes it). Closing requires closedAt and closedBy. Never delete an entry."
   },
