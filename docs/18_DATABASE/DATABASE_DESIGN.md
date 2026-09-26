@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations.
+PostgreSQL, accessed through Drizzle ORM. 97 tables, 1697 columns, 34 migrations.
 
 ## Migrations
 
@@ -45,24 +45,29 @@ PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations
 | `server/drizzle/0026_training_lms.sql` | — |
 | `server/drizzle/0027_money_and_quantity_invariants.sql` | — |
 | `server/drizzle/0028_dashboard_widget_prefs.sql` | — |
+| `server/drizzle/0029_org_settings.sql` | — |
+| `server/drizzle/0030_budgets.sql` | — |
+| `server/drizzle/0031_reorder_rules.sql` | — |
+| `server/drizzle/0032_portal_scopes.sql` | — |
+| `server/drizzle/0033_compliance_registers.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 81 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 81 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 11 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 81 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 93 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 93 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 18 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 93 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 78 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 36 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 90 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 39 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **79 of 214** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 135 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **94 of 250** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 156 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -73,6 +78,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `branches` | `branches_org_idx` | no | orgId |
 | `users` | `users_org_email_idx` | yes | orgId, email |
 | `users` | `users_customer_idx` | no | orgId, customerId |
+| `users` | `users_supplier_idx` | no | orgId, supplierId |
 | `user_sessions` | `user_sessions_user_idx` | no | orgId, userId |
 | `fleets` | `fleets_org_idx` | no | orgId |
 | `customers` | `customers_org_idx` | no | orgId, branchId |
@@ -116,6 +122,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `purchase_orders` | `purchase_orders_org_code_idx` | yes | orgId, code |
 | `purchase_orders` | `purchase_orders_org_idx` | no | orgId, branchId, status |
 | `purchase_order_lines` | `po_lines_po_idx` | no | orgId, purchaseOrderId |
+| `reorder_rules` | `reorder_rules_org_part_live_idx` | yes | orgId, partId |
+| `reorder_rules` | `reorder_rules_org_idx` | no | orgId, branchId, status |
 | `technicians` | `technicians_org_idx` | no | orgId, branchId |
 | `leads` | `leads_stage_idx` | no | orgId, stage |
 | `public_leads` | `public_leads_org_idx` | no | orgId, status |
@@ -125,6 +133,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
+| `budgets` | `budgets_org_code_idx` | yes | orgId, code |
+| `budgets` | `budgets_org_account_period_idx` | yes | orgId, accountCode, periodStart, periodEnd |
 | `expenses` | `expenses_org_code_idx` | yes | orgId, code |
 | `bank_statements` | `bank_statements_org_idx` | no | orgId, matched |
 | `saved_reports` | `saved_reports_org_idx` | no | orgId, createdBy |
@@ -140,6 +150,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `equipment_warranties` | `equipment_warranties_org_idx` | no | orgId, branchId, status |
 | `warehouse_zones` | `warehouse_zones_org_code_idx` | yes | orgId, code |
 | `warehouse_zones` | `warehouse_zones_org_idx` | no | orgId, branchId, status |
+| `org_settings` | `org_settings_org_key_idx` | yes | orgId, key |
 | `notifications` | `notifications_org_idx` | no | orgId, branchId, readAt |
 | `notifications` | `notifications_org_created_idx` | no | orgId, createdAt |
 | `dashboard_widget_prefs` | `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
@@ -154,16 +165,33 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
 | `employees` | `employees_org_id_key` | yes | orgId, id |
 | `employees` | `employees_org_idx` | no | orgId, branchId, status |
+| `employees` | `employees_user_idx` | no | orgId, userId |
 | `payroll_runs` | `payroll_runs_org_period_idx` | yes | orgId, period |
 | `payroll_runs` | `payroll_runs_org_idx` | no | orgId, branchId, status |
 | `payroll_lines` | `payroll_lines_run_idx` | no | orgId, payrollRunId |
 | `timesheets` | `timesheets_employee_idx` | no | orgId, employeeId, workDate |
+| `portal_contact_prefs` | `portal_contact_prefs_org_user_idx` | yes | orgId, userId |
+| `portal_messages` | `portal_messages_customer_idx` | no | orgId, customerId, createdAt |
+| `portal_messages` | `portal_messages_feedback_idx` | no | orgId, feedbackId |
 | `leave_requests` | `leave_requests_employee_idx` | no | orgId, employeeId, status |
 | `training_courses` | `training_courses_org_code_idx` | yes | orgId, code |
 | `training_courses` | `training_courses_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_org_course_employee_idx` | yes | orgId, courseCode, employeeId |
 | `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
+| `compliance_obligations` | `compliance_obligations_org_code_idx` | yes | orgId, code |
+| `compliance_obligations` | `compliance_obligations_org_idx` | no | orgId, branchId, status, dueDate |
+| `quality_nonconformities` | `quality_nonconformities_org_code_idx` | yes | orgId, code |
+| `quality_nonconformities` | `quality_nonconformities_org_idx` | no | orgId, branchId, status |
+| `waste_disposals` | `waste_disposals_org_code_idx` | yes | orgId, code |
+| `waste_disposals` | `waste_disposals_org_idx` | no | orgId, branchId, status, collectedOn |
+| `safety_incidents` | `safety_incidents_org_code_idx` | yes | orgId, code |
+| `safety_incidents` | `safety_incidents_org_idx` | no | orgId, branchId, status, occurredAt |
+| `calibration_equipment` | `calibration_equipment_org_code_idx` | yes | orgId, code |
+| `calibration_equipment` | `calibration_equipment_org_idx` | no | orgId, branchId, status |
+| `calibration_records` | `calibration_records_equipment_idx` | no | orgId, equipmentId, calibratedOn |
+| `contracts` | `contracts_org_code_idx` | yes | orgId, code |
+| `contracts` | `contracts_org_idx` | no | orgId, branchId, status, endDate |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |

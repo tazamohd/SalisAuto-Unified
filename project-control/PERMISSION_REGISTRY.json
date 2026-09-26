@@ -65,7 +65,10 @@
     "settings",
     "superadmin",
     "audit",
-    "network"
+    "network",
+    "compliance",
+    "quality",
+    "safety"
   ],
   "dataScopes": [
     "platform",
@@ -304,11 +307,11 @@
     }
   ],
   "totals": {
-    "modules": 33,
+    "modules": 36,
     "roles": 15,
-    "cells": 495,
-    "granted": 216,
-    "denied": 279
+    "cells": 540,
+    "granted": 230,
+    "denied": 310
   },
   "matrix": {
     "dashboard": {
@@ -639,7 +642,7 @@
       "superadmin": "v",
       "manager": "v",
       "advisor": "v",
-      "technician": "vx",
+      "technician": "vcex",
       "qc": "vx",
       "parts": "",
       "accountant": "",
@@ -665,7 +668,7 @@
       "callcenter": "v",
       "procurement": "",
       "supplier": "",
-      "customer": "vx",
+      "customer": "vcex",
       "test": "vcedax"
     },
     "portalsupplier": {
@@ -784,6 +787,57 @@
       "callcenter": "",
       "procurement": "vcedax",
       "supplier": "vce",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "compliance": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "quality": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "vce",
+      "parts": "",
+      "accountant": "",
+      "hr": "",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "safety": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "v",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
       "customer": "",
       "test": "vcedax"
     }
@@ -3494,9 +3548,11 @@
     {
       "module": "portaltech",
       "role": "technician",
-      "grant": "vx",
+      "grant": "vcex",
       "actions": [
         "view",
+        "create",
+        "edit",
         "export"
       ],
       "denied": false
@@ -3687,9 +3743,11 @@
     {
       "module": "portalcustomer",
       "role": "customer",
-      "grant": "vx",
+      "grant": "vcex",
       "actions": [
         "view",
+        "create",
+        "edit",
         "export"
       ],
       "denied": false
@@ -5126,6 +5184,387 @@
     },
     {
       "module": "network",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "compliance",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "compliance",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "qc",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "quality",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "quality",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "hr",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "safety",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "safety",
       "role": "test",
       "grant": "vcedax",
       "actions": [

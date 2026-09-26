@@ -24,6 +24,7 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
+    varchar user_id FK
   }
   payroll_runs {
     varchar id PK
@@ -55,6 +56,8 @@ erDiagram
     varchar clock_out
     integer minutes
     varchar status
+    timestamptz clock_in_at
+    timestamptz clock_out_at
   }
   leave_requests {
     varchar id PK

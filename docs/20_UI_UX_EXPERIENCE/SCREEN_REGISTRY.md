@@ -20,13 +20,13 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 194 | 435 |
+| Data-backed (live API) | 238 | 435 |
 | Mock-only (design fixtures) | 0 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
-| Has a loading state | 222 | 435 |
-| Has an error state | 182 | 435 |
-| Has an empty state | 274 | 435 |
+| Has a loading state | 266 | 435 |
+| Has an error state | 211 | 435 |
+| Has an empty state | 262 | 435 |
 | Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
 | Tablet verified | 435 | 435 |
@@ -41,7 +41,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 315 | 178 | 88 |
+| app | 315 | 222 | 88 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -57,21 +57,21 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-WORKSHOP | 25 | 25 | 24 | 23 | 20 | 25 |
 | CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
 | CAP-VEHICLES | 5 | 5 | 5 | 5 | 5 | 5 |
-| CAP-INVENTORY | 9 | 9 | 9 | 9 | 9 | 9 |
-| CAP-PROCUREMENT | 3 | 3 | 3 | 3 | 3 | 3 |
+| CAP-INVENTORY | 10 | 10 | 10 | 10 | 10 | 10 |
+| CAP-PROCUREMENT | 9 | 9 | 9 | 9 | 9 | 9 |
 | CAP-BILLING | 6 | 6 | 6 | 4 | 4 | 6 |
-| CAP-ACCOUNTING | 12 | 12 | 12 | 12 | 8 | 12 |
-| CAP-HR | 14 | 14 | 14 | 14 | 12 | 14 |
-| CAP-CRM | 15 | 13 | 13 | 13 | 15 | 15 |
-| CAP-REPORTING | 11 | 11 | 11 | 9 | 7 | 11 |
-| CAP-GOVERNANCE | 2 | 2 | 2 | 1 | 2 | 2 |
-| CAP-PORTALS | 11 | 9 | 9 | 9 | 8 | 11 |
+| CAP-ACCOUNTING | 21 | 21 | 21 | 13 | 12 | 21 |
+| CAP-HR | 15 | 15 | 15 | 14 | 12 | 15 |
+| CAP-CRM | 16 | 14 | 14 | 13 | 16 | 16 |
+| CAP-REPORTING | 16 | 16 | 16 | 9 | 7 | 16 |
+| CAP-GOVERNANCE | 7 | 7 | 7 | 6 | 7 | 7 |
+| CAP-PORTALS | 25 | 23 | 23 | 23 | 17 | 25 |
 | CAP-AI | 19 | 5 | 5 | 5 | 18 | 19 |
-| CAP-PLATFORM | 35 | 12 | 16 | 9 | 23 | 29 |
+| CAP-PLATFORM | 37 | 14 | 18 | 11 | 25 | 31 |
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 39 |
 | CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 11 |
-| CAP-DESIGNSYSTEM | 195 | 57 | 77 | 50 | 123 | 173 |
+| CAP-DESIGNSYSTEM | 151 | 57 | 77 | 50 | 83 | 129 |
 
 ## Full registry
 

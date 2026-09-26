@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 14 screens, 72 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 15 screens, 72 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
 
 
 ## Actors
@@ -41,8 +41,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `technicians` | 14 | yes | yes | yes | yes | — |
-| `employees` | 17 | yes | yes | yes | yes | `salary_halalas` |
-| `timesheets` | 16 | yes | yes | yes | yes | — |
+| `employees` | 18 | yes | yes | yes | yes | `salary_halalas` |
+| `timesheets` | 18 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -54,6 +54,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `employees` | `org_id` | `organizations` | mandatory | FK |
 | `employees` | `branch_id` | `branches` | optional | **convention only** |
 | `employees` | `department_id` | `departments` | optional | **convention only** |
+| `employees` | `user_id` | `users` | optional | **convention only** |
 | `timesheets` | `org_id` | `organizations` | mandatory | FK |
 | `timesheets` | `branch_id` | `branches` | optional | **convention only** |
 | `timesheets` | `employee_id` | `employees` | mandatory | **convention only** |
@@ -64,8 +65,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | generated | — | **0** |
-| POST | `/api/v1/employees` | hr:c | generated | — | **0** |
+| GET | `/api/v1/employees` | hr:v | generated | — | 1 |
+| POST | `/api/v1/employees` | hr:c | generated | — | 1 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/employees/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/employees/:id` | hr:e | generated | — | **0** |
@@ -74,8 +75,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 3 |
-| POST | `/api/v1/leave-requests` | hr:c | generated | — | 3 |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
+| POST | `/api/v1/leave-requests` | hr:c | generated | — | 4 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | **0** |
@@ -85,8 +86,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/leave-requests/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 1 |
-| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 1 |
+| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 2 |
+| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | **0** |
@@ -109,8 +110,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | **0** |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | 1 |
-| POST | `/api/v1/timesheets` | hr:c | generated | — | 1 |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 2 |
+| POST | `/api/v1/timesheets` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/timesheets/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | **0** |
@@ -165,6 +166,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
+| F-101 | `/technician-performance` | app | yes | yes | — | — | verified | yes |
 | F-134 | `/productivity-tracker` | app | yes | yes | yes | — | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
 | F-136 | `/staff-directory` | app | yes | yes | yes | yes | verified | yes |
@@ -176,9 +178,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Known gaps in this domain
 
-- **55 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **53 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`trainingCourseStatus`, `trainingEnrolmentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **6 of 9 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
 

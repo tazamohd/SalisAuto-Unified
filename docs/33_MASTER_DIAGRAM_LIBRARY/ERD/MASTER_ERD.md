@@ -43,6 +43,7 @@ erDiagram
     varchar role
     varchar acting_role
     varchar customer_id FK
+    varchar supplier_id FK
     text password_hash
     varchar status
     timestamptz last_login_at
@@ -168,6 +169,7 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
+    varchar user_id FK
   }
   organizations ||--o{ branches : "org_id"
   organizations ||--o{ users : "org_id"
@@ -202,4 +204,5 @@ erDiagram
   branches |o--o{ purchase_orders : "branch_id"
   organizations ||--o{ employees : "org_id"
   branches |o--o{ employees : "branch_id"
+  users |o--o{ employees : "user_id"
 ```

@@ -17,20 +17,20 @@ This report exists to be read before anything else in the set is relied on. It i
 | Measure | Value |
 | --- | --- |
 | Required documents | 35 present of 35 |
-| Documents generated from source | 125 |
+| Documents generated from source | 129 |
 | Documents authored by hand | 381 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 85 of 85 |
-| Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 545 of 545 |
-| Endpoints with a linked test | 153 of 545 |
+| Entities documented | 97 of 97 |
+| Relationships documented | 250 (94 FK-backed, 156 convention only) |
+| Endpoints documented | 661 of 661 |
+| Endpoints with a linked test | 212 of 661 |
 | Business rules documented | 30, each naming its enforcing function |
-| Lifecycles with a declared transition table | 1 of 29 |
+| Lifecycles with a declared transition table | 10 of 38 |
 | Screens registered and mapped to a capability | 435 of 435 |
-| Screens wired to the live API | 194 of 435 |
-| Test suites catalogued | 269 containing 2728 cases |
-| Capabilities with no linked test suite | 5 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
+| Screens wired to the live API | 238 of 435 |
+| Test suites catalogued | 284 containing 2956 cases |
+| Capabilities with no linked test suite | 4 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -45,13 +45,13 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-135 of 214 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+156 of 250 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
 ### 2. One lifecycle in eighteen declares its legal transitions
 
 `jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 28 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 27 authenticated endpoints state no permission guard in the handler
+### 3. 43 authenticated endpoints state no permission guard in the handler
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -81,11 +81,24 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
-| GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
+| GET | `/api/v1/portal/customer/messages` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/profile` | `server/src/routes/portal.ts` |
+| PATCH | `/api/v1/portal/customer/profile` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/reminders` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/reviews` | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/customer/reviews` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/customer/summary` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/supplier/overview` | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/technician/clock-in` | `server/src/routes/portal.ts` |
+| POST | `/api/v1/portal/technician/clock-out` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/technician/documentation` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/technician/parts` | `server/src/routes/portal.ts` |
+| GET | `/api/v1/portal/technician/profile` | `server/src/routes/portal.ts` |
+| PATCH | `/api/v1/portal/technician/profile` | `server/src/routes/portal.ts` |
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 392 endpoints have no test matched to them by path
+### 4. 449 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -126,15 +139,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-09-25; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-26; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 45 |
-| `project-control/BASELINE.json` | 2026-09-03 | 22 |
-| `project-control/RISK_REGISTER.json` | 2026-09-18 | 7 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 5 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 3 |
+| `project-control/DEPENDENCIES.json` | 2026-08-11 | 46 |
+| `project-control/BASELINE.json` | 2026-09-03 | 23 |
+| `project-control/RISK_REGISTER.json` | 2026-09-18 | 8 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 6 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 4 |
+| `project-control/RELEASE_GATES.json` | 2026-09-23 | 3 |
 
 _No cross-register contradictions detected._
 
@@ -175,7 +189,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/16_SYSTEM_DESIGN/README.md` | 1157 |
 | `docs/17_API_INTEGRATION/endpoints/admin.md` | 886 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 796 |
-| `docs/17_API_INTEGRATION/endpoints/platform.md` | 1138 |
+| `docs/17_API_INTEGRATION/endpoints/execreports.md` | 1148 |
 | `docs/18_DATABASE/README.md` | 522 |
 | `docs/19_SECURITY/README.md` | 1032 |
 | `docs/20_UI_UX_EXPERIENCE/README.md` | 932 |
@@ -201,8 +215,8 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 28 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 392 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+3. **Confirm the 43 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 449 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 0 screens to the API**, which is the bulk of the product work still outstanding.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

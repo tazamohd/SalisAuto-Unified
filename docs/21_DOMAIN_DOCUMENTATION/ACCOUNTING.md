@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 60 API endpoints and 1 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 21 screens, 78 API endpoints and 2 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -36,6 +36,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
 | `expenses` | 15 | yes | yes | yes | yes | `amount_halalas` |
+| `contracts` | 26 | yes | yes | yes | yes | `value_halalas` |
 
 ### Relationships
 
@@ -43,6 +44,10 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- |
 | `expenses` | `org_id` | `organizations` | mandatory | FK |
 | `expenses` | `branch_id` | `branches` | optional | **convention only** |
+| `contracts` | `org_id` | `organizations` | mandatory | FK |
+| `contracts` | `branch_id` | `branches` | optional | **convention only** |
+| `contracts` | `customer_id` | `customers` | optional | **convention only** |
+| `contracts` | `supplier_id` | `suppliers` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -62,14 +67,32 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 1 |
-| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 2 |
+| GET | `/api/v1/accounting/reports/account-activity` | accounting:v | explicit | — | **0** |
+| GET | `/api/v1/accounting/reports/cash-flow` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 2 |
+| GET | `/api/v1/accounting/reports/payables` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/reports/statements` | accounting:v | explicit | — | 1 |
+| GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/bank-statements` | accounting:v | generated | — | 1 |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | explicit | — | **0** |
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e | explicit | — | **0** |
 | GET | `/api/v1/bank-statements/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/budgets` | accounting:v | explicit | — | 1 |
+| POST | `/api/v1/budgets` | accounting:c | explicit | — | 1 |
+| PATCH | `/api/v1/budgets/:id` | accounting:e | explicit | — | **0** |
+| POST | `/api/v1/budgets/:id/transition` | accounting:v | explicit | — | **0** |
+| GET | `/api/v1/contracts` | accounting:v | generated | — | 1 |
+| POST | `/api/v1/contracts` | accounting:c | generated | — | 1 |
+| DELETE | `/api/v1/contracts/:id` | accounting:d | generated | — | **0** |
+| GET | `/api/v1/contracts/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/contracts/:id` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/contracts/:id/history` | accounting:v | explicit | — | **0** |
+| POST | `/api/v1/contracts/bulk-delete` | accounting:d | generated | — | **0** |
+| POST | `/api/v1/contracts/bulk-update` | accounting:e | generated | — | **0** |
+| GET | `/api/v1/contracts/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/contracts/summary` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/equipment-warranties` | accounting:v | generated | — | 1 |
 | POST | `/api/v1/equipment-warranties` | accounting:c | generated | — | 1 |
 | DELETE | `/api/v1/equipment-warranties/:id` | accounting:d | generated | — | **0** |
@@ -145,7 +168,16 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | — | verified | yes |
 | D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
+| F-151 | `/cash-flow-statement` | app | yes | yes | — | — | verified | yes |
+| F-153 | `/accounts-payable` | app | yes | yes | — | yes | verified | yes |
+| F-155 | `/budget-management` | app | yes | yes | — | yes | verified | yes |
+| F-156 | `/capital-management` | app | yes | yes | — | — | verified | yes |
+| F-157 | `/assets-management` | app | yes | yes | — | — | verified | yes |
+| F-158 | `/liabilities-management` | app | yes | yes | — | — | verified | yes |
+| F-162 | `/loss-account` | app | yes | yes | — | — | verified | yes |
+| F-163 | `/partners-current-account` | app | yes | yes | — | yes | verified | yes |
 | F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
+| F-170 | `/contract-management` | app | yes | yes | yes | yes | verified | yes |
 | F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
 | F-183 | `/zatca-settings` | app | yes | yes | yes | — | verified | yes |
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
@@ -153,9 +185,9 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **43 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **53 of 78 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`insurancePolicyStatus`, `insuranceClaimStatus`, `loanContractStatus`, `loanRepaymentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
-- **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **4 of 6 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
 ## Evidence
@@ -163,7 +195,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/finance-reports.ts`, `server/src/routes/bank.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/finance-statements.ts`, `server/src/routes/finance-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |
