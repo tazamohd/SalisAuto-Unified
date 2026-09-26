@@ -120,13 +120,13 @@ export function AIScheduling() {
           title="Scheduling parameters"
           refresh={['predictive', 'scheduling']}
           specs={[
-            { setting: data.settings.bays, label: 'Bays (comma-separated)', module: 'appointments', kind: 'list' },
-            { setting: data.settings.start, label: 'Day opens (minutes past midnight, 480 = 08:00)', module: 'appointments', kind: 'number', min: 0, max: 1439 },
-            { setting: data.settings.end, label: 'Day closes (minutes past midnight, 1020 = 17:00)', module: 'appointments', kind: 'number', min: 1, max: 1440 },
+            { setting: data.settings.bays, label: 'Bays (comma-separated)', module: 'settings', kind: 'list' },
+            { setting: data.settings.start, label: 'Day opens (minutes past midnight, 480 = 08:00)', module: 'settings', kind: 'number', min: 0, max: 1439 },
+            { setting: data.settings.end, label: 'Day closes (minutes past midnight, 1020 = 17:00)', module: 'settings', kind: 'number', min: 1, max: 1440 },
             {
               setting: data.settings.specialties,
               label: 'Qualifying specialties',
-              module: 'technicians',
+              module: 'settings',
               kind: 'readonly',
               display: () => t('Set on Smart Assignment'),
             },

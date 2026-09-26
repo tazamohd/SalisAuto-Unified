@@ -108,16 +108,16 @@ export function SmartInventoryForecasting() {
             {
               setting: data.settings.method,
               label: 'Forecasting method',
-              module: 'inventory',
+              module: 'settings',
               kind: 'select',
               options: [
                 { value: 'moving_average', label: 'Moving average' },
                 { value: 'exponential_smoothing', label: 'Simple exponential smoothing' },
               ],
             },
-            { setting: data.settings.window, label: 'Window (weeks)', module: 'inventory', kind: 'number', min: 1, max: 104 },
-            { setting: data.settings.alpha, label: 'Smoothing factor (%)', module: 'inventory', kind: 'number', min: 1, max: 99 },
-            { setting: data.settings.horizon, label: 'Horizon (days)', module: 'inventory', kind: 'number', min: 1, max: 365 },
+            { setting: data.settings.window, label: 'Window (weeks)', module: 'settings', kind: 'number', min: 1, max: 104 },
+            { setting: data.settings.alpha, label: 'Smoothing factor (%)', module: 'settings', kind: 'number', min: 1, max: 99 },
+            { setting: data.settings.horizon, label: 'Horizon (days)', module: 'settings', kind: 'number', min: 1, max: 365 },
             { setting: data.settings.leadTime, label: 'Reorder lead time (days)', module: 'procurement', kind: 'number', min: 0, max: 365 },
           ]}
         />

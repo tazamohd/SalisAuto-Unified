@@ -138,8 +138,8 @@ export function MarginBandPanel({ report }: { report: PricingReport }) {
       title="Target margin band"
       refresh={['predictive', 'pricing']}
       specs={[
-        { setting: report.settings.min, label: 'Lowest target margin (basis points, 2500 = 25%)', module: 'inventory', kind: 'number', min: -10_000, max: 9_999 },
-        { setting: report.settings.max, label: 'Highest target margin (basis points, 3500 = 35%)', module: 'inventory', kind: 'number', min: -10_000, max: 9_999 },
+        { setting: report.settings.min, label: 'Lowest target margin (basis points, 2500 = 25%)', module: 'settings', kind: 'number', min: -10_000, max: 9_999 },
+        { setting: report.settings.max, label: 'Highest target margin (basis points, 3500 = 35%)', module: 'settings', kind: 'number', min: -10_000, max: 9_999 },
       ]}
     />
   )

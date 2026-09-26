@@ -87,8 +87,8 @@ export function PredictiveMaintenance() {
           refresh={['predictive', 'maintenance']}
           specs={[
             { setting: data.settings.interval, label: 'Service interval (days)', module: 'settings', kind: 'number', min: 1, max: 1095 },
-            { setting: data.settings.minIntervals, label: 'Recorded intervals before a vehicle’s own average is used', module: 'vehicles', kind: 'number', min: 1, max: 50 },
-            { setting: data.settings.dueSoon, label: 'Due-soon window (days)', module: 'vehicles', kind: 'number', min: 1, max: 365 },
+            { setting: data.settings.minIntervals, label: 'Recorded intervals before a vehicle’s own average is used', module: 'settings', kind: 'number', min: 1, max: 50 },
+            { setting: data.settings.dueSoon, label: 'Due-soon window (days)', module: 'settings', kind: 'number', min: 1, max: 365 },
           ]}
         />
       ) : null}
