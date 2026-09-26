@@ -86,7 +86,12 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     entity: 'branch',
     search: ['name', 'city'],
     sortable: ['name', 'city', 'createdAt'],
-    filterable: ['isMain'],
+    /* ── a6-defects/minors ── */
+    /* `orgId` so a platform principal's branch picker can pin its own org
+     * (RLS admits every tenant's branches to `platform`). For a tenant it is
+     * a no-op: RLS already narrows the list to its org. */
+    filterable: ['isMain', 'orgId'],
+    /* ── end ── */
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),

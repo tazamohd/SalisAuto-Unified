@@ -16,7 +16,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { ErrorState, PermissionDenied } from '@/components/ui/States'
+import { EmptyState, ErrorState, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -387,14 +387,23 @@ export function InvoiceCreate() {
                   readOnly={Boolean(saved)}
                 />
               </div>
-              {/* A failed customer search must not look like a registry with
-                * nobody in it (BLK-013 pack U). The field above still takes a
-                * typed name either way. */}
+              {/* The picker's honest states (BLK-013 pack U): a failed customer
+                * search must not look like a registry with nobody in it. The
+                * field above still takes a typed name either way. */}
               {customersFailed && !saved ? (
                 <ErrorState
                   title={t('Customers could not be loaded')}
                   description={customersError?.message}
                   onRetry={() => void refetchCustomers()}
+                />
+              ) : !saved && !customersSearching && customerTerm.trim() === '' && customers.length === 0 ? (
+                /* The unfiltered read answered with nobody: the register is
+                 * empty, not the search (a term with no match is the
+                 * combobox's own "No results found"). */
+                <EmptyState
+                  icon="Users"
+                  title={t('No customers yet')}
+                  description={t('Type the customer name above. The invoice is billed to the name you enter.')}
                 />
               ) : null}
             </Panel>
