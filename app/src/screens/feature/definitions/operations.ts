@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — Diagnostics hub, dashboards, customers, vehicles, fleet, parts, inventory and suppliers.
+/** Feature-map definitions — Diagnostics hub, dashboards, customers, vehicles,
+ *  fleet, parts, inventory and suppliers.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

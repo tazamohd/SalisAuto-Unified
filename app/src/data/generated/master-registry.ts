@@ -336,10 +336,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/AuditLog.dc.html",
     "designMobileSource": "project/AuditLog.Mobile.dc.html",
@@ -3565,10 +3563,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Subscription.dc.html",
     "designMobileSource": "project/Subscription.Mobile.dc.html",
@@ -7636,10 +7632,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7912,10 +7906,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7952,10 +7944,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8527,10 +8517,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8569,10 +8557,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "MOCK_ONLY"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

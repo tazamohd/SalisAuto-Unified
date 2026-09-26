@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — Emerging tech, AI hub, enterprise / quality, video / consultation and vehicle storage / towing.
+/** Feature-map definitions — Emerging tech, AI hub, enterprise / quality, video
+ *  / consultation and vehicle storage / towing.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

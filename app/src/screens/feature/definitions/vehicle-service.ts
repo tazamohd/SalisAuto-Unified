@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — Vehicle management, inspection & check-in, diagnostics, customer experience, scheduling, parts & inventory and billing.
+/** Feature-map definitions — Vehicle management, inspection & check-in,
+ *  diagnostics, customer experience, scheduling, parts & inventory and billing.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

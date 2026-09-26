@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — Client portal, customer app, portal, business intelligence and HR.
+/** Feature-map definitions — Client portal, customer app, portal, business
+ *  intelligence and HR.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

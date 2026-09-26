@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — Accounting & finance, warranty & contracts, marketing, communications, compliance and franchise.
+/** Feature-map definitions — Accounting & finance, warranty & contracts,
+ *  marketing, communications, compliance and franchise.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

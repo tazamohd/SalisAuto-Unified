@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — Technician management, parts marketplace, purchase agent, technician portal and technician app.
+/** Feature-map definitions — Technician management, parts marketplace, purchase
+ *  agent, technician portal and technician app.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

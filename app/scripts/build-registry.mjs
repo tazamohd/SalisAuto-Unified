@@ -645,7 +645,16 @@ const endpointLabel = (raw) => {
 const BESPOKE_APIS = (() => {
   const apis = new Map() // accessor → Map<method, endpoints[]>
   let src = ''
-  try { src = readApp('src/data/repository.ts') } catch (_) { return apis }
+  /* `repository.ts` is a barrel over `data/repository/`, where the accessors
+   * and their factories actually live (split by seam, and not necessarily in the
+   * same file as each other), so the parse runs over the barrel and every file
+   * behind it read as one text. */
+  try {
+    const dir = 'src/data/repository'
+    src = [readApp('src/data/repository.ts'),
+      ...fs.readdirSync(path.join(APP, dir)).filter((f) => f.endsWith('.ts')).sort()
+        .map((f) => readApp(`${dir}/${f}`))].join('\n')
+  } catch (_) { return apis }
 
   for (const [, accessor, factory] of src.matchAll(
     /export const (\w+)\s*:\s*[\w<>,[\] ]+\|\s*null\s*=\s*API_URL[\s\n]*\?[\s\n]*(\w+)\(API_URL\)/g)) {
