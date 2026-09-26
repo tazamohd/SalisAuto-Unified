@@ -429,7 +429,7 @@ Example 6: Resignation (10+ years)
 | Document                                                                           | Relevance                          |
 |------------------------------------------------------------------------------------|------------------------------------|
 | [Training Program Overview](../training/program-overview.md)                       | Training curriculum details        |
-| [Certification Framework](../knowledge-base/certification-framework.md)            | Certification requirements         |
+| [Certification Framework](../training/certification-framework.md)            | Certification requirements         |
 | [Compliance Management Plan](../management/compliance-management-plan.md)          | Regulatory compliance details      |
 | [Business Rules](../MASTER_BUSINESS_RULES.md)                                     | HR-related business rules          |
 | [RBAC Matrix](../MASTER_RBAC_MATRIX.md)                                           | Role definitions and permissions   |
