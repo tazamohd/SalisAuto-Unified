@@ -16,6 +16,7 @@
 import { z } from 'zod'
 import type { ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
+import { jobService } from './jobCard'
 
 export interface OrgSettingDef {
   /** What a valid value is. Checked on every write. */
@@ -168,6 +169,95 @@ export const ORG_SETTINGS = {
     module: 'compliance',
     decision: 'D-071',
     description: 'The most of each waste type the permit allows to be disposed of per calendar month.',
+  },
+  // BLK-013 wave 2 — pack AJ (predictive, forecasting & optimization)
+  /* Every parameter the forecasting, recommendation and optimization screens
+   * run on. The methods are fixed and named on screen (`rules/predictive.ts`);
+   * how they are tuned is the organization's call, so each is a key with no
+   * default and the screen says "not configured" with the decision id. */
+  'forecast.method': {
+    schema: z.enum(['moving_average', 'exponential_smoothing']),
+    module: 'inventory',
+    decision: 'D-200',
+    description: 'How weekly parts demand is forecast: a moving average or simple exponential smoothing.',
+  },
+  'forecast.windowWeeks': {
+    schema: z.number().int().min(1).max(104),
+    module: 'inventory',
+    decision: 'D-201',
+    description: 'How many recent weeks of recorded stock issues the demand forecast reads.',
+  },
+  'forecast.smoothingAlphaPct': {
+    schema: z.number().int().min(1).max(99),
+    module: 'inventory',
+    decision: 'D-202',
+    description: 'The smoothing factor, in percent, when the forecast uses exponential smoothing.',
+  },
+  'forecast.horizonDays': {
+    schema: z.number().int().min(1).max(365),
+    module: 'inventory',
+    decision: 'D-203',
+    description: 'How many days ahead projected need and shortfall are computed for.',
+  },
+  'recommend.minSupportCount': {
+    schema: z.number().int().min(1).max(1_000_000),
+    module: 'inventory',
+    decision: 'D-204',
+    description: 'The fewest past invoices two parts must share before one is recommended with the other.',
+  },
+  'recommend.minConfidenceBps': {
+    schema: z.number().int().min(0).max(10_000),
+    module: 'inventory',
+    decision: 'D-205',
+    description: 'The lowest share of invoices carrying a part that must also carry the recommended one, in basis points.',
+  },
+  'maintenance.minRecordedIntervals': {
+    schema: z.number().int().min(1).max(50),
+    module: 'vehicles',
+    decision: 'D-206',
+    description: 'How many recorded service intervals a vehicle needs before its own average interval is used.',
+  },
+  'maintenance.dueSoonDays': {
+    schema: z.number().int().min(1).max(365),
+    module: 'vehicles',
+    decision: 'D-207',
+    description: 'Days before a projected service date that a vehicle counts as due soon.',
+  },
+  'assignment.serviceSpecialties': {
+    schema: z.record(jobService, z.array(z.string().min(1).max(160)).max(50)),
+    module: 'technicians',
+    decision: 'D-208',
+    description: 'Which recorded technician specialties qualify for each job service.',
+  },
+  'scheduling.bays': {
+    schema: z.array(z.string().min(1).max(32)).min(1).max(50),
+    module: 'appointments',
+    decision: 'D-209',
+    description: 'The workshop bays that can be booked, by the name appointments record.',
+  },
+  'scheduling.workdayStartMinute': {
+    schema: z.number().int().min(0).max(24 * 60 - 1),
+    module: 'appointments',
+    decision: 'D-210',
+    description: 'When the working day opens, in minutes past midnight (480 = 08:00).',
+  },
+  'scheduling.workdayEndMinute': {
+    schema: z.number().int().min(1).max(24 * 60),
+    module: 'appointments',
+    decision: 'D-211',
+    description: 'When the working day closes, in minutes past midnight (1020 = 17:00).',
+  },
+  'pricing.targetMarginMinBps': {
+    schema: z.number().int().min(-10_000).max(9_999),
+    module: 'inventory',
+    decision: 'D-212',
+    description: 'The lowest gross margin on a part’s sell price the organization targets, in basis points.',
+  },
+  'pricing.targetMarginMaxBps': {
+    schema: z.number().int().min(-10_000).max(9_999),
+    module: 'inventory',
+    decision: 'D-213',
+    description: 'The highest gross margin on a part’s sell price the organization targets, in basis points.',
   },
 } as const satisfies Record<string, OrgSettingDef>
 
