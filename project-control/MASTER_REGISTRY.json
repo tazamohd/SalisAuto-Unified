@@ -12,15 +12,15 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 115,
-    "dataBacked": 194,
+    "noBackend": 100,
+    "dataBacked": 209,
     "e2eCovered": 435,
     "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 204,
-    "hasErrorState": 198,
-    "hasEmptyState": 285,
-    "hasSuccessState": 50,
+    "hasLoadingState": 219,
+    "hasErrorState": 213,
+    "hasEmptyState": 288,
+    "hasSuccessState": 54,
     "axeSwept": 435,
     "successStateOwed": 0,
     "tabletVerified": 435,
@@ -31,10 +31,10 @@
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 39,
-    "crudRead": 172,
-    "crudUpdate": 39,
-    "crudDelete": 32,
+    "crudCreate": 42,
+    "crudRead": 183,
+    "crudUpdate": 43,
+    "crudDelete": 33,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
     "productionReady": 24
@@ -137,16 +137,25 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "branches",
+        "integrations",
+        "org-settings",
+        "org-settings/branches/:id",
+        "org-settings/effective",
+        "org-settings/org",
+        "organization",
+        "security/summary"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -167,13 +176,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AgentDashboard",
@@ -1703,17 +1710,24 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
-      "successState": "N/A",
+      "errorState": "DONE",
+      "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "appointments",
+        "call-center/follow-ups",
+        "callLogs",
+        "customers",
+        "jobs",
+        "vehicles"
+      ],
       "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
+        "create": true,
+        "read": true,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -1733,13 +1747,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-CallCenter.Logs",
@@ -1775,17 +1787,19 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
-      "successState": "N/A",
+      "errorState": "DONE",
+      "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "callLogs"
+      ],
       "crud": {
         "create": false,
-        "read": false,
-        "update": false,
+        "read": true,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -1805,13 +1819,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Campaigns",
@@ -6218,7 +6230,7 @@
       ],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": false
       },
@@ -7384,13 +7396,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "platform/organizations",
+        "platform/organizations/:id",
+        "platform/organizations/:id/activate",
+        "platform/organizations/:id/suspend"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -7414,13 +7431,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-OrganizationSelection",
@@ -11980,13 +11995,20 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "org-settings",
+        "org-settings/branches/:id",
+        "org-settings/effective",
+        "org-settings/org",
+        "organization",
+        "subscription"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12010,13 +12032,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Smart-Damage-Assessment",
@@ -12452,13 +12472,16 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "platform/audit",
+        "platform/organizations"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -12482,13 +12505,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SupplierPortal",
@@ -19396,13 +19417,14 @@
       "route": "/refund-management",
       "surface": "app",
       "shell": "AppShell",
-      "module": "payments",
+      "module": "invoices",
       "permissions": [
         "owner:vcedax",
-        "manager:vcax",
+        "manager:vceax",
         "advisor:vc",
         "accountant:vcedax",
         "frontdesk:vc",
+        "callcenter:v",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -19417,22 +19439,25 @@
       "featureMapSource": "project/spec-shots/053-Refund-Management.png",
       "mobileType": "B-responsive",
       "purpose": "Processing and tracking customer refunds.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "credit-notes",
+        "invoices"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19453,13 +19478,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-054",
@@ -21900,13 +21923,12 @@
       "route": "/technician-portal-time-clock",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portaltech",
+      "module": "timeclock",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "technician:vx",
-        "qc:vx",
+        "owner:vcedax",
+        "manager:vcex",
+        "technician:vc",
+        "hr:vex",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -21927,16 +21949,26 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "time-clock/break/end",
+        "time-clock/break/start",
+        "time-clock/clock-in",
+        "time-clock/clock-out",
+        "time-clock/current",
+        "time-clock/entries/:id/correct",
+        "time-clock/entries/:id/void",
+        "time-clock/summary",
+        "timeClockEntries"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -21957,13 +21989,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-093",
@@ -22143,16 +22173,19 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technician-profile/me",
+        "timeClockEntries"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22173,13 +22206,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-096",
@@ -22188,13 +22219,12 @@
       "route": "/technician-portal-attendance",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portaltech",
+      "module": "timeclock",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "technician:vx",
-        "qc:vx",
+        "owner:vcedax",
+        "manager:vcex",
+        "technician:vc",
+        "hr:vex",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -22215,16 +22245,20 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "time-clock/current",
+        "time-clock/summary",
+        "timeClockEntries"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22245,13 +22279,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-097",
@@ -22848,13 +22880,12 @@
       "route": "/technician-app-clock",
       "surface": "app",
       "shell": "AppShell",
-      "module": "portaltech",
+      "module": "timeclock",
       "permissions": [
-        "owner:v",
-        "manager:v",
-        "advisor:v",
-        "technician:vx",
-        "qc:vx",
+        "owner:vcedax",
+        "manager:vcex",
+        "technician:vc",
+        "hr:vex",
         "superadmin:v",
         "test:vcedax"
       ],
@@ -22875,16 +22906,26 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "time-clock/break/end",
+        "time-clock/break/start",
+        "time-clock/clock-in",
+        "time-clock/clock-out",
+        "time-clock/current",
+        "time-clock/entries/:id/correct",
+        "time-clock/entries/:id/void",
+        "time-clock/summary",
+        "timeClockEntries"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -22905,13 +22946,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-106",
@@ -23019,16 +23058,19 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "technician-profile/me",
+        "timeClockEntries"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -23049,13 +23091,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-108",
@@ -24911,18 +24951,21 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
-      "successState": "N/A",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "employees",
+        "staffSchedules"
+      ],
       "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
+        "create": true,
+        "read": true,
+        "update": true,
+        "delete": true
       },
       "approval": false,
       "export": false,
@@ -24941,13 +24984,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-138",
@@ -24956,13 +24997,20 @@
       "route": "/staff-performance-review",
       "surface": "app",
       "shell": "AppShell",
-      "module": "hr",
+      "module": "dashboard",
       "permissions": [
-        "owner:vcedax",
-        "manager:vx",
-        "hr:vcedax",
-        "accountant:vx",
-        "superadmin:v",
+        "owner:vedx",
+        "manager:vedx",
+        "advisor:ved",
+        "technician:ved",
+        "qc:ved",
+        "parts:ved",
+        "accountant:vedx",
+        "hr:ved",
+        "frontdesk:ved",
+        "callcenter:ved",
+        "procurement:ved",
+        "superadmin:vedx",
         "test:vcedax"
       ],
       "category": "PRODUCT",
@@ -24982,17 +25030,21 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
-      "successState": "N/A",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
+      "successState": "DONE",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "employees",
+        "performanceCriteria",
+        "performanceReviews"
+      ],
       "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
+        "create": true,
+        "read": true,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -25012,13 +25064,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "TESTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-139",
@@ -25906,16 +25956,22 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "N/A",
       "accessibility": "DONE",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/payables/summary",
+        "chartOfAccounts",
+        "purchaseOrders",
+        "supplierBills",
+        "suppliers"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -25936,13 +25992,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-154",

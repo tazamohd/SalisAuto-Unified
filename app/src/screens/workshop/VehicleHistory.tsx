@@ -4,11 +4,11 @@ import { Money } from '@/components/ui/Money'
 import { Icon } from '@/components/ui/Icon'
 import { ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useCollection, MAX_PAGE_SIZE, type RowOf } from '@/data/useCollection'
 import type { JobRow } from './stages'
 
@@ -41,11 +41,15 @@ interface ServiceRecord {
  *  named rather than hidden. No total is summed across rows — a per-row cost
  *  is one record's own figure, not a cross-record aggregate. */
 export function useServiceRecords(t: (s: string) => string) {
-  const jobs = useCollection('jobs')
-  const invoices = useCollection('invoices')
-  const technicians = useCollection('technicians')
+  /* At the page-size ceiling, which `partial` below already assumed: a bare
+   * read is page 1 of 25, so the flag compared a 25-row page with 200 and
+   * could never fire — a shop with a 26th completed job was silently
+   * undercounted (BLK-013 pack U). */
+  const jobs = useCollection('jobs', { pageSize: MAX_PAGE_SIZE })
+  const invoices = useCollection('invoices', { pageSize: MAX_PAGE_SIZE })
+  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
 
-  const summary = useMemo(() => {
+  return useMemo(() => {
     const jobRows = (jobs.data ?? []) as readonly JobRow[]
     const invoiceRows = (invoices.data ?? []) as readonly InvoiceRow[]
     const techRows = (technicians.data ?? []) as readonly TechnicianRow[]
@@ -74,28 +78,28 @@ export function useServiceRecords(t: (s: string) => string) {
       })
       .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
 
+    /* A failed read is not an empty history (BLK-013 pack U). Any of the three
+     * failing makes the timeline unreliable — a missing invoice read would
+     * show every cost as "—" — so each is surfaced, and the retry re-reads
+     * only what failed. */
+    const reads = [jobs, invoices, technicians]
     return {
       records,
       isLoading: jobs.isLoading || invoices.isLoading || technicians.isLoading,
+      isError: reads.some((read) => read.isError),
+      error: reads.find((read) => read.isError)?.error ?? null,
+      refetch: () => {
+        for (const read of reads) if (read.isError) void read.refetch()
+      },
       partial: jobRows.length >= MAX_PAGE_SIZE,
     }
-  }, [jobs.data, jobs.isLoading, invoices.data, invoices.isLoading, technicians.data, technicians.isLoading, t])
-
-  /* Any of the three reads failing makes the timeline wrong rather than
-   * short — a missing invoice read blanks every cost — so it is reported as
-   * a failure, and retry re-runs only the reads that failed. */
-  const isError = jobs.isError || invoices.isError || technicians.isError
-  function retry() {
-    for (const read of [jobs, invoices, technicians]) if (read.isError) void read.refetch()
-  }
-
-  return { ...summary, isError, retry }
+  }, [jobs, invoices, technicians, t])
 }
 
 export function VehicleHistory() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { records, partial, isLoading, isError, retry } = useServiceRecords(t)
+  const { records, partial, isLoading, isError, error, refetch } = useServiceRecords(t)
 
   const columns: Column<ServiceRecord>[] = [
     { header: 'Date', cell: (r) => r.date ?? '—', code: true },
@@ -109,19 +113,24 @@ export function VehicleHistory() {
   ]
 
   const table = isError ? (
-    <ErrorState onRetry={retry} />
+    <ErrorState
+      title={t('The service history could not be loaded')}
+      description={error?.message}
+      onRetry={refetch}
+    />
+  ) : isLoading ? (
+    <Loading label="Loading service records..." />
   ) : (
     <DataTable
       caption="Service timeline"
       columns={columns}
       rows={records}
       rowKey={(r) => r.key}
-      loading={isLoading}
       empty={
         <EmptyState
           icon="History"
-          title={t('No service history yet')}
-          description={t('Completed and delivered job cards will appear here.')}
+          title={t('No service records yet')}
+          description={t('A job appears here once it is completed or delivered.')}
         />
       }
       mobileCard={(r) => (
@@ -146,7 +155,7 @@ export function VehicleHistory() {
         <MobileCard>
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted">{t('Service Records')}</span>
-            <span className="font-mono text-sm font-bold text-heading">{records.length}{partial ? '+' : ''}</span>
+            <span className="font-mono text-sm font-bold text-heading">{isError ? '—' : `${records.length}${partial ? '+' : ''}`}</span>
           </div>
         </MobileCard>
         {table}
@@ -164,8 +173,7 @@ export function VehicleHistory() {
           <span className="text-xs font-medium text-muted">{t('Service Records')}</span>
         </div>
         <p className="mt-2 font-display text-xl font-black text-heading">
-          {records.length}
-          {partial ? '+' : ''}
+          {isError ? '—' : `${records.length}${partial ? '+' : ''}`}
         </p>
         {partial && <p className="mt-1 text-[11px] text-muted">{t('More records exist than this page shows.')}</p>}
       </Card>

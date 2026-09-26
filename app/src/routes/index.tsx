@@ -314,6 +314,9 @@ export const SCREEN_ENTRIES = composeScreens({
     'Warranty-Management',
     'Contract-Management',
     'Accounting-Config',
+    /* ── BLK-013 pack S: accounts payable & refunds ── */
+    'Refund-Management',
+    /* ── end pack S ── */
   ]),
   insurance: lazyBarrel(() => import('@/screens/domains/insurance'), ['Insurance-Claims']),
   ai: lazyBarrel(() => import('@/screens/domains/ai'), [

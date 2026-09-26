@@ -16,13 +16,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { decodeJwt } from 'jose'
 import { and, desc, eq } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { MODULE_IDS, ROLE_IDS } from '@salis/contract'
+import { MODULE_IDS } from '@salis/contract'
 import { buildApp } from '../src/app'
 import { withAuthPlane } from '../src/auth/context'
 import { createDb, type DbHandle } from '../src/db/client'
 import { auditLog, organizations, users } from '../src/db/schema'
 import { systemPrincipal } from '../src/db/tenant'
 import type { Env } from '../src/env'
+import { SWITCHABLE_TARGET_ROLES } from '../src/auth/service'
 import { resetDatabase, SEED } from './harness'
 
 const TEST_ACCOUNT = 'test@salisauto.sa'
@@ -133,8 +134,12 @@ describe('the seeded test account', () => {
 })
 
 describe('POST /auth/switch-role', () => {
-  it('lets the test account act as any role in the matrix, and back again', async () => {
-    for (const role of ROLE_IDS) {
+  it('lets the test account act as any tenant-scoped role in the matrix, and back again', async () => {
+    // Not every role: `superadmin` (scope `platform`) is refused — see
+    // tests/security-hardening.test.ts — because acting as it made the test
+    // account a cross-tenant reader.
+    expect(SWITCHABLE_TARGET_ROLES).not.toContain('superadmin')
+    for (const role of SWITCHABLE_TARGET_ROLES) {
       const token = await signIn(TEST_ACCOUNT)
       const response = await post('/auth/switch-role', { role }, token)
       expect(response.statusCode, `${role}: ${response.body}`).toBe(200)

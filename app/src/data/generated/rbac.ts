@@ -11,6 +11,11 @@
 // The 82 added to the ungated list are the public site, the auth flow, the UI
 // pattern reference and the two native info pages: open by design, now said
 // so rather than left unclassified.
+// Where Batch 9 and BLK-013 packs S-U both classified a screen, the pack's
+// module won, because each names the gate its server route checks:
+// "Refund-Management" is `invoices` (not `payments`), the three clock screens
+// are `timeclock` (not `portaltech`) and "Staff-Performance-Review" is
+// `dashboard` (not `hr`). project/gms-data.js carries the same values.
 //
 // Exception: the "Inspection internal notes" entry in FIELD_RULES below, and
 // the "HealthCheckReport": "jobcards" / "CannedJobs": "estimates" /
@@ -87,6 +92,28 @@
 // were hand-applied here. A future full regeneration will fold them in and
 // this note can go.
 //
+// ── BLK-013 pack T: time & attendance ──
+// Also hand-applied: the "timeclock" module in PERMS below (packages/contract's
+// PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
+// two in step) and five SCREEN_MODULE entries. The three clock screens —
+// "Technician-Portal-Time-Clock", "Technician-App-Clock",
+// "Technician-Portal-Attendance" — read `timeClockEntries`
+// (`GET /time-clock/entries`) and `GET /time-clock/current|summary`, all gated
+// server-side on `timeclock:v`, so the screens are gated on the same module:
+// owner/test `vcedax`, manager `vcex`, hr `vex`, technician `vc`, superadmin
+// `v`. A new module rather than a reuse, and a narrowing that widens nothing
+// else: it is emphatically NOT `hr` for technician (which would hand over
+// employees, payroll lines and leave), not `portaltech` (which advisor holds,
+// and which would open branch attendance to advisors), and not `technicians`
+// (whose roster grants advisor/qc/frontdesk would inherit punch and correct
+// letters). Technician gets `vc` — punch their own shift — with no `e` (no
+// self-correction) and no `x` (technician export stays pinned to
+// `portaltech`). The two profile screens — "Technician-Portal-Profile",
+// "Technician-App-Profile" — read `GET /technician-profile/me`, which the
+// server gates on `portaltech:v`, so they are mapped to `portaltech`, a module
+// and grants that already existed; they were ungated before.
+// ── end pack T ──
+//
 // Also hand-applied: `e`/`d` added to every role already holding `v` on
 // "dashboard" below (BLK-004, Notification Center — packages/contract's
 // PERMS carries the matching change and server/tests/rbac-parity.test.ts
@@ -95,6 +122,26 @@
 // one read or dismissing it is a personal act on a user's own feed, not a
 // business-record edit, so it rides the same broad view grant every
 // operating role already holds here.
+//
+// ── BLK-013 pack U: staff scheduling & reviews ──
+// Also hand-applied, and committed although it sits under `generated/`, for
+// the same reason as everything above: the `performance` PERMS row, and two
+// SCREEN_MODULE entries. `performance` is a NEW module (packages/contract's
+// PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
+// two in step): owner/hr/test `vcedax`, manager `vce`, nobody else — superadmin
+// and accountant included, since a performance review is a personnel judgement
+// about a named employee. "Staff-Scheduling" is gated on the existing
+// `technicians` module, whose `staffSchedules` collection it reads — a
+// narrowing (it was ungated) that widens nothing. "Staff-Performance-Review" is
+// gated on `dashboard`, the every-operating-role gate, NOT on `performance`:
+// the employee under review (a technician, say) must open the screen to read
+// and acknowledge their own reviews, which `GET /performance-reviews/mine`
+// authorises by identity rather than by module. Customers and suppliers hold
+// no dashboard grant and stay out. Management inside the screen is gated on
+// `can('performance', …)`. The PERMS row and the two SCREEN_MODULE entries are
+// the last in their objects, carrying no inline marker because
+// scripts/build-registry.mjs parses those object bodies as JSON.
+// ── end pack U ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -679,6 +726,20 @@ export const PERMS: PermissionMatrix = {
     "supplier": "vce",
     "superadmin": "v",
     "test": "vcedax"
+  },
+  "timeclock": {
+    "owner": "vcedax",
+    "manager": "vcex",
+    "technician": "vc",
+    "hr": "vex",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
+  "performance": {
+    "owner": "vcedax",
+    "manager": "vce",
+    "hr": "vcedax",
+    "test": "vcedax"
   }
 }
 
@@ -784,6 +845,29 @@ export const RBAC_UNGATED: readonly string[] = [
   "WorkspaceSelection"
 ]
 
+// ── BLK-013 pack S: accounts payable & refunds ──
+// "Accounts-Payable": "accounting" and "Refund-Management": "invoices" — the last
+// two entries of SCREEN_MODULE below — are hand-applied like the exception
+// entries named in this file's header (precedent: Support Chat Dashboard).
+// Both narrow access and widen nothing: no cell in PERMS moves.
+//
+// Accounts Payable reads `supplierBills` and GET /accounting/payables/summary,
+// both gated server-side on `accounting:v`, and every action in it is an
+// `accounting` grant (c record, e pay / void a draft, a post / void a posted
+// bill). Gating the screen on the same module means the roles without it —
+// advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement,
+// supplier, customer — cannot open a screen whose only reads answer 403; it
+// carried no module until now, so every role reached it.
+//
+// Refund Management reads GET /credit-notes, gated on `invoices:v`, so the
+// screen is gated on `invoices`. That module already reaches advisor and
+// frontdesk (`vc`) and callcenter (`v`): they may see the list, exactly as
+// they may already read the invoices it credits; issuing (`invoices:e`) and
+// paying a refund (`payments:c` + `invoices:e`) stay refused by the server
+// and disabled by each row's server-reported standing. `customer` holds
+// `invoices:v` but is self-scoped, so canScreen confines it to its portal —
+// and the server's r_self deny would give it an empty list regardless.
+// ── end pack S ──
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -958,17 +1042,12 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Portal-Invoices": "portalcustomer",
   "Portal-Vehicles": "portalcustomer",
   "Portal-Communications": "portalcustomer",
-  "Technician-Portal-Time-Clock": "portaltech",
   "Technician-Portal-Parts": "portaltech",
   "Technician-Portal-Documentation": "portaltech",
-  "Technician-Portal-Profile": "portaltech",
-  "Technician-Portal-Attendance": "portaltech",
   "Technician-Portal-Guides": "portaltech",
   "Technician-Portal-Software": "portaltech",
   "Technician-App-Home": "portaltech",
-  "Technician-App-Clock": "portaltech",
   "Technician-App-Lookup": "portaltech",
-  "Technician-App-Profile": "portaltech",
   "Vendor-Supplier-Portal": "portalsupplier",
   "PartsNetwork.Incoming": "network",
   "PartsNetwork.Members": "network",
@@ -1048,7 +1127,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Service-Templates": "estimates",
   "Video-Estimates": "estimates",
   "Stripe-Payment-Processing": "payments",
-  "Refund-Management": "payments",
   "Inventory-Management": "inventory",
   "Parts-Availability": "inventory",
   "Parts-Auto-Reorder": "inventory",
@@ -1062,10 +1140,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Intelligent-Price-Optimizer": "inventory",
   "Equipment-Calibration": "inventory",
   "Technician-Management": "technicians",
-  "Staff-Scheduling": "technicians",
   "AR-Repair-Guide": "technicians",
   "Technician-Performance": "hr",
-  "Staff-Performance-Review": "hr",
   "Wearable-Integration": "hr",
   "Safety-Incidents": "hr",
   "Business-Intelligence": "execreports",
@@ -1078,7 +1154,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Balance-Sheet": "accounting",
   "Income-Statement": "accounting",
   "Cash-Flow-Statement": "accounting",
-  "Accounts-Payable": "accounting",
   "Bank-Account-Management": "accounting",
   "Budget-Management": "accounting",
   "Capital-Management": "accounting",
@@ -1121,7 +1196,16 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Edge-Computing": "ai",
   "Digital-Twin-Viewer": "ai",
   "Quantum-Computing": "ai",
-  "AR-Overlay": "ai"
+  "AR-Overlay": "ai",
+  "Accounts-Payable": "accounting",
+  "Refund-Management": "invoices",
+  "Technician-Portal-Time-Clock": "timeclock",
+  "Technician-App-Clock": "timeclock",
+  "Technician-Portal-Attendance": "timeclock",
+  "Technician-Portal-Profile": "portaltech",
+  "Technician-App-Profile": "portaltech",
+  "Staff-Scheduling": "technicians",
+  "Staff-Performance-Review": "dashboard"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

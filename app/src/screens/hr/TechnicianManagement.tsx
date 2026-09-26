@@ -110,11 +110,11 @@ export function TechnicianManagement() {
       rowKey={(x) => rowId(x) ?? x.name}
       loading={isLoading}
       empty={
-        query.trim() ? (
-          <EmptyState icon="Search" title={t('No technicians found')} description={t('Try a different search term.')} />
-        ) : (
-          <EmptyState icon="UserCog" title={t('No technicians yet')} description={t('Add a technician to start assigning work.')} />
-        )
+        <EmptyState
+          icon="Users"
+          title={t(techs.length === 0 ? 'No technicians yet' : 'No technicians match this search')}
+          description={t(techs.length === 0 ? 'Technicians appear here once they are added to the roster.' : 'Try a different name or specialty.')}
+        />
       }
       onRowClick={canEdit ? (x) => setEditing(x) : undefined}
       mobileCard={(x) => (

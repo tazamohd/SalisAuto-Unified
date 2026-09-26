@@ -49,8 +49,8 @@ export function ClientPortalServiceHistory() {
         empty={
           <EmptyState
             icon="History"
-            title="No completed service yet"
-            description="Completed and delivered job cards will appear here."
+            title={t('No completed service yet')}
+            description={t('Completed and delivered job cards will appear here.')}
           />
         }
         mobileCard={(j) => (

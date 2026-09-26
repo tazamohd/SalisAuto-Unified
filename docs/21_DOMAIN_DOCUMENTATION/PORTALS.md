@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 47 screens, 0 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 44 screens, 2 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -48,7 +48,10 @@ _No entity is owned exclusively by this domain._
 
 ## API surface
 
-_No API endpoints. This domain is presentation-only._
+| Method | Path | Permission | Kind | Idempotent | Tests |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
+| PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -83,17 +86,14 @@ _No lifecycle in the contract belongs to this domain._
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
 | F-070 | `/vendor-supplier-portal` | app | **mock** | — | — | yes | verified | yes |
-| F-092 | `/technician-portal-time-clock` | app | **mock** | — | — | yes | verified | yes |
 | F-093 | `/technician-portal-parts` | app | **mock** | — | — | yes | verified | yes |
 | F-094 | `/technician-portal-documentation` | app | **mock** | — | — | yes | verified | yes |
-| F-095 | `/technician-portal-profile` | app | **mock** | — | — | yes | verified | yes |
-| F-096 | `/technician-portal-attendance` | app | **mock** | — | — | yes | verified | yes |
+| F-095 | `/technician-portal-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | verified | yes |
 | F-098 | `/technician-portal-software` | app | **mock** | — | — | yes | verified | yes |
 | F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
-| F-105 | `/technician-app-clock` | app | **mock** | — | — | yes | verified | yes |
 | F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
-| F-107 | `/technician-app-profile` | app | **mock** | — | — | yes | verified | yes |
+| F-107 | `/technician-app-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
 | F-112 | `/client-portal-profile` | app | **mock** | — | — | yes | verified | yes |
@@ -112,15 +112,16 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **19 of 47 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **14 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **14 of 44 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **9 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | — |
+| Endpoints and guards | `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

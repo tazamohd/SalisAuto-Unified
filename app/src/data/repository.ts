@@ -17,13 +17,16 @@
  * always had, and this module is the one public path to it: every screen, hook
  * and test imports `@/data/repository`, and `scripts/build-registry.mjs` credits
  * a screen as data-backed by that import. Dependency direction inside the
- * directory is one-way — types → rows → endpoints → mock/http → apis → active —
- * so there is no import cycle and the token provider in `http.ts` exists once.
+ * directory is one-way — types → rows-blk013 → rows → endpoints → mock/http →
+ * apis → active → apis-blk013 — so there is no import cycle and the token
+ * provider in `http.ts` exists once.
  *
  * `http.ts` is re-exported by name because it also exports `request`, the
- * shared fetch primitive, for the sibling `apis-*` files only; it was private
- * to this module before the split and stays out of the public surface. */
+ * shared fetch primitive, and `buildUrl`, for the sibling `apis-*` files only;
+ * both were private to this module before the split and stay out of the public
+ * surface. */
 export * from './repository/types'
+export * from './repository/rows-blk013'
 export * from './repository/rows'
 export * from './repository/endpoints'
 export * from './repository/mock'
@@ -31,3 +34,4 @@ export { setAccessTokenProvider, getAccessToken, createHttpRepository } from './
 export * from './repository/apis-core'
 export * from './repository/apis-lifecycle'
 export * from './repository/active'
+export * from './repository/apis-blk013'

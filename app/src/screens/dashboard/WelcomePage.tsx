@@ -31,7 +31,12 @@ const QUICK_ACTIONS = [
  *  st !== 'cancelled'` for an active job, `status === 'unpaid' ||
  *  status === 'overdue'` for a pending invoice — rather than a new,
  *  unverified rule invented for this screen alone. The notifications stat is
- *  dropped rather than re-invented. */
+ *  dropped rather than re-invented.
+ *
+ *  A read that failed shows "—" for its figure, never 0, and the page carries
+ *  an error with a retry (BLK-013 pack U): a zero is a claim about the
+ *  workshop, and a failed read supports no claim. `empty` is true only when
+ *  every read answered and there is nothing to count. */
 export function useQuickStats() {
   const appointments = useCollection('appointments')
   const jobs = useCollection('jobs')
@@ -40,44 +45,60 @@ export function useQuickStats() {
   const loading = appointments.isLoading || jobs.isLoading || invoices.isLoading
   const activeJobs = (jobs.data ?? []).filter((j) => j.st !== 'delivered' && j.st !== 'cancelled').length
   const pendingInvoices = (invoices.data ?? []).filter((inv) => inv.status === 'unpaid' || inv.status === 'overdue').length
+  const appointmentCount = appointments.data?.length ?? 0
 
-  /* A read that failed is not a count of zero: its tile shows "—" and the
-   * page offers a retry for exactly the reads that failed. */
-  const shown = (read: { isError: boolean }, count: number) => (loading ? '…' : read.isError ? '—' : String(count))
+  const figure = (read: { isLoading: boolean; isError: boolean }, value: number) =>
+    read.isLoading ? '…' : read.isError ? '—' : String(value)
+
   const stats = [
-    { label: 'Appointments', value: shown(appointments, appointments.data?.length ?? 0), icon: 'Calendar', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: 'Active Jobs', value: shown(jobs, activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: 'Pending Invoices', value: shown(invoices, pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: 'Appointments', value: figure(appointments, appointmentCount), icon: 'Calendar', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: 'Active Jobs', value: figure(jobs, activeJobs), icon: 'Wrench', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: 'Pending Invoices', value: figure(invoices, pendingInvoices), icon: 'FileText', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
-  const failed = [appointments, jobs, invoices].filter((read) => read.isError)
-  /* All three reads answered and every one came back empty — a workshop on
-   * its first day, not three failures. A failed read never counts here. */
-  const empty =
-    !loading &&
-    failed.length === 0 &&
-    [appointments, jobs, invoices].every((read) => (read.data?.length ?? 0) === 0)
-  return {
-    stats,
-    isError: failed.length > 0,
-    empty,
-    retry: () => failed.forEach((read) => void read.refetch()),
+  const reads = [appointments, jobs, invoices]
+  const isError = reads.some((read) => read.isError)
+  const error = reads.find((read) => read.isError)?.error ?? null
+  const refetch = () => {
+    for (const read of reads) if (read.isError) void read.refetch()
   }
+  const empty = !loading && !isError && appointmentCount === 0 && activeJobs === 0 && pendingInvoices === 0
+  return { stats, isError, error, refetch, empty }
+}
+
+/** The quick-stats row's failure and empty notices, shared by both layouts. */
+function QuickStatsNotice({ quick }: { quick: ReturnType<typeof useQuickStats> }) {
+  const { t } = usePreferences()
+  if (quick.isError) {
+    return (
+      <Card className="rounded-xl p-4">
+        <ErrorState
+          title={t('Some figures could not be loaded')}
+          description={quick.error?.message}
+          onRetry={quick.refetch}
+        />
+      </Card>
+    )
+  }
+  if (quick.empty) {
+    return (
+      <Card className="rounded-xl p-4">
+        <EmptyState
+          icon="Sparkles"
+          title={t('Nothing on the books yet')}
+          description={t('No appointments, open jobs or unpaid invoices. Start with a quick action below.')}
+        />
+      </Card>
+    )
+  }
+  return null
 }
 
 export function WelcomePage() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { stats: QUICK_STATS, isError: statsFailed, empty: nothingYet, retry: retryStats } = useQuickStats()
-  const statsNotice = statsFailed ? (
-    <ErrorState onRetry={retryStats} />
-  ) : nothingYet ? (
-    <EmptyState
-      icon="Sparkles"
-      title="Nothing on the books yet"
-      description="No appointments, job cards or invoices have been recorded. Start with one of the quick actions below."
-    />
-  ) : null
+  const quick = useQuickStats()
+  const QUICK_STATS = quick.stats
 
   const greeting = getGreeting(t)
 
@@ -85,6 +106,7 @@ export function WelcomePage() {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="Sparkles" title={greeting} subtitle={t('Welcome to Salis Auto')} />
+        <QuickStatsNotice quick={quick} />
         <div className="grid grid-cols-2 gap-3">
           {QUICK_STATS.map((s) => (
             <Card key={s.label} className="rounded-xl p-3 shadow-sm">
@@ -96,7 +118,6 @@ export function WelcomePage() {
             </Card>
           ))}
         </div>
-        {statsNotice}
         <h2 className="text-sm font-bold text-heading">{t('Quick Actions')}</h2>
         {QUICK_ACTIONS.map((a) => (
           <MobileCard key={a.label} onClick={() => navigate(a.route)}>
@@ -118,6 +139,7 @@ export function WelcomePage() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Sparkles" title={greeting} subtitle={t('Welcome to Salis Auto ERP')} />
+      <QuickStatsNotice quick={quick} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         {QUICK_STATS.map((s) => (
@@ -130,7 +152,6 @@ export function WelcomePage() {
           </Card>
         ))}
       </div>
-      {statsNotice}
 
       <div>
         <h2 className="mb-3 text-base font-bold text-heading">{t('Quick Actions')}</h2>

@@ -48,6 +48,16 @@ export function HRPayroll() {
   const overviewLoading = [headcount, onLeave, pendingLeave, runs, pending].some((read) => read.isLoading)
 
   const latestRun = ((runs.data ?? []) as readonly PayrollRunRow[])[0] ?? null
+  /* An organisation with nobody on the books yet: every figure below is a true
+   * zero, and this says where to start (BLK-013 pack U). */
+  const noStaff =
+    headcount.data && headcount.data.page.total === 0 ? (
+      <EmptyState
+        icon="Users"
+        title={t('No employees yet')}
+        description={t('Add people in the Staff Directory. Headcount, payroll and leave are counted from them.')}
+      />
+    ) : null
   const pendingRows = (pending.data ?? []) as readonly LeaveRequestRow[]
 
   /* Every read answered and none holds anything: a new organization's HR.
@@ -90,6 +100,8 @@ export function HRPayroll() {
         ) : nothingOnFile ? (
           noneOnFile
         ) : (
+          <>
+          {noStaff}
           <div className="grid grid-cols-2 gap-2.5">
             <StatCard icon="Users" value={String(headcount.data?.page.total ?? 0)} label="Headcount" />
             <StatCard icon="Clock" value={String(onLeave.data?.page.total ?? 0)} label="On leave" />
@@ -98,6 +110,7 @@ export function HRPayroll() {
               value={latestRun ? <span className="font-mono text-sm" dir="ltr">{latestRun.period}</span> : <span className="text-sm">{t('None')}</span>}
               label="Latest run" />
           </div>
+          </>
         )}
         <div className="flex flex-col gap-2.5">
           {LINKS.map(([to, icon, title, sub]) => (
@@ -137,6 +150,7 @@ export function HRPayroll() {
         <Card className="p-4">{noneOnFile}</Card>
       ) : (
         <>
+          {noStaff}
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <StatCard icon="Users" value={String(headcount.data?.page.total ?? 0)} label="Headcount" />
             <StatCard icon="Clock" value={String(onLeave.data?.page.total ?? 0)} label="On leave" />

@@ -126,6 +126,15 @@ export function WorkshopCalendar() {
             <Chip key={b} label={t(b)} selected={selectedBay === b} onToggle={() => setSelectedBay(b)} />
           ))}
         </ChipGroup>
+        {/* A bay with nothing booked says so, rather than leaving the list
+          * blank under the chips (BLK-013 pack U). */}
+        {filteredSlots.every((s) => s.status !== 'occupied') ? (
+          <EmptyState
+            icon="CalendarX"
+            title={t('No bookings on this bay')}
+            description={t('Nothing is scheduled here. Pick another bay or All Bays.')}
+          />
+        ) : null}
         {filteredSlots.filter((s) => s.status === 'occupied').map((s) => (
           <MobileCard key={`${s.bay}-${s.hour}`}>
             <MobileCardHeader

@@ -67,8 +67,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | **0** |
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | **0** |
 | GET | `/api/v1/inventory/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 2 |
+| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 2 |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | **0** |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | **0** |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | **0** |
@@ -89,9 +89,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-### `warehouseZoneStatus` (warehouse)
+### `WAREHOUSE_ZONE_STATUS_TRANSITIONS` (warehouse)
 
-**State set only** — states: `active`, `maintenance`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> maintenance
+  active --> closed
+  maintenance --> active
+  maintenance --> closed
+```
 
 
 ## Screens
@@ -118,7 +126,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 - **10 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **17 of 22 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`warehouseZoneStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **10 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 

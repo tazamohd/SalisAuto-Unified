@@ -69,7 +69,11 @@ export function InsuranceReports() {
         ) : summary.isPending ? (
           <Loading label={t('Summing the claims...')} />
         ) : summary.isError || !summary.data ? (
-          <ErrorState title={t('Insurance Reports')} description={t('The claim summary could not be loaded.')} onRetry={() => void summary.refetch()} />
+          <ErrorState
+            title={t('The claim summary could not be loaded.')}
+            description={summary.error?.message}
+            onRetry={() => void summary.refetch()}
+          />
         ) : (
           <Section title={t('Claim totals')}>
             <div className="grid grid-cols-1 gap-2">
@@ -102,9 +106,11 @@ export function InsuranceReports() {
       ) : summary.isPending ? (
         <Loading label={t('Summing the claims…')} />
       ) : summary.isError || !summary.data ? (
+        /* A failed read is an error with a retry, not the no-API gap card —
+         * the endpoint exists; it did not answer (BLK-013 pack U). */
         <ErrorState
-          title={t('Insurance Reports')}
-          description={t('The claim summary could not be loaded.')}
+          title={t('The claim summary could not be loaded.')}
+          description={summary.error?.message}
           onRetry={() => void summary.refetch()}
         />
       ) : (
@@ -158,7 +164,11 @@ export function LoanReports() {
         ) : summary.isPending ? (
           <Loading label={t('Summing the portfolio...')} />
         ) : summary.isError || !summary.data ? (
-          <ErrorState title={t('Loan Reports')} description={t('The loan summary could not be loaded.')} onRetry={() => void summary.refetch()} />
+          <ErrorState
+            title={t('The loan summary could not be loaded.')}
+            description={summary.error?.message}
+            onRetry={() => void summary.refetch()}
+          />
         ) : (
           <>
             <Section title={t('Financing portfolio')}>
@@ -213,9 +223,11 @@ export function LoanReports() {
       ) : summary.isPending ? (
         <Loading label={t('Summing the portfolio…')} />
       ) : summary.isError || !summary.data ? (
+        /* A failed read is an error with a retry, not the no-API gap card —
+         * the endpoint exists; it did not answer (BLK-013 pack U). */
         <ErrorState
-          title={t('Loan Reports')}
-          description={t('The loan summary could not be loaded.')}
+          title={t('The loan summary could not be loaded.')}
+          description={summary.error?.message}
           onRetry={() => void summary.refetch()}
         />
       ) : (

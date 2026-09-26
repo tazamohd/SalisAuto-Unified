@@ -37,7 +37,7 @@ export function getAccessToken(): string | null | undefined {
   return accessToken()
 }
 
-function buildUrl(base: string, path: string, query: Query = {}): string {
+export function buildUrl(base: string, path: string, query: Query = {}): string {
   const url = new URL(`${base.replace(/\/$/, '')}/${path}`)
   if (query.page !== undefined) url.searchParams.set('page', String(query.page))
   if (query.pageSize !== undefined) url.searchParams.set('pageSize', String(query.pageSize))
@@ -56,8 +56,18 @@ interface ErrorBody {
 
 export async function request<TResult>(
   url: string,
-  init: RequestInit & { idempotencyKey?: string; version?: number } = {},
+  init: RequestInit & {
+    idempotencyKey?: string
+    version?: number
+    /** For the few endpoints that carry a verdict, not a failure, on a non-2xx
+     *  status (the OTP verify answers a wrong code with 401 and a dead
+     *  challenge with 410, each with a `{ verified: false, reason }` body
+     *  rather than the error envelope). Returning true hands that body back
+     *  as the result instead of throwing. Stripped before `fetch`. */
+    acceptBody?: (status: number, body: unknown) => boolean
+  } = {},
 ): Promise<TResult> {
+  const { acceptBody, ...fetchInit } = init
   const headers = new Headers(init.headers)
   headers.set('accept', 'application/json')
   if (init.body) headers.set('content-type', 'application/json')
@@ -68,7 +78,7 @@ export async function request<TResult>(
 
   let response: Response
   try {
-    response = await fetch(url, { ...init, headers, credentials: 'include' })
+    response = await fetch(url, { ...fetchInit, headers, credentials: 'include' })
   } catch (cause) {
     throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
   }
@@ -78,6 +88,8 @@ export async function request<TResult>(
   const body = text ? (JSON.parse(text) as unknown) : null
 
   if (!response.ok) {
+    // A status some endpoints use to carry a verdict rather than a failure.
+    if (acceptBody?.(response.status, body)) return body as TResult
     const envelope = (body ?? {}) as ErrorBody
     throw new RepositoryError(
       (envelope.error?.code as RepositoryErrorCode) ?? 'internal',

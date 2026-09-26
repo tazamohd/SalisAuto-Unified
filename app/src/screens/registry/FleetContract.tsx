@@ -9,7 +9,7 @@ import {
 } from '@/components/shell/DetailPage'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { FleetContractBadge, VehicleStatusBadge } from './badges'
@@ -72,10 +72,11 @@ export function FleetContract() {
   const [renewing, setRenewing] = useState(false)
   const ref = params.get('id') ?? params.get('name') ?? ''
 
-  const fleets = useCollection('fleets')
-
-  const rows = (fleets.data ?? []) as readonly Fleet[]
-  const fleet = ref ? rows.find((row) => rowId(row) === ref || row.name === ref) : rows[0]
+  /* Fetched by id, falling back to a server search on the name (the fleet
+   * list links by `?name=`) — not found in page 1 of the fleet list, where a
+   * fleet past row 25 vanished on reload (DEF-002). */
+  const fleets = useRecord('fleets', ref, { naturalKey: (row) => row.name })
+  const fleet = fleets.data as Fleet | undefined
   const fleetId = fleet ? rowId(fleet) : undefined
 
   // The fleet → vehicles hop: its customers, then the vehicles they own. The

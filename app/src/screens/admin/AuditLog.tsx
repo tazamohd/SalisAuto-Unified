@@ -196,6 +196,8 @@ export function AuditLog() {
           <Loading label={t('Loading the audit trail...')} />
         </Card>
       ) : query.isError ? (
+        /* A failed read is not an empty trail: it says so, as an alert, with
+         * the retry the Definition of Done requires (BLK-013 pack U). */
         <Card className="p-4">
           <ErrorState
             title={t('The audit trail could not be loaded')}

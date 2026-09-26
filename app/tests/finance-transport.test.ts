@@ -323,6 +323,30 @@ describe('a receipt', () => {
       invoiceId: '01JX0000000000000000000001',
       method: 'Cash',
     })
+    /* A receipt moves money, so the server requires a key; with none passed
+     * the call mints a fresh one for this one action. */
+    expect(header(calls[0], 'idempotency-key')).toMatch(/^receipt-.{8,}/)
+  })
+
+  it('mints a different key for each separate receipt action', async () => {
+    const { api, data } = await loadWithApi()
+    data.setAccessTokenProvider(() => 'token-abc')
+    const calls = stubFetch(() => json({ id: 'RCP-2026-0312' }, 201))
+
+    await api.createReceipt({ invoiceId: 'INV-1', method: 'Cash' })
+    await api.createReceipt({ invoiceId: 'INV-2', method: 'Cash' })
+
+    expect(header(calls[0], 'idempotency-key')).not.toBe(header(calls[1], 'idempotency-key'))
+  })
+
+  it('forwards an explicit key unchanged, so a retried attempt replays', async () => {
+    const { api, data } = await loadWithApi()
+    data.setAccessTokenProvider(() => 'token-abc')
+    const calls = stubFetch(() => json({ id: 'RCP-2026-0312' }, 201))
+
+    await api.createReceipt({ invoiceId: 'INV-1', method: 'Mada' }, 'receipt-attempt-0001')
+
+    expect(header(calls[0], 'idempotency-key')).toBe('receipt-attempt-0001')
   })
 })
 
