@@ -2367,8 +2367,8 @@ export const referrals = pgTable(
   }),
 )
 
-export const automationRules = pgTable(
-  'automation_rules',
+export const marketingAutomationRules = pgTable(
+  'marketing_automation_rules',
   {
     ...tenant,
     code: varchar('code', { length: 16 }).notNull(),
@@ -2384,7 +2384,7 @@ export const automationRules = pgTable(
     lastRunAt: timestamp('last_run_at', { withTimezone: true }),
   },
   (t) => ({
-    codePerOrg: uniqueIndex('automation_rules_org_code_idx').on(t.orgId, t.code),
+    codePerOrg: uniqueIndex('marketing_automation_rules_org_code_idx').on(t.orgId, t.code),
   }),
 )
 

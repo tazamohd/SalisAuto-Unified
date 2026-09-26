@@ -7,7 +7,7 @@
 --                       their entries, derived on every read and never stored,
 --                       so it cannot drift from the history it comes from.
 --   referrals           who referred whom, invited → converted → rewarded.
---   automation_rules    marketing rules that trigger on recorded events
+--   marketing_automation_rules  marketing rules that trigger on recorded events
 --                       (service due, lapsed) and enqueue messages.
 --   customer_messages   every message a rule addressed to a customer, with the
 --                       delivery state the transport actually reported.
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS "referrals" (
 	"notes" text
 );
 --> statement-breakpoint
-CREATE TABLE IF NOT EXISTS "automation_rules" (
+CREATE TABLE IF NOT EXISTS "marketing_automation_rules" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,
 	"org_id" varchar(26) NOT NULL,
 	"branch_id" varchar(26),
@@ -198,7 +198,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_org_id_organizations_id_fk"
+  ALTER TABLE "marketing_automation_rules" ADD CONSTRAINT "marketing_automation_rules_org_id_organizations_id_fk"
     FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
@@ -241,7 +241,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_campaign_id_fk"
+  ALTER TABLE "marketing_automation_rules" ADD CONSTRAINT "marketing_automation_rules_campaign_id_fk"
     FOREIGN KEY ("campaign_id") REFERENCES "public"."campaigns"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
@@ -252,7 +252,7 @@ EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
   ALTER TABLE "customer_messages" ADD CONSTRAINT "customer_messages_rule_id_fk"
-    FOREIGN KEY ("rule_id") REFERENCES "public"."automation_rules"("id") ON DELETE restrict ON UPDATE no action;
+    FOREIGN KEY ("rule_id") REFERENCES "public"."marketing_automation_rules"("id") ON DELETE restrict ON UPDATE no action;
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
@@ -349,22 +349,22 @@ CREATE UNIQUE INDEX IF NOT EXISTS "referrals_one_per_referred" ON "referrals" ("
 CREATE INDEX IF NOT EXISTS "referrals_org_idx" ON "referrals" ("org_id","branch_id","status");
 --> statement-breakpoint
 DO $$ BEGIN
-  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_trigger_known" CHECK (trigger IN ('service_due','lapsed'));
+  ALTER TABLE "marketing_automation_rules" ADD CONSTRAINT "marketing_automation_rules_trigger_known" CHECK (trigger IN ('service_due','lapsed'));
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_channel_known" CHECK (channel IN ('in_app','sms','whatsapp'));
+  ALTER TABLE "marketing_automation_rules" ADD CONSTRAINT "marketing_automation_rules_channel_known" CHECK (channel IN ('in_app','sms','whatsapp'));
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_status_known" CHECK (status IN ('draft','active','paused','archived'));
+  ALTER TABLE "marketing_automation_rules" ADD CONSTRAINT "marketing_automation_rules_status_known" CHECK (status IN ('draft','active','paused','archived'));
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
 DO $$ BEGIN
-  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_message_ck" CHECK (length(btrim(message)) > 0);
+  ALTER TABLE "marketing_automation_rules" ADD CONSTRAINT "marketing_automation_rules_message_ck" CHECK (length(btrim(message)) > 0);
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
-CREATE UNIQUE INDEX IF NOT EXISTS "automation_rules_org_code_idx" ON "automation_rules" ("org_id","code");
+CREATE UNIQUE INDEX IF NOT EXISTS "marketing_automation_rules_org_code_idx" ON "marketing_automation_rules" ("org_id","code");
 --> statement-breakpoint
 -- `delivered` belongs to the in-app channel only: a message in the customer's
 -- own feed is delivered by being there. An SMS or WhatsApp message is at most
@@ -458,7 +458,7 @@ CREATE TRIGGER loyalty_entries_no_truncate BEFORE TRUNCATE ON "loyalty_entries"
 --               narrow to the customer's own rows for reading
 --               (`customer_id = app_customer()`) and refuse every write — the
 --               customer's wallet and notifications read them, nothing a
---               customer does creates one. referrals, automation_rules and
+--               customer does creates one. referrals, marketing_automation_rules and
 --               call_logs deny the customer outright.
 --   r_external  the supplier. Denied on all six.
 ALTER TABLE "loyalty_entries" ENABLE ROW LEVEL SECURITY;
@@ -520,15 +520,15 @@ CREATE POLICY r_external ON "referrals" AS RESTRICTIVE FOR ALL
 CREATE TRIGGER referrals_bump_version BEFORE UPDATE ON "referrals"
   FOR EACH ROW EXECUTE FUNCTION bump_version();
 --> statement-breakpoint
-ALTER TABLE "automation_rules" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "marketing_automation_rules" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
-ALTER TABLE "automation_rules" FORCE ROW LEVEL SECURITY;
+ALTER TABLE "marketing_automation_rules" FORCE ROW LEVEL SECURITY;
 --> statement-breakpoint
-CREATE POLICY p_tenant ON "automation_rules" AS PERMISSIVE FOR ALL
+CREATE POLICY p_tenant ON "marketing_automation_rules" AS PERMISSIVE FOR ALL
   USING (app_scope() = 'platform' OR org_id = app_org())
   WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
 --> statement-breakpoint
-CREATE POLICY r_branch ON "automation_rules" AS RESTRICTIVE FOR ALL
+CREATE POLICY r_branch ON "marketing_automation_rules" AS RESTRICTIVE FOR ALL
   USING (
     app_scope() NOT IN ('branch','own','self','assigned','external')
     OR branch_id IS NULL
@@ -540,15 +540,15 @@ CREATE POLICY r_branch ON "automation_rules" AS RESTRICTIVE FOR ALL
     OR branch_id = app_branch()
   );
 --> statement-breakpoint
-CREATE POLICY r_self ON "automation_rules" AS RESTRICTIVE FOR ALL
+CREATE POLICY r_self ON "marketing_automation_rules" AS RESTRICTIVE FOR ALL
   USING (app_scope() <> 'self')
   WITH CHECK (app_scope() <> 'self');
 --> statement-breakpoint
-CREATE POLICY r_external ON "automation_rules" AS RESTRICTIVE FOR ALL
+CREATE POLICY r_external ON "marketing_automation_rules" AS RESTRICTIVE FOR ALL
   USING (app_scope() <> 'external')
   WITH CHECK (app_scope() <> 'external');
 --> statement-breakpoint
-CREATE TRIGGER automation_rules_bump_version BEFORE UPDATE ON "automation_rules"
+CREATE TRIGGER marketing_automation_rules_bump_version BEFORE UPDATE ON "marketing_automation_rules"
   FOR EACH ROW EXECUTE FUNCTION bump_version();
 --> statement-breakpoint
 ALTER TABLE "customer_messages" ENABLE ROW LEVEL SECURITY;

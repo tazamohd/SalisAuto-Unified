@@ -61,7 +61,7 @@ import { writeAudit } from '../audit/audit'
 import { randomCode } from '../compliance-writers'
 import type { Database } from '../db/client'
 import {
-  automationRules,
+  marketingAutomationRules,
   callLogs,
   campaigns,
   crmTasks,
@@ -763,7 +763,7 @@ const RULE_SELECT = (where: ReturnType<typeof sql>) => sql`
          r.status, r.last_run_at, r.version, r.created_at,
          coalesce(m.delivered, 0)::int as delivered, coalesce(m.queued, 0)::int as queued,
          coalesce(m.dispatched, 0)::int as dispatched, coalesce(m.failed, 0)::int as failed
-    from ${automationRules} r
+    from ${marketingAutomationRules} r
     left join ${campaigns} c on c.id = r.campaign_id
     left join (select rule_id,
                       count(*) filter (where status = 'delivered') as delivered,
@@ -823,8 +823,8 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
       /* Over every rule and every message, not the rows listed above. */
       const [totals] = await rows<{ rules: number; active: number; delivered: number; queued: number; dispatched: number; failed: number }>(
         tx,
-        sql`select (select count(*)::int from ${automationRules} where deleted_at is null) as rules,
-                   (select count(*)::int from ${automationRules} where deleted_at is null and status = 'active') as active,
+        sql`select (select count(*)::int from ${marketingAutomationRules} where deleted_at is null) as rules,
+                   (select count(*)::int from ${marketingAutomationRules} where deleted_at is null and status = 'active') as active,
                    count(*) filter (where status = 'delivered')::int as delivered,
                    count(*) filter (where status = 'queued')::int as queued,
                    count(*) filter (where status = 'dispatched')::int as dispatched,
@@ -866,7 +866,7 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
         if (!campaign) throw notFound('Campaign')
       }
       const id = ulid()
-      await tx.insert(automationRules).values({
+      await tx.insert(marketingAutomationRules).values({
         id,
         orgId: principal.orgId,
         branchId: null,
@@ -907,10 +907,10 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
         throw ruleViolated(`A ${from} rule cannot move to ${body.to}.`, 'to')
       }
       const [after] = await tx
-        .update(automationRules)
+        .update(marketingAutomationRules)
         .set({ status: body.to, updatedBy: principal.userId })
-        .where(and(eq(automationRules.id, before.id), eq(automationRules.status, before.status)))
-        .returning({ id: automationRules.id })
+        .where(and(eq(marketingAutomationRules.id, before.id), eq(marketingAutomationRules.status, before.status)))
+        .returning({ id: marketingAutomationRules.id })
       if (!after) throw conflict('This rule changed since you loaded it.')
       await writeAudit(tx, {
         actor: principal,
@@ -995,9 +995,9 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
       }
 
       await tx
-        .update(automationRules)
+        .update(marketingAutomationRules)
         .set({ lastRunAt: sql`now()` as unknown as Date, updatedBy: principal.userId })
-        .where(eq(automationRules.id, rule.id))
+        .where(eq(marketingAutomationRules.id, rule.id))
       const [queuedRow] = await rows<{ n: number }>(
         tx,
         sql`select count(*)::int as n from ${customerMessages} where rule_id = ${rule.id} and status = 'queued'`,
@@ -1046,7 +1046,7 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
                    m.status, m.dispatched_at, m.transport_mock, m.created_at
               from ${customerMessages} m
               left join ${customers} c on c.id = m.customer_id
-              left join ${automationRules} r on r.id = m.rule_id
+              left join ${marketingAutomationRules} r on r.id = m.rule_id
              where m.deleted_at is null ${ruleId ? sql`and m.rule_id = ${ruleId}` : sql``}
              order by m.created_at desc, m.id desc
              limit 201`,
@@ -1075,8 +1075,8 @@ async function loadRule(tx: Tx, id: string, forUpdate = false) {
   if (!ULID.test(id)) throw notFound('Rule')
   const base = tx
     .select()
-    .from(automationRules)
-    .where(and(eq(automationRules.id, id), isNull(automationRules.deletedAt)))
+    .from(marketingAutomationRules)
+    .where(and(eq(marketingAutomationRules.id, id), isNull(marketingAutomationRules.deletedAt)))
     .limit(1)
   const [row] = forUpdate ? await base.for('update') : await base
   if (!row) throw notFound('Rule')
