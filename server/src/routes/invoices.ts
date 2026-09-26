@@ -17,9 +17,10 @@ import {
   invoiceUpdate,
   paymentCreate,
 } from '@salis/contract'
-import { checkInvoiceable, checkPayment, computeInvoiceTotals } from '@salis/contract/rules'
+import { checkInvoiceable, computeInvoiceTotals } from '@salis/contract/rules'
 import { z } from 'zod'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { balanceOf, recordInvoicePayment } from '../accounting/receivables'
 import { writeAudit } from '../audit/audit'
 import {
   estimateLines,
@@ -62,7 +63,7 @@ function must(key: string) {
 
 /** Runs `fn` once per `Idempotency-Key`. A replay returns the stored response;
  *  the same key with a different body is a caller bug and gets 409. */
-async function once<T>(
+export async function once<T>(
   tx: Tx,
   request: FastifyRequest,
   args: { principal: Principal; endpoint: string; status: number },
@@ -569,89 +570,18 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         request,
         { principal, endpoint: `POST /invoices/:id/payments`, status: 201 },
         async () => {
-          /* Locking the invoice row is what makes two simultaneous payments
-           * safe: the second waits, then re-reads a balance that already
-           * includes the first. Without it both would see the old balance and
-           * both would pass the `amount ≤ balance` check. */
+          /* Locked: `recordInvoicePayment` relies on it so two simultaneous
+           * payments cannot both pass the `amount ≤ balance` check. */
           const invoice = await loadInvoice(tx, id, { forUpdate: true })
-          const balance = invoice.totalHalalas - invoice.paidHalalas
-
-          const failure = checkPayment({
+          const { payment, invoice: updated } = await recordInvoicePayment(tx, principal, invoice, {
             amountHalalas: input.amountHalalas,
-            balanceHalalas: balance,
-            invoiceStatus: invoice.status,
-          })
-          if (failure) throw ruleViolated(failure.message, failure.field)
-
-          const paymentId = ulid()
-          const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
-          const [payment] = await tx
-            .insert(payments)
-            .values({
-              id: paymentId,
-              orgId: principal.orgId,
-              branchId: principal.branchId,
-              invoiceId: invoice.id,
-              paidOn,
-              method: input.method,
-              methodAr: null,
-              reference: input.reference ?? null,
-              amountHalalas: input.amountHalalas,
-              note: input.note ?? null,
-              createdBy: principal.userId,
-              updatedBy: principal.userId,
-            })
-            .returning()
-          if (!payment) throw notFound('Payment')
-
-          const paid = invoice.paidHalalas + input.amountHalalas
-          const [updated] = await tx
-            .update(invoices)
-            .set({
-              paidHalalas: paid,
-              status: paid >= invoice.totalHalalas ? 'paid' : 'partial',
-              updatedBy: principal.userId,
-            })
-            .where(eq(invoices.id, invoice.id))
-            .returning()
-
-          await tx.insert(receipts).values({
-            id: ulid(),
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            code: await nextCode(tx, 'RCP'),
-            receiptDate: paidOn,
-            customerName: invoice.customerName,
-            invoiceCode: invoice.code,
             method: input.method,
-            amountHalalas: input.amountHalalas,
-            status: 'cleared',
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
+            reference: input.reference ?? null,
+            paidOn: input.paidOn,
+            note: input.note ?? null,
           })
-
-          /* DF-001: collecting turns a receivable into cash. Dr cash for what
-           * arrived, Cr receivables for the same — revenue is untouched,
-           * because it was recognised when the invoice was issued and
-           * recognising it again here would double the month's sales.
-           *
-           * No `alreadyPosted` guard: `paymentId` was minted a few lines above
-           * and so cannot already be posted. What stops a retried payment
-           * posting twice is the `Idempotency-Key` this route requires — a
-           * replay returns the stored response without reaching here. The
-           * guard does belong on invoice issue, where the source id is the
-           * invoice's own and a second issue attempt really can arrive. */
-          await postJournalEntry(tx, principal, {
-            entryDate: paidOn,
-            ref: invoice.code,
-            narration: `Payment received against ${invoice.code}`,
-            source: 'payment',
-            sourceId: paymentId,
-            lines: [
-              { accountCode: ACCOUNT.cash, debitHalalas: input.amountHalalas },
-              { accountCode: ACCOUNT.accountsReceivable, creditHalalas: input.amountHalalas },
-            ],
-          })
+          const paid = updated?.paidHalalas ?? invoice.paidHalalas + input.amountHalalas
+          const paymentId = payment.id
 
           await writeAudit(tx, {
             actor: principal,
@@ -715,7 +645,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
           customerName: invoice.customerName,
           invoiceCode: invoice.code,
           method: String(body?.method ?? 'Cash'),
-          amountHalalas: invoice.totalHalalas - invoice.paidHalalas,
+          amountHalalas: balanceOf(invoice),
           status: 'pending',
           createdBy: principal.userId,
           updatedBy: principal.userId,
