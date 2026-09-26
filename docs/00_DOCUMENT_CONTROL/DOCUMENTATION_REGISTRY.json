@@ -11,13 +11,13 @@
   ],
   "note": "A document is GENERATED only if it carries the generator banner; nothing may claim the status without it. VERIFIED is never set by this generator — it requires a human or a test run as evidence, and self-certification is exactly what this registry exists to prevent.",
   "totals": {
-    "documents": 527,
-    "inNumberedArchitecture": 165,
+    "documents": 528,
+    "inNumberedArchitecture": 166,
     "legacy": 362,
     "generated": 125,
-    "authored": 389,
+    "authored": 390,
     "archived": 14,
-    "substantive": 496,
+    "substantive": 497,
     "thin": 31,
     "requiredTotal": 35,
     "requiredPresent": 35,
@@ -296,7 +296,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 19306,
+      "bytes": 19307,
       "lines": 206,
       "type": "GENERATED",
       "archived": false,
@@ -318,8 +318,8 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_REGISTRY.json",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 167999,
-      "lines": 6073,
+      "bytes": 168310,
+      "lines": 6084,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -437,6 +437,17 @@
       "status": "IMPLEMENTED_NOT_VERIFIED"
     },
     {
+      "path": "03_PRINCE2_GOVERNANCE/PARALLEL_TRACKS.md",
+      "section": "03_PRINCE2_GOVERNANCE",
+      "bytes": 58928,
+      "lines": 634,
+      "type": "NORMATIVE_OR_AUTHORED",
+      "archived": false,
+      "substantive": true,
+      "sourceOfTruth": "this document",
+      "status": "DRAFT"
+    },
+    {
       "path": "03_PRINCE2_GOVERNANCE/PRINCE2_REGISTER_VIEWS.md",
       "section": "03_PRINCE2_GOVERNANCE",
       "bytes": 17819,
@@ -450,8 +461,8 @@
     {
       "path": "03_PRINCE2_GOVERNANCE/README.md",
       "section": "03_PRINCE2_GOVERNANCE",
-      "bytes": 945,
-      "lines": 30,
+      "bytes": 1003,
+      "lines": 31,
       "type": "GENERATED",
       "archived": false,
       "substantive": false,

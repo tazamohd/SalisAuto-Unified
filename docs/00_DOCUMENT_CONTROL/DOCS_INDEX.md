@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-26 · 527 documents, 165 in the numbered architecture
+**Sources as of:** 2026-09-26 · 528 documents, 166 in the numbered architecture
 
 ## Start here
 
@@ -33,7 +33,7 @@ An executive or an agent should be able to understand the state of this project 
 | `00_DOCUMENT_CONTROL/` | The index, the registry, the standards and the traceability model. Start here. | 12 |
 | `01_EXECUTIVE_STRATEGY/` | Why SALIS AUTO exists, what it is for, and what success is. | 2 |
 | `02_MARKET_BUSINESS_RESEARCH/` | Market, segments, personas and competitors — with claims marked by evidence level. | 1 |
-| `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 2 |
+| `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 3 |
 | `04_PROJECT_MANAGEMENT/` | The live control centre: dashboard, plan, risks, blockers, decisions. | 2 |
 | `05_PLANNING/` | Roadmap, work breakdown, milestones, dependencies, release plan. | 1 |
 | `06_AGILE_DELIVERY/` | Epics, features, stories, acceptance criteria, definition of done. | 1 |
