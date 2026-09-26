@@ -163,6 +163,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   calibrationEquipment: [],
   calibrationRecords: [],
   contracts: [],
+  /** No design fixture — message templates and document metadata are new
+   *  (BLK-013 wave 2, pack AH) and nothing is seeded into either: a template is
+   *  an organization's own wording and a document is a file someone uploaded,
+   *  so a seeded one would be invented. Exercised with real rows in
+   *  tests/admin-platform.test.ts. */
+  messageTemplates: [],
+  documents: [],
 }
 
 /** The compliance registers (pack AF): new, unseeded, and filled only by
@@ -275,6 +282,9 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * real rows, created through the API, in
        * tests/compliance-registers.test.ts. */
       if (COMPLIANCE_REGISTERS.has(def.key)) continue
+      /* Pack AH's two collections start empty for the same reason; `_id` and
+       * `_version` are exercised on real rows in tests/admin-platform.test.ts. */
+      if (def.key === 'messageTemplates' || def.key === 'documents') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

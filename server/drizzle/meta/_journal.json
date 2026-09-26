@@ -239,6 +239,13 @@
       "when": 1790949400000,
       "tag": "0033_compliance_registers",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1791295000000,
+      "tag": "0037_admin_platform",
+      "breakpoints": true
     }
   ]
 }

@@ -29,7 +29,9 @@ import {
   isOverdue,
   isoDateOf,
   isoTimestamp,
+  todayIso,
 } from './compliance-derive'
+import { templatePlaceholders } from '@salis/contract'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -2321,6 +2323,84 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       lastRequisitionId: row.lastRequisitionId ?? null,
       notes: row.notes ?? null,
     }),
+  }),
+
+  /* ------------------------------ administration & platform (pack AH) */
+
+  /* Message templates (BLK-013 wave 2, pack AH). Gated on `admin` — the module
+   * that already names templates among the tenant-administration collections
+   * it governs (packages/contract/src/rbac.ts) — so no cell in the matrix
+   * moves: owner and superadmin write, manager reads. The writer checks every
+   * `{{placeholder}}` against the purpose's allowed list and enforces
+   * `MESSAGE_TEMPLATE_TRANSITIONS`. `placeholders` is derived from the body on
+   * every read. */
+  define({
+    key: 'messageTemplates',
+    path: 'templates',
+    table: s.messageTemplates,
+    module: 'admin',
+    entity: 'message_template',
+    search: ['code', 'name', 'body'],
+    sortable: ['code', 'name', 'purpose', 'channel', 'status', 'createdAt'],
+    filterable: ['status', 'purpose', 'channel', 'locale'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      name: row.name,
+      channel: row.channel,
+      purpose: row.purpose,
+      locale: row.locale,
+      subject: row.subject ?? null,
+      body: row.body,
+      placeholders: templatePlaceholders(`${row.subject ?? ''}\n${row.body}`),
+      status: row.status,
+      activatedAt: isoTimestamp(row.activatedAt),
+      updatedAt: isoTimestamp(row.updatedAt),
+    }),
+  }),
+
+  /* Documents (pack AH). Read, `PATCH` (title, category, expiry, notes) and
+   * soft-delete through the generic router; `WRITERS.documents.create` is
+   * `z.never()` — every row is born from the multipart `POST /documents`
+   * (routes/documents.ts), the only place bytes arrive. `url` points at the
+   * gated streaming route; `storageKey` is never presented. `expired` is
+   * derived from `expiresOn` on read. */
+  define({
+    key: 'documents',
+    path: 'documents',
+    table: s.documents,
+    module: 'admin',
+    entity: 'document',
+    search: ['code', 'title', 'originalName', 'notes'],
+    sortable: ['code', 'title', 'category', 'sizeBytes', 'expiresOn', 'createdAt'],
+    filterable: ['category', 'mimeType'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const expiresOn = isoDateOf(row.expiresOn)
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        title: row.title,
+        category: row.category,
+        mimeType: row.mimeType,
+        sizeBytes: count(row.sizeBytes),
+        sha256: row.sha256,
+        originalName: row.originalName ?? null,
+        expiresOn,
+        expired: expiresOn !== null && expiresOn < todayIso(),
+        notes: row.notes ?? null,
+        uploadedBy: row.uploadedBy ?? null,
+        uploadedAt: isoTimestamp(row.createdAt),
+        url: `documents/${row.id}/file`,
+      }
+    },
   }),
 ]
 

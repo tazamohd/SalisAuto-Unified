@@ -33,6 +33,9 @@ const EXTENSION_FOR_MIME: Readonly<Record<string, string>> = {
   'video/mp4': 'mp4',
   'video/quicktime': 'mov',
   'video/webm': 'webm',
+  /* Document Management (BLK-013 wave 2, pack AH) stores PDFs through the same
+   * store; `routes/documents.ts` owns which types it accepts. */
+  'application/pdf': 'pdf',
 }
 
 /** Which DVHC media kind a mime type belongs to, or throws — the allowlist in
@@ -76,7 +79,7 @@ export function createLocalMediaStore(configuredDir: string): MediaStore {
   return {
     async save({ orgId, mimeType, bytes }) {
       const extension = EXTENSION_FOR_MIME[mimeType]
-      if (!extension) throw badRequest(`"${mimeType}" is not an accepted photo or video type.`, 'file')
+      if (!extension) throw badRequest(`"${mimeType}" is not an accepted file type.`, 'file')
       const dir = join(root, orgId)
       await mkdir(dir, { recursive: true })
       const filename = `${ulid()}.${extension}`
