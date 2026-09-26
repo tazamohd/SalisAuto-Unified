@@ -395,7 +395,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
-    /* 23514 check_violation, for one constraint only. Linking an employee to a
+    /* 23514 check_violation, for two named constraints only. Linking an employee to a
      * login re-copies it onto their open reviews (the
      * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
      * is the reviewer of one of them, `performance_reviews_no_self_review`
@@ -409,6 +409,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           error: {
             code: 'rule_violated',
             message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+      /* `employees_no_self_link` (drizzle/0040): the caller's own login is the
+       * old or the new value of the link. Someone else moves it. */
+      if (name === 'employees_no_self_link') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'You cannot link or unlink the employee record tied to your own login; another HR officer or the owner does that.',
             field: 'userId',
             requestId: request.id,
           },
