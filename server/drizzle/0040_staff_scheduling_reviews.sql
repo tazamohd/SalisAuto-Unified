@@ -356,8 +356,20 @@ CREATE TRIGGER performance_reviews_bump_version BEFORE UPDATE ON "performance_re
 -- (`draft` and `submitted`) whenever it changes, in the same statement, so no
 -- code path that moves `employees.user_id` — the employees writer, the auth
 -- plane, a support fix-up — can leave the copy stale. `acknowledged` rows are
--- the record of who acknowledged and are left as they were. Unlinking copies
--- the NULL: the old login is no longer the subject.
+-- the record of who acknowledged and are left as they were.
+--
+-- An unlink is NOT copied. NULL is the branch of `r_subject_draft` that admits
+-- everyone, so copying it would let an unlink switch the draft secrecy off:
+-- the subject (or anyone) unlinks, reads and edits the draft, and re-links.
+-- The open reviews keep the last known subject instead — a login that was once
+-- this employee stays shut out of the drafts about them, which is the safe
+-- direction to be wrong in. A re-link to a different login does replace it:
+-- that is HR correcting who the employee is, and the new login is the subject
+-- from then on.
+--
+-- Who may move the link is fenced by `employees_no_self_link` below: nobody
+-- links, unlinks or re-links the employee record tied to their own login, so
+-- the subject cannot move their own link out from under their draft.
 --
 -- A link that would make an open review's reviewer its own subject is refused
 -- by `performance_reviews_no_self_review` on this UPDATE, and so is the
@@ -383,6 +395,7 @@ BEGIN
    WHERE org_id = NEW.org_id
      AND employee_id = NEW.id
      AND status IN ('draft', 'submitted')
+     AND NEW.user_id IS NOT NULL
      AND employee_user_id IS DISTINCT FROM NEW.user_id;
   RETURN NULL;
 END;
@@ -393,3 +406,42 @@ CREATE TRIGGER employees_user_link_to_reviews
   FOR EACH ROW
   WHEN (OLD.user_id IS DISTINCT FROM NEW.user_id)
   EXECUTE FUNCTION performance_reviews_follow_employee_link();
+--> statement-breakpoint
+-- ─── nobody moves their own employee link ────────────────────────────────────
+--
+-- `employees.user_id` says which login *is* this employee, and every
+-- subject-of-review rule above keys off it. A caller who could move the link on
+-- their own record could step out from under a draft about them (re-link it to
+-- another login, which the re-copy above then makes the subject) or step into
+-- a record that is not theirs. So a request whose login is the old or the new
+-- value of the link is refused, whatever its grants: an HR officer's own
+-- record is linked by another HR officer or the owner, and the owner's by HR.
+-- Separation of duties, as a leave request is not approved by its requester.
+--
+-- It is a trigger rather than a writer rule so that no code path — the
+-- employees writer, a future bulk import, a support fix-up under a request
+-- principal — can skip it. `platform` scope and a session with no user
+-- (migrations, the seed, an operator at psql) pass: they are not a person
+-- acting on their own record. The raise names a constraint so `app.ts` can
+-- answer the 422 on `userId` the caller can act on, not a 500.
+CREATE OR REPLACE FUNCTION employees_no_self_link() RETURNS trigger
+  LANGUAGE plpgsql
+  SET search_path = pg_catalog
+AS $$
+BEGIN
+  IF public.app_scope() IS DISTINCT FROM 'platform'
+     AND public.app_user() IS NOT NULL
+     AND (OLD.user_id = public.app_user() OR NEW.user_id = public.app_user()) THEN
+    RAISE EXCEPTION 'nobody links or unlinks the employee record tied to their own login'
+      USING ERRCODE = 'check_violation', CONSTRAINT = 'employees_no_self_link',
+            TABLE = 'employees', COLUMN = 'user_id';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER employees_no_self_link
+  BEFORE UPDATE OF user_id ON "employees"
+  FOR EACH ROW
+  WHEN (OLD.user_id IS DISTINCT FROM NEW.user_id)
+  EXECUTE FUNCTION employees_no_self_link();

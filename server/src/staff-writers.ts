@@ -241,14 +241,23 @@ export const STAFF_WRITERS: Record<string, Writer> = {
          * current; this re-reads the live link anyway, so the rule does not
          * rest on the copy alone. A miss (the employee row is invisible to
          * this caller) keeps the copy as it is. 404 like the RLS refusal,
-         * never a 403 that confirms the draft exists. */
+         * never a 403 that confirms the draft exists.
+         *
+         * An unlinked employee (NULL live link) never clears the copy: NULL is
+         * the branch of `r_subject_draft` that admits everyone, and the last
+         * known subject stays shut out (the same rule as the trigger). The
+         * copy itself is checked too, so a subject is refused whether the
+         * live link or the kept copy names them. */
         const [link] = await ctx.tx
           .select({ userId: employees.userId })
           .from(employees)
           .where(eq(employees.id, String(existing.employeeId)))
           .limit(1)
-        if (link) {
-          if (link.userId && link.userId === ctx.principal.userId) throw notFound('Performance review')
+        if (existing.employeeUserId && existing.employeeUserId === ctx.principal.userId) {
+          throw notFound('Performance review')
+        }
+        if (link?.userId) {
+          if (link.userId === ctx.principal.userId) throw notFound('Performance review')
           value.employeeUserId = link.userId
         }
         const periodStart = String(value.periodStart ?? existing.periodStart)

@@ -316,10 +316,96 @@ describe('a login linked after the draft was written', () => {
     expect(await copyOf(draftId)).toBe(subjectUser)
   })
 
-  it('copies an unlink too, and leaves no link behind for later tests', async () => {
+  it('keeps the last known subject on an unlink, and leaves no link behind for later tests', async () => {
+    /* Copying the NULL would switch `r_subject_draft` off for this draft. */
     const response = await req('PATCH', `/employees/${omar}`, await asHr(), { userId: null })
     expect(response.statusCode, response.body).toBe(200)
-    expect(await copyOf(draftId)).toBeNull()
+    expect(await copyOf(draftId)).toBe(subjectUser)
+    expect((await req('GET', `/performance-reviews/${draftId}`, await asSubject())).statusCode).toBe(404)
+
+    /* A legitimate edit with the employee unlinked keeps the copy, too. */
+    const edited = await req('PATCH', `/performance-reviews/${draftId}`, await asManager(), { comments: 'Still steady.' })
+    expect(edited.statusCode, edited.body).toBe(200)
+    expect(await copyOf(draftId)).toBe(subjectUser)
+  })
+})
+
+describe('an HR officer who is the subject of a draft', () => {
+  /* The review finding this block answers: an unlink used to copy NULL onto
+   * the open reviews, and any `hr:e` holder could PATCH the link on their own
+   * employee record. The subject — an HR officer — unlinked themselves, read
+   * and edited the draft about them, re-linked, and (holding `performance:a`)
+   * could have submitted and acknowledged it. Now an unlink keeps the last
+   * known subject, and nobody moves the link on their own record. */
+  let hr2: string
+  let draftId: string
+  const asHr2 = () => token('hr', { sub: hr2 })
+
+  beforeAll(async () => {
+    hr2 = ulid()
+    await asPlatform((tx) =>
+      tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role)
+        values (${hr2}, ${SEED.orgId}, ${SEED.mainBranchId}, 'hr2.omar@salisauto.sa', 'Omar Al-Ghamdi', 'hr')
+      `),
+    )
+  })
+
+  it('may not link a record to their own login', async () => {
+    const response = await req('PATCH', `/employees/${omar}`, await asHr2(), { userId: hr2 })
+    expect(response.statusCode, response.body).toBe(422)
+    expect(response.json().error.field).toBe('userId')
+  })
+
+  it('is linked by another HR officer, and then cannot see the draft about them', async () => {
+    const linked = await req('PATCH', `/employees/${omar}`, await asHr(), { userId: hr2 })
+    expect(linked.statusCode, linked.body).toBe(200)
+
+    const draft = await req('POST', '/performance-reviews', await asManager(), {
+      employeeId: omar,
+      periodStart: '2024-01-01',
+      periodEnd: '2024-03-31',
+      ratings: { QUALITY: 2 },
+    })
+    expect(draft.statusCode, draft.body).toBe(201)
+    draftId = (draft.json() as Review)._id
+    expect((await req('GET', `/performance-reviews/${draftId}`, await asHr2())).statusCode).toBe(404)
+  })
+
+  it('may not unlink or re-link their own record', async () => {
+    const unlink = await req('PATCH', `/employees/${omar}`, await asHr2(), { userId: null })
+    expect(unlink.statusCode, unlink.body).toBe(422)
+    expect(unlink.json().error.field).toBe('userId')
+    const relink = await req('PATCH', `/employees/${omar}`, await asHr2(), { userId: managerId })
+    expect(relink.statusCode, relink.body).toBe(422)
+
+    const [row] = await asPlatform((tx) =>
+      tx.select({ userId: employees.userId }).from(employees).where(eq(employees.id, omar)).limit(1),
+    )
+    expect(row?.userId).toBe(hr2)
+  })
+
+  it('stays shut out of the draft after someone else unlinks them: read, patch, submit, relink', async () => {
+    const unlink = await req('PATCH', `/employees/${omar}`, await asHr(), { userId: null })
+    expect(unlink.statusCode, unlink.body).toBe(200)
+
+    const subject = await asHr2()
+    expect((await req('GET', `/performance-reviews/${draftId}`, subject)).statusCode).toBe(404)
+    const patched = await req('PATCH', `/performance-reviews/${draftId}`, subject, { ratings: { QUALITY: 5 } })
+    expect(patched.statusCode, patched.body).toBe(404)
+    const submitted = await req('POST', `/performance-reviews/${draftId}/submit`, subject)
+    expect(submitted.statusCode, submitted.body).toBe(404)
+    const list = await req('GET', '/performance-reviews?pageSize=100', subject)
+    expect((list.json() as { rows: Review[] }).rows.map((row) => row._id)).not.toContain(draftId)
+
+    /* Still not theirs to re-link, unlinked or not. */
+    const relink = await req('PATCH', `/employees/${omar}`, subject, { userId: hr2 })
+    expect(relink.statusCode, relink.body).toBe(422)
+
+    /* The draft is as the reviewer left it. */
+    const reviewer = await req('GET', `/performance-reviews/${draftId}`, await asManager())
+    expect(reviewer.statusCode, reviewer.body).toBe(200)
+    expect((reviewer.json() as Review).ratings).toEqual({ QUALITY: 2 })
   })
 })
 
