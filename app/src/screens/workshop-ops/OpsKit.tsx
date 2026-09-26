@@ -89,7 +89,7 @@ export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
         <p className="font-semibold text-heading">{t('Totals are computed by the server')}</p>
         <p className="mt-0.5 text-muted">
           {t('These figures count every record, so they need a server aggregate this build has no API for:')}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">{endpoint}</span>
+          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">{endpoint}</span>
         </p>
       </div>
     </div>

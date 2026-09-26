@@ -98,7 +98,7 @@ function LocaleSettingsCard({ locale }: { locale: UseQueryResult<OrgLocaleSettin
         </span>
         <p className="m-0 text-[13px] text-body">
           {t('The organization’s locale settings live on its own record, so they need the API:')}{' '}
-          <span dir="ltr" className="font-mono text-[11px]">organization/locale</span>
+          <span dir="ltr" translate="no" className="font-mono text-[11px]">organization/locale</span>
         </p>
       </Card>
     )
