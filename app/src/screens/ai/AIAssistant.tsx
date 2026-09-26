@@ -1,184 +1,47 @@
-import { useState } from 'react'
-import { Icon } from '@/components/ui/Icon'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { useToast } from '@/components/ui/Toast'
+import { useCollection } from '@/data/useCollection'
+import type { AiConversationRow, AiPromptRow } from '@/data/ai-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useIsMobile } from '@/lib/useMediaQuery'
+import { useSession } from '@/providers/SessionProvider'
+import { AiPage, ChatConsole } from './ai-shared'
+import { useAiStatus } from './useAi'
 
-/** The chat pane is the one screen that sizes itself to the viewport rather
- *  than to its content, so the composer stays pinned while the transcript
- *  scrolls. `--vh-full` is `100dvh` where supported, which is what keeps the
- *  composer above Safari's collapsing toolbar instead of behind it; the mobile
- *  height also gives back the status-bar and home-indicator insets the shell
- *  now pads itself by. */
-const CHAT_HEIGHT_DESKTOP = 'calc(var(--vh-full) - var(--h-topbar))'
-const CHAT_HEIGHT_MOBILE =
-  'calc(var(--vh-full) - var(--h-topbar) - var(--safe-top) - var(--safe-bottom))'
-
-interface Suggestion {
-  icon: string
-  title: string
-  desc: string
-  iconBg: string
-  iconFg: string
-}
-
-function useSuggestions(t: (s: string) => string): Suggestion[] {
-  return [
-    { icon: 'TrendingUp', title: t('Revenue Analysis'), desc: t('Show me this month\'s revenue breakdown'), iconBg: 'var(--tint-blue)', iconFg: 'var(--salis-blue)' },
-    { icon: 'Package', title: t('Low Stock Check'), desc: t('Which parts need reordering?'), iconBg: 'var(--tint-orange)', iconFg: 'var(--salis-orange)' },
-    { icon: 'AlertCircle', title: t('Overdue Invoices'), desc: t('List all overdue invoices this month'), iconBg: 'var(--tint-orange)', iconFg: 'var(--salis-orange)' },
-    { icon: 'Users', title: t('Technician Load'), desc: t('Show technician workload distribution'), iconBg: 'var(--tint-bright)', iconFg: 'var(--salis-blue-bright)' },
-    { icon: 'Heart', title: t('Customer Insights'), desc: t('Top customers by revenue this quarter'), iconBg: 'var(--tint-navy)', iconFg: 'var(--text-heading)' },
-    { icon: 'FileBarChart', title: t('Generate Report'), desc: t('Create a monthly operations summary'), iconBg: 'var(--tint-blue)', iconFg: 'var(--salis-blue)' },
-  ]
-}
-
-/** Previously, sending a message while `isLive` added the user's own
- *  bubble to a transcript and then silently did nothing — no assistant
- *  reply was ever generated, with no error or explanation shown, and a
- *  "New Chat" button implied a real conversation was being tracked. No
- *  AI/chat endpoint exists anywhere in the API contract, live or not, so
- *  there is no transcript to render: sending now always shows the honest
- *  "not available" message instead of pretending to log a conversation
- *  it can never answer. */
+/** AI Assistant (BLK-013 wave 2, pack AI).
+ *
+ *  Sending used to show a toast saying the assistant was unavailable, because
+ *  no AI endpoint existed. There is still no AI provider integrated in this
+ *  system, and this screen still does not pretend otherwise — but what is real
+ *  is now wired:
+ *
+ *  - the conversation history (`conversations`, channel `assistant`) and each
+ *    recorded transcript (`GET /ai/conversations/:id/messages`);
+ *  - the published prompts from the Prompt Library, which a message can run
+ *    with;
+ *  - sending (`POST /ai/chat`), which goes through the provider seam. With no
+ *    provider the server answers 503 and records nothing, and the screen shows
+ *    that where the reply would have been. `GET /ai/status` is read first so
+ *    the state is on screen before anyone types.
+ *
+ *  The six hardcoded "suggestions" (revenue, low stock, overdue invoices …)
+ *  are gone: they promised answers the product cannot give. */
 export function AIAssistant() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const toast = useToast()
-  const suggestions = useSuggestions(t)
-
-  const [input, setInput] = useState('')
-
-  const sendMessage = (text: string) => {
-    if (!text.trim()) return
-    setInput('')
-    toast.show({ title: t('AI Assistant is not available on this deployment yet') })
-  }
-
-  const handleSuggestionClick = (suggestion: Suggestion) => {
-    sendMessage(suggestion.desc)
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    sendMessage(input)
-  }
-
-  const greeting = (
-    <div className="flex flex-col items-center justify-center gap-4 py-10">
-      <div className="relative">
-        <div className="absolute inset-0 rounded-full bg-salis-blue opacity-25 blur-[20px]" />
-        <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-salis-gradient text-white shadow-[0_20px_30px_rgba(10,94,215,.3)]">
-          <Icon name="Sparkles" size={32} />
-        </div>
-      </div>
-      <h2 className="font-display text-2xl font-black text-heading">
-        {t('How can I help you today?')}
-      </h2>
-      <p className="max-w-[400px] text-center text-sm text-muted">
-        {t('Ask me anything about your workshop — revenue, inventory, scheduling, or let me generate reports for you.')}
-      </p>
-    </div>
-  )
-
-  const suggestionGrid = (
-    <div className={
-      isMobile
-        ? 'grid grid-cols-2 gap-3'
-        : 'mx-auto grid w-full max-w-[720px] grid-cols-3 gap-3'
-    }>
-      {suggestions.map((s) => (
-        <button
-          key={s.title}
-          type="button"
-          onClick={() => handleSuggestionClick(s)}
-          className="flex cursor-pointer flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5 text-start transition-all hover:border-salis-blue/[.3] hover:shadow-lg focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-        >
-          <span
-            className="flex rounded-lg p-1.5"
-            style={{ background: s.iconBg, color: s.iconFg }}
-          >
-            <Icon name={s.icon} size={14} />
-          </span>
-          <span className="text-[13px] font-medium text-heading">{s.title}</span>
-          <span className="text-[11px] text-muted">{s.desc}</span>
-        </button>
-      ))}
-    </div>
-  )
-
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col motion-reduce:animate-none" style={{ height: CHAT_HEIGHT_MOBILE }}>
-        <MobilePageHeader
-          icon="Sparkles"
-          title="SALIS AI"
-          subtitle={t('AI Assistant')}
-        />
-        <div className="flex-1 overflow-y-auto px-4 py-4">
-          <div className="flex flex-col gap-5">
-            {greeting}
-            {suggestionGrid}
-          </div>
-        </div>
-        <form onSubmit={handleSubmit} className="border-t border-border bg-card p-3">
-          <div className="flex gap-2">
-            <Input
-              inputSize="md"
-              placeholder={t('Ask SALIS AI anything...')}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              className="flex-1"
-            />
-            <Button type="submit" disabled={!input.trim()} aria-label={t('Send')}>
-              <Icon name="ArrowUp" size={18} />
-            </Button>
-          </div>
-        </form>
-      </div>
-    )
-  }
+  const { can } = useSession()
+  const status = useAiStatus()
+  const conversations = useCollection('conversations', { filter: { channel: 'assistant' }, sort: 'createdAt:desc', pageSize: 50 })
+  const prompts = useCollection('aiPrompts', { filter: { status: 'published' }, sort: 'title:asc', pageSize: 50 })
 
   return (
-    <div className="flex animate-fade-up flex-col motion-reduce:animate-none" style={{ height: CHAT_HEIGHT_DESKTOP }}>
-      <div className="flex items-center gap-2 border-b border-border bg-card px-6 py-3">
-        <span className="flex rounded-lg bg-salis-gradient p-1.5 text-white">
-          <Icon name="Sparkles" size={16} />
-        </span>
-        <span className="text-sm font-semibold text-heading">SALIS AI</span>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-6">
-        <div className="flex flex-col gap-5">
-          {greeting}
-          {suggestionGrid}
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className="border-t border-border bg-card px-6 py-4">
-        <div className="mx-auto flex max-w-[720px] gap-2.5">
-          <div className="relative flex flex-1 items-center">
-            <Input
-              inputSize="md"
-              placeholder={t('Ask SALIS AI anything...')}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              className="w-full !rounded-[14px] !pe-14"
-            />
-            <button
-              type="submit"
-              disabled={!input.trim()}
-              aria-label={t('Send')}
-              className="absolute end-1.5 flex h-9 w-9 items-center justify-center rounded-[10px] border-none bg-salis-gradient text-white shadow-[0_4px_8px_rgba(10,94,215,.2)] transition-opacity disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-            >
-              <Icon name="ArrowUp" size={18} />
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
+    <AiPage icon="Sparkles" title="AI Assistant" subtitle={t('Conversational AI helper')}>
+      <ChatConsole
+        channel="assistant"
+        conversations={(conversations.data ?? []) as readonly AiConversationRow[]}
+        loading={conversations.isLoading}
+        error={conversations.error}
+        onRetry={() => void conversations.refetch()}
+        prompts={(prompts.data ?? []) as readonly AiPromptRow[]}
+        status={status.data}
+        canSend={can('ai', 'c')}
+      />
+    </AiPage>
   )
 }
