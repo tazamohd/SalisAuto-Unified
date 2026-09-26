@@ -10,6 +10,11 @@ export const DEMO_PASSWORD = 'Salis-Demo-2026'
 /** Signs in through the real login form — the same `POST /auth/login` a person
  *  makes — and waits until the app has left the login page. */
 export async function signInLive(page: Page, email: string): Promise<void> {
+  /* English whatever port the preview runs on: default-storage-state.json
+   * pins the language per origin, and a parallel run on another port would
+   * otherwise open in Arabic (the product default) while specs assert English.
+   * A spec that wants Arabic seeds 'ar' after this. */
+  await page.context().addInitScript(() => window.localStorage.setItem('salis-lang', 'en'))
   await page.goto('/login')
   await page.locator('input[type="email"]').fill(email)
   await page.locator('input[autocomplete="current-password"]').fill(DEMO_PASSWORD)
