@@ -39,6 +39,9 @@ export type AuditAction =
    *  which draft requisitions it created, as one row for the set. */
   | 'evaluate'
   | 'seed'
+  /** One bulk import (BLK-013 wave 2, pack AH): the batch as one row, beside
+   *  the per-record `create` rows it made (each with `source: 'import'`). */
+  | 'import'
 
 export interface AuditInput {
   actor: Principal

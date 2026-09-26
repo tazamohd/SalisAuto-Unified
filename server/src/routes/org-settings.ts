@@ -19,6 +19,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   ORG_SETTINGS,
+  describeOrgSettingInput,
   isOrgSettingKey,
   orgSettingPut,
   type OrgSettingKey,
@@ -39,7 +40,16 @@ export interface OrgSettingsDeps {
 
 type StoredRow = typeof orgSettings.$inferSelect
 
-function present(key: OrgSettingKey, row: StoredRow | undefined): OrgSettingRow {
+/** One catalog key as the API serves it. `editable` and `input` (BLK-013 wave
+ *  2, pack AH) are for the settings editor: whether this caller holds
+ *  `<module>:e`, and the typed input the key's own schema implies — so the
+ *  editor offers a control only where the `PUT` would be accepted, and a key
+ *  added to the catalog appears in it with no screen change. */
+function present(
+  key: OrgSettingKey,
+  row: StoredRow | undefined,
+  principal?: Parameters<typeof hasPermission>[0],
+): OrgSettingRow & { editable: boolean; input: ReturnType<typeof describeOrgSettingInput> } {
   const def = ORG_SETTINGS[key]
   return {
     key,
@@ -50,6 +60,8 @@ function present(key: OrgSettingKey, row: StoredRow | undefined): OrgSettingRow 
     value: row?.value ?? null,
     updatedAt: row ? new Date(row.updatedAt).toISOString() : null,
     version: row?.version ?? null,
+    editable: principal ? hasPermission(principal, def.module, 'e') : false,
+    input: describeOrgSettingInput(key, def.schema),
   }
 }
 
@@ -84,7 +96,7 @@ export function registerOrgSettingsRoutes(app: FastifyInstance, deps: OrgSetting
     return withTenant(deps.db, principal, async (tx) => {
       const rows = await tx.select().from(orgSettings).where(eq(orgSettings.orgId, principal.orgId))
       const byKey = new Map(rows.map((row) => [row.key, row]))
-      return { rows: visible.map((key) => present(key, byKey.get(key))) }
+      return { rows: visible.map((key) => present(key, byKey.get(key), principal)) }
     })
   })
 
@@ -138,7 +150,37 @@ export function registerOrgSettingsRoutes(app: FastifyInstance, deps: OrgSetting
         after: { key, value: row.value },
         ...metaOf(request),
       })
-      return present(key, row)
+      return present(key, row, principal)
+    })
+  })
+
+  /** Returns a key to "not configured" (BLK-013 wave 2, pack AH). A decision
+   *  set by mistake has to be undoable without inventing a replacement value;
+   *  deleting the row is the only honest undo, and every screen that reads the
+   *  key falls back to its stated "not configured" behaviour. Audited with the
+   *  value it removed. */
+  app.delete<{ Params: { key: string } }>('/org-settings/:key', async (request) => {
+    const principal = principalOf(request)
+    const { key } = request.params
+    if (!isOrgSettingKey(key)) throw notFound('Setting')
+    requirePermission(principal, ORG_SETTINGS[key].module, 'e')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const [before] = await tx
+        .delete(orgSettings)
+        .where(and(eq(orgSettings.orgId, principal.orgId), eq(orgSettings.key, key)))
+        .returning()
+      if (before) {
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'delete',
+          entity: 'org_setting',
+          entityId: before.id,
+          before: { key, value: before.value },
+          ...metaOf(request),
+        })
+      }
+      return present(key, undefined, principal)
     })
   })
 }
