@@ -197,7 +197,7 @@
         "Call center lifecycle",
         "call center → call logs",
         "Call centre — no telephony backend",
-        "the console says plainly that it has no data source, rather than showing an invented queue"
+        "the console says calls are logged by the agent and this build has no API, rather than showing an invented queue"
       ],
       "caseCount": 7,
       "touchesPaths": [
@@ -318,9 +318,9 @@
         "customer app garage loads and says who registers a vehicle",
         "customer app appointments loads",
         "customer app service tracking loads",
-        "customer app wallet has no data source yet",
-        "customer app orders has no data source yet",
-        "customer app notifications has no data source yet",
+        "customer app wallet reads live records only",
+        "customer app orders are the work done for the customer",
+        "customer app notifications read live records only",
         "customer app profile loads",
         "customer approval page loads with real approval lines",
         "Customer portal lifecycle",

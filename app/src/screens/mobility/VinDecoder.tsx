@@ -104,7 +104,7 @@ export function VinDecoder() {
       {result}
       {matches}
       <NotTrackedNote>
-        {t('Manufacturer names come only from the WMI table shipped with the product. Source:')} <span dir="ltr">{WMI_SOURCE}</span>.
+        {t('Manufacturer names come only from the WMI table shipped with the product. Source:')} <span dir="ltr" translate="no">{WMI_SOURCE}</span>.
       </NotTrackedNote>
     </>
   )

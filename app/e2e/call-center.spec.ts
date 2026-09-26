@@ -50,10 +50,15 @@ test.describe('Call centre — no telephony backend', () => {
     await seedRole(context, 'owner')
   })
 
-  test('the console says plainly that it has no data source, rather than showing an invented queue', async ({ page }) => {
+  /* BLK-013 wave 2 (pack AG) gave the console a real source: calls the agent
+   * logs (`call_logs`, POST /callcenter/calls). Still no telephony, and this
+   * build has no API, so the page says both — and still shows no queue. The
+   * logging flow itself is proven live in e2e-live/crm-channels.spec.ts. */
+  test('the console says calls are logged by the agent and this build has no API, rather than showing an invented queue', async ({ page }) => {
     await gotoReady(page, '/call-center')
     await expect(page.getByRole('heading', { name: 'Agent Console' })).toBeVisible()
-    await expect(page.getByText('Call-center console has no data source yet')).toBeVisible()
+    await expect(page.getByText('there is no phone-system integration')).toBeVisible()
+    await expect(page.getByText('This build has no API configured, so no call is shown and none can be logged.')).toBeVisible()
     expect(await page.getByRole('button', { name: /^Answer call from / }).count()).toBe(0)
   })
 })

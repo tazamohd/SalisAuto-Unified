@@ -53,6 +53,9 @@ const MODULE_LABELS: Record<string, string> = {
   portalsupplier: 'Supplier Portal',
   portaltech: 'Technician Portal',
   portalprocure: 'Procurement Portal',
+  compliance: 'Compliance',
+  quality: 'Quality',
+  safety: 'Safety',
 }
 
 /** Every module the matrix enforces, in the curated reading order above, with
