@@ -62,7 +62,7 @@ import {
   supplierBillVoid,
   type ApAgingBucket,
 } from '@salis/contract'
-import { checkBillPayment } from '@salis/contract/rules'
+import { checkBillPaidOn, checkBillPayment } from '@salis/contract/rules'
 import { ACCOUNT, postJournalEntry, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
@@ -516,7 +516,20 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           const next = paid === bill.grossHalalas ? 'paid' : 'partially_paid'
           assertTransition('supplierBill', bill.status, next)
 
-          const paidOn = input.paidOn ?? utcToday()
+          /* ── a6-defects/minors ──
+           * The paid-on date is bounded by the bill's own date and today, both
+           * inclusive, checked under the bill lock before anything is written
+           * (422 rule_violated, field `paidOn`). "Today" is the workshop's
+           * Riyadh calendar date — the same clock the aging summary asks "how
+           * late is it?" on — and the default is that date too: a UTC default
+           * would be yesterday between midnight and 03:00 in Riyadh, and would
+           * refuse a same-day bill paid in that window. Riyadh's date is never
+           * behind UTC's, so nothing the old UTC default accepted is refused. */
+          const today = riyadhToday()
+          const paidOn = input.paidOn ?? today
+          const dateFailure = checkBillPaidOn({ paidOn, billDate: String(bill.billDate), today })
+          if (dateFailure) throw ruleViolated(dateFailure.message, dateFailure.field)
+          /* ── end ── */
           const [payment] = await tx
             .insert(supplierBillPayments)
             .values({

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { EmptyState, ReadOnlyNotice } from '@/components/ui/States'
+import { EmptyState, ErrorState, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import type {
   TechnicianProfileInput,
@@ -178,7 +178,20 @@ function Row({ id, label, error, children }: { id: string; label: string; error:
 
 /** The last few punches — the technician's own, by RLS — as a small strip.
  *  Worked minutes only for closed shifts; an open one says so. */
-export function AttendanceStrip({ rows, loading }: { rows: readonly TimeClockEntryRow[]; loading: boolean }) {
+export function AttendanceStrip({
+  rows,
+  loading,
+  error = null,
+  onRetry,
+}: {
+  rows: readonly TimeClockEntryRow[]
+  loading: boolean
+  /** A failed read. Without this branch the strip said "No time entries
+   *  recorded" — a claim about the technician's attendance the screen could
+   *  not make, since it never got an answer (A6 minor). */
+  error?: Error | null
+  onRetry?: () => void
+}) {
   const { t } = usePreferences()
   const counted = rows.filter((r) => r.status !== 'voided')
   return (
@@ -189,7 +202,13 @@ export function AttendanceStrip({ rows, loading }: { rows: readonly TimeClockEnt
         </span>
         <h2 className="text-sm font-semibold text-heading">{t('Recent attendance')}</h2>
       </div>
-      {loading ? null : counted.length === 0 ? (
+      {loading ? null : error ? (
+        <ErrorState
+          title={t('Attendance could not be loaded')}
+          description={error.message}
+          onRetry={() => onRetry?.()}
+        />
+      ) : counted.length === 0 ? (
         <p className="text-[13px] text-muted">{t('No time entries recorded')}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
