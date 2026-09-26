@@ -8,7 +8,7 @@
 
 # CUSTOMER ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-25 · 5 tables
 
 ### CUSTOMER
 

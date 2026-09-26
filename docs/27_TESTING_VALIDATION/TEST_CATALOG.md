@@ -10,9 +10,9 @@
 
 # Test catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-25
 
-268 spec files containing 2726 test cases.
+269 spec files containing 2728 test cases.
 
 ## What this document claims, and what it does not
 
@@ -23,7 +23,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
 | UNIT_OR_API | 190 | 1598 | Handler behaviour, repository seam, presentation |
-| E2E | 33 | 306 | Whole journeys through the browser, including content assertions |
+| E2E | 34 | 308 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 14 | 199 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 229 | Permission grants, tenant isolation, segregation of duties, session handling |
 | FINANCIAL_INTEGRITY | 12 | 195 | Money arithmetic, VAT, invoice and payment consistency |
@@ -37,7 +37,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- |
 | server | 59 | 712 |
 | app | 166 | 1637 |
-| browser | 43 | 377 |
+| browser | 44 | 379 |
 
 ## Suites
 
@@ -76,6 +76,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/reduced-motion.spec.ts` | E2E | 4 | owner |
 | `app/e2e/report-generation.spec.ts` | E2E | 17 | owner, accountant |
 | `app/e2e/responsive.spec.ts` | E2E | 12 | owner, customer |
+| `app/e2e/rtl-layout.spec.ts` | E2E | 2 | owner |
 | `app/e2e/safe-area.spec.ts` | E2E | 9 | customer, owner |
 | `app/e2e/security-headers.spec.ts` | SECURITY | 7 | owner |
 | `app/e2e/supplier-order.spec.ts` | E2E | 7 | supplier, procurement, owner |

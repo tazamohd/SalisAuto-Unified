@@ -1,0 +1,18 @@
+{
+  "note": "The ratified mapping from this repository's own severity vocabulary to the P0/P1 grades that release blockers RB-01 and RB-02 are written in. Until this file existed those two gates were UNCHECKABLE: nothing here grades anything P0 or P1, and release-gates.mjs refuses to invent a mapping, because a gate that grades its own inputs decides nothing. This file is the human decision it was waiting for. It is authored, never generated — regenerating it from the data it classifies would defeat its purpose.",
+  "ratifiedAt": "2026-09-23",
+  "ratifiedBy": "tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf",
+  "appliesTo": ["RB-01 No P0 defect open", "RB-02 No P1 defect open"],
+  "sources": [
+    "project-control/BLOCKERS.json — computed from the registry; an open blocker is one listed in `blockers`",
+    "project-control/FINDINGS.json — authored; a finding is open when its severity is not RESOLVED"
+  ],
+  "mapping": {
+    "BLOCKER": "P0",
+    "CRITICAL": "P1"
+  },
+  "unmappedSeveritiesAreNotGraded": true,
+  "unmappedNote": "A severity absent from `mapping` — HIGH, MEDIUM, LOW and anything else — is not thereby judged harmless. It is ungraded: RB-01 and RB-02 say nothing whatever about it, and neither gate may be read as clearing it. BLK-013 (HIGH, 123 capabilities without a backend collection) is the live example — it is open, it matters, and it is outside these two gates by design rather than by oversight. Grading it would mean widening this mapping, which is another ratification, not an inference.",
+  "consequenceAtRatification": "Applied to the artefacts as they stood on 2026-09-23: no open item carries BLOCKER severity, so RB-01 PASSES. BLK-004 (7 rendered capabilities are mock-only) carries CRITICAL, so RB-02 FAILS. That was understood and accepted when this mapping was ratified: the point of ratifying was to make the two gates decidable, and a decidable gate is free to come back red. RB-02 clears when BLK-004 closes, which happens when the last mock-only capability is wired to a real collection.",
+  "revisitIf": "A real defect tracker (Jira, Linear, GitHub Issues) becomes the source of truth for defects, at which point these gates should read that tracker's own P0/P1 grades and this mapping should be retired rather than maintained alongside it."
+}

@@ -8,7 +8,7 @@
 
 # Frontend design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-25
 
 Covers: the repository seam, screen states, navigation, Arabic and RTL, the mobile shell.
 
@@ -48,4 +48,4 @@ The gap is real: a fixture-backed screen has no fetch to fail, so it needs no lo
 
 The same source is packaged for iOS and Android with Capacitor — not a second codebase, and not a web view of a different build. Responsive layout is a property of the screens themselves.
 
-**4 of 435 screens are tablet-verified**, which is the weakest number on this page. A tablet is the primary device on a workshop floor.
+**435 of 435 screens are tablet-verified**, which is the weakest number on this page. A tablet is the primary device on a workshop floor.

@@ -13,7 +13,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24
+**Status:** GENERATED · **Sources as of:** 2026-09-25
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -28,9 +28,9 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | End-to-end covered | 435 of 435 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 407 of 435 | `STATUS.json` |
-| Tablet verified | 4 of 435 | `STATUS.json` |
+| Tablet verified | 435 of 435 | `STATUS.json` |
 | API endpoints | 545 | the route files |
-| Test cases | 2726 | the spec files |
+| Test cases | 2728 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
