@@ -336,6 +336,13 @@ export const SCREEN_ENTRIES = composeScreens({
     'Intelligent-Price-Optimizer',
     'Voice-Commands',
     'Voice-Command-Interface',
+    'AI-Scheduling',
+    'Smart-Assignment',
+    'Routing-Optimizer',
+    'Predictive-Diagnostics',
+    'Predictive-Maintenance',
+    'Smart-Parts-Recommender',
+    'Smart-Inventory-Forecasting',
   ]),
   'call-center': lazyBarrel(() => import('@/screens/domains/call-center'), ['CallCenter', 'CallCenter.Logs']),
   admin: lazyBarrel(() => import('@/screens/domains/admin'), [

@@ -26,6 +26,13 @@ import { SmartPartsRecommendations } from '../ai/SmartPartsRecommendations'
 import { IntelligentPriceOptimizer } from '../ai/IntelligentPriceOptimizer'
 import { VoiceCommands } from '../ai/VoiceCommands'
 import { VoiceCommandInterface } from '../ai/VoiceCommandInterface'
+import { AIScheduling } from '../ai/AIScheduling'
+import { SmartAssignment } from '../ai/SmartAssignment'
+import { RoutingOptimizer } from '../ai/RoutingOptimizer'
+import { PredictiveDiagnostics } from '../ai/PredictiveDiagnostics'
+import { PredictiveMaintenance } from '../ai/PredictiveMaintenance'
+import { SmartPartsRecommender } from '../ai/SmartPartsRecommender'
+import { SmartInventoryForecasting } from '../ai/SmartInventoryForecasting'
 
 export const SCREENS: DomainScreens = {
   AIAssistant,
@@ -47,4 +54,15 @@ export const SCREENS: DomainScreens = {
   // they ship the full UI, adapter and failure state, exempt only from live data.
   'Voice-Commands': VoiceCommands,
   'Voice-Command-Interface': VoiceCommandInterface,
+  // BLK-013 wave 2 (pack AJ): the feature-map forecasting, recommendation and
+  // optimization screens, graduated from the kit's all-zero tiles. Each reads
+  // `predictiveApi` — a named deterministic method over recorded data, never a
+  // model — except Routing-Optimizer, an honest gap (no locations recorded).
+  'AI-Scheduling': AIScheduling,
+  'Smart-Assignment': SmartAssignment,
+  'Routing-Optimizer': RoutingOptimizer,
+  'Predictive-Diagnostics': PredictiveDiagnostics,
+  'Predictive-Maintenance': PredictiveMaintenance,
+  'Smart-Parts-Recommender': SmartPartsRecommender,
+  'Smart-Inventory-Forecasting': SmartInventoryForecasting,
 }
