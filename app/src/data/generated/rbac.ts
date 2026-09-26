@@ -149,6 +149,27 @@
 // role holds `v` on vehicles, jobcards and estimates for its portal; canScreen
 // still turns it away from all eight (self scope), and every new table denies
 // the self scope in RLS as well.
+// ── BLK-013 wave 2 · pack AH2 ──
+// Five hand-applied SCREEN_MODULE entries, each gating a screen on exactly the
+// module its reads are enforced under server-side, so no role can open a
+// screen whose only reads would answer 403. Every one is a narrowing (the five
+// were ungated) and none widens a grant — no cell in PERMS moves:
+//   "Document-Management": "admin" — `documents` + `POST /documents/upload`
+//     + `GET /documents/:id/file`, all `admin` (owner/superadmin/test full,
+//     manager `v`), the module "Templates" already carried.
+//   "Franchise-Management": "admin" — `franchiseUnits` and
+//     `GET /franchise/royalty-summary` (`admin:v` and `invoices:v`; every
+//     `admin:v` holder already holds `invoices:v`).
+//   "Globalization-Layer": "settings" — `GET/PATCH /organization/locale`
+//     (`settings:v` / `settings:e`: owner/superadmin/test full, manager `ve`).
+//   "Tools": "inventory" — `workshopTools`, `workshopToolCheckouts`,
+//     `GET /workshop-tools/summary` and checkout/return (`inventory:v` / `:e`).
+//     Technicians keep `v` (they see the register) and cannot record a
+//     checkout, which is the crib's act.
+//   "Sales-Guide": "crm" — `salesPlaybookEntries` (`crm`: advisor `vce`,
+//     callcenter `vced`, manager `vcedx`, owner/test `vcedax`).
+// "Templates" was already mapped to "admin" and is unchanged. None of the five
+// reaches `customer` or `supplier`: neither holds any of these modules.
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -923,7 +944,12 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Towing-Services": "jobcards",
   "Routing-Optimizer": "jobcards",
   "Video-Estimates": "estimates",
-  "OEM-Software-Subscriptions": "settings"
+  "OEM-Software-Subscriptions": "settings",
+  "Document-Management": "admin",
+  "Franchise-Management": "admin",
+  "Globalization-Layer": "settings",
+  "Tools": "inventory",
+  "Sales-Guide": "crm"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

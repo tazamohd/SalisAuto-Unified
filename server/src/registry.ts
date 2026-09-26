@@ -12,6 +12,8 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
 import * as s from './db/schema'
 import {
   count,
@@ -2190,6 +2192,196 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       uploadedAt: new Date(row.createdAt).toISOString(),
       /* Relative to the API root, same convention as `inspectionMedia.url`. */
       url: `estimate-videos/${row.id}/file`,
+    }),
+  }),
+
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /* Templates (BLK-013). Document and message wording per kind and locale,
+   * written through the generic router under `admin` — the module the Templates
+   * screen was already mapped to, and whose header comment in `rbac.ts` names
+   * "templates" among its collections. `placeholders` is the list of names the
+   * text actually uses, computed from the stored text by the contract's own
+   * parser rather than stored beside it, so it cannot drift from the body. */
+  define({
+    key: 'documentTemplates',
+    path: 'document-templates',
+    table: s.documentTemplates,
+    module: 'admin',
+    entity: 'document_template',
+    search: ['name', 'body'],
+    sortable: ['name', 'kind', 'locale', 'status', 'createdAt', 'updatedAt'],
+    filterable: ['kind', 'locale', 'status'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      kind: row.kind,
+      locale: row.locale,
+      subject: row.subject ?? null,
+      body: row.body,
+      status: row.status,
+      placeholders: checkTemplatePlaceholders(
+        row.kind as TemplateKind,
+        `${row.subject ?? ''}\n${row.body}`,
+      ).used,
+    }),
+  }),
+
+  /* Documents (BLK-013). Metadata for files kept through
+   * `storage/documents.ts`. Rows are born only from the multipart
+   * `POST /documents/upload` (`WRITERS.documents.create` is `z.never()`); PATCH edits
+   * the filing, DELETE is the router's soft delete. `storageKey` is never
+   * presented — `url` points at the gated byte route instead, the
+   * `inspectionMedia` convention. Gated on `admin`. */
+  define({
+    key: 'documents',
+    path: 'documents',
+    table: s.documents,
+    module: 'admin',
+    entity: 'document',
+    search: ['title', 'fileName'],
+    sortable: ['title', 'category', 'sizeBytes', 'createdAt'],
+    filterable: ['category', 'entityType', 'entityId', 'mimeType'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      title: row.title,
+      category: row.category,
+      entityType: row.entityType ?? null,
+      entityId: row.entityId ?? null,
+      fileName: row.fileName,
+      mimeType: row.mimeType,
+      sizeBytes: count(row.sizeBytes),
+      sha256: row.sha256,
+      uploadedBy: row.uploadedBy ?? null,
+      uploadedAt: new Date(row.createdAt as string | Date).toISOString(),
+      url: `documents/${row.id}/file`,
+    }),
+  }),
+
+  /* Franchise units (BLK-013). One of this tenant's branches under a
+   * franchise agreement; `branchId` is that branch. The royalty *due* is not a
+   * field here — it is computed from the branch's issued invoices by
+   * `GET /franchise/royalty-summary` — so no revenue figure can be typed in.
+   * Gated on `admin`. */
+  define({
+    key: 'franchiseUnits',
+    path: 'franchise/units',
+    table: s.franchiseUnits,
+    module: 'admin',
+    entity: 'franchise_unit',
+    search: ['code', 'franchiseeName'],
+    sortable: ['code', 'franchiseeName', 'agreementStart', 'agreementEnd', 'status', 'createdAt'],
+    filterable: ['status'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      branchId: row.branchId,
+      franchiseeName: row.franchiseeName,
+      franchiseeContact: row.franchiseeContact ?? null,
+      agreementStart: row.agreementStart,
+      agreementEnd: row.agreementEnd ?? null,
+      royaltyRateBps: count(row.royaltyRateBps),
+      feeHalalas: count(row.feeHalalas),
+      fee: sarString(row.feeHalalas),
+      status: row.status,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* Workshop tools & equipment (BLK-013). Gated on `inventory` — tools are
+   * the shop's own stock of equipment, and that module's grants already say
+   * who manages stock (owner/manager/parts full, procurement `vcex`,
+   * advisor/technician view). Warranty cover is a link to
+   * `equipmentWarranties`, not a copy. `holder*` is who has the tool right
+   * now, written only by the checkout/return routes. */
+  define({
+    key: 'workshopTools',
+    path: 'workshop-tools',
+    table: s.workshopTools,
+    module: 'inventory',
+    entity: 'workshop_tool',
+    search: ['code', 'name', 'serialNumber', 'location'],
+    sortable: ['code', 'name', 'category', 'calibrationDue', 'status', 'createdAt'],
+    filterable: ['status', 'category', 'assignedTechnicianId', 'location'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      name: row.name,
+      category: row.category,
+      serialNumber: row.serialNumber ?? null,
+      location: row.location ?? null,
+      assignedTechnicianId: row.assignedTechnicianId ?? null,
+      assignedTechnicianName: row.assignedTechnicianName ?? null,
+      calibrationDue: row.calibrationDue ?? null,
+      warrantyId: row.warrantyId ?? null,
+      status: row.status,
+      holderTechnicianId: row.holderTechnicianId ?? null,
+      holderTechnicianName: row.holderTechnicianName ?? null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* The tool checkout log (BLK-013) — append-only at the database, read-only
+   * here. Every row is written by `POST /workshop-tools/:id/checkout` or
+   * `/return` in the transaction that moves the tool's status. */
+  define({
+    key: 'workshopToolCheckouts',
+    path: 'workshop-tool-checkouts',
+    table: s.workshopToolCheckouts,
+    module: 'inventory',
+    entity: 'workshop_tool_checkout',
+    search: ['toolCode', 'technicianName'],
+    sortable: ['recordedAt', 'createdAt'],
+    filterable: ['toolId', 'action', 'technicianId'],
+    defaultSort: { column: 'recordedAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      toolId: row.toolId,
+      toolCode: row.toolCode,
+      action: row.action,
+      technicianId: row.technicianId ?? null,
+      technicianName: row.technicianName ?? null,
+      note: row.note ?? null,
+      recordedAt: new Date(row.recordedAt as string | Date).toISOString(),
+      recordedBy: row.createdBy ?? null,
+    }),
+  }),
+
+  /* Sales playbook (BLK-013, Sales Guide). The org's own guidance for its
+   * advisors, under `crm` — the module advisors already hold `vce` on for the
+   * sales pipeline itself. No win rate or score is presented: nothing records
+   * which entry an advisor followed on which sale. */
+  define({
+    key: 'salesPlaybookEntries',
+    path: 'sales-playbook',
+    table: s.salesPlaybookEntries,
+    module: 'crm',
+    entity: 'sales_playbook_entry',
+    search: ['title', 'body'],
+    sortable: ['position', 'title', 'category', 'createdAt'],
+    filterable: ['locale', 'category', 'published'],
+    defaultSort: { column: 'position', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      title: row.title,
+      category: row.category,
+      body: row.body,
+      locale: row.locale,
+      position: count(row.position),
+      published: row.published,
+      publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
     }),
   }),
 ]

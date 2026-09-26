@@ -40,7 +40,7 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { automationRuleCreate, automationRuleUpdate, renderTemplate } from '@salis/contract'
+import { automationRuleCreate, automationRuleUpdate, renderAutomationTemplate } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { customers, marketingAutomationRules, marketingAutomationRuns, vehicles } from '../db/schema'
@@ -354,7 +354,7 @@ export function registerMarketingAutomationRoutes(app: FastifyInstance, deps: Ma
             kind: 'message',
             channel: rule.channel as MessagingChannel,
             to: recipient.phone,
-            body: renderTemplate(rule.template, { name: recipient.name }),
+            body: renderAutomationTemplate(rule.template, { name: recipient.name }),
             reference: { entity: 'automation_run', id: runId },
           })
           dispatched += 1
