@@ -361,6 +361,19 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
+/** Page shells that own a screen's mobile branch, so the screen file itself
+ *  need not repeat it. A shell belongs here only when it switches to the
+ *  mobile header itself AND every building block it is used with renders a
+ *  phone layout (DataTable -> MobileList cards, grids -> one column, the chat
+ *  console its own mobile branch).
+ *
+ *  AiPage (src/screens/ai/ai-shared.tsx) — BLK-013 wave 2 pack AI rebuilt
+ *  AIAssistant, AutomationRules, ModelSettings, PromptLibrary and
+ *  WorkflowBuilder on it. Verified at 390px: mobile header, stacked cards,
+ *  scrollWidth === clientWidth on all five. Without this entry the registry
+ *  read them as MOBILE_MISSING and reopened BLK-006 at 5. */
+const MOBILE_PAGE_SHELLS = ['AiPage']
+
 /** Screens whose source file already contains a useIsMobile / isMobile branch.
  *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
  *  once an agent has actually wired up the mobile layout. */
@@ -375,7 +388,8 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
+        const viaShell = MOBILE_PAGE_SHELLS.some((shell) => src.includes(`<${shell}`))
+        if (!src.includes('useIsMobile') && !src.includes('isMobile') && !viaShell) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }

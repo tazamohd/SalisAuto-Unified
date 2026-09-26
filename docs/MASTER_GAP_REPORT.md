@@ -9,7 +9,6 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-013 | HIGH | 4 rendered capabilities have no backend collection yet | 05 | W3 |
-| BLK-006 | HIGH | 5 built screens owe their designed mobile layout | 18 | W3 |
 
 ## Flags across the inventory
 
@@ -18,10 +17,10 @@ Computed from the registry. Every line is a query, not an opinion.
 | NO_RBAC_MODULE | 76 | no RBAC module maps to this screen |
 | CONTENT_ONLY | 73 | auth or public surface: renders content, reads no collection by design |
 | ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
-| DESKTOP_ONLY | 5 | renders on desktop with no mobile treatment |
-| MOBILE_MISSING | 5 | a .Mobile design exists and is not built |
 | NO_BACKEND | 4 | shows the honest gap state: no collection exists yet for it to read |
+| DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
+| MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
 | MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
