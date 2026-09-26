@@ -5,7 +5,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { ErrorState } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { isLive } from '@/data/repository'
 import { ROLES, PERMS } from '@/data/rbac'
 import { SCOPE_LABELS } from '@/screens/admin/RolesPermissions'
@@ -101,6 +101,11 @@ export function RoleManagement() {
         * themselves are the static matrix, so the table stays below. */}
       {loadError ? (
         <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reload} />
+      ) : loading ? (
+        /* The "…" in each Users cell is what is pending; this says so once,
+         * as a live region, rather than leaving a column of ellipses to
+         * explain itself. */
+        <Loading inline label="Loading staff counts..." />
       ) : null}
 
       <DataTable

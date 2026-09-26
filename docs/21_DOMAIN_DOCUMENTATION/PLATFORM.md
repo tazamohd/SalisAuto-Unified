@@ -282,11 +282,11 @@ _No lifecycle in the contract belongs to this domain._
 | D-UI.TableView | `/ui/table-view` | reference | **mock** | — | — | — | PARTIAL | yes |
 | D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | — | — | — | PARTIAL | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
-| D-UsersTeams | `/users-teams` | app | yes | — | yes | yes | verified | yes |
+| D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
 | D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
-| F-002 | `/welcome-page` | app | yes | yes | yes | — | verified | yes |
+| F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
 | F-040 | `/oem-software-subscriptions` | app | **mock** | — | — | — | verified | yes |
 | F-065 | `/parts-marketplace` | app | **mock** | — | — | yes | verified | yes |
@@ -306,13 +306,13 @@ _No lifecycle in the contract belongs to this domain._
 | F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
 | F-221 | `/data-import-export` | app | **mock** | — | — | yes | verified | yes |
 | F-222 | `/data-backup` | app | **mock** | — | — | yes | verified | yes |
-| F-224 | `/user-profile` | app | yes | yes | yes | — | verified | yes |
-| F-225 | `/system-settings` | app | yes | yes | yes | — | verified | yes |
+| F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
+| F-225 | `/system-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
-| F-228 | `/security-settings` | app | yes | yes | yes | — | verified | yes |
-| F-229 | `/role-management` | app | yes | — | yes | yes | verified | yes |
+| F-228 | `/security-settings` | app | yes | yes | yes | yes | verified | yes |
+| F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
 | F-232 | `/tools` | app | **mock** | — | — | yes | verified | yes |
-| F-233 | `/dashboard-widgets` | app | yes | yes | yes | — | verified | yes |
+| F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
 | F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

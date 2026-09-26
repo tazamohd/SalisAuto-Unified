@@ -97,7 +97,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
 | F-112 | `/client-portal-profile` | app | **mock** | — | — | yes | verified | yes |
-| F-113 | `/client-portal-service-history` | app | yes | yes | yes | — | verified | yes |
+| F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
 | F-114 | `/client-portal-live-tracking` | app | yes | yes | yes | yes | verified | yes |
 | F-115 | `/client-portal-reminders` | app | **mock** | — | — | yes | verified | yes |
 | F-116 | `/client-portal-review-chat` | app | **mock** | — | — | yes | verified | yes |

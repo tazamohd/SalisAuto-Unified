@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { Loading } from '@/components/ui/States'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -222,6 +222,15 @@ export function WorkshopInspection() {
         </p>
       ) : findingsQuery.isLoading ? (
         <Loading inline label={t('Loading saved findings...')} />
+      ) : stage.job && findings.length === 0 ? (
+        /* The read answered with nothing saved for this job — a fresh
+         * inspection, not a failed one. The checklist below is where the
+         * first finding is recorded. */
+        <EmptyState
+          icon="SearchCheck"
+          title="No findings recorded yet"
+          description="Mark each check below. A Pass or Fail is saved as soon as you choose it."
+        />
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

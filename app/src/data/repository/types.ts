@@ -99,6 +99,13 @@ export function isVersionConflict(error: unknown): boolean {
   return error instanceof RepositoryError && error.code === 'version_conflict'
 }
 
+/** The server answered, and the record is not there — `GET /organization`
+ *  for a caller whose organization row is gone, say. That is an absence to
+ *  describe, not a failure to retry: asking again returns the same 404. */
+export function isNotFound(error: unknown): boolean {
+  return error instanceof RepositoryError && (error.code === 'not_found' || error.status === 404)
+}
+
 /** A collection of rows. Reads are implemented by both repositories; writes
  *  need a server, and the mock refuses them rather than pretending. */
 export interface Collection<TRow> {

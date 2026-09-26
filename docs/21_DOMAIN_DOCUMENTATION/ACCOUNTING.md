@@ -147,8 +147,8 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
 | F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
 | F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
-| F-149 | `/balance-sheet` | app | yes | yes | yes | — | verified | yes |
-| F-150 | `/income-statement` | app | yes | yes | yes | — | verified | yes |
+| F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
+| F-150 | `/income-statement` | app | yes | yes | yes | yes | verified | yes |
 | F-151 | `/cash-flow-statement` | app | **mock** | — | — | — | verified | yes |
 | F-153 | `/accounts-payable` | app | **mock** | — | — | yes | verified | yes |
 | F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
@@ -164,13 +164,13 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | F-164 | `/expense-tracking` | app | yes | yes | yes | yes | verified | yes |
 | F-165 | `/expenses-management` | app | yes | yes | yes | yes | verified | yes |
 | F-167 | `/accounting-integration` | app | yes | yes | yes | yes | verified | yes |
-| F-168 | `/financial-settings` | app | yes | yes | yes | — | verified | yes |
+| F-168 | `/financial-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
 | F-170 | `/contract-management` | app | **mock** | — | — | yes | verified | yes |
 | F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
-| F-183 | `/zatca-settings` | app | yes | yes | yes | — | verified | yes |
+| F-183 | `/zatca-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
-| F-185 | `/zakat-settings` | app | yes | yes | yes | — | verified | yes |
+| F-185 | `/zakat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain

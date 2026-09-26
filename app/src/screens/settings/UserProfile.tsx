@@ -6,7 +6,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 
 /** A read-only profile view — editing lives on `Profile` (`/profile`).
  *
@@ -33,7 +33,19 @@ export function UserProfile() {
    * are instead. */
   const branchPending = Boolean(user?.branchId) && branches.isLoading
   const branchFailed = Boolean(user?.branchId) && branches.isError
-  const branchRetry = branchFailed ? <ErrorState onRetry={() => void branches.refetch()} /> : null
+  /* The read answered, and no branch in it carries this account's
+   * `branchId` — removed since, or outside what this role may list. "—" would
+   * read as "not assigned to a branch", which is not what the record says. */
+  const branchMissing = Boolean(user?.branchId) && branches.isSuccess && !branchName
+  const branchNotice = branchFailed ? (
+    <ErrorState onRetry={() => void branches.refetch()} />
+  ) : branchMissing ? (
+    <EmptyState
+      icon="MapPin"
+      title="Your branch is not in the branch list"
+      description="Your account is assigned to a branch this list does not include. It may have been removed, or be outside what your role can list."
+    />
+  ) : null
 
   const details = [
     { label: t('Role'), value: roleLabel },
@@ -59,7 +71,7 @@ export function UserProfile() {
           {details.map((d) => (
             <MobileCardRow key={d.label} label={d.label} value={<span dir="ltr">{d.value}</span>} />
           ))}
-          {branchRetry}
+          {branchNotice}
         </MobileCard>
       </div>
     )
@@ -85,7 +97,7 @@ export function UserProfile() {
             </div>
           ))}
         </div>
-        {branchRetry}
+        {branchNotice}
       </Card>
     </div>
   )

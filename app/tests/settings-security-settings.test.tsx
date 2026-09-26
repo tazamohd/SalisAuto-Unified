@@ -100,6 +100,24 @@ describe('SecuritySettings', () => {
     expect(await screen.findByText('90 seconds')).toBeInTheDocument()
   })
 
+  it('live: zero live sessions is explained, and the enforced policy still shows', async () => {
+    flags.live = true
+    security.summary = { ...SUMMARY, activeSessions: 0 }
+    const { SecuritySettings } = await import('@/screens/settings/SecuritySettings')
+    renderScreen(SecuritySettings, { role: 'owner' })
+    expect(await screen.findByText('No live sessions on record')).toBeInTheDocument()
+    expect(screen.getByText('12 characters')).toBeInTheDocument()
+  })
+
+  it('live: a non-zero session count shows no empty state', async () => {
+    flags.live = true
+    security.summary = SUMMARY
+    const { SecuritySettings } = await import('@/screens/settings/SecuritySettings')
+    renderScreen(SecuritySettings, { role: 'owner' })
+    await screen.findByText('12 characters')
+    expect(screen.queryByText('No live sessions on record')).not.toBeInTheDocument()
+  })
+
   it('live: a failed read is an error state, never a substituted figure', async () => {
     flags.live = true
     security.fail = true

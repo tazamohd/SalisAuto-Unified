@@ -16,7 +16,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { ErrorState, PermissionDenied } from '@/components/ui/States'
+import { EmptyState, ErrorState, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -389,6 +389,17 @@ export function InvoiceCreate() {
                       {customer.name}
                     </button>
                   ))}
+                </div>
+              ) : !saved ? (
+                /* The register answered and holds no one. The name typed above
+                 * still bills — the invoice just saves without a customer link,
+                 * which is worth knowing before the first invoice, not after. */
+                <div className="mt-3">
+                  <EmptyState
+                    icon="Users"
+                    title="No customers in the register yet"
+                    description="This invoice will save without a customer link. Add the customer under Customers to link the ones after it."
+                  />
                 </div>
               ) : null}
             </Panel>

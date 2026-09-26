@@ -160,7 +160,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Departments | `/departments` | app | yes | yes | yes | yes | verified | yes |
-| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | — | verified | yes |
+| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
