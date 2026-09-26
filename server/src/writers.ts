@@ -75,6 +75,16 @@ import {
   partsNetworkQuotationUpdate,
   partsNetworkRequestCreate,
   partsNetworkRequestUpdate,
+  // ── BLK-013 wave 2 · pack AD ──
+  TOW_TRANSITIONS,
+  canTransitionTow,
+  towProviderCreate,
+  towProviderUpdate,
+  towRequestCreate,
+  towRequestUpdate,
+  towTruckCreate,
+  towTruckUpdate,
+  type TowRequestStatus,
 } from '@salis/contract'
 import { checkBayFree, payrollLineNetHalalas } from '@salis/contract/rules'
 import {
@@ -90,6 +100,9 @@ import {
   trainingCourses,
   trainingEnrolments,
   warehouseZones,
+  // ── BLK-013 wave 2 · pack AD ──
+  towProviders,
+  towTrucks,
 } from './db/schema'
 import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
 import type { Principal, Tx } from './db/tenant'
@@ -747,6 +760,117 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       return { ...input }
     },
   },
+
+  // ── BLK-013 wave 2 · pack AD ──
+  /* Towing (BLK-013). RBAC (`jobcards:c/e/d`), tenant RLS, audit and
+   * optimistic concurrency come from the generic router; these writers only
+   * name what is specific to towing. */
+  towProviders: {
+    create: towProviderCreate,
+    update: towProviderUpdate,
+    toColumns: passthrough,
+  },
+
+  towTrucks: {
+    create: towTruckCreate,
+    update: towTruckUpdate,
+    async toColumns(input, ctx) {
+      /* A truck must point at a provider the caller can see — another tenant's
+       * provider is invisible under RLS and 404s rather than being linked. */
+      if (typeof input.providerId === 'string') await assertTowProvider(ctx.tx, input.providerId)
+      return { ...input }
+    },
+  },
+
+  /* A tow request. The code is assigned, the status lifecycle is enforced
+   * against `TOW_TRANSITIONS`, and the status timestamps are stamped from the
+   * server clock on the move that sets them — none of them is accepted as
+   * input, so request-to-arrival time is measured, not typed. Provider and
+   * truck must be visible to the caller, and a truck must belong to the
+   * provider it is dispatched with. */
+  towRequests: {
+    create: towRequestCreate,
+    update: towRequestUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+      if (typeof value.etaAt === 'string') value.etaAt = new Date(value.etaAt)
+
+      const providerId = (value.providerId ?? (existing?.providerId as string | null | undefined)) ?? null
+      if (typeof value.providerId === 'string') await assertTowProvider(ctx.tx, value.providerId)
+      if (typeof value.truckId === 'string') {
+        const truck = await assertTowTruck(ctx.tx, value.truckId)
+        if (providerId !== null && truck.providerId !== providerId) {
+          throw ruleViolated('That truck belongs to a different tow provider.', 'truckId')
+        }
+        if (providerId === null) value.providerId = truck.providerId
+      }
+
+      if (!existing) {
+        value.code = `TOW-${randomBytes(4).toString('hex').toUpperCase()}`
+        value.status = 'requested'
+        /* Dispatched at creation when a provider is named up front. */
+        if (typeof value.providerId === 'string') {
+          value.status = 'dispatched'
+          value.dispatchedAt = new Date()
+        }
+        return value
+      }
+
+      /* Coordinates come in pairs (a CHECK enforces it too); checked against
+       * the merged row so a PATCH of one half is a 422, not a 500. */
+      for (const [lat, lng] of [
+        ['pickupLatMicro', 'pickupLngMicro'],
+        ['dropLatMicro', 'dropLngMicro'],
+      ] as const) {
+        const mergedLat = lat in value ? value[lat] : existing[lat]
+        const mergedLng = lng in value ? value[lng] : existing[lng]
+        if ((mergedLat == null) !== (mergedLng == null)) {
+          throw ruleViolated('Latitude and longitude come together or not at all.', lat)
+        }
+      }
+
+      const from = existing.status as TowRequestStatus
+      if (TOW_TRANSITIONS[from].length === 0) {
+        throw ruleViolated(`A ${from} tow request can no longer be changed.`, 'status')
+      }
+      if (typeof value.status === 'string' && value.status !== from) {
+        const to = value.status as TowRequestStatus
+        if (!canTransitionTow(from, to)) {
+          throw ruleViolated(`A tow request cannot move from ${from} to ${to}.`, 'status')
+        }
+        if (to === 'dispatched' && providerId === null) {
+          throw ruleViolated('Name a tow provider before dispatching.', 'providerId')
+        }
+        const now = new Date()
+        if (to === 'dispatched') value.dispatchedAt = now
+        if (to === 'arrived') value.arrivedAt = now
+        if (to === 'delivered') value.completedAt = now
+        if (to === 'cancelled') value.cancelledAt = now
+      } else {
+        delete value.status
+      }
+      return value
+    },
+  },
+}
+
+async function assertTowProvider(tx: Tx, id: string): Promise<void> {
+  const [row] = await tx
+    .select({ id: towProviders.id })
+    .from(towProviders)
+    .where(and(eq(towProviders.id, id), isNull(towProviders.deletedAt)))
+    .limit(1)
+  if (!row) throw notFound('Tow provider')
+}
+
+async function assertTowTruck(tx: Tx, id: string): Promise<{ providerId: string }> {
+  const [row] = await tx
+    .select({ providerId: towTrucks.providerId })
+    .from(towTrucks)
+    .where(and(eq(towTrucks.id, id), isNull(towTrucks.deletedAt)))
+    .limit(1)
+  if (!row) throw notFound('Tow truck')
+  return row
 }
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])
