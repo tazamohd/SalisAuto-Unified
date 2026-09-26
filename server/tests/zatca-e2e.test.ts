@@ -1,0 +1,524 @@
+/** ZATCA Phase 2, end to end, over HTTP against PostgreSQL and the local
+ *  Fatoora mock (a real HTTP server — `src/zatca/mock/fatoora.ts`).
+ *
+ *  issue → sign → clear / report → QR decode → chain verify, plus the parts
+ *  that make it safe to run for real: admin-only audited onboarding, the
+ *  "not shareable until cleared" gate, the durable retry queue under injected
+ *  faults, a rejection, clearance switched off, credit notes in the chain, the
+ *  legacy (v1) chain migrated forward, tenant isolation, and secrets that
+ *  never reach a response or the audit log.
+ *
+ *  Every signed document is also checked by the independent verifier
+ *  (`tests/zatca/independent-verifier.ts`) and against the UBL XSDs. */
+import { randomBytes } from 'node:crypto'
+import { sql } from 'drizzle-orm'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
+import { withAuthPlane } from '../src/auth/context'
+import { loadIntegrationConfig } from '../src/integrations/config'
+import { MockFatoora } from '../src/zatca/mock/fatoora'
+import { INITIAL_PIH } from '../src/zatca/ubl'
+import { validateUblInvoice } from '../src/zatca/xsd'
+import { SEED, startHarness, type Harness } from './harness'
+import { verifyIndependently } from './zatca/independent-verifier'
+
+let harness: Harness
+const mock = new MockFatoora()
+
+beforeAll(async () => {
+  const base = await mock.start()
+  const integrationConfig = loadIntegrationConfig({
+    ...process.env,
+    ZATCA_MODE: 'mock',
+    ZATCA_API_BASE: base,
+    ZATCA_KEY_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
+    ZATCA_HTTP_TIMEOUT_MS: '5000',
+  })
+  expect(integrationConfig.zatcaConfigured).toBe(true)
+  harness = await startHarness({ integrationConfig })
+}, 120_000)
+
+afterAll(async () => {
+  await harness?.close()
+  await mock.stop()
+})
+
+const SELLER_VAT = '300123456700003' // the seeded org's registration
+const BUYER = {
+  vat: '311111111100003',
+  address: { street: 'Olaya Street', buildingNumber: '7788', district: 'Al Olaya', city: 'Riyadh', postalCode: '12611' },
+}
+const LINES = [
+  { description: 'Brake pads', kind: 'part', qty: 2, unitPriceHalalas: 18_500 },
+  { description: 'Labour', kind: 'labour', qty: 1.5, unitPriceHalalas: 20_000 },
+]
+
+function call(method: 'GET' | 'POST' | 'PATCH', url: string, bearer: string, body?: unknown, key?: string) {
+  return harness.app.inject({
+    method,
+    url: `/api/v1${url}`,
+    headers: {
+      authorization: `Bearer ${bearer}`,
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      ...(key ? { 'idempotency-key': key } : {}),
+    },
+    ...(body === undefined ? {} : { payload: body as Record<string, unknown> }),
+  })
+}
+
+async function rows<T>(statement: ReturnType<typeof sql>): Promise<T[]> {
+  return withAuthPlane(harness.handle.db, async (tx) => (await tx.execute(statement)) as unknown as T[])
+}
+
+interface InvoiceWire {
+  _id: string
+  id: string
+  status: string
+  qrCode: string | null
+  zatcaStatus: string | null
+  zatcaProfile: string | null
+  icv: number | null
+  totalHalalas: number
+}
+
+async function draft(opts: { b2b?: boolean; address?: boolean; lines?: unknown[]; discountHalalas?: number } = {}): Promise<InvoiceWire> {
+  const owner = await harness.token('owner')
+  const res = await call(
+    'POST',
+    '/invoices',
+    owner,
+    {
+      customerName: opts.b2b ? 'Fleet Logistics Co' : 'Walk-in Customer',
+      dueDate: '2026-12-31',
+      lines: opts.lines ?? LINES,
+      discountHalalas: opts.discountHalalas ?? 1_000,
+      ...(opts.b2b ? { buyerVatNumber: BUYER.vat } : {}),
+      ...(opts.b2b && opts.address !== false ? { buyerAddress: BUYER.address } : {}),
+    },
+    `inv-${crypto.randomUUID()}`,
+  )
+  expect(res.statusCode, res.body).toBe(201)
+  return res.json() as InvoiceWire
+}
+
+async function issue(id: string) {
+  return call('POST', `/invoices/${id}/issue`, await harness.token('owner'), {})
+}
+
+async function invoiceDb(id: string) {
+  const [row] = await rows<{
+    status: string
+    zatca_status: string | null
+    icv: string | null
+    hash_prev: string | null
+    hash_self: string | null
+    hash_scheme: string | null
+    signed_xml: string | null
+    cleared_xml: string | null
+    qr_code: string | null
+    zatca_uuid: string | null
+  }>(sql`select status, zatca_status, icv, hash_prev, hash_self, hash_scheme, signed_xml, cleared_xml, qr_code, zatca_uuid from invoices where id = ${id}`)
+  return row!
+}
+
+async function submissionFor(documentId: string) {
+  const [row] = await rows<{ id: string; status: string; attempts: number; last_error: string | null; mode: string }>(
+    sql`select id, status, attempts, last_error, mode from zatca_submissions where document_id = ${documentId}`,
+  )
+  return row!
+}
+
+async function makeDue(documentId: string) {
+  await rows(sql`update zatca_submissions set next_attempt_at = now() where document_id = ${documentId} and status = 'pending'`)
+}
+
+async function journalCount(invoiceId: string): Promise<number> {
+  const [row] = await rows<{ n: number }>(
+    sql`select count(*)::int as n from journal_entries where source = 'invoice' and source_id = ${invoiceId}`,
+  )
+  return Number(row?.n ?? 0)
+}
+
+const legacy: { id: string; hash: string }[] = []
+
+describe('before onboarding', () => {
+  it('reports the deployment configured and the org not onboarded', async () => {
+    const res = await call('GET', '/zatca/status', await harness.token('owner'))
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ mode: 'mock', configured: true, missing: [], unit: null })
+  })
+
+  it('issues Phase-1 invoices on the v1 chain, with an ICV', async () => {
+    for (let i = 0; i < 2; i++) {
+      const inv = await draft()
+      const res = await issue(inv._id)
+      expect(res.statusCode, res.body).toBe(200)
+      expect(res.json()).toMatchObject({ status: 'unpaid', zatcaStatus: null })
+      const row = await invoiceDb(inv._id)
+      expect(row.hash_scheme).toBe('v1')
+      expect(Number(row.icv)).toBe(i + 1)
+      expect(row.hash_self).toMatch(/^[0-9a-f]{64}$/)
+      legacy.push({ id: inv._id, hash: row.hash_self as string })
+    }
+  })
+})
+
+describe('onboarding is admin-only, stepwise and audited', () => {
+  const body = {
+    commonName: 'SalisAuto-EGS-1',
+    organizationalUnit: 'Riyadh Main',
+    egsSerialNumber: '1-SalisAuto|2-Server|3-e2e0001',
+    location: 'Riyadh',
+    industry: 'Automotive',
+    seller: {
+      name: 'Salis Auto Workshop',
+      vatNumber: SELLER_VAT,
+      crNumber: '1010010000',
+      address: { street: 'King Fahd Road', buildingNumber: '1234', district: 'Olaya', city: 'Riyadh', postalCode: '12345' },
+    },
+  }
+
+  it('refuses every non-admin role', async () => {
+    for (const role of ['manager', 'accountant', 'advisor'] as const) {
+      const res = await call('POST', '/zatca/onboarding/csr', await harness.token(role), body)
+      expect(res.statusCode, `${role}: ${res.body}`).toBe(403)
+    }
+  })
+
+  it('refuses a seller VAT number that is not the org’s', async () => {
+    const res = await call('POST', '/zatca/onboarding/csr', await harness.token('owner'), {
+      ...body,
+      seller: { ...body.seller, vatNumber: '399999999900003' },
+    })
+    expect(res.statusCode, res.body).toBe(422)
+  })
+
+  it('generates the key and CSR, sealing the key', async () => {
+    const res = await call('POST', '/zatca/onboarding/csr', await harness.token('owner'), body)
+    expect(res.statusCode, res.body).toBe(201)
+    const json = res.json() as { unit: { status: string }; csr: string }
+    expect(json.unit.status).toBe('csr_generated')
+    expect(json.csr).toMatch(/BEGIN CERTIFICATE REQUEST/)
+    expect(res.body).not.toMatch(/PRIVATE KEY|sealed/i)
+    const [unit] = await rows<{ private_key_sealed: string }>(sql`select private_key_sealed from zatca_egs_units where org_id = ${SEED.orgId} and status <> 'revoked'`)
+    expect(unit!.private_key_sealed).toMatch(/^v1:/)
+    expect(unit!.private_key_sealed).not.toMatch(/PRIVATE KEY/)
+  })
+
+  it('will not skip a step', async () => {
+    const owner = await harness.token('owner')
+    expect((await call('POST', '/zatca/onboarding/production-csid', owner, {})).statusCode).toBe(422)
+    expect((await call('POST', '/zatca/onboarding/compliance-checks', owner, {})).statusCode).toBe(422)
+  })
+
+  it('an OTP the authority refuses leaves the unit where it was', async () => {
+    const owner = await harness.token('owner')
+    const res = await call('POST', '/zatca/onboarding/compliance-csid', owner, { otp: '000000' })
+    expect(res.statusCode, res.body).toBe(503)
+    const status = await call('GET', '/zatca/status', owner)
+    expect(status.json().unit.status).toBe('csr_generated')
+  })
+
+  it('compliance CSID → compliance checks → production CSID', async () => {
+    const owner = await harness.token('owner')
+    const compliance = await call('POST', '/zatca/onboarding/compliance-csid', owner, { otp: '123345' })
+    expect(compliance.statusCode, compliance.body).toBe(200)
+    expect(compliance.json().unit.status).toBe('compliance_issued')
+
+    const checks = await call('POST', '/zatca/onboarding/compliance-checks', owner, {})
+    expect(checks.statusCode, checks.body).toBe(200)
+    const result = checks.json() as { passed: boolean; results: { sample: string; outcome: string; errors: string[] }[] }
+    expect(result.results.map((r) => r.sample)).toEqual([
+      'standard invoice',
+      'standard credit',
+      'standard debit',
+      'simplified invoice',
+      'simplified credit',
+      'simplified debit',
+    ])
+    expect(result.results.flatMap((r) => r.errors)).toEqual([])
+    expect(result.passed).toBe(true)
+
+    const production = await call('POST', '/zatca/onboarding/production-csid', owner, {})
+    expect(production.statusCode, production.body).toBe(200)
+    const unit = production.json().unit
+    expect(unit.status).toBe('active')
+    expect(unit.certificate.issuer).toBe('CN=MOCK-FATOORA-SubCA-1, DC=extgazt, DC=gov, DC=local')
+    expect(production.body).not.toMatch(/secret|token"/i)
+  })
+
+  it('audited every step, and no secret, token, key or OTP reached the audit log', async () => {
+    const audit = await rows<{ action: string; after: unknown; reason: string }>(
+      sql`select action, after, reason from audit_log where entity = 'zatca_egs_unit' and org_id = ${SEED.orgId} order by ts`,
+    )
+    expect(audit.map((a) => a.reason)).toEqual([
+      'ZATCA onboarding: key and CSR generated',
+      'ZATCA onboarding: compliance CSID issued',
+      'ZATCA onboarding: compliance checks passed',
+      'ZATCA onboarding: production CSID issued; the unit signs from now on',
+    ])
+    const text = JSON.stringify(audit)
+    expect(text).not.toMatch(/PRIVATE KEY|v1:[A-Za-z0-9+/]{20}|123345|binarySecurityToken/)
+  })
+})
+
+describe('issue → sign → clear (standard, B2B)', () => {
+  let invoiceId = ''
+
+  it('refuses a B2B invoice with no buyer address, before touching the chain', async () => {
+    const inv = await draft({ b2b: true, address: false })
+    const res = await issue(inv._id)
+    expect(res.statusCode, res.body).toBe(422)
+    expect((await invoiceDb(inv._id)).status).toBe('draft')
+  })
+
+  it('clears synchronously, continuing the v1 chain', async () => {
+    const inv = await draft({ b2b: true })
+    invoiceId = inv._id
+    const res = await issue(inv._id)
+    expect(res.statusCode, res.body).toBe(200)
+    const wire = res.json() as InvoiceWire
+    expect(wire).toMatchObject({ status: 'unpaid', zatcaStatus: 'cleared', zatcaProfile: 'standard', icv: 3 })
+    expect(wire.qrCode).toBeTruthy()
+
+    const row = await invoiceDb(inv._id)
+    expect(row.hash_scheme).toBe('zatca')
+    expect(row.hash_prev).toBe(legacy[1]!.hash)
+    const verified = await verifyIndependently(row.signed_xml as string)
+    expect(verified.problems).toEqual([])
+    expect(verified.icv).toBe(3)
+    /* The bridge: the first Phase-2 PIH is the last v1 hash's 32 bytes, in base64. */
+    expect(verified.pih).toBe(Buffer.from(legacy[1]!.hash, 'hex').toString('base64'))
+    expect(verified.pih).not.toBe(INITIAL_PIH)
+    expect(verified.invoiceHash).toBe(row.hash_self)
+    expect(row.cleared_xml).toBeTruthy()
+    expect((await validateUblInvoice(row.signed_xml as string)).valid).toBe(true)
+
+    /* QR decode: a standard document carries tags 1–8. */
+    expect([...verified.qrTags.keys()]).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(verified.qrTags.get(2)?.toString()).toBe(SELLER_VAT)
+    expect(verified.qrTags.get(4)?.toString()).toBe((wire.totalHalalas / 100).toFixed(2))
+  })
+
+  it('posted the receivable when it cleared, once', async () => {
+    expect(await journalCount(invoiceId)).toBe(1)
+  })
+
+  it('the cleared document is downloadable, and takes a payment', async () => {
+    const owner = await harness.token('owner')
+    const doc = await call('GET', `/zatca/documents/invoice/${invoiceId}`, owner)
+    expect(doc.statusCode, doc.body).toBe(200)
+    expect(doc.headers['content-type']).toMatch(/application\/xml/)
+    const pay = await call('POST', `/invoices/${invoiceId}/payments`, owner, { amountHalalas: 1_000, method: 'Cash' }, `pay-${crypto.randomUUID()}`)
+    expect(pay.statusCode, pay.body).toBe(201)
+  })
+})
+
+describe('the durable queue: an unreachable authority, then a retry', () => {
+  let invoiceId = ''
+
+  it('a 503 leaves the invoice pending clearance — not shareable, not payable, not posted', async () => {
+    mock.failNext('/invoices/clearance/single', { status: 503 })
+    const inv = await draft({ b2b: true })
+    invoiceId = inv._id
+    const res = await issue(inv._id)
+    expect(res.statusCode, res.body).toBe(200)
+    expect(res.json()).toMatchObject({ status: 'pending_clearance', zatcaStatus: 'pending_clearance', qrCode: null })
+
+    const sub = await submissionFor(inv._id)
+    expect(sub).toMatchObject({ status: 'pending', attempts: 1, mode: 'clearance' })
+    expect(sub.last_error).toMatch(/503/)
+
+    const owner = await harness.token('owner')
+    const pay = await call('POST', `/invoices/${inv._id}/payments`, owner, { amountHalalas: 100, method: 'Cash' }, `pay-${crypto.randomUUID()}`)
+    expect(pay.statusCode, pay.body).toBe(422)
+    expect(pay.json().error.message).toMatch(/awaiting ZATCA clearance/)
+    expect((await call('GET', `/zatca/documents/invoice/${inv._id}`, owner)).statusCode).toBe(409)
+    expect(await journalCount(inv._id)).toBe(0)
+  })
+
+  it('a dropped connection is a retry too', async () => {
+    mock.failNext('/invoices/clearance/single', 'drop')
+    await makeDue(invoiceId)
+    const drain = await call('POST', '/zatca/submissions/drain', await harness.token('accountant'), {})
+    expect(drain.statusCode, drain.body).toBe(200)
+    expect(drain.json().results[0]).toMatchObject({ outcome: 'retry' })
+    expect((await submissionFor(invoiceId)).attempts).toBe(2)
+  })
+
+  it('a row that is not due is not sent', async () => {
+    const before = mock.submissions.length
+    const drain = await call('POST', '/zatca/submissions/drain', await harness.token('owner'), {})
+    expect(drain.json().results).toEqual([])
+    expect(mock.submissions.length).toBe(before)
+  })
+
+  it('the retry clears it: now unpaid, shareable, posted', async () => {
+    await makeDue(invoiceId)
+    const drain = await call('POST', '/zatca/submissions/drain', await harness.token('owner'), {})
+    expect(drain.json().results[0]).toMatchObject({ outcome: 'accepted', status: 'CLEARED' })
+    const row = await invoiceDb(invoiceId)
+    expect(row).toMatchObject({ status: 'unpaid', zatca_status: 'cleared' })
+    expect(await journalCount(invoiceId)).toBe(1)
+    expect((await submissionFor(invoiceId)).status).toBe('done')
+    /* Sent exactly once successfully, whatever the retries. */
+    const uuid = row.zatca_uuid
+    expect(mock.submissions.filter((s) => s.uuid === uuid && s.httpStatus === 200)).toHaveLength(1)
+  })
+})
+
+describe('a rejection', () => {
+  it('moves the invoice to rejected; it is cancelled, never shared, never posted', async () => {
+    mock.failNext('/invoices/clearance/single', {
+      status: 400,
+      body: {
+        clearanceStatus: 'NOT_CLEARED',
+        validationResults: { status: 'ERROR', errorMessages: [{ code: 'BR-KSA-17', message: 'seller address incomplete' }] },
+      },
+    })
+    const inv = await draft({ b2b: true })
+    const res = await issue(inv._id)
+    expect(res.json()).toMatchObject({ status: 'rejected', zatcaStatus: 'rejected', qrCode: null })
+    const owner = await harness.token('owner')
+    expect((await call('GET', `/zatca/documents/invoice/${inv._id}`, owner)).statusCode).toBe(409)
+    expect((await submissionFor(inv._id)).status).toBe('rejected')
+    expect(await journalCount(inv._id)).toBe(0)
+
+    /* A PATCH cannot touch it; the dedicated action cancels it. */
+    expect((await call('PATCH', `/invoices/${inv._id}`, owner, { status: 'cancelled' })).statusCode).toBe(409)
+    const cancel = await call('POST', `/zatca/invoices/${inv._id}/cancel`, owner, { reason: 'Rejected by ZATCA: BR-KSA-17' })
+    expect(cancel.statusCode, cancel.body).toBe(200)
+    expect(cancel.json()).toMatchObject({ status: 'cancelled', zatcaStatus: 'rejected' })
+  })
+})
+
+describe('clearance switched off (HTTP 303)', () => {
+  it('reports the standard invoice instead', async () => {
+    mock.clearanceOff = true
+    try {
+      const inv = await draft({ b2b: true })
+      const res = await issue(inv._id)
+      expect(res.json(), res.body).toMatchObject({ status: "unpaid", zatcaStatus: "reported" })
+      expect((await submissionFor(inv._id)).mode).toBe('reporting')
+    } finally {
+      mock.clearanceOff = false
+    }
+  })
+})
+
+describe('issue → sign → report (simplified, B2C)', () => {
+  it('is shareable at once, and reported in the background', async () => {
+    const inv = await draft()
+    const res = await issue(inv._id)
+    expect(res.statusCode, res.body).toBe(200)
+    const wire = res.json() as InvoiceWire
+    expect(wire).toMatchObject({ status: 'unpaid', zatcaStatus: 'pending_reporting', zatcaProfile: 'simplified' })
+    expect(wire.qrCode).toBeTruthy()
+    expect(await journalCount(inv._id)).toBe(1)
+
+    await vi.waitFor(
+      async () => {
+        expect((await invoiceDb(inv._id)).zatca_status).toBe('reported')
+      },
+      { timeout: 10_000, interval: 100 },
+    )
+    const row = await invoiceDb(inv._id)
+    const verified = await verifyIndependently(row.signed_xml as string)
+    expect(verified.problems).toEqual([])
+    /* A simplified document carries all nine tags. */
+    expect([...verified.qrTags.keys()]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9])
+    expect(row.qr_code).toBe(wire.qrCode)
+  })
+
+  it('rounds per line and still reproduces the stored totals to the halala', async () => {
+    const lines = [0, 1, 2].map(() => ({ description: 'Coolant (0.7 L)', kind: 'part', qty: 0.7, unitPriceHalalas: 45 }))
+    const inv = await draft({ lines, discountHalalas: 0 })
+    const res = await issue(inv._id)
+    expect(res.statusCode, res.body).toBe(200)
+    const row = await invoiceDb(inv._id)
+    const xml = row.signed_xml as string
+    expect(xml).toContain('<cbc:AllowanceChargeReason>Rounding adjustment</cbc:AllowanceChargeReason>')
+    expect(xml).toContain(`<cbc:PayableAmount currencyID="SAR">${((res.json() as InvoiceWire).totalHalalas / 100).toFixed(2)}</cbc:PayableAmount>`)
+    expect((await validateUblInvoice(xml)).valid).toBe(true)
+    expect((await verifyIndependently(xml)).problems).toEqual([])
+  })
+})
+
+describe('credit notes join the chain', () => {
+  it('a credit note against a cleared B2B invoice is signed (381), chained and cleared', async () => {
+    const owner = await harness.token('owner')
+    const inv = await draft({ b2b: true })
+    await issue(inv._id)
+    const created = await call('POST', `/invoices/${inv._id}/credit-notes`, owner, { reasonCode: 'returned', reason: 'One brake pad returned' })
+    expect(created.statusCode, created.body).toBe(201)
+    const note = created.json() as { id: string }
+    const issued = await call('POST', `/credit-notes/${note.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    const body = issued.json() as { zatca: { status: string; profile: string; icv: number; qrCode: string | null } }
+    expect(body.zatca).toMatchObject({ status: 'cleared', profile: 'standard' })
+    expect(body.zatca.qrCode).toBeTruthy()
+
+    const [row] = await rows<{ signed_xml: string; icv: string; hash_prev: string }>(
+      sql`select signed_xml, icv, hash_prev from credit_notes where code = ${note.id}`,
+    )
+    const [prev] = await rows<{ hash_self: string }>(
+      sql`select hash_self from invoices where org_id = ${SEED.orgId} and icv = ${Number(row!.icv) - 1}
+          union all select hash_self from credit_notes where org_id = ${SEED.orgId} and icv = ${Number(row!.icv) - 1}`,
+    )
+    expect(row!.hash_prev).toBe(prev!.hash_self)
+    expect(row!.signed_xml).toContain('<cbc:InvoiceTypeCode name="0100000">381</cbc:InvoiceTypeCode>')
+    expect(row!.signed_xml).toContain('<cac:BillingReference>')
+    expect(row!.signed_xml).toContain('<cbc:InstructionNote>One brake pad returned</cbc:InstructionNote>')
+    expect((await verifyIndependently(row!.signed_xml)).problems).toEqual([])
+    expect((await validateUblInvoice(row!.signed_xml)).valid).toBe(true)
+  })
+})
+
+describe('the chain verifies end to end, across both recipes', () => {
+  it('walks every document in ICV order with no break', async () => {
+    const res = await call('GET', '/zatca/chain/verify', await harness.token('owner'))
+    expect(res.statusCode, res.body).toBe(200)
+    const report = res.json() as {
+      ok: boolean
+      length: number
+      firstSignedIcv: number
+      links: { scheme: string; icv: number }[]
+      problems: unknown[]
+    }
+    expect(report.problems).toEqual([])
+    expect(report.ok).toBe(true)
+    expect(report.firstSignedIcv).toBe(3)
+    expect(report.links.slice(0, 3).map((l) => l.scheme)).toEqual(['v1', 'v1', 'zatca'])
+    expect(report.links.map((l) => l.icv)).toEqual(report.links.map((_, i) => i + 1))
+  })
+
+  it('a branch-scoped role may not verify a chain it can only partly see', async () => {
+    expect((await call('GET', '/zatca/chain/verify', await harness.token('manager'))).statusCode).toBe(403)
+  })
+})
+
+describe('tenancy', () => {
+  it('another org sees no unit, and none of this org’s documents', async () => {
+    const other = await harness.token('owner', { orgId: SEED.otherOrgId, branchId: null })
+    const status = await call('GET', '/zatca/status', other)
+    expect(status.json().unit).toBeNull()
+    const [one] = await rows<{ id: string }>(sql`select id from invoices where org_id = ${SEED.orgId} and zatca_status = 'cleared' limit 1`)
+    expect((await call('GET', `/zatca/documents/invoice/${one!.id}`, other)).statusCode).toBe(404)
+    const subs = await call('GET', '/zatca/submissions', other)
+    expect(subs.json().rows).toEqual([])
+  })
+})
+
+describe('tampering is detected', () => {
+  it('an edited stored document breaks the chain report', async () => {
+    const [target] = await rows<{ id: string; signed_xml: string }>(
+      sql`select id, signed_xml from invoices where org_id = ${SEED.orgId} and hash_scheme = 'zatca' order by icv limit 1`,
+    )
+    const edited = target!.signed_xml.replace(/<cbc:PayableAmount currencyID="SAR">[\d.]+</, '<cbc:PayableAmount currencyID="SAR">0.01<')
+    await rows(sql`update invoices set signed_xml = ${edited} where id = ${target!.id}`)
+    const res = await call('GET', '/zatca/chain/verify', await harness.token('owner'))
+    const report = res.json() as { ok: boolean; problems: { problem: string }[] }
+    expect(report.ok).toBe(false)
+    expect(report.problems.map((p) => p.problem)).toContain('the invoice digest does not match the document')
+    expect(report.problems.map((p) => p.problem)).toContain('hash_self is not the hash of the stored XML')
+  })
+})

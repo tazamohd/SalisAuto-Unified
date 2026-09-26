@@ -18,6 +18,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  INVOICE_ZATCA_TRANSITIONS,
+  zatcaStatus,
   CREDIT_NOTE_STATUS_TRANSITIONS,
   APPOINTMENT_STATUS_TRANSITIONS,
   CRM_TASK_STATUS_TRANSITIONS,
@@ -115,6 +117,12 @@ const CASES: readonly {
     table: INVOICE_STATUS_TRANSITIONS,
     states: invoiceStatus.options,
     terminal: ['paid', 'cancelled', 'credited'],
+  },
+  {
+    key: 'invoiceZatca',
+    table: INVOICE_ZATCA_TRANSITIONS,
+    states: zatcaStatus.options,
+    terminal: ['cleared', 'reported', 'rejected'],
   },
   {
     key: 'creditNote',
@@ -485,11 +493,12 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     })
   }
 
-  it('every lifecycle field is status, except the fleet contract and the media stage', () => {
+  it('every lifecycle field is status, except the fleet contract, the media stage and the ZATCA submission', () => {
     for (const [key, lifecycle] of Object.entries(LIFECYCLES)) {
       if (key === 'fleetContract') expect(lifecycle.field).toBe('contractStatus')
       else if (key === 'jobStage') expect(lifecycle.field).toBe('to')
       else if (key === 'inspectionMediaStage') expect(lifecycle.field).toBe('stage')
+      else if (key === 'invoiceZatca') expect(lifecycle.field).toBe('zatcaStatus')
       else expect(lifecycle.field, key).toBe('status')
     }
   })

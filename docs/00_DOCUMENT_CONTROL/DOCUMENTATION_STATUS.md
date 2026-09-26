@@ -14,29 +14,29 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 527 |
-| In the numbered architecture | 165 |
+| Documents in `docs/` | 528 |
+| In the numbered architecture | 166 |
 | In the pre-existing folders (classified, not yet migrated) | 362 |
 | Machine-generated from source | 125 |
-| Authored | 389 |
-| Substantive (> 1.2 kB) | 496 |
-| Thin — placeholder or stub | 31 |
+| Authored | 390 |
+| Substantive (> 1.2 kB) | 498 |
+| Thin — placeholder or stub | 30 |
 | Required documents present | 35 of 35 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 90 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 227 relationships |
-| API reference | the route files | 553 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 92 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 229 relationships |
+| API reference | the route files | 564 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 495 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 40 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 31 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 116 policies |
-| Test catalogue | the spec files | 303 suites |
+| State machines | `packages/contract/src/entities/*.ts` | 32 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 120 policies |
+| Test catalogue | the spec files | 307 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
-| Capability map, requirements, traceability | all of the above | 180 requirements |
+| Capability map, requirements, traceability | all of the above | 182 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

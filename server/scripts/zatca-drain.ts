@@ -1,0 +1,56 @@
+/** Drains every organization's due ZATCA submissions — the part of the retry
+ *  queue that survives a restart. Run it from cron (every 5 minutes is ample
+ *  against the 24-hour reporting window):
+ *
+ *      npm run zatca:drain
+ *
+ *  Finding which organizations have due rows is the one cross-tenant read,
+ *  and it reads nothing but org ids: it runs here, in an operations script on
+ *  the admin connection under the platform scope (as `migrate.ts` and
+ *  `seed.ts` do), never on the request path — `tests/isolation.test.ts`
+ *  fences platform scope out of `src/`. Each org's rows are then submitted by
+ *  `ZatcaService.drain` on the application connection under that org's own
+ *  tenant context, exactly as the in-process scheduler does. */
+import { sql } from 'drizzle-orm'
+import { createDb } from '../src/db/client'
+import { loadDotEnvFile, loadEnv } from '../src/env'
+import { loadIntegrationConfig } from '../src/integrations/config'
+import { ZatcaService } from '../src/zatca/service'
+
+loadDotEnvFile()
+const env = loadEnv()
+const config = loadIntegrationConfig()
+if (!config.zatcaConfigured) {
+  console.error(
+    config.ZATCA_MODE === 'off'
+      ? 'ZATCA_MODE is off; nothing to drain.'
+      : `ZATCA is not configured (missing: ${config.zatcaMissing.join(', ')}).`,
+  )
+  process.exit(config.ZATCA_MODE === 'off' ? 0 : 1)
+}
+
+const admin = createDb(env.DATABASE_ADMIN_URL ?? env.DATABASE_URL, 1)
+const app = createDb(env.DATABASE_URL, 2)
+try {
+  const orgs = await admin.db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
+    const rows = (await tx.execute(
+      sql`select distinct org_id from zatca_submissions where status = 'pending' and next_attempt_at <= now()`,
+    )) as unknown as { org_id: string }[]
+    return rows.map((r) => r.org_id)
+  })
+  const zatca = new ZatcaService(config, app.db, null)
+  let failures = 0
+  for (const orgId of orgs) {
+    const results = await zatca.drain(orgId)
+    for (const r of results) {
+      if (r.outcome === 'retry') failures += 1
+      console.log(JSON.stringify({ orgId, submission: r.submissionId, outcome: r.outcome, status: r.status }))
+    }
+  }
+  zatca.close()
+  console.log(`drained ${orgs.length} organization(s); ${failures} submission(s) left for retry`)
+} finally {
+  await admin.close()
+  await app.close()
+}

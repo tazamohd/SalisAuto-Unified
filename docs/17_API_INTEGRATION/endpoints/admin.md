@@ -10,12 +10,18 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 2 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 8 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/admin/staff` | admin:v | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff` | admin:c | token | — | — | 1 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/zatca/onboarding/compliance-checks` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/compliance-csid` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/csr` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/production-csid` | admin:e | token | — | — | 1 | `server/src/routes/zatca.ts` |
+| POST | `/api/v1/zatca/onboarding/revoke` | admin:e | token | — | — | — | `server/src/routes/zatca.ts` |
+| GET | `/api/v1/zatca/status` | admin:v | token | — | — | 1 | `server/src/routes/zatca.ts` |
 
 ## Query contract for generated collection routes
 

@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-81 behavioural use cases.
+88 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -100,6 +100,13 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PUBLIC-LEADS | POST /public/leads | — | public / auth | — | — | — | yes | `server/src/routes/public.ts` |
 | UC-POST-RECEIPTS | POST /receipts | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-SUBSCRIPTION-REQUESTS | POST /subscription/requests | owner, superadmin, test | settings:c | — | — | — | yes | `server/src/routes/subscription.ts` |
+| UC-POST-ZATCA-INVOICES-ID-CANCEL | POST /zatca/invoices/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS | POST /zatca/onboarding/compliance-checks | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID | POST /zatca/onboarding/compliance-csid | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-CSR | POST /zatca/onboarding/csr | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-PRODUCTION-CSID | POST /zatca/onboarding/production-csid | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-REVOKE | POST /zatca/onboarding/revoke | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-SUBMISSIONS-DRAIN | POST /zatca/submissions/drain | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/zatca.ts` |
 
 ## The generated-collection pattern
 

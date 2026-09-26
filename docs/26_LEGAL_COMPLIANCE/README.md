@@ -14,7 +14,9 @@ ZATCA, VAT, privacy, retention — system requirements, not legal advice.
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+| Document | Kind |
+| --- | --- |
+| [`ZATCA_PHASE2_DESIGN.md`](ZATCA_PHASE2_DESIGN.md) | authored |
 
 ## Related material not yet migrated
 

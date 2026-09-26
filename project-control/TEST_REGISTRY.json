@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 303,
-    "cases": 3104,
+    "suites": 307,
+    "cases": 3160,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 237,
       "SECURITY": 248,
-      "UNIT_OR_API": 1879,
+      "UNIT_OR_API": 1935,
       "CONTRACT": 204,
       "DATA_FIDELITY": 15
     }
@@ -9220,7 +9220,7 @@
         "does not treat a create as a transition",
         "leaves writers without a lifecycle untouched",
         "${writer} declares the ${lifecycle} lifecycle",
-        "every lifecycle field is status, except the fleet contract and the media stage",
+        "every lifecycle field is status, except the fleet contract, the media stage and the ZATCA submission",
         "every editable target is a declared state",
         "guards the fleet contract inline on 'contractStatus', because the wrapper reads 'status'",
         "refuses a job card created past check-in, before any database read",
@@ -9396,6 +9396,112 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-ZATCA-CHAIN-MIGRATION-TEST-TS",
+      "file": "server/tests/zatca-chain-migration.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0035 migrates the v1 chain forward"
+      ],
+      "cases": [
+        "assigns ICVs in chain order and marks the recipe, keeping every hash and version",
+        "the migrated chain verifies, and its head counts three",
+        "the new constraints hold the migrated rows to their recipe"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
+      "file": "server/tests/zatca-e2e.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "before onboarding",
+        "onboarding is admin-only, stepwise and audited",
+        "issue → sign → clear (standard, B2B)",
+        "the durable queue: an unreachable authority, then a retry",
+        "a rejection",
+        "clearance switched off (HTTP 303)",
+        "issue → sign → report (simplified, B2C)",
+        "credit notes join the chain",
+        "the chain verifies end to end, across both recipes",
+        "tenancy",
+        "tampering is detected"
+      ],
+      "cases": [
+        "reports the deployment configured and the org not onboarded",
+        "issues Phase-1 invoices on the v1 chain, with an ICV",
+        "refuses every non-admin role",
+        "refuses a seller VAT number that is not the org’s",
+        "generates the key and CSR, sealing the key",
+        "will not skip a step",
+        "an OTP the authority refuses leaves the unit where it was",
+        "compliance CSID → compliance checks → production CSID",
+        "audited every step, and no secret, token, key or OTP reached the audit log",
+        "refuses a B2B invoice with no buyer address, before touching the chain",
+        "clears synchronously, continuing the v1 chain",
+        "posted the receivable when it cleared, once",
+        "the cleared document is downloadable, and takes a payment",
+        "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted",
+        "a dropped connection is a retry too",
+        "a row that is not due is not sent",
+        "the retry clears it: now unpaid, shareable, posted",
+        "moves the invoice to rejected; it is cancelled, never shared, never posted",
+        "reports the standard invoice instead",
+        "is shareable at once, and reported in the background",
+        "rounds per line and still reproduces the stored totals to the halala",
+        "a credit note against a cleared B2B invoice is signed (381), chained and cleared",
+        "walks every document in ICV order with no break",
+        "a branch-scoped role may not verify a chain it can only partly see",
+        "another org sees no unit, and none of this org’s documents",
+        "an edited stored document breaks the chain report"
+      ],
+      "caseCount": 26,
+      "touchesPaths": [
+        "/invoices",
+        "/zatca/status",
+        "/zatca/onboarding/csr",
+        "/zatca/onboarding/production-csid",
+        "/zatca/onboarding/compliance-checks",
+        "/zatca/onboarding/compliance-csid",
+        "/invoices/clearance/single",
+        "/zatca/submissions/drain",
+        "/zatca/chain/verify",
+        "/zatca/submissions"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-FATOORA-CLIENT-TEST-TS",
+      "file": "server/tests/zatca-fatoora-client.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "outcome classification",
+        "the requests",
+        "retry backoff"
+      ],
+      "cases": [
+        "${label} → ${outcome}",
+        "a network failure is a retry with no status",
+        "decodes the cleared document and collects messages",
+        "clearance: V2, Basic auth from token:secret, Clearance-Status 1, base64 document",
+        "reporting sends Clearance-Status 0; the compliance CSID request sends the OTP header and no Authorization",
+        "a refused CSID request throws, naming the status and not the secret",
+        "doubles from 30 s and caps at an hour"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
       "file": "server/tests/zatca-qr.test.ts",
       "kind": "UNIT_OR_API",
@@ -9418,6 +9524,47 @@
       "touchesRoles": [
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SIGNING-TEST-TS",
+      "file": "server/tests/zatca-signing.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "money printing",
+        "UBL totals reconcile to the stored header, to the halala",
+        "schema validity against the vendored UBL 2.1 XSDs",
+        "the invoice hash and the signature",
+        "the Phase-2 QR",
+        "the XML parser is hardened",
+        "the CSR and the certificate",
+        "keys never print, and a sealed key belongs to one org and one purpose"
+      ],
+      "cases": [
+        "prints halalas with integer arithmetic",
+        "uses the stored figures when the lines round cleanly",
+        "carries per-line rounding as a document allowance, keeping VAT and total exact",
+        "carries a downward line rounding as a document charge",
+        "refuses a header that does not reconcile, or lines that are not its lines",
+        "prints a ledger VAT that differs from taxable × rate as it is, with a warning",
+        "${label}: unsigned and signed documents are schema-valid, and both verifiers accept the signature",
+        "a schema violation is reported, not passed",
+        "the hash excludes exactly the signature, the cac:Signature and the QR",
+        "any change to a signed figure breaks both verifiers",
+        "a signature from another key is refused",
+        "canonical output is what is stored: parse → canonicalise is the identity on our documents",
+        "carries tags 1–9 for a simplified invoice, 1–8 for a standard one",
+        "refuses a DOCTYPE, undeclared entities and processing instructions in content",
+        "OpenSSL verifies the CSR and reads ZATCA subject and extensions from it",
+        "refuses a malformed subject before signing anything",
+        "the mock CA issues a certificate OpenSSL parses and that verifies under the CA key",
+        "round-trips, and refuses another org, another purpose or another KEK",
+        "a Sealed value serialises to [redacted] in JSON, string and inspect form",
+        "refuses a KEK that is not 32 bytes without echoing it"
+      ],
+      "caseCount": 20,
+      "touchesPaths": [],
+      "touchesRoles": []
     }
   ]
 }
