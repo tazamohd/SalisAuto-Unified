@@ -5,14 +5,17 @@ import * as T from '../generated/tables'
 import { RepositoryError } from './types'
 import type { Collection, EntityMeta, Query } from './types'
 import type {
-  BankStatementRow, BranchRow, CannedJobRow, DashboardWidgetPrefRow, DeclinedJobRow,
+  BankStatementRow, BranchRow, CallLogRow, CannedJobRow, DashboardWidgetPrefRow, DeclinedJobRow,
   DeliverySignoffRow, EmployeeRow, EquipmentWarrantyRow, FeedbackRow, InspectionFindingRow,
   InspectionMediaRow, InsuranceClaimRow, InsurancePolicyRow, LeaveRequestRow, LoanContractRow,
   LoanRepaymentRow, NotificationRow, ObdReadingRow, PartRow, PartsNetworkMemberRow,
   PartsNetworkOrderRow, PartsNetworkQuotationRow, PartsNetworkRequestRow, PayrollLineRow,
   PayrollRunRow, PurchaseOrderRow, Repository, RequisitionRow, SavedReportRow, SupplierRow,
-  SupportTicketRow, TimesheetRow, TrainingCourseRow, TrainingEnrolmentRow, WarehouseZoneRow,
+  SupportTicketRow, TimeClockEntryRow, TimesheetRow, TrainingCourseRow, TrainingEnrolmentRow, WarehouseZoneRow,
 } from './rows'
+import type {
+  PerformanceCriterionRow, PerformanceReviewRow, StaffScheduleRow, SupplierBillRow,
+} from './rows-blk013'
 
 /* ------------------------------------------------------------ mock backend */
 
@@ -101,7 +104,13 @@ function fixture<TRow>(seed: readonly TRow[]): Collection<TRow> {
     },
 
     async get(id) {
-      const found = data.find((row) => rowId(row) === id)
+      /* By `_id` or `id`, as the server resolves a ULID or a business code: a
+       * row created this session carries both, and a detail link may name it
+       * by either (DEF-002 parity). */
+      const found = data.find((row) => {
+        const r = row as Record<string, unknown> & EntityMeta
+        return rowId(row) === id || (typeof r.id === 'string' && r.id === id)
+      })
       if (!found) throw new RepositoryError('not_found', `No record with id "${id}".`)
       return found
     },
@@ -449,6 +458,37 @@ export const mockRepository: Repository = {
   diagParts: fixture(T.DIAG_PARTS),
   diagLabour: fixture(T.DIAG_LABOUR),
   diagCopies: fixture(T.DIAG_COPIES),
+  /* ── BLK-013 pack R: call center ── Empty, never invented: the design's call
+   * log was eight fictional calls, and a seeded one here would be the caller
+   * the console used to make up. Every row is born from an agent logging a
+   * call against the live API. */
+  callLogs: fixture<CallLogRow>([]),
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * No fixture: every supplier bill is born from the bespoke create route
+   * (`POST /accounting/supplier-bills`), and an invented payable would be the
+   * fixture-as-real defect this seam refuses. The demo build shows the empty
+   * state, not rows. */
+  supplierBills: fixture<SupplierBillRow>([]),
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* Empty, and it stays empty in a build with no API: a punch is stamped by
+   * the server's clock, so there is nothing a demo build could honestly hold
+   * here. The clock screens show a read-only notice instead of a live Clock In
+   * button. Component tests seed it through `repository.timeClockEntries
+   * .create(...)`, the fixture's generic write. */
+  timeClockEntries: fixture<TimeClockEntryRow>([]),
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ──
+   * No fixture for any of the three, and deliberately empty rather than
+   * invented: a shift and a review name employees, and the `employees` fixture
+   * is empty by design (the prototype had no staff records); the criteria are
+   * each tenant's own configuration. Both screens show their ConnectApi state
+   * in a build with no API rather than reading these. */
+  staffSchedules: fixture<StaffScheduleRow>([]),
+  performanceCriteria: fixture<PerformanceCriterionRow>([]),
+  performanceReviews: fixture<PerformanceReviewRow>([]),
+  /* ── end pack U ── */
 }
 
 export { DEFAULT_PAGE_SIZE }

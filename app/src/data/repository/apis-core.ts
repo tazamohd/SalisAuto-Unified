@@ -213,8 +213,13 @@ export interface TaxReturn {
   grossSalesHalalas: number
   outputVatHalalas: number
   inputVatModelled: boolean
-  inputVatHalalas: number
-  netVatPayableHalalas: number
+  /** `not_recorded` until purchases carry a supplier tax-invoice VAT amount;
+   *  the two figures below are then null rather than a zero that would read
+   *  as "nothing to reclaim". */
+  inputVatStatus?: 'not_recorded' | 'recorded'
+  inputVatReason?: string
+  inputVatHalalas: number | null
+  netVatPayableHalalas: number | null
 }
 
 export interface TrialBalanceAccount {
@@ -516,11 +521,24 @@ export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
 /** The customer-approval OTP e-signature over an estimate (F-029). Live only,
  *  and SMS is an external dependency: `request` refuses with a 503
  *  (`external_dependency_unavailable`) until a messaging provider is set — it
- *  never reports a code as sent that was not. `destination` comes back masked. */
+ *  never reports a code as sent that was not. `destination` comes back masked.
+ *
+ *  `verify` RESOLVES with the server's verdict on a wrong code (401) or a dead
+ *  challenge (410, `expired` / `exhausted` / `no_challenge`): those responses
+ *  carry `{ verified: false, reason }`, not the error envelope, and are the
+ *  answer to the question asked. A 401 carrying the error envelope (no or
+ *  expired session) still rejects as `unauthenticated`.
+ *
+ *  `verify` sends back the `challengeId` that `request` returned. The server
+ *  binds each approval code to one estimate and one purpose, and checks the
+ *  pair on verification (DEF-004): a code sent for another estimate, or a
+ *  login code for the same phone, answers `no_challenge`. A body without the
+ *  id is a 400. */
 export interface EstimateOtpApi {
   request(estimateId: string): Promise<{ challengeId: string; expiresAt: string; destination: string }>
   verify(
     estimateId: string,
+    challengeId: string,
     code: string,
   ): Promise<{ verified: boolean; challengeId?: string; reason?: string; attemptsLeft?: number }>
 }
@@ -532,10 +550,15 @@ export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
     async request(estimateId) {
       return request(`${estimate(estimateId)}/request-approval-otp`, { method: 'POST', body: '{}' })
     },
-    async verify(estimateId, code) {
+    async verify(estimateId, challengeId, code) {
       return request(`${estimate(estimateId)}/verify-approval-otp`, {
         method: 'POST',
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ challengeId, code }),
+        acceptBody: (status, body) =>
+          (status === 401 || status === 410) &&
+          typeof body === 'object' &&
+          body !== null &&
+          (body as { verified?: unknown }).verified === false,
       })
     },
   }

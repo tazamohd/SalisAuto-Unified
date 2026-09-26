@@ -70,7 +70,7 @@ export function PurchaseAgentInventory() {
         columns={columns}
         rows={parts}
         rowKey={(p) => p.sku}
-        empty={<EmptyState icon="Package" title={t('No parts in inventory')} description={t('Add parts to start tracking stock.')} />}
+        empty={<EmptyState icon="Package" title={t('No parts in stock records')} description={t('Parts appear here once they are added to inventory.')} />}
         mobileCard={(p) => (
           <>
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />

@@ -1,0 +1,170 @@
+/** Boot-time hardening of the environment (S0-T10, S0-T11) — no database.
+ *
+ *  Three settings that used to be permissive by default, each of which a real
+ *  deployment could run on without noticing:
+ *
+ *  - **`TRUST_PROXY`** — the app trusted `X-Forwarded-For` from anyone, so a
+ *    client could name its own address: a fresh rate-limit bucket per request
+ *    and a forged IP in the audit log. Now false unless configured, and a
+ *    value that would be silently ignored (a hop count) fails boot instead.
+ *  - **`JWT_SECRET` length** — production refuses a key shorter than 32 bytes.
+ *    Non-production is untouched, because CI runs on `ci-test-secret`.
+ *  - **`PUBLIC_LEAD_ORG_ID`** — production must name its own organization;
+ *    the demo org default is for development and test only.
+ *
+ *  The last describe drives a real request through `buildApp` to prove the
+ *  setting reaches `request.ip`, which is what the rate limiter keys on.
+ */
+import { afterEach, describe, expect, it } from 'vitest'
+import type { FastifyInstance } from 'fastify'
+import { buildApp } from '../src/app'
+import type { Database } from '../src/db/client'
+import { loadEnv } from '../src/env'
+
+const DEMO_ORG = '01JAAAAAAAAAAAAAAAAAAAAAA1'
+const REAL_ORG = '01JZZZZZZZZZZZZZZZZZZZZZZ9'
+
+const base = {
+  DATABASE_URL: 'postgresql://example.invalid/salis',
+  JWT_SECRET: 'unit-test-secret',
+}
+
+/** A production environment that passes every check, for each test to break
+ *  one thing in. */
+const production = {
+  ...base,
+  NODE_ENV: 'production',
+  JWT_SECRET: 'p'.repeat(32),
+  PUBLIC_LEAD_ORG_ID: REAL_ORG,
+}
+
+describe('JWT_SECRET strength in production', () => {
+  it('refuses a secret shorter than 32 bytes', () => {
+    expect(() => loadEnv({ ...production, JWT_SECRET: 'x'.repeat(31) })).toThrow(/at least 32 bytes/)
+  })
+
+  it('accepts exactly 32 bytes', () => {
+    expect(loadEnv({ ...production, JWT_SECRET: 'x'.repeat(32) }).JWT_SECRET).toHaveLength(32)
+  })
+
+  it('counts bytes, not characters', () => {
+    // 16 two-byte characters: 16 characters, 32 bytes.
+    expect(() => loadEnv({ ...production, JWT_SECRET: 'é'.repeat(16) })).not.toThrow()
+    // 15 of them is 30 bytes.
+    expect(() => loadEnv({ ...production, JWT_SECRET: 'é'.repeat(15) })).toThrow(/at least 32 bytes/)
+  })
+
+  it('still reports a missing secret as missing, before its length', () => {
+    expect(() => loadEnv({ ...production, JWT_SECRET: undefined })).toThrow(/JWT_SECRET is required/)
+  })
+
+  it('leaves development and test alone, so CI’s short secret still boots', () => {
+    expect(() => loadEnv({ ...base, NODE_ENV: 'development', JWT_SECRET: 'ci-test-secret' })).not.toThrow()
+    expect(() => loadEnv({ ...base, NODE_ENV: 'test', JWT_SECRET: 'ci-test-secret' })).not.toThrow()
+  })
+})
+
+describe('PUBLIC_LEAD_ORG_ID in production', () => {
+  it('is required: production refuses to boot without it', () => {
+    expect(() => loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: undefined })).toThrow(
+      /PUBLIC_LEAD_ORG_ID is required/,
+    )
+    // `PUBLIC_LEAD_ORG_ID=` in a .env file arrives as the empty string.
+    expect(() => loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: '' })).toThrow(/PUBLIC_LEAD_ORG_ID is required/)
+  })
+
+  it('refuses the demo organization', () => {
+    expect(() => loadEnv({ ...production, PUBLIC_LEAD_ORG_ID: DEMO_ORG })).toThrow(/demo/)
+  })
+
+  it('accepts a real organization id', () => {
+    expect(loadEnv(production).PUBLIC_LEAD_ORG_ID).toBe(REAL_ORG)
+  })
+
+  it('defaults to the demo organization outside production, unset or empty', () => {
+    expect(loadEnv({ ...base, NODE_ENV: 'development' }).PUBLIC_LEAD_ORG_ID).toBe(DEMO_ORG)
+    expect(loadEnv({ ...base, NODE_ENV: 'test', PUBLIC_LEAD_ORG_ID: '' }).PUBLIC_LEAD_ORG_ID).toBe(DEMO_ORG)
+  })
+
+  it('refuses a value that is not an organization id, in any environment', () => {
+    expect(() => loadEnv({ ...base, PUBLIC_LEAD_ORG_ID: 'short' })).toThrow(/PUBLIC_LEAD_ORG_ID/)
+  })
+})
+
+describe('TRUST_PROXY parsing', () => {
+  const parse = (value: string | undefined) => loadEnv({ ...base, TRUST_PROXY: value }).TRUST_PROXY
+
+  it('is false when unset, empty, "false" or "0" — in every environment', () => {
+    expect(parse(undefined)).toBe(false)
+    expect(parse('')).toBe(false)
+    expect(parse('false')).toBe(false)
+    expect(parse('0')).toBe(false)
+    expect(loadEnv(production).TRUST_PROXY).toBe(false)
+  })
+
+  it('accepts "true"', () => {
+    expect(parse('true')).toBe(true)
+  })
+
+  it('accepts a comma-separated list of addresses, CIDRs and presets', () => {
+    expect(parse('10.0.0.1, 192.168.0.0/16')).toEqual(['10.0.0.1', '192.168.0.0/16'])
+    expect(parse('::1')).toEqual(['::1'])
+    expect(parse('fd00::/8')).toEqual(['fd00::/8'])
+    expect(parse('loopback')).toEqual(['loopback'])
+  })
+
+  it('refuses anything else by name, rather than trusting the wrong peer', () => {
+    expect(() => parse('banana')).toThrow(/TRUST_PROXY/)
+    expect(() => parse('10.0.0.0/33')).toThrow(/TRUST_PROXY/)
+    expect(() => parse('::1/129')).toThrow(/TRUST_PROXY/)
+    expect(() => parse('10.0.0.1,')).not.toThrow()
+    expect(() => parse(',')).toThrow(/TRUST_PROXY/)
+  })
+
+  it('refuses a hop count: Fastify would ignore it and trust nothing, silently', () => {
+    expect(() => parse('1')).toThrow(/hop count is not supported/)
+    expect(() => parse('2')).toThrow(/TRUST_PROXY/)
+  })
+})
+
+describe('TRUST_PROXY reaches request.ip', () => {
+  let app: FastifyInstance | undefined
+
+  afterEach(async () => {
+    await app?.close()
+    app = undefined
+  })
+
+  /** The address the app attributed an unauthenticated request to. Read in an
+   *  `onResponse` hook because every non-public route answers 401 first, and
+   *  the 401 is itself the interesting case: it is exactly the request an
+   *  attacker rotating `X-Forwarded-For` would be sending. */
+  async function ipSeen(trustProxy: string | undefined): Promise<string> {
+    app = await buildApp({ db: {} as Database, env: loadEnv({ ...base, TRUST_PROXY: trustProxy }) })
+    let seen: string | undefined
+    app.addHook('onResponse', async (request) => {
+      seen = request.ip
+    })
+    await app.ready()
+    const response = await app.inject({
+      method: 'GET',
+      url: '/api/v1/auth/me',
+      headers: { 'x-forwarded-for': '203.0.113.7' },
+    })
+    expect(response.statusCode, response.body).toBe(401)
+    expect(seen).toBeDefined()
+    return seen as string
+  }
+
+  it('ignores a spoofed X-Forwarded-For by default', async () => {
+    expect(await ipSeen(undefined)).toBe('127.0.0.1')
+  })
+
+  it('honours it from a configured proxy address', async () => {
+    expect(await ipSeen('127.0.0.1')).toBe('203.0.113.7')
+  })
+
+  it('ignores it from a peer that is not the configured proxy', async () => {
+    expect(await ipSeen('10.0.0.1')).toBe('127.0.0.1')
+  })
+})

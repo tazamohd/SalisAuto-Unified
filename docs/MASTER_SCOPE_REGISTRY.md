@@ -17,15 +17,15 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
-| no backend | 115 |
-| data backed | 194 |
+| no backend | 100 |
+| data backed | 209 |
 | e2e covered | 435 |
 | content asserted | 435 |
 | rendered without assertion | 0 |
-| has loading state | 204 |
-| has error state | 198 |
-| has empty state | 285 |
-| has success state | 50 |
+| has loading state | 219 |
+| has error state | 213 |
+| has empty state | 288 |
+| has success state | 54 |
 | axe swept | 435 |
 | success state owed | 0 |
 | tablet verified | 435 |
@@ -36,10 +36,10 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 39 |
-| crud read | 172 |
-| crud update | 39 |
-| crud delete | 32 |
+| crud create | 42 |
+| crud read | 183 |
+| crud update | 43 |
+| crud delete | 33 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
 | production ready | 24 |
@@ -91,25 +91,26 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | callcenter | 3 | 3 |
 | crm | 26 | 26 |
 | customers | 4 | 4 |
-| dashboard | 14 | 14 |
+| dashboard | 15 | 15 |
 | estimates | 8 | 8 |
 | execreports | 10 | 10 |
-| hr | 15 | 15 |
+| hr | 14 | 14 |
 | insurance | 1 | 1 |
 | inventory | 15 | 15 |
-| invoices | 6 | 6 |
+| invoices | 7 | 7 |
 | jobcards | 28 | 28 |
 | kiosk | 1 | 1 |
 | network | 12 | 12 |
-| payments | 4 | 4 |
+| payments | 3 | 3 |
 | portalcustomer | 28 | 28 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 3 | 3 |
-| portaltech | 13 | 13 |
+| portaltech | 10 | 10 |
 | procurement | 14 | 14 |
 | reports | 6 | 6 |
 | settings | 16 | 16 |
 | superadmin | 3 | 3 |
 | technicians | 6 | 6 |
+| timeclock | 3 | 3 |
 | ungated | 98 | 98 |
 | vehicles | 19 | 19 |

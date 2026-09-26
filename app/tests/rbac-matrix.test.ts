@@ -32,6 +32,12 @@ const ALL_MODULES = [
   'approvals', 'kiosk', 'execreports', 'portaltech', 'portalcustomer',
   'portalsupplier', 'portalprocure', 'insurance', 'ai', 'aiadmin', 'admin',
   'departments', 'settings', 'superadmin', 'audit', 'network',
+  /* ── BLK-013 pack T: time & attendance ── */
+  'timeclock',
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U ── */
+  'performance',
+  /* ── end pack U ── */
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -45,8 +51,10 @@ describe('RBAC data integrity', () => {
     expect(ROLES).toHaveLength(15)
   })
 
-  it('defines exactly 32 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(32)
+  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance`. MERGE
+   * HOTSPOT: a parallel pack adding its own module adds its own one here too. */
+  it('defines exactly 34 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(34)
   })
 
   it('ROLES ids match the expected list', () => {

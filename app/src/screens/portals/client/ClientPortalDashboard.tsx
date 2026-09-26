@@ -33,31 +33,40 @@ export function ClientPortalDashboard() {
     (row) => (row.balanceHalalas ?? 0) > 0
   )
 
-  const loading = vehicles.isLoading || appointments.isLoading || invoices.isLoading
-  /* A failed read is not a count of zero — "0 open invoices" after a failure
-   * would be a false all-clear. Its tile shows "—" and a retry re-runs just
-   * the reads that failed. */
-  const shown = (read: { isError: boolean }, count: number) => (loading ? '…' : read.isError ? '—' : String(count))
-  const failedReads = [vehicles, appointments, invoices].filter((read) => read.isError)
+  /* A failed read shows "—", never a 0 — "you have no open invoices" is a
+   * statement a customer acts on — and the page says so with a retry
+   * (BLK-013 pack U). */
+  const failed = [vehicles, appointments, invoices].filter((read) => read.isError)
+  const figure = (read: { isLoading: boolean; isError: boolean }, value: number) =>
+    read.isLoading ? '…' : read.isError ? '—' : String(value)
 
   const kpis = [
-    { label: t('My Vehicles'), value: shown(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Appointments'), value: shown(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
-    { label: t('Open Invoices'), value: shown(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('My Vehicles'), value: figure(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Appointments'), value: figure(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Open Invoices'), value: figure(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="LayoutDashboard" title={t('My Dashboard')} subtitle={`${t('Welcome back')}, ${userName}`} />
 
+      {failed.length > 0 ? (
+        <Card className="p-4">
+          <ErrorState
+            title={t('Your account summary could not be loaded')}
+            description={failed[0]?.error?.message}
+            onRetry={() => {
+              for (const read of failed) void read.refetch()
+            }}
+          />
+        </Card>
+      ) : null}
+
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         {kpis.map((k) => (
           <KpiCard key={k.label} {...k} />
         ))}
       </div>
-      {failedReads.length > 0 ? (
-        <ErrorState onRetry={() => failedReads.forEach((read) => void read.refetch())} />
-      ) : null}
 
       <Card className="p-4">
         <EmptyState

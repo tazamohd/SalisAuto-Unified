@@ -219,9 +219,11 @@ export function CustomerPortalBooking() {
               onRetry={() => void vehicles.refetch()}
             />
           ) : vehicleRows.length === 0 ? (
-            <p className="text-xs text-muted">
-              {t('No vehicles on file — the front desk can register one for you.')}
-            </p>
+            <EmptyState
+              icon="Car"
+              title={t('No vehicles on file')}
+              description={t('No vehicles on file — the front desk can register one for you.')}
+            />
           ) : (
             <div role="radiogroup" aria-label={t('Select Vehicle')} className="flex flex-col gap-2">
               {vehicleRows.map((vehicle, index) => {
@@ -277,12 +279,12 @@ export function CustomerPortalBooking() {
               onRetry={() => void services.refetch()}
             />
           ) : serviceRows.length === 0 ? (
-            /* An empty radiogroup would leave the booking unfinishable with no
-             * reason given; say why there is nothing to pick. */
+            /* No bookable service: say so, rather than an empty row of
+             * choices that looks like it failed to render (BLK-013 pack U). */
             <EmptyState
               icon="Wrench"
-              title={t('No services listed')}
-              description={t('The workshop has not published any bookable services yet.')}
+              title={t('No services to book')}
+              description={t('The workshop has not listed any bookable services yet. Call the front desk to book.')}
             />
           ) : (
             <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-wrap gap-2">

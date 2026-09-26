@@ -6,6 +6,20 @@ import { useSession } from '@/providers/SessionProvider'
 import { ROLES, destinationFor } from '@/data/rbac'
 import type { Role, RoleId } from '@/data/types'
 
+/** The roles the switcher offers. Mirrors the server's
+ *  `SWITCHABLE_TARGET_ROLES` (server/src/auth/service.ts) and is derived the
+ *  same way — from the role metadata, not listed by hand: every role whose data
+ *  scope is not `platform`, plus the explicit `superadmin` exclusion the server
+ *  keeps as a second, independent reason. A `platform` scope is the branch
+ *  every row-level policy bypasses on, so the server refuses those targets with
+ *  a 403; offering them here only showed the tester a door that is locked. The
+ *  server remains the authority — this is a display filter. `test` stays in,
+ *  because acting as `test` is the way back. Not exported: the test reads the
+ *  rendered options instead, and a component file keeps to components. */
+const SWITCHABLE_ROLES: readonly Role[] = (ROLES as readonly Role[]).filter(
+  (r) => r.id !== 'superadmin' && r.scope !== 'platform',
+)
+
 /** The role switcher, for the one account that has it.
  *
  *  It renders nothing at all for every other session — the check is
@@ -30,6 +44,8 @@ export function TestRoleBar() {
 
   if (!canSwitchRole) return null
 
+  /* The full list, not the switchable one: a stale acting role (one the
+   * server would no longer accept as a target) still gets its label. */
   const current = (ROLES as readonly Role[]).find((r) => r.id === role)
 
   async function pick(next: RoleId) {
@@ -56,7 +72,7 @@ export function TestRoleBar() {
           aria-label={t('Act as role')}
           className="max-h-[calc(var(--vh-full)*0.6)] w-[240px] overflow-y-auto rounded-lg border border-border bg-card p-1.5 shadow-lg"
         >
-          {(ROLES as readonly Role[]).map((option) => (
+          {SWITCHABLE_ROLES.map((option) => (
             <button
               key={option.id}
               type="button"

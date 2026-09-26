@@ -39,10 +39,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/AdvancedSettings.dc.html",
     "designMobileSource": "project/AdvancedSettings.Mobile.dc.html",
@@ -475,10 +473,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/CallCenter.dc.html",
     "designMobileSource": null,
@@ -496,10 +492,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "portals",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/CallCenter.Logs.dc.html",
     "designMobileSource": null,
@@ -2024,10 +2018,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Organizations.dc.html",
     "designMobileSource": "project/Organizations.Mobile.dc.html",
@@ -3439,10 +3431,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Settings.dc.html",
     "designMobileSource": "project/Settings.Mobile.dc.html",
@@ -3582,10 +3572,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "admin",
     "owner": "—",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/SuperAdmin.dc.html",
     "designMobileSource": null,
@@ -5559,15 +5547,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/refund-management",
     "surface": "app",
     "shell": "AppShell",
-    "module": "payments",
+    "module": "invoices",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6239,15 +6225,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-time-clock",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portaltech",
+    "module": "timeclock",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6307,10 +6291,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6323,15 +6305,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-portal-attendance",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portaltech",
+    "module": "timeclock",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6500,15 +6480,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/technician-app-clock",
     "surface": "app",
     "shell": "AppShell",
-    "module": "portaltech",
+    "module": "timeclock",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -6545,10 +6523,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7061,10 +7037,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7077,15 +7051,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/staff-performance-review",
     "surface": "app",
     "shell": "AppShell",
-    "module": "hr",
+    "module": "dashboard",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "TESTED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7333,10 +7305,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

@@ -96,9 +96,15 @@ export function WorkshopDelivery() {
   const vat = invoice?.taxHalalas != null ? invoice.taxHalalas / 100 : 0
   const grandTotal = invoice?.totalHalalas != null ? invoice.totalHalalas / 100 : invoice ? parseSar(invoice.amount) : 0
   const invoiceLoading = invoices.isLoading || (Boolean(invoice) && lines.isLoading)
-  /* A failed read is not "no invoice" and not a zero total — both would be
-   * false on the document the customer is handed. */
+  /* A failed read of the invoice or its lines is not "no invoice yet" — and a
+   * summary over lines that did not load would total to nothing (BLK-013 pack
+   * U). Each read retries only itself. */
   const invoiceFailed = invoices.isError || (Boolean(invoice) && lines.isError)
+  const invoiceError = invoices.error ?? lines.error
+  const retryInvoice = () => {
+    if (invoices.isError) void invoices.refetch()
+    if (lines.isError) void lines.refetch()
+  }
 
   const done = countChecked(DELIVERY_CHECKS, checked)
   const complete = done === DELIVERY_CHECKS.length
@@ -190,7 +196,11 @@ export function WorkshopDelivery() {
             {signoffs.isLoading ? (
               <Loading label={t('Loading signature...')} />
             ) : signoffs.isError ? (
-              <ErrorState onRetry={() => void signoffs.refetch()} />
+              <ErrorState
+                title={t('The signature could not be loaded')}
+                description={signoffs.error?.message}
+                onRetry={() => void signoffs.refetch()}
+              />
             ) : !signoff ? (
               <EmptyState
                 icon="PenTool"
@@ -231,10 +241,9 @@ export function WorkshopDelivery() {
               <Loading label={t('Loading invoice...')} />
             ) : invoiceFailed ? (
               <ErrorState
-                onRetry={() => {
-                  if (invoices.isError) void invoices.refetch()
-                  if (lines.isError) void lines.refetch()
-                }}
+                title={t('The invoice could not be loaded')}
+                description={invoiceError?.message}
+                onRetry={retryInvoice}
               />
             ) : !invoice ? (
               <EmptyState

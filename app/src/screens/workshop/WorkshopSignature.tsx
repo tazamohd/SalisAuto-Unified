@@ -164,31 +164,35 @@ export function WorkshopSignature() {
           <ReadField
             label={t('Total Amount')}
             value={
-              invoices.isLoading ? (
-                <Loading label={t('Loading invoice...')} inline />
-              ) : invoices.isError ? (
-                '—'
-              ) : totalSar != null ? (
-                formatSar(totalSar)
-              ) : (
-                t('No invoice yet')
-              )
+              invoices.isLoading
+                ? t('Loading...')
+                : invoices.isError
+                  ? '—'
+                  : totalSar != null
+                    ? formatSar(totalSar)
+                    : t('No invoice yet')
             }
             code emphasis
           />
           <ReadField label={t('Date & Time')} value={signedAt} />
         </FieldGrid>
-        {invoices.isError ? (
-          <ErrorState onRetry={() => void invoices.refetch()} />
-        ) : stage.job && !invoices.isLoading && !invoice ? (
-          /* The read answered: no invoice is raised against this job card.
-           * The consent line below mentions a total, so say plainly that
-           * there is none to accept yet rather than let "No invoice yet" in
-           * one cell carry it. Signing is still possible. */
+        {/* The invoice read's own states (BLK-013 pack U). A failed read used
+          * to print "No invoice yet" — a claim about the job the screen could
+          * not make — and a job with no invoice now says what that means for
+          * the signature. */}
+        {invoices.isLoading ? (
+          <Loading inline label="Loading invoice..." className="mt-3" />
+        ) : invoices.isError ? (
+          <ErrorState
+            title={t('The invoice could not be loaded')}
+            description={invoices.error?.message}
+            onRetry={() => void invoices.refetch()}
+          />
+        ) : !invoice && stage.job ? (
           <EmptyState
-            icon="Receipt"
-            title="No invoice raised for this job yet"
-            description="The customer would be signing without a total. Raise the invoice first if they should accept an amount."
+            icon="ReceiptText"
+            title={t('No invoice raised for this job yet')}
+            description={t('The customer can still sign for the work; the total appears here once an invoice is raised.')}
           />
         ) : null}
       </Panel>

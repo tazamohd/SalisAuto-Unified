@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { EmptyState, ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -261,10 +261,15 @@ export function UsersTeams() {
             />
           </div>
 
+          {/* A failed read is an error with a retry, not an empty directory
+            * (BLK-013 pack U); the first read shows a loading state rather
+            * than an empty table. */}
           {loadError ? (
             <div className="p-4 sm:p-6">
               <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reloadStaff} />
             </div>
+          ) : loadingUsers && !liveUsers ? (
+            <Loading label="Loading staff..." />
           ) : (
             <DataTable
               caption="Users list"

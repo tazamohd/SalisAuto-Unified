@@ -12,7 +12,7 @@ import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
 
@@ -35,15 +35,21 @@ export function WorkshopCheckIn() {
   const { fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const stage = useJobStage()
-  const customers = useCollection('customers')
-  const vehicles = useCollection('vehicles')
+  /* The job names its customer and vehicle rather than linking them, so both
+   * are searched on the server by the customer's name, at the page-size
+   * ceiling, once the job is known — and matched exactly below. Not page 1 of
+   * each list, where a customer past row 25 simply was not (DEF-002). */
+  const byCustomer = { q: stage.job?.cust ?? '', pageSize: MAX_PAGE_SIZE }
+  const ready = { enabled: Boolean(stage.job?.cust) }
+  const customers = useCollection('customers', byCustomer, ready)
+  const vehicles = useCollection('vehicles', byCustomer, ready)
 
   const [odometer, setOdometer] = useState('')
   const [fuel, setFuel] = useState<string>('1/2')
   const [issues, setIssues] = useState('')
   const [belongings, setBelongings] = useState<readonly string[]>([])
 
-  const isLoading = customers.isLoading || vehicles.isLoading
+  const isLoading = stage.loading || customers.isLoading || vehicles.isLoading
   const loadError = customers.error || vehicles.error
   const refetch = () => { void customers.refetch(); void vehicles.refetch() }
   if (isLoading) return <Loading label="Loading check-in..." />
@@ -53,12 +59,6 @@ export function WorkshopCheckIn() {
   const job = stage.job
   const customer = (customers.data ?? []).find((row) => row.name === job?.cust)
   const vehicle = (vehicles.data ?? []).find((row) => row.make === job?.veh && row.owner === job?.cust)
-  /* The job card names its customer and vehicle as text; the registers are
-   * where contact details, plate and VIN live. When a register holds no row
-   * for them, every field below would read "—" with no reason given — say
-   * which record is missing instead. Check-in itself does not need either. */
-  const customerMissing = Boolean(job) && !customer
-  const vehicleMissing = Boolean(job) && !vehicle
 
   async function complete() {
     const noted = [
@@ -107,11 +107,14 @@ export function WorkshopCheckIn() {
               />
               <ReadField label={t('Total Visits')} value={customer?.vehicles ?? '—'} />
             </FieldGrid>
-            {customerMissing ? (
+            {/* The job names its customer rather than linking one, so a name
+              * with no exact match on file is a real case — said here rather
+              * than left as a row of dashes (BLK-013 pack U). */}
+            {job && !customer ? (
               <EmptyState
                 icon="UserSearch"
-                title="Customer not in the register"
-                description="No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead."
+                title={t('Customer not in the register')}
+                description={t('No customer record matches this job card, so contact details cannot be shown. Check-in can still go ahead.')}
               />
             ) : null}
           </Panel>
@@ -127,11 +130,11 @@ export function WorkshopCheckIn() {
                 code
               />
             </FieldGrid>
-            {vehicleMissing ? (
+            {job && !vehicle ? (
               <EmptyState
                 icon="Car"
-                title="Vehicle not in the register"
-                description="No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead."
+                title={t('Vehicle not in the register')}
+                description={t('No vehicle record matches this job card, so plate, status and VIN cannot be shown. Check-in can still go ahead.')}
               />
             ) : null}
           </Panel>

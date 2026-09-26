@@ -74,4 +74,18 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   diagParts: 'diagnostics/parts',
   diagLabour: 'diagnostics/labour',
   diagCopies: 'diagnostics/copies',
+  /* ── BLK-013 pack R: call center ── */
+  callLogs: 'call-logs',
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBills: 'accounting/supplier-bills',
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntries: 'time-clock/entries',
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  staffSchedules: 'staff-schedules',
+  performanceCriteria: 'performance/criteria',
+  performanceReviews: 'performance-reviews',
+  /* ── end pack U ── */
 }

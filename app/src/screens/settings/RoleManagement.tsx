@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { ErrorState, Loading } from '@/components/ui/States'
 import { isLive } from '@/data/repository'
 import { ROLES, PERMS } from '@/data/rbac'
 import { SCOPE_LABELS } from '@/screens/admin/RolesPermissions'
@@ -97,14 +97,12 @@ export function RoleManagement() {
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Shield" title={t('Role Management')} subtitle={t('Roles and permission configuration')} />
 
-      {/* Only the per-role user counts come from the server; the roles
-        * themselves are the static matrix, so the table stays below. */}
+      {/* The staff read behind the Users column has its own states (BLK-013
+        * pack U): the roles themselves come from the matrix and always render;
+        * only the counts wait, fail or retry. */}
       {loadError ? (
         <ErrorState title={t('Could not load staff')} description={t(loadError)} onRetry={reload} />
       ) : loading ? (
-        /* The "…" in each Users cell is what is pending; this says so once,
-         * as a live region, rather than leaving a column of ellipses to
-         * explain itself. */
         <Loading inline label="Loading staff counts..." />
       ) : null}
 
@@ -113,7 +111,7 @@ export function RoleManagement() {
         columns={columns}
         rows={ROLE_ROWS}
         rowKey={(role) => role.id}
-        empty={t('No roles found')}
+        empty={<EmptyState icon="Shield" title={t('No roles found')} description={t('The permission matrix defines no roles.')} />}
         mobileCard={(role) => (
           <>
             <MobileCardHeader

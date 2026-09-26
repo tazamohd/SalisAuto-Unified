@@ -75,11 +75,11 @@ export function TechnicianAppLookup() {
         rows={results}
         rowKey={(p) => p.sku}
         empty={
-          q ? (
-            <EmptyState icon="SearchX" title={t('No parts match this search')} description={t('Try a different search term.')} />
-          ) : (
-            <EmptyState icon="Package" title={t('No parts in inventory')} description={t('Add parts to start tracking stock.')} />
-          )
+          <EmptyState
+            icon="SearchX"
+            title={t(q ? 'No parts match this search' : 'No parts on file')}
+            description={t(q ? 'Check the part number, or search by name.' : 'Parts appear here once they are added to inventory.')}
+          />
         }
         mobileCard={(p) => (
           <>

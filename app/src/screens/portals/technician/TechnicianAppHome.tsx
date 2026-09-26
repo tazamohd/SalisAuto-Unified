@@ -36,20 +36,30 @@ export function TechnicianAppHome() {
   const schedule = ((appointments.data ?? []) as readonly AppointmentRow[]).filter(
     (row) => !row.scheduledDate || row.scheduledDate === today
   )
-  const loading = jobs.isLoading || appointments.isLoading
-  /* A failed read is not a count of zero: its tile shows "—" and a retry
-   * re-runs just the reads that failed. */
-  const shown = (read: { isError: boolean }, count: number) => (loading ? '…' : read.isError ? '—' : String(count))
-  const failedReads = [jobs, appointments].filter((read) => read.isError)
-  const loadError = failedReads.length > 0 ? (
-    <ErrorState onRetry={() => failedReads.forEach((read) => void read.refetch())} />
-  ) : null
+  /* A failed read shows "—", never a 0 the technician would plan their day
+   * around, and the page says so with a retry (BLK-013 pack U). */
+  const failed = [jobs, appointments].filter((read) => read.isError)
+  const figure = (read: { isLoading: boolean; isError: boolean }, value: number) =>
+    read.isLoading ? '…' : read.isError ? '—' : String(value)
 
   const kpis = [
-    { label: t('Jobs Today'), value: shown(appointments, schedule.length), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Completed'), value: shown(jobs, rows.filter(isDone).length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Jobs Today'), value: figure(appointments, schedule.length), icon: 'Clipboard', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Completed'), value: figure(jobs, rows.filter(isDone).length), icon: 'CheckCircle', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
     { label: t('Hours Logged'), value: t('Not connected'), icon: 'Clock', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
   ]
+
+  const loadError =
+    failed.length > 0 ? (
+      <Card className="rounded-2xl p-4 shadow-sm">
+        <ErrorState
+          title={t('Your figures could not be loaded')}
+          description={failed[0]?.error?.message}
+          onRetry={() => {
+            for (const read of failed) void read.refetch()
+          }}
+        />
+      </Card>
+    ) : null
 
   const notifications = (
     <Card className="rounded-2xl p-6 shadow-sm">
@@ -66,6 +76,7 @@ export function TechnicianAppHome() {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome')}, ${userName}`} />
+        {loadError}
         <div className="grid grid-cols-3 gap-3">
           {kpis.map((k) => (
             <Card key={k.label} className="rounded-xl p-3 shadow-sm">
@@ -77,7 +88,6 @@ export function TechnicianAppHome() {
             </Card>
           ))}
         </div>
-        {loadError}
         {notifications}
       </div>
     )
@@ -86,6 +96,7 @@ export function TechnicianAppHome() {
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
       <PageHeader icon="Home" title={t('Home')} subtitle={`${t('Welcome back')}, ${userName}`} />
+      {loadError}
 
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         {kpis.map((k) => (
@@ -98,7 +109,6 @@ export function TechnicianAppHome() {
           </Card>
         ))}
       </div>
-      {loadError}
 
       {notifications}
     </div>

@@ -8,13 +8,13 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-013 | HIGH | 115 rendered capabilities have no backend collection yet | 05 | W3 |
+| BLK-013 | HIGH | 100 rendered capabilities have no backend collection yet | 05 | W3 |
 
 ## Flags across the inventory
 
 | Flag | Count | Meaning |
 |---|---|---|
-| NO_BACKEND | 115 | shows the honest gap state: no collection exists yet for it to read |
+| NO_BACKEND | 100 | shows the honest gap state: no collection exists yet for it to read |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |

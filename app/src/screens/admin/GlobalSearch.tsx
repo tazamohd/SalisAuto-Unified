@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -59,11 +59,17 @@ export function GlobalSearch() {
   const parts = useCollection('parts', searching ? { q } : undefined)
 
   const loading = searching && (customers.isLoading || vehicles.isLoading || jobs.isLoading || invoices.isLoading || parts.isLoading)
-  // One failed entity means the result list is incomplete, and "No results"
-  // over a partial search would be a false negative — so any failure is shown
-  // as the error, and retry re-runs only the lookups that failed.
-  const failedLookups = [customers, vehicles, jobs, invoices, parts].filter((c) => c.isError)
-  const failed = searching && failedLookups.length > 0
+  /* A source that failed is not a source with no matches (BLK-013 pack U):
+   * the five reads used to drop their errors, so an outage read as "No results
+   * found". A `forbidden` answer is left out on purpose — a role without a
+   * collection's grant (a technician has no `invoices`) is told nothing it may
+   * not see, and that is a permission fact, not a failure to retry. What did
+   * load still shows beneath the error. */
+  const sources = [customers, vehicles, jobs, invoices, parts]
+  const failed = searching ? sources.filter((s) => s.isError && s.error?.code !== 'forbidden') : []
+  const retryFailed = () => {
+    for (const s of failed) void s.refetch()
+  }
 
   const results = useMemo<SearchResult[]>(() => {
     if (!searching) return []
@@ -131,6 +137,13 @@ export function GlobalSearch() {
         </ChipGroup>
 
         <div className="max-h-[480px] overflow-y-auto">
+          {failed.length > 0 ? (
+            <ErrorState
+              title={t('Some sources could not be searched')}
+              description={failed[0]?.error?.message}
+              onRetry={retryFailed}
+            />
+          ) : null}
           {!searching ? (
             <div className="px-5 py-10 text-center">
               <Icon name="Search" size={32} className="mx-auto mb-2 text-muted" />
@@ -140,8 +153,6 @@ export function GlobalSearch() {
             <div className="px-5 py-10">
               <Loading label={t('Searching...')} inline />
             </div>
-          ) : failed ? (
-            <ErrorState onRetry={() => failedLookups.forEach((c) => void c.refetch())} />
           ) : grouped.length > 0 ? (
             isMobile ? (
               <div className="divide-y divide-border">
@@ -204,11 +215,16 @@ export function GlobalSearch() {
                 </div>
               ))
             )
+          ) : failed.length > 0 ? (
+            /* No match among the sources that answered is not "No results" while
+             * another source failed: the banner above says which, and retry. */
+            null
           ) : (
-            <div className="px-5 py-10 text-center">
-              <Icon name="SearchX" size={32} className="mx-auto mb-2 text-muted" />
-              <p className="m-0 text-sm text-muted">{t('No results found')}</p>
-            </div>
+            <EmptyState
+              icon="SearchX"
+              title={t('No results found')}
+              description={t('Nothing matches that search. Check the spelling, or try a plate, a phone number or an invoice number.')}
+            />
           )}
         </div>
       </Card>

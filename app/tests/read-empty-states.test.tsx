@@ -154,7 +154,7 @@ describe('InvoiceCreate', () => {
   it('says the customer register is empty, and the form stays usable', async () => {
     const { InvoiceCreate } = await import('@/screens/finance/InvoiceCreate')
     renderWithProviders(<InvoiceCreate />, { role: 'owner' })
-    expect(await screen.findByText('No customers in the register yet')).toBeInTheDocument()
+    expect(await screen.findByText('No customers yet')).toBeInTheDocument()
     expect(screen.getByText(/This invoice will save without a customer link/)).toBeInTheDocument()
     expect(screen.getByLabelText(/Customer/)).not.toBeDisabled()
   })

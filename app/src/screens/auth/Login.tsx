@@ -30,7 +30,13 @@ import { useIsMobile } from '@/lib/useMediaQuery'
  *
  *  The demo password is a fixture, not a credential: no server accepts it, and
  *  the seed deliberately ships no password hashes at all. It is defined once in
- *  `packages/contract/src/demo.ts` (imported here via the `@contract` alias) so the seeder, the docs and this screen agree. */
+ *  `packages/contract/src/demo.ts` (imported here via the `@contract` alias) so the seeder, the docs and this screen agree.
+ *
+ *  Against a live API the shared demo password is never rendered and never
+ *  pre-filled (S0-T11): the panel that shows it and the cards that fill it
+ *  exist only in demo mode. The constant still ships in the bundle as a public
+ *  fixture, not a credential — `server/scripts/set-demo-passwords.ts` refuses
+ *  to run against production. */
 
 export function Login() {
   const { t, rtl } = usePreferences()
@@ -47,6 +53,9 @@ export function Login() {
   const [busy, setBusy] = useState(false)
 
   function fillFrom(role: Role) {
+    /* Role cards are never rendered live; this guard keeps the shared demo
+     * password out of a real sign-in form even if a future edit renders them. */
+    if (live) return
     setEmail(role.demo.email)
     setPassword(DEMO_PASSWORD)
     setPicked(role.id as RoleId)

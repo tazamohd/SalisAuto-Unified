@@ -72,12 +72,7 @@ export function DashboardWidgets() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
-  const prefsQuery = useCollection('dashboardWidgets')
-  const { data: prefs = [], isLoading } = prefsQuery
-  /* A failed read is not "no customizations": falling back to the catalog
-   * defaults would show — and let the user toggle against — settings that are
-   * not this org's. So a failure replaces the list with a retry. */
-  const loadFailed = prefsQuery.isError
+  const { data: prefs = [], isLoading, isError, error, refetch } = useCollection('dashboardWidgets')
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   const canWriteLive = dashboardWidgetsApi !== null
@@ -101,7 +96,7 @@ export function DashboardWidgets() {
    * once above the list, which stays fully usable — the first toggle is what
    * creates a row. */
   const noCustomizations =
-    !isLoading && !loadFailed && prefs.length === 0 ? (
+    !isLoading && !isError && prefs.length === 0 ? (
       <EmptyState
         icon="LayoutGrid"
         title="No widget changes saved yet"
@@ -126,6 +121,28 @@ export function DashboardWidgets() {
     }
   }
 
+  /* The preference read's own states (BLK-013 pack U). A failed read renders
+   * no widget list at all: the catalog defaults shown in its place would be a
+   * claim about this organisation's layout the screen could not make. The
+   * catalog always has entries, so "empty" is the real case of every widget
+   * turned off — the dashboard then shows none of them. */
+  const status = isLoading ? (
+    <Loading label="Loading widget settings..." />
+  ) : isError ? (
+    <ErrorState
+      title={t('Widget settings could not be loaded')}
+      description={error?.message}
+      onRetry={() => void refetch()}
+    />
+  ) : enabledCount === 0 ? (
+    <EmptyState
+      icon="LayoutGrid"
+      title={t('All widgets are hidden')}
+      description={t('The dashboard shows none of these. Turn one on below.')}
+    />
+  ) : null
+  const showWidgets = !isLoading && !isError
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -138,10 +155,9 @@ export function DashboardWidgets() {
           <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
         ) : null}
         {noCustomizations}
-        {isLoading
-          ? <Loading label="Loading widget settings..." />
-          : loadFailed
-          ? <ErrorState onRetry={() => void prefsQuery.refetch()} />
+        {status}
+        {!showWidgets
+          ? null
           : widgets.map((widget) => (
               <MobileCard key={widget.key}>
                 <MobileCardHeader
@@ -182,19 +198,11 @@ export function DashboardWidgets() {
       ) : null}
       {noCustomizations}
 
+      {status}
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        {isLoading
-          ? (
-            <div className="sm:col-span-3">
-              <Loading label="Loading widget settings..." />
-            </div>
-          )
-          : loadFailed
-          ? (
-            <div className="sm:col-span-3">
-              <ErrorState onRetry={() => void prefsQuery.refetch()} />
-            </div>
-          )
+        {!showWidgets
+          ? null
           : widgets.map((widget) => (
               <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>
                 <div className="flex items-start justify-between">

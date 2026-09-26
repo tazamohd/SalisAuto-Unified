@@ -196,6 +196,9 @@ export function FinancialReports() {
       .sort((a, b) => b.value - a.value)
   }, [totals.expenses])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = accounts.length === 0 && invoices.length === 0 && expenses.length === 0
   if (isLoading) return <Loading label={t('Loading reports...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
@@ -203,6 +206,7 @@ export function FinancialReports() {
     return (
       <>
         <MobilePageHeader icon="TrendingUp" title={t('Financial Reports')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={stats} />
         <Section title={t('Profit & Loss')} subtitle={t('Derived from the chart of accounts')}>
           <BarList
@@ -246,6 +250,7 @@ export function FinancialReports() {
         subtitle={t('Balance sheet, P&L, cash flow and trial balance')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow stats={stats} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -398,6 +403,9 @@ export function FinancialStatements() {
     { label: 'Equity', value: totals.equity, strong: true },
   ]
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = accounts.length === 0 && invoices.length === 0 && expenses.length === 0
   if (isLoading) return <Loading label={t('Loading statements...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
 
@@ -405,6 +413,7 @@ export function FinancialStatements() {
     return (
       <>
         <MobilePageHeader icon="FileText" title={t('Financial Statements')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
           <div className="flex flex-col">
             {rows.map((row) => (
@@ -433,6 +442,7 @@ export function FinancialStatements() {
         subtitle={t('IFRS statements for the current period')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <Section title={t('Statement Summary')} subtitle={t('Figures derive from the chart of accounts')}>
         <div className="flex flex-col">
           {rows.map((row) => (
@@ -465,6 +475,9 @@ export function ExecutiveReports() {
   const customers = customersQuery.data ?? []
   const counts = useCountReads([jobsQuery, customersQuery])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = totals.accounts.length === 0 && totals.expenses.length === 0 && jobs.length === 0
   const hidePnl = fieldHidden('Branch P&L')
 
   if (isLoading || counts.isLoading) return <Loading label={t('Loading reports...')} />
@@ -475,6 +488,7 @@ export function ExecutiveReports() {
     return (
       <>
         <MobilePageHeader icon="BarChart3" title={t('Executive Reports')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={[
           { label: 'Revenue', value: hidePnl ? '---' : formatSar(totals.revenue), caption: 'Period to date', highlight: true },
           { label: 'Net Profit', value: hidePnl ? '---' : formatSar(totals.profit), caption: 'Revenue less expenses', tone: 'info' },
@@ -506,6 +520,7 @@ export function ExecutiveReports() {
         subtitle={t('Board and CEO level KPIs')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow
         stats={[
           {
@@ -567,6 +582,9 @@ export function OperationalReports() {
     }))
   }, [jobs])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = jobs.length === 0 && appointments.length === 0
   const techRows = useMemo(
     () => technicians.map((tech) => ({ label: tech.name, value: tech.jobs })),
     [technicians],
@@ -594,6 +612,7 @@ export function OperationalReports() {
     return (
       <>
         <MobilePageHeader icon="ClipboardList" title={t('Operational Reports')} />
+        {nothingRecorded ? <NothingToReport description={t('No job cards or appointments are recorded yet, so every count here is zero.')} /> : null}
         <StatRow
           stats={[
             { label: 'Job Cards', value: jobs.length, caption: 'In this period', highlight: true },
@@ -619,6 +638,7 @@ export function OperationalReports() {
         subtitle={t('Workshop throughput, bookings and technician load')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No job cards or appointments are recorded yet, so every count here is zero.')} /> : null}
       <StatRow
         stats={[
           { label: 'Job Cards', value: jobs.length, caption: 'In this period', highlight: true },
@@ -658,6 +678,9 @@ export function BIDashboard() {
     return [...map.entries()].map(([label, value]) => ({ label, value }))
   }, [jobs])
 
+  /* Nothing recorded at all is said outright rather than left as a page of
+   * zeros that reads like a result (BLK-013 pack U). */
+  const nothingRecorded = totals.accounts.length === 0 && totals.expenses.length === 0 && jobs.length === 0
   if (isLoading || counts.isLoading) return <Loading label={t('Loading dashboard...')} />
   if (isError) return <ErrorState description={error?.message} onRetry={() => void refetch()} />
   if (counts.isError) return <ErrorState description={counts.error?.message} onRetry={counts.retry} />
@@ -674,6 +697,7 @@ export function BIDashboard() {
     return (
       <>
         <MobilePageHeader icon="PieChart" title={t('BI Dashboard')} />
+        {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
         <StatRow stats={[
           { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
           { label: 'Receivable', value: formatSar(totals.receivable), caption: 'Outstanding', tone: 'warning' },
@@ -702,6 +726,7 @@ export function BIDashboard() {
         subtitle={t('Cross-module analytics')}
         actions={<ExportButtons />}
       />
+      {nothingRecorded ? <NothingToReport description={t('No accounts, invoices or expenses are recorded yet, so every figure here is zero.')} /> : null}
       <StatRow
         stats={[
           { label: 'Revenue', value: formatSar(totals.revenue), caption: 'Period to date', highlight: true },
@@ -733,5 +758,17 @@ export function BIDashboard() {
         </Section>
       </div>
     </>
+  )
+}
+
+/** The empty state for a report with nothing recorded behind it (BLK-013 pack
+ *  U). The figures still render — they are real zeros — but a page of zeros
+ *  reads like a result, so this says why they are zero. */
+function NothingToReport({ description }: { description: string }) {
+  const { t } = usePreferences()
+  return (
+    <div className="rounded-xl border border-border bg-card p-4">
+      <EmptyState icon="BarChart3" title={t('Nothing to report on yet')} description={description} />
+    </div>
   )
 }

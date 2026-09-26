@@ -28,32 +28,47 @@ export function UserProfile() {
     ? (branches.data ?? []).find((b) => b._id === user.branchId)?.name
     : undefined
 
-  /* The branch name is the one field read from a collection. While it loads
-   * or after it fails, "—" would read as "no branch", so both say what they
-   * are instead. */
-  const branchPending = Boolean(user?.branchId) && branches.isLoading
-  const branchFailed = Boolean(user?.branchId) && branches.isError
+  /* The branch is the one read on this screen, with states of its own
+   * (BLK-013 pack U): a failed read used to print "—" exactly as a user with
+   * no branch does. */
+  const branchValue =
+    user?.branchId && branches.isLoading ? (
+      <Loading inline label="Loading..." />
+    ) : (
+      (branchName ?? '—')
+    )
   /* The read answered, and no branch in it carries this account's
    * `branchId` — removed since, or outside what this role may list. "—" would
    * read as "not assigned to a branch", which is not what the record says. */
   const branchMissing = Boolean(user?.branchId) && branches.isSuccess && !branchName
-  const branchNotice = branchFailed ? (
-    <ErrorState onRetry={() => void branches.refetch()} />
-  ) : branchMissing ? (
+  const branchNotice =
+    user?.branchId && branches.isError ? (
+      <ErrorState
+        title={t('The branch could not be loaded')}
+        description={branches.error?.message}
+        onRetry={() => void branches.refetch()}
+      />
+    ) : branchMissing ? (
+      <EmptyState
+        icon="MapPin"
+        title="Your branch is not in the branch list"
+        description="Your account is assigned to a branch this list does not include. It may have been removed, or be outside what your role can list."
+      />
+    ) : null
+  /* A demo build has a picked role and its persona, not an account: say so
+   * rather than presenting the persona as a signed-in user's record. */
+  const noAccount = !user ? (
     <EmptyState
-      icon="MapPin"
-      title="Your branch is not in the branch list"
-      description="Your account is assigned to a branch this list does not include. It may have been removed, or be outside what your role can list."
+      icon="UserCircle"
+      title={t('No signed-in account on this deployment')}
+      description={t('This build has no API, so the name and role shown are the demo persona, not an account.')}
     />
   ) : null
 
   const details = [
     { label: t('Role'), value: roleLabel },
     { label: t('Email'), value: user?.email ?? '—' },
-    {
-      label: t('Branch'),
-      value: branchPending ? <Loading inline /> : (branchName ?? '—'),
-    },
+    { label: t('Branch'), value: branchValue },
   ]
 
   if (isMobile) {
@@ -73,6 +88,7 @@ export function UserProfile() {
           ))}
           {branchNotice}
         </MobileCard>
+        {noAccount ? <MobileCard>{noAccount}</MobileCard> : null}
       </div>
     )
   }
@@ -99,6 +115,7 @@ export function UserProfile() {
         </div>
         {branchNotice}
       </Card>
+      {noAccount ? <Card className="rounded-2xl p-6 shadow-sm">{noAccount}</Card> : null}
     </div>
   )
 }

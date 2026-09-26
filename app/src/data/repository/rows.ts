@@ -3,6 +3,9 @@
  *  re-exports everything here; import from `@/data/repository`. */
 import * as T from '../generated/tables'
 import type { Collection, EntityMeta } from './types'
+import type {
+  PerformanceCriterionRow, PerformanceReviewRow, StaffScheduleRow, SupplierBillRow,
+} from './rows-blk013'
 
 /** A branch of the organization, as `GET /branches` presents it. There is no
  *  design fixture for branches — the bundle never listed them — so the shape
@@ -357,6 +360,33 @@ export interface SupportTicketRow extends EntityMeta {
   messages: number
 }
 
+/* ── BLK-013 pack T: time & attendance ── */
+/** A technician punch, as `GET /time-clock/entries` presents it
+ *  (`server/src/registry.ts`, `timeClockEntries`). Read-only through the
+ *  collection: every time on it came from the server's clock
+ *  (`timeClockApi.clockIn()` and friends), and only a manager correction —
+ *  audited, with a reason — writes any other value. Integer minutes only;
+ *  `workedMinutes` is null while the shift is open. */
+export interface TimeClockEntryRow extends EntityMeta {
+  technicianId: string
+  technicianName: string
+  /** `YYYY-MM-DD`: the clock-in's local date in the org's policy time zone. */
+  workDate: string
+  clockInAt: string
+  clockOutAt: string | null
+  onBreakSince: string | null
+  breakMinutes: number
+  workedMinutes: number | null
+  status: 'open' | 'on_break' | 'closed' | 'voided'
+  note: string
+  corrected: boolean
+  correctedAt: string | null
+  correctionReason: string | null
+  originalClockInAt: string | null
+  originalClockOutAt: string | null
+}
+/* ── end pack T ── */
+
 export interface ObdReadingRow extends EntityMeta {
   deviceId: string
   deviceCode: string
@@ -469,6 +499,8 @@ export interface EmployeeRow extends EntityMeta {
   status: 'active' | 'on_leave' | 'terminated'
   salary: string | null
   salaryHalalas: number | null
+  /** BLK-013 pack U: the login this employee signs in with, or null. */
+  userId?: string | null
 }
 
 /** A payroll run, as `GET /payroll/runs` presents it (vertical B). The totals
@@ -767,6 +799,43 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   approvedBy?: string | null
 }
 
+/* ── BLK-013 pack R: call center ── */
+/** A call an agent has logged, as `GET /call-logs` presents it (BLK-013 pack
+ *  R). No design fixture — the design's call log was eight invented calls — so
+ *  the shape is declared here, mirroring `callLogRow` in `packages/contract`.
+ *
+ *  `id` is the CALL-YYYY-NNNN code and `_id` the ULID. The agent, the code, the
+ *  duration and every `*Name`/`*Label`/`jobCode` snapshot are server-derived;
+ *  a create sends only the facts of the call and the links. Snapshots are `''`
+ *  for an empty link; the links, `endedAt`, `durationSeconds`, `followUpDue`
+ *  and `resolvedAt` are `null` when unknown — a call logged without an end time
+ *  has no duration, not a zero one. */
+export interface CallLogRow extends EntityMeta {
+  id: string
+  code: string
+  direction: 'inbound' | 'outbound'
+  phone: string
+  disposition: 'answered' | 'no_answer' | 'voicemail' | 'busy' | 'wrong_number' | 'other'
+  status: 'logged' | 'follow_up_required' | 'resolved'
+  customerId: string | null
+  customerName: string
+  vehicleId: string | null
+  vehicleLabel: string
+  appointmentId: string | null
+  appointmentLabel: string
+  jobCardId: string | null
+  jobCode: string
+  agentId: string
+  agentName: string
+  startedAt: string
+  endedAt: string | null
+  durationSeconds: number | null
+  notes: string
+  followUpDue: string | null
+  resolvedAt: string | null
+}
+/* ── end pack R ── */
+
 export interface Repository {
   branches: Collection<BranchRow>
   vehicles: Collection<VehicleRow>
@@ -836,6 +905,20 @@ export interface Repository {
   diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
   diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
   diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
+  /* ── BLK-013 pack R: call center ── */
+  callLogs: Collection<CallLogRow>
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBills: Collection<SupplierBillRow>
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeClockEntries: Collection<TimeClockEntryRow>
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  staffSchedules: Collection<StaffScheduleRow>
+  performanceCriteria: Collection<PerformanceCriterionRow>
+  performanceReviews: Collection<PerformanceReviewRow>
+  /* ── end pack U ── */
 }
 
 export type CollectionKey = keyof Repository

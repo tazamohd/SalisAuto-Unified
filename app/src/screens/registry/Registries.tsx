@@ -16,7 +16,7 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
+import { useCollection, useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
 import {
   EstimateStatusBadge,
   FleetContractBadge,
@@ -28,6 +28,7 @@ import { TechnicianFormModal } from './TechnicianFormModal'
 import { VehicleFormModal } from './VehicleForm'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
 import { derived, rowId } from './writes'
+import { NoMatches, RowActions, useSearch } from './registry-shared'
 
 /** The designed registry screens: customers, vehicles, estimates, technicians
  *  and fleets. Each is a filtered table on desktop and the designed card list
@@ -35,91 +36,6 @@ import { derived, rowId } from './writes'
  *
  *  Column headers are the design's own (`Vehicles Count`, `Estimate #`,
  *  `Make & Model`), so the Arabic dictionary already carries translations. */
-
-/** The row-level actions column every writable registry carries.
- *
- *  Edit and delete are separate grants in the matrix (`e` and `d`), and only
- *  the owner and the manager hold `d` on customers and vehicles — an advisor or
- *  a front-desk user can add and correct records but not remove them. The
- *  buttons follow that rather than showing a control the server would refuse. */
-function RowActions({
-  onEdit,
-  onDelete,
-  label,
-}: {
-  onEdit?: () => void
-  onDelete?: () => void
-  /** The record's own name, so the two icon buttons are distinguishable to a
-   *  screen reader in a table of twenty identical pairs. */
-  label: string
-}) {
-  const { t } = usePreferences()
-  if (!onEdit && !onDelete) return null
-  return (
-    <div className="flex items-center justify-end gap-1">
-      {onEdit ? (
-        <button
-          type="button"
-          aria-label={`${t('Edit')} ${label}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onEdit()
-          }}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors duration-150 hover:bg-inset hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-        >
-          <Icon name="Pencil" size={15} />
-        </button>
-      ) : null}
-      {onDelete ? (
-        <button
-          type="button"
-          aria-label={`${t('Delete')} ${label}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            onDelete()
-          }}
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded border-none bg-transparent text-muted transition-colors duration-150 hover:bg-inset hover:text-salis-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-        >
-          <Icon name="Trash2" size={15} />
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
-/** Small helper for the search-filter every registry uses. */
-function useSearch<TRow>(rows: readonly TRow[], fields: (row: TRow) => (string | number)[]) {
-  const [query, setQuery] = useState('')
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((row) =>
-      fields(row).some((value) => String(value).toLowerCase().includes(needle))
-    )
-  }, [rows, query, fields])
-  return { query, setQuery, filtered }
-}
-
-function NoMatches({ query, icon, title, description, action }: {
-  query: string
-  icon: string
-  title: string
-  description: string
-  /** Offered only when the list is genuinely empty — a search that matched
-   *  nothing is fixed by changing the search, not by creating a record. */
-  action?: ReactNode
-}) {
-  const { t } = usePreferences()
-  return query ? (
-    <EmptyState
-      icon="SearchX"
-      title={t('No results')}
-      description={t('Nothing matches the current filters.')}
-    />
-  ) : (
-    <EmptyState icon={icon} title={t(title)} description={t(description)} action={action} />
-  )
-}
 
 // ── Customers ───────────────────────────────────────────────────────────────
 /** `email` is typed on `Repository` itself now (F-020). */
@@ -140,14 +56,40 @@ const CUSTOMER_IMPORT_FIELDS: ImportField[] = [
   { name: 'Type', required: false, example: 'individual' },
 ]
 
+/** One page of the customer registry — the server's own default page size. */
+const CUSTOMER_PAGE_SIZE = 25
+
 export function Customers() {
   const { t } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  const { data: customers = [], isLoading, isError, error, refetch } = useCollection('customers')
-  const { query, setQuery, filtered } = useSearch(customers, (c) => [c.name, c.phone])
+  /* Searched and paged on the server (DEF-002). This list used to be page 1
+   * of `useCollection('customers')` — 25 rows — sieved in the browser, so a
+   * customer past row 25 could be neither seen nor found by searching. The
+   * server searches name, phone and email across every row and reports the
+   * real total; the table shows one page of it with a pager. `keepPrevious`
+   * keeps the current rows on screen while the next page or search result
+   * loads, instead of flashing the loading state on every keystroke. */
+  const [query, setQueryText] = useState('')
+  const [page, setPage] = useState(1)
+  const setQuery = (value: string) => {
+    setQueryText(value)
+    setPage(1)
+  }
+  const listQuery = useMemo(
+    () => ({ page, pageSize: CUSTOMER_PAGE_SIZE, ...(query.trim() ? { q: query.trim() } : {}) }),
+    [page, query],
+  )
+  const paged = usePagedCollection('customers', listQuery, { keepPrevious: true })
+  const { isLoading, isError, error, refetch } = paged
+  const filtered = (paged.data?.rows ?? []) as readonly Customer[]
+  const total = paged.data?.page.total ?? filtered.length
+  const pagination =
+    total > CUSTOMER_PAGE_SIZE
+      ? { page, pageSize: CUSTOMER_PAGE_SIZE, total, onPageChange: setPage }
+      : undefined
   const remove = useDelete('customers')
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
@@ -204,6 +146,7 @@ export function Customers() {
             rows={filtered}
             rowKey={(c) => rowId(c) ?? c.name}
             loading={isLoading}
+            pagination={pagination}
             onRowClick={(c) => navigate(`/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`)}
             mobileCard={(c) => (
               <>
@@ -272,7 +215,7 @@ export function Customers() {
           title="Export Customers"
           description="Export customer records to a file"
           columns={CUSTOMER_EXPORT_COLUMNS}
-          totalRows={filtered.length}
+          totalRows={total}
           onExport={async () => { /* server-side export */ }}
           className="mb-4"
         />
@@ -299,6 +242,7 @@ export function Customers() {
           rows={filtered}
           rowKey={(c) => rowId(c) ?? c.name}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(c) =>
             navigate(`/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`)
           }

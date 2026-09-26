@@ -21,7 +21,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import {
   createInvoice,
@@ -108,12 +108,22 @@ export function InvoiceCreate() {
   const toast = useToast()
   const navigate = useNavigate()
   const { can } = useSession()
+  /* The newest customers first, at the page-size ceiling: a bare
+   * `useCollection('customers')` is page 1 of 25 in creation order (the
+   * server's default sort is createdAt ascending), so a customer registered
+   * today was missing from the picker once the registry passed 25 (a DEF-002
+   * sibling). The newest 200 is a bound, not the whole registry — a
+   * server-searched combobox is the real follow-up. */
   const {
     data: customers = [],
     isLoading: customersLoading,
     isError: customersFailed,
+    error: customersError,
     refetch: refetchCustomers,
-  } = useCollection('customers')
+  } = useCollection('customers', {
+    pageSize: MAX_PAGE_SIZE,
+    sort: 'createdAt:desc',
+  })
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
   const [issuing, setIssuing] = useState(false)
 
@@ -365,6 +375,9 @@ export function InvoiceCreate() {
                   readOnly={Boolean(saved)}
                 />
               </div>
+              {/* The picker's three honest states (BLK-013 pack U): a failed read
+                * used to look exactly like a registry with nobody in it. The
+                * field above still takes a typed name either way. */}
               {customersLoading && !saved ? (
                 <p className="mt-3 text-xs text-muted">{t('Loading customers...')}</p>
               ) : customersFailed && !saved ? (
@@ -374,9 +387,23 @@ export function InvoiceCreate() {
                  * and offer the read again before the user submits. */
                 <ErrorState
                   title={t("Couldn't load customers")}
-                  description={t('Invoices saved now are not linked to the customer register. Retry before saving to link this one.')}
+                  description={[
+                    t('Invoices saved now are not linked to the customer register. Retry before saving to link this one.'),
+                    customersError?.message,
+                  ].filter(Boolean).join(' ')}
                   onRetry={() => void refetchCustomers()}
                 />
+              ) : customers.length === 0 && !saved ? (
+                /* The register answered and holds no one. The name typed above
+                 * still bills — the invoice just saves without a customer link,
+                 * which is worth knowing before the first invoice, not after. */
+                <div className="mt-3">
+                  <EmptyState
+                    icon="Users"
+                    title={t('No customers yet')}
+                    description={t('This invoice will save without a customer link. Add the customer under Customers to link the ones after it.')}
+                  />
+                </div>
               ) : customers.length > 0 && !saved ? (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {customers.slice(0, 6).map((customer) => (
@@ -389,17 +416,6 @@ export function InvoiceCreate() {
                       {customer.name}
                     </button>
                   ))}
-                </div>
-              ) : !saved ? (
-                /* The register answered and holds no one. The name typed above
-                 * still bills — the invoice just saves without a customer link,
-                 * which is worth knowing before the first invoice, not after. */
-                <div className="mt-3">
-                  <EmptyState
-                    icon="Users"
-                    title="No customers in the register yet"
-                    description="This invoice will save without a customer link. Add the customer under Customers to link the ones after it."
-                  />
                 </div>
               ) : null}
             </Panel>
