@@ -63,9 +63,12 @@
 --
 -- Lifecycle: draft → submitted → acknowledged (declared in
 -- `packages/contract/src/rules/transitions.ts`). The two moves are actions
--- (`routes/performance-reviews.ts`), not edits. `employee_user_id` snapshots the
--- employee's login at creation and again at submission, and is what the
--- self-review CHECK and the subject's visibility read.
+-- (`routes/performance-reviews.ts`), not edits. `employee_user_id` copies the
+-- employee's login at creation, and is what the self-review CHECK and the
+-- subject's visibility read. The `employees_user_link_to_reviews` trigger at
+-- the end of this file keeps the copy in step on every open review when the
+-- link changes — a draft written before the employee had a login must not stay
+-- readable by them once they do.
 --
 -- `r_subject_draft` below: nobody reads a *draft* about themselves, whatever
 -- role they hold — an HR officer being reviewed does not see the reviewer's
@@ -328,9 +331,65 @@ CREATE POLICY r_self ON "performance_reviews" AS RESTRICTIVE FOR ALL
   WITH CHECK (app_scope() <> 'self');
 --> statement-breakpoint
 -- Nobody reads, or writes, a draft about themselves — whatever their role.
+-- `platform` passes, as it passes p_tenant: it is the scope the
+-- `employees_user_link_to_reviews` trigger below runs its re-copy under, and
+-- without the exemption an HR officer linking their own employee record while
+-- a draft about them exists would have the re-copy refused by this policy's
+-- WITH CHECK (the new copy is their own login). No request principal holds
+-- platform scope for this table: superadmin has no `performance` grant.
 CREATE POLICY r_subject_draft ON "performance_reviews" AS RESTRICTIVE FOR ALL
-  USING (status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user())
-  WITH CHECK (status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user());
+  USING (app_scope() = 'platform' OR status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user())
+  WITH CHECK (app_scope() = 'platform' OR status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user());
 --> statement-breakpoint
 CREATE TRIGGER performance_reviews_bump_version BEFORE UPDATE ON "performance_reviews"
   FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+-- ─── keeping `employee_user_id` in step with `employees.user_id` ─────────────
+--
+-- `employee_user_id` is a copy, and `r_subject_draft` and the self-review CHECK
+-- are only as good as the copy. The link is made after the fact
+-- (`PATCH /employees/:id {userId}`), so a draft written before it carries
+-- NULL — and NULL is the branch of `r_subject_draft` that admits everyone,
+-- the person reviewed included. Left alone, the subject of a draft linked
+-- after the fact could read it and PATCH their own ratings before it was
+-- submitted. This trigger re-copies the link onto the employee's open reviews
+-- (`draft` and `submitted`) whenever it changes, in the same statement, so no
+-- code path that moves `employees.user_id` — the employees writer, the auth
+-- plane, a support fix-up — can leave the copy stale. `acknowledged` rows are
+-- the record of who acknowledged and are left as they were. Unlinking copies
+-- the NULL: the old login is no longer the subject.
+--
+-- A link that would make an open review's reviewer its own subject is refused
+-- by `performance_reviews_no_self_review` on this UPDATE, and so is the
+-- employees write that caused it (`app.ts` maps that constraint to a 422).
+--
+-- Why `SET app.scope = 'platform'`, as `journal_entry_balanced` (0031) does and
+-- for the same reason: a trigger runs under the invoker's RLS, and a
+-- branch-scoped HR officer who links a login cannot see the employee's reviews
+-- held in another branch (a transfer) — which an org-scoped subject can. The
+-- raised scope is confined to this function's body (a function-level SET is
+-- restored on return or raise), it hands no row back to the caller, it writes
+-- one column, and `org_id = NEW.org_id AND employee_id = NEW.id` fences the
+-- write to the one employee the caller was already allowed to update. It is a
+-- trigger function, so it cannot be called directly.
+CREATE OR REPLACE FUNCTION performance_reviews_follow_employee_link() RETURNS trigger
+  LANGUAGE plpgsql
+  SET search_path = pg_catalog
+  SET app.scope = 'platform'
+AS $$
+BEGIN
+  UPDATE public.performance_reviews
+     SET employee_user_id = NEW.user_id
+   WHERE org_id = NEW.org_id
+     AND employee_id = NEW.id
+     AND status IN ('draft', 'submitted')
+     AND employee_user_id IS DISTINCT FROM NEW.user_id;
+  RETURN NULL;
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER employees_user_link_to_reviews
+  AFTER UPDATE OF user_id ON "employees"
+  FOR EACH ROW
+  WHEN (OLD.user_id IS DISTINCT FROM NEW.user_id)
+  EXECUTE FUNCTION performance_reviews_follow_employee_link();

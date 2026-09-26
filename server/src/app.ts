@@ -395,6 +395,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         },
       })
     }
+    /* 23514 check_violation, for one constraint only. Linking an employee to a
+     * login re-copies it onto their open reviews (the
+     * `employees_user_link_to_reviews` trigger, drizzle/0040); when that login
+     * is the reviewer of one of them, `performance_reviews_no_self_review`
+     * refuses the copy and with it the link. That is a rule the caller can act
+     * on, so 422 — every other CHECK falls through to the 500 it was before. */
+    if (driverCode === '23514') {
+      const name = driver?.constraint_name ?? driver?.constraint ?? ''
+      if (name === 'performance_reviews_no_self_review') {
+        reply.code(422)
+        return reply.send({
+          error: {
+            code: 'rule_violated',
+            message: 'That login is the reviewer of an open review of this employee, and nobody reviews themselves.',
+            field: 'userId',
+            requestId: request.id,
+          },
+        })
+      }
+    }
     /* ── end pack U ── */
     /* F-018: Fastify itself raises 4xx errors — an empty or malformed JSON
      * body, an oversized payload, an unsupported media type, the rate

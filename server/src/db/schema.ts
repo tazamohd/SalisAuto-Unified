@@ -2605,9 +2605,11 @@ export const performanceCriteria = pgTable(
  *  `ratings` is `{criterionCode: 1..5}`; the SQL function
  *  `performance_ratings_valid` backs a CHECK that every value is an integer from
  *  1 to 5. `status` is draft → submitted → acknowledged, moved only by the two
- *  actions in `routes/performance-reviews.ts`. `employeeUserId` snapshots the
+ *  actions in `routes/performance-reviews.ts`. `employeeUserId` copies the
  *  employee's login and is what the self-review CHECK and the
- *  `r_subject_draft` policy (nobody reads a draft about themselves) compare.
+ *  `r_subject_draft` policy (nobody reads a draft about themselves) compare;
+ *  the `employees_user_link_to_reviews` trigger (drizzle/0040) re-copies it
+ *  onto open reviews whenever `employees.user_id` changes.
  *  Both the CHECKs and that policy live only in SQL. Gated on `performance`. */
 export const performanceReviews = pgTable(
   'performance_reviews',
