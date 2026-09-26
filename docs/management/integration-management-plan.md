@@ -170,7 +170,7 @@ exponential backoff (max 1 hour). Invoices >24 hours old trigger a P2 alert.
 | Compliance checks passed     | S19    | 2027-05-01      |
 | Production certificate       | S20    | 2027-05-15      |
 
-> Cross-reference: [ZATCA Integration Technical Spec](../technical/zatca-integration.md)
+> Cross-reference: [ZATCA Integration Technical Spec](../system/integration/zatca-integration.md)
 
 ---
 
@@ -224,7 +224,7 @@ Customer Invoice → Checkout Initiated → Stripe Session Created
 - **Tokenization**: recurring payments use Stripe Payment Methods (tokens)
 - **Annual self-assessment**: SAQ-A questionnaire completed annually
 
-> Cross-reference: [Payment Gateway Spec](../technical/payment-gateway.md)
+> Cross-reference: [Payment Gateway Spec](../system/integration/payment-gateway.md)
 
 ---
 
@@ -275,7 +275,7 @@ Customer Invoice → Checkout Initiated → Stripe Session Created
 - Marketing emails comply with Saudi anti-spam regulations
 - Unsubscribe links are mandatory on all marketing emails
 
-> Cross-reference: [Third-Party Services Spec](../technical/third-party-services.md)
+> Cross-reference: [Third-Party Services Spec](../system/integration/third-party-services.md)
 
 ---
 
@@ -384,12 +384,12 @@ queue depth, circuit breaker state history, certificate expiry countdown.
 
 | Document                          | Relevance                          |
 |-----------------------------------|------------------------------------|
-| [ZATCA Integration](../technical/zatca-integration.md)           | Detailed technical implementation  |
-| [Payment Gateway](../technical/payment-gateway.md)               | Stripe configuration and flows     |
-| [Third-Party Services](../technical/third-party-services.md)     | SMS, WhatsApp, email providers     |
-| [Security Plan](security-plan.md)                                | Credential management policies     |
+| [ZATCA Integration](../system/integration/zatca-integration.md)           | Detailed technical implementation  |
+| [Payment Gateway](../system/integration/payment-gateway.md)               | Stripe configuration and flows     |
+| [Third-Party Services](../system/integration/third-party-services.md)     | SMS, WhatsApp, email providers     |
+| [Security Architecture](../system/security/security-architecture.md)                                | Credential management policies     |
 | [Risk Management Plan](risk-management-plan.md)                  | Integration failure risk register  |
-| [Monitoring & Logging](../technical/monitoring-logging.md)       | Observability infrastructure       |
+| [Monitoring & Logging](../system/operations/monitoring-logging.md)       | Observability infrastructure       |
 
 ---
 

@@ -7,111 +7,62 @@
  *  not been checked, and the difference only shows up when somebody relies on
  *  it.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { P } from '../lib/paths.mjs'
 import { DOCUMENTATION_FINDINGS } from '../lib/findings.mjs'
 import { REQUIRED, SECTIONS } from '../lib/structure.mjs'
+import { ACTIONS, classify, targetSection } from '../lib/migration.mjs'
 import { banner, table, write, writeJson } from '../lib/write.mjs'
 
-/** Pre-existing material that belongs to a numbered section but has not been
- *  moved into it yet. Pointing at it is the honest interim state: the reader
- *  gets to the document, and the fact that it is not yet migrated stays
- *  visible rather than being quietly resolved by a bulk move nobody reviewed. */
-const LEGACY_POINTERS = {
-  '01_EXECUTIVE_STRATEGY': [
-    { path: 'management/strategic-plan.md', covers: 'Strategic plan' },
-    { path: 'management/business-plan.md', covers: 'Business plan' },
-    { path: 'management/financial-plan.md', covers: 'Financial plan' },
-  ],
-  '02_MARKET_BUSINESS_RESEARCH': [
-    { path: 'marketing/market-analysis.md', covers: 'Market analysis' },
-    { path: 'marketing/competitive-analysis.md', covers: 'Competitive analysis' },
-    { path: 'knowledge-base/library/saudi-automotive-market-guide.md', covers: 'Saudi market guide' },
-  ],
-  '03_PRINCE2_GOVERNANCE': [
-    { path: 'project-management/prince2/', covers: 'Business case, PID, product descriptions, stage plans, quality register' },
-  ],
-  '04_PROJECT_MANAGEMENT': [
-    { path: 'project-management/pmp/', covers: 'Charter, scope, schedule, stakeholders, communication, risk register' },
-    { path: 'project-management/governance-framework.md', covers: 'Governance framework' },
-    { path: 'project-management/change-management.md', covers: 'Change management' },
-  ],
-  '05_PLANNING': [
-    { path: 'project-management/planning/', covers: 'Release, deployment, migration, training and go-to-market plans' },
-    { path: 'project-management/pmp/wbs.md', covers: 'Work breakdown structure' },
-  ],
-  '06_AGILE_DELIVERY': [
-    { path: 'project-management/agile/', covers: 'Backlog, epics, user stories, definition of done, sprint template' },
-  ],
-  '08_PRODUCT': [
-    { path: 'requirements/prd.md', covers: 'Product requirements document' },
-    { path: 'marketing/product-overview.md', covers: 'Product overview' },
-  ],
-  '09_SYSTEM_ANALYSIS': [
-    { path: 'requirements/srs.md', covers: 'Software requirements specification' },
-    { path: 'MASTER_SRS.md', covers: 'Master SRS — the largest inherited document; needs review before it is treated as current' },
-    { path: 'requirements/functional/', covers: 'Eight functional domain narratives' },
-    { path: 'requirements/non-functional/', covers: 'Eight non-functional areas' },
-  ],
-  '16_SYSTEM_DESIGN': [
-    { path: 'system/architecture/', covers: 'Frontend, backend, auth, data-flow and database design' },
-    { path: 'system/coding-standards.md', covers: 'Coding standards' },
-  ],
-  '17_API_INTEGRATION': [
-    { path: 'system/integration/', covers: 'ZATCA, payment gateway and third-party integrations' },
-    { path: 'system/api-versioning.md', covers: 'API versioning' },
-  ],
-  '19_SECURITY': [
-    { path: 'system/security/', covers: 'Authentication guide, authorization matrix, data protection, security architecture' },
-  ],
-  '20_UI_UX_EXPERIENCE': [
-    { path: 'knowledge-base/reference/design-system.md', covers: 'Design system' },
-    { path: 'A11Y_AUDIT.md', covers: 'Accessibility audit' },
-  ],
-  '22_PORTALS_CHANNELS': [
-    { path: 'user-documentation/portals/', covers: 'Customer app, supplier portal and technician portal guides' },
-  ],
-  '23_BUSINESS_OPERATIONS': [
-    { path: 'departments/', covers: 'Six departmental operating documents' },
-    { path: 'training/', covers: 'Fourteen role-based training courses' },
-    { path: 'knowledge-base/library/standard-operating-procedures.md', covers: 'Standard operating procedures' },
-  ],
-  '24_COMMERCIAL_FINANCIAL': [
-    { path: 'marketing/pricing-guide.md', covers: 'Pricing' },
-    { path: 'marketing/roi-calculator.md', covers: 'ROI model' },
-    { path: 'management/financial-plan.md', covers: 'Financial plan' },
-  ],
-  '25_SALES_MARKETING_CUSTOMER_SUCCESS': [
-    { path: 'marketing/', covers: 'Sales playbook, demo script, press kit, partnership programme, case study template' },
-    { path: 'project-management/planning/customer-success-plan.md', covers: 'Customer success plan' },
-  ],
-  '26_LEGAL_COMPLIANCE': [
-    { path: 'legal/', covers: 'Terms, privacy policy, DPA, EULA, acceptable use, cookie policy' },
-    { path: 'knowledge-base/library/zatca-compliance-checklist.md', covers: 'ZATCA checklist' },
-    { path: 'management/compliance-management-plan.md', covers: 'Compliance management plan' },
-  ],
-  '27_TESTING_VALIDATION': [
-    { path: 'testing/', covers: 'Load, security, regression and UAT test plans' },
-    { path: 'system/testing-strategy.md', covers: 'Testing strategy' },
-    { path: 'MASTER_TEST_STRATEGY.md', covers: 'Master test strategy' },
-  ],
-  '28_ITIL_SERVICE_MANAGEMENT': [
-    { path: 'system/sla-document.md', covers: 'Service level agreement' },
-    { path: 'system/incident-response.md', covers: 'Incident response' },
-    { path: 'system/business-continuity.md', covers: 'Business continuity' },
-  ],
-  '29_OPERATIONS_DEVOPS': [
-    { path: 'system/runbooks/', covers: 'Six operational runbooks' },
-    { path: 'system/operations/', covers: 'Environment setup, DevOps guide, monitoring, backup and recovery' },
-  ],
-  '31_ARCHITECTURE_DECISIONS': [
-    { path: 'system/adr/', covers: 'Eight ADRs — immutable by convention; indexed, never rewritten' },
-  ],
-  '33_MASTER_DIAGRAM_LIBRARY': [
-    { path: 'mermaid/', covers: 'Forty-six authored Mermaid diagrams: project, user flows, journeys, experience maps' },
-    { path: 'visualizations/', covers: 'Twenty-seven authored HTML visualizations — image-equivalent, not diffable' },
-  ],
+/** The canonical registers behind each section — the machine-readable form the
+ *  section's documents are views over. A README that names them sends the
+ *  reader to the number's source instead of to a copy of it. Paths are relative
+ *  to the repository root; a register that does not exist is dropped rather
+ *  than linked, so the README can never carry a dead link. */
+const SECTION_REGISTERS = {
+  '00_DOCUMENT_CONTROL': ['project-control/DOCUMENTATION_FINDINGS.json'],
+  '03_PRINCE2_GOVERNANCE': ['project-control/RISK_REGISTER.json', 'project-control/BLOCKERS.json', 'project-control/RELEASE_GATES.json', 'project-control/SECRET_ROTATION_LOG.json', 'LEGAL_REVIEW_REQUIRED.md'],
+  '04_PROJECT_MANAGEMENT': ['project-control/STATUS.json', 'project-control/BLOCKERS.json', 'project-control/RISK_REGISTER.json', 'project-control/OWNERSHIP.json', 'project-control/AGENTS_LIVE.json'],
+  '05_PLANNING': ['project-control/DEPENDENCIES.json', 'project-control/BASELINE.json', 'project-control/tracker/plan-structure.json'],
+  '06_AGILE_DELIVERY': ['project-control/MASTER_REGISTRY.json', 'project-control/GOLDEN_PATHS.json'],
+  '07_BUSINESS_ANALYSIS': ['project-control/CAPABILITY_REGISTRY.json', 'project-control/BUSINESS_RULES.json'],
+  '08_PRODUCT': ['project-control/CAPABILITY_REGISTRY.json', 'project-control/MASTER_REGISTRY.json'],
+  '09_SYSTEM_ANALYSIS': ['project-control/CAPABILITY_REGISTRY.json', 'project-control/TEST_REGISTRY.json'],
+  '10_SCENARIOS_USE_CASES': ['project-control/GOLDEN_PATHS.json'],
+  '11_PROCESS_FLOW_MODELS': ['project-control/STATE_MACHINE_REGISTRY.json', 'project-control/GOLDEN_PATHS.json'],
+  '12_UML_BPMN_MODELS': ['project-control/STATE_MACHINE_REGISTRY.json'],
+  '13_DATA_MODELING': ['project-control/ENTITY_REGISTRY.json', 'project-control/RELATIONSHIP_REGISTRY.json'],
+  '14_SOLUTION_ARCHITECTURE': ['project-control/CAPABILITY_REGISTRY.json', 'project-control/DEPENDENCIES.json'],
+  '15_C4_ARCHITECTURE_DIAGRAMS': ['project-control/CAPABILITY_REGISTRY.json'],
+  '16_SYSTEM_DESIGN': ['project-control/API_REGISTRY.json', 'project-control/SECURITY_REGISTRY.json'],
+  '17_API_INTEGRATION': ['project-control/API_REGISTRY.json'],
+  '18_DATABASE': ['project-control/ENTITY_REGISTRY.json', 'project-control/SECURITY_REGISTRY.json'],
+  '19_SECURITY': ['project-control/PERMISSION_REGISTRY.json', 'project-control/SECURITY_REGISTRY.json', 'project-control/SECRET_ROTATION_LOG.json'],
+  '20_UI_UX_EXPERIENCE': ['project-control/MASTER_REGISTRY.json', 'project-control/SUPERSEDED_SCREENS.md'],
+  '21_DOMAIN_DOCUMENTATION': ['project-control/CAPABILITY_REGISTRY.json', 'project-control/ENTITY_REGISTRY.json'],
+  '22_PORTALS_CHANNELS': ['project-control/MASTER_REGISTRY.json'],
+  '26_LEGAL_COMPLIANCE': ['LEGAL_REVIEW_REQUIRED.md', 'project-control/SECURITY_REGISTRY.json'],
+  '27_TESTING_VALIDATION': ['project-control/TEST_REGISTRY.json', 'project-control/TEST_STATUS.json', 'project-control/GOLDEN_PATHS.json'],
+  '28_ITIL_SERVICE_MANAGEMENT': ['project-control/RELEASE_GATES.json', 'project-control/SEVERITY_MAPPING.json'],
+  '29_OPERATIONS_DEVOPS': ['project-control/SECRET_ROTATION_LOG.json', 'project-control/RELEASE_GATES.json'],
+  '30_RELEASE_CERTIFICATION': ['project-control/RELEASE_GATES.json', 'project-control/SEVERITY_MAPPING.json', 'project-control/BLOCKERS.json', 'project-control/FINDINGS.json'],
+  '32_METRICS_KPI_REPORTING': ['project-control/STATUS.json', 'project-control/TEST_STATUS.json'],
+}
+
+/** A document's own title: its first level-one heading, else its file name.
+ *  Titles are read, never invented, so a README row says what the document
+ *  says it is. */
+function titleOf(doc) {
+  if (!doc.path.endsWith('.md')) return doc.path.split('/').pop()
+  let content = ''
+  try {
+    content = readFileSync(doc.abs, 'utf8')
+  } catch {
+    return doc.path.split('/').pop()
+  }
+  const h1 = content.split('\n').find((l) => /^# \S/.test(l))
+  return h1 ? h1.slice(2).replace(/`/g, '').trim() : doc.path.split('/').pop()
 }
 
 function walk(dir, out = []) {
@@ -247,19 +198,80 @@ export function generateControl(model, requirements, trace) {
     ].join('\n'),
   )
 
+  // ── Migration ledger ────────────────────────────────────────────────────
+  //
+  // Every document outside the numbered architecture, with the disposition the
+  // manifest's rules give it. The manifest is the argued plan; this is the plan
+  // applied, one row per file, so "has every document been classified?" is a
+  // question with a checkable answer.
+  const ledger = legacy
+    .map((d) => ({ doc: d, rule: classify(d.path) }))
+    .sort((x, y) => x.doc.path.localeCompare(y.doc.path))
+  const byAction = Object.keys(ACTIONS).map((a) => [a, ledger.filter((l) => l.rule?.action === a).length])
+  const unclassified = ledger.filter((l) => !l.rule)
+  const folderOf = (p) => (p.includes('/') ? p.split('/').slice(0, p.split('/').length > 2 ? 2 : 1).join('/') + '/' : '(docs root)')
+  const folders = [...new Set(ledger.map((l) => folderOf(l.doc.path)))]
+  write(
+    join(dir, 'MIGRATION_LEDGER.md'),
+    [
+      banner('control.mjs', ['the docs/ tree', 'tools/docs/lib/migration.mjs']),
+      '# Migration ledger',
+      '',
+      `**Status:** GENERATED · **Sources as of:** ${model.generatedAt}`,
+      '',
+      `Every one of the ${ledger.length} documents outside the numbered architecture, with its disposition. The reasoning is in the [migration manifest](DOCUMENTATION_MIGRATION_MANIFEST.md); the rules that produce each row are \`tools/docs/lib/migration.mjs\`. A legacy document with no rule fails \`docs:check\`.`,
+      '',
+      '## Totals',
+      '',
+      table(['Action', 'Documents', 'Meaning'], [...byAction.map(([a, n]) => [`\`${a}\``, n, ACTIONS[a]]), ['_unclassified_', unclassified.length, 'Must be zero.']]),
+      '',
+      `Already executed and still in the tree as a pointer: ${ledger.filter((l) => l.rule?.done).length}. Already moved to \`99_ARCHIVE/\`: see [ARCHIVE_LOG.md](../99_ARCHIVE/ARCHIVE_LOG.md).`,
+      '',
+      '## By folder',
+      '',
+      ...folders.flatMap((f) => [
+        `### \`${f === '(docs root)' ? 'docs/' : 'docs/' + f}\``,
+        '',
+        table(
+          ['Document', 'Title', 'Action', 'Target', 'Why'],
+          ledger
+            .filter((l) => folderOf(l.doc.path) === f)
+            .map((l) => [
+              `[\`${l.doc.path}\`](../${l.doc.path})`,
+              titleOf(l.doc),
+              l.rule ? `\`${l.rule.action}\`${l.rule.done ? ' (done)' : ''}` : '**UNCLASSIFIED**',
+              l.rule ? `\`${l.rule.target}\`` : '—',
+              l.rule?.why ?? '—',
+            ]),
+        ),
+        '',
+      ]),
+    ].join('\n'),
+  )
+
   // ── Section READMEs ─────────────────────────────────────────────────────
   //
   // A numbered section with no README is an empty directory a reader opens and
-  // closes again. Each one states what belongs there, what is currently in it,
-  // and — where the material exists but has not yet been migrated — where to
-  // find it in the pre-existing tree.
+  // closes again, and a README that only lists its own two files is not much
+  // better. Each one is an index of everything a reader of that section needs:
+  // the documents in it with their titles, the registers they are views over,
+  // and every document in the pre-existing tree that the migration ledger
+  // destines for the section — linked, so the material is one click away
+  // while it waits to move.
+  const sectionIndex = new Map(SECTIONS.map((s, i) => [s.dir, i]))
   for (const section of SECTIONS) {
-    const contents = docs.filter((d) => d.section === section.dir && !d.path.endsWith('README.md'))
-    const legacyFor = LEGACY_POINTERS[section.dir] ?? []
+    const contents = docs
+      .filter((d) => d.section === section.dir && d.path !== `${section.dir}/README.md`)
+      .sort((a, b) => a.path.localeCompare(b.path))
+    const legacyFor = ledger.filter((l) => l.rule && targetSection(l.rule) === section.dir)
+    const registers = (SECTION_REGISTERS[section.dir] ?? []).filter((r) => existsSync(join(P.root, r)))
+    const i = sectionIndex.get(section.dir)
+    const prev = SECTIONS[i - 1]
+    const next = SECTIONS[i + 1]
     write(
       join(P.docs, section.dir, 'README.md'),
       [
-        banner('control.mjs', ['the docs/ tree', 'tools/docs/lib/structure.mjs']),
+        banner('control.mjs', ['the docs/ tree', 'tools/docs/lib/structure.mjs', 'tools/docs/lib/migration.mjs']),
         `# ${section.title}`,
         '',
         `**Status:** GENERATED · **Sources as of:** ${model.generatedAt}`,
@@ -274,21 +286,43 @@ export function generateControl(model, requirements, trace) {
             // character, which puts the generator into an oscillation it never
             // settles out of — and the size was never the useful part.
             table(
-              ['Document', 'Kind'],
-              contents
-                .sort((a, b) => a.path.localeCompare(b.path))
-                .map((d) => [`[\`${d.path.slice(section.dir.length + 1)}\`](${d.path.slice(section.dir.length + 1)})`, d.type === 'GENERATED' ? 'generated' : 'authored']),
+              ['Document', 'Title', 'Kind'],
+              contents.map((d) => {
+                const rel = d.path.slice(section.dir.length + 1)
+                return [`[\`${rel}\`](${rel})`, titleOf(d), d.type === 'GENERATED' ? 'generated' : d.type === 'HISTORICAL' ? 'historical' : 'authored']
+              }),
             )
-          : '_Nothing yet. Material for this section is listed below, or has not been written._',
+          : '_No document has been written in this section yet. Until one is, the material listed below is the section\u2019s content._',
         '',
-        legacyFor.length ? '## Related material not yet migrated' : null,
+        registers.length ? '## Canonical registers' : null,
+        registers.length ? '' : null,
+        registers.length ? 'The documents here are views; these are the sources. When a number disagrees, the register wins.' : null,
+        registers.length ? '' : null,
+        registers.length ? registers.map((r) => `- [\`${r}\`](../../${r})`).join('\n') : null,
+        registers.length ? '' : null,
+        legacyFor.length ? '## Pre-existing material destined for this section' : null,
         legacyFor.length ? '' : null,
         legacyFor.length
-          ? table(['Where it is now', 'What it covers'], legacyFor.map((l) => [`\`docs/${l.path}\``, l.covers])) +
-            '\n\nThese are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.'
+          ? table(
+              ['Document', 'Title', 'Disposition'],
+              legacyFor.map((l) => [
+                `[\`docs/${l.doc.path}\`](../${l.doc.path})`,
+                titleOf(l.doc),
+                `\`${l.rule.action}\`${l.rule.done ? ' (done)' : ''}${l.rule.target.includes('/') ? ` → [\`${l.rule.target.split('/').slice(1).join('/')}\`](${l.rule.target.split('/').slice(1).join('/')})` : ''}`,
+              ]),
+            ) +
+            '\n\nDispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.'
           : null,
+        legacyFor.length ? '' : null,
+        '## Around this section',
         '',
-        '[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)',
+        [
+          prev ? `- Previous: [${prev.title}](../${prev.dir}/README.md)` : null,
+          next ? `- Next: [${next.title}](../${next.dir}/README.md)` : null,
+          '- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)',
+        ]
+          .filter(Boolean)
+          .join('\n'),
         '',
       ]
         .filter((l) => l !== null)
@@ -545,5 +579,5 @@ export function generateControl(model, requirements, trace) {
     ].join('\n'),
   )
 
-  return { docs: docs.length, required: required.length, missing: missing.length, thin: thin.length }
+  return { docs: docs.length, required: required.length, missing: missing.length, thin: thin.length, unclassified: legacy.filter((d) => !classify(d.path)).map((d) => d.path) }
 }
