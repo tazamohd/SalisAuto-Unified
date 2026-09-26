@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-435 capabilities · 435 rendering · 0 placeholder · 244 data-backed.
+435 capabilities · 435 rendering · 0 placeholder · 245 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -291,7 +291,7 @@
 | Smart Inventory Forecasting | `/smart-inventory-forecasting` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Automated Reordering | `/automated-reordering` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Spare Parts | `/spare-parts` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| Barcode Scanner | `/barcode-scanner` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Barcode Scanner | `/barcode-scanner` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | Internal Warehouse | `/internal-warehouse` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | TESTED |
 | Interactive 3D Parts | `/interactive-3-d-parts` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | Parts Marketplace | `/parts-marketplace` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |

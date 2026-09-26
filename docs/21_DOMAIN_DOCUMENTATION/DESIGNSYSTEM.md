@@ -98,7 +98,7 @@ _No lifecycle in the contract belongs to this domain._
 | F-059 | `/smart-inventory-forecasting` | app | **mock** | — | — | — | verified | yes |
 | F-060 | `/automated-reordering` | app | **mock** | — | — | yes | verified | yes |
 | F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-062 | `/barcode-scanner` | app | **mock** | — | — | yes | verified | yes |
+| F-062 | `/barcode-scanner` | app | yes | yes | yes | — | verified | yes |
 | F-065 | `/parts-marketplace` | app | **mock** | — | — | yes | verified | yes |
 | F-066 | `/dynamic-pricing` | app | **mock** | — | — | yes | verified | yes |
 | F-067 | `/intelligent-price-optimizer` | app | **mock** | — | — | yes | verified | yes |
@@ -207,8 +207,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **99 of 156 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **77 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **98 of 156 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **76 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -9,7 +9,7 @@ Computed from the registry. Every line is a query, not an opinion.
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
 | BLK-004 | CRITICAL | 1 rendered capabilities are mock-only | 05 | W2 |
-| BLK-013 | HIGH | 65 rendered capabilities have no backend collection yet | 05 | W3 |
+| BLK-013 | HIGH | 64 rendered capabilities have no backend collection yet | 05 | W3 |
 
 ## Flags across the inventory
 
@@ -17,7 +17,7 @@ Computed from the registry. Every line is a query, not an opinion.
 |---|---|---|
 | NO_RBAC_MODULE | 123 | no RBAC module maps to this screen |
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
-| NO_BACKEND | 65 | shows the honest gap state: no collection exists yet for it to read |
+| NO_BACKEND | 64 | shows the honest gap state: no collection exists yet for it to read |
 | ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | MOCK_ONLY | 1 | renders, but from fixtures rather than an API |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
