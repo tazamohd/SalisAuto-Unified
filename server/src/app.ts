@@ -55,6 +55,7 @@ import { registerLeaveRoutes } from './routes/leave'
 import { registerPayrollRoutes } from './routes/payroll'
 import { registerReorderRoutes } from './routes/reorder'
 import { registerProcurementReportRoutes } from './routes/procurement-reports'
+import { registerPredictiveRoutes } from './routes/predictive'
 import { registerProcurementRoutes } from './routes/procurement'
 import { registerProductReportRoutes } from './routes/product-reports'
 import { registerPublicRoutes } from './routes/public'
@@ -470,6 +471,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerReorderRoutes(api, { db: deps.db })
       registerProcurementReportRoutes(api, { db: deps.db })
+      registerPredictiveRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerWorkshopOpsRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, config: integrationConfig })
       registerProductReportRoutes(api, { db: deps.db })

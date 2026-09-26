@@ -82,6 +82,19 @@
 // equipment register it shows) and Barcode-Scanner on `inventory`. All
 // fourteen were ungated; no module or grant is new or widened, so
 // project/gms-data.js is unchanged.
+//
+// Pack AJ, BLK-013 wave 2 — nine forecasting/recommendation/pricing screens
+// gated on the module the server enforces for their read, so no role opens a
+// screen whose only read would answer 403: Smart-Inventory-Forecasting, Smart
+// Parts Recommender / Recommendations, Dynamic-Pricing and Intelligent Price
+// Optimizer on `inventory` (GET /predictive/inventory-forecast,
+// /parts-associations, /parts-recommendations/:id, /pricing all need
+// `inventory:v`), Predictive-Maintenance on `vehicles`
+// (/predictive/maintenance), Predictive-Diagnostics and Smart-Assignment on
+// `jobcards` (/predictive/diagnostics, /predictive/assignment), AI-Scheduling
+// on `appointments` (/predictive/scheduling). All nine were ungated, so this
+// narrows and widens nothing: every module and grant already existed.
+// Routing-Optimizer stays ungated: it is an honest gap that reads nothing.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -951,6 +964,15 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Parts-Auto-Reorder": "procurement",
   "Parts-Availability": "inventory",
   "Parts-Marketplace": "network",
+  "Smart-Inventory-Forecasting": "inventory",
+  "Smart-Parts-Recommender": "inventory",
+  "Smart-Parts-Recommendations": "inventory",
+  "Dynamic-Pricing": "inventory",
+  "Intelligent-Price-Optimizer": "inventory",
+  "Predictive-Maintenance": "vehicles",
+  "Predictive-Diagnostics": "jobcards",
+  "Smart-Assignment": "jobcards",
+  "AI-Scheduling": "appointments",
   "Compliance-Management": "compliance",
   "Environmental-Compliance": "compliance",
   "ISO-Quality-Management": "quality",
