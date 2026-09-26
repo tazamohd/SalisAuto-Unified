@@ -18,6 +18,39 @@
 // literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Sample customers, companies and vehicles (mobile Arabic check, 2026-09) ──
+  // Rendered through t() by variable from generated/tables.ts. Without these a
+  // single list mixed Arabic and English rows (Camry translated, Patrol not).
+  // Model codes (ES 350, F-150) stay Latin, as the parts catalogue does.
+  "Nissan Patrol 2021": "نيسان باترول 2021",
+  "Nissan Patrol 2019": "نيسان باترول 2019",
+  "Hyundai Sonata 2023": "هيونداي سوناتا 2023",
+  "Hyundai Sonata 2022": "هيونداي سوناتا 2022",
+  "Lexus ES 350 2020": "لكزس ES 350 2020",
+  "Lexus ES 2020": "لكزس ES 2020",
+  "Ford Explorer 2022": "فورد إكسبلورر 2022",
+  "Ford F-150 2020": "فورد F-150 2020",
+  "GMC Yukon 2023": "جي إم سي يوكن 2023",
+  "Kia Sportage 2021": "كيا سبورتاج 2021",
+  "Toyota Camry 2021": "تويوتا كامري 2021",
+  "Toyota Camry 2018-2024": "تويوتا كامري 2018–2024",
+  "Nissan Patrol 2015-2022": "نيسان باترول 2015–2022",
+  "Hyundai Sonata 2019-2023": "هيونداي سوناتا 2019–2023",
+  "Ford F-150 2018-2023": "فورد F-150 2018–2023",
+  "Mohammed Hassan": "محمد حسن",
+  "Sara Al-Mutairi": "سارة المطيري",
+  "Huda Al-Rashid": "هدى الراشد",
+  "Mansour Al-Fahad": "منصور الفهد",
+  "Reem Al-Sultan": "ريم السلطان",
+  "Abdulaziz Al-Otaibi": "عبدالعزيز العتيبي",
+  "Layla Al-Harbi": "ليلى الحربي",
+  "Noura Al-Saud": "نورة السعود",
+  "Riyadh Logistics Co.": "شركة الرياض للخدمات اللوجستية",
+  "Al-Faisal Trading Est.": "مؤسسة الفيصل التجارية",
+  "Najd Transport LLC": "شركة نجد للنقل ذ.م.م",
+  "Gulf Transport Co.": "شركة الخليج للنقل",
+  "Najd Fleet Services": "نجد لخدمات الأساطيل",
+
   // ── Rendered through t() by variable (found by the runtime audit) ─────────────
   "Staff Scheduling has no data source yet": "لا يوجد مصدر بيانات لجدولة الموظفين بعد",
   "Staff Performance Review has no data source yet": "لا يوجد مصدر بيانات لتقييم أداء الموظفين بعد",
