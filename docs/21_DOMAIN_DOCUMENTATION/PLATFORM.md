@@ -198,7 +198,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-Profile | `/profile` | app | yes | — | — | — | verified | yes |
+| D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
 | D-ProfileCompletion | `/profile-completion` | auth | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.About | `/public-portal/about` | public | **mock** | — | — | — | verified | yes |
 | D-PublicPortal.Accounting | `/public-portal/accounting` | public | **mock** | — | — | — | verified | yes |
@@ -321,7 +321,7 @@ _No lifecycle in the contract belongs to this domain._
 - **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **115 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **114 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

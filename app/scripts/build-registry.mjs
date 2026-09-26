@@ -920,6 +920,25 @@ const screenSuccess = new Set()
 /** A screen with a write owes the user a confirmation; a screen with none has
  *  nothing to confirm, and 'N/A' says so rather than parking every read-only
  *  report on 'MISSING' forever. */
+/** Data sources a screen only ever writes to. `auth/me` is `Profile`'s
+ *  `updateProfile`/`changePassword` pair (PROFILE_API_CALL): the screen reads
+ *  the signed-in user from the session, which cannot be `authenticated`
+ *  without one, so there is no load of its own to wait for, fail or find
+ *  empty. Its write failures are reported by error toasts, which the success
+ *  state above already reads. */
+const WRITE_ONLY_SOURCES = new Set(['auth/me'])
+
+/** Loading, error and empty are states of a READ. A built screen whose every
+ *  data source is write-only has none to show, and 'N/A' says so rather than
+ *  holding it at 'MISSING' forever — the same reasoning `successStateOf`
+ *  applies to a screen that writes nothing. */
+const loadStateOf = (name, built, which) => {
+  if (!built) return 'MISSING'
+  const keys = dataBackedScreens.get(name)?.keys ?? []
+  if (keys.length && keys.every((k) => WRITE_ONLY_SOURCES.has(k))) return 'N/A'
+  return stateImplemented.get(name)?.[which] ? 'DONE' : 'MISSING'
+}
+
 const successStateOf = (name, built) => {
   if (!built) return 'MISSING'
   const crud = screenCrud.get(name)
@@ -1613,9 +1632,9 @@ for (const s of SCREENS) {
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, built, isReference ? 'REFERENCE_ONLY' : 'PRODUCT'),
     rtl: rtlStateOf(s.name, s.route, built, s.category),
-    loadingState: built && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
-    emptyState: built && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
-    errorState: built && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
+    loadingState: loadStateOf(s.name, built, 'loading'),
+    emptyState: loadStateOf(s.name, built, 'empty'),
+    errorState: loadStateOf(s.name, built, 'error'),
     successState: successStateOf(s.name, built),
     accessibility: accessibilityStateOf(s.route),
     dataBacked: built && dataBackedScreens.has(s.name),
@@ -1666,9 +1685,9 @@ for (const s of SPEC_SCREENS) {
     responsive: owned || kit ? 'PARTIAL' : 'MISSING',
     arabic: arabicStateOf(s.name, s.route, owned || kit, external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'),
     rtl: rtlStateOf(s.name, s.route, owned || kit, s.category),
-    loadingState: (owned || kit) && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
-    emptyState: (owned || kit) && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
-    errorState: (owned || kit) && stateImplemented.get(s.name)?.error ? 'DONE' : 'MISSING',
+    loadingState: loadStateOf(s.name, owned || kit, 'loading'),
+    emptyState: loadStateOf(s.name, owned || kit, 'empty'),
+    errorState: loadStateOf(s.name, owned || kit, 'error'),
     successState: successStateOf(s.name, owned || kit),
     accessibility: accessibilityStateOf(s.route),
     dataBacked: (owned || kit) && dataBackedScreens.has(s.name),
@@ -1926,7 +1945,7 @@ const ladderRungOf = (e) => {
   if (!(e.e2eContent && e.tests.component)) return 'DATA_BACKED'
   if (!(e.desktop === 'DONE' && e.tablet === 'DONE' && e.mobile === 'DONE')) return 'TESTED'
   if (!(e.arabic === 'VERIFIED' && e.rtl === 'VERIFIED' &&
-        e.loadingState === 'DONE' && e.emptyState === 'DONE' && e.errorState === 'DONE' &&
+        e.loadingState !== 'MISSING' && e.emptyState !== 'MISSING' && e.errorState !== 'MISSING' &&
         e.accessibility === 'DONE' && e.successState !== 'MISSING')) {
     return 'VISUAL_VERIFIED'
   }
@@ -1945,9 +1964,9 @@ const topRungBlockers = () => {
     waitingOn: {
       rtl: missing((e) => e.rtl !== 'VERIFIED'),
       arabic: missing((e) => e.arabic !== 'VERIFIED'),
-      emptyState: missing((e) => e.emptyState !== 'DONE'),
-      errorState: missing((e) => e.errorState !== 'DONE'),
-      loadingState: missing((e) => e.loadingState !== 'DONE'),
+      emptyState: missing((e) => e.emptyState === 'MISSING'),
+      errorState: missing((e) => e.errorState === 'MISSING'),
+      loadingState: missing((e) => e.loadingState === 'MISSING'),
       accessibility: missing((e) => e.accessibility !== 'DONE'),
       successState: missing((e) => e.successState === 'MISSING'),
     },

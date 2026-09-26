@@ -17,9 +17,9 @@
   "uxRatchet": {
     "screensWithoutRbacModule": 0,
     "successStateOwed": 0,
-    "loadingStateMissingOnDataBacked": 3,
-    "errorStateMissingOnDataBacked": 2,
-    "emptyStateMissingOnDataBacked": 20,
+    "loadingStateMissingOnDataBacked": 2,
+    "errorStateMissingOnDataBacked": 0,
+    "emptyStateMissingOnDataBacked": 19,
     "axeUnswept": 0,
     "tabletUnverified": 0,
     "arabicUnverifiedProduct": 0,

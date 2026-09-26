@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 271,
-    "cases": 2741,
+    "cases": 2742,
     "byKind": {
       "INVENTORY_INTEGRITY": 203,
       "ACCESSIBILITY": 9,
       "E2E": 308,
-      "FINANCIAL_INTEGRITY": 195,
+      "FINANCIAL_INTEGRITY": 196,
       "SECURITY": 231,
       "UNIT_OR_API": 1598,
       "CONTRACT": 182,
@@ -3871,6 +3871,7 @@
         "offers an empty state rather than a bare table when there are no lines",
         "names the missing invoice instead of rendering an empty document",
         "calls its preview a preview until the server has priced it",
+        "says the customer register failed rather than dropping the link silently",
         "will not raise an invoice for a customer it cannot name",
         "sends the lines in halalas and lets the server price them",
         "says so when the server prices the invoice differently from the preview",
@@ -3886,7 +3887,7 @@
         "leaves a cancelled invoice out of what is owed, keeping what was taken",
         "renders the designed card list at 390px rather than a squeezed table"
       ],
-      "caseCount": 37,
+      "caseCount": 38,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant",
