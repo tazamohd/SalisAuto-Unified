@@ -95,6 +95,10 @@ export const employeeCreate = z.object({
   hireDate: isoDate.optional(),
   status: employmentStatus.optional(),
   salaryHalalas: halalas,
+  /** The login this employee signs in with (BLK-013 pack U). Null unlinks. The
+   *  database refuses a user of another organisation (composite FK) and a
+   *  second employee on the same login (unique per org). */
+  userId: ulid.nullable().optional(),
 })
 export type EmployeeCreate = z.infer<typeof employeeCreate>
 
@@ -115,6 +119,8 @@ export const employeeRow = appRow({
   /** Sensitive: nulled on the wire for a role the `Employee salary` rule hides
    *  it from. Nullable so a redacted payload still validates. */
   salaryHalalas: z.number().int().min(0).nullable(),
+  /** BLK-013 pack U: the linked login, or null. */
+  userId: ulid.nullable(),
 })
 export type EmployeeRow = z.infer<typeof employeeRow>
 

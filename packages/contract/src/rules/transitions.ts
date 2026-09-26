@@ -111,6 +111,9 @@ import { CALL_LOG_STATUS_TRANSITIONS } from '../entities/call-log'
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { SUPPLIER_BILL_STATUS_TRANSITIONS } from '../entities/supplierBill'
 /* ── end pack S ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS } from '../entities/staff'
+/* ── end pack U ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -156,6 +159,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack T: time & attendance ── */
   | 'timeClockEntry'
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  | 'performanceReview'
+  /* ── end pack U ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -443,6 +449,19 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editHint: 'Clock in, clock out and breaks are punches; a manager voids an entry with a reason.',
   },
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /* Both moves are actions: submit freezes the ratings (reviewer or HR), and
+   * acknowledge is the employee's alone. Nothing is set by an edit. Staff
+   * schedules carry a `published` flag, not a status, so they have no
+   * lifecycle here. */
+  performanceReview: {
+    table: PERFORMANCE_REVIEW_STATUS_TRANSITIONS,
+    label: 'A performance review',
+    field: 'status',
+    editable: [],
+    editHint: 'Submit it, or have the employee acknowledge it.',
+  },
+  /* ── end pack U ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

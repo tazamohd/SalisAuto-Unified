@@ -106,6 +106,26 @@
 // one read or dismissing it is a personal act on a user's own feed, not a
 // business-record edit, so it rides the same broad view grant every
 // operating role already holds here.
+//
+// ── BLK-013 pack U: staff scheduling & reviews ──
+// Also hand-applied, and committed although it sits under `generated/`, for
+// the same reason as everything above: the `performance` PERMS row, and two
+// SCREEN_MODULE entries. `performance` is a NEW module (packages/contract's
+// PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
+// two in step): owner/hr/test `vcedax`, manager `vce`, nobody else — superadmin
+// and accountant included, since a performance review is a personnel judgement
+// about a named employee. "Staff-Scheduling" is gated on the existing
+// `technicians` module, whose `staffSchedules` collection it reads — a
+// narrowing (it was ungated) that widens nothing. "Staff-Performance-Review" is
+// gated on `dashboard`, the every-operating-role gate, NOT on `performance`:
+// the employee under review (a technician, say) must open the screen to read
+// and acknowledge their own reviews, which `GET /performance-reviews/mine`
+// authorises by identity rather than by module. Customers and suppliers hold
+// no dashboard grant and stay out. Management inside the screen is gated on
+// `can('performance', …)`. The PERMS row and the two SCREEN_MODULE entries are
+// the last in their objects, carrying no inline marker because
+// scripts/build-registry.mjs parses those object bodies as JSON.
+// ── end pack U ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -697,6 +717,10 @@ export const PERMS: PermissionMatrix = {
     "technician": "vc",
     "hr": "vex",
     "superadmin": "v",
+  "performance": {
+    "owner": "vcedax",
+    "manager": "vce",
+    "hr": "vcedax",
     "test": "vcedax"
   }
 }
@@ -899,6 +923,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-Attendance": "timeclock",
   "Technician-Portal-Profile": "portaltech",
   "Technician-App-Profile": "portaltech"
+  "Staff-Scheduling": "technicians",
+  "Staff-Performance-Review": "dashboard"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

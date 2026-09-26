@@ -141,6 +141,9 @@ export const users = pgTable(
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
+    /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
+     * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
+    orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -1559,9 +1562,19 @@ export const employees = pgTable(
     hireDate: date('hire_date'),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     salaryHalalas: money('salary_halalas').notNull().default(0),
+    /** The login this employee signs in with, if any (BLK-013 pack U,
+     *  `drizzle/0040`). What lets a performance review refuse self-review and
+     *  lets an employee read their own reviews. Nullable — most employees have
+     *  no login — unique per org when set, and a composite FK to
+     *  `users (org_id, id)` so a link is same-tenant by construction. */
+    userId: varchar('user_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('employees_org_number_idx').on(t.orgId, t.employeeNumber),
+    /* BLK-013 pack U: one employee per login per org (`drizzle/0040`). */
+    oneEmployeePerUser: uniqueIndex('employees_org_user_idx')
+      .on(t.orgId, t.userId)
+      .where(sql`${t.userId} is not null and ${t.deletedAt} is null`),
     /* `id` is already the primary key, so this adds no uniqueness. It exists to
      * be a legal foreign-key *target*: `training_enrolments` references
      * `(org_id, id)` rather than `(id)` alone (BLK-004,
@@ -2525,3 +2538,104 @@ export const technicianProfiles = pgTable(
 )
 
 /* ── end pack T ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+/** One shift on the roster (`drizzle/0040_staff_scheduling_reviews.sql`).
+ *
+ *  `workDate` plus `startMinute`/`endMinute`, minutes from that day's midnight;
+ *  an overnight shift carries `endMinute` past 1440 (at most 24 hours after its
+ *  start). Two shifts for one employee may touch but never overlap — the writer
+ *  checks it under the caller's RLS and names the clash, and the migration's
+ *  `EXCLUDE USING gist` constraint (`staff_schedules_no_overlap`) holds it across
+ *  branches the caller cannot see.
+ *
+ *  Lives only in SQL, deliberately: the exclusion constraint, the CHECKs
+ *  (`branch_required`, `start_in_day`, `end_after_start`, `published_at`), the
+ *  two generated `starts_at`/`ends_at` columns the exclusion ranges over (never
+ *  written, so never declared here — an insert through Drizzle leaves them to
+ *  the database), and the `r_published` policy that hides draft shifts from the
+ *  `own`/`assigned` scopes. `branchId` is required and set by the writer from
+ *  the employee's branch. Gated on `technicians`. */
+export const staffSchedules = pgTable(
+  'staff_schedules',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    workDate: date('work_date').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    endMinute: integer('end_minute').notNull(),
+    roleLabel: varchar('role_label', { length: 80 }),
+    bay: varchar('bay', { length: 32 }),
+    published: boolean('published').notNull().default(false),
+    /** Derived from `published` by the writer; the CHECK keeps them in step. */
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    publishedBy: varchar('published_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byDay: index('staff_schedules_org_day_idx').on(t.orgId, t.branchId, t.workDate),
+    byEmployee: index('staff_schedules_employee_idx').on(t.orgId, t.employeeId, t.workDate),
+  }),
+)
+
+/** What a performance review rates — organisation configuration, not a list in
+ *  the source. `code` is the jsonb key a rating is stored under
+ *  (`^[A-Z][A-Z0-9_]{0,23}$`, a CHECK in SQL). Retired with `active = false`
+ *  rather than deleted, which is why the code index is not partial. Org-wide:
+ *  the writer stores `branchId` NULL. Gated on `hr`. */
+export const performanceCriteria = pgTable(
+  'performance_criteria',
+  {
+    ...tenant,
+    code: varchar('code', { length: 24 }).notNull(),
+    label: varchar('label', { length: 120 }).notNull(),
+    labelAr: varchar('label_ar', { length: 120 }),
+    description: text('description'),
+    sort: integer('sort').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('performance_criteria_org_code_idx').on(t.orgId, t.code),
+  }),
+)
+
+/** One review of one employee for one period.
+ *
+ *  `ratings` is `{criterionCode: 1..5}`; the SQL function
+ *  `performance_ratings_valid` backs a CHECK that every value is an integer from
+ *  1 to 5. `status` is draft → submitted → acknowledged, moved only by the two
+ *  actions in `routes/performance-reviews.ts`. `employeeUserId` snapshots the
+ *  employee's login and is what the self-review CHECK and the
+ *  `r_subject_draft` policy (nobody reads a draft about themselves) compare.
+ *  Both the CHECKs and that policy live only in SQL. Gated on `performance`. */
+export const performanceReviews = pgTable(
+  'performance_reviews',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    employeeUserId: varchar('employee_user_id', { length: ULID_LENGTH }),
+    reviewerId: varchar('reviewer_id', { length: ULID_LENGTH }).notNull(),
+    reviewerName: varchar('reviewer_name', { length: 200 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    ratings: jsonb('ratings').$type<Record<string, number>>().notNull().default({}),
+    comments: text('comments'),
+    employeeComment: text('employee_comment'),
+    /** `draft` · `submitted` · `acknowledged`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    oncePerPeriod: uniqueIndex('performance_reviews_once_per_period_idx')
+      .on(t.orgId, t.employeeId, t.periodStart, t.periodEnd)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('performance_reviews_org_idx').on(t.orgId, t.branchId, t.status),
+    bySubject: index('performance_reviews_subject_idx').on(t.orgId, t.employeeUserId),
+  }),
+)
+
+/* ── end pack U ── */

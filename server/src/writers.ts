@@ -116,6 +116,9 @@ import {
 } from '@salis/contract/rules'
 import { timeClockPolicies } from './db/schema'
 /* ── end pack T ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { STAFF_WRITERS } from './staff-writers'
+/* ── end pack U ── */
 
 export interface WriteContext {
   tx: Tx
@@ -1090,6 +1093,12 @@ const RAW_WRITERS: Record<string, Writer> = {
     },
   },
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /* staffSchedules, performanceCriteria, performanceReviews — see
+   * `staff-writers.ts`. Spread here so the lifecycle guard below wraps them
+   * like every other writer. */
+  ...STAFF_WRITERS,
+  /* ── end pack U ── */
 }
 
 /** Throws the 422 `rule_violated` (`field: 'status'`, or `'to'` for jobs) for a

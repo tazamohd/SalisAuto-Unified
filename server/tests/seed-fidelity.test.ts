@@ -165,6 +165,15 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  clocks in. Exercised end to end in tests/time-clock.test.ts. */
   timeClockEntries: [],
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /** No app fixture for any of the three — a shift and a review name
+   *  employees, and the app's `employees` fixture is empty by design; the
+   *  criteria are per-tenant configuration. Every row is a declared coherence
+   *  extra (SEED_COHERENCE_EXTRAS). */
+  staffSchedules: [],
+  performanceCriteria: [],
+  performanceReviews: [],
+  /* ── end pack U ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and

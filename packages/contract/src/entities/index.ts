@@ -45,3 +45,6 @@ export * from './supplierBill'
 /* ── BLK-013 pack T: time & attendance ── */
 export * from './time-clock'
 /* ── end pack T ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+export * from './staff'
+/* ── end pack U ── */

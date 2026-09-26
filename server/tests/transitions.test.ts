@@ -106,6 +106,9 @@ import { ORGANIZATION_STATUS_TRANSITIONS, organizationStatus } from '@salis/cont
 /* ── BLK-013 pack T: time & attendance ── */
 import { TIME_CLOCK_STATUS_TRANSITIONS, timeClockStatus } from '@salis/contract'
 /* ── end pack T ── */
+/* ── BLK-013 pack U ── */
+import { PERFORMANCE_REVIEW_STATUS_TRANSITIONS, performanceReviewStatus } from '@salis/contract'
+/* ── end pack U ── */
 
 type Table = Readonly<Record<string, readonly string[]>>
 
@@ -298,6 +301,14 @@ const CASES: readonly {
     terminal: ['voided'],
   },
   /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  {
+    key: 'performanceReview',
+    table: PERFORMANCE_REVIEW_STATUS_TRANSITIONS,
+    states: performanceReviewStatus.options,
+    terminal: ['acknowledged'],
+  },
+  /* ── end pack U ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -528,6 +539,9 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     /* ── BLK-013 pack T: time & attendance ── */
     timeClockEntries: 'timeClockEntry',
     /* ── end pack T ── */
+    /* ── BLK-013 pack U ── */
+    performanceReviews: 'performanceReview',
+    /* ── end pack U ── */
   }
   for (const [writer, lifecycle] of Object.entries(WIRED)) {
     it(`${writer} declares the ${lifecycle} lifecycle`, () => {

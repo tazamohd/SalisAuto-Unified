@@ -34,6 +34,9 @@ const ALL_MODULES = [
   /* ── BLK-013 pack T: time & attendance ── */
   'timeclock',
   /* ── end pack T ── */
+  /* ── BLK-013 pack U ── */
+  'performance',
+  /* ── end pack U ── */
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -50,6 +53,8 @@ describe('RBAC data integrity', () => {
   /* 32 + BLK-013 pack T's `timeclock`. MERGE HOTSPOT: a parallel pack adding
    * its own module adds its own one here too. */
   it('defines exactly 33 modules', () => {
+  it('defines exactly 33 modules', () => {
+    /* 33 since BLK-013 pack U added `performance`. */
     expect(Object.keys(PERMS)).toHaveLength(33)
   })
 
