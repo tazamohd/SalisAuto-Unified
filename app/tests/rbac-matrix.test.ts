@@ -666,13 +666,20 @@ describe('critical permission boundaries', () => {
         expect(expected.has(mod), `customer has unexpected access to "${mod}"`).toBe(true)
       }
     }
-    /* Read-only but for booking, which is the one thing the portal creates. */
+    /* Read-only on every operational module but for booking (`appointments:
+     * c`). The portal module itself carries `c` and `e` since BLK-013 wave 2
+     * (pack AE): the customer rates their own finished job, writes to the
+     * service desk and edits their own phone and preferences. No collection
+     * route is gated on `portalcustomer` — only `server/src/routes/portal.ts`,
+     * which also requires the `self` scope and whose rows `r_self` narrows — so
+     * these letters reach nothing but the customer's own records. Still no `d`
+     * and no `a` anywhere. */
     for (const mod of expected) {
       const grant = PERMS[mod]?.['customer'] ?? ''
       expect(grant, `customer grant on "${mod}"`).not.toBe('')
       const writes = [...grant].filter((letter) => 'ceda'.includes(letter))
       expect(writes, `customer write actions on "${mod}"`).toEqual(
-        mod === 'appointments' ? ['c'] : [],
+        mod === 'appointments' ? ['c'] : mod === 'portalcustomer' ? ['c', 'e'] : [],
       )
     }
   })
