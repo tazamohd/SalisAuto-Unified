@@ -109,26 +109,49 @@ async function audit(page, entry) {
 
 const WORKERS = 6
 let next = 0
+/* A renderer that crashes takes its page with it, and every route the worker
+ * sends to that page afterwards fails with "Page crashed" — one crash on CI
+ * read as a hundred-odd untranslated routes. So a crashed page is replaced
+ * with a fresh context and the route tried once more; a route that crashes
+ * the renderer twice is reported as the error it is. */
+const openPage = async () => {
+  const context = await newContext(browser, {
+    viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+  })
+  await context.addInitScript((role) => {
+    window.localStorage.setItem('salis-role', role)
+    window.localStorage.setItem('salis-lang', 'ar')
+    window.__salisI18nMisses = new Set()
+  }, ROLE)
+  const page = await context.newPage()
+  const state = { context, page, crashed: false }
+  page.on('crash', () => {
+    state.crashed = true
+  })
+  return state
+}
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
-    const context = await newContext(browser, {
-      viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-    })
-    await context.addInitScript((role) => {
-      window.localStorage.setItem('salis-role', role)
-      window.localStorage.setItem('salis-lang', 'ar')
-      window.__salisI18nMisses = new Set()
-    }, ROLE)
-    const page = await context.newPage()
+    let tab = await openPage()
     while (next < routes.length) {
       const entry = routes[next++]
-      try {
-        await audit(page, entry)
-      } catch (err) {
-        results.push({ route: entry.route, category: entry.category, error: String(err.message ?? err), misses: [], leaks: [] })
+      for (let attempt = 1; ; attempt++) {
+        try {
+          await audit(tab.page, entry)
+          break
+        } catch (err) {
+          const crashed = tab.crashed || tab.page.isClosed()
+          if (crashed) {
+            await tab.context.close().catch(() => {})
+            tab = await openPage()
+          }
+          if (crashed && attempt === 1) continue
+          results.push({ route: entry.route, category: entry.category, error: String(err.message ?? err), misses: [], leaks: [] })
+          break
+        }
       }
     }
-    await context.close()
+    await tab.context.close()
   })
 )
 await browser.close()
