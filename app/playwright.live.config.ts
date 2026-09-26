@@ -16,13 +16,14 @@ import { defineConfig } from '@playwright/test'
  *    - a production build pointed at that API (`dist-live/`, so it never
  *      clobbers the no-API `dist/` the other suite previews), on 4174.
  *
- *  Run: `npx playwright test -c playwright.live.config.ts`. */
+ *  Run: `npx playwright test -c playwright.live.config.ts`. Two runs side by
+ *  side need their own `E2E_API_PORT`, `E2E_APP_PORT` and `E2E_DATABASE`. */
 const CI_CHROMIUM = '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
 const executablePath =
   process.env.PLAYWRIGHT_CHROMIUM_PATH ?? (existsSync(CI_CHROMIUM) ? CI_CHROMIUM : undefined)
 
-const API_PORT = 4100
-const APP_PORT = 4174
+const API_PORT = Number(process.env.E2E_API_PORT ?? 4100)
+const APP_PORT = Number(process.env.E2E_APP_PORT ?? 4174)
 /** Same-origin on purpose: the preview proxies `/api` to the API (vite.config.ts),
  *  so the build's production CSP (`connect-src 'self'`) is exercised as-is. */
 export const LIVE_API = `http://localhost:${APP_PORT}/api/v1`
