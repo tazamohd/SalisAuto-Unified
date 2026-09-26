@@ -247,8 +247,11 @@ export function CustomerPortalBooking() {
                       <Icon name="Car" size={14} />
                     </span>
                     <span className="min-w-0 flex-1">
+                      {/* Through t() like every other make in the app: the demo
+                          fleet has Arabic names, and a make a customer typed
+                          has no key, so it renders exactly as entered. */}
                       <span className="block truncate text-[13px] font-semibold">
-                        {vehicle.make}
+                        {t(vehicle.make)}
                       </span>
                       <span className="block font-mono text-[10px] opacity-70" dir="ltr">
                         {vehicle.plate}
@@ -421,7 +424,7 @@ function BookingConfirmed({ row, onAgain }: { row: AppointmentRow; onAgain: () =
           </p>
         </div>
         <dl className="mt-1 flex w-full max-w-[360px] flex-col gap-2 rounded-xl bg-inset p-4 text-start">
-          <ConfirmRow label={t('Vehicle')} value={row.veh} />
+          <ConfirmRow label={t('Vehicle')} value={t(row.veh)} />
           <ConfirmRow label={t('Service')} value={row.svc} />
           <ConfirmRow
             label={t('Date & Time')}
