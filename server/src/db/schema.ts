@@ -2129,3 +2129,166 @@ export const backupDrillResults = pgTable(
     byOrg: index('backup_drill_results_org_idx').on(t.orgId, t.drilledAt),
   }),
 )
+
+// ── BLK-013 wave 2 · pack AG ──
+/* CRM / loyalty (`drizzle/0031_crm_loyalty.sql`). The migration carries the
+ * CHECK constraints, the ledger guard trigger and the append-only triggers;
+ * these definitions are the typed view of the same tables. */
+
+/** One row per organization: how many halalas of paid spend earn one point.
+ *  An org with no row has no program configured, and earning refuses. */
+export const loyaltySettings = pgTable(
+  'loyalty_settings',
+  {
+    ...tenant,
+    earnHalalasPerPoint: money('earn_halalas_per_point').notNull(),
+  },
+  (t) => ({ orgUnique: uniqueIndex('loyalty_settings_org_idx').on(t.orgId) }),
+)
+
+/** Tiers by lifetime points earned; a customer holds the highest tier whose
+ *  threshold they meet. */
+export const loyaltyTiers = pgTable(
+  'loyalty_tiers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 64 }).notNull(),
+    minLifetimePoints: integer('min_lifetime_points').notNull(),
+  },
+  (t) => ({ thresholdUnique: uniqueIndex('loyalty_tiers_org_threshold_idx').on(t.orgId, t.minLifetimePoints) }),
+)
+
+/** The points ledger. **Append-only in the database** — UPDATE, DELETE and
+ *  TRUNCATE are refused by statement triggers, and the app role holds neither
+ *  grant. A balance is `SUM(points)` and is stored nowhere. `kind`:
+ *  `earn` (> 0, from a paid invoice or a referral reward), `redeem` (< 0),
+ *  `reversal` (negates exactly one earlier entry, at most once), `adjust`
+ *  (staff correction, either sign). The insert guard locks the customer and
+ *  refuses any entry that would leave the balance below zero. */
+export const loyaltyEntries = pgTable(
+  'loyalty_entries',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    points: integer('points').notNull(),
+    /** `invoice` · `referral` · `staff`. */
+    source: varchar('source', { length: 16 }).notNull(),
+    /** The paid spend an invoice earn was computed from; null otherwise. */
+    spendHalalas: money('spend_halalas'),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
+    reversesEntryId: varchar('reverses_entry_id', { length: ULID_LENGTH }),
+    note: text('note'),
+  },
+  (t) => ({
+    byCustomer: index('loyalty_entries_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+  }),
+)
+
+export const referralCodes = pgTable(
+  'referral_codes',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    code: varchar('code', { length: 16 }).notNull(),
+  },
+  (t) => ({ codePerOrg: uniqueIndex('referral_codes_org_code_idx').on(t.orgId, t.code) }),
+)
+
+/** Who referred whom. `rewarded` ⇔ `rewardEntryId` names the loyalty ledger
+ *  entry that paid the reward. */
+export const referrals = pgTable(
+  'referrals',
+  {
+    ...tenant,
+    referralCodeId: varchar('referral_code_id', { length: ULID_LENGTH }).notNull(),
+    referrerCustomerId: varchar('referrer_customer_id', { length: ULID_LENGTH }).notNull(),
+    referredCustomerId: varchar('referred_customer_id', { length: ULID_LENGTH }).notNull(),
+    /** `pending` · `rewarded` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    rewardEntryId: varchar('reward_entry_id', { length: ULID_LENGTH }),
+    rewardedAt: timestamp('rewarded_at', { withTimezone: true }),
+  },
+  (t) => ({ byStatus: index('referrals_org_status_idx').on(t.orgId, t.status) }),
+)
+
+export const marketingAutomationRules = pgTable(
+  'marketing_automation_rules',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    /** `service_due` · `after_visit` · `birthday` · `inactive_days`. */
+    trigger: varchar('trigger', { length: 24 }).notNull(),
+    /** The trigger's one parameter; null only for `birthday`. */
+    triggerDays: integer('trigger_days'),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    template: text('template').notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+  },
+  (t) => ({ byOrg: index('marketing_automation_rules_org_idx').on(t.orgId, t.enabled) }),
+)
+
+/** What one run of a rule did. Append-only. No status claims a delivery. */
+export const marketingAutomationRuns = pgTable(
+  'marketing_automation_runs',
+  {
+    ...tenant,
+    ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
+    status: varchar('status', { length: 24 }).notNull(),
+    matched: integer('matched').notNull(),
+    dispatched: integer('dispatched').notNull(),
+    mock: boolean('mock').notNull().default(false),
+    detail: text('detail'),
+  },
+  (t) => ({ byRule: index('marketing_automation_runs_rule_idx').on(t.orgId, t.ruleId, t.createdAt) }),
+)
+
+/** A reminder for one real appointment. `sendAt` is when it falls due; no
+ *  scheduler exists, so staff send it and `status` is what the transport
+ *  answered — never `delivered`. */
+export const appointmentReminders = pgTable(
+  'appointment_reminders',
+  {
+    ...tenant,
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    offsetMinutes: integer('offset_minutes').notNull(),
+    sendAt: timestamp('send_at', { withTimezone: true }).notNull(),
+    /** `queued` · `sent_mock` · `accepted` · `refused_unconfigured` · `failed`. */
+    status: varchar('status', { length: 24 }).notNull().default('queued'),
+    attempts: integer('attempts').notNull().default(0),
+    lastAttemptAt: timestamp('last_attempt_at', { withTimezone: true }),
+    mock: boolean('mock'),
+    detail: text('detail'),
+  },
+  (t) => ({ byStatus: index('appointment_reminders_org_status_idx').on(t.orgId, t.status, t.sendAt) }),
+)
+
+export const chatThreads = pgTable(
+  'chat_threads',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    subject: varchar('subject', { length: 200 }).notNull(),
+    /** `open` · `closed`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    lastMessageAt: timestamp('last_message_at', { withTimezone: true }),
+  },
+  (t) => ({ byOrg: index('chat_threads_org_idx').on(t.orgId, t.status, t.lastMessageAt) }),
+)
+
+/** One chat message. Append-only; the author is the authenticated principal
+ *  that posted it and the timestamp is the server's. */
+export const chatMessages = pgTable(
+  'chat_messages',
+  {
+    ...tenant,
+    threadId: varchar('thread_id', { length: ULID_LENGTH }).notNull(),
+    authorUserId: varchar('author_user_id', { length: ULID_LENGTH }).notNull(),
+    authorName: varchar('author_name', { length: 200 }).notNull(),
+    authorRole: varchar('author_role', { length: 24 }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({ byThread: index('chat_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt) }),
+)

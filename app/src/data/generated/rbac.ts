@@ -53,6 +53,24 @@
 // `customer`, none of which holds `callcenter`: a customer's own support thread
 // would need a customer-scoped read that `support_tickets` has no column for
 // (it carries no customer reference), so the customer app keeps its honest gap.
+// ── BLK-013 wave 2 · pack AG ──
+// "Loyalty-Program" / "Customer-Loyalty" / "Referral-Program" /
+// "Marketing-Automation": "crm", "Appointment-Reminders": "appointments",
+// "Chat": "callcenter". Each screen reads bespoke routes the server gates on
+// the same module (server/src/routes/loyalty.ts, referrals.ts,
+// marketing-automation.ts, appointment-reminders.ts, chat.ts). All six carried
+// no module, so every role reached them; each mapping is a narrowing and none
+// widens a grant — `crm`, `appointments` and `callcenter` and their cells are
+// untouched. The one write gated elsewhere is the loyalty program's settings,
+// on `settings:e`, an existing module and grant. `customer` holds none of
+// `crm`/`callcenter`; it does hold `appointments: vc` for its own bookings, and
+// `canScreen` already keeps self-scoped roles off non-portal screens — the
+// reminder routes additionally refuse a `self` principal server-side. A
+// customer reads their own loyalty ledger and chat threads through
+// `GET /portal/loyalty` and `GET /portal/chat/threads` (`portalcustomer: v`,
+// narrowed by RLS to `app_customer()`); posting in chat is not granted, and
+// app/tests/rbac-matrix.test.ts pins that the customer holds no create grant
+// beyond appointments.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -867,7 +885,13 @@ export const SCREEN_MODULE: Record<string, string> = {
   "CustomerApp.Marketplace": "portalcustomer",
   "CustomerApp.Notifications": "portalcustomer",
   "Data-Backup": "superadmin",
-  "Data-Import-Export": "admin"
+  "Data-Import-Export": "admin",
+  "Loyalty-Program": "crm",
+  "Customer-Loyalty": "crm",
+  "Referral-Program": "crm",
+  "Marketing-Automation": "crm",
+  "Appointment-Reminders": "appointments",
+  "Chat": "callcenter"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

@@ -18,6 +18,8 @@ import { LeadDetail } from '../crm/LeadDetail'
 import { CRMCalendar } from '../crm/CRMCalendar'
 import { CustomersList } from '../crm/CustomersList'
 import { CustomerReviews } from '../crm/CustomerReviews'
+// ── BLK-013 wave 2 · pack AG ──
+import { AppointmentReminders } from '../crm/AppointmentReminders'
 
 export const SCREENS: DomainScreens = {
   CustomerDetail,
@@ -28,4 +30,7 @@ export const SCREENS: DomainScreens = {
   CRMCalendar,
   'Customers-List': CustomersList,
   'Customer-Reviews-Ratings': CustomerReviews,
+  // ── BLK-013 wave 2 · pack AG ──
+  // Graduated from a declarative FeatureDef onto appointment_reminders.
+  'Appointment-Reminders': AppointmentReminders,
 }
