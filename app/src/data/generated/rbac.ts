@@ -143,6 +143,19 @@
 // answer 403. "Contract-Management" moves no PERMS cell — the `contracts`
 // collection is gated on the existing `accounting` module, the same module
 // "Warranty-Management" and its `equipmentWarranties` use.
+//
+// Also hand-applied (BLK-013 wave 2, pack AH): five SCREEN_MODULE entries for
+// feature-map screens that carried no module, each gated on the module the
+// server enforces for the screen's own reads — "Document-Management": "admin"
+// (GET /documents, the upload and the download all need `admin`),
+// "Data-Import-Export": "customers" (its write is POST /import/customers,
+// `customers:c`; each export button is further shown only where the role holds
+// that collection's `x`), "Data-Backup": "settings" (GET /system/backups needs
+// `settings:v`, as its sibling "Backup" already is), "Franchise-Management":
+// "execreports" (GET /enterprise/branch-rollup needs `execreports:v`, the
+// module BIDashboard and ExecutiveReports use) and "Globalization-Layer":
+// "settings" (its reads are the organization's settings). All five were
+// ungated, so each is a narrowing; no PERMS cell moves.
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -911,6 +924,11 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Equipment-Calibration": "quality",
   "Safety-Incidents": "safety",
   "Contract-Management": "accounting",
+  "Document-Management": "admin",
+  "Data-Import-Export": "customers",
+  "Data-Backup": "settings",
+  "Franchise-Management": "execreports",
+  "Globalization-Layer": "settings",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",

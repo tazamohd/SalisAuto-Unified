@@ -4042,3 +4042,419 @@ export function createPortalApi(baseUrl: string): PortalApi {
  *  records, and a fixture person's would be the fabrication the portal's
  *  row-level narrowing exists to rule out. */
 export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
+
+/* ------------------------------------------ BLK-013 wave 2 — pack AH */
+
+/* Administration & platform. Every accessor below is live-only (`null` on the
+ * fixtures, with no mock): an organization profile, a platform tenant list, a
+ * backup log, a template or a stored document invented for a demo build would
+ * be presented as the organization's own, which is the fabrication this seam
+ * refuses. */
+
+/** The typed input the settings editor renders for one catalog key, derived
+ *  server-side from the key's own schema (`describeOrgSettingInput`). */
+export type OrgSettingInputSpec =
+  | {
+      kind: 'integer'
+      min: number | null
+      max: number | null
+      unit: 'halalas' | 'bps' | 'tenths' | 'days' | 'minutes' | 'month' | 'count'
+    }
+  | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
+  | { kind: 'json' }
+
+/** `GET /org-settings` rows as the settings editor reads them: the catalog
+ *  row plus whether this caller may edit it and how. */
+export interface OrgSettingEditorRow extends OrgSettingRow {
+  editable: boolean
+  input: OrgSettingInputSpec
+}
+
+export interface OrgSettingsEditorApi {
+  list(): Promise<{ rows: OrgSettingEditorRow[] }>
+  set(key: string, value: unknown): Promise<OrgSettingEditorRow>
+  /** Back to "not configured" — the only honest undo of a decision. */
+  clear(key: string): Promise<OrgSettingEditorRow>
+}
+
+export function createOrgSettingsEditorApi(baseUrl: string): OrgSettingsEditorApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<{ rows: OrgSettingEditorRow[] }>(`${root}/org-settings`)
+    },
+    async set(key, value) {
+      return request<OrgSettingEditorRow>(`${root}/org-settings/${encodeURIComponent(key)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ value }),
+      })
+    },
+    async clear(key) {
+      return request<OrgSettingEditorRow>(`${root}/org-settings/${encodeURIComponent(key)}`, { method: 'DELETE' })
+    },
+  }
+}
+
+export const orgSettingsEditor: OrgSettingsEditorApi | null = API_URL ? createOrgSettingsEditorApi(API_URL) : null
+
+/** The organization's own profile: `GET /organization` to read it, `PATCH
+ *  /organization` (`admin:e`) to record its name and registration numbers. */
+export interface OrganizationProfilePatch {
+  name?: string
+  nameAr?: string | null
+  vatNumber?: string | null
+  crNumber?: string | null
+}
+
+export interface OrganizationProfileApi {
+  profile(): Promise<OrgTaxProfile>
+  saveProfile(patch: OrganizationProfilePatch): Promise<OrgTaxProfile>
+}
+
+export function createOrganizationProfileApi(baseUrl: string): OrganizationProfileApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async profile() {
+      return request<OrgTaxProfile>(`${root}/organization`)
+    },
+    async saveProfile(patch) {
+      return request<OrgTaxProfile>(`${root}/organization`, { method: 'PATCH', body: JSON.stringify(patch) })
+    },
+  }
+}
+
+export const organizationProfile: OrganizationProfileApi | null = API_URL ? createOrganizationProfileApi(API_URL) : null
+
+/** One organization on the platform console, with counts over its live rows. */
+export interface PlatformOrganization {
+  id: string
+  name: string
+  nameAr: string | null
+  slug: string
+  plan: string
+  status: string
+  vatRecorded: boolean
+  createdAt: string
+  counts: {
+    branches: number
+    users: number
+    customers: number
+    jobCards: number
+    openJobCards: number
+    issuedInvoices: number
+    pendingRequests: number
+  }
+}
+
+export interface PlatformOverview {
+  organizations: PlatformOrganization[]
+  totals: {
+    organizations: number
+    pendingRequests: number
+    byPlan: { plan: string; count: number }[]
+    byStatus: { status: string; count: number }[]
+  }
+}
+
+export interface PlatformSubscriptionRequest extends SubscriptionRequestRow {
+  orgId: string
+  orgName: string | null
+}
+
+/** The platform console (`superadmin` module *and* the platform scope). A
+ *  tenant account gets `forbidden` from every method, which the screens show
+ *  as "platform accounts only" rather than as a failure. */
+export interface PlatformApi {
+  organizations(): Promise<PlatformOverview>
+  subscriptionRequests(status?: 'pending' | 'approved' | 'rejected'): Promise<{ rows: PlatformSubscriptionRequest[] }>
+  review(id: string, decision: 'approved' | 'rejected', note?: string): Promise<PlatformSubscriptionRequest>
+}
+
+export function createPlatformApi(baseUrl: string): PlatformApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async organizations() {
+      return request<PlatformOverview>(`${root}/platform/organizations`)
+    },
+    async subscriptionRequests(status) {
+      const query = status ? `?status=${encodeURIComponent(status)}` : ''
+      return request<{ rows: PlatformSubscriptionRequest[] }>(`${root}/platform/subscription-requests${query}`)
+    },
+    async review(id, decision, note) {
+      return request<PlatformSubscriptionRequest>(`${root}/platform/subscription-requests/${encodeURIComponent(id)}/review`, {
+        method: 'POST',
+        body: JSON.stringify(note ? { decision, note } : { decision }),
+      })
+    },
+  }
+}
+
+export const platformApi: PlatformApi | null = API_URL ? createPlatformApi(API_URL) : null
+
+/** A backup or restore drill as ops tooling recorded it. */
+export interface BackupRunRow {
+  id: string
+  kind: 'backup' | 'restore_drill'
+  outcome: 'succeeded' | 'failed'
+  startedAt: string
+  completedAt: string
+  durationSeconds: number
+  dumpIdentifier: string
+  sizeBytes: number | null
+  operator: string
+  notes: string | null
+}
+
+export interface BackupStatus {
+  automation: { inRepository: boolean; procedure: string }
+  retention: { decided: boolean; decision: string }
+  lastSuccessfulBackupAt: string | null
+  lastSuccessfulRestoreDrillAt: string | null
+  counts: { backups: number; restoreDrills: number; failed: number }
+  runs: BackupRunRow[]
+}
+
+export interface BackupsApi {
+  status(): Promise<BackupStatus>
+}
+
+export function createBackupsApi(baseUrl: string): BackupsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async status() {
+      return request<BackupStatus>(`${root}/system/backups`)
+    },
+  }
+}
+
+export const backupsApi: BackupsApi | null = API_URL ? createBackupsApi(API_URL) : null
+
+/** One branch's recorded activity; `branchId: null` is organization-level
+ *  rows recorded with no branch. Money is integer halalas. */
+export interface BranchRollupRow {
+  branchId: string | null
+  name: string | null
+  nameAr: string | null
+  city: string | null
+  isMain: boolean
+  jobCards: number
+  openJobCards: number
+  issuedInvoices: number
+  invoicedHalalas: number
+  collectedHalalas: number
+  customers: number
+}
+
+export interface BranchRollup {
+  branches: BranchRollupRow[]
+  totals: Omit<BranchRollupRow, 'branchId' | 'name' | 'nameAr' | 'city' | 'isMain'> & { branches: number }
+  franchiseModelled: false
+}
+
+export interface EnterpriseReportsApi {
+  branchRollup(): Promise<BranchRollup>
+}
+
+export function createEnterpriseReportsApi(baseUrl: string): EnterpriseReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async branchRollup() {
+      return request<BranchRollup>(`${root}/enterprise/branch-rollup`)
+    },
+  }
+}
+
+export const enterpriseReports: EnterpriseReportsApi | null = API_URL ? createEnterpriseReportsApi(API_URL) : null
+
+/** Reads an error envelope off a non-JSON-request response (a multipart upload
+ *  or a file download) the same way `request` does. */
+async function failFrom(response: Response): Promise<never> {
+  let body: ErrorBody = {}
+  try {
+    body = (await response.json()) as ErrorBody
+  } catch {
+    /* not JSON */
+  }
+  throw new RepositoryError(
+    (body.error?.code as RepositoryErrorCode) ?? 'internal',
+    body.error?.message ?? `Request failed with status ${response.status}.`,
+    { field: body.error?.field, status: response.status, requestId: body.error?.requestId },
+  )
+}
+
+async function authorisedFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  const token = accessToken()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  try {
+    return await fetch(url, { ...init, headers, credentials: 'include' })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+}
+
+/** A message template as `GET /templates` presents it. */
+export interface MessageTemplateRow {
+  _id: string
+  _version: number
+  id: string
+  code: string
+  name: string
+  channel: 'sms' | 'email' | 'print'
+  purpose: 'invoice' | 'estimate' | 'job_card' | 'appointment_reminder' | 'vehicle_ready' | 'general'
+  locale: 'en' | 'ar'
+  subject: string | null
+  body: string
+  placeholders: string[]
+  status: 'draft' | 'active' | 'archived'
+  activatedAt: string | null
+  updatedAt: string | null
+}
+
+export interface MessageTemplateInput {
+  name: string
+  channel: MessageTemplateRow['channel']
+  purpose: MessageTemplateRow['purpose']
+  locale: MessageTemplateRow['locale']
+  subject?: string
+  body: string
+}
+
+export interface TemplatesApi {
+  list(): Promise<{ rows: MessageTemplateRow[] }>
+  create(input: MessageTemplateInput): Promise<MessageTemplateRow>
+  update(
+    id: string,
+    patch: Partial<Pick<MessageTemplateRow, 'name' | 'subject' | 'body' | 'status'>>,
+    version: number,
+  ): Promise<MessageTemplateRow>
+  remove(id: string): Promise<void>
+}
+
+export function createTemplatesApi(baseUrl: string): TemplatesApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<{ rows: MessageTemplateRow[] }>(`${root}/templates?pageSize=200`)
+    },
+    async create(input) {
+      return request<MessageTemplateRow>(`${root}/templates`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async update(id, patch, version) {
+      return request<MessageTemplateRow>(`${root}/templates/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+        version,
+      })
+    },
+    async remove(id) {
+      await request<void>(`${root}/templates/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    },
+  }
+}
+
+export const templatesApi: TemplatesApi | null = API_URL ? createTemplatesApi(API_URL) : null
+
+/** A stored document's metadata; `url` is the gated download route. */
+export interface DocumentRow {
+  _id: string
+  _version: number
+  id: string
+  code: string
+  title: string
+  category: 'contract' | 'licence' | 'insurance' | 'policy' | 'certificate' | 'other'
+  mimeType: string
+  sizeBytes: number
+  sha256: string
+  originalName: string | null
+  expiresOn: string | null
+  expired: boolean
+  notes: string | null
+  uploadedBy: string | null
+  uploadedAt: string | null
+  url: string
+}
+
+export interface DocumentsApi {
+  list(query?: { q?: string; category?: string }): Promise<{ rows: DocumentRow[]; page: { total: number } }>
+  upload(file: File, meta: { title: string; category: DocumentRow['category']; expiresOn?: string }): Promise<DocumentRow>
+  remove(id: string): Promise<void>
+  download(row: Pick<DocumentRow, 'url'>): Promise<Blob>
+}
+
+export function createDocumentsApi(baseUrl: string): DocumentsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(query = {}) {
+      const url = new URL(`${root}/documents`)
+      url.searchParams.set('pageSize', '200')
+      if (query.q) url.searchParams.set('q', query.q)
+      if (query.category) url.searchParams.set('filter[category]', query.category)
+      return request<{ rows: DocumentRow[]; page: { total: number } }>(url.toString())
+    },
+    async upload(file, meta) {
+      const url = new URL(`${root}/documents/upload`)
+      url.searchParams.set('title', meta.title)
+      url.searchParams.set('category', meta.category)
+      if (meta.expiresOn) url.searchParams.set('expiresOn', meta.expiresOn)
+      const form = new FormData()
+      form.append('file', file, file.name)
+      const response = await authorisedFetch(url.toString(), { method: 'POST', body: form })
+      if (!response.ok) return failFrom(response)
+      return (await response.json()) as DocumentRow
+    },
+    async remove(id) {
+      await request<void>(`${root}/documents/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    },
+    async download(row) {
+      const response = await authorisedFetch(`${root}/${row.url}`)
+      if (!response.ok) return failFrom(response)
+      return response.blob()
+    },
+  }
+}
+
+export const documentsApi: DocumentsApi | null = API_URL ? createDocumentsApi(API_URL) : null
+
+/** One line's problem in a customer import. */
+export interface ImportRowError {
+  line: number
+  field: string | null
+  message: string
+}
+
+export interface ImportReport {
+  mode: 'dry-run' | 'commit'
+  totalRows: number
+  validRows: number
+  errors: ImportRowError[]
+  unknownColumns: string[]
+  created: number
+}
+
+/** Bulk data in and out: the audited per-collection CSV export that already
+ *  existed (`GET /{collection}/export`, gated on the collection's `x`), and
+ *  the customer CSV import (dry run, then commit). */
+export interface DataTransferApi {
+  exportCsv(path: string): Promise<Blob>
+  importCustomers(csv: string, mode: 'dry-run' | 'commit'): Promise<ImportReport>
+}
+
+export function createDataTransferApi(baseUrl: string): DataTransferApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async exportCsv(path) {
+      const response = await authorisedFetch(`${root}/${path}/export`)
+      if (!response.ok) return failFrom(response)
+      return response.blob()
+    },
+    async importCustomers(csv, mode) {
+      return request<ImportReport>(`${root}/import/customers?mode=${mode}`, {
+        method: 'POST',
+        body: JSON.stringify({ csv }),
+      })
+    },
+  }
+}
+
+export const dataTransfer: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null

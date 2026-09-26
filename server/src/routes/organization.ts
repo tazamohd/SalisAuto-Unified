@@ -29,7 +29,8 @@
  *  editable rate would be a control the enforcement ignores — a tax setting
  *  that looks authoritative and changes nothing. Recording a VAT number is a
  *  genuine administrative act, but it belongs to whatever owns organization
- *  administration, not to a tax screen, and no such write exists yet.
+ *  administration, not to a tax screen: that write is `PATCH /organization`
+ *  in `routes/org-admin.ts` (BLK-013 wave 2, pack AH), gated on `admin:e`.
  *
  *  **Authenticated but ungated**, the same as `GET /auth/me`. Two changes built
  *  this endpoint independently and disagreed here: one gated it on
