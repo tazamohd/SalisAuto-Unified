@@ -29,3 +29,5 @@ export * from './warehouse'
 export * from './training'
 export * from './dashboard-widget'
 export * from './subscription'
+// ── BLK-013 wave 2 · pack AG ──
+export * from './crm-loyalty'
