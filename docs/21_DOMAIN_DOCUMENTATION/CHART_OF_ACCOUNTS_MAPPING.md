@@ -2,7 +2,7 @@
 
 **Status:** NORMATIVE · **Owner:** Finance / accounting domain · **Scope:** every journal entry the request path writes; `server/src/accounting/posting.ts` is the only writer.
 
-This document says which business events post to the general ledger, to which accounts, for what amount, and which events deliberately post nothing. The code must match it. A change to a posting rule changes this document in the same commit. The tests that pin it are `server/tests/ledger-posting.test.ts` (invoice, payment, goods receipt) and `server/tests/gl-coverage.test.ts` (payroll, insurance claims, expenses, bank match).
+This document says which business events post to the general ledger, to which accounts, for what amount, and which events deliberately post nothing. The code must match it. A change to a posting rule changes this document in the same commit. The tests that pin it are `server/tests/ledger-posting.test.ts` (invoice, payment, goods receipt), `server/tests/gl-coverage.test.ts` (payroll, insurance claims, expenses, bank match) and `server/tests/supplier-bills.test.ts` (supplier bills: post, pay, void).
 
 ## 1. Rules
 
@@ -25,6 +25,7 @@ This document says which business events post to the general ledger, to which ac
 | 1150\* | Insurance Claims Receivable | Assets | provisioned on first use |
 | 1200 | Inventory | Assets | seeded |
 | 1300 | Fixed Assets | Assets | seeded |
+| 1400\* | Input VAT Recoverable | Assets | provisioned on first use (supplier bill posting) |
 | 2000 | Accounts Payable | Liabilities | seeded |
 | 2100 | VAT Payable | Liabilities | seeded |
 | 2150\* | Insurance Settlements Held | Liabilities | provisioned on first use |
@@ -50,12 +51,16 @@ The provisioned accounts are not added to the seed. The seed never runs in produ
 | Insurance claim paid | `POST /insurance-claims/:id/pay` | `insurance_claim_settlement` | claim id | today (UTC) | 1000 | 1150 | approved amount |
 | Expense approved | `POST /accounting/expenses/:id/approve` | `expense_approval` | expense id | the expense's own date | 6000 | 2000 | expense amount |
 | Expense paid | `POST /accounting/expenses/:id/pay` | `expense_payment` | expense id | today (UTC) | 2000 | 1000 | expense amount |
+| Supplier bill posted | `POST /accounting/supplier-bills/:id/post` | `supplier_bill` | bill id | the bill date (the supplier's tax point) | the bill's expense account for net − accrual cleared; 1400 VAT | 2000 VAT + net − accrual cleared | bill gross, less the part of the net a goods receipt already credited to 2000 |
+| Supplier bill paid | `POST /accounting/supplier-bills/:id/payments` | `supplier_bill_payment` | payment id | paid-on date | 2000 | 1000 | amount paid |
+| Supplier bill voided after posting | `POST /accounting/supplier-bills/:id/void` | `supplier_bill_void` | bill id | today (UTC) | exact mirror of the `supplier_bill` entry | exact mirror of the `supplier_bill` entry | the posted amounts |
 
 Notes on the treatments:
 
 - **Payroll.** A payroll run balances by its line invariant: gross + allowances = net + deductions. Deductions (withholdings such as GOSI) go to their own liability because they are owed to a third party, not to the employee. A run whose deductions exceed its pay (negative net) is refused with 422 and stays a draft. Dating at period end is accrual: the cost belongs to the month worked.
 - **Insurance claims.** A claim relates to a repair whose revenue and receivable were already recognised against the customer when its invoice was issued. Crediting revenue at approval would count the repair twice. Crediting 1100 would move ledger receivables without moving any invoice's paid amount, and nothing links a claim to an invoice (only to a job card). So the approved amount is held in 2150 for the customer until it is applied to their invoice (see gaps). An approved claim cannot be rejected, so no reversal exists.
 - **Expenses.** Approval credits Accounts Payable, not cash, because an expense has a vendor. Recording the bill and paying it are separate events, as they are for goods receipts. Every category posts to 6000, and no input-VAT line is split out.
+- **Supplier bills** (BLK-013, Batch 4 pack S; `server/src/routes/payables.ts`). A goods receipt already credits 2000 with the received net value, so a bill linked to that purchase order must not credit 2000 for the same goods again. At posting, under the purchase-order row lock, the route measures the order's received value (Σ received quantity × unit price over its lines) less what other posted, part-paid or paid bills on the order have already cleared. A linked bill whose net fits in that remainder **clears** it (`accrual_cleared_halalas` = net) and posts only its VAT to 1400 / 2000; a bill whose net exceeds it is refused with 422 (tolerance 0 — freight or other extra charges go on a separate bill with no purchase order). An unlinked bill posts Dr its expense account (an Expense-class account, default 6000) for the whole net. A linked, fully cleared, zero-VAT bill posts nothing. Posting is `accounting:a`, checked against the role's ceiling on the gross, and refused to whoever recorded the bill (segregation of duties). Paying is `accounting:e` under the ceiling on the bill's cumulative paid total, and requires an `Idempotency-Key`. Voiding a posted bill is `accounting:a` under the ceiling on the gross, allowed only while nothing has been paid, and posts the mirror read back from the ledger — so a cleared accrual returns to 2000 and becomes available to the next bill on the order.
 
 ## 4. Events that deliberately post nothing
 
@@ -66,6 +71,7 @@ Notes on the treatments:
 | Insurance claim rejected | Rejection is only possible before approval, when nothing has been recognised. |
 | Payroll run created or edited, payroll lines added or edited | A draft run has no accounting effect. Only posting freezes and recognises it. |
 | Expense rejected | Not built. When it is, it posts nothing, for the same reason as a claim rejection. |
+| Supplier bill recorded or edited as a draft; draft supplier bill voided | A draft has not been recognised. Only posting puts it on the books, so voiding a draft moves nothing. |
 
 ## 5. Catch-up for pre-ledger approvals
 
@@ -79,6 +85,10 @@ The seeded payroll run for `2026-07` is already `posted` and has no entry. It is
 - **Applying an insurance settlement to the repair invoice.** This needs a link from claim to invoice and a payment row on the invoice. It posts Dr 2150 / Cr 1100 so that the invoice subledger and ledger receivables move together. Until then, 2150 accumulates.
 - **Split cash and bank.** If 1000 splits into cash-on-hand (1010) and bank (1020), matching a statement line to a receipt paid in cash posts Dr 1020 / Cr 1010, `source` `bank_match`, `sourceId` the statement line id. Unlinked matches still post nothing. The match route also does not yet verify that `receiptId` names a real receipt.
 - **Per-category expense accounts.** Expenses have no account column, so every category posts to 6000. A "Salaries" category in particular should not share 6100 with payroll until the expense carries an explicit account.
-- **Input VAT** on expenses and purchases is not captured. Both post gross.
+- **Input VAT** is captured on supplier bills (1400, and the VAT return's input VAT by bill date). Expenses recorded without a supplier bill still post gross and carry no VAT split.
+- **Under-billed receipts leave a residual accrual in 2000.** Goods received and never billed (or billed for less than their received value) stay credited to 2000 with no bill behind them. The Accounts Payable screen therefore reports *bills outstanding*, not the 2000 balance, which also holds approved expenses.
+- **No separate GRNI account.** A goods-received-not-invoiced account (receipts Cr 2050; bills Dr 2050 / Cr 2000) would keep 2000 equal to the bills subledger, but it changes the pinned goods-receipt posting and reclassifies historical 2000 balances, so it needs accounting sign-off. Until then a PO-linked bill clears the receipt accrual in 2000 as described in §3.
+- **Voided bills in a filed period.** A void removes the bill's VAT from its bill-date period entirely. If that period's return was already filed, the correction is an amendment decision (or a reversal in the void period, as credit notes do), not modelled yet.
+- **Credit-note postings are missing from §3.** `POST /credit-notes/:id/issue` posts `credit_note` (Dr 4000 net, Dr 2100 VAT / Cr 1100 applied, Cr 2300\* refundable) and `POST /credit-notes/:id/refund` posts `credit_note_refund` (Dr 2300 / Cr 1000); 2300 Customer Refunds Payable is provisioned by `routes/invoices.ts`. They are pinned by `server/tests/credit-notes.test.ts` and belong in the tables above.
 - **No database uniqueness on (org_id, source, source_id).** Replay safety is currently the row lock, the status guard and `alreadyPosted`. The follow-up is a partial unique index: `CREATE UNIQUE INDEX journal_entries_source_uniq ON journal_entries (org_id, source, source_id) WHERE source IS NOT NULL AND deleted_at IS NULL`. Today's data satisfies it.
 - **Period close.** There are no closing entries, so the trial balance's `differenceHalalas` equals the unclosed net income (revenue minus expense), not zero. Every event above is balanced, so none of them changes that difference. `gl-coverage.test.ts` asserts exactly that invariance.
