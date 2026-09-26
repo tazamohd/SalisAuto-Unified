@@ -348,6 +348,15 @@ jobs:
       - run: npm run typecheck
         working-directory: server
 
+      # Journal, files and snapshots in step, and `drizzle-kit generate` with
+      # nothing left to write. Needs no database. Its twin, schema.ts against
+      # the database the migrations build, is tests/schema-parity.test.ts in
+      # the job below. This gate existed once, was dropped as "unwired", and
+      # the snapshots froze at 0021 for the next eight migrations.
+      - name: Migrations and snapshots are in step
+        run: npm run check-migrations
+        working-directory: server
+
   server-test:
     name: Server / Unit Tests
     runs-on: ubuntu-latest

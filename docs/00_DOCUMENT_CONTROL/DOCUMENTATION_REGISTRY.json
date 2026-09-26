@@ -1553,8 +1553,8 @@
     {
       "path": "27_TESTING_VALIDATION/TEST_CATALOG.md",
       "section": "27_TESTING_VALIDATION",
-      "bytes": 23812,
-      "lines": 319,
+      "bytes": 23875,
+      "lines": 320,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -2543,8 +2543,8 @@
     {
       "path": "developer/local-development.md",
       "section": "developer",
-      "bytes": 14455,
-      "lines": 451,
+      "bytes": 15405,
+      "lines": 457,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
