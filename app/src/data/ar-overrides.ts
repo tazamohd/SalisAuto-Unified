@@ -14,6 +14,23 @@
 // estimate = عرض سعر. Brand names, env vars and units (SALIS AUTO, SAR,
 // VITE_API_URL, YYYY-MM, ZATCA, OBD, IFRS, API) are left verbatim.
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── Account deletion (App Store 5.1.1(v), 2026-09) ─────────────────────────
+  "Delete account": "حذف الحساب",
+  "Delete my account": "حذف حسابي",
+  "Permanently delete my account": "حذف حسابي نهائياً",
+  "Enter your password to confirm": "أدخل كلمة المرور للتأكيد",
+  "Deleting your account signs you out on every device, stops notifications, and erases your name, email and password from it. It cannot be undone.":
+    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويوقف الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور منه. لا يمكن التراجع عن ذلك.",
+  "Your workshop keeps the records it must keep, such as invoices and your service history. To have those removed, ask your workshop.":
+    "تحتفظ ورشتك بالسجلات التي يلزمها الاحتفاظ بها، مثل الفواتير وسجل الصيانة. لإزالتها، تواصل مع ورشتك.",
+  "This demo has no account to delete.": "لا يوجد حساب لحذفه في هذا العرض التجريبي.",
+  "Your account was not deleted": "لم يُحذف حسابك",
+  "You have been signed out on every device.": "تم تسجيل خروجك من جميع الأجهزة.",
+  "That password is incorrect.": "كلمة المرور غير صحيحة.",
+  "You are the only owner of this workshop. Make another user an owner before deleting your account.":
+    "أنت المالك الوحيد لهذه الورشة. اجعل مستخدماً آخر مالكاً قبل حذف حسابك.",
+  "Your account could not be deleted.": "تعذّر حذف حسابك.",
+
   // ── Push notifications opt-in (MB2, 2026-09) ───────────────────────────────
   "Get workshop alerts on this phone": "استلم تنبيهات الورشة على هذا الجوال",
   "We will tell you when a job, appointment, invoice or stock item needs you. The alert only says what kind of update it is — the details stay inside the app.":

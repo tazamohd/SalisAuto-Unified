@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 28 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 29 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -19,15 +19,16 @@
 | POST | `/api/v1/auth/biometric/challenge` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/change-password` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/delete-account` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | token | — | — | — | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/invite/:token/accept` | — | token | — | — | — | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/login` | — | token | — | — | 14 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | — | token | — | — | 15 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/me` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
-| PATCH | `/api/v1/auth/me` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/me` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
+| PATCH | `/api/v1/auth/me` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/refresh` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/refresh` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | token | — | — | 1 | `server/src/auth/routes.ts` |

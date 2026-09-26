@@ -18,6 +18,20 @@
 // literal somewhere in src (ar-coverage.test.ts), so the file cannot rot.
 export const AR_SUPPLEMENT: Record<string, string> = {
 
+  // ── Privacy Policy v1.2: push notifications and account deletion (2026-09) ──
+  // Clause text reaches t() by variable through LegalDocument.
+  "Deleting your account": "حذف حسابك",
+  "If you allow notifications in the SALIS AUTO app, we store a push token for your device so we can send you alerts about jobs, appointments, invoices and stock. Alerts are delivered through Google Firebase Cloud Messaging on Android and the Apple Push Notification service on iOS.":
+    "إذا سمحت بالإشعارات في تطبيق ساليس أوتو، نحفظ رمز الإشعارات الخاص بجهازك لنرسل لك تنبيهات عن أوامر العمل والمواعيد والفواتير والمخزون. تُسلَّم التنبيهات عبر خدمة Google Firebase Cloud Messaging على أندرويد وخدمة Apple Push Notification على iOS.",
+  "An alert only says what kind of update it is — never a name, a vehicle, an amount or any other detail. The details open inside the app after you sign in. You can turn notifications off in the app at any time, and signing out removes the device.":
+    "يذكر التنبيه نوع التحديث فقط — دون أي اسم أو مركبة أو مبلغ أو تفاصيل أخرى. تُفتح التفاصيل داخل التطبيق بعد تسجيل الدخول. يمكنك إيقاف الإشعارات من التطبيق في أي وقت، وتسجيل الخروج يزيل الجهاز.",
+  "You can delete your SALIS AUTO account yourself at any time. Sign in to the app, or at app.salisauto.app, open your profile, choose Delete account and confirm with your password.":
+    "يمكنك حذف حسابك في ساليس أوتو بنفسك في أي وقت. سجّل الدخول إلى التطبيق أو إلى app.salisauto.app، وافتح ملفك الشخصي، واختر «حذف الحساب»، ثم أكّد بكلمة المرور.",
+  "Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. It cannot be undone.":
+    "حذف حسابك يسجّل خروجك من جميع الأجهزة، ويزيل أجهزتك من الإشعارات، ويمحو اسمك وبريدك الإلكتروني وكلمة المرور من الحساب. لا يمكن التراجع عن ذلك.",
+  "The workshop you used keeps the records it is required to keep, such as invoices and your vehicle’s service history, under its own obligations. To have your personal data removed from those records, contact the workshop. If you cannot sign in, use our Contact page to ask us to delete your account.":
+    "تحتفظ الورشة التي تعاملت معها بالسجلات التي يلزمها الاحتفاظ بها، مثل الفواتير وسجل صيانة مركبتك، وفق التزاماتها الخاصة. لإزالة بياناتك الشخصية من تلك السجلات، تواصل مع الورشة. وإذا تعذّر عليك تسجيل الدخول، فاستخدم صفحة «اتصل بنا» لتطلب منا حذف حسابك.",
+
   // ── Sample customers, companies and vehicles (mobile Arabic check, 2026-09) ──
   // Rendered through t() by variable from generated/tables.ts. Without these a
   // single list mixed Arabic and English rows (Camry translated, Patrol not).

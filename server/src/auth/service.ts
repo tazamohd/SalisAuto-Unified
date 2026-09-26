@@ -20,7 +20,15 @@ import { and, asc, eq, isNull, ne } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { roleId, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { branches, customers, organizations, technicians, users } from '../db/schema'
+import {
+  branches,
+  customers,
+  deviceTokens,
+  notificationPreferences,
+  organizations,
+  technicians,
+  users,
+} from '../db/schema'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { sessionPrincipal, withAuthPlane } from './context'
@@ -1588,6 +1596,120 @@ export function createAuthService(deps: AuthDeps) {
         })
       })
       return { ok: true }
+    },
+
+    /** `POST /auth/delete-account` — the account holder deletes their own
+     *  account (App Store Guideline 5.1.1(v); Google Play's account-deletion
+     *  policy).
+     *
+     *  **What goes:** the ability to sign in and everything that identifies
+     *  the person *as an account* — every session, every push device and
+     *  preference, the password, and the name and email on the `users` row,
+     *  which is overwritten rather than kept behind a flag. `status` becomes
+     *  `deleted`, which `login` already refuses.
+     *
+     *  **What stays, and why:** the row's id and role, so the audit trail —
+     *  append-only by design — still resolves "who did this" to *a* deleted
+     *  account rather than to nothing. And the workshop's own business
+     *  records: a portal customer's `customers` row, their vehicles and their
+     *  invoices belong to the workshop (the controller under the DPA), and a
+     *  tax invoice is a record the workshop must keep. Unlinking
+     *  `customer_id` is what severs the account from them.
+     *
+     *  **Refused** for the last active owner of an organization: deleting
+     *  them would leave a tenant nobody can administer. They transfer
+     *  ownership first.
+     *
+     *  Re-authenticates with the current password — a stolen access token
+     *  alone must not be able to erase an account. */
+    async deleteAccount(
+      principal: Principal,
+      input: { password: string },
+      facts: RequestFacts,
+    ): Promise<
+      | { ok: true; sessionsRevoked: number; devicesRemoved: number }
+      | { ok: false; code: 'invalid_credentials' | 'last_owner' | 'gone'; reason: string }
+    > {
+      const [row] = await withTenant(db, principal, async (tx) =>
+        tx
+          .select()
+          .from(users)
+          .where(and(eq(users.id, principal.userId), isNull(users.deletedAt)))
+          .limit(1),
+      )
+      if (!row) return { ok: false, code: 'gone', reason: 'This account no longer exists.' }
+
+      const verified = await verifyPassword(input.password, row.passwordHash, config)
+      if (!verified) {
+        return { ok: false, code: 'invalid_credentials', reason: 'That password is incorrect.' }
+      }
+
+      return withTenant(db, principal, async (tx) => {
+        if (row.role === 'owner') {
+          /* Read under the caller's own context: an owner's scope is the whole
+           * organization, so every other owner is visible here. */
+          const others = await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(
+              and(
+                eq(users.role, 'owner'),
+                eq(users.status, 'active'),
+                isNull(users.deletedAt),
+                ne(users.id, principal.userId),
+              ),
+            )
+            .limit(1)
+          if (others.length === 0) {
+            return {
+              ok: false as const,
+              code: 'last_owner' as const,
+              reason:
+                'You are the only owner of this workshop. Make another user an owner before deleting your account.',
+            }
+          }
+        }
+
+        /* Own-scope tables (`drizzle/0029`): readable and deletable by this
+         * principal and nobody else, which is exactly who is asking. */
+        const devices = await tx.delete(deviceTokens).returning({ id: deviceTokens.id })
+        await tx.delete(notificationPreferences)
+        const sessionsRevoked = await revokeAllSessions(tx, principal)
+
+        await tx
+          .update(users)
+          .set({
+            /* Unique per org, so it cannot collide, and `.invalid` can never
+             * receive mail. The original address is free to register again. */
+            email: `deleted+${row.id.toLowerCase()}@deleted.invalid`,
+            name: 'Deleted user',
+            nameAr: null,
+            passwordHash: null,
+            customerId: null,
+            actingRole: null,
+            status: 'deleted',
+            deletedAt: new Date(),
+            updatedBy: principal.userId,
+          })
+          .where(eq(users.id, principal.userId))
+
+        /* No name, email or phone in the entry — recording what was erased
+         * must not re-record it. */
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'delete',
+          entity: 'user',
+          entityId: principal.userId,
+          after: {
+            event: 'account_deleted',
+            sessionsRevoked,
+            devicesRemoved: devices.length,
+            wasCustomerAccount: row.customerId !== null,
+          },
+          ...facts,
+        })
+        return { ok: true as const, sessionsRevoked, devicesRemoved: devices.length }
+      })
     },
   }
 }

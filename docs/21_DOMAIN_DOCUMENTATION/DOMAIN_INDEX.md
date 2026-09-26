@@ -32,7 +32,7 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 11 | 0 | 0 | 9 of 11 |
 | AI and automation | [CAP-AI](AI.md) | 19 | 9 | 2 | 5 of 19 |
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 35 | 87 | 10 | 12 of 35 |
-| Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 28 | 0 | 1 of 19 |
+| Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 29 | 0 | 1 of 19 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 39 | 0 | 0 | 0 of 39 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 0 | 0 | 6 of 11 |
 | Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 195 | 0 | 0 | 57 of 195 |

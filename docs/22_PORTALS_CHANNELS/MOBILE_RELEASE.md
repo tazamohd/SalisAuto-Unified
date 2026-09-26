@@ -22,7 +22,7 @@ nothing in this repository submits a build for review.
 | Store screenshots at device sizes | Generator done — `npm run store:screenshots` |
 | App Store privacy label and Google Play data-safety answers | Derived — `app/fastlane/privacy/data-inventory.json` |
 | Firebase project, APNs key, store accounts, submission | **[H]** — §6 |
-| In-app account deletion | **Blocker, not built** — §6.1 |
+| In-app account deletion, plus a public web link | Done — §6.1 |
 
 ---
 
@@ -239,7 +239,7 @@ Functionality**.
 | Does the app collect or share user data? | Collects: yes | §4.1 |
 | Is any data shared with third parties? | No | Hosting, FCM and APNs are service providers acting for us; Google's definition excludes them from "sharing". |
 | Is data encrypted in transit? | Yes | HTTPS only; Android `allowMixedContent: false`. **[H]** confirm the production API is https-only. |
-| Can users request deletion? | **Not yet** | No deletion path exists — §6.1. |
+| Can users request deletion? | Yes | In the app (Profile → Delete account), and on the web at `https://app.salisauto.app/privacy-policy#delete-account` — §6.1. |
 | Data types | Personal info: Name, Email address, Phone number, User IDs · Financial info: Purchase history, Other financial info · Photos and videos: Photos, Videos · Messages: Other in-app messages · App activity: App interactions, Other user-generated content · Device or other IDs | Each from the inventory's `play` field |
 | Purpose (all) | App functionality; Account management where marked; Security for session data | |
 | Optional? | Push token, photos/videos and support messages are optional; the rest is required to use a workshop account | |
@@ -292,14 +292,38 @@ lane added later), then submit in App Store Connect / Play Console. **[H]**
 
 ## 6. [H] checklist and blockers
 
-### 6.1 Blocker — account deletion
+### 6.1 Account deletion — built
 
-App Store Review Guideline 5.1.1(v) requires an app that lets people create an
-account to let them delete it **in the app**; Google Play requires an in-app
-path **and** a web link. The customer app has self-registration, and there is
-no deletion route anywhere in `server/src/auth/`. This must be built before
-either store will accept the app. It is out of scope for this batch and is
-listed so it is not discovered at review.
+App Store Review Guideline 5.1.1(v) requires in-app deletion for any app that
+allows sign-up, and Google Play requires the same plus a web link. Both are
+now in place.
+
+- **In the app:** Profile → **Delete account**, in both the staff profile and
+  the customer app, in Arabic and English (`app/src/components/account/DeleteAccount.tsx`).
+  The first press only explains what happens; nothing is deleted until the
+  password is entered and confirmed.
+- **Server:** `POST /auth/delete-account` re-checks the password, then:
+  - revokes every session;
+  - removes the push devices and preferences;
+  - overwrites the name and email and clears the password;
+  - unlinks the portal customer;
+  - sets `status = deleted`, which sign-in already refuses.
+
+  The row's id and role stay, so the append-only audit trail still resolves to
+  *a* deleted account. The audit entry records the deletion without the name
+  or email it erased (`server/tests/account-deletion.test.ts`).
+- **What the workshop keeps:** invoices, the `customers` record and vehicle
+  history belong to the workshop, the controller under the DPA, and tax
+  records must be retained. The UI and the privacy policy both say so, and
+  point the person to the workshop for removal from those records.
+- **Refused for the last owner** of an organization (409), with a message
+  telling them to make someone else an owner first.
+- **Web link for Play:** `https://app.salisauto.app/privacy-policy#delete-account`.
+  It explains the in-app steps and the web sign-in route, and offers the
+  Contact page for someone who cannot sign in.
+- **Residual window:** a deleted account's already-issued access token lives
+  out its lifetime (15 minutes by default), but cannot be refreshed, and
+  `/auth/me` returns no user. The same holds after a password change today.
 
 ### 6.2 Credentials and accounts
 
@@ -323,5 +347,5 @@ listed so it is not discovered at review.
 - [ ] Play feature graphic (1024×500) and store icon — not produced here.
 - [ ] Content rating questionnaire (Play) and age rating (App Store).
 - [ ] Export compliance: the app uses only standard HTTPS.
-- [ ] Legal sign-off on §4.3.
+- [ ] Legal sign-off on §4.3 and on Privacy Policy v1.2 (push notifications and account deletion clauses) — `LEGAL_REVIEW_REQUIRED.md`.
 - [ ] Submit. **[H]**

@@ -18,6 +18,9 @@ import { useT } from '@/providers/PreferencesProvider'
  *  heading hierarchy the public-pages test enforces never skips a level. */
 export interface LegalClause {
   heading: string
+  /** A stable anchor for linking straight to the clause — e.g. the account
+   *  deletion link a store listing points at. Omitted: no anchor. */
+  id?: string
   /** Each string is one paragraph under the clause heading. */
   paragraphs: readonly string[]
 }
@@ -50,7 +53,7 @@ export function LegalDocument({ title, updated, version, intro, clauses }: Legal
 
       <div className="flex flex-col gap-7">
         {clauses.map((clause, index) => (
-          <section key={clause.heading}>
+          <section key={clause.heading} id={clause.id} className="scroll-mt-24">
             <h2 className="mb-2.5 mt-0 text-xl font-bold text-heading">
               <span dir="ltr" className="text-muted">
                 {index + 1}.

@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 271,
-    "cases": 2770,
+    "suites": 273,
+    "cases": 2783,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 229,
-      "UNIT_OR_API": 1640,
+      "UNIT_OR_API": 1653,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1601,6 +1601,27 @@
       "caseCount": 3,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-ACCOUNT-DELETION-TEST-TSX",
+      "file": "app/tests/account-deletion.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Delete account — live"
+      ],
+      "cases": [
+        "sends nothing on the first press; asks for the password first",
+        "will not send an empty password",
+        "posts the password to /auth/delete-account and ends the session",
+        "shows a wrong password beside the field, and keeps the session",
+        "in Arabic, the last-owner refusal is Arabic too"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-ACCOUNTING-GAP-REPORTS-TEST-TSX",
@@ -6183,6 +6204,39 @@
       "touchesPaths": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ACCOUNT-DELETION-TEST-TS",
+      "file": "server/tests/account-deletion.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /auth/delete-account"
+      ],
+      "cases": [
+        "requires a signed-in caller",
+        "refuses a wrong password and leaves the account untouched",
+        "deletes a staff account: no sign-in, no refresh, no devices, name and email overwritten",
+        "audits the deletion without re-recording the erased name or email",
+        "frees the address to register again",
+        "refuses the only owner of an organization, and says what to do",
+        "allows an owner to leave once another owner exists",
+        "deletes a customer portal account and keeps the workshop’s customer record"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/auth/login",
+        "/auth/delete-account",
+        "/devices/push-token",
+        "/auth/refresh",
+        "/auth/me"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "manager",
+        "customer"
       ]
     },
     {
