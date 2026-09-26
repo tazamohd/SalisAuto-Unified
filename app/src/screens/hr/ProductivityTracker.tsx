@@ -2,7 +2,7 @@ import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -126,6 +126,9 @@ export function ProductivityTracker() {
       columns={columns}
       rows={summary.data.staff}
       rowKey={(p) => p.employeeId}
+      /* The table is roster-first: every active employee has a row, so an
+       * empty table means there are no active staff at all. */
+      empty={<EmptyState icon="Users" title={t('No employees yet')} description={t('No employees have been added yet.')} />}
       mobileCard={(p) => (
         <>
           <MobileCardHeader

@@ -80,11 +80,11 @@ export function PublicDealsOffers() {
           {t(
             'We do not publish discount percentages or credit amounts here until sales confirms them for a specific program. For what currently applies to your workshop, please'
           )}{' '}
-          <Link to="/public-portal/contact" className="text-salis-bright">
+          <Link to="/public-portal/contact" className="text-salis-bright underline">
             {t('contact us')}
           </Link>{' '}
           {t('or')}{' '}
-          <Link to="/public-portal/request-demo" className="text-salis-bright">
+          <Link to="/public-portal/request-demo" className="text-salis-bright underline">
             {t('request a demo.')}
           </Link>
         </p>

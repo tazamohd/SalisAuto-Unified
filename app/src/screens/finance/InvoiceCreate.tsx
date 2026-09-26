@@ -501,7 +501,7 @@ export function InvoiceCreate() {
               {form.errors.lines && (form.submitted || form.touched.lines) ? (
                 <p
                   role="alert"
-                  className="border-t border-border px-5 py-2.5 text-[13px] text-salis-orange"
+                  className="border-t border-border px-5 py-2.5 text-[13px] text-salis-orange-ink"
                 >
                   {t(form.errors.lines)}
                 </p>
@@ -553,7 +553,7 @@ export function InvoiceCreate() {
                   : t('A preview. The server prices the invoice when the draft is saved.')}
               </p>
               {saved && drift(saved, provisional) ? (
-                <p className="text-[11px] leading-[1.5] text-salis-orange">
+                <p className="text-[11px] leading-[1.5] text-salis-orange-ink">
                   {t(
                     'The preview and the server disagree about this invoice. The server’s figures are shown; the difference is a defect worth reporting.'
                   )}

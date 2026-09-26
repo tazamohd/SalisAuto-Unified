@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -239,6 +239,13 @@ export function WorkshopReports() {
             columns={techColumns}
             rows={techRows as Technician[]}
             rowKey={(tech) => tech._id ?? tech.name}
+            empty={
+              <EmptyState
+                icon="Users"
+                title={t('No technicians yet')}
+                description={t('Add technicians to assign work.')}
+              />
+            }
             mobileCard={(tech) => (
               <>
                 <MobileCardHeader

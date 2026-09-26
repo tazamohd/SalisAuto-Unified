@@ -52,7 +52,7 @@ function KanbanMock({ t }: { t: T }) {
         <div className="flex gap-3">
           {STAGES.map((stage) => (
             <div key={stage.key} className="w-[128px] shrink-0">
-              <p className="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wide text-faint">
+              <p className="m-0 mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
                 {t(stage.label)}
               </p>
               <div className="flex flex-col gap-2">
@@ -88,7 +88,7 @@ function InvoiceMock({ t }: { t: T }) {
       </div>
       <div className="salis-home-mockup-body">
         <div className="mb-3 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-faint">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">
             {t('ZATCA Phase 2')}
           </span>
           <span dir="ltr" className="font-mono text-[11px] text-muted">
@@ -105,7 +105,7 @@ function InvoiceMock({ t }: { t: T }) {
             </div>
           ))}
         </div>
-        <div className="mt-3 flex items-center gap-2 border-t border-border pt-2 text-[10px] text-faint">
+        <div className="mt-3 flex items-center gap-2 border-t border-border pt-2 text-[10px] text-muted">
           <span className="inline-block h-6 w-6 shrink-0 rounded border border-border bg-inset" aria-hidden="true" />
           <span dir="ltr">{t('Hash 7F2A·C41E·9B03 · verifiable')}</span>
         </div>

@@ -23,14 +23,14 @@ interface FixtureBranch {
 
 const STATUS_PILL: Record<string, [string, string]> = {
   active: ['var(--tint-blue)', 'var(--salis-blue)'],
-  setup: ['var(--tint-orange)', 'var(--salis-orange)'],
+  setup: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const ICON_BG: Record<string, [string, string]> = {
   blue: ['var(--tint-blue)', 'var(--salis-blue)'],
-  sky: ['var(--tint-bright)', 'var(--salis-blue-bright)'],
+  sky: ['var(--tint-bright)', 'var(--salis-bright-ink)'],
   navy: ['var(--tint-navy)', 'var(--salis-navy)'],
-  orange: ['var(--tint-orange)', 'var(--salis-orange)'],
+  orange: ['var(--tint-orange)', 'var(--salis-orange-ink)'],
 }
 
 const FIXTURE_BRANCHES: FixtureBranch[] = [

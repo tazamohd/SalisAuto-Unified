@@ -50,8 +50,8 @@ type OtpState =
   | { kind: 'error'; message: string }
 
 const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = {
-  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange)', label: 'Critical' },
-  due: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-blue-bright)', label: 'Due now' },
+  critical: { bg: 'rgba(249,115,22,.13)', fg: 'var(--salis-orange-ink)', label: 'Critical' },
+  due: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-bright-ink)', label: 'Due now' },
   advisory: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', label: 'Advisory' },
 }
 
@@ -310,9 +310,9 @@ export function CustomerApproval() {
           role="note"
           className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-3"
         >
-          <Icon name="Clock" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+          <Icon name="Clock" size={16} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
           <div className="min-w-0">
-            <p className="text-[12.5px] font-bold text-salis-orange">{t('This estimate has expired')}</p>
+            <p className="text-[12.5px] font-bold text-salis-orange-ink">{t('This estimate has expired')}</p>
             <p className="mt-0.5 text-[12px] text-body">
               {t('It was valid until')}{' '}
               <span>{formatDate(estimate!.validUntil as string, language)}</span>.{' '}
@@ -448,7 +448,7 @@ export function CustomerApproval() {
                   'mt-2 flex items-center gap-2 rounded-lg p-2.5 text-[12px] font-semibold ' +
                   (estimate?.status === 'approved'
                     ? 'bg-salis-blue/[.08] text-salis-blue'
-                    : 'bg-salis-orange/[.08] text-salis-orange')
+                    : 'bg-salis-orange/[.08] text-salis-orange-ink')
                 }
               >
                 <Icon name={estimate?.status === 'approved' ? 'CheckCircle' : 'XCircle'} size={14} />
@@ -503,7 +503,7 @@ export function CustomerApproval() {
                       {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
                     </Button>
                     {otp.kind === 'rejected' ? (
-                      <p className="text-[11.5px] text-salis-orange">{otp.reason}</p>
+                      <p className="text-[11.5px] text-salis-orange-ink">{otp.reason}</p>
                     ) : null}
                   </>
                 ) : null}
@@ -520,16 +520,16 @@ export function CustomerApproval() {
                     role="note"
                     className="flex items-start gap-2.5 rounded-lg border border-salis-orange/[.28] bg-salis-orange/[.07] p-2.5"
                   >
-                    <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+                    <Icon name="MessageSquare" size={14} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
                     <div className="min-w-0">
-                      <p className="text-[12px] font-bold text-salis-orange">{t('SMS not connected')}</p>
+                      <p className="text-[12px] font-bold text-salis-orange-ink">{t('SMS not connected')}</p>
                       <p className="mt-0.5 text-[11.5px] text-body">{otp.message}</p>
                     </div>
                   </div>
                 ) : null}
 
                 {otp.kind === 'error' ? (
-                  <p role="alert" className="text-[11.5px] text-salis-orange">{otp.message}</p>
+                  <p role="alert" className="text-[11.5px] text-salis-orange-ink">{otp.message}</p>
                 ) : null}
               </div>
             ) : (

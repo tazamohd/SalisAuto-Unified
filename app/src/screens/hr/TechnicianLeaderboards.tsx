@@ -90,7 +90,7 @@ interface Counted {
 const COMPLETED_STATUSES: readonly string[] = ['completed', 'delivered']
 
 const RANK_BADGES: Record<number, { bg: string; fg: string; label: string }> = {
-  1: { bg: 'rgba(249,115,22,.15)', fg: 'var(--salis-orange)', label: 'Gold' },
+  1: { bg: 'rgba(249,115,22,.15)', fg: 'var(--salis-orange-ink)', label: 'Gold' },
   2: { bg: 'var(--tint-navy)', fg: 'var(--salis-navy)', label: 'Silver' },
   3: { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)', label: 'Bronze' },
 }

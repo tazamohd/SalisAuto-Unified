@@ -54,8 +54,8 @@ export function WorkshopCalendar() {
 
   const kpis = [
     { label: t('Active Jobs'), value: String(activeJobs), icon: 'Wrench', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Occupied Slots'), value: String(occupiedSlots), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    { label: t('Available Slots'), value: String(availableSlots), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
+    { label: t('Occupied Slots'), value: String(occupiedSlots), icon: 'Clock', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    { label: t('Available Slots'), value: String(availableSlots), icon: 'CheckCircle', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
     { label: t('Bays'), value: String(BAYS.length), icon: 'LayoutGrid', bg: 'var(--tint-navy)', fg: 'var(--text-heading)' },
   ]
 
@@ -76,9 +76,9 @@ export function WorkshopCalendar() {
           )
         }
         if (slot?.status === 'break') {
-          return <Badge background="var(--tint-orange)" color="var(--salis-orange)">{t('Break')}</Badge>
+          return <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">{t('Break')}</Badge>
         }
-        return <span className="text-xs text-faint">—</span>
+        return <span className="text-xs text-muted">—</span>
       },
     })),
   ]

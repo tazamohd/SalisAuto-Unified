@@ -849,7 +849,7 @@ function AlertsTab({
     {
       header: 'Shortfall',
       cell: (part) => (
-        <span className="font-mono text-[13px] font-semibold text-salis-orange" dir="ltr">
+        <span className="font-mono text-[13px] font-semibold text-salis-orange-ink" dir="ltr">
           {shortfall(part)}
         </span>
       ),
@@ -896,7 +896,7 @@ function AlertsTab({
               </span>
             </MobileCardRow>
             <MobileCardRow label={t('Shortfall')}>
-              <span className="font-mono font-semibold text-salis-orange" dir="ltr">
+              <span className="font-mono font-semibold text-salis-orange-ink" dir="ltr">
                 {shortfall(part)}
               </span>
             </MobileCardRow>
@@ -938,7 +938,7 @@ function AutoReorderTab({ candidates }: { candidates: number }) {
         description={t('Reorder rules have no storage behind them — no table, no endpoint — so none can be listed or created here. Until they do, the Alerts tab is the working reorder signal.')}
       />
       <p className="text-center text-[13px] text-muted">
-        <span dir="ltr" className="font-mono font-semibold text-salis-orange">
+        <span dir="ltr" className="font-mono font-semibold text-salis-orange-ink">
           {candidates}
         </span>{' '}
         {t('parts would trigger a rule today, judged against their reorder points.')}
@@ -1250,7 +1250,7 @@ function MovementHistory({
       header: 'Quantity',
       cell: (row) => (
         <span
-          className={row.delta < 0 ? 'font-mono text-[13px] text-salis-orange' : 'font-mono text-[13px]'}
+          className={row.delta < 0 ? 'font-mono text-[13px] text-salis-orange-ink' : 'font-mono text-[13px]'}
           dir="ltr"
         >
           {row.delta > 0 ? `+${row.delta}` : row.delta}
@@ -1288,7 +1288,7 @@ function MovementHistory({
               title={t(TYPE_LABEL[row.type] ?? row.type)}
               trailing={
                 <span
-                  className={row.delta < 0 ? 'font-mono text-salis-orange' : 'font-mono'}
+                  className={row.delta < 0 ? 'font-mono text-salis-orange-ink' : 'font-mono'}
                   dir="ltr"
                 >
                   {row.delta > 0 ? `+${row.delta}` : row.delta}
@@ -1361,7 +1361,7 @@ function Reconciliation({
             className={
               agrees
                 ? 'font-mono text-sm font-semibold text-salis-blue'
-                : 'font-mono text-sm font-semibold text-salis-orange'
+                : 'font-mono text-sm font-semibold text-salis-orange-ink'
             }
             dir="ltr"
           >
@@ -1379,7 +1379,7 @@ function Reconciliation({
           {t('movements.')}
         </p>
       ) : (
-        <p role="alert" className="flex items-start gap-2 text-[13px] text-salis-orange">
+        <p role="alert" className="flex items-start gap-2 text-[13px] text-salis-orange-ink">
           <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0" />
           {t('The ledger does not reconcile with the recorded quantity. The movements add up to')}{' '}
           <span dir="ltr" className="font-mono">
@@ -1667,7 +1667,7 @@ function MovementModal({
             role="note"
             className="flex items-start gap-2.5 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-3.5 py-3 text-[13px] text-body"
           >
-            <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+            <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
             {t(kind.warning)}
           </p>
         ) : null}
@@ -2156,13 +2156,13 @@ function StockBadge({ part }: { part: Part }) {
   const { t } = usePreferences()
   if (part.stock <= 0) {
     return (
-      <Badge background="rgba(249,115,22,.16)" color="var(--salis-orange)">
+      <Badge background="rgba(249,115,22,.16)" color="var(--salis-orange-ink)">
         {t('Out of Stock')}
       </Badge>
     )
   }
   return part.stock <= part.reorder ? (
-    <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+    <Badge background="var(--tint-orange)" color="var(--salis-orange-ink)">
       {t('Low Stock')}
     </Badge>
   ) : (

@@ -265,10 +265,10 @@ function OperationalDashboard() {
             orbIcon="Gauge"
             footer={
               <div className="flex flex-wrap gap-1.5">
-                <span className="rounded-full border border-salis-orange/[.3] bg-tint-orange px-2 py-0.5 text-[11px] font-medium text-salis-orange">
+                <span className="rounded-full border border-salis-orange/[.3] bg-tint-orange px-2 py-0.5 text-[11px] font-medium text-salis-orange-ink">
                   {pendingCount} {t('pending')}
                 </span>
-                <span className="rounded-full border border-salis-bright/[.3] bg-tint-bright px-2 py-0.5 text-[11px] font-medium text-salis-bright">
+                <span className="rounded-full border border-salis-bright/[.3] bg-tint-bright px-2 py-0.5 text-[11px] font-medium text-salis-bright-ink">
                   {inProgressCount} {t('active')}
                 </span>
               </div>
@@ -293,7 +293,7 @@ function OperationalDashboard() {
             orbIcon="ShieldCheck"
             footer={
               parts.length > 0 ? (
-                <span className="text-xs text-salis-orange">
+                <span className="text-xs text-salis-orange-ink">
                   {inStockParts}/{parts.length} {t('in stock')}
                 </span>
               ) : null
@@ -442,10 +442,10 @@ function OperationalDashboard() {
           orbShadow="rgba(11,179,255,.2)"
           footer={
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-salis-orange/[.3] bg-tint-orange px-2.5 py-0.5 text-xs font-medium text-salis-orange">
+              <span className="rounded-full border border-salis-orange/[.3] bg-tint-orange px-2.5 py-0.5 text-xs font-medium text-salis-orange-ink">
                 {pendingCount} {t('pending')}
               </span>
-              <span className="rounded-full border border-salis-bright/[.3] bg-tint-bright px-2.5 py-0.5 text-xs font-medium text-salis-bright">
+              <span className="rounded-full border border-salis-bright/[.3] bg-tint-bright px-2.5 py-0.5 text-xs font-medium text-salis-bright-ink">
                 {inProgressCount} {t('active')}
               </span>
             </div>
@@ -471,7 +471,7 @@ function OperationalDashboard() {
           value={stockPct !== null ? `${stockPct}%` : '—'}
           footer={
             parts.length > 0 ? (
-              <span className="text-xs text-salis-orange">
+              <span className="text-xs text-salis-orange-ink">
                 {inStockParts}/{parts.length} {t('in stock')}
               </span>
             ) : null
@@ -492,7 +492,7 @@ function OperationalDashboard() {
                   strokeLinecap="round"
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-salis-orange">
+              <span className="absolute inset-0 flex items-center justify-center text-salis-orange-ink">
                 <Icon name="ShieldCheck" size={20} />
               </span>
             </div>
@@ -1030,7 +1030,7 @@ function PartsDashboard() {
               <p className="truncate text-sm font-medium text-heading">{part.name}</p>
               <p className="font-mono text-xs text-muted">{part.sku}</p>
             </div>
-            <span className="text-sm text-salis-orange">
+            <span className="text-sm text-salis-orange-ink">
               {part.stock} / {part.reorder}
             </span>
           </div>

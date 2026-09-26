@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from '@/components/ui/Avatar'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -65,7 +65,15 @@ export function MobileHeader({ onOpenNav }: { onOpenNav: () => void }) {
 /** Tappable summary card — the mobile stand-in for a desktop table row.
  *
  *  Every mobile list screen in the design uses this shape: 14px radius, 14px
- *  padding, a title row, then stacked detail lines and badges. */
+ *  padding, a title row, then stacked detail lines and badges.
+ *
+ *  A tappable card is a button to assistive technology — unless it already
+ *  holds controls of its own (an Actions row, a Pay button). A button inside a
+ *  button is announced as one control and the inner one cannot be reached,
+ *  which axe reports as `nested-interactive`. So the card measures its own
+ *  content after render: with controls inside, it stays tappable for a finger
+ *  or a mouse but drops the button role and the tab stop, and the controls it
+ *  holds are the keyboard's way in. */
 export function MobileCard({
   onClick,
   children,
@@ -73,13 +81,23 @@ export function MobileCard({
   onClick?: () => void
   children: ReactNode
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [holdsControls, setHoldsControls] = useState(false)
+  useLayoutEffect(() => {
+    setHoldsControls(
+      !!ref.current?.querySelector('button, a[href], input, select, textarea, [role="button"], [tabindex]'),
+    )
+  })
   const interactive = !!onClick
+  const actsAsButton = interactive && !holdsControls
   return (
     <div
+      ref={ref}
       onClick={onClick}
       onKeyDown={
-        interactive
+        actsAsButton
           ? (event) => {
+              if (event.target !== event.currentTarget) return
               if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault()
                 onClick()
@@ -87,8 +105,8 @@ export function MobileCard({
             }
           : undefined
       }
-      role={interactive ? 'button' : undefined}
-      tabIndex={interactive ? 0 : undefined}
+      role={actsAsButton ? 'button' : undefined}
+      tabIndex={actsAsButton ? 0 : undefined}
       className={
         'flex flex-col gap-2 rounded-[14px] border border-border bg-card p-3.5 shadow-sm ' +
         (interactive

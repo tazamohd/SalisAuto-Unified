@@ -6,6 +6,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useCollection } from '@/data/useCollection'
+import { ErrorState, Loading } from '@/components/ui/States'
 
 /** A read-only profile view — editing lives on `Profile` (`/profile`).
  *
@@ -27,10 +28,20 @@ export function UserProfile() {
     ? (branches.data ?? []).find((b) => b._id === user.branchId)?.name
     : undefined
 
+  /* The branch name is the one field read from a collection. While it loads
+   * or after it fails, "—" would read as "no branch", so both say what they
+   * are instead. */
+  const branchPending = Boolean(user?.branchId) && branches.isLoading
+  const branchFailed = Boolean(user?.branchId) && branches.isError
+  const branchRetry = branchFailed ? <ErrorState onRetry={() => void branches.refetch()} /> : null
+
   const details = [
     { label: t('Role'), value: roleLabel },
     { label: t('Email'), value: user?.email ?? '—' },
-    { label: t('Branch'), value: branchName ?? '—' },
+    {
+      label: t('Branch'),
+      value: branchPending ? <Loading inline /> : (branchName ?? '—'),
+    },
   ]
 
   if (isMobile) {
@@ -48,6 +59,7 @@ export function UserProfile() {
           {details.map((d) => (
             <MobileCardRow key={d.label} label={d.label} value={<span dir="ltr">{d.value}</span>} />
           ))}
+          {branchRetry}
         </MobileCard>
       </div>
     )
@@ -73,6 +85,7 @@ export function UserProfile() {
             </div>
           ))}
         </div>
+        {branchRetry}
       </Card>
     </div>
   )

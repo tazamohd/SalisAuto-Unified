@@ -39,6 +39,14 @@ export function HRPayroll() {
   const runs = useCollection('payrollRuns', { sort: 'period:desc' })
   const pending = useCollection('leaveRequests', { sort: 'startDate:desc', filter: { status: 'submitted' } })
 
+  /* Any failed read would print as a zero count or "None" beside the ones
+   * that loaded, so one failure fails the overview; retry re-runs only the
+   * reads that failed. */
+  const failedReads = [headcount, onLeave, pendingLeave, runs, pending].filter((read) => read.isError)
+  const loadError = failedReads[0]?.error ?? null
+  const retryFailed = () => failedReads.forEach((read) => void read.refetch())
+  const overviewLoading = [headcount, onLeave, pendingLeave, runs, pending].some((read) => read.isLoading)
+
   const latestRun = ((runs.data ?? []) as readonly PayrollRunRow[])[0] ?? null
   const pendingRows = (pending.data ?? []) as readonly LeaveRequestRow[]
 
@@ -62,9 +70,9 @@ export function HRPayroll() {
           <ConnectApi icon="Users" title="Nothing to summarise yet"
             description="The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none."
             collection="employees" />
-        ) : headcount.isError ? (
-          <ErrorState description={headcount.error?.message} onRetry={() => void headcount.refetch()} />
-        ) : headcount.isLoading ? (
+        ) : loadError ? (
+          <ErrorState description={loadError.message} onRetry={retryFailed} />
+        ) : overviewLoading ? (
           <Loading label="Loading the overview..." />
         ) : (
           <div className="grid grid-cols-2 gap-2.5">
@@ -106,9 +114,9 @@ export function HRPayroll() {
           description="The HR overview counts employees, payroll runs and leave the server holds. The fixture build has none — connect a live API to see the numbers. The screens below still open."
           collection="employees · payrollRuns · leaveRequests"
         />
-      ) : headcount.isError ? (
-        <ErrorState description={headcount.error?.message} onRetry={() => void headcount.refetch()} />
-      ) : headcount.isLoading ? (
+      ) : loadError ? (
+        <ErrorState description={loadError.message} onRetry={retryFailed} />
+      ) : overviewLoading ? (
         <Loading label="Loading the overview..." />
       ) : (
         <>

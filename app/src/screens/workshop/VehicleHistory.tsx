@@ -4,6 +4,7 @@ import { Money } from '@/components/ui/Money'
 import { Icon } from '@/components/ui/Icon'
 import { ServiceBadge, StatusBadge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -44,7 +45,7 @@ export function useServiceRecords(t: (s: string) => string) {
   const invoices = useCollection('invoices')
   const technicians = useCollection('technicians')
 
-  return useMemo(() => {
+  const summary = useMemo(() => {
     const jobRows = (jobs.data ?? []) as readonly JobRow[]
     const invoiceRows = (invoices.data ?? []) as readonly InvoiceRow[]
     const techRows = (technicians.data ?? []) as readonly TechnicianRow[]
@@ -79,12 +80,22 @@ export function useServiceRecords(t: (s: string) => string) {
       partial: jobRows.length >= MAX_PAGE_SIZE,
     }
   }, [jobs.data, jobs.isLoading, invoices.data, invoices.isLoading, technicians.data, technicians.isLoading, t])
+
+  /* Any of the three reads failing makes the timeline wrong rather than
+   * short — a missing invoice read blanks every cost — so it is reported as
+   * a failure, and retry re-runs only the reads that failed. */
+  const isError = jobs.isError || invoices.isError || technicians.isError
+  function retry() {
+    for (const read of [jobs, invoices, technicians]) if (read.isError) void read.refetch()
+  }
+
+  return { ...summary, isError, retry }
 }
 
 export function VehicleHistory() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const { records, partial } = useServiceRecords(t)
+  const { records, partial, isLoading, isError, retry } = useServiceRecords(t)
 
   const columns: Column<ServiceRecord>[] = [
     { header: 'Date', cell: (r) => r.date ?? '—', code: true },
@@ -97,12 +108,22 @@ export function VehicleHistory() {
     { header: 'Status', cell: (r) => <StatusBadge value={r.status} label={t(r.status.replace(/_/g, ' '))} /> },
   ]
 
-  const table = (
+  const table = isError ? (
+    <ErrorState onRetry={retry} />
+  ) : (
     <DataTable
       caption="Service timeline"
       columns={columns}
       rows={records}
       rowKey={(r) => r.key}
+      loading={isLoading}
+      empty={
+        <EmptyState
+          icon="History"
+          title={t('No service history yet')}
+          description={t('Completed and delivered job cards will appear here.')}
+        />
+      }
       mobileCard={(r) => (
         <>
           <MobileCardHeader
@@ -139,7 +160,7 @@ export function VehicleHistory() {
 
       <Card className="w-fit rounded-xl p-4 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="flex rounded-lg p-1.5 bg-tint-bright text-salis-bright" aria-hidden><Icon name="ClipboardList" size={16} /></span>
+          <span className="flex rounded-lg p-1.5 bg-tint-bright text-salis-bright-ink" aria-hidden><Icon name="ClipboardList" size={16} /></span>
           <span className="text-xs font-medium text-muted">{t('Service Records')}</span>
         </div>
         <p className="mt-2 font-display text-xl font-black text-heading">

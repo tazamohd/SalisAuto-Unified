@@ -2471,4 +2471,7 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "By Priority": "حسب الأولوية",
   "Support tickets": "تذاكر الدعم",
   "The backlog and its split by status and priority cover every ticket, so they need a server aggregate this build has no API for:": "قائمة الانتظار وتوزيعها حسب الحالة والأولوية تغطي كل تذكرة، لذا تحتاج إلى تجميع من الخادم لا تتوفر له واجهة برمجية في هذا الإصدار:",
+  "Scrollable table": "جدول قابل للتمرير",
+  "Completed and delivered job cards will appear here.": "ستظهر هنا بطاقات العمل المكتملة والمسلَّمة.",
+  "The workshop has not published any bookable services yet.": "لم تنشر الورشة أي خدمات قابلة للحجز بعد.",
 }

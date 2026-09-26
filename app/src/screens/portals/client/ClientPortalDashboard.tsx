@@ -1,7 +1,7 @@
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { EmptyState } from '@/components/ui/States'
+import { EmptyState, ErrorState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -34,11 +34,16 @@ export function ClientPortalDashboard() {
   )
 
   const loading = vehicles.isLoading || appointments.isLoading || invoices.isLoading
+  /* A failed read is not a count of zero — "0 open invoices" after a failure
+   * would be a false all-clear. Its tile shows "—" and a retry re-runs just
+   * the reads that failed. */
+  const shown = (read: { isError: boolean }, count: number) => (loading ? '…' : read.isError ? '—' : String(count))
+  const failedReads = [vehicles, appointments, invoices].filter((read) => read.isError)
 
   const kpis = [
-    { label: t('My Vehicles'), value: loading ? '…' : String((vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    { label: t('Appointments'), value: loading ? '…' : String(upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-blue-bright)' },
-    { label: t('Open Invoices'), value: loading ? '…' : String(openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    { label: t('My Vehicles'), value: shown(vehicles, (vehicles.data as readonly VehicleRow[] | undefined)?.length ?? 0), icon: 'Car', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Appointments'), value: shown(appointments, upcoming.length), icon: 'Calendar', bg: 'var(--tint-bright)', fg: 'var(--salis-bright-ink)' },
+    { label: t('Open Invoices'), value: shown(invoices, openInvoices.length), icon: 'FileText', bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   ]
 
   return (
@@ -50,6 +55,9 @@ export function ClientPortalDashboard() {
           <KpiCard key={k.label} {...k} />
         ))}
       </div>
+      {failedReads.length > 0 ? (
+        <ErrorState onRetry={() => failedReads.forEach((read) => void read.refetch())} />
+      ) : null}
 
       <Card className="p-4">
         <EmptyState

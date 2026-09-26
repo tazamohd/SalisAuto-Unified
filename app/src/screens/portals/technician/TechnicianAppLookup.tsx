@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Loading, ErrorState } from '@/components/ui/States'
+import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Money, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -36,8 +36,8 @@ export function TechnicianAppLookup() {
 
   const statusStyle: Record<string, { bg: string; fg: string }> = {
     'In Stock': { bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
-    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
-    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange)' },
+    'Low Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
+    'Out of Stock': { bg: 'var(--tint-orange)', fg: 'var(--salis-orange-ink)' },
   }
 
   const columns: Column<Part>[] = [
@@ -74,7 +74,13 @@ export function TechnicianAppLookup() {
         columns={columns}
         rows={results}
         rowKey={(p) => p.sku}
-        empty={<p className="py-8 text-center text-sm text-muted">{t('No parts match this search')}</p>}
+        empty={
+          q ? (
+            <EmptyState icon="SearchX" title={t('No parts match this search')} description={t('Try a different search term.')} />
+          ) : (
+            <EmptyState icon="Package" title={t('No parts in inventory')} description={t('Add parts to start tracking stock.')} />
+          )
+        }
         mobileCard={(p) => (
           <>
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />

@@ -34,7 +34,7 @@
 //   node scripts/audit-arabic.mjs            # report; exit 1 on any product gap
 //   node scripts/audit-arabic.mjs --json out.json
 //   node scripts/audit-arabic.mjs --only /customer   # routes containing the text
-//   node scripts/audit-arabic.mjs --mobile            # 390px: the card layouts
+//   node scripts/audit-arabic.mjs --mobile            # 390px: the card layouts (default 1280px)
 //   node scripts/audit-arabic.mjs --role technician  # another role's view
 import fs from 'node:fs'
 import path from 'node:path'
@@ -112,7 +112,12 @@ let next = 0
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
     const context = await newContext(browser, {
-      viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      // The two widths the product is designed at — the same pair the RTL
+      // layout sweep uses. 1440 used to be the desktop width here, which is
+      // wider than any layout breakpoint and so showed nothing 1280 does not,
+      // while 1280 is where the desktop grids are tightest and a longer Arabic
+      // label is likeliest to truncate into something unreadable.
+      viewport: MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 },
     })
     await context.addInitScript((role) => {
       window.localStorage.setItem('salis-role', role)

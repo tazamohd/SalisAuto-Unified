@@ -348,7 +348,7 @@ export function FormErrorSummary() {
       role="alert"
       className="flex items-start gap-2.5 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-3.5 py-3"
     >
-      <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange" />
+      <Icon name="AlertTriangle" size={15} className="mt-0.5 flex-shrink-0 text-salis-orange-ink" />
       <div>
         <p className="font-action text-[13px] font-semibold text-heading">
           {form.formError ?? t('Check the highlighted fields')}
@@ -754,7 +754,7 @@ export function Field({
       <label htmlFor={id} className="font-action text-xs font-medium text-heading">
         {t(label)}
         {required ? (
-          <span aria-hidden className="text-salis-orange">
+          <span aria-hidden className="text-salis-orange-ink">
             {' *'}
           </span>
         ) : null}
@@ -764,7 +764,7 @@ export function Field({
       {showError ? (
         <span
           id={messageId}
-          className="flex items-center gap-1.5 text-[11px] font-medium text-salis-orange"
+          className="flex items-center gap-1.5 text-[11px] font-medium text-salis-orange-ink"
         >
           <Icon name="AlertCircle" size={12} className="flex-shrink-0" />
           {t(error ?? '')}

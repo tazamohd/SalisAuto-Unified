@@ -178,7 +178,7 @@ export function BalanceSheet() {
         ))}
         {!balanced ? (
           <div className="flex items-center gap-2 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-4 py-3 text-[13px] text-body">
-            <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange" />
+            <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange-ink" />
             {t('Assets do not equal liabilities plus equity.')}
           </div>
         ) : null}
@@ -194,7 +194,7 @@ export function BalanceSheet() {
 
       {!balanced && (
         <div className="flex items-center gap-2 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-4 py-3 text-[13px] text-body">
-          <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange" />
+          <Icon name="AlertTriangle" size={16} className="flex-shrink-0 text-salis-orange-ink" />
           {t('Assets do not equal liabilities plus equity.')}
         </div>
       )}
@@ -240,9 +240,9 @@ export function BalanceSheet() {
             <Icon
               name={balanced ? 'CheckCircle2' : 'AlertTriangle'}
               size={18}
-              className={balanced ? 'text-salis-blue' : 'text-salis-orange'}
+              className={balanced ? 'text-salis-blue' : 'text-salis-orange-ink'}
             />
-            <span className={`font-action text-sm font-semibold ${balanced ? 'text-salis-blue' : 'text-salis-orange'}`}>
+            <span className={`font-action text-sm font-semibold ${balanced ? 'text-salis-blue' : 'text-salis-orange-ink'}`}>
               {balanced ? t('Balanced') : t('Unbalanced')}
             </span>
           </div>

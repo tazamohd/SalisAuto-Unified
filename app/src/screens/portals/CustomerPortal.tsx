@@ -113,7 +113,7 @@ export function CustomerPortal() {
       {/* Pending estimate, when there is one. */}
       {pending ? (
         <Card className="flex items-center gap-3 border-salis-orange/20 p-3.5">
-          <span className="flex flex-shrink-0 rounded-[10px] bg-tint-orange p-2.5 text-salis-orange">
+          <span className="flex flex-shrink-0 rounded-[10px] bg-tint-orange p-2.5 text-salis-orange-ink">
             <Icon name="Receipt" size={18} />
           </span>
           <div className="min-w-0 flex-1">
@@ -278,7 +278,7 @@ export function CustomerPortal() {
                 key={invoice._id ?? `${invoice.id}-${index}`}
                 className="flex items-center gap-2.5 rounded-xl border border-border bg-card p-3"
               >
-                <span className="flex flex-shrink-0 rounded-lg bg-tint-bright p-1.5 text-salis-bright">
+                <span className="flex flex-shrink-0 rounded-lg bg-tint-bright p-1.5 text-salis-bright-ink">
                   <Icon name="Receipt" size={14} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -292,7 +292,7 @@ export function CustomerPortal() {
                 <span className="flex flex-col items-end gap-1">
                   <Money sar={total} className="text-[13px] font-bold text-heading" />
                   {balance !== undefined && balance > 0 ? (
-                    <span className="text-[10px] font-semibold text-salis-orange">
+                    <span className="text-[10px] font-semibold text-salis-orange-ink">
                       {t('Balance')} <Money sar={balance} bare className="text-[10px]" />
                     </span>
                   ) : (

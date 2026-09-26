@@ -33,7 +33,7 @@ export function RouteLoader() {
       <span
         style={{
           fontSize: 13,
-          color: 'var(--text-muted, #64748B)',
+          color: 'var(--text-muted, #526176)',
         }}
       >
         Loading...

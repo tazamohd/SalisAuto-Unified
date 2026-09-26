@@ -1,0 +1,592 @@
+/** The live-only side APIs, first half: approvals, audit history, the audit
+ *  log, finance and CRM report aggregates, organization, diagnostics, estimate
+ *  OTP and workshop analytics. Split out of `data/repository.ts` by position
+ *  (the second half is `apis-lifecycle.ts`); the instances are in `active.ts`.
+ *  Import from `@/data/repository`. */
+import type { EntityMeta } from './types'
+import type { ObdReadingRow } from './rows'
+import { request } from './http'
+
+/* --------------------------------------------------------- approval queue */
+
+/** One pending decision in the unified queue, as `GET /approvals` presents it
+ *  (F-029). Uniform across sources: a `kind` discriminates estimate /
+ *  requisition / purchase order / insurance claim, but the fields a screen
+ *  renders are the same. The row carries `amountHalalas` and `module` so the
+ *  client's own `canApprove` reads honestly, plus the server's standing so the
+ *  two cannot disagree, and `approvePath`/`rejectPath` so a mixed queue posts
+ *  each decision to the endpoint that actually decides it. */
+export interface ApprovalItem extends EntityMeta {
+  kind: 'estimate' | 'requisition' | 'purchase_order' | 'insurance_claim'
+  module: string
+  entityId: string
+  reference: string
+  title: string
+  /** Whoever the document is with — customer, supplier, requester, policy. */
+  party: string
+  /** What it is about — vehicle, department. Empty where the source has none. */
+  subject: string
+  amountHalalas: number
+  amount: string
+  submittedBy: string | null
+  status: string
+  submittedAt: string
+  approvePath: string
+  /** Null where the source has no reject endpoint (a purchase order). */
+  rejectPath: string | null
+  approval: {
+    canApprove: boolean
+    ceilingHalalas: number | null
+    withinCeiling: boolean
+    isSubmitter: boolean
+  }
+}
+
+export interface ApprovalQueue {
+  rows: ApprovalItem[]
+  summary: {
+    count: number
+    pendingHalalas: number
+    byModule: Record<string, { count: number; totalHalalas: number }>
+    /** Beside `byModule`, because requisitions and purchase orders share the
+     *  `procurement` module and a badge per source needs them apart. */
+    byKind: Record<string, { count: number; totalHalalas: number }>
+  }
+}
+
+/** The unified approval queue the ApprovalInbox reads. Live only: it aggregates
+ *  pending records across modules under the caller's scope, which the fixtures
+ *  cannot reproduce without inventing an approval standing. */
+export interface ApprovalsApi {
+  list(): Promise<ApprovalQueue>
+}
+
+export function createApprovalsApi(baseUrl: string): ApprovalsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<ApprovalQueue>(`${root}/approvals`)
+    },
+  }
+}
+
+/* --------------------------------------------------------- audit history */
+
+/** One entry in a record's audit trail, as `GET /:collection/:id/history`
+ *  presents it (F-029, the F-004 client half). The `activities` a row evidences
+ *  and the `sodConflicts` an actor holding both sides of a pair would create are
+ *  computed server-side, so a screen flags a segregation-of-duties conflict per
+ *  row rather than re-deriving the control. Read-only. */
+export interface HistoryEntry extends EntityMeta {
+  id: string
+  actorId: string | null
+  actorRole: string | null
+  action: string
+  at: string | null
+  reason: string | null
+  before: unknown
+  after: unknown
+  /** SOD activities this row evidences, e.g. `['Perform repair']`. */
+  activities: string[]
+}
+
+export interface SodConflict {
+  actorId: string
+  a: string
+  b: string
+  risk: string
+}
+
+export interface EntityHistory {
+  entityId: string
+  entries: HistoryEntry[]
+  sodConflicts: SodConflict[]
+}
+
+/** The audit-trail reads WorkshopQC and EstimateDetail use to show who did what
+ *  and flag a segregation-of-duties conflict. Live only: the trail is a server
+ *  computation over the audit log, so there is no fixture — a mock that invented
+ *  a history would be exactly the fake-completion this seam refuses. `id` is the
+ *  record's ULID or its human code. */
+export interface HistoryApi {
+  estimate(id: string): Promise<EntityHistory>
+  job(id: string): Promise<EntityHistory>
+}
+
+export function createHistoryApi(baseUrl: string): HistoryApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async estimate(id) {
+      return request<EntityHistory>(`${root}/estimates/${encodeURIComponent(id)}/history`)
+    },
+    async job(id) {
+      return request<EntityHistory>(`${root}/jobs/${encodeURIComponent(id)}/history`)
+    },
+  }
+}
+
+/* ------------------------------------------------------------ audit log */
+
+/** One entry in the org-wide audit feed, as `GET /audit-log` presents it.
+ *  `category` is a server-derived classification (auth / data / system),
+ *  not a stored column — see the route's own docstring for the partition. */
+export interface AuditLogEntry {
+  id: string
+  actorId: string | null
+  actorName: string | null
+  actorRole: string | null
+  action: string
+  entity: string
+  entityId: string | null
+  reason: string | null
+  source: string
+  ip: string | null
+  category: 'auth' | 'data' | 'system'
+  at: string
+}
+
+export interface AuditLogQuery {
+  category?: 'auth' | 'data' | 'system'
+  q?: string
+  limit?: number
+}
+
+/** The org-wide audit trail AuditLog reads. Live only: the feed is a server
+ *  computation over the append-only audit log across every entity in the
+ *  tenant scope, and there is no fixture that could reproduce it without
+ *  fabricating history that never happened. */
+export interface AuditLogApi {
+  list(query?: AuditLogQuery): Promise<AuditLogEntry[]>
+}
+
+export function createAuditLogApi(baseUrl: string): AuditLogApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(query = {}) {
+      const url = new URL(`${root}/audit-log`)
+      if (query.category) url.searchParams.set('category', query.category)
+      if (query.q) url.searchParams.set('q', query.q)
+      if (query.limit) url.searchParams.set('limit', String(query.limit))
+      const { entries } = await request<{ entries: AuditLogEntry[] }>(url.toString())
+      return entries
+    },
+  }
+}
+
+/* ------------------------------------------------- financial aggregates */
+
+export interface ReportRange {
+  /** `YYYY-MM-DD`, inclusive. Omit for an open bound. */
+  from?: string
+  to?: string
+}
+
+/** The period totals `GET /invoices/summary` computes — what SalesReports and
+ *  the invoice dashboards display. Every figure is integer halalas the server
+ *  summed over the whole tenant scope, never a page the client added up. */
+export interface InvoiceSummary {
+  range: { from: string | null; to: string | null }
+  count: number
+  invoicedHalalas: number
+  subtotalHalalas: number
+  vatHalalas: number
+  discountHalalas: number
+  paidHalalas: number
+  outstandingHalalas: number
+  byStatus: {
+    status: string
+    count: number
+    invoicedHalalas: number
+    outstandingHalalas: number
+  }[]
+}
+
+/** `GET /accounting/tax/return` — TaxManagement's figure. `rateBps` is the
+ *  configured ZATCA rate the return is reported under (§A37); `inputVatModelled`
+ *  is false because expense-side VAT is not tracked yet, so its zero reads as
+ *  "not tracked" rather than "reconciled". */
+export interface TaxReturn {
+  range: { from: string | null; to: string | null }
+  rateBps: number
+  invoiceCount: number
+  taxableSalesHalalas: number
+  grossSalesHalalas: number
+  outputVatHalalas: number
+  inputVatModelled: boolean
+  inputVatHalalas: number
+  netVatPayableHalalas: number
+}
+
+export interface TrialBalanceAccount {
+  code: string
+  name: string
+  type: string
+  debitHalalas: number
+  creditHalalas: number
+}
+
+/** `GET /accounting/reports/trial-balance`. Reports reality: `balanced` and
+ *  `balanceSheet.differenceHalalas` surface F-008's SAR 257,050 imbalance rather
+ *  than forcing the books to tie. */
+export interface TrialBalance {
+  accounts: TrialBalanceAccount[]
+  totals: { debitHalalas: number; creditHalalas: number; differenceHalalas: number }
+  balanced: boolean
+  balanceSheet: {
+    assetsHalalas: number
+    liabilitiesHalalas: number
+    equityHalalas: number
+    liabilitiesPlusEquityHalalas: number
+    differenceHalalas: number
+    balanced: boolean
+  }
+  profitAndLoss: { revenueHalalas: number; expenseHalalas: number; netHalalas: number }
+  journal: {
+    postedDebitHalalas: number
+    postedCreditHalalas: number
+    postedCount: number
+    draftCount: number
+  }
+}
+
+/** `GET /accounting/reports/net-income-by-year` — net income per fiscal year,
+ *  computed in SQL from the posted ledger (BLK-004, F-160).
+ *
+ *  One year, one row: revenue less expense over the journal entries *dated*
+ *  inside that year, counting only posted ones. Revenue is credit-less-debit
+ *  and expense is debit-less-credit on their own accounts, so a contra posting
+ *  nets off rather than reading as income.
+ *
+ *  The three `*Tracked` flags are the point of the shape. Retained earnings
+ *  itself, dividends, and period closes are **not** modelled anywhere in the
+ *  schema — there is no retained-earnings account in the chart of accounts, no
+ *  distributions table, and no period-close entries — so the server says so
+ *  explicitly rather than returning zeros a screen would render as facts. A
+ *  client must show the gap, not a balance. */
+export interface NetIncomeYear {
+  year: number
+  revenueHalalas: number
+  expenseHalalas: number
+  /** `revenueHalalas - expenseHalalas`, as the server computed it. */
+  netIncomeHalalas: number
+  /** Posted entries behind the figure, so a reader can see it is not empty. */
+  entryCount: number
+}
+
+export interface NetIncomeByYear {
+  range: { from: string | null; to: string | null }
+  years: NetIncomeYear[]
+  /** False because no retained-earnings account exists, not because it is zero. */
+  retainedEarningsTracked: boolean
+  /** False because no dividends or distributions table exists. */
+  dividendsTracked: boolean
+  /** False because the ledger has no period-close entries. */
+  periodClosesTracked: boolean
+}
+
+/** The financial aggregates the server computes and the client only displays
+ *  (§A10). Not a `Collection` — an aggregate has no row identity and no writes —
+ *  so it lives beside the repository rather than inside it, and there is no mock
+ *  implementation: a cross-record total is a server computation the client must
+ *  not fabricate. */
+export interface FinanceReportsApi {
+  invoicesSummary(query?: ReportRange & { status?: string }): Promise<InvoiceSummary>
+  taxReturn(query?: ReportRange): Promise<TaxReturn>
+  trialBalance(): Promise<TrialBalance>
+  netIncomeByYear(query?: ReportRange): Promise<NetIncomeByYear>
+}
+
+function reportUrl(
+  base: string,
+  path: string,
+  query: Record<string, string | undefined> = {},
+): string {
+  const url = new URL(`${base.replace(/\/$/, '')}/${path}`)
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== '') url.searchParams.set(key, value)
+  }
+  return url.toString()
+}
+
+export function createFinanceReports(baseUrl: string): FinanceReportsApi {
+  return {
+    async invoicesSummary(query = {}) {
+      return request<InvoiceSummary>(
+        reportUrl(baseUrl, 'invoices/summary', {
+          from: query.from,
+          to: query.to,
+          'filter[status]': query.status,
+        }),
+      )
+    },
+    async taxReturn(query = {}) {
+      return request<TaxReturn>(
+        reportUrl(baseUrl, 'accounting/tax/return', { from: query.from, to: query.to }),
+      )
+    },
+    async trialBalance() {
+      return request<TrialBalance>(reportUrl(baseUrl, 'accounting/reports/trial-balance'))
+    },
+    async netIncomeByYear(query = {}) {
+      return request<NetIncomeByYear>(
+        reportUrl(baseUrl, 'accounting/reports/net-income-by-year', {
+          from: query.from,
+          to: query.to,
+        }),
+      )
+    },
+  }
+}
+
+/* ------------------------------------------------- customer feedback totals */
+
+/** One star and how many reviews gave it. Every star 1..5 is always present, so
+ *  a star nobody gave reads zero rather than being missing from the chart. */
+export interface FeedbackStar {
+  rating: number
+  count: number
+}
+
+/** `GET /crm/reports/feedback-summary` — the review totals (§A10).
+ *
+ *  The rows themselves come from the `feedback` collection; only the counts and
+ *  the mean live here, because the list caps `pageSize` at 200 and a mean taken
+ *  over the page a screen happens to hold is not the workshop's mean.
+ *
+ *  `avgRatingTenths` is integer tenths, never a float, and `null` rather than 0
+ *  when nothing has been reviewed — the same shape the technician leaderboard
+ *  uses. `repliesTracked` is false: no reply, responder or replied-at column
+ *  exists, so a response rate is not computable rather than zero. */
+export interface FeedbackSummary {
+  reviews: number
+  withComment: number
+  avgRatingTenths: number | null
+  distribution: readonly FeedbackStar[]
+  repliesTracked: boolean
+}
+
+/* ------------------------------------------------ staff productivity totals */
+
+/** One active employee and the time recorded against them. `minutes` is the
+ *  stored figure; hours are derived at the boundary, never served as a float. */
+export interface StaffTime {
+  employeeId: string
+  name: string
+  title: string | null
+  daysRecorded: number
+  minutes: number
+  approvedDays: number
+}
+
+/** `GET /hr/reports/timesheet-summary` — recorded time per employee (§A10).
+ *
+ *  Every active employee is present, so one with no recorded time reads zero
+ *  days rather than being absent. `utilisationTracked` is false: billable-vs-paid
+ *  time needs labour booked against a job with an expected duration, which no
+ *  timesheet row references, so no efficiency figure is computable. */
+export interface TimesheetSummary {
+  rankedBy: string
+  approvedStatus: string
+  staff: readonly StaffTime[]
+  counted: {
+    activeEmployees: number
+    employeesWithRecordedTime: number
+    daysRecorded: number
+    minutes: number
+    minutesNotShown: number
+  }
+  utilisationTracked: boolean
+}
+
+export interface CrmReportsApi {
+  feedbackSummary(): Promise<FeedbackSummary>
+}
+
+export function createCrmReports(baseUrl: string): CrmReportsApi {
+  return {
+    async feedbackSummary() {
+      return request<FeedbackSummary>(reportUrl(baseUrl, 'crm/reports/feedback-summary'))
+    },
+  }
+}
+
+/* ------------------------------------------- organization tax identity */
+
+/** `GET /organization` — what the organization has *recorded* about
+ *  its own tax identity, plus the VAT rate the deployment *enforces*.
+ *
+ *  The two are different kinds of fact and the field names keep them apart.
+ *  `vatNumber` and `crNumber` are recorded properties of the organization's own
+ *  row; `POST /invoices/:id/issue` reads the VAT number, stamps it onto the
+ *  invoice and its ZATCA QR, and refuses to issue when it is null — so `null`
+ *  here means "not recorded, and invoicing is blocked", which is a state a
+ *  screen must show rather than paper over with a plausible-looking number.
+ *  `vatRateBps` is read from the server's own configuration, the same value the
+ *  invoice pricing rule charges at, so a screen displaying it cannot quote a
+ *  rate the ledger did not apply. Nothing here is editable: the rate is a
+ *  deployment setting, and a form over it would be a control the enforcement
+ *  ignores. */
+export interface OrgTaxProfile {
+  name: string
+  nameAr: string | null
+  /** The ZATCA VAT registration number on the organization's row, or null when
+   *  it has recorded none. Never a stand-in. */
+  vatNumber: string | null
+  /** Commercial-registration number, same discipline. */
+  crNumber: string | null
+  /** The enforced rate, in basis points — 1500 is 15%. */
+  vatRateBps: number
+  /** Where `vatRateBps` came from, so a screen can label it honestly. */
+  vatRateSource: string
+}
+
+export interface OrganizationApi {
+  taxProfile(): Promise<OrgTaxProfile>
+}
+
+export function createOrganizationApi(baseUrl: string): OrganizationApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async taxProfile() {
+      return request<OrgTaxProfile>(`${root}/organization`)
+    },
+  }
+}
+
+/* ------------------------------------------ external integrations (§40) */
+
+/** The status of one external-integration adapter, as `GET
+ *  /diagnostics/integrations` reports it (F-029). `configured` is the honest
+ *  answer — false for the OBD bridge and the SMS transport in every deployment
+ *  this code has run in — and `dependency`/`requires` name what is missing. A
+ *  screen shows the EXTERNAL_DEPENDENCY state from this rather than assuming a
+ *  command will work. */
+export interface IntegrationStatus {
+  id: string
+  configured: boolean
+  requires: string[]
+  state: string
+  dependency: string
+}
+
+/** The outcome of an OBD command. `mock` is true when the reading came from the
+ *  mock bridge, never a live device — a screen showing the result must be able
+ *  to say the scan was not real. */
+export interface ObdCommandResult {
+  command: string
+  deviceId: string
+  status: string
+  found?: number
+  cleared?: number
+  dtcs?: { code: string; description: string; severity: string }[]
+  mock: boolean
+}
+
+/** The OBD device commands and the integration-status read (F-029). Live only:
+ *  a command touches an external bridge, so there is no fixture — a mock that
+ *  returned a scan result would be the faked-live integration §40 forbids. The
+ *  command itself still refuses with a 503 (RepositoryError code
+ *  `external_dependency_unavailable`) until a bridge is deployed. */
+export interface DiagnosticsApi {
+  rescan(deviceId: string): Promise<ObdCommandResult>
+  clearCodes(deviceId: string): Promise<ObdCommandResult>
+  readings(deviceId: string): Promise<{ rows: ObdReadingRow[] }>
+  integrations(): Promise<{ integrations: IntegrationStatus[] }>
+}
+
+export function createDiagnosticsApi(baseUrl: string): DiagnosticsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const device = (id: string) => `${root}/diagnostics/devices/${encodeURIComponent(id)}`
+  return {
+    async rescan(deviceId) {
+      return request<ObdCommandResult>(`${device(deviceId)}/rescan`, { method: 'POST', body: '{}' })
+    },
+    async clearCodes(deviceId) {
+      return request<ObdCommandResult>(`${device(deviceId)}/clear-codes`, { method: 'POST', body: '{}' })
+    },
+    async readings(deviceId) {
+      return request<{ rows: ObdReadingRow[] }>(`${device(deviceId)}/readings`)
+    },
+    async integrations() {
+      return request<{ integrations: IntegrationStatus[] }>(`${root}/diagnostics/integrations`)
+    },
+  }
+}
+
+/** The customer-approval OTP e-signature over an estimate (F-029). Live only,
+ *  and SMS is an external dependency: `request` refuses with a 503
+ *  (`external_dependency_unavailable`) until a messaging provider is set — it
+ *  never reports a code as sent that was not. `destination` comes back masked. */
+export interface EstimateOtpApi {
+  request(estimateId: string): Promise<{ challengeId: string; expiresAt: string; destination: string }>
+  verify(
+    estimateId: string,
+    code: string,
+  ): Promise<{ verified: boolean; challengeId?: string; reason?: string; attemptsLeft?: number }>
+}
+
+export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const estimate = (id: string) => `${root}/estimates/${encodeURIComponent(id)}`
+  return {
+    async request(estimateId) {
+      return request(`${estimate(estimateId)}/request-approval-otp`, { method: 'POST', body: '{}' })
+    },
+    async verify(estimateId, code) {
+      return request(`${estimate(estimateId)}/verify-approval-otp`, {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      })
+    },
+  }
+}
+
+/* --------------------------------------------------- workshop analytics */
+
+/** The server-computed workshop analytics `GET /reports/workshop` returns
+ *  (F-029). Every figure is summed in SQL over the whole tenant scope — job
+ *  counts, the QC pass rate from the audit trail, bay time, technician hours and
+ *  the diagnostic-report total (VAT at the configured rate, §5b). The client
+ *  displays; it never re-derives one of these from a page of rows. */
+export interface WorkshopReport {
+  jobs: {
+    total: number
+    byStatus: { status: string; count: number }[]
+    byStage: { stage: string; count: number }[]
+    serviceMix: { service: string; count: number }[]
+  }
+  qc: {
+    decisions: number
+    passes: number
+    reworks: number
+    /** Null when nothing has been through QC — undefined, not zero. */
+    passRatePct: number | null
+  }
+  bay: { appointments: number; totalBayMinutes: number; averageBayMinutes: number }
+  technicians: {
+    technicianId: string
+    name: string
+    appointments: number
+    bayMinutes: number
+    hours: number
+  }[]
+  diagnostics: {
+    rateBps: number
+    subtotalHalalas: number
+    taxHalalas: number
+    totalHalalas: number
+  }
+}
+
+export interface WorkshopReportsApi {
+  workshop(): Promise<WorkshopReport>
+}
+
+export function createWorkshopReports(baseUrl: string): WorkshopReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async workshop() {
+      return request<WorkshopReport>(`${root}/reports/workshop`)
+    },
+  }
+}
