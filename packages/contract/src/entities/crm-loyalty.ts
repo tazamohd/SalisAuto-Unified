@@ -202,12 +202,12 @@ export const automationRuleUpdate = z
 export type AutomationRuleUpdate = z.infer<typeof automationRuleUpdate>
 
 /** The placeholders a template may use, and nothing else. */
-export const TEMPLATE_PLACEHOLDERS = ['name'] as const
+export const AUTOMATION_TEMPLATE_PLACEHOLDERS = ['name'] as const
 
 /** `"Hi {name}"` → `"Hi Ahmed"`. Unknown placeholders are left as written
  *  rather than blanked, so a typo shows up in the message instead of quietly
  *  vanishing from it. */
-export function renderTemplate(text: string, vars: Readonly<Record<string, string>>): string {
+export function renderAutomationTemplate(text: string, vars: Readonly<Record<string, string>>): string {
   return text.replace(/\{(\w+)\}/g, (whole, key: string) =>
     Object.prototype.hasOwnProperty.call(vars, key) ? (vars[key] ?? '') : whole,
   )

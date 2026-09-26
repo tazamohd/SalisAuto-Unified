@@ -10,7 +10,7 @@ import {
   normalizeReferralCode,
   pointsForSpend,
   reminderSendAt,
-  renderTemplate,
+  renderAutomationTemplate,
   tierFor,
 } from '@salis/contract'
 
@@ -47,10 +47,10 @@ describe('tierFor', () => {
   })
 })
 
-describe('renderTemplate', () => {
+describe('renderAutomationTemplate', () => {
   it('fills known placeholders and leaves unknown ones visible', () => {
-    expect(renderTemplate('Hi {name}!', { name: 'Ahmed' })).toBe('Hi Ahmed!')
-    expect(renderTemplate('Hi {nmae}', { name: 'Ahmed' })).toBe('Hi {nmae}')
+    expect(renderAutomationTemplate('Hi {name}!', { name: 'Ahmed' })).toBe('Hi Ahmed!')
+    expect(renderAutomationTemplate('Hi {nmae}', { name: 'Ahmed' })).toBe('Hi {nmae}')
   })
 })
 
