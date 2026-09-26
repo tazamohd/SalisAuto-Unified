@@ -667,7 +667,7 @@ function PostDialog({ bill, onClose }: { bill: SupplierBillRow; onClose: () => v
         {bill.supplier} · <span dir="ltr">{bill.supplierBillNumber}</span> · <Money sar={bill.grossHalalas / 100} className="font-semibold" />
       </p>
       <p className="text-[12px] text-muted">
-        {t('Posting records the expense and the input VAT against accounts payable. It is checked against your approval ceiling, and the person who recorded the bill cannot post it.')}
+        {t('Posting records the expense and the input VAT against accounts payable. It is checked against your approval ceiling, and whoever recorded or edited the bill cannot post it.')}
       </p>
     </Modal>
   )

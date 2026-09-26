@@ -49,7 +49,7 @@
  *  postJournalEntry) → the JE document sequence. The receive route takes
  *  purchase order → purchase_order_lines → parts → chart → sequence, so the two
  *  meet only in the same direction and cannot deadlock. */
-import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -66,9 +66,9 @@ import { checkBillPayment } from '@salis/contract/rules'
 import { ACCOUNT, postJournalEntry, postOnce } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { nextDocumentCode } from '../db/document-sequences'
-import { purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
+import { auditLog, purchaseOrders, supplierBillPayments, supplierBills } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound, ruleViolated, versionConflict } from '../http/errors'
+import { badRequest, conflict, forbidden, notFound, ruleViolated, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { findReplay, hashBody, recordResult } from '../http/idempotency'
 import { collectionByKey } from '../registry'
@@ -84,6 +84,9 @@ import { WRITERS, assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
 
 const MODULE = 'accounting'
+/** The ceiling a supplier payment is held under — the same one customer
+ *  refunds use, so every money-out action answers to one limit per role. */
+const PAY_APPROVAL_MODULE = 'approvals'
 
 /** The statuses in which a bill is on the books: posted, and not voided. */
 const POSTED_STATUSES = ['posted', 'partially_paid', 'paid'] as const
@@ -230,6 +233,27 @@ async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
 }
 
+/** Refuses the post when `principal` ever edited this draft. The recorder and
+ *  last-editor columns are checked by the caller; this is the audit-trail half
+ *  that sees an edit a later edit overwrote. 403 forbidden, the status
+ *  `requireDifferentApprover` uses for the same control. `audit_log` is FORCE RLS, org-scoped: the read cannot see
+ *  another tenant's rows. */
+async function requireNotAnEditor(tx: Tx, principal: Principal, billId: string): Promise<void> {
+  const [hit] = await tx
+    .select({ id: auditLog.id })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.entity, 'supplier_bill'),
+        eq(auditLog.entityId, billId),
+        inArray(auditLog.action, ['create', 'update']),
+        eq(auditLog.actorId, principal.userId),
+      ),
+    )
+    .limit(1)
+  if (hit) throw forbidden('The person who edited this bill cannot also post it.')
+}
+
 export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): void {
   /* --------------------------------------------------------- create a draft */
   app.post('/accounting/supplier-bills', async (request, reply) => {
@@ -333,7 +357,20 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
       /* Ceiling first, then segregation of duties — the order expenses and
        * claims use. Both before any write. */
       requireApproval(principal, before.grossHalalas, MODULE)
+      /* Segregation of duties covers everyone who AUTHORED the figures, not
+       * only the recorder. A draft's PATCH rewrites every money field — net,
+       * VAT, supplier, expense account, PO link — so a colleague who edits a
+       * placeholder draft and then posts it has written and approved the same
+       * liability. Three checks, cheapest first: the recorder column, the
+       * last-editor column (stamped by every PATCH), and the audit trail,
+       * which catches an editor whose change was later overwritten by someone
+       * else's (A records, B edits the figures, A touches a note, B posts —
+       * `updatedBy` is A again, but B's `update` row is still in the log).
+       * The audit row is written in the same transaction as the edit, so the
+       * log cannot lag the bill. */
       requireDifferentApprover(principal, before.createdBy)
+      requireDifferentApprover(principal, before.updatedBy)
+      await requireNotAnEditor(tx, principal, before.id)
 
       /* How much of the net the linked order's goods receipts already put in
        * 2000. Measured under the order's row lock (the receive route takes the
@@ -430,7 +467,18 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
   /* --------------------------------------------------------------------- pay */
   app.post('/accounting/supplier-bills/:id/payments', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, MODULE, 'e')
+    /* Money out follows the refund precedent (POST /credit-notes/:id/refund):
+     * the gate is `payments:c` — the grant that moves cash — plus sight of the
+     * bill (`accounting:v`), and the ceiling below is the `approvals` one.
+     * Gating on `accounting:e` + the accounting ceiling locked the owner out
+     * (accounting is `vax` for the owner — no `e`) and capped everyone else at
+     * the accountant's SAR 25,000, so a larger bill could be part-paid and
+     * then never settled, nor voided. Now: the accountant pays up to its
+     * ceiling cumulatively per bill, the manager up to its own within its
+     * branch (RLS), the owner without limit; frontdesk and advisor hold
+     * `payments:c` but no `accounting:v` and stay out. */
+    requirePermission(principal, 'payments', 'c')
+    requirePermission(principal, MODULE, 'v')
     const input = parseOr400(supplierBillPaymentCreate, request.body, 'Invalid payment.')
     const key = idempotencyKeyOf(request, 'Paying a supplier bill')
 
@@ -462,7 +510,7 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
            * under the bill lock: several sub-ceiling payments cannot settle a
            * bill the role could not have paid in one. Above it, 403
            * approval_required and nothing is written. */
-          requireApproval(principal, bill.paidHalalas + amount, MODULE)
+          requireApproval(principal, bill.paidHalalas + amount, PAY_APPROVAL_MODULE)
 
           const paid = bill.paidHalalas + amount
           const next = paid === bill.grossHalalas ? 'paid' : 'partially_paid'
@@ -713,7 +761,10 @@ export function registerPayablesRoutes(app: FastifyInstance, deps: RouteDeps): v
           canCreate: granted(MODULE, 'c', role),
           canEdit: granted(MODULE, 'e', role),
           canPost: granted(MODULE, 'a', role),
-          canPay: granted(MODULE, 'e', role),
+          /* Mirrors the pay route's gate exactly (payments:c + accounting:v +
+           * approval authority); the ceiling above bounds the amount. */
+          canPay:
+            granted('payments', 'c', role) && granted(MODULE, 'v', role) && granted(PAY_APPROVAL_MODULE, 'a', role),
           canVoid: granted(MODULE, 'e', role) || granted(MODULE, 'a', role),
         },
       }
