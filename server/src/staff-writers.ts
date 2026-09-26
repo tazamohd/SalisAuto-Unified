@@ -29,7 +29,7 @@ import {
 import { checkShiftFree } from '@salis/contract/rules'
 import { employees, performanceCriteria, staffSchedules, users } from './db/schema'
 import type { Tx } from './db/tenant'
-import { badRequest, conflict, ruleViolated } from './http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
 import type { Writer } from './writers'
 
 /** The employee facts this pack's writers and routes need. Separate from
@@ -234,6 +234,22 @@ export const STAFF_WRITERS: Record<string, Writer> = {
          * precedent. */
         if (existing.status !== 'draft') {
           throw conflict('A submitted review is frozen; it cannot be edited.')
+        }
+        /* The person reviewed never edits their own draft. `r_subject_draft`
+         * already hides it from them while `employee_user_id` is current, and
+         * drizzle/0040's `employees_user_link_to_reviews` trigger keeps it
+         * current; this re-reads the live link anyway, so the rule does not
+         * rest on the copy alone. A miss (the employee row is invisible to
+         * this caller) keeps the copy as it is. 404 like the RLS refusal,
+         * never a 403 that confirms the draft exists. */
+        const [link] = await ctx.tx
+          .select({ userId: employees.userId })
+          .from(employees)
+          .where(eq(employees.id, String(existing.employeeId)))
+          .limit(1)
+        if (link) {
+          if (link.userId && link.userId === ctx.principal.userId) throw notFound('Performance review')
+          value.employeeUserId = link.userId
         }
         const periodStart = String(value.periodStart ?? existing.periodStart)
         const periodEnd = String(value.periodEnd ?? existing.periodEnd)

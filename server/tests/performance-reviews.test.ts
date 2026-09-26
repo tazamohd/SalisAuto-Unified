@@ -237,6 +237,92 @@ describe('no self-review', () => {
   })
 })
 
+describe('a login linked after the draft was written', () => {
+  /* The review finding this block answers: `employee_user_id` is a copy, and a
+   * draft written before its subject had a login carried NULL — the branch of
+   * `r_subject_draft` that admits everyone. The subject here is a second
+   * branch manager, so they hold `performance:vce` and could otherwise read
+   * and PATCH the draft about themselves. */
+  let subjectUser: string
+  let draftId: string
+  const asSubject = () => token('manager', { sub: subjectUser })
+
+  const copyOf = async (id: string) => {
+    const result = await asPlatform((tx) =>
+      tx.execute(sql`select employee_user_id from performance_reviews where id = ${id}`),
+    )
+    return (result as unknown as { employee_user_id: string | null }[])[0]?.employee_user_id ?? null
+  }
+
+  beforeAll(async () => {
+    subjectUser = ulid()
+    await asPlatform((tx) =>
+      tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role)
+        values (${subjectUser}, ${SEED.orgId}, ${SEED.mainBranchId}, 'omar.login@salisauto.sa', 'Omar Al-Ghamdi', 'manager')
+      `),
+    )
+    const draft = await req('POST', '/performance-reviews', await asManager(), {
+      employeeId: omar,
+      periodStart: '2025-10-01',
+      periodEnd: '2025-12-31',
+      ratings: { QUALITY: 2 },
+    })
+    expect(draft.statusCode, draft.body).toBe(201)
+    draftId = (draft.json() as Review)._id
+    expect(await copyOf(draftId)).toBeNull()
+  })
+
+  it('is a colleague\'s draft before the link, and invisible to its subject after it', async () => {
+    const before = await req('GET', `/performance-reviews/${draftId}`, await asSubject())
+    expect(before.statusCode, before.body).toBe(200)
+
+    const linked = await req('PATCH', `/employees/${omar}`, await asHr(), { userId: subjectUser })
+    expect(linked.statusCode, linked.body).toBe(200)
+    expect(await copyOf(draftId)).toBe(subjectUser)
+
+    const subject = await asSubject()
+    expect((await req('GET', `/performance-reviews/${draftId}`, subject)).statusCode).toBe(404)
+    const patched = await req('PATCH', `/performance-reviews/${draftId}`, subject, { ratings: { QUALITY: 5 } })
+    expect(patched.statusCode, patched.body).toBe(404)
+    const list = await req('GET', '/performance-reviews?pageSize=100', subject)
+    expect(list.statusCode, list.body).toBe(200)
+    expect((list.json() as { rows: Review[] }).rows.map((row) => row._id)).not.toContain(draftId)
+
+    /* The reviewer still sees it, unchanged. */
+    const reviewer = await req('GET', `/performance-reviews/${draftId}`, await asManager())
+    expect(reviewer.statusCode, reviewer.body).toBe(200)
+    expect((reviewer.json() as Review).ratings).toEqual({ QUALITY: 2 })
+  })
+
+  it('refuses the subject\'s edit in the writer too, when the copy is stale', async () => {
+    /* Only a direct write can make the copy stale now; the writer's own re-read
+     * of the live link is what refuses the edit, and a legitimate edit
+     * refreshes the copy. */
+    await asPlatform((tx) => tx.execute(sql`update performance_reviews set employee_user_id = null where id = ${draftId}`))
+    const patched = await req('PATCH', `/performance-reviews/${draftId}`, await asSubject(), { ratings: { QUALITY: 5 } })
+    expect(patched.statusCode, patched.body).toBe(404)
+
+    const reviewer = await req('PATCH', `/performance-reviews/${draftId}`, await asManager(), { comments: 'Steady quarter.' })
+    expect(reviewer.statusCode, reviewer.body).toBe(200)
+    expect((reviewer.json() as Review).ratings).toEqual({ QUALITY: 2 })
+    expect(await copyOf(draftId)).toBe(subjectUser)
+  })
+
+  it('refuses linking the employee to the reviewer of their open review', async () => {
+    const response = await req('PATCH', `/employees/${omar}`, await asHr(), { userId: managerId })
+    expect(response.statusCode, response.body).toBe(422)
+    expect(response.json().error.field).toBe('userId')
+    expect(await copyOf(draftId)).toBe(subjectUser)
+  })
+
+  it('copies an unlink too, and leaves no link behind for later tests', async () => {
+    const response = await req('PATCH', `/employees/${omar}`, await asHr(), { userId: null })
+    expect(response.statusCode, response.body).toBe(200)
+    expect(await copyOf(draftId)).toBeNull()
+  })
+})
+
 describe('the ratings CHECK', () => {
   for (const [label, ratings] of [
     ['a 6', '{"QUALITY": 6}'],
