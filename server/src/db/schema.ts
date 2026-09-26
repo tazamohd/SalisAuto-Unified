@@ -2197,7 +2197,116 @@ export const conversations = pgTable('conversations', {
   messageCount: integer('message_count').notNull().default(0),
   conversationDate: date('conversation_date'),
   tokensLabel: varchar('tokens_label', { length: 24 }),
+  /** Which screen the conversation belongs to (`assistant`,
+   *  `chatbot_assistant`, `chatbot_preview`) — drizzle/0038. */
+  channel: varchar('channel', { length: 24 }).notNull().default('assistant'),
+  /** Who started it. NULL on the rows that predate 0038: nobody recorded it. */
+  userId: varchar('user_id', { length: ULID_LENGTH }),
 })
+
+/* ------------------------------------------ AI platform (BLK-013 wave 2, AI) */
+
+/** The prompt library, one row per version (drizzle/0038). A family shares
+ *  `code`; `version_no` numbers it; at most one version is published. */
+export const aiPrompts = pgTable(
+  'ai_prompts',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    versionNo: integer('version_no').notNull(),
+    title: varchar('title', { length: 160 }).notNull(),
+    category: varchar('category', { length: 16 }).notNull().default('other'),
+    body: text('body').notNull(),
+    description: text('description'),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    basedOnId: varchar('based_on_id', { length: ULID_LENGTH }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    publishedBy: varchar('published_by', { length: ULID_LENGTH }),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (t) => ({
+    familyVersion: uniqueIndex('ai_prompts_org_code_version_idx').on(t.orgId, t.code, t.versionNo),
+  }),
+)
+
+/** Automation rules (drizzle/0038). `conditions` and `actions` are validated
+ *  against `AUTOMATION_TRIGGERS` in the contract before they are written. */
+export const automationRules = pgTable(
+  'automation_rules',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 160 }).notNull(),
+    description: text('description'),
+    trigger: varchar('trigger', { length: 40 }).notNull(),
+    conditions: jsonb('conditions').notNull().default(sql`'[]'::jsonb`),
+    actions: jsonb('actions').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    enabledAt: timestamp('enabled_at', { withTimezone: true }),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('automation_rules_org_code_idx').on(t.orgId, t.code),
+    byTrigger: index('automation_rules_trigger_idx').on(t.orgId, t.trigger, t.status),
+  }),
+)
+
+/** The automation execution log — written only by the engine. */
+export const automationRuns = pgTable(
+  'automation_runs',
+  {
+    ...tenant,
+    ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
+    ruleCode: varchar('rule_code', { length: 16 }).notNull(),
+    ruleName: varchar('rule_name', { length: 160 }).notNull(),
+    trigger: varchar('trigger', { length: 40 }).notNull(),
+    eventRef: varchar('event_ref', { length: 64 }),
+    eventFields: jsonb('event_fields').notNull().default(sql`'{}'::jsonb`),
+    status: varchar('status', { length: 16 }).notNull(),
+    results: jsonb('results').notNull().default(sql`'[]'::jsonb`),
+    error: text('error'),
+    ranAt: timestamp('ran_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byRan: index('automation_runs_org_ran_idx').on(t.orgId, t.ranAt),
+    byRule: index('automation_runs_rule_idx').on(t.orgId, t.ruleId, t.ranAt),
+  }),
+)
+
+/** One row per organization. `api_key_ciphertext` is AES-256-GCM output and
+ *  is never selected into a response (server/src/routes/ai.ts). */
+export const aiModelSettings = pgTable(
+  'ai_model_settings',
+  {
+    ...tenant,
+    providerName: varchar('provider_name', { length: 80 }),
+    modelName: varchar('model_name', { length: 120 }),
+    endpointUrl: varchar('endpoint_url', { length: 300 }),
+    temperatureHundredths: integer('temperature_hundredths'),
+    maxOutputTokens: integer('max_output_tokens'),
+    systemPrompt: text('system_prompt'),
+    apiKeyCiphertext: text('api_key_ciphertext'),
+    apiKeyUpdatedAt: timestamp('api_key_updated_at', { withTimezone: true }),
+  },
+  (t) => ({ perOrg: uniqueIndex('ai_model_settings_org_idx').on(t.orgId) }),
+)
+
+/** A conversation's transcript. Recorded only for exchanges that went through
+ *  the provider seam; `mock` marks every message the mock transport wrote. */
+export const aiMessages = pgTable(
+  'ai_messages',
+  {
+    ...tenant,
+    conversationId: varchar('conversation_id', { length: ULID_LENGTH }).notNull(),
+    role: varchar('role', { length: 16 }).notNull(),
+    content: text('content').notNull(),
+    mock: boolean('mock').notNull().default(false),
+    provider: varchar('provider', { length: 40 }),
+    model: varchar('model', { length: 120 }),
+    promptId: varchar('prompt_id', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byConversation: index('ai_messages_conversation_idx').on(t.orgId, t.conversationId, t.createdAt) }),
+)
 
 /* --------------------------------------------- platform control plane (new) */
 
