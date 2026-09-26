@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-271 spec files containing 2742 test cases.
+272 spec files containing 2744 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 190 | 1598 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 191 | 1600 | Handler behaviour, repository seam, presentation |
 | E2E | 34 | 308 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 15 | 203 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 231 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 59 | 712 |
-| app | 167 | 1647 |
+| app | 168 | 1649 |
 | browser | 45 | 383 |
 
 ## Suites
@@ -142,6 +142,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/productivity-tracker.test.tsx` | UNIT_OR_API | 6 | owner |
 | `app/tests/component/purchase-agent-quotations.test.tsx` | UNIT_OR_API | 2 | procurement |
 | `app/tests/component/retained-earnings.test.tsx` | UNIT_OR_API | 8 | — |
+| `app/tests/component/RouteLoader.test.tsx` | UNIT_OR_API | 2 | — |
 | `app/tests/component/Select.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/States.test.tsx` | UNIT_OR_API | 13 | — |
 | `app/tests/component/subscription.test.tsx` | UNIT_OR_API | 5 | owner, manager |
