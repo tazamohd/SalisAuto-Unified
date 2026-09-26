@@ -1830,7 +1830,14 @@ export const aiOrgSettings = pgTable('ai_org_settings', {
   monthlyTokenBudget: integer('monthly_token_budget').notNull().default(200000),
   /** The automation engine's org kill switch. Default OFF. */
   automationEnabled: boolean('automation_enabled').notNull().default(false),
-})
+  /** Org-wide model usage for the Riyadh month named by `tokensPeriod`
+   *  (`YYYY-MM`). Counted on this branch-less row, not summed from
+   *  branch-narrowed `ai_outputs`, so every branch sees the org's spend. */
+  tokensPeriod: varchar('tokens_period', { length: 7 }),
+  tokensUsed: bigint('tokens_used', { mode: 'number' }).notNull().default(0),
+}, (t) => ({
+  orgUnique: uniqueIndex('ai_org_settings_org_idx').on(t.orgId),
+}))
 
 /** Org-authored prompt templates. Immutable: an edit is a new version row. */
 export const aiPromptTemplates = pgTable('ai_prompt_templates', {
@@ -1840,14 +1847,18 @@ export const aiPromptTemplates = pgTable('ai_prompt_templates', {
   templateVersion: integer('template_version').notNull(),
   title: varchar('title', { length: 200 }).notNull(),
   body: text('body').notNull(),
-})
+}, (t) => ({
+  versionUnique: uniqueIndex('ai_prompt_templates_org_key_locale_version_idx').on(t.orgId, t.templateKey, t.locale, t.templateVersion),
+}))
 
 export const aiThreads = pgTable('ai_threads', {
   ...tenant,
   userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
   title: varchar('title', { length: 200 }).notNull(),
   locale: varchar('locale', { length: 2 }).notNull().default('en'),
-})
+}, (t) => ({
+  byUser: index('ai_threads_user_idx').on(t.orgId, t.userId, t.updatedAt),
+}))
 
 export const aiMessages = pgTable('ai_messages', {
   ...tenant,
@@ -1856,7 +1867,9 @@ export const aiMessages = pgTable('ai_messages', {
   role: varchar('role', { length: 16 }).notNull(),
   content: text('content').notNull(),
   outputId: varchar('output_id', { length: ULID_LENGTH }),
-})
+}, (t) => ({
+  byThread: index('ai_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt),
+}))
 
 /** Every model output. Append-only at the policy level. */
 export const aiOutputs = pgTable('ai_outputs', {
@@ -1872,7 +1885,9 @@ export const aiOutputs = pgTable('ai_outputs', {
   inputTokens: integer('input_tokens').notNull().default(0),
   outputTokens: integer('output_tokens').notNull().default(0),
   aiGenerated: boolean('ai_generated').notNull().default(true),
-})
+}, (t) => ({
+  byCreated: index('ai_outputs_org_created_idx').on(t.orgId, t.createdAt),
+}))
 
 /** A write the assistant drafted and a human has not yet decided on. */
 export const aiPendingActions = pgTable('ai_pending_actions', {
@@ -1888,7 +1903,9 @@ export const aiPendingActions = pgTable('ai_pending_actions', {
   resultStatus: integer('result_status'),
   resultRef: varchar('result_ref', { length: 64 }),
   decidedAt: timestamp('decided_at', { withTimezone: true }),
-})
+}, (t) => ({
+  byThread: index('ai_pending_actions_thread_idx').on(t.orgId, t.threadId),
+}))
 
 export const automationRules = pgTable('automation_rules', {
   ...tenant,
@@ -1898,7 +1915,9 @@ export const automationRules = pgTable('automation_rules', {
   action: varchar('action', { length: 16 }).notNull(),
   actionParams: jsonb('action_params').notNull().default(sql`'{}'::jsonb`),
   enabled: boolean('enabled').notNull().default(false),
-})
+}, (t) => ({
+  byEvent: index('automation_rules_event_idx').on(t.orgId, t.event, t.enabled),
+}))
 
 export const automationRuns = pgTable('automation_runs', {
   ...tenant,
@@ -1908,7 +1927,9 @@ export const automationRuns = pgTable('automation_runs', {
   action: varchar('action', { length: 16 }).notNull(),
   outcome: varchar('outcome', { length: 16 }).notNull(),
   detail: text('detail'),
-})
+}, (t) => ({
+  byCreated: index('automation_runs_org_created_idx').on(t.orgId, t.createdAt),
+}))
 
 /** An advisory damage draft. Never an estimate; never money totals. */
 export const damageAssessments = pgTable('damage_assessments', {
@@ -1919,7 +1940,9 @@ export const damageAssessments = pgTable('damage_assessments', {
   draft: jsonb('draft').notNull(),
   labourMinutes: integer('labour_minutes').notNull().default(0),
   status: varchar('status', { length: 16 }).notNull().default('advisory'),
-})
+}, (t) => ({
+  byJob: index('damage_assessments_job_idx').on(t.orgId, t.jobCardId),
+}))
 
 /* --------------------------------------------- platform control plane (new) */
 

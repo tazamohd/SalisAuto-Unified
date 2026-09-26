@@ -28,7 +28,10 @@
 -- shop's AI configuration, conversations or automation). The conversation
 -- tables add a restrictive owner policy: an assistant thread, its messages and
 -- its drafted actions are visible to the user who created them and to nobody
--- else in the org, platform scope excepted.
+-- else in the org, platform scope excepted. ai_outputs is deliberately NOT
+-- owner-restricted: it is the governance log (docs/AI_GOVERNANCE.md §3.4),
+-- read only through GET /ai/outputs under `aiadmin`, so an administrator can
+-- see what the model said to whom. The chat transcript itself stays private.
 
 CREATE TABLE IF NOT EXISTS "ai_org_settings" (
 	"id" varchar(26) PRIMARY KEY NOT NULL,
@@ -49,7 +52,15 @@ CREATE TABLE IF NOT EXISTS "ai_org_settings" (
 	"model" varchar(64) NOT NULL,
 	"monthly_token_budget" integer DEFAULT 200000 NOT NULL,
 	"automation_enabled" boolean DEFAULT false NOT NULL,
+	-- The org's model usage for the current Riyadh month, counted here rather
+	-- than summed from ai_outputs: ai_outputs is branch-narrowed by r_branch,
+	-- so a branch-scoped caller summing it would see only its own branch's
+	-- spend and could exceed the org budget N times over. This row has
+	-- branch_id NULL, so every branch reads and increments the same counter.
+	"tokens_period" varchar(7),
+	"tokens_used" bigint DEFAULT 0 NOT NULL,
 	CONSTRAINT "ai_org_settings_budget_check" CHECK ("monthly_token_budget" >= 0),
+	CONSTRAINT "ai_org_settings_tokens_used_check" CHECK ("tokens_used" >= 0),
 	-- The feature cannot be on without the consent that makes it lawful.
 	CONSTRAINT "ai_org_settings_consent_check" CHECK (
 		NOT "enabled" OR ("pdpl_opt_in" AND "consent_at" IS NOT NULL AND "consent_by" IS NOT NULL AND "sub_processor" IS NOT NULL)
@@ -221,70 +232,238 @@ CREATE TABLE IF NOT EXISTS "damage_assessments" (
 	CONSTRAINT "damage_assessments_minutes_check" CHECK ("labour_minutes" >= 0)
 );
 --> statement-breakpoint
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['ai_org_settings','ai_prompt_templates','ai_threads','ai_messages',
-                           'ai_outputs','ai_pending_actions','automation_rules','automation_runs',
-                           'damage_assessments']
-  LOOP
-    BEGIN
-      EXECUTE format('ALTER TABLE %I ADD CONSTRAINT %I FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action',
-                     t, t || '_org_id_organizations_id_fk');
-    EXCEPTION WHEN duplicate_object THEN null;
-    END;
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
-    EXECUTE format($p$CREATE POLICY r_branch ON %I AS RESTRICTIVE FOR ALL
-      USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
-      WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())$p$, t);
-    EXECUTE format($p$CREATE POLICY r_self ON %I AS RESTRICTIVE FOR ALL
-      USING (app_scope() <> 'self') WITH CHECK (app_scope() <> 'self')$p$, t);
-  END LOOP;
-END $$;
+DO $$ BEGIN
+  ALTER TABLE "ai_org_settings" ADD CONSTRAINT "ai_org_settings_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
 --> statement-breakpoint
--- Tables that change: full tenant policy and the version bump.
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['ai_org_settings','ai_prompt_templates','ai_threads','ai_messages',
-                           'ai_pending_actions','automation_rules','damage_assessments']
-  LOOP
-    EXECUTE format($p$CREATE POLICY p_tenant ON %I AS PERMISSIVE FOR ALL
-      USING (app_scope() = 'platform' OR org_id = app_org())
-      WITH CHECK (app_scope() = 'platform' OR org_id = app_org())$p$, t);
-    EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON %I FOR EACH ROW EXECUTE FUNCTION bump_version()',
-                   t || '_bump_version', t);
-  END LOOP;
-END $$;
+ALTER TABLE "ai_org_settings" ENABLE ROW LEVEL SECURITY;
 --> statement-breakpoint
--- Append-only logs: a SELECT and an INSERT policy and nothing else, so an
--- UPDATE or DELETE matches no permissive policy and touches zero rows. The
--- record of what a model said, or what an automation did, cannot be edited
--- after the fact by the application role.
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['ai_outputs','automation_runs']
-  LOOP
-    EXECUTE format($p$CREATE POLICY p_tenant_read ON %I AS PERMISSIVE FOR SELECT
-      USING (app_scope() = 'platform' OR org_id = app_org())$p$, t);
-    EXECUTE format($p$CREATE POLICY p_tenant_insert ON %I AS PERMISSIVE FOR INSERT
-      WITH CHECK (app_scope() = 'platform' OR org_id = app_org())$p$, t);
-  END LOOP;
-END $$;
+ALTER TABLE "ai_org_settings" FORCE ROW LEVEL SECURITY;
 --> statement-breakpoint
--- Conversations are private to the person having them.
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['ai_threads','ai_messages','ai_pending_actions']
-  LOOP
-    EXECUTE format($p$CREATE POLICY r_owner ON %I AS RESTRICTIVE FOR ALL
-      USING (app_scope() = 'platform' OR user_id = app_user())
-      WITH CHECK (app_scope() = 'platform' OR user_id = app_user())$p$, t);
-  END LOOP;
-END $$;
+CREATE POLICY p_tenant ON "ai_org_settings" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "ai_org_settings" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "ai_org_settings" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER ai_org_settings_bump_version BEFORE UPDATE ON "ai_org_settings"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "ai_prompt_templates" ADD CONSTRAINT "ai_prompt_templates_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "ai_prompt_templates" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "ai_prompt_templates" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "ai_prompt_templates" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "ai_prompt_templates" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "ai_prompt_templates" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER ai_prompt_templates_bump_version BEFORE UPDATE ON "ai_prompt_templates"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "ai_threads" ADD CONSTRAINT "ai_threads_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "ai_threads" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "ai_threads" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "ai_threads" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "ai_threads" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "ai_threads" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+-- Private to the person having the conversation.
+CREATE POLICY r_owner ON "ai_threads" AS RESTRICTIVE FOR ALL
+  USING (app_scope() = 'platform' OR user_id = app_user())
+  WITH CHECK (app_scope() = 'platform' OR user_id = app_user());
+--> statement-breakpoint
+CREATE TRIGGER ai_threads_bump_version BEFORE UPDATE ON "ai_threads"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "ai_messages" ADD CONSTRAINT "ai_messages_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "ai_messages" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "ai_messages" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "ai_messages" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "ai_messages" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "ai_messages" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+-- Private to the person having the conversation.
+CREATE POLICY r_owner ON "ai_messages" AS RESTRICTIVE FOR ALL
+  USING (app_scope() = 'platform' OR user_id = app_user())
+  WITH CHECK (app_scope() = 'platform' OR user_id = app_user());
+--> statement-breakpoint
+CREATE TRIGGER ai_messages_bump_version BEFORE UPDATE ON "ai_messages"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "ai_outputs" ADD CONSTRAINT "ai_outputs_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "ai_outputs" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "ai_outputs" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+-- Append-only: SELECT and INSERT policies and nothing else, so an UPDATE or
+-- DELETE matches no permissive policy and touches zero rows.
+CREATE POLICY p_tenant_read ON "ai_outputs" AS PERMISSIVE FOR SELECT
+  USING (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY p_tenant_insert ON "ai_outputs" AS PERMISSIVE FOR INSERT
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "ai_outputs" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "ai_outputs" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "ai_pending_actions" ADD CONSTRAINT "ai_pending_actions_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "ai_pending_actions" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "ai_pending_actions" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "ai_pending_actions" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "ai_pending_actions" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "ai_pending_actions" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+-- Private to the person having the conversation.
+CREATE POLICY r_owner ON "ai_pending_actions" AS RESTRICTIVE FOR ALL
+  USING (app_scope() = 'platform' OR user_id = app_user())
+  WITH CHECK (app_scope() = 'platform' OR user_id = app_user());
+--> statement-breakpoint
+CREATE TRIGGER ai_pending_actions_bump_version BEFORE UPDATE ON "ai_pending_actions"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "automation_rules" ADD CONSTRAINT "automation_rules_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "automation_rules" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "automation_rules" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "automation_rules" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "automation_rules" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "automation_rules" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER automation_rules_bump_version BEFORE UPDATE ON "automation_rules"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "automation_runs" ADD CONSTRAINT "automation_runs_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "automation_runs" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "automation_runs" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+-- Append-only: SELECT and INSERT policies and nothing else, so an UPDATE or
+-- DELETE matches no permissive policy and touches zero rows.
+CREATE POLICY p_tenant_read ON "automation_runs" AS PERMISSIVE FOR SELECT
+  USING (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY p_tenant_insert ON "automation_runs" AS PERMISSIVE FOR INSERT
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "automation_runs" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "automation_runs" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+DO $$ BEGIN
+  ALTER TABLE "damage_assessments" ADD CONSTRAINT "damage_assessments_org_id_organizations_id_fk"
+    FOREIGN KEY ("org_id") REFERENCES "public"."organizations"("id") ON DELETE restrict ON UPDATE no action;
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+--> statement-breakpoint
+ALTER TABLE "damage_assessments" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "damage_assessments" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "damage_assessments" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "damage_assessments" AS RESTRICTIVE FOR ALL
+  USING (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch())
+  WITH CHECK (app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch());
+--> statement-breakpoint
+CREATE POLICY r_self ON "damage_assessments" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self')
+  WITH CHECK (app_scope() <> 'self');
+--> statement-breakpoint
+CREATE TRIGGER damage_assessments_bump_version BEFORE UPDATE ON "damage_assessments"
+  FOR EACH ROW EXECUTE FUNCTION bump_version();
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "ai_org_settings_org_idx" ON "ai_org_settings" ("org_id");
 --> statement-breakpoint
@@ -296,10 +475,41 @@ CREATE INDEX IF NOT EXISTS "ai_messages_thread_idx" ON "ai_messages" ("org_id","
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "ai_outputs_org_created_idx" ON "ai_outputs" ("org_id","created_at");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "ai_pending_actions_thread_idx" ON "ai_pending_actions" ("org_id","thread_id","status");
+CREATE INDEX IF NOT EXISTS "ai_pending_actions_thread_idx" ON "ai_pending_actions" ("org_id","thread_id");
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "automation_rules_event_idx" ON "automation_rules" ("org_id","event","enabled");
 --> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "automation_runs_rule_idx" ON "automation_runs" ("org_id","rule_id","created_at");
+CREATE INDEX IF NOT EXISTS "automation_runs_org_created_idx" ON "automation_runs" ("org_id","created_at");
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "damage_assessments_job_idx" ON "damage_assessments" ("org_id","job_card_id");
+--> statement-breakpoint
+-- Append-only, three ways, as audit_log is (0001, 0011): no UPDATE/DELETE
+-- policy (above), the grants revoked for the application role
+-- (scripts/migrate.ts), and these triggers — which also stop the table owner
+-- and would survive a future FOR ALL policy added by mistake.
+CREATE OR REPLACE FUNCTION ai_log_is_immutable() RETURNS trigger
+  LANGUAGE plpgsql AS
+$$
+BEGIN
+  RAISE EXCEPTION '% is append-only: % is not permitted', TG_TABLE_NAME, TG_OP
+    USING ERRCODE = 'insufficient_privilege';
+END;
+$$;
+--> statement-breakpoint
+CREATE TRIGGER ai_outputs_no_update BEFORE UPDATE ON "ai_outputs"
+  FOR EACH STATEMENT EXECUTE FUNCTION ai_log_is_immutable();
+--> statement-breakpoint
+CREATE TRIGGER ai_outputs_no_delete BEFORE DELETE ON "ai_outputs"
+  FOR EACH STATEMENT EXECUTE FUNCTION ai_log_is_immutable();
+--> statement-breakpoint
+CREATE TRIGGER ai_outputs_no_truncate BEFORE TRUNCATE ON "ai_outputs"
+  FOR EACH STATEMENT EXECUTE FUNCTION ai_log_is_immutable();
+--> statement-breakpoint
+CREATE TRIGGER automation_runs_no_update BEFORE UPDATE ON "automation_runs"
+  FOR EACH STATEMENT EXECUTE FUNCTION ai_log_is_immutable();
+--> statement-breakpoint
+CREATE TRIGGER automation_runs_no_delete BEFORE DELETE ON "automation_runs"
+  FOR EACH STATEMENT EXECUTE FUNCTION ai_log_is_immutable();
+--> statement-breakpoint
+CREATE TRIGGER automation_runs_no_truncate BEFORE TRUNCATE ON "automation_runs"
+  FOR EACH STATEMENT EXECUTE FUNCTION ai_log_is_immutable();

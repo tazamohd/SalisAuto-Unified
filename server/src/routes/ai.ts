@@ -4,7 +4,7 @@
  *
  *  | Surface                           | Grant                          |
  *  |-----------------------------------|--------------------------------|
- *  | assistant, explain, settings read | `ai:v` (use)                   |
+ *  | assistant, explain, settings read, templates read | `ai:v` (use)   |
  *  | settings write, templates, outputs log, automation | `aiadmin` (configure) |
  *  | parts recommendation              | `estimates:v`                  |
  *  | assignment, diagnostics, damage   | `jobcards:v` / `c` / `e`       |
@@ -149,7 +149,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
   app.get('/ai/settings', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'ai', 'v')
-    return withTenant(deps.db, principal, (tx) => readSettings(tx, deps.config))
+    return withTenant(deps.db, principal, (tx) => readSettings(tx, principal.orgId, deps.config))
   })
 
   app.put('/ai/settings', async (request) => {
@@ -158,7 +158,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const input = parse(aiSettingsUpdate, request.body, 'settings')
     return withTenant(deps.db, principal, async (tx) => {
       await updateSettings(tx, principal, deps.config, input, metaOf(request))
-      return readSettings(tx, deps.config)
+      return readSettings(tx, principal.orgId, deps.config)
     })
   })
 
@@ -166,8 +166,10 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
 
   app.get('/ai/templates', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'aiadmin', 'v')
-    return { data: await withTenant(deps.db, principal, (tx) => listTemplates(tx)) }
+    /* Reading the prompts that shape your answers is part of using AI;
+     * authoring one below is configuration and needs `aiadmin`. */
+    requirePermission(principal, 'ai', 'v')
+    return { data: await withTenant(deps.db, principal, (tx) => listTemplates(tx, principal.orgId)) }
   })
 
   app.post('/ai/templates', async (request, reply) => {
@@ -175,7 +177,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     requirePermission(principal, 'aiadmin', 'c')
     const input = parse(aiTemplateCreate, request.body, 'template')
     const created = await withTenant(deps.db, principal, async (tx) => {
-      const version = await nextTemplateVersion(tx, input.templateKey, input.locale)
+      const version = await nextTemplateVersion(tx, principal.orgId, input.templateKey, input.locale)
       const id = ulid()
       const [row] = await tx
         .insert(aiPromptTemplates)
@@ -200,7 +202,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
         after: row,
         ...metaOf(request),
       })
-      return (await listTemplates(tx)).find((t) => t.id === id)
+      return (await listTemplates(tx, principal.orgId)).find((t) => t.id === id)
     })
     reply.code(201)
     return created
@@ -216,7 +218,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
       tx
         .select()
         .from(aiOutputs)
-        .where(query.surface ? eq(aiOutputs.surface, query.surface) : undefined)
+        .where(and(eq(aiOutputs.orgId, principal.orgId), query.surface ? eq(aiOutputs.surface, query.surface) : undefined))
         .orderBy(desc(aiOutputs.createdAt), desc(aiOutputs.id))
         .limit(100),
     )
@@ -343,7 +345,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const principal = principalOf(request)
     requirePermission(principal, 'jobcards', 'v')
     const query = parse(predictionQuery, request.query, 'query')
-    return { data: await withTenant(deps.db, principal, (tx) => listAssessments(tx, query.jobCardId)) }
+    return { data: await withTenant(deps.db, principal, (tx) => listAssessments(tx, principal.orgId, query.jobCardId)) }
   })
 
   app.post('/ai/damage-assessments', async (request, reply) => {
@@ -367,7 +369,11 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'v')
     const rows = await withTenant(deps.db, principal, (tx) =>
-      tx.select().from(automationRules).where(isNull(automationRules.deletedAt)).orderBy(automationRules.createdAt),
+      tx
+        .select()
+        .from(automationRules)
+        .where(and(eq(automationRules.orgId, principal.orgId), isNull(automationRules.deletedAt)))
+        .orderBy(automationRules.createdAt),
     )
     return { data: rows.map(presentRule) }
   })
@@ -401,11 +407,11 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     return created
   })
 
-  const loadRule = async (tx: Parameters<Parameters<typeof withTenant>[2]>[0], id: string): Promise<RuleRow> => {
+  const loadRule = async (tx: Parameters<Parameters<typeof withTenant>[2]>[0], orgId: string, id: string): Promise<RuleRow> => {
     const [row] = await tx
       .select()
       .from(automationRules)
-      .where(and(eq(automationRules.id, id), isNull(automationRules.deletedAt)))
+      .where(and(eq(automationRules.id, id), eq(automationRules.orgId, orgId), isNull(automationRules.deletedAt)))
       .limit(1)
     if (!row) throw notFound('Automation rule')
     return row
@@ -417,7 +423,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     const { id } = parse(idParam, request.params, 'id')
     const input = parse(automationRuleToggle, request.body, 'rule')
     return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadRule(tx, id)
+      const before = await loadRule(tx, principal.orgId, id)
       const [after] = await tx
         .update(automationRules)
         .set({ enabled: input.enabled, updatedBy: principal.userId })
@@ -441,7 +447,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     requirePermission(principal, 'aiadmin', 'd')
     const { id } = parse(idParam, request.params, 'id')
     await withTenant(deps.db, principal, async (tx) => {
-      await loadRule(tx, id)
+      await loadRule(tx, principal.orgId, id)
       await tx
         .update(automationRules)
         .set({ deletedAt: new Date(), enabled: false, updatedBy: principal.userId })
@@ -456,14 +462,19 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     requirePermission(principal, 'aiadmin', 'e')
     const { id } = parse(idParam, request.params, 'id')
     const input = parse(automationTestRequest, request.body, 'test')
-    return withTenant(deps.db, principal, async (tx) => dryRun(tx, principal, await loadRule(tx, id), input.payload))
+    return withTenant(deps.db, principal, async (tx) => dryRun(tx, principal, await loadRule(tx, principal.orgId, id), input.payload))
   })
 
   app.get('/ai/automation/runs', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'aiadmin', 'v')
     const rows = await withTenant(deps.db, principal, (tx) =>
-      tx.select().from(automationRuns).orderBy(desc(automationRuns.createdAt), desc(automationRuns.id)).limit(100),
+      tx
+        .select()
+        .from(automationRuns)
+        .where(eq(automationRuns.orgId, principal.orgId))
+        .orderBy(desc(automationRuns.createdAt), desc(automationRuns.id))
+        .limit(100),
     )
     return { data: rows.map(presentRun) }
   })

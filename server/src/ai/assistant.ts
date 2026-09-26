@@ -31,7 +31,7 @@ import type { AiConfig } from './config'
 import { minimise } from './minimise'
 import type { BetaMessage, BetaMessageParam, ModelClient } from './model-client'
 import { textOf } from './model-client'
-import { assertModelCallAllowed } from './settings'
+import { assertModelCallAllowed, recordUsage } from './settings'
 import { SAFETY_RULES, resolveTemplate } from './templates'
 import { TOOL_BY_NAME, mayExecute, toolDefinitions, type ApiCaller, type DraftTool, type ReadTool } from './tools'
 
@@ -266,9 +266,9 @@ export async function runTurn(
       .where(and(eq(aiThreads.id, threadId), eq(aiThreads.userId, principal.userId), isNull(aiThreads.deletedAt)))
       .limit(1)
     if (!thread) throw notFound('Conversation')
-    const budget = await assertModelCallAllowed(tx, deps.config, deps.model.configured)
+    const budget = await assertModelCallAllowed(tx, principal.orgId, deps.config, deps.model.configured)
     const locale = thread.locale as AiLocale
-    const template = await resolveTemplate(tx, 'assistant.system', locale)
+    const template = await resolveTemplate(tx, principal.orgId, 'assistant.system', locale)
     const history = await tx
       .select({ role: aiMessages.role, content: aiMessages.content })
       .from(aiMessages)
@@ -378,6 +378,7 @@ export async function runTurn(
       createdBy: principal.userId,
       updatedBy: principal.userId,
     } as never)
+    await recordUsage(tx, principal.orgId, inputTokens + outputTokens)
     const userMessageId = ulid()
     await tx.insert(aiMessages).values([
       {

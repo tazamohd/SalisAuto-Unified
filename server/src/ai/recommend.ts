@@ -47,6 +47,7 @@ export async function riyadhToday(tx: Tx): Promise<string> {
 
 interface JobFacts {
   id: string
+  branch_id: string | null
   service: string
   vehicle_id: string | null
   make_model: string | null
@@ -56,7 +57,7 @@ async function jobFacts(tx: Tx, jobCardId: string): Promise<JobFacts> {
   const [job] = await rows<JobFacts>(
     tx,
     sql`
-      select j.id, j.service, j.vehicle_id, v.make_model
+      select j.id, j.branch_id, j.service, j.vehicle_id, v.make_model
         from job_cards j
         left join vehicles v on v.id = j.vehicle_id and v.deleted_at is null
        where j.id = ${jobCardId} and j.deleted_at is null
@@ -138,6 +139,7 @@ export async function recommendAssignment(tx: Tx, jobCardId: string): Promise<As
                 and j.status in ('completed', 'delivered') and j.service = ${job.service}) as service_history
         from technicians t
        where t.deleted_at is null
+         and (${job.branch_id}::text is null or t.branch_id is null or t.branch_id = ${job.branch_id})
     `,
   )
   return rankTechnicians({

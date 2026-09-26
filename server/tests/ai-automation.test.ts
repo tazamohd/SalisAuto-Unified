@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { and, eq } from 'drizzle-orm'
 import { withAuthPlane } from '../src/auth/context'
-import { auditLog, automationRuns, jobCards, notifications, parts, requisitions } from '../src/db/schema'
+import { auditLog, automationRuns, jobCards, notifications, parts, requisitions, users } from '../src/db/schema'
 import { SEED, startHarness, type Harness } from './harness'
 
 let harness: Harness
@@ -13,7 +13,9 @@ let manager: string
 let partId = ''
 let partSku = ''
 
-const OWNER_SUB = '01JAAAAAAAAAAAAAAAAAAAOWN1'
+/* A real, active owner: a rule only runs while its author still holds
+ * `aiadmin` in the org, which is read from the author's user row. */
+const OWNER_SUB = SEED.systemUserId
 
 function send(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', url: string, bearer: string, body?: unknown, headers: Record<string, string> = {}) {
   return harness.app.inject({
@@ -176,6 +178,73 @@ describe('with automation on', () => {
       tx.select().from(requisitions).where(and(eq(requisitions.orgId, SEED.orgId), eq(requisitions.status, 'draft'))),
     )
     expect(drafts.some((d) => (d.notes ?? '').includes(partSku))).toBe(true)
+  })
+
+  it('files the notification in the branch of the job, not the trigger’s', async () => {
+    const ruleId = await rule({
+      name: 'Oil changes',
+      event: 'job.created',
+      conditions: [{ field: 'service', op: 'eq', value: 'oil_change' }],
+      action: 'notify',
+      actionParams: { title: 'Oil job', message: 'Oil job for {{customerName}}' },
+      enabled: true,
+    })
+    /* Created by a branch-scoped manager, so the job carries the main branch. */
+    await createJob('oil_change', 'Branch Customer')
+    expect((await runsFor(ruleId)).map((r) => r.outcome)).toEqual(['done'])
+    const [note] = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select().from(notifications).where(eq(notifications.message, 'Oil job for Branch Customer')),
+    )
+    expect(note?.branchId).toBe(SEED.mainBranchId)
+  })
+
+  it('skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0', async () => {
+    const [part] = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select().from(parts).where(and(eq(parts.orgId, SEED.orgId), eq(parts.id, partId))),
+    )
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.update(parts).set({ costHalalas: null, onHand: 10, reserved: 0, reorderLevel: 8 }).where(eq(parts.id, partId)),
+    )
+    const before = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select().from(requisitions).where(eq(requisitions.orgId, SEED.orgId)),
+    )
+    const ruleId = await rule({ name: 'Reorder no cost', event: 'part.low_stock', action: 'create_draft', actionParams: { kind: 'requisition' }, enabled: true })
+    await send('POST', `/inventory/${partId}/movement`, manager, { type: 'out', qty: 3, reason: 'test' }, { 'idempotency-key': 'automation-low-stock-nocost' })
+    await harness.app.automation.drain()
+    const runs = await runsFor(ruleId)
+    expect(runs.map((r) => r.outcome)).toEqual(['skipped'])
+    expect(runs[0]?.detail).toMatch(/no recorded cost/)
+    const after = await withAuthPlane(harness.handle.db, (tx) =>
+      tx.select().from(requisitions).where(eq(requisitions.orgId, SEED.orgId)),
+    )
+    /* The other low-stock rule (with its own cost check) also skipped: nothing new. */
+    expect(after.length).toBe(before.length)
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.update(parts).set({ costHalalas: part?.costHalalas ?? null }).where(eq(parts.id, partId)),
+    )
+  })
+
+  it('stops running a rule whose author no longer holds aiadmin', async () => {
+    const ruleId = await rule({
+      name: 'Diagnostics',
+      event: 'job.created',
+      conditions: [{ field: 'service', op: 'eq', value: 'diagnostic' }],
+      action: 'notify',
+      actionParams: { title: 'Diag', message: 'Diag for {{customerName}}' },
+      enabled: true,
+    })
+    await withAuthPlane(harness.handle.db, (tx) => tx.update(users).set({ role: 'manager' }).where(eq(users.id, OWNER_SUB)))
+    try {
+      await createJob('diagnostic', 'Demoted Author Customer')
+      const runs = await runsFor(ruleId)
+      expect(runs.map((r) => r.outcome)).toEqual(['skipped'])
+      const filed = await withAuthPlane(harness.handle.db, (tx) =>
+        tx.select().from(notifications).where(eq(notifications.message, 'Diag for Demoted Author Customer')),
+      )
+      expect(filed).toHaveLength(0)
+    } finally {
+      await withAuthPlane(harness.handle.db, (tx) => tx.update(users).set({ role: 'owner' }).where(eq(users.id, OWNER_SUB)))
+    }
   })
 
   it('stops the moment the kill switch is thrown again', async () => {

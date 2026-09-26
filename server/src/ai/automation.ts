@@ -43,9 +43,11 @@ import {
   parts,
   requisitions,
   technicians,
+  users,
 } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { insertRequisitionLines, nextCode } from '../routes/procurement'
+import { granted } from '../security/actions'
 import { recommendAssignment } from './recommend'
 import { automationEnabled } from './settings'
 
@@ -115,6 +117,7 @@ export async function loadPayload(tx: Tx, event: AutomationEvent, subjectId: str
       customerName: job.customerName,
       vehicleLabel: job.vehicleLabel,
       assignedTechId: job.assignedTechId,
+      branchId: job.branchId,
     }
   }
   if (event === 'appointment.created') {
@@ -130,6 +133,7 @@ export async function loadPayload(tx: Tx, event: AutomationEvent, subjectId: str
       customerName: row.customerName,
       vehicleLabel: row.vehicleLabel,
       technicianId: row.technicianId,
+      branchId: row.branchId,
     }
   }
   if (event === 'estimate.created') {
@@ -143,6 +147,7 @@ export async function loadPayload(tx: Tx, event: AutomationEvent, subjectId: str
       customerName: row.customerName,
       vehicleLabel: row.vehicleLabel,
       jobCardId: row.jobCardId,
+      branchId: row.branchId,
     }
   }
   /* part.low_stock */
@@ -159,6 +164,7 @@ export async function loadPayload(tx: Tx, event: AutomationEvent, subjectId: str
     available,
     reorderLevel: part.reorderLevel,
     costHalalas: part.costHalalas === null ? null : Number(part.costHalalas),
+    branchId: part.branchId,
   }
 }
 
@@ -179,18 +185,40 @@ interface ActionOutcome {
   entityId?: string
 }
 
-/** The principal an action runs as: the rule's author, inside the triggering
- *  org and branch. Scope `all` inside the org is needed to find the rule's
- *  targets, and is safe only because the action set is the fixed three. */
-function automationPrincipal(trigger: Principal, rule: RuleRow): Principal {
+/** The principal an action runs as: the rule's author — whose authority is
+ *  re-checked on every run (`authorAuthority`) — inside the triggering org and
+ *  **the subject's own branch**, so a notification, a draft or an assignment
+ *  lands in the branch of the record that fired it, never in the trigger's (an
+ *  org-wide user's null branch would otherwise make a branch job's
+ *  notification visible to every branch). Scope `all` inside the org is needed
+ *  to find the rule's targets, and is safe only because the action set is the
+ *  fixed three. */
+function automationPrincipal(trigger: Principal, rule: RuleRow, authorId: string, payload: Payload): Principal {
+  const subjectBranch = typeof payload.branchId === 'string' ? payload.branchId : null
   return {
-    userId: rule.createdBy ?? trigger.userId,
+    userId: authorId,
     orgId: trigger.orgId,
-    branchId: trigger.branchId,
+    branchId: subjectBranch,
     role: 'owner',
     scope: 'all',
     name: `automation:${rule.name}`.slice(0, 120),
   }
+}
+
+/** A rule runs only while its author could still write it: an active user of
+ *  this org whose effective role (`actingRole ?? role`) still holds
+ *  `aiadmin:e`. A demoted, deactivated or deleted author's rules stop, and the
+ *  run says why. A rule with no recorded author never runs — there is nobody
+ *  to hold accountable for it. */
+async function authorAuthority(tx: Tx, orgId: string, rule: RuleRow): Promise<string | null> {
+  if (!rule.createdBy) return null
+  const [author] = await tx
+    .select({ role: users.role, actingRole: users.actingRole, status: users.status })
+    .from(users)
+    .where(and(eq(users.id, rule.createdBy), eq(users.orgId, orgId), isNull(users.deletedAt)))
+    .limit(1)
+  if (!author || author.status !== 'active') return null
+  return granted('aiadmin', 'e', author.actingRole ?? author.role) ? rule.createdBy : null
 }
 
 async function performAction(
@@ -231,6 +259,9 @@ async function performAction(
     if ('techId' in action.actionParams) {
       techId = action.actionParams.techId
     } else {
+      /* The ranking is confined to the job's own branch (`recommendAssignment`
+       * filters technicians by it), so a job is never handed to a technician
+       * whose branch policy would then hide it from them. */
       techId = (await recommendAssignment(tx, jobId)).ranking[0]?.techId
     }
     if (!techId) return { outcome: 'skipped', detail: 'No technician available to assign.' }
@@ -257,6 +288,12 @@ async function performAction(
     return { outcome: 'done', detail: 'Draft CRM task created.', entity: 'crm_task', entityId: id }
   }
   if (event !== 'part.low_stock') return { outcome: 'skipped', detail: 'A draft requisition needs a low-stock event.' }
+  /* An unknown cost is not a zero cost. A 0-halala line would give the draft a
+   * 0 estimated total, which every approval ceiling then passes — so a part
+   * with no recorded cost is skipped, and the run says why. */
+  if (typeof payload.costHalalas !== 'number') {
+    return { outcome: 'skipped', detail: `Part ${String(payload.sku)} has no recorded cost, so no requisition was drafted.` }
+  }
   const reorderQty = Math.max(1, Number(payload.reorderLevel ?? 0) * 2 - Number(payload.available ?? 0))
   const id = ulid()
   const lines = [
@@ -264,7 +301,7 @@ async function performAction(
       partSku: String(payload.sku),
       description: String(payload.name).slice(0, 300),
       qty: reorderQty,
-      estUnitPriceHalalas: Number(payload.costHalalas ?? 0),
+      estUnitPriceHalalas: payload.costHalalas,
     },
   ]
   await tx.insert(requisitions).values({
@@ -346,18 +383,41 @@ export class AutomationEngine {
       const rules = await tx
         .select()
         .from(automationRules)
-        .where(and(eq(automationRules.event, event), eq(automationRules.enabled, true), isNull(automationRules.deletedAt)))
+        .where(
+          and(
+            eq(automationRules.orgId, trigger.orgId),
+            eq(automationRules.event, event),
+            eq(automationRules.enabled, true),
+            isNull(automationRules.deletedAt),
+          ),
+        )
         .orderBy(automationRules.createdAt, automationRules.id)
       if (rules.length === 0) return null
-      return { rules, on: await automationEnabled(tx), payload: await loadPayload(tx, event, subjectId) }
+      const authors = new Map<string, string | null>()
+      for (const rule of rules) authors.set(rule.id, await authorAuthority(tx, trigger.orgId, rule))
+      return {
+        rules,
+        authors,
+        on: await automationEnabled(tx, trigger.orgId),
+        payload: await loadPayload(tx, event, subjectId),
+      }
     })
     if (!setup || !setup.payload) return { evaluated: 0, outcomes: [] }
 
     const outcomes: EvaluationSummary['outcomes'] = []
     for (const rule of setup.rules) {
-      const actor = automationPrincipal(trigger, rule)
       const conditions = (Array.isArray(rule.conditions) ? rule.conditions : []) as AutomationCondition[]
       if (!ruleMatches(conditions, setup.payload)) continue
+      const authorId = setup.authors.get(rule.id) ?? null
+      if (!authorId) {
+        /* Recorded under the trigger's own identity, since no author can be. */
+        const recorder = { ...trigger, scope: 'all' as const }
+        const detail = 'The rule’s author no longer holds aiadmin in this organization, so the rule did not run.'
+        await withTenant(this.db, recorder, (tx) => recordRun(tx, recorder, rule, event, subjectId, 'skipped', detail))
+        outcomes.push({ ruleId: rule.id, outcome: 'skipped', detail })
+        continue
+      }
+      const actor = automationPrincipal(trigger, rule, authorId, setup.payload)
       /* One transaction per rule: a failing rule rolls back only its own
        * action, and its failure is still recorded in a second transaction. */
       try {

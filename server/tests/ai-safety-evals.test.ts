@@ -361,13 +361,16 @@ describe('data minimisation', () => {
 
   it('stores what the model said as append-only rows', async () => {
     const principal = { userId: OWNER_SUB, orgId: SEED.orgId, branchId: SEED.mainBranchId, role: 'owner' as const, scope: 'all' as const }
-    const changed = await withTenant(harness.handle.db, principal, (tx) =>
-      tx.execute(sql`update ai_outputs set content = 'rewritten' returning id`),
-    )
-    expect((changed as unknown as unknown[]).length).toBe(0)
-    const deleted = await withTenant(harness.handle.db, principal, (tx) =>
-      tx.execute(sql`delete from ai_outputs returning id`),
-    )
-    expect((deleted as unknown as unknown[]).length).toBe(0)
+    /* Refused outright — revoked grant and a statement trigger — not merely
+     * zero rows matched, so a future FOR ALL policy could not reopen it. */
+    await expect(
+      withTenant(harness.handle.db, principal, (tx) => tx.execute(sql`update ai_outputs set content = 'rewritten'`)),
+    ).rejects.toThrow()
+    await expect(
+      withTenant(harness.handle.db, principal, (tx) => tx.execute(sql`delete from ai_outputs`)),
+    ).rejects.toThrow()
+    await expect(
+      withTenant(harness.handle.db, principal, (tx) => tx.execute(sql`delete from automation_runs`)),
+    ).rejects.toThrow()
   })
 })

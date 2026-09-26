@@ -15,7 +15,7 @@ import { withTenant, type Principal } from '../db/tenant'
 import type { AiConfig } from './config'
 import { minimise } from './minimise'
 import { textOf, type ModelClient } from './model-client'
-import { assertModelCallAllowed } from './settings'
+import { assertModelCallAllowed, recordUsage } from './settings'
 import { resolveTemplate } from './templates'
 
 const MAX_EXPLAIN_TOKENS = 1024
@@ -52,8 +52,8 @@ export async function explainResult(
   input: ExplainRequest,
 ): Promise<AiOutput> {
   const prepared = await withTenant(deps.db, principal, async (tx) => ({
-    budget: await assertModelCallAllowed(tx, deps.config, deps.model.configured),
-    template: await resolveTemplate(tx, 'explain.recommendation', input.locale),
+    budget: await assertModelCallAllowed(tx, principal.orgId, deps.config, deps.model.configured),
+    template: await resolveTemplate(tx, principal.orgId, 'explain.recommendation', input.locale),
   }))
 
   const payload = JSON.stringify(minimise(input.result))
@@ -71,8 +71,12 @@ export async function explainResult(
   const content =
     response.stop_reason === 'refusal' ? REFUSAL[input.locale] : textOf(response) || REFUSAL[input.locale]
   const usage = response.usage
+  const inputTokens =
+    (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0)
+  const outputTokens = usage.output_tokens ?? 0
 
   return withTenant(deps.db, principal, async (tx) => {
+    await recordUsage(tx, principal.orgId, inputTokens + outputTokens)
     const [row] = await tx
       .insert(aiOutputs)
       .values({
@@ -87,9 +91,8 @@ export async function explainResult(
         locale: input.locale,
         content,
         stopReason: response.stop_reason ?? null,
-        inputTokens:
-          (usage.input_tokens ?? 0) + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0),
-        outputTokens: usage.output_tokens ?? 0,
+        inputTokens,
+        outputTokens,
         aiGenerated: true,
         createdBy: principal.userId,
         updatedBy: principal.userId,
