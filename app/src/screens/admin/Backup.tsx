@@ -1,54 +1,81 @@
-import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
+import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
-/* This screen was MOCK_ONLY (BLK-004): every backup-history row (a literal
- * "Jul 19, 2026, 3:00 AM — 482 MB", ...) was hardcoded fixture data, and
- * "Run Backup Now" / "Export Customers/Job Cards/Invoices" only fired a
- * toast rather than exporting the real `customers`/`jobs`/`invoices`
- * collections.
+/** Backup & Export (BLK-013, pack AH1).
  *
- * There is no backups collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json. Rather than invent a
- * backup history, this is an honest GAP state, following
- * CallCenterLogs.tsx's pattern. */
+ *  This screen was MOCK_ONLY (BLK-004) — every backup-history row ("Jul 19,
+ *  2026, 3:00 AM — 482 MB", …) was hardcoded — and then an honest gap state.
+ *  There is still no backup subsystem in this repository: backup automation is
+ *  platform-side (`docs/BACKUP_RESTORE.md` §5), so no schedule, size or
+ *  destination is shown, and none is invented.
+ *
+ *  What it shows now is the one backup fact this system can hold honestly: the
+ *  **restore-drill results** §4 requires ("A drill with no recorded result did
+ *  not happen"), read from `GET /backup/drills` and recorded through
+ *  `POST /backup/drills`. With none on record it says so as the release blocker
+ *  it is. Owner-only: the screen and both endpoints are gated on the
+ *  `superadmin` module, which the matrix grants to the owner and the platform
+ *  operator. Data export lives on the Data Import / Export screen, over the
+ *  real audited `GET /{collection}/export`. */
 export function Backup() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const queryClient = useQueryClient()
+  const drills = useQuery<BackupDrills>({
+    queryKey: ['backup', 'drills'],
+    queryFn: () => backupDrillsApi!.list(),
+    enabled: backupDrillsApi !== null,
+  })
+  const record = useMutation({
+    mutationFn: (input: BackupDrillInput) => backupDrillsApi!.record(input),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['backup', 'drills'] }),
+  })
 
-  const gap = (
-    <Card className="p-4">
-      <EmptyState
-        icon="Database"
-        title={t('Backup & Export has no data source yet')}
-        description={t(
-          'Scheduled backups and data exports have no collection this API serves. Nothing is shown here rather than invented backup history.',
-        )}
+  const states = (
+    <DrillStates
+      live={backupDrillsApi !== null}
+      isLoading={drills.isLoading}
+      error={drills.isError ? (drills.error as { message?: string; status?: number }) : null}
+      onRetry={() => void drills.refetch()}
+    />
+  )
+
+  const body = drills.data ? (
+    <>
+      <BlockerBanner drills={drills.data} />
+      <DrillList drills={drills.data.drills} />
+      <RecordDrillForm
+        onSubmit={(input) => record.mutate(input)}
+        submitting={record.isPending}
+        error={record.error ? record.error.message : null}
       />
-      <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-        <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-        {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" translate="no" className="font-mono text-body">backups</span>
-      </p>
-    </Card>
+    </>
+  ) : (
+    states
   )
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Database" title={t('Backup & Export')} />
-        {gap}
+        <MobilePageHeader icon="Database" title={t('Backup & Export')} subtitle={t('Restore-drill results')} />
+        <UntrackedNote />
+        {body}
       </div>
     )
   }
 
   return (
     <div className="flex max-w-[800px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <h1 className="font-display text-[30px] font-black text-heading">{t('Backup & Export')}</h1>
-      {gap}
+      <div>
+        <h1 className="font-display text-[30px] font-black text-heading">{t('Backup & Export')}</h1>
+        <p className="m-0 text-[13px] text-muted">{t('Restore-drill results')}</p>
+      </div>
+      <UntrackedNote />
+      {body}
     </div>
   )
 }
