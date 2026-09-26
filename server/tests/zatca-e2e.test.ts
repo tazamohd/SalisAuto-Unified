@@ -482,6 +482,59 @@ describe('credit notes join the chain', () => {
   })
 })
 
+describe('debit notes join the chain', () => {
+  const extra = {
+    reasonCode: 'additional_supply',
+    reason: 'Wheel alignment done on the same visit',
+    lines: [{ description: 'Wheel alignment', kind: 'labour', qty: 1, unitPriceHalalas: 15_000 }],
+  }
+
+  it('a debit note on a cleared B2B invoice is signed (383), chained, cleared and then payable', async () => {
+    const owner = await harness.token('owner')
+    const inv = await draft({ b2b: true })
+    await issue(inv._id)
+    const created = await call('POST', `/invoices/${inv._id}/debit-notes`, owner, extra)
+    expect(created.statusCode, created.body).toBe(201)
+    const note = created.json() as { id: string; _id: string; totalHalalas: number }
+    const issued = await call('POST', `/debit-notes/${note.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(issued.json()).toMatchObject({ status: 'issued', zatca: { status: 'cleared', profile: 'standard' } })
+
+    const [row] = await rows<{ signed_xml: string; icv: string; hash_prev: string }>(
+      sql`select signed_xml, icv, hash_prev from debit_notes where id = ${note._id}`,
+    )
+    expect(row!.signed_xml).toContain('<cbc:InvoiceTypeCode name="0100000">383</cbc:InvoiceTypeCode>')
+    expect(row!.signed_xml).toContain('<cbc:InstructionNote>Wheel alignment done on the same visit</cbc:InstructionNote>')
+    expect((await verifyIndependently(row!.signed_xml)).problems).toEqual([])
+    expect((await validateUblInvoice(row!.signed_xml)).valid).toBe(true)
+    /* Posted on clearance, once. */
+    const [je] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'debit_note' and source_id = ${note._id}`)
+    expect(je!.n).toBe(1)
+    const pay = await call('POST', `/debit-notes/${note.id}/payments`, owner, { method: 'Cash' }, `dn-${crypto.randomUUID()}`)
+    expect(pay.statusCode, pay.body).toBe(201)
+  })
+
+  it('while its clearance is pending it takes no payment and is not posted', async () => {
+    const owner = await harness.token('owner')
+    const inv = await draft({ b2b: true })
+    await issue(inv._id)
+    const note = (await call('POST', `/invoices/${inv._id}/debit-notes`, owner, extra)).json() as { id: string; _id: string }
+    mock.failNext('/invoices/clearance/single', { status: 503 })
+    const issued = await call('POST', `/debit-notes/${note.id}/issue`, owner, {})
+    expect(issued.json()).toMatchObject({ zatca: { status: 'pending_clearance', qrCode: null } })
+    const pay = await call('POST', `/debit-notes/${note.id}/payments`, owner, { method: 'Cash' }, `dn-${crypto.randomUUID()}`)
+    expect(pay.statusCode, pay.body).toBe(422)
+    const [je] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'debit_note' and source_id = ${note._id}`)
+    expect(je!.n).toBe(0)
+    /* The queue settles it, and posts it then. */
+    await makeDue(note._id)
+    const drain = await call('POST', '/zatca/submissions/drain', owner, {})
+    expect(drain.json().results[0], drain.body).toMatchObject({ outcome: 'accepted' })
+    const [after] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'debit_note' and source_id = ${note._id}`)
+    expect(after!.n).toBe(1)
+  })
+})
+
 describe('the chain verifies end to end, across both recipes', () => {
   it('walks every document in ICV order with no break', async () => {
     const res = await call('GET', '/zatca/chain/verify', await harness.token('owner'))

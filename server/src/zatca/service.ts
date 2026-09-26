@@ -37,6 +37,8 @@ import type { Database } from '../db/client'
 import {
   creditNoteLines,
   creditNotes,
+  debitNoteLines,
+  debitNotes,
   invoiceLines,
   invoices,
   zatcaEgsUnits,
@@ -53,6 +55,29 @@ import { signDocument, type EgsSigner, type SignedDocument } from './xades'
 export type EgsUnitRow = typeof zatcaEgsUnits.$inferSelect
 type InvoiceRow = typeof invoices.$inferSelect
 type CreditNoteRow = typeof creditNotes.$inferSelect
+type DebitNoteRow = typeof debitNotes.$inferSelect
+
+/** The documents the queue submits. */
+export type ZatcaDocumentType = 'invoice' | 'credit_note' | 'debit_note'
+
+/** A debit note's receivable: Dr receivables for the total, Cr revenue for
+ *  the net and Cr VAT payable for the tax — the invoice's own posting, for
+ *  the additional charge. Dated at the note's tax point. */
+export async function postDebitNote(tx: Tx, principal: Principal, note: DebitNoteRow): Promise<void> {
+  const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  await postJournalEntry(tx, principal, {
+    entryDate: issuedOn.toISOString().slice(0, 10),
+    ref: note.code,
+    narration: `Debit note ${note.code} against ${note.invoiceCode}`,
+    source: 'debit_note',
+    sourceId: note.id,
+    lines: [
+      { accountCode: ACCOUNT.accountsReceivable, debitHalalas: note.totalHalalas },
+      { accountCode: ACCOUNT.revenue, creditHalalas: note.subtotalHalalas - note.discountHalalas },
+      { accountCode: ACCOUNT.vatPayable, creditHalalas: note.taxHalalas },
+    ],
+  })
+}
 
 /** The actor the queue writes as. Not a user: a fixed id that reads as the
  *  ZATCA job in the audit log. */
@@ -204,6 +229,48 @@ export function creditNoteDocument(
   }
 }
 
+type DebitNoteLineRow = typeof debitNoteLines.$inferSelect
+
+export function debitNoteDocument(
+  note: Pick<DebitNoteRow, 'code' | 'reason' | 'invoiceCode' | 'invoiceIssuedAt'> & {
+    subtotalHalalas: number
+    discountHalalas: number
+    taxHalalas: number
+    totalHalalas: number
+  },
+  lines: readonly DebitNoteLineRow[],
+  invoice: InvoiceRow,
+  unit: EgsUnitRow,
+  at: InvoiceChainPosition,
+): ZatcaDocument {
+  return {
+    kind: 'debit',
+    /* A debit note takes the profile of the invoice it adds to. */
+    profile: (invoice.zatcaProfile as ZatcaProfile | null) ?? profileFor(invoice.buyerVatNumber),
+    code: note.code,
+    uuid: at.uuid,
+    issuedAt: at.issuedAt,
+    icv: at.icv,
+    pih: at.pih,
+    seller: sellerOf(unit),
+    buyer: {
+      name: invoice.customerName,
+      vatNumber: invoice.buyerVatNumber ?? null,
+      address: invoice.buyerAddress ?? null,
+    },
+    lines: lines.map((line) => ({ name: line.description, qty: Number(line.qty), unitPriceHalalas: line.unitPriceHalalas })),
+    header: {
+      subtotalHalalas: note.subtotalHalalas,
+      discountHalalas: note.discountHalalas,
+      taxHalalas: note.taxHalalas,
+      totalHalalas: note.totalHalalas,
+    },
+    billingReference: { code: note.invoiceCode, issuedAt: note.invoiceIssuedAt },
+    reason: note.reason,
+    paymentMeansCode: '10',
+  }
+}
+
 export interface ProcessResult {
   submissionId: string
   outcome: FatooraResult['outcome'] | 'not_due' | 'skipped'
@@ -288,7 +355,7 @@ export class ZatcaService {
     tx: Tx,
     args: {
       orgId: string
-      documentType: 'invoice' | 'credit_note'
+      documentType: ZatcaDocumentType
       documentId: string
       /** The unit that signed it — the CSID it is submitted under. */
       egsUnitId: string
@@ -334,7 +401,7 @@ export class ZatcaService {
         )
         .returning()
       if (!row) return null
-      const doc = await loadDocument(tx, row.documentType as 'invoice' | 'credit_note', row.documentId)
+      const doc = await loadDocument(tx, row.documentType as ZatcaDocumentType, row.documentId)
       /* The unit that signed the document, even if it has since been
        * revoked and another onboarded: the XML carries its certificate, so
        * only its CSID can submit it. */
@@ -475,6 +542,35 @@ export class ZatcaService {
         reason: `ZATCA ${mode}: ${result.status}`,
         source: 'job',
       })
+    } else if (row.documentType === 'debit_note') {
+      const [note] = await tx.select().from(debitNotes).where(eq(debitNotes.id, row.documentId)).for('update')
+      if (!note) return
+      assertTransition('invoiceZatca', String(note.zatcaStatus), zatcaNext)
+      await tx
+        .update(debitNotes)
+        .set({
+          zatcaStatus: zatcaNext,
+          clearedXml: accepted && result.clearedXml ? result.clearedXml : note.clearedXml,
+          zatcaMessages: messages,
+          zatcaSettledAt: settledAt,
+          updatedBy: principal.userId,
+        })
+        .where(eq(debitNotes.id, note.id))
+      /* A standard debit note becomes a receivable when it is cleared, as a
+       * standard invoice does; a simplified one was posted at issue. */
+      if (accepted && note.zatcaProfile === 'standard' && !(await alreadyPosted(tx, 'debit_note', note.id))) {
+        await postDebitNote(tx, { ...principal, branchId: note.branchId }, note)
+      }
+      await writeAudit(tx, {
+        actor: { ...principal, orgId: note.orgId, branchId: note.branchId },
+        action: 'transition',
+        entity: 'debit_note',
+        entityId: note.id,
+        before: { zatcaStatus: note.zatcaStatus },
+        after: { zatcaStatus: zatcaNext, zatca: messages },
+        reason: `ZATCA ${mode}: ${result.status}`,
+        source: 'job',
+      })
     } else {
       const [note] = await tx.select().from(creditNotes).where(eq(creditNotes.id, row.documentId)).for('update')
       if (!note) return
@@ -555,10 +651,10 @@ export function backoffMs(attempts: number): number {
 
 async function loadDocument(
   tx: Tx,
-  type: 'invoice' | 'credit_note',
+  type: ZatcaDocumentType,
   id: string,
 ): Promise<{ signedXml: string | null; hashSelf: string | null; zatcaUuid: string | null } | null> {
-  const table = type === 'invoice' ? invoices : creditNotes
+  const table = type === 'invoice' ? invoices : type === 'credit_note' ? creditNotes : debitNotes
   const [row] = await tx
     .select({ signedXml: table.signedXml, hashSelf: table.hashSelf, zatcaUuid: table.zatcaUuid })
     .from(table)

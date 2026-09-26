@@ -23,7 +23,7 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import { writeAudit } from '../audit/audit'
-import { creditNotes, invoices, organizations, zatcaEgsUnits, zatcaSubmissions } from '../db/schema'
+import { creditNotes, debitNotes, invoices, organizations, zatcaEgsUnits, zatcaSubmissions } from '../db/schema'
 import { withTenant, type Principal } from '../db/tenant'
 import { ApiError, badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -487,8 +487,8 @@ export function registerZatcaRoutes(app: FastifyInstance, deps: ZatcaRouteDeps):
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'v')
     const { type, id } = request.params as { type: string; id: string }
-    if (type !== 'invoice' && type !== 'credit-note') throw notFound('Document')
-    const table = type === 'invoice' ? invoices : creditNotes
+    if (type !== 'invoice' && type !== 'credit-note' && type !== 'debit-note') throw notFound('Document')
+    const table = type === 'invoice' ? invoices : type === 'credit-note' ? creditNotes : debitNotes
     const doc = await withTenant(deps.db, principal, async (tx) => {
       const [row] = await tx
         .select({

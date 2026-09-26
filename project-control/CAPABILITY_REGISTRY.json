@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 642,
-    "endpointsTotal": 642
+    "endpointsMapped": 648,
+    "endpointsTotal": 648
   },
   "capabilities": [
     {
@@ -525,7 +525,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 37,
+      "endpointCount": 43,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -533,6 +533,10 @@
         "API-POST-CREDIT-NOTES-ID-CANCEL",
         "API-POST-CREDIT-NOTES-ID-ISSUE",
         "API-POST-CREDIT-NOTES-ID-REFUND",
+        "API-GET-DEBIT-NOTES-ID",
+        "API-POST-DEBIT-NOTES-ID-CANCEL",
+        "API-POST-DEBIT-NOTES-ID-ISSUE",
+        "API-POST-DEBIT-NOTES-ID-PAYMENTS",
         "API-POST-ESTIMATES-ID-INVOICE",
         "API-INVOICELINES-GET-LIST",
         "API-INVOICELINES-GETID",
@@ -544,6 +548,8 @@
         "API-PATCH-INVOICES-ID",
         "API-GET-INVOICES-ID-CREDIT-NOTES",
         "API-POST-INVOICES-ID-CREDIT-NOTES",
+        "API-GET-INVOICES-ID-DEBIT-NOTES",
+        "API-POST-INVOICES-ID-DEBIT-NOTES",
         "API-GET-INVOICES-ID-HISTORY",
         "API-POST-INVOICES-ID-ISSUE",
         "API-GET-INVOICES-ID-LINES",

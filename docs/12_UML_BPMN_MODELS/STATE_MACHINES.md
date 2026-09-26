@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-37 lifecycles exist in the contract. **37 declares a machine-readable transition table**; the other 0 declare a set of states with no table of legal moves.
+38 lifecycles exist in the contract. **38 declares a machine-readable transition table**; the other 0 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -124,6 +124,29 @@ stateDiagram-v2
 | `done` | `in_progress` |
 
 Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
+## debitNote — `DEBIT_NOTE_STATUS_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/debitNote.ts` · 3 states, 4 legal transitions
+
+The debit-note lifecycle (enforced by `checkTransition('debitNote', …)`). - draft to issued is `POST /debit-notes/:id/issue`: the approval ceiling is applied, the note is signed and chained when the org is onboarded to ZATCA Phase 2, and the receivable is posted (for a standard B2B note, at clearance instead — as for invoices). - draft to cancelled is `POST /debit-notes/:id/cancel`; a draft moved nothing, so cancelling moves nothing. - issued and cancelled are final. How much of an issued note has been paid lives in its money columns (`paidHalalas`), not in its status, so a payment is not a transition.
+
+```mermaid
+stateDiagram-v2
+  draft --> issued
+  draft --> cancelled
+  issued --> [*]
+  cancelled --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `draft` | `issued` |
+| `draft` | `cancelled` |
+| `issued` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `issued`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## declined-job — `DECLINED_JOB_STATUS_TRANSITIONS`
 

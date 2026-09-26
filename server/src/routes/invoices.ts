@@ -134,7 +134,7 @@ function must(key: string) {
  *  depend on header order. The refusals carry `field: 'Idempotency-Key'`,
  *  the same machine-readable discriminator procurement's receive route uses,
  *  because `ErrorCode` is a closed enum in the contract. */
-function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): string | undefined {
+export function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): string | undefined {
   const raw = request.headers[IDEMPOTENCY_HEADER]
   const key = typeof raw === 'string' && raw.length > 0 ? raw : undefined
   if (key === undefined) {
@@ -161,7 +161,7 @@ function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): 
  *  (`POST /invoices`, `POST /estimates/:id/invoice`) only, where a duplicate is
  *  a visible draft rather than money taken twice. Payment and receipt refuse a
  *  missing key with 400 and never reach here without one. */
-async function once<T>(
+export async function once<T>(
   tx: Tx,
   request: FastifyRequest,
   args: { principal: Principal; endpoint: string; status: number; key: string | undefined },
@@ -1712,7 +1712,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
  *  document is already issued, signed, chained and queued; this only tries to
  *  settle it now. Anything unexpected here must not turn a committed issue
  *  into a 500 — the row stays pending and the queue retries it. */
-async function submitAfterCommit(
+export async function submitAfterCommit(
   zatca: ZatcaService,
   request: FastifyRequest,
   orgId: string,
@@ -1748,7 +1748,7 @@ async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
   if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
 }
 
-async function loadInvoice(
+export async function loadInvoice(
   tx: Tx,
   ref: string,
   options: { forUpdate?: boolean } = {},

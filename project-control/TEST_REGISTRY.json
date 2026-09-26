@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 335,
-    "cases": 3548,
+    "suites": 336,
+    "cases": 3561,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2302,
+      "UNIT_OR_API": 2315,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -7812,6 +7812,41 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+      "file": "server/tests/debit-notes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "drafting",
+        "issuing",
+        "payments",
+        "tenancy"
+      ],
+      "cases": [
+        "prices the note on the server and references the invoice",
+        "refuses a draft invoice, and a malformed body",
+        "needs invoices:e — frontdesk (vc) and technician are refused",
+        "posts the receivable once, freezes the note, and leaves the invoice alone",
+        "a paid invoice still takes a debit note",
+        "applies the approval ceiling to the invoice’s running debit total",
+        "a draft can be cancelled, and then never issued",
+        "require an Idempotency-Key, and only an issued note takes one",
+        "are capped at the balance, posted, and a replay pays nothing twice",
+        "another org cannot read, issue or pay a note — 404, never 403",
+        "lists an invoice’s notes with the issued total"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [
+        "/invoices"
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "technician",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
       "file": "server/tests/declined-jobs.test.ts",
       "kind": "UNIT_OR_API",
@@ -10470,6 +10505,7 @@
         "clearance switched off (HTTP 303)",
         "issue → sign → report (simplified, B2C)",
         "credit notes join the chain",
+        "debit notes join the chain",
         "the chain verifies end to end, across both recipes",
         "a pending document is submitted under the unit that signed it",
         "tenancy",
@@ -10498,6 +10534,8 @@
         "is shareable at once, and reported in the background",
         "rounds per line and still reproduces the stored totals to the halala",
         "a credit note against a cleared B2B invoice is signed (381), chained and cleared",
+        "a debit note on a cleared B2B invoice is signed (383), chained, cleared and then payable",
+        "while its clearance is pending it takes no payment and is not posted",
         "walks every document in ICV order with no break",
         "a branch-scoped role may not verify a chain it can only partly see",
         "survives a revoke and re-onboard while it waits",
@@ -10506,7 +10544,7 @@
         "the database refuses to rewrite a signed document or its chain position",
         "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 29,
+      "caseCount": 31,
       "touchesPaths": [
         "/invoices",
         "/zatca/status",

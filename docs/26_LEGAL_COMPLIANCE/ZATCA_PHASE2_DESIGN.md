@@ -76,7 +76,13 @@ The `src/zatca` modules are pure: no database and no clock, except where a calle
 | Buyer | name, VAT number and national address, all required (422 if missing) | optional; an empty `AccountingCustomerParty` when none, because the UBL schema requires the element |
 | QR | tags 1–8 (ZATCA stamps its own QR on the cleared copy) | tags 1–9 |
 
-All three kinds use the UBL `Invoice` root, as ZATCA prescribes. The kind is carried only by `cbc:InvoiceTypeCode`, so one schema validates everything. There is no debit-note domain in this system yet. The generator produces 383 documents, and onboarding submits them as compliance samples (§10), but no route issues one. See §13.
+All three kinds use the UBL `Invoice` root, as ZATCA prescribes. The kind is carried only by `cbc:InvoiceTypeCode`, so one schema validates everything. Debit notes (383) are issued by `server/src/routes/debit-notes.ts` (migration `0042_debit_notes`), for additional charges on an issued invoice. A debit note is **its own receivable**, with its own total, `paid_halalas` and payments (`POST /debit-notes/:id/payments`, with an `Idempotency-Key` required). It is not folded into the invoice's balance, because an invoice's `paid`, `cancelled` and `credited` states are final, and a charge added to a paid invoice would have to reopen it. The invoice row is never touched.
+
+Otherwise a debit note behaves like a credit note:
+- it takes its invoice's profile and joins the org's ICV/PIH chain;
+- a standard note is cleared synchronously and is not payable, shareable or posted until it is cleared;
+- a simplified note is posted at issue and reported in the background;
+- the approval ceiling applies to the invoice's running debit total.
 
 ### 4.2 Mapping from the invoice aggregate
 
@@ -351,7 +357,7 @@ The **real onboarding OTP** for each organization comes from the Fatoora portal 
 
 ## 13. Known gaps and follow-ups
 
-- **Debit notes (383).** They are generated and signed, but there is no debit-note domain or route.
+- **Debit notes.** A debit note is a separate receivable from the invoice. The app has no screen yet that shows an invoice together with its notes' balances. Reversing a debit note (a credit note that references it) is not modelled.
 - **Standard credit notes** apply their ledger reversal at issue (§8.3). Deferring it to clearance needs the credit-note issue route split into "sign" and "apply".
 - **KEK rotation script** (§7): decrypt and re-seal every org's sealed columns.
 - **Certificate renewal.** CSIDs expire (`certificate_expires_at` is stored). The renewal flow (`PATCH /production/csids`) is not built, and neither is an alert ahead of expiry.

@@ -18,7 +18,7 @@
  *  different chain. */
 import { createHash } from 'node:crypto'
 import { and, asc, eq, isNotNull } from 'drizzle-orm'
-import { creditNotes, documentSequences, invoices } from '../db/schema'
+import { creditNotes, debitNotes, documentSequences, invoices } from '../db/schema'
 import type { Tx } from '../db/tenant'
 import { INITIAL_PIH } from './ubl'
 import { verifySignedXml } from './xades'
@@ -46,7 +46,7 @@ export function pihOf(previousHash: string | null): string {
 }
 
 export interface ChainLink {
-  kind: 'invoice' | 'credit_note'
+  kind: 'invoice' | 'credit_note' | 'debit_note'
   id: string
   code: string
   icv: number
@@ -77,10 +77,20 @@ export async function verifyChain(tx: Tx, orgId: string): Promise<ChainReport> {
     .where(and(eq(creditNotes.orgId, orgId), isNotNull(creditNotes.icv)))
     .orderBy(asc(creditNotes.icv))
 
-  type Row = { kind: 'invoice' | 'credit_note'; row: (typeof invoiceRows)[number] | (typeof noteRows)[number] }
+  const debitRows = await tx
+    .select()
+    .from(debitNotes)
+    .where(and(eq(debitNotes.orgId, orgId), isNotNull(debitNotes.icv)))
+    .orderBy(asc(debitNotes.icv))
+
+  type Row = {
+    kind: ChainLink['kind']
+    row: (typeof invoiceRows)[number] | (typeof noteRows)[number] | (typeof debitRows)[number]
+  }
   const all: Row[] = [
     ...invoiceRows.map((row) => ({ kind: 'invoice' as const, row })),
     ...noteRows.map((row) => ({ kind: 'credit_note' as const, row })),
+    ...debitRows.map((row) => ({ kind: 'debit_note' as const, row })),
   ].sort((a, b) => Number(a.row.icv) - Number(b.row.icv))
 
   const problems: ChainReport['problems'] = []
@@ -100,7 +110,7 @@ export async function verifyChain(tx: Tx, orgId: string): Promise<ChainReport> {
     if ((row.hashPrev ?? null) !== previous) report('hash_prev is not the previous document’s hash')
 
     if (row.hashScheme === 'v1') {
-      if (kind !== 'invoice') report('a credit note cannot carry a v1 hash')
+      if (kind !== 'invoice') report(`a ${kind.replace('_', ' ')} cannot carry a v1 hash`)
       const expected = v1Hash(row as (typeof invoiceRows)[number], row.hashPrev ?? null)
       if (expected !== row.hashSelf) report('the v1 hash does not re-derive from the row')
     } else if (row.hashScheme === 'zatca') {

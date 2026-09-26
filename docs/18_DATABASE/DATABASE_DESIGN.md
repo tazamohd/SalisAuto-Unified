@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 102 tables, 1826 columns, 42 migrations.
+PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 43 migrations.
 
 ## Migrations
 
@@ -58,24 +58,25 @@ PostgreSQL, accessed through Drizzle ORM. 102 tables, 1826 columns, 42 migration
 | `server/drizzle/0039_time_clock.sql` | — |
 | `server/drizzle/0040_staff_scheduling_reviews.sql` | — |
 | `server/drizzle/0041_zatca_phase2.sql` | — |
+| `server/drizzle/0042_debit_notes.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 98 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 98 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 101 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 101 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 98 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 101 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 91 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 41 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 94 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 44 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **103 of 265** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 162 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **109 of 275** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 166 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -128,6 +129,12 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `credit_note_lines` | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines` | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
 | `credit_note_refunds` | `credit_note_refunds_note_idx` | no | orgId, creditNoteId |
+| `debit_notes` | `debit_notes_org_code_idx` | yes | orgId, code |
+| `debit_notes` | `debit_notes_invoice_idx` | no | orgId, invoiceId |
+| `debit_notes` | `debit_notes_org_icv_idx` | yes | orgId, icv |
+| `debit_notes` | `debit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
+| `debit_note_lines` | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |

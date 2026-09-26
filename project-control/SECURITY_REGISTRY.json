@@ -28,6 +28,9 @@
       "customer_feedback",
       "customers",
       "dashboard_widget_prefs",
+      "debit_note_lines",
+      "debit_note_payments",
+      "debit_notes",
       "declined_jobs",
       "delivery_signoffs",
       "departments",
@@ -128,6 +131,9 @@
       "customer_feedback",
       "customers",
       "dashboard_widget_prefs",
+      "debit_note_lines",
+      "debit_note_payments",
+      "debit_notes",
       "declined_jobs",
       "delivery_signoffs",
       "departments",
@@ -1621,6 +1627,87 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "debit_notes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "debit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "debit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "debit_note_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "debit_note_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "debit_note_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "debit_note_payments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "debit_note_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "debit_note_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
       }
     ],
     "triggers": [
@@ -2020,6 +2107,30 @@
         "table": "zatca_submissions",
         "function": "zatca_submissions_guard",
         "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "debit_notes_bump_version",
+        "table": "debit_notes",
+        "function": "bump_version",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "debit_note_lines_bump_version",
+        "table": "debit_note_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "debit_note_payments_bump_version",
+        "table": "debit_note_payments",
+        "function": "bump_version",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "debit_notes_zatca_immutable",
+        "table": "debit_notes",
+        "function": "zatca_chained_document_immutable",
+        "file": "server/drizzle/0042_debit_notes.sql"
       }
     ],
     "contextFunctions": [
@@ -2029,9 +2140,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 96,
-      "rlsEnabled": 98,
-      "forced": 98,
+      "tenantScopedTables": 99,
+      "rlsEnabled": 101,
+      "forced": 101,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -2077,7 +2188,8 @@
       "server/drizzle/0038_supplier_bills.sql",
       "server/drizzle/0039_time_clock.sql",
       "server/drizzle/0040_staff_scheduling_reviews.sql",
-      "server/drizzle/0041_zatca_phase2.sql"
+      "server/drizzle/0041_zatca_phase2.sql",
+      "server/drizzle/0042_debit_notes.sql"
     ]
   },
   "authenticationSurface": [
