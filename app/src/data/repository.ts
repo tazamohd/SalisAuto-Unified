@@ -3719,3 +3719,238 @@ export function createBiReportsApi(baseUrl: string): BiReportsApi {
 }
 
 export const biReports: BiReportsApi | null = API_URL ? createBiReportsApi(API_URL) : null
+
+/* ------------------------------------------------------------------ portals */
+
+/** The self-service portals' own data (BLK-013 wave 2, pack AE), live only.
+ *  `server/src/routes/portal.ts` answers every call with the caller's own rows
+ *  — the customer, technician or supplier the login *is* — narrowed by the
+ *  database's `r_self` / `r_own` / `r_external` policies. Staff who can open a
+ *  portal screen to preview it are refused 403 there: they have no rows of
+ *  their own in a portal. */
+export interface PortalPrefs {
+  recorded: boolean
+  phone?: string | null
+  preferredLanguage: 'ar' | 'en' | null
+  notifySms: boolean
+  notifyEmail: boolean
+  notifyWhatsapp: boolean
+}
+
+export interface PortalProfilePatch {
+  phone?: string
+  preferredLanguage?: 'ar' | 'en' | null
+  notifySms?: boolean
+  notifyEmail?: boolean
+  notifyWhatsapp?: boolean
+}
+
+export interface CustomerPortalProfile {
+  customer: { id: string; name: string; phone: string; email: string | null } | null
+  prefs: PortalPrefs
+}
+
+export interface CustomerReminders {
+  intervalDays: number | null
+  /** The `[D]` id the interval records (project-control/DECISIONS.md). */
+  decision: string
+  mileageTracked: false
+  appointments: Array<{ id: string; date: string; time: string; service: string | null; vehicle: string | null; plate: string | null; status: string }>
+  vehicles: Array<{
+    id: string
+    plate: string
+    makeModel: string
+    lastServiceOn: string | null
+    dueOn: string | null
+    state: 'not_configured' | 'no_service_recorded' | 'overdue' | 'upcoming'
+  }>
+}
+
+export interface PortalMessage {
+  id: string
+  feedbackId: string | null
+  jobCardId: string | null
+  jobCode: string | null
+  authorKind: 'customer' | 'staff'
+  authorName: string
+  body: string
+  createdAt: string | null
+}
+
+export interface CustomerSummary {
+  counts: {
+    activeJobs: number
+    readyJobs: number
+    estimatesAwaiting: number
+    estimatesAwaitingHalalas: number
+    invoicesOutstanding: number
+    outstandingHalalas: number
+    upcomingAppointments: number
+  }
+  jobs: Array<{ id: string; code: string; vehicle: string; status: string; stage: string; updatedAt: string | null }>
+  nextAppointment: { date: string; time: string; service: string | null } | null
+  latestReplies: PortalMessage[]
+}
+
+export interface CustomerReviews {
+  reviews: Array<{ id: string; rating: number; comment: string | null; jobCardId: string | null; jobCode: string | null; vehicle: string | null; createdAt: string | null }>
+  reviewable: Array<{ id: string; code: string; vehicle: string; status: string }>
+}
+
+export interface PortalTimesheet {
+  id: string
+  workDate: string
+  clockIn: string | null
+  clockOut: string | null
+  clockInAt: string | null
+  clockOutAt: string | null
+  minutes: number
+  status: string
+}
+
+export interface TechnicianTimesheets {
+  employeeLinked: boolean
+  timeZone: string | null
+  timeZoneDecision: string
+  today: string | null
+  standardDailyMinutes: number | null
+  standardDailyMinutesDecision: string
+  open: PortalTimesheet | null
+  totals: {
+    todayMinutes: number
+    last7DaysMinutes: number
+    last7DaysDays: number
+    overtimeMinutesLast7Days: number | null
+  } | null
+  rows: PortalTimesheet[]
+  billableTracked: false
+}
+
+export interface TechnicianProfile {
+  technician: { name: string; specialty: string | null; rating: number | null } | null
+  employee: { employeeNumber: string; title: string | null; department: string | null; hireDate: string | null; status: string } | null
+  stats: { openJobs: number; finishedJobs: number; reviews: number; averageRatingTenths: number | null }
+  prefs: PortalPrefs
+}
+
+export interface TechnicianParts {
+  lines: Array<{
+    source: 'estimate' | 'invoice'
+    documentCode: string
+    documentStatus: string
+    jobId: string
+    jobCode: string
+    vehicle: string
+    jobStatus: string
+    description: string
+    partSku: string | null
+    qty: number
+  }>
+  networkRequests: Array<{ code: string; status: string; partName: string; partSku: string | null; qty: number; jobCode: string; vehicle: string }>
+}
+
+export interface TechnicianDocumentation {
+  jobs: Array<{
+    id: string
+    code: string
+    vehicle: string
+    service: string
+    status: string
+    procedures: Array<{ id: string; code: string; title: string; titleAr: string | null; category: string | null; make: string | null; mins: number | null; steps: number | null; tsb: boolean; media: string | null }>
+  }>
+  procedureCount: number
+}
+
+export interface TechnicianSoftware {
+  tools: Array<{ id: string; brand: string; tool: string; status: string; protocol: string | null; licence: string | null; expiresOn: string | null; expired: boolean | null; forMyJobs: string[] }>
+}
+
+export interface SupplierOverview {
+  supplier: { id: string; code: string; name: string; nameAr: string | null; status: string } | null
+  purchaseOrders: Array<{ id: string; code: string; status: string; totalHalalas: number; orderedAt: string | null; expectedAt: string | null; lines: number; qty: number; receivedQty: number }>
+  ordersByStatus: Array<{ status: string; orders: number; totalHalalas: number }>
+  openRequests: Array<{ id: string; code: string; partName: string; partNumber: string | null; qty: number; urgency: string; status: string; neededBy: string | null; addressedToYou: boolean }>
+  quotations: Array<{ id: string; code: string; requestCode: string | null; partName: string | null; unitPriceHalalas: number; qtyAvailable: number; status: string; createdAt: string | null }>
+}
+
+export interface PortalApi {
+  customerProfile(): Promise<CustomerPortalProfile>
+  updateCustomerProfile(patch: PortalProfilePatch): Promise<CustomerPortalProfile>
+  customerReminders(): Promise<CustomerReminders>
+  customerSummary(): Promise<CustomerSummary>
+  customerReviews(): Promise<CustomerReviews>
+  createReview(body: { jobCardId: string; rating: number; comment?: string }): Promise<{ id: string }>
+  customerMessages(): Promise<{ messages: PortalMessage[]; truncated: boolean }>
+  sendMessage(body: { body: string; feedbackId?: string; jobCardId?: string }): Promise<PortalMessage>
+  technicianProfile(): Promise<TechnicianProfile>
+  updateTechnicianProfile(patch: PortalProfilePatch): Promise<{ prefs: PortalPrefs }>
+  technicianTimesheets(): Promise<TechnicianTimesheets>
+  clockIn(): Promise<PortalTimesheet>
+  clockOut(): Promise<PortalTimesheet>
+  technicianParts(): Promise<TechnicianParts>
+  technicianDocumentation(): Promise<TechnicianDocumentation>
+  technicianSoftware(): Promise<TechnicianSoftware>
+  supplierOverview(): Promise<SupplierOverview>
+}
+
+export function createPortalApi(baseUrl: string): PortalApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async customerProfile() {
+      return request<CustomerPortalProfile>(`${root}/portal/customer/profile`)
+    },
+    async updateCustomerProfile(patch) {
+      return request<CustomerPortalProfile>(`${root}/portal/customer/profile`, { method: 'PATCH', body: JSON.stringify(patch) })
+    },
+    async customerReminders() {
+      return request<CustomerReminders>(`${root}/portal/customer/reminders`)
+    },
+    async customerSummary() {
+      return request<CustomerSummary>(`${root}/portal/customer/summary`)
+    },
+    async customerReviews() {
+      return request<CustomerReviews>(`${root}/portal/customer/reviews`)
+    },
+    async createReview(body) {
+      return request<{ id: string }>(`${root}/portal/customer/reviews`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async customerMessages() {
+      return request<{ messages: PortalMessage[]; truncated: boolean }>(`${root}/portal/customer/messages`)
+    },
+    async sendMessage(body) {
+      return request<PortalMessage>(`${root}/portal/customer/messages`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async technicianProfile() {
+      return request<TechnicianProfile>(`${root}/portal/technician/profile`)
+    },
+    async updateTechnicianProfile(patch) {
+      return request<{ prefs: PortalPrefs }>(`${root}/portal/technician/profile`, { method: 'PATCH', body: JSON.stringify(patch) })
+    },
+    async technicianTimesheets() {
+      return request<TechnicianTimesheets>(`${root}/portal/technician/timesheets`)
+    },
+    async clockIn() {
+      return request<PortalTimesheet>(`${root}/portal/technician/clock-in`, { method: 'POST' })
+    },
+    async clockOut() {
+      return request<PortalTimesheet>(`${root}/portal/technician/clock-out`, { method: 'POST' })
+    },
+    async technicianParts() {
+      return request<TechnicianParts>(`${root}/portal/technician/parts`)
+    },
+    async technicianDocumentation() {
+      return request<TechnicianDocumentation>(`${root}/portal/technician/documentation`)
+    },
+    async technicianSoftware() {
+      return request<TechnicianSoftware>(`${root}/portal/technician/software`)
+    },
+    async supplierOverview() {
+      return request<SupplierOverview>(`${root}/portal/supplier/overview`)
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: a portal shows one real person's own
+ *  records, and a fixture person's would be the fabrication the portal's
+ *  row-level narrowing exists to rule out. */
+export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : null
