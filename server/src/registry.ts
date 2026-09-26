@@ -30,6 +30,8 @@ import {
   isoDateOf,
   isoTimestamp,
 } from './compliance-derive'
+import { daysStored, loanOverdue } from './mobility-derive'
+import { dotManufactureDate } from '@salis/contract'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -1830,6 +1832,241 @@ export const COLLECTIONS: readonly CollectionDef[] = [
         notes: row.notes ?? null,
       }
     },
+  }),
+
+  /* ------------------------------ vehicle & mobility services (BLK-013, AD)
+   *
+   * Seven collections behind five screens that rendered an honest GAP state
+   * (Loaner Vehicles, Towing Assistance, Towing Services, Vehicle Storage,
+   * Tire Management). Each is writable through the generic router, and each
+   * writer in `mobility-writers.ts` enforces its register's transition table
+   * from `packages/contract/src/entities/mobility.ts`.
+   *
+   * Gated on existing modules so no cell in the RBAC matrix moves: loaners,
+   * storage and tires on `vehicles` (owner/manager/advisor/frontdesk write,
+   * technician/qc/accountant/callcenter read); towing on `appointments`
+   * (owner/manager/advisor/frontdesk/callcenter write, technician reads) —
+   * a tow is how a car arrives for work, and the call centre takes the call.
+   * The customer's `vehicles:v` / `appointments:vc` never reach these rows:
+   * `r_self` in `drizzle/0035` denies the self scope outright.
+   *
+   * Derived here on every read: a loan's `overdue` and `distanceKm`, a storage
+   * record's `daysStored`, a tire's `manufacturedOn`. Availability, chargeable
+   * days, the accrued fee and tread state need other rows or the org's
+   * settings, so they are served by the report routes in
+   * `routes/mobility-reports.ts`. */
+  define({
+    key: 'loanerVehicles',
+    path: 'loaners/vehicles',
+    table: s.loanerVehicles,
+    module: 'vehicles',
+    entity: 'loaner_vehicle',
+    search: ['code', 'plate', 'makeModel', 'vin'],
+    sortable: ['code', 'plate', 'makeModel', 'status', 'createdAt'],
+    filterable: ['status'],
+    defaultSort: { column: 'plate', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      plate: row.plate,
+      makeModel: row.makeModel,
+      vin: row.vin ?? null,
+      color: row.color ?? null,
+      status: row.status,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    key: 'loanerLoans',
+    path: 'loaners/loans',
+    table: s.loanerLoans,
+    module: 'vehicles',
+    entity: 'loaner_loan',
+    search: ['code', 'loanerPlate', 'customerName', 'jobCardCode'],
+    sortable: ['code', 'status', 'dueBackOn', 'outAt', 'createdAt'],
+    filterable: ['status', 'loanerVehicleId', 'customerId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const dueBackOn = isoDateOf(row.dueBackOn)
+      const outKm = row.outOdometerKm ?? null
+      const backKm = row.returnOdometerKm ?? null
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        loanerVehicleId: row.loanerVehicleId,
+        loanerPlate: row.loanerPlate,
+        customerId: row.customerId,
+        customerName: row.customerName,
+        jobCardId: row.jobCardId ?? null,
+        jobCardCode: row.jobCardCode ?? null,
+        status: row.status,
+        dueBackOn,
+        overdue: loanOverdue(row.status, dueBackOn),
+        outAt: isoTimestamp(row.outAt),
+        outOdometerKm: outKm,
+        outFuelEighths: row.outFuelEighths ?? null,
+        outRecordedByName: row.outRecordedByName ?? null,
+        returnedAt: isoTimestamp(row.returnedAt),
+        returnOdometerKm: backKm,
+        returnFuelEighths: row.returnFuelEighths ?? null,
+        returnRecordedByName: row.returnRecordedByName ?? null,
+        distanceKm: outKm !== null && backKm !== null ? backKm - outKm : null,
+        cancelledAt: isoTimestamp(row.cancelledAt),
+        notes: row.notes ?? null,
+      }
+    },
+  }),
+
+  define({
+    key: 'towProviders',
+    path: 'towing/providers',
+    table: s.towProviders,
+    module: 'appointments',
+    entity: 'tow_provider',
+    search: ['name', 'phone', 'serviceArea'],
+    sortable: ['name', 'active', 'createdAt'],
+    filterable: ['active'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      phone: row.phone ?? null,
+      serviceArea: row.serviceArea ?? null,
+      active: row.active,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    key: 'towRequests',
+    path: 'towing/requests',
+    table: s.towRequests,
+    module: 'appointments',
+    entity: 'tow_request',
+    search: ['code', 'customerName', 'vehicleLabel', 'plate', 'pickupLocation', 'providerName', 'providerRef'],
+    sortable: ['code', 'status', 'createdAt', 'deliveredAt'],
+    filterable: ['status', 'providerId', 'destinationBranchId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      customerId: row.customerId ?? null,
+      customerName: row.customerName,
+      contactPhone: row.contactPhone ?? null,
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel,
+      plate: row.plate ?? null,
+      pickupLocation: row.pickupLocation,
+      destinationBranchId: row.destinationBranchId,
+      destinationBranchName: row.destinationBranchName,
+      providerId: row.providerId ?? null,
+      providerName: row.providerName ?? null,
+      providerRef: row.providerRef ?? null,
+      status: row.status,
+      requestedAt: isoTimestamp(row.createdAt) ?? '',
+      dispatchedAt: isoTimestamp(row.dispatchedAt),
+      enRouteAt: isoTimestamp(row.enRouteAt),
+      deliveredAt: isoTimestamp(row.deliveredAt),
+      cancelledAt: isoTimestamp(row.cancelledAt),
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    key: 'vehicleStorage',
+    path: 'vehicle-storage/records',
+    table: s.vehicleStorageRecords,
+    module: 'vehicles',
+    entity: 'vehicle_storage_record',
+    search: ['code', 'plate', 'vehicleLabel', 'ownerName', 'slotCode'],
+    sortable: ['code', 'plate', 'storedOn', 'releasedOn', 'status', 'createdAt'],
+    filterable: ['status', 'reason', 'vehicleId'],
+    defaultSort: { column: 'storedOn', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => {
+      const storedOn = isoDateOf(row.storedOn) ?? ''
+      const releasedOn = isoDateOf(row.releasedOn)
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        vehicleId: row.vehicleId,
+        plate: row.plate,
+        vehicleLabel: row.vehicleLabel,
+        ownerName: row.ownerName ?? null,
+        slotCode: row.slotCode ?? null,
+        reason: row.reason,
+        status: row.status,
+        storedOn,
+        releasedOn,
+        daysStored: storedOn ? daysStored(storedOn, releasedOn) : 0,
+        notes: row.notes ?? null,
+      }
+    },
+  }),
+
+  define({
+    key: 'tireRecords',
+    path: 'tires/records',
+    table: s.tireRecords,
+    module: 'vehicles',
+    entity: 'tire_record',
+    search: ['plate', 'brand', 'size', 'dotCode'],
+    sortable: ['plate', 'position', 'brand', 'fittedOn', 'status', 'createdAt'],
+    filterable: ['status', 'position', 'vehicleId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      vehicleId: row.vehicleId,
+      plate: row.plate,
+      position: row.position,
+      brand: row.brand,
+      size: row.size,
+      dotCode: row.dotCode ?? null,
+      dotWeekYear: row.dotWeekYear ?? null,
+      manufacturedOn: row.dotWeekYear ? dotManufactureDate(row.dotWeekYear) : null,
+      fittedOn: isoDateOf(row.fittedOn) ?? '',
+      fittedOdometerKm: row.fittedOdometerKm ?? null,
+      status: row.status,
+      removedOn: isoDateOf(row.removedOn),
+      removalReason: row.removalReason ?? null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  define({
+    key: 'tireTreadReadings',
+    path: 'tires/readings',
+    table: s.tireTreadReadings,
+    module: 'vehicles',
+    entity: 'tire_tread_reading',
+    search: ['measuredByName'],
+    sortable: ['measuredOn', 'depthTenthsMm', 'createdAt'],
+    filterable: ['tireId'],
+    defaultSort: { column: 'measuredOn', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      tireId: row.tireId,
+      measuredOn: isoDateOf(row.measuredOn) ?? '',
+      depthTenthsMm: count(row.depthTenthsMm),
+      odometerKm: row.odometerKm ?? null,
+      measuredByName: row.measuredByName ?? null,
+      notes: row.notes ?? null,
+    }),
   }),
 
   /* --------------------------------------------------------------------- AI */
