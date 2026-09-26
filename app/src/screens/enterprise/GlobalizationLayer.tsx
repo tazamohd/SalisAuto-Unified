@@ -59,11 +59,11 @@ export function GlobalizationLayer() {
           </h2>
           <ul className="m-0 grid list-none gap-2 p-0 text-[13px]">
             <li className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <span className="text-heading">{t('English')} <span dir="ltr" className="font-mono text-muted">en · LTR</span></span>
+              <span className="text-heading">{t('English')} <span dir="ltr" translate="no" className="font-mono text-muted">en · LTR</span></span>
               {language === 'en' ? <Pill tone="blue">{t('This session')}</Pill> : null}
             </li>
             <li className="flex items-center justify-between rounded-lg border border-border px-3 py-2">
-              <span className="text-heading">{t('Arabic')} <span dir="ltr" className="font-mono text-muted">ar · RTL</span></span>
+              <span className="text-heading">{t('Arabic')} <span dir="ltr" translate="no" className="font-mono text-muted">ar · RTL</span></span>
               {language === 'ar' ? <Pill tone="blue">{t('This session')}</Pill> : null}
             </li>
           </ul>

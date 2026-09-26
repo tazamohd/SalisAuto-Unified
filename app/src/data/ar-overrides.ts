@@ -7996,4 +7996,9 @@ export const AR_OVERRIDES: Record<string, string> = {
   "none": "لا شيء",
   "on": "في",
   "short by": "نقص بمقدار",
+  // BLK-013 wave 2 — CI Arabic audit follow-up
+  "Compliance": "الامتثال",
+  "direct method, by counter account": "الطريقة المباشرة، حسب الحساب المقابل",
+  "Returned": "أُعيدت",
+  "No tools found": "لم يُعثر على أدوات",
 }
