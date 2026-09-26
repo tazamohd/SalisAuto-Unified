@@ -16,7 +16,7 @@
  */
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, isNull, sql } from 'drizzle-orm'
 import {
   deviceTokenRegister,
   deviceTokenUnregister,
@@ -80,6 +80,12 @@ export function registerPushRoutes(app: FastifyInstance, deps: PushRouteDeps): v
     const provider = body.platform === 'ios' ? 'apns' : 'fcm'
 
     const result = await withTenant(deps.db, principal, async (tx) => {
+      /* Lets `r_user` (`drizzle/0029`) show this one row even if another user
+       * of the org registered it — the phone changed hands without a sign-out.
+       * Transaction-local, and set to nothing but the token this device just
+       * sent. The update below then moves the row to the caller; its WITH
+       * CHECK allows no other owner. */
+      await tx.execute(sql`select set_config('app.device_token', ${body.token}, true)`)
       const [existing] = await tx
         .select()
         .from(deviceTokens)
@@ -87,9 +93,11 @@ export function registerPushRoutes(app: FastifyInstance, deps: PushRouteDeps): v
         .limit(1)
 
       if (existing) {
+        const claimed = existing.userId !== principal.userId
         const [updated] = await tx
           .update(deviceTokens)
           .set({
+            userId: principal.userId,
             platform: body.platform,
             provider,
             locale: body.locale,
@@ -100,6 +108,21 @@ export function registerPushRoutes(app: FastifyInstance, deps: PushRouteDeps): v
           .where(eq(deviceTokens.id, existing.id))
           .returning()
         if (!updated) throw badRequest('Could not refresh the device token.')
+        /* A claim is a change of who this phone alerts — audited, with the
+         * previous holder named. A refresh by the same user is not. */
+        if (claimed) {
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'update',
+            entity: 'device_token',
+            entityId: updated.id,
+            before: { ...presentToken(existing), userId: existing.userId },
+            after: { ...presentToken(updated), userId: updated.userId },
+            reason: 'device registered by a different user',
+            ...metaOf(request),
+          })
+        }
+        await tx.execute(sql`select set_config('app.device_token', '', true)`)
         return { row: updated, created: false }
       }
 
@@ -119,6 +142,7 @@ export function registerPushRoutes(app: FastifyInstance, deps: PushRouteDeps): v
         } as never)
         .returning()
       if (!created) throw badRequest('Could not register the device token.')
+      await tx.execute(sql`select set_config('app.device_token', '', true)`)
 
       /* The audit entry records that a device was registered and on which
        * platform — not the token, which `presentToken` leaves out. */

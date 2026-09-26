@@ -692,8 +692,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 122676,
-      "lines": 2301,
+      "bytes": 122699,
+      "lines": 2302,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -725,7 +725,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 29889,
+      "bytes": 29891,
       "lines": 270,
       "type": "GENERATED",
       "archived": false,
@@ -1132,8 +1132,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 11553,
-      "lines": 175,
+      "bytes": 11612,
+      "lines": 176,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1187,7 +1187,7 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 21583,
+      "bytes": 21643,
       "lines": 218,
       "type": "GENERATED",
       "archived": false,
@@ -1440,8 +1440,8 @@
     {
       "path": "22_PORTALS_CHANNELS/MOBILE_RELEASE.md",
       "section": "22_PORTALS_CHANNELS",
-      "bytes": 14782,
-      "lines": 316,
+      "bytes": 15579,
+      "lines": 328,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

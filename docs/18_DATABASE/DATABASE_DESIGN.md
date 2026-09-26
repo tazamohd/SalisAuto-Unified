@@ -63,7 +63,7 @@ PostgreSQL, accessed through Drizzle ORM. 87 tables, 1489 columns, 30 migrations
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **81 of 220** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 139 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **83 of 220** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 137 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -144,7 +144,8 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `notifications` | `notifications_org_idx` | no | orgId, branchId, readAt |
 | `notifications` | `notifications_org_created_idx` | no | orgId, createdAt |
 | `dashboard_widget_prefs` | `dashboard_widget_prefs_org_widget_idx` | yes | orgId, widgetKey |
-| `device_tokens` | `device_tokens_user_token_idx` | yes | orgId, userId, token |
+| `device_tokens` | `device_tokens_org_token_idx` | yes | orgId, token |
+| `device_tokens` | `device_tokens_user_idx` | no | orgId, userId |
 | `notification_preferences` | `notification_preferences_user_category_idx` | yes | orgId, userId, category |
 | `parts_network_members` | `parts_network_members_org_code_idx` | yes | orgId, code |
 | `parts_network_members` | `parts_network_members_org_idx` | no | orgId, branchId, status |
