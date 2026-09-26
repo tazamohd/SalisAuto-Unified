@@ -517,7 +517,16 @@ export const PERMS={
  // Owner/Super Admin gets any action here, not even view.
  superadmin:     {owner:"vcedax",superadmin:"vcedax",test:"vcedax"},
  audit:          {owner:"vx",manager:"vx",accountant:"vx",superadmin:"vx",test:"vcedax"},
- network:        {owner:"vcedax",manager:"vcedx",parts:"vced",procurement:"vcedax",supplier:"vce",superadmin:"v",test:"vcedax"}
+ network:        {owner:"vcedax",manager:"vcedx",parts:"vced",procurement:"vcedax",supplier:"vce",superadmin:"v",test:"vcedax"},
+ // Compliance registers (BLK-013 wave 2, pack AF). Three modules because the
+ // registers have three audiences: "compliance" (obligations register, waste
+ // disposal records) is owner and branch manager; "quality" (nonconformities/
+ // CAPA, equipment calibration) adds QC, whose work these are; "safety" (the
+ // incident log) adds HR, view only. No external role holds any of them.
+ // Proposals recorded as D-072 in project-control/DECISIONS.md.
+ compliance:     {owner:"vcedax",manager:"vce",superadmin:"v",test:"vcedax"},
+ quality:        {owner:"vcedax",manager:"vce",qc:"vce",superadmin:"v",test:"vcedax"},
+ safety:         {owner:"vcedax",manager:"vce",hr:"v",superadmin:"v",test:"vcedax"}
 };
 
 // screen -> module
