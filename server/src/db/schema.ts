@@ -2007,12 +2007,13 @@ export const webhookEvents = pgTable(
  *  reading the table sees.
  *
  *  Not tenant-owned, like `otp_challenges`: a sign-in code goes out before
- *  there is a tenant. `org_id` is recorded when there is one (campaigns). */
+ *  there is a tenant, so the table carries no tenant column at all. A
+ *  campaign's messages are attributed through `campaign_id`, which is only
+ *  ever read after the campaign itself was resolved under RLS. */
 export const messageDeliveries = pgTable(
   'message_deliveries',
   {
     id: varchar('id', { length: ULID_LENGTH }).primaryKey(),
-    orgId: varchar('org_id', { length: ULID_LENGTH }),
     /** `sms` · `whatsapp` · `email`. */
     channel: varchar('channel', { length: 12 }).notNull(),
     /** `otp` · `approval` · `campaign` · `invite` · `reset` · `receipt`. */
@@ -2089,9 +2090,11 @@ export const authChallenges = pgTable(
     /** `webauthn_register` · `webauthn_login` · `sso`. */
     purpose: varchar('purpose', { length: 24 }).notNull(),
     userId: varchar('user_id', { length: ULID_LENGTH }),
-    orgId: varchar('org_id', { length: ULID_LENGTH }),
     /** The WebAuthn challenge, or a SHA-256 of the OIDC `state`. */
     challenge: text('challenge').notNull(),
+    /** Flow data: for SSO the organization the state was issued for (fixed
+     *  server-side at start), the nonce and the PKCE verifier; for a WebAuthn
+     *  registration the organization of the registering user. */
     payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     usedAt: timestamp('used_at', { withTimezone: true }),

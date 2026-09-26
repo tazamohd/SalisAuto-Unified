@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 214 relationships in the model, **79 are backed by a database foreign key** and **135 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 235 relationships in the model, **85 are backed by a database foreign key** and **150 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -231,6 +231,27 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-SUBSCRIPTION-REQUESTS-ORG-ID | `subscription_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SUPPORT-TICKETS-ORG-ID | `support_tickets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SUPPORT-TICKETS-BRANCH-ID | `support_tickets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-GATEWAY-PAYMENTS-ORG-ID | `gateway_payments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-GATEWAY-PAYMENTS-BRANCH-ID | `gateway_payments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-GATEWAY-PAYMENTS-INVOICE-ID | `gateway_payments` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-GATEWAY-PAYMENTS-PAYMENT-ID | `gateway_payments` | `payment_id` | `payments` | many-to-one | optional | **INFERRED** | no |
+| REL-CREDIT-NOTES-ORG-ID | `credit_notes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CREDIT-NOTES-BRANCH-ID | `credit_notes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CREDIT-NOTES-INVOICE-ID | `credit_notes` | `invoice_id` | `invoices` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-CREDIT-NOTES-GATEWAY-PAYMENT-ID | `credit_notes` | `gateway_payment_id` | `gateway_payments` | many-to-one | optional | **INFERRED** | no |
+| REL-MESSAGE-DELIVERIES-CAMPAIGN-ID | `message_deliveries` | `campaign_id` | `campaigns` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-MFA-ORG-ID | `user_mfa` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-USER-MFA-BRANCH-ID | `user_mfa` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-MFA-USER-ID | `user_mfa` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-WEBAUTHN-CREDENTIALS-ORG-ID | `webauthn_credentials` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WEBAUTHN-CREDENTIALS-BRANCH-ID | `webauthn_credentials` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-WEBAUTHN-CREDENTIALS-USER-ID | `webauthn_credentials` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-AUTH-CHALLENGES-USER-ID | `auth_challenges` | `user_id` | `users` | many-to-one | optional | **INFERRED** | no |
+| REL-ORG-IDENTITY-PROVIDERS-ORG-ID | `org_identity_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ORG-IDENTITY-PROVIDERS-BRANCH-ID | `org_identity_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-IDENTITIES-ORG-ID | `user_identities` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-USER-IDENTITIES-BRANCH-ID | `user_identities` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-USER-IDENTITIES-USER-ID | `user_identities` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
 | REL-AUDIT-LOG-ORG-ID | `audit_log` | `org_id` | `organizations` | many-to-one | optional | **INFERRED** | yes |
 | REL-AUDIT-LOG-BRANCH-ID | `audit_log` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-IDEMPOTENCY-KEYS-ORG-ID | `idempotency_keys` | `org_id` | `organizations` | many-to-one | mandatory | **INFERRED** | yes |
@@ -258,6 +279,11 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `parts_network_orders` | `quotation_id` |
 | `parts_network_orders` | `member_id` |
 | `leave_requests` | `approver_id` |
+| `gateway_payments` | `provider_payment_id` |
+| `webhook_events` | `event_id` |
+| `message_deliveries` | `provider_message_id` |
+| `webauthn_credentials` | `credential_id` |
+| `org_identity_providers` | `client_id` |
 | `audit_log` | `actor_id` |
 | `audit_log` | `entity_id` |
 | `audit_log` | `request_id` |

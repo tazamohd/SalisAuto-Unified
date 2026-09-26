@@ -187,7 +187,6 @@ export function registerCrmRoutes(app: FastifyInstance, deps: CrmRouteDeps): voi
           campaignId: campaign.id,
           campaignName: campaign.name,
           channel: campaign.type as MessagingChannel,
-          orgId: principal.orgId,
           recipients: input.recipients,
           message: input.message,
           locale: input.locale,

@@ -33,7 +33,6 @@ export interface MessagingDispatch {
   campaignId: string
   campaignName: string
   channel: MessagingChannel
-  orgId?: string
   /** Numbers to send to. A live dispatch needs them — this deployment
    *  resolves no audience for a campaign on its own. The mock ignores them. */
   recipients?: string[]
@@ -140,7 +139,6 @@ export interface MessageLedger {
     purpose: string
     recipient: string
     provider: string
-    orgId?: string | null
     campaignId?: string | null
   }): Promise<string>
   markSent(id: string, providerMessageId: string | null): Promise<void>
@@ -170,7 +168,6 @@ export function createMessageLedger(db: Database, perNumberPerHour: number): Mes
         const id = ulid()
         await tx.insert(messageDeliveries).values({
           id,
-          orgId: input.orgId ?? null,
           channel: input.channel,
           purpose: input.purpose,
           recipientHash: hash,
@@ -365,7 +362,6 @@ export function unifonicMessagingTransport(
             purpose: 'campaign',
             recipient,
             provider: 'unifonic',
-            orgId: message.orgId ?? null,
             campaignId: message.campaignId,
           })
         } catch (error) {

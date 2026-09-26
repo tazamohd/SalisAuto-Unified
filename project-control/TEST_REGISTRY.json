@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 269,
-    "cases": 2728,
+    "suites": 273,
+    "cases": 2776,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
-      "FINANCIAL_INTEGRITY": 195,
+      "FINANCIAL_INTEGRITY": 211,
       "SECURITY": 229,
-      "UNIT_OR_API": 1598,
+      "UNIT_OR_API": 1630,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -7516,6 +7516,101 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-MESSAGING-EMAIL-TEST-TS",
+      "file": "server/tests/messaging-email.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "Unifonic OTP delivery (OTP_TRANSPORT=live)",
+        "Unifonic campaigns and delivery reports",
+        "SMTP transactional email",
+        "unconfigured (the default)"
+      ],
+      "cases": [
+        "sends an Arabic code to the normalised number, and that code verifies",
+        "sends English when asked",
+        "caps each number per hour across campaigns and OTP, answering 429 with retry-after",
+        "answers 503 and records the failure when Unifonic refuses",
+        "delivers the estimate-approval code with the approval wording",
+        "sends a WhatsApp OTP template when OTP_SMS_CHANNEL=whatsapp",
+        "dispatches a WhatsApp campaign as a template and counts deliveries from signed reports",
+        "refuses a live send with no recipients rather than pretending it went",
+        "does not show one organization another organization’s delivery counts",
+        "emails a working Arabic password-reset link",
+        "emails a staff invite whose link previews the invited account",
+        "emails an English receipt for a counter payment",
+        "renders every template in both languages, Arabic right-to-left",
+        "refuses receipt email, delivery webhooks and phone codes with 503",
+        "reports email and messaging in diagnostics"
+      ],
+      "caseCount": 15,
+      "touchesPaths": [
+        "/auth/request-otp",
+        "/auth/verify-otp",
+        "/crm/campaigns",
+        "/api/v1/webhooks/messaging/unifonic",
+        "/auth/forgot-password",
+        "/auth/reset-password",
+        "/admin/staff",
+        "/invoices",
+        "/diagnostics/integrations"
+      ],
+      "touchesRoles": [
+        "manager",
+        "owner",
+        "parts",
+        "accountant"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MFA-SSO-TEST-TS",
+      "file": "server/tests/mfa-sso.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "TOTP",
+        "WebAuthn passkeys",
+        "OIDC single sign-on"
+      ],
+      "cases": [
+        "matches the RFC 6238 SHA-1 test vectors",
+        "enrols, confirms, and then stops sign-in at the second factor",
+        "refuses a forged or expired MFA ticket, and an access token used as one",
+        "registers a passkey for the signed-in user and signs in with it, username-less",
+        "refuses a wrong origin, a cloned authenticator and an unknown key",
+        "lets an administrator configure the org IdP, never echoing the secret",
+        "signs in an existing user by verified email with PKCE, then by linked subject",
+        "never provisions, never crosses tenants, and refuses unverified email",
+        "refuses an unregistered redirect URI, a wrong nonce and a domain outside the allow-list",
+        "reports all three providers live, and unconfigured by default"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [
+        "/jwks",
+        "/token",
+        "/auth/login",
+        "/auth/2fa/enrol",
+        "/auth/2fa/confirm",
+        "/auth/2fa/verify",
+        "/auth/2fa",
+        "/auth/2fa/disable",
+        "/auth/biometric/enrol",
+        "/auth/biometric/enrol/verify",
+        "/auth/biometric/credentials",
+        "/auth/biometric/challenge",
+        "/auth/biometric/verify",
+        "/admin/sso",
+        "/auth/sso/start",
+        "/auth/sso/callback",
+        "/auth/providers"
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS",
       "file": "server/tests/net-income-by-year.test.ts",
       "kind": "UNIT_OR_API",
@@ -7725,6 +7820,52 @@
         "supplier",
         "technician",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PAYMENTS-GATEWAY-TEST-TS",
+      "file": "server/tests/payments-gateway.test.ts",
+      "kind": "FINANCIAL_INTEGRITY",
+      "surface": "server",
+      "describes": [
+        "unconfigured (the default)",
+        "Moyasar hosted checkout → webhook capture",
+        "Moyasar tokenised card",
+        "credit notes refund through the gateway",
+        "diagnostics"
+      ],
+      "cases": [
+        "refuses checkout with 503 naming the missing keys, and writes nothing",
+        "refuses a webhook with 503 rather than accepting it",
+        "stays unconfigured when moyasar is selected with a credential missing, naming only what is missing",
+        "still raises a credit note that needs no gateway, reversing revenue and VAT",
+        "opens a hosted page through the Moyasar API with halalas and our ids in metadata",
+        "captures once on a signed webhook, posts Dr cash / Cr receivables, and ignores redelivery",
+        "re-reads the gateway: a webhook claiming \"paid\" for an unpaid checkout captures nothing",
+        "rejects a webhook with a missing or wrong signature, before touching anything",
+        "captures exactly once when confirms race each other",
+        "charges the browser token, returns the 3-D Secure URL, and never sends a card number",
+        "records a declined card as failed and an amount mismatch as unapplied, posting neither",
+        "calls the gateway refund, then posts the credit note and the refund",
+        "leaves a refused refund retryable, and the retry completes it",
+        "never calls the gateway twice for a replayed Idempotency-Key",
+        "is refused to a role that cannot edit invoices",
+        "reports the payment gateway beside the other integrations"
+      ],
+      "caseCount": 16,
+      "touchesPaths": [
+        "/invoices",
+        "/api/v1/webhooks/payments/moyasar",
+        "/payments/gateway",
+        "/v1/invoices",
+        "/v1/payments",
+        "/refund",
+        "/diagnostics/integrations"
+      ],
+      "touchesRoles": [
+        "accountant",
+        "advisor",
+        "manager"
       ]
     },
     {
@@ -8017,6 +8158,33 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-STORAGE-S3-TEST-TS",
+      "file": "server/tests/storage-s3.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the S3 media store",
+        "the inspection-media routes on S3"
+      ],
+      "cases": [
+        "signs every request and writes under the deployment prefix and the org",
+        "presigns a GET for exactly one object with the configured lifetime",
+        "refuses another tenant’s key, and a traversal, before calling S3",
+        "enforces the type and size allow-list at the store",
+        "stays unconfigured — never local — when s3 is selected with a credential missing",
+        "uploads into the bucket, streams the same bytes back, and hands out a signed URL",
+        "reports object storage in diagnostics"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/api/v1/diagnostics/integrations"
+      ],
+      "touchesRoles": [
+        "technician",
+        "manager"
       ]
     },
     {

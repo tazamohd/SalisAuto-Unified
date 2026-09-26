@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-09-26
 
-545 endpoints under `/api/v1`, plus the two unauthenticated probes.
+551 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
 **364 of them are generated.** `server/src/registry.ts` describes each of the 68 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 68 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**181 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**187 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -55,9 +55,9 @@ Everything reachable without a token, in full. This list is short on purpose and
 | appointments | 9 | 8 | 1 | 9 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 1 | 0 | 1 | 1 |
-| auth | 28 | 0 | 28 | 0 |
+| auth | 22 | 0 | 22 | 0 |
 | callcenter | 5 | 3 | 2 | 5 |
-| crm | 52 | 43 | 9 | 52 |
+| crm | 53 | 43 | 10 | 53 |
 | customers | 20 | 16 | 4 | 20 |
 | dashboard | 18 | 14 | 4 | 18 |
 | departments | 9 | 8 | 1 | 9 |
@@ -65,11 +65,11 @@ Everything reachable without a token, in full. This list is short on purpose and
 | hr | 68 | 56 | 12 | 68 |
 | insurance | 22 | 12 | 10 | 22 |
 | inventory | 22 | 16 | 6 | 22 |
-| invoices | 14 | 6 | 8 | 14 |
-| jobcards | 90 | 62 | 28 | 90 |
+| invoices | 17 | 6 | 11 | 17 |
+| jobcards | 91 | 62 | 29 | 91 |
 | network | 37 | 32 | 5 | 37 |
-| payments | 11 | 6 | 5 | 11 |
-| platform | 5 | 0 | 5 | 0 |
+| payments | 16 | 6 | 10 | 15 |
+| platform | 7 | 0 | 7 | 0 |
 | procurement | 28 | 14 | 14 | 28 |
 | settings | 10 | 6 | 4 | 10 |
 | technicians | 4 | 3 | 1 | 4 |

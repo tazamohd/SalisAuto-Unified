@@ -280,9 +280,9 @@ describe('Unifonic campaigns and delivery reports', () => {
 
 describe('SMTP transactional email', () => {
   it('emails a working Arabic password-reset link', async () => {
-    const email = 'accountant@salisauto.sa'
+    const email = 'finance@salisauto.sa'
     const exists = await rows(sql`select id from users where email = ${email}`)
-    if (exists.length !== 1) return
+    expect(exists).toHaveLength(1)
 
     const response = await call(live, 'POST', '/auth/forgot-password', { email })
     expect(response.statusCode, response.body).toBe(202)

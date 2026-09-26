@@ -312,7 +312,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
     if (PUBLIC_PATHS.has(path)) return
-    if (isPublicAuthPath(path, API_PREFIX)) return
+    if (isPublicAuthPath(path, API_PREFIX)) {
+      /* Public, but a signed-in caller is still recognised: enrolling a second
+       * factor is public-listed so an unconfigured deployment can answer 503
+       * first, and then needs to know who is enrolling. A bad token here is
+       * simply no principal — never a failure of a public route. */
+      if (request.headers.authorization) {
+        request.principal = await verifier.verify(bearerToken(request.headers.authorization)).catch(() => undefined)
+      }
+      return
+    }
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
   })
 

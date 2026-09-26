@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 15 screens, 57 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 15 screens, 58 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -61,11 +61,12 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 3 |
-| POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 3 |
+| GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 4 |
+| POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 4 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:d | generated | — | **0** |
 | GET | `/api/v1/crm/campaigns/:id` | crm:v | generated | — | **0** |
 | PATCH | `/api/v1/crm/campaigns/:id` | crm:e | generated | — | **0** |
+| GET | `/api/v1/crm/campaigns/:id/deliveries` | crm:v | explicit | — | **0** |
 | GET | `/api/v1/crm/campaigns/:id/history` | crm:v | explicit | — | **0** |
 | POST | `/api/v1/crm/campaigns/:id/send` | crm:e | explicit | — | **0** |
 | POST | `/api/v1/crm/campaigns/bulk-delete` | crm:d | generated | — | **0** |
@@ -153,7 +154,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 ## Known gaps in this domain
 
 - **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **44 of 57 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **45 of 58 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`crmTaskStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -164,7 +165,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts`, `server/src/routes/crm-reports.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/messaging.ts`, `server/src/routes/history.ts`, `server/src/routes/crm.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

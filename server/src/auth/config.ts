@@ -52,21 +52,54 @@ const schema = z.object({
   LOGIN_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(50).default(8),
   LOGIN_LOCKOUT_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
 
-  /** Enterprise SSO and WebAuthn have no credentials in any environment this
-   *  code has run in. Empty means unconfigured, and the routes say so with a
-   *  503 rather than returning a fabricated success. */
+  /** 32 bytes (64 hex or base64) sealing the secrets that must be read back:
+   *  TOTP shared secrets, per-organization OIDC client secrets, PKCE
+   *  verifiers. TOTP and per-organization SSO are unconfigured without it —
+   *  a second factor stored in clear is not one. */
+  AUTH_ENCRYPTION_KEY: z.string().default(''),
+
+  /** Enterprise SSO (generic OIDC). Two ways to configure an IdP:
+   *  per organization, stored sealed in `org_identity_providers` (needs
+   *  `AUTH_ENCRYPTION_KEY`), or one deployment IdP from these keys bound to the
+   *  organization `SSO_ORG_SLUG` names. Empty means unconfigured, and the
+   *  routes say so with a 503 rather than returning a fabricated success. */
   SSO_ISSUER_URL: z.string().default(''),
   SSO_CLIENT_ID: z.string().default(''),
   SSO_CLIENT_SECRET: z.string().default(''),
+  SSO_ORG_SLUG: z.string().default(''),
+  /** Comma-separated. `redirectUri` on `/auth/sso/start` must be one of these
+   *  exactly — an open redirect here would hand authorization codes to
+   *  whoever named the URL. */
+  SSO_REDIRECT_URIS: z.string().default(''),
+  /** Minutes an authorization request (state + PKCE verifier) stays valid. */
+  SSO_STATE_TTL_MINUTES: z.coerce.number().int().min(1).max(30).default(10),
+
+  /** WebAuthn / passkeys. The relying party is this deployment's domain and
+   *  the origin the browser reports; both must match exactly. */
   WEBAUTHN_RP_ID: z.string().default(''),
   WEBAUTHN_ORIGIN: z.string().default(''),
+  WEBAUTHN_RP_NAME: z.string().default('SALIS AUTO'),
 })
 
 export interface AuthConfig extends z.infer<typeof schema> {
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
+  /** The deployment IdP (env keys + `SSO_ORG_SLUG`) is complete. */
+  ssoEnvConfigured: boolean
+  /** Any SSO path is available: the deployment IdP, or per-org IdPs. */
   ssoConfigured: boolean
   webauthnConfigured: boolean
+  /** `AUTH_ENCRYPTION_KEY` is present and well-formed. */
+  encryptionConfigured: boolean
+  totpConfigured: boolean
+  ssoRedirectUris: string[]
+}
+
+function validKey(raw: string): boolean {
+  const trimmed = raw.trim()
+  if (!trimmed) return false
+  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) return true
+  return Buffer.from(trimmed, 'base64').length === 32
 }
 
 export function loadAuthConfig(source: NodeJS.ProcessEnv = process.env): AuthConfig {
@@ -76,11 +109,25 @@ export function loadAuthConfig(source: NodeJS.ProcessEnv = process.env): AuthCon
     throw new Error(`Invalid authentication environment: ${detail}`)
   }
   const value = parsed.data
+  if (value.AUTH_ENCRYPTION_KEY && !validKey(value.AUTH_ENCRYPTION_KEY)) {
+    /* A malformed key is refused at boot rather than read as "unconfigured":
+     * someone meant to turn second factors on. */
+    throw new Error('Invalid authentication environment: AUTH_ENCRYPTION_KEY must be 32 bytes (64 hex or base64 characters)')
+  }
+  const encryptionConfigured = validKey(value.AUTH_ENCRYPTION_KEY)
+  const ssoEnvConfigured = Boolean(
+    value.SSO_ISSUER_URL && value.SSO_CLIENT_ID && value.SSO_CLIENT_SECRET && value.SSO_ORG_SLUG,
+  )
+  const ssoRedirectUris = value.SSO_REDIRECT_URIS.split(',').map((u) => u.trim()).filter(Boolean)
   return {
     ...value,
     accessTokenTtlSeconds: value.ACCESS_TOKEN_TTL_MINUTES * 60,
     refreshTokenTtlSeconds: value.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60,
-    ssoConfigured: Boolean(value.SSO_ISSUER_URL && value.SSO_CLIENT_ID && value.SSO_CLIENT_SECRET),
+    ssoEnvConfigured,
+    ssoConfigured: (ssoEnvConfigured || encryptionConfigured) && ssoRedirectUris.length > 0,
     webauthnConfigured: Boolean(value.WEBAUTHN_RP_ID && value.WEBAUTHN_ORIGIN),
+    encryptionConfigured,
+    totpConfigured: encryptionConfigured,
+    ssoRedirectUris,
   }
 }

@@ -26,7 +26,6 @@ export interface EmailMessage {
   to: string
   template: EmailTemplate
   locale: Locale
-  orgId?: string | null
 }
 
 export interface EmailResult {
@@ -110,7 +109,6 @@ export function smtpEmail(config: IntegrationConfig, ledger: MessageLedger, tran
         purpose: message.template.kind,
         recipient: to,
         provider: 'smtp',
-        orgId: message.orgId ?? null,
       })
       const rendered = renderEmail(message.template, message.locale)
       try {

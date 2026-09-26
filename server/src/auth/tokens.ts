@@ -26,6 +26,8 @@ import { scopeOf, type RoleId } from '@salis/contract'
  *  refresh token presented as `Authorization: Bearer` fails verification
  *  instead of being accepted as an access token that never expires. */
 export const REFRESH_AUDIENCE_SUFFIX = '-refresh'
+export const MFA_AUDIENCE_SUFFIX = '-mfa'
+export const MFA_TICKET_TTL_SECONDS = 300
 
 export interface AccessTokenInput {
   userId: string
@@ -43,6 +45,11 @@ export interface TokenSigner {
   signAccessToken(input: AccessTokenInput): Promise<string>
   signRefreshToken(input: RefreshTokenInput): Promise<{ token: string; secretHash: string }>
   verifyRefreshToken(token: string): Promise<RefreshClaims>
+  /** A five-minute ticket saying "this user proved their password and owes a
+   *  second factor". Its own audience, so it is neither an access nor a
+   *  refresh token and cannot be used as one. */
+  signMfaTicket(input: { userId: string; orgId: string }): Promise<string>
+  verifyMfaTicket(token: string): Promise<{ userId: string; orgId: string; ticketId: string } | null>
   accessTokenTtlSeconds: number
   refreshTokenTtlSeconds: number
 }
@@ -97,6 +104,7 @@ export function createTokenSigner(config: {
   }
   const key = new TextEncoder().encode(config.secret)
   const refreshAudience = `${config.audience}${REFRESH_AUDIENCE_SUFFIX}`
+  const mfaAudience = `${config.audience}${MFA_AUDIENCE_SUFFIX}`
 
   return {
     accessTokenTtlSeconds: config.accessTokenTtlSeconds,
@@ -143,6 +151,30 @@ export function createTokenSigner(config: {
         .setExpirationTime(`${config.refreshTokenTtlSeconds}s`)
         .sign(key)
       return { token, secretHash: hashSecret(secret) }
+    },
+
+    async signMfaTicket(input) {
+      return new SignJWT({ org_id: input.orgId })
+        .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+        .setSubject(input.userId)
+        .setJti(randomBytes(16).toString('base64url'))
+        .setIssuer(config.issuer)
+        .setAudience(mfaAudience)
+        .setIssuedAt()
+        .setExpirationTime(`${MFA_TICKET_TTL_SECONDS}s`)
+        .sign(key)
+    },
+
+    async verifyMfaTicket(token) {
+      try {
+        const { payload } = await jwtVerify(token, key, { issuer: config.issuer, audience: mfaAudience })
+        if (typeof payload.sub !== 'string' || typeof payload.org_id !== 'string' || typeof payload.jti !== 'string') {
+          return null
+        }
+        return { userId: payload.sub, orgId: payload.org_id, ticketId: payload.jti }
+      } catch {
+        return null
+      }
     },
 
     async verifyRefreshToken(token) {
