@@ -15,8 +15,8 @@
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/vehicle-health` | vehicles:v | token | — | — | 1 | `server/src/routes/vehicle-health.ts` |
-| GET | `/api/v1/vehicles` | vehicles:v | token | `vehicles` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/vehicles` | vehicles:c | token | `vehicles` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/vehicles` | vehicles:v | token | `vehicles` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/vehicles` | vehicles:c | token | `vehicles` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | token | `vehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

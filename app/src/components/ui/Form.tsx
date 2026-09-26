@@ -19,6 +19,13 @@ import { Icon } from './Icon'
 import { Input } from './Input'
 import { useModal } from './Modal'
 import { formatSar, parseSar } from './Money'
+import { ScanButton } from './CameraCapture'
+import { checkVin, normalizeVin } from '@/lib/vin'
+
+/** The one message for a VIN whose mandatory check digit is wrong — shared by
+ *  the as-you-type line and the schema refinement on forms that save a VIN. */
+export const VIN_CHECK_DIGIT_MESSAGE =
+  "The VIN's check digit does not match. One character is misread or mistyped."
 
 /** The form system, built on the zod schema that will also guard the endpoint.
  *
@@ -683,16 +690,30 @@ export function Field({
 
     case 'vin':
       control = (
-        <Input
-          {...textish}
-          dir="ltr"
-          maxLength={17}
-          pattern="[A-HJ-NPR-Z0-9]{17}"
-          value={typeof raw === 'string' ? raw : ''}
-          onChange={(event) => form.setValue(name, event.target.value.toUpperCase())}
-          invalid={showError}
-          className="font-mono uppercase"
-        />
+        <div className="flex items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <Input
+              {...textish}
+              dir="ltr"
+              maxLength={17}
+              pattern="[A-HJ-NPR-Z0-9]{17}"
+              value={typeof raw === 'string' ? raw : ''}
+              onChange={(event) => form.setValue(name, event.target.value.toUpperCase())}
+              invalid={showError}
+              className="font-mono uppercase"
+            />
+          </div>
+          {/* Native only; renders nothing in a browser, where typing is the
+              fallback and goes through the same check below. */}
+          <ScanButton
+            kind="vin"
+            disabled={disabled || readOnly}
+            onCode={(code) => {
+              form.markTouched(name)
+              form.setValue(name, normalizeVin(code))
+            }}
+          />
+        </div>
       )
       break
 
@@ -761,6 +782,7 @@ export function Field({
       </label>
       {control}
       {kind === 'currency' ? <CurrencyPreview value={raw} /> : null}
+      {kind === 'vin' && !showError ? <VinCheckLine value={raw} /> : null}
       {showError ? (
         <span
           id={messageId}
@@ -777,6 +799,41 @@ export function Field({
       ) : null}
     </div>
   )
+}
+
+/** The VIN's check digit, said as soon as there are 17 characters to check.
+ *  A mismatch where the digit is mandatory is also a schema error on the forms
+ *  that save a VIN (see `VehicleForm.tsx`), which replaces this line once the
+ *  field is touched; this is the early, as-you-type version of it. */
+function VinCheckLine({ value }: { value: unknown }) {
+  const { t } = usePreferences()
+  if (typeof value !== 'string') return null
+  const check = checkVin(value)
+  if (check.status === 'verified') {
+    return (
+      <span className="flex items-center gap-1.5 text-[11px] font-medium text-salis-blue" role="status">
+        <Icon name="CheckCircle2" size={12} className="flex-shrink-0" />
+        {t('Check digit verified')}
+      </span>
+    )
+  }
+  if (check.status === 'unverified') {
+    return (
+      <span className="flex items-center gap-1.5 text-[11px] text-muted" role="status">
+        <Icon name="Info" size={12} className="flex-shrink-0" />
+        {t('This VIN carries no check digit. Compare it with the vehicle before saving.')}
+      </span>
+    )
+  }
+  if (check.status === 'mismatch') {
+    return (
+      <span className="flex items-center gap-1.5 text-[11px] font-medium text-salis-orange" role="status">
+        <Icon name="AlertCircle" size={12} className="flex-shrink-0" />
+        {t(VIN_CHECK_DIGIT_MESSAGE)}
+      </span>
+    )
+  }
+  return null
 }
 
 /** Echoes what the typed amount will be stored as. Formatting is the one place
