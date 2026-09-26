@@ -1190,6 +1190,24 @@ export const warehouseZones = pgTable(
   }),
 )
 
+/** Organization configuration (BLK-013 wave 2, `drizzle/0029_org_settings.sql`).
+ *  One row per configured key; a key with no row is *unconfigured* and the
+ *  screens that need it say so rather than applying a default. The keys, their
+ *  types and the open decision each one records are declared once, in
+ *  `@salis/contract`'s `ORG_SETTINGS`; `value` is validated against that on
+ *  every write by `routes/org-settings.ts`. */
+export const orgSettings = pgTable(
+  'org_settings',
+  {
+    ...tenant,
+    key: varchar('key', { length: 64 }).notNull(),
+    value: jsonb('value').notNull(),
+  },
+  (t) => ({
+    keyPerOrg: uniqueIndex('org_settings_org_key_idx').on(t.orgId, t.key),
+  }),
+)
+
 /** Notifications (BLK-004) — a per-tenant feed of job, appointment, invoice
  *  and stock alerts a staff member can view, mark read and dismiss.
  *  `NotificationCenter.tsx` rendered an honest GAP state because this
