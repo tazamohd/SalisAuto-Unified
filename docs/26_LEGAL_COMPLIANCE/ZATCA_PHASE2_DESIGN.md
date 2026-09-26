@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Track | H.6 (a2-zatca), delivered in the order Z1 → Z2 → Z3 → Z4 |
-| Code | `server/src/zatca/`, `server/src/routes/zatca.ts`, `server/src/routes/invoices.ts` (issue paths), `server/drizzle/0035_zatca_phase2.sql` |
+| Code | `server/src/zatca/`, `server/src/routes/zatca.ts`, `server/src/routes/invoices.ts` (issue paths), `server/drizzle/0041_zatca_phase2.sql` |
 | Contract | `packages/contract/src/entities/invoice.ts` (`INVOICE_STATUS_TRANSITIONS`, `INVOICE_ZATCA_TRANSITIONS`, `buyerAddress`) |
 | Builds on | Batch 2's per-org `document_sequences` (0029) and org-wide invoice chain; Batch 3's transition tables and credit notes (0032) |
 | Switch | `ZATCA_MODE` (default `off`). An organization signs nothing until an admin has onboarded its EGS unit. |
@@ -87,7 +87,7 @@ All three kinds use the UBL `Invoice` root, as ZATCA prescribes. The kind is car
 | `cbc:IssueDate` / `IssueTime` | `issued_at`, as the KSA civil date and time (UTC+3, no zone suffix) |
 | ICV / PIH references | the `document_sequences` INV-CHAIN head (§9) |
 | Seller party | the onboarded EGS unit: registration name, VAT number, CRN, national address |
-| Buyer party | `customer_name`, `buyer_vat_number`, `buyer_address` (new, 0035) |
+| Buyer party | `customer_name`, `buyer_vat_number`, `buyer_address` (new, 0041) |
 | `cac:Delivery/ActualDeliveryDate` (KSA-5, standard 388 only) | the tax point. No separate supply date is recorded (§12 item 4). |
 | Lines | `invoice_lines`: description, exact 3-decimal quantity, net unit price |
 | `cac:AllowanceCharge` | the header discount. Also the rounding adjustment, if any (§5.3). |
@@ -259,13 +259,13 @@ For an onboarded org, credit notes take the same head: ZATCA numbers every docum
 | `v1` | every invoice issued before the org's onboarding (and every invoice of an org that never onboards) | `sha256hex(hash_prev \| id \| code \| customer_name \| total \| tax)`, re-derived from the row |
 | `zatca` | every document signed under a CSID | the base64 ZATCA invoice hash of the stored `signed_xml` |
 
-**Migration 0035 does not rewrite a single issued invoice.** It adds `hash_scheme = 'v1'`, and an `icv` in chain order, to every already-hashed invoice. Existing triggers are suspended for that one metadata write, so no row's `version` moves.
+**Migration 0041 does not rewrite a single issued invoice.** It adds `hash_scheme = 'v1'`, and an `icv` in chain order, to every already-hashed invoice. Existing triggers are suspended for that one metadata write, so no row's `version` moves.
 
 - **Chain order is the hash linkage, not the clock.** A recursive walk follows `hash_prev → hash_self` from each org's genesis. `issued_at` is a clock read on whichever instance served the request, so neighbours can be skewed by it. It is used only to break ties between siblings at a pre-0029 fork, and to order rows whose parent is missing, which go last.
 - **The head is reconciled.** It is set to the chain-order tip: the highest ICV and that row's hash. 0029's resync had seeded the head from the latest `issued_at`, which under skew is an interior invoice; the next issue would then have forked the chain. The migration test covers exactly that case.
 - **Chained and signed rows are immutable** by trigger. `hash_self`, `hash_prev`, `icv`, `hash_scheme`, `signed_xml`, `zatca_uuid`, `zatca_profile` and `qr_code` cannot be rewritten once set. It is a trigger, not a REVOKE, because `migrate.ts` re-grants on every run. The authority's answer (status, cleared XML, messages) stays writable. EGS units cannot be deleted, only revoked.
 
-**The bridge.** A v1 head is 32 digest bytes written as hex, and a PIH is a digest written as base64. So the first Phase-2 document's PIH is the last v1 hash's bytes, re-encoded (`pihOf`). The chain is cryptographically continuous across the change of recipe. `tests/zatca-chain-migration.test.ts` proves this on a database built to 0034 with a real v1 chain and then migrated. `tests/zatca-e2e.test.ts` proves it across the first signed invoice.
+**The bridge.** A v1 head is 32 digest bytes written as hex, and a PIH is a digest written as base64. So the first Phase-2 document's PIH is the last v1 hash's bytes, re-encoded (`pihOf`). The chain is cryptographically continuous across the change of recipe. `tests/zatca-chain-migration.test.ts` proves this on a database built to 0040 with a real v1 chain and then migrated. `tests/zatca-e2e.test.ts` proves it across the first signed invoice.
 
 ### 9.3 Verification
 
@@ -330,7 +330,7 @@ A settled submission is immutable (enforced by a trigger).
 | Signature | **Independent verifier** (`tests/zatca/independent-verifier.ts`), which shares no code with `src/zatca`: xmldom parser, libxml2 C14N (`xmllint --c14n`) cross-checked with xml-crypto's C14N, xml-crypto's exclusive canonicaliser, and Node's X.509. It checks the digest, the ECDSA signature, the SignedProperties and certificate digests, the issuer and serial, and QR tags 1–9 against the document. |
 | CSR and certificate | the OpenSSL CLI (`openssl req -verify`, `openssl x509`) |
 | End to end | `tests/zatca-e2e.test.ts` against PostgreSQL and the **local Fatoora mock**, a real HTTP server (`src/zatca/mock/fatoora.ts`). It issues certificates from its own CA, requires the OTP and the compliance request id, schema-validates and signature-verifies every submission, checks that the signer is the authenticating CSID, and refuses the wrong profile on the wrong endpoint. Faults (5xx, dropped connection, rejection, clearance off) are injected to drive the queue. |
-| The migration | `tests/zatca-chain-migration.test.ts`: build to 0034, add a real v1 chain, apply 0035, verify. |
+| The migration | `tests/zatca-chain-migration.test.ts`: build to 0040, add a real v1 chain, apply 0041, verify. |
 | The real sandbox | `ZATCA_SANDBOX_CONFIRM=yes npm run zatca:sandbox` (opt-in; never in CI). It runs key → CSR → compliance CSID → six compliance checks → production CSID against the developer portal (or `simulation` with a real OTP), stores nothing and prints no secret. The developer portal answers with a fixed test certificate, so signature warnings there are expected; `simulation` is the meaningful rehearsal. |
 
 The mock is not ZATCA. It applies no BR-KSA business rules. Passing it proves the protocol, the cryptography and the state machine, not tax-rule conformance. Tax-rule conformance comes from the compliance checks against the real sandbox, and from §12.

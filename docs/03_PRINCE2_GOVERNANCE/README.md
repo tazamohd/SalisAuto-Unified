@@ -16,6 +16,7 @@ Project governance in PRINCE2 form, as views over the canonical registers.
 
 | Document | Kind |
 | --- | --- |
+| [`PARALLEL_TRACKS.md`](PARALLEL_TRACKS.md) | authored |
 | [`PRINCE2_REGISTER_VIEWS.md`](PRINCE2_REGISTER_VIEWS.md) | generated |
 
 ## Related material not yet migrated

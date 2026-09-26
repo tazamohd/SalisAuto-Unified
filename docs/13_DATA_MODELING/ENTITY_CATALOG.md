@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-92 tables. 86 are tenant-scoped (carry `org_id`) and 88 have row-level security enabled and forced.
+102 tables. 96 are tenant-scoped (carry `org_id`) and 98 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -24,7 +24,7 @@
 
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ENT-ORGANIZATIONS | `organizations` | 12 | no | no | yes | yes | no | yes | — | 0 |
+| ENT-ORGANIZATIONS | `organizations` | 15 | no | no | yes | yes | no | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 13 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-USERS | `users` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -83,7 +83,7 @@
 | ENT-PARTS-NETWORK-REQUESTS | `parts_network_requests` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATIONS | `parts_network_quotations` | 22 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS-NETWORK-ORDERS | `parts_network_orders` | 26 | yes | yes | yes | yes | yes | yes | 2 | 0 |
-| ENT-EMPLOYEES | `employees` | 17 | yes | yes | yes | yes | yes | yes | 1 | 8 |
+| ENT-EMPLOYEES | `employees` | 18 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-PAYROLL-RUNS | `payroll_runs` | 17 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-PAYROLL-LINES | `payroll_lines` | 16 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-TIMESHEETS | `timesheets` | 16 | yes | yes | yes | yes | yes | yes | — | 8 |
@@ -116,6 +116,16 @@
 | ENT-DOCUMENT-SEQUENCES | `document_sequences` | 6 | yes | no | no | no | no | yes | — | 0 |
 | ENT-ZATCA-EGS-UNITS | `zatca_egs_units` | 31 | yes | no | no | yes | yes | yes | — | 0 |
 | ENT-ZATCA-SUBMISSIONS | `zatca_submissions` | 15 | yes | no | no | no | no | yes | — | 0 |
+| ENT-ORG-SETTINGS | `org_settings` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CALL-LOGS | `call_logs` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SUPPLIER-BILLS | `supplier_bills` | 31 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-SUPPLIER-BILL-PAYMENTS | `supplier_bill_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-TIME-CLOCK-ENTRIES | `time_clock_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TIME-CLOCK-POLICIES | `time_clock_policies` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TECHNICIAN-PROFILES | `technician_profiles` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-STAFF-SCHEDULES | `staff_schedules` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PERFORMANCE-CRITERIA | `performance_criteria` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 

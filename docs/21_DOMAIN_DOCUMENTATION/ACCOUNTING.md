@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 62 API endpoints and 1 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 13 screens, 72 API endpoints and 1 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -64,8 +64,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x | generated | — | **0** |
+| GET | `/api/v1/accounting/payables/summary` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/reports/net-income-by-year` | accounting:v | explicit | — | 1 |
 | GET | `/api/v1/accounting/reports/trial-balance` | accounting:v | explicit | — | 3 |
+| GET | `/api/v1/accounting/supplier-bills` | accounting:v | generated | — | 2 |
+| POST | `/api/v1/accounting/supplier-bills` | accounting:c | explicit | yes | 2 |
+| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v | generated | — | **0** |
+| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e | explicit | — | **0** |
+| GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v | explicit | — | **0** |
+| GET | `/api/v1/accounting/supplier-bills/:id/payments` | accounting:v | explicit | — | 2 |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | **0** |
+| POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | **0** |
+| GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | generated | — | **0** |
 | GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 2 |
 | GET | `/api/v1/bank-statements` | accounting:v | generated | — | 1 |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | generated | — | **0** |
@@ -166,6 +176,20 @@ stateDiagram-v2
   overdue --> paid
 ```
 
+### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+  draft --> void
+  posted --> partially_paid
+  posted --> paid
+  posted --> void
+  partially_paid --> paid
+```
+
 
 ## Screens
 
@@ -174,10 +198,11 @@ stateDiagram-v2
 | D-BankReconciliation | `/bank-reconciliation` | app | yes | yes | yes | yes | verified | yes |
 | D-ChartOfAccounts | `/chart-of-accounts` | app | yes | yes | yes | yes | verified | yes |
 | D-Expenses | `/expenses` | app | yes | yes | yes | yes | verified | yes |
-| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | — | verified | yes |
-| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | — | verified | yes |
+| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | yes | verified | yes |
 | D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
+| F-153 | `/accounts-payable` | app | yes | yes | yes | yes | verified | yes |
 | F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
 | F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
 | F-183 | `/zatca-settings` | app | yes | yes | yes | — | verified | yes |
@@ -186,7 +211,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **44 of 62 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **50 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
@@ -195,7 +220,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/finance-reports.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/expenses.ts`, `server/src/routes/payables.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

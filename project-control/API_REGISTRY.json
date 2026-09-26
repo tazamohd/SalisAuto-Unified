@@ -9,13 +9,13 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 564,
-    "generated": 364,
-    "explicit": 200,
+    "endpoints": 642,
+    "generated": 402,
+    "explicit": 240,
     "unauthenticated": 6,
-    "withPermissionGuard": 531,
-    "idempotent": 8,
-    "withTests": 171
+    "withPermissionGuard": 601,
+    "idempotent": 10,
+    "withTests": 208
   },
   "collections": [
     {
@@ -1863,6 +1863,193 @@
         "dir": "asc"
       },
       "writable": false
+    },
+    {
+      "key": "callLogs",
+      "path": "call-logs",
+      "table": "callLogs",
+      "module": "callcenter",
+      "entity": "call_log",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "codeColumn": "code",
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "writable": true
+    },
+    {
+      "key": "supplierBills",
+      "path": "accounting/supplier-bills",
+      "table": "supplierBills",
+      "module": "accounting",
+      "entity": "supplier_bill",
+      "search": [
+        "code",
+        "supplierName",
+        "supplierBillNumber"
+      ],
+      "sortable": [
+        "code",
+        "billDate",
+        "dueDate",
+        "grossHalalas",
+        "status",
+        "supplierName",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "supplierId",
+        "purchaseOrderId"
+      ],
+      "codeColumn": "code",
+      "defaultSort": {
+        "column": "dueDate",
+        "dir": "asc"
+      },
+      "writable": false
+    },
+    {
+      "key": "timeClockEntries",
+      "path": "time-clock/entries",
+      "table": "timeClockEntries",
+      "module": "timeclock",
+      "entity": "time_clock_entry",
+      "search": [
+        "technicianName",
+        "note"
+      ],
+      "sortable": [
+        "clockInAt",
+        "workDate",
+        "workedMinutes",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "technicianId",
+        "status",
+        "workDate"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "clockInAt",
+        "dir": "desc"
+      },
+      "writable": false
+    },
+    {
+      "key": "staffSchedules",
+      "path": "staff-schedules",
+      "table": "staffSchedules",
+      "module": "technicians",
+      "entity": "staff_schedule",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "writable": true
+    },
+    {
+      "key": "performanceCriteria",
+      "path": "performance/criteria",
+      "table": "performanceCriteria",
+      "module": "hr",
+      "entity": "performance_criterion",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "codeColumn": "code",
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "writable": true
+    },
+    {
+      "key": "performanceReviews",
+      "path": "performance-reviews",
+      "table": "performanceReviews",
+      "module": "performance",
+      "entity": "performance_review",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "codeColumn": null,
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "writable": true
     }
   ],
   "endpoints": [
@@ -2330,6 +2517,29 @@
       "tests": []
     },
     {
+      "id": "API-GET-ACCOUNTING-PAYABLES-SUMMARY",
+      "method": "GET",
+      "path": "/api/v1/accounting/payables/summary",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ACCOUNTING-REPORTS-NET-INCOME-BY-YEAR",
       "method": "GET",
       "path": "/api/v1/accounting/reports/net-income-by-year",
@@ -2376,6 +2586,294 @@
         "TS-SERVER-TESTS-GL-COVERAGE-TEST-TS",
         "TS-SERVER-TESTS-NET-INCOME-BY-YEAR-TEST-TS"
       ]
+    },
+    {
+      "id": "API-SUPPLIERBILLS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/accounting/supplier-bills",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "purpose": "List the collection with search, sort, filter and pagination — supplier_bill.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "supplier_bill",
+      "table": "supplierBills",
+      "search": [
+        "code",
+        "supplierName",
+        "supplierBillNumber"
+      ],
+      "sortable": [
+        "code",
+        "billDate",
+        "dueDate",
+        "grossHalalas",
+        "status",
+        "supplierName",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "supplierId",
+        "purchaseOrderId"
+      ],
+      "defaultSort": {
+        "column": "dueDate",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ACCOUNTING-SUPPLIER-BILLS",
+      "method": "POST",
+      "path": "/api/v1/accounting/supplier-bills",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-SUPPLIERBILLS-GETID",
+      "method": "GET",
+      "path": "/api/v1/accounting/supplier-bills/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "purpose": "Read one row by ULID or business code — supplier_bill.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "supplier_bill",
+      "table": "supplierBills",
+      "search": [
+        "code",
+        "supplierName",
+        "supplierBillNumber"
+      ],
+      "sortable": [
+        "code",
+        "billDate",
+        "dueDate",
+        "grossHalalas",
+        "status",
+        "supplierName",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "supplierId",
+        "purchaseOrderId"
+      ],
+      "defaultSort": {
+        "column": "dueDate",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID",
+      "method": "PATCH",
+      "path": "/api/v1/accounting/supplier-bills/:id",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/accounting/supplier-bills/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
+      "method": "GET",
+      "path": "/api/v1/accounting/supplier-bills/:id/payments",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": [
+        "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/accounting/supplier-bills/:id/payments",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST",
+      "method": "POST",
+      "path": "/api/v1/accounting/supplier-bills/:id/post",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "a",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID",
+      "method": "POST",
+      "path": "/api/v1/accounting/supplier-bills/:id/void",
+      "source": "server/src/routes/payables.ts",
+      "kind": "EXPLICIT",
+      "domain": "accounting",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "accounting",
+      "permissionAction": "v",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
+    },
+    {
+      "id": "API-SUPPLIERBILLS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/accounting/supplier-bills/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "accounting",
+      "purpose": "Export the filtered collection as a file — supplier_bill.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "accounting",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "supplier_bill",
+      "table": "supplierBills",
+      "search": [
+        "code",
+        "supplierName",
+        "supplierBillNumber"
+      ],
+      "sortable": [
+        "code",
+        "billDate",
+        "dueDate",
+        "grossHalalas",
+        "status",
+        "supplierName",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "supplierId",
+        "purchaseOrderId"
+      ],
+      "defaultSort": {
+        "column": "dueDate",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-ACCOUNTING",
+      "tests": []
     },
     {
       "id": "API-GET-ACCOUNTING-TAX-RETURN",
@@ -3082,6 +3580,7 @@
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -3134,6 +3633,7 @@
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -3831,6 +4331,7 @@
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-LOGIN-LOCKOUT-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS",
@@ -3964,6 +4465,7 @@
         "TS-APP-E2E-OFFLINE-SPEC-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-GRACE-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
@@ -4199,6 +4701,7 @@
       "capability": "CAP-IDENTITY",
       "tests": [
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
@@ -4515,6 +5018,493 @@
       "tests": []
     },
     {
+      "id": "API-GET-CALL-CENTER-FOLLOW-UPS",
+      "method": "GET",
+      "path": "/api/v1/call-center/follow-ups",
+      "source": "server/src/routes/call-center.ts",
+      "kind": "EXPLICIT",
+      "domain": "callcenter",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "callcenter",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-APP-E2E-CALL-CENTER-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CALLLOGS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/call-logs",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "List the collection with search, sort, filter and pagination — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-APP-E2E-CALL-CENTER-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CALLLOGS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/call-logs",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Create one row — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-APP-E2E-CALL-CENTER-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CALLLOGS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/call-logs/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Soft-delete one row — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-CRM",
+      "tests": []
+    },
+    {
+      "id": "API-CALLLOGS-GETID",
+      "method": "GET",
+      "path": "/api/v1/call-logs/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Read one row by ULID or business code — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-CRM",
+      "tests": []
+    },
+    {
+      "id": "API-CALLLOGS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/call-logs/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Update one row (optimistic concurrency on version) — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-CRM",
+      "tests": []
+    },
+    {
+      "id": "API-GET-CALL-LOGS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/call-logs/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "callcenter",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "callcenter",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-CRM",
+      "tests": []
+    },
+    {
+      "id": "API-CALLLOGS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/call-logs/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Soft-delete many rows — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-CRM",
+      "tests": []
+    },
+    {
+      "id": "API-CALLLOGS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/call-logs/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Apply one patch to many rows — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-CALLLOGS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/call-logs/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "callcenter",
+      "purpose": "Export the filtered collection as a file — call_log.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "callcenter",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "call_log",
+      "table": "callLogs",
+      "search": [
+        "code",
+        "phone",
+        "customerName",
+        "vehicleLabel",
+        "agentName",
+        "jobCode",
+        "notes"
+      ],
+      "sortable": [
+        "code",
+        "startedAt",
+        "durationSeconds",
+        "status",
+        "direction",
+        "disposition",
+        "followUpDue",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "direction",
+        "disposition",
+        "agentId",
+        "customerId",
+        "vehicleId",
+        "appointmentId",
+        "jobCardId",
+        "followUpDue"
+      ],
+      "defaultSort": {
+        "column": "startedAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-CRM",
+      "tests": [
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-CANNEDJOBS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/canned-jobs",
@@ -4714,6 +5704,29 @@
       "audited": true,
       "capability": "CAP-WORKSHOP",
       "tests": []
+    },
+    {
+      "id": "API-GET-CREDIT-NOTES",
+      "method": "GET",
+      "path": "/api/v1/credit-notes",
+      "source": "server/src/routes/invoices.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-CREDIT-NOTES-ID",
@@ -6730,6 +7743,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -6788,6 +7802,7 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-ERRORS-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
@@ -8913,7 +9928,8 @@
       "audited": false,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
       ]
     },
     {
@@ -8956,7 +9972,8 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": [
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
       ]
     },
     {
@@ -9620,6 +10637,7 @@
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -9655,6 +10673,7 @@
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-MONEY-TEST-TS",
         "TS-SERVER-TESTS-HISTORY-READ-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
@@ -12277,10 +13296,12 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
@@ -12318,10 +13339,12 @@
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COA-ORG-LEVEL-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS",
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
+        "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-POSTING-TEST-TS",
         "TS-SERVER-TESTS-LINE-QUANTITY-TEST-TS",
@@ -12410,11 +13433,13 @@
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
       "idempotent": false,
-      "audited": true,
+      "audited": false,
       "transactional": false,
       "validates": false,
       "capability": "CAP-BILLING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-INVOICES-ID-CREDIT-NOTES",
@@ -12435,7 +13460,9 @@
       "transactional": false,
       "validates": true,
       "capability": "CAP-BILLING",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-INVOICES-ID-HISTORY",
@@ -12702,6 +13729,7 @@
         "TS-APP-E2E-OFFLINE-SPEC-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -12753,6 +13781,7 @@
         "TS-APP-E2E-OFFLINE-SPEC-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -14394,6 +15423,117 @@
       "tests": []
     },
     {
+      "id": "API-GET-ORG-SETTINGS",
+      "method": "GET",
+      "path": "/api/v1/org-settings",
+      "source": "server/src/routes/org-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-DELETE-ORG-SETTINGS-BRANCHES-BRANCHID",
+      "method": "DELETE",
+      "path": "/api/v1/org-settings/branches/:branchId",
+      "source": "server/src/routes/org-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-PATCH-ORG-SETTINGS-BRANCHES-BRANCHID",
+      "method": "PATCH",
+      "path": "/api/v1/org-settings/branches/:branchId",
+      "source": "server/src/routes/org-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-GET-ORG-SETTINGS-EFFECTIVE",
+      "method": "GET",
+      "path": "/api/v1/org-settings/effective",
+      "source": "server/src/routes/org-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-ORG-SETTINGS-ORG",
+      "method": "PATCH",
+      "path": "/api/v1/org-settings/org",
+      "source": "server/src/routes/org-settings.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ORG-SETTINGS-TEST-TS"
+      ]
+    },
+    {
       "id": "API-GET-ORGANIZATION",
       "method": "GET",
       "path": "/api/v1/organization",
@@ -14414,6 +15554,7 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS",
         "TS-SERVER-TESTS-SECURITY-HARDENING-TEST-TS"
       ]
     },
@@ -16777,6 +17918,841 @@
       "tests": []
     },
     {
+      "id": "API-PERFORMANCEREVIEWS-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/performance-reviews",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "List the collection with search, sort, filter and pagination — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/performance-reviews",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Create one row — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/performance-reviews/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Soft-delete one row — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-GETID",
+      "method": "GET",
+      "path": "/api/v1/performance-reviews/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Read one row by ULID or business code — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/performance-reviews/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Update one row (optimistic concurrency on version) — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-POST-PERFORMANCE-REVIEWS-ID-ACKNOWLEDGE",
+      "method": "POST",
+      "path": "/api/v1/performance-reviews/:id/acknowledge",
+      "source": "server/src/routes/performance-reviews.ts",
+      "kind": "EXPLICIT",
+      "domain": "performance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-GET-PERFORMANCE-REVIEWS-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/performance-reviews/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "performance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "performance",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-POST-PERFORMANCE-REVIEWS-ID-SUBMIT",
+      "method": "POST",
+      "path": "/api/v1/performance-reviews/:id/submit",
+      "source": "server/src/routes/performance-reviews.ts",
+      "kind": "EXPLICIT",
+      "domain": "performance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "performance",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/performance-reviews/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Soft-delete many rows — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/performance-reviews/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Apply one patch to many rows — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCEREVIEWS-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/performance-reviews/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "performance",
+      "purpose": "Export the filtered collection as a file — performance_review.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "performance",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_review",
+      "table": "performanceReviews",
+      "search": [
+        "employeeName",
+        "reviewerName"
+      ],
+      "sortable": [
+        "periodEnd",
+        "employeeName",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "status",
+        "employeeId",
+        "reviewerId"
+      ],
+      "defaultSort": {
+        "column": "periodEnd",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-GET-PERFORMANCE-REVIEWS-MINE",
+      "method": "GET",
+      "path": "/api/v1/performance-reviews/mine",
+      "source": "server/src/routes/performance-reviews.ts",
+      "kind": "EXPLICIT",
+      "domain": "performance",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/performance/criteria",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "List the collection with search, sort, filter and pagination — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/performance/criteria",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Create one row — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-PERFORMANCE-REVIEWS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/performance/criteria/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Soft-delete one row — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-GETID",
+      "method": "GET",
+      "path": "/api/v1/performance/criteria/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Read one row by ULID or business code — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/performance/criteria/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Update one row (optimistic concurrency on version) — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-GET-PERFORMANCE-CRITERIA-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/performance/criteria/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "hr",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "hr",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/performance/criteria/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Soft-delete many rows — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/performance/criteria/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Apply one patch to many rows — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-PERFORMANCECRITERIA-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/performance/criteria/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "hr",
+      "purpose": "Export the filtered collection as a file — performance_criterion.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "hr",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "performance_criterion",
+      "table": "performanceCriteria",
+      "search": [
+        "code",
+        "label",
+        "labelAr"
+      ],
+      "sortable": [
+        "sort",
+        "code",
+        "createdAt"
+      ],
+      "filterable": [
+        "active"
+      ],
+      "defaultSort": {
+        "column": "sort",
+        "dir": "asc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-GET-PLATFORM-AUDIT",
+      "method": "GET",
+      "path": "/api/v1/platform/audit",
+      "source": "server/src/routes/platform.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PLATFORM-ORGANIZATIONS",
+      "method": "GET",
+      "path": "/api/v1/platform/organizations",
+      "source": "server/src/routes/platform.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
+        "TS-APP-TESTS-COMPONENT-SUPER-ADMIN-TEST-TSX",
+        "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-PLATFORM-ORGANIZATIONS-ID",
+      "method": "GET",
+      "path": "/api/v1/platform/organizations/:id",
+      "source": "server/src/routes/platform.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-POST-PLATFORM-ORGANIZATIONS-ID-ACTIVATE",
+      "method": "POST",
+      "path": "/api/v1/platform/organizations/:id/activate",
+      "source": "server/src/routes/platform.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
+      "id": "API-POST-PLATFORM-ORGANIZATIONS-ID-SUSPEND",
+      "method": "POST",
+      "path": "/api/v1/platform/organizations/:id/suspend",
+      "source": "server/src/routes/platform.ts",
+      "kind": "EXPLICIT",
+      "domain": "platform",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": null,
+      "permissionAction": null,
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PLATFORM",
+      "tests": []
+    },
+    {
       "id": "API-PURCHASEORDERS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/procurement/purchase-orders",
@@ -16817,7 +18793,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
     {
@@ -16841,7 +18818,8 @@
       "capability": "CAP-PROCUREMENT",
       "tests": [
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
-        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-MONEY-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS"
       ]
     },
     {
@@ -17353,7 +19331,9 @@
       "audited": false,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },
     {
@@ -17394,7 +19374,9 @@
       "audited": true,
       "capability": "CAP-PROCUREMENT",
       "tests": [
-        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS"
+        "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
+        "TS-SERVER-TESTS-SUPPLIER-BILLS-TEST-TS",
+        "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },
     {
@@ -18438,6 +20420,351 @@
       "tests": []
     },
     {
+      "id": "API-STAFFSCHEDULES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/staff-schedules",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "List the collection with search, sort, filter and pagination — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-STAFFSCHEDULES-POST-LIST",
+      "method": "POST",
+      "path": "/api/v1/staff-schedules",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Create one row — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "c",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-STAFFSCHEDULES-DELETEID",
+      "method": "DELETE",
+      "path": "/api/v1/staff-schedules/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Soft-delete one row — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-STAFFSCHEDULES-GETID",
+      "method": "GET",
+      "path": "/api/v1/staff-schedules/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Read one row by ULID or business code — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-STAFFSCHEDULES-PATCHID",
+      "method": "PATCH",
+      "path": "/api/v1/staff-schedules/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Update one row (optimistic concurrency on version) — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-GET-STAFF-SCHEDULES-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/staff-schedules/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "technicians",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "technicians",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-STAFFSCHEDULES-POSTBULK-DELETE",
+      "method": "POST",
+      "path": "/api/v1/staff-schedules/bulk-delete",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Soft-delete many rows — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "d",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-STAFFSCHEDULES-POSTBULK-UPDATE",
+      "method": "POST",
+      "path": "/api/v1/staff-schedules/bulk-update",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Apply one patch to many rows — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "e",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-STAFFSCHEDULES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/staff-schedules/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "technicians",
+      "purpose": "Export the filtered collection as a file — staff_schedule.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "technicians",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "staff_schedule",
+      "table": "staffSchedules",
+      "search": [
+        "employeeName",
+        "roleLabel",
+        "bay"
+      ],
+      "sortable": [
+        "workDate",
+        "startMinute",
+        "employeeName",
+        "createdAt"
+      ],
+      "filterable": [
+        "workDate",
+        "employeeId",
+        "published"
+      ],
+      "defaultSort": {
+        "column": "workDate",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
       "id": "API-GET-SUBSCRIPTION",
       "method": "GET",
       "path": "/api/v1/subscription",
@@ -18643,6 +20970,52 @@
       ]
     },
     {
+      "id": "API-GET-TECHNICIAN-PROFILE-ME",
+      "method": "GET",
+      "path": "/api/v1/technician-profile/me",
+      "source": "server/src/routes/technician-profile.ts",
+      "kind": "EXPLICIT",
+      "domain": "portaltech",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portaltech",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PORTALS",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PATCH-TECHNICIAN-PROFILE-ME",
+      "method": "PATCH",
+      "path": "/api/v1/technician-profile/me",
+      "source": "server/src/routes/technician-profile.ts",
+      "kind": "EXPLICIT",
+      "domain": "portaltech",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "portaltech",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": true,
+      "capability": "CAP-PORTALS",
+      "tests": [
+        "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS"
+      ]
+    },
+    {
       "id": "API-TECHNICIANS-GET-LIST",
       "method": "GET",
       "path": "/api/v1/technicians",
@@ -18772,6 +21145,377 @@
       "audited": true,
       "capability": "CAP-HR",
       "tests": []
+    },
+    {
+      "id": "API-POST-TIME-CLOCK-BREAK-END",
+      "method": "POST",
+      "path": "/api/v1/time-clock/break/end",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-TIME-CLOCK-BREAK-START",
+      "method": "POST",
+      "path": "/api/v1/time-clock/break/start",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-TIME-CLOCK-CLOCK-IN",
+      "method": "POST",
+      "path": "/api/v1/time-clock/clock-in",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-TIME-CLOCK-CLOCK-OUT",
+      "method": "POST",
+      "path": "/api/v1/time-clock/clock-out",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-TIME-CLOCK-CURRENT",
+      "method": "GET",
+      "path": "/api/v1/time-clock/current",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-TIMECLOCKENTRIES-GET-LIST",
+      "method": "GET",
+      "path": "/api/v1/time-clock/entries",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "timeclock",
+      "purpose": "List the collection with search, sort, filter and pagination — time_clock_entry.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "timeclock",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "time_clock_entry",
+      "table": "timeClockEntries",
+      "search": [
+        "technicianName",
+        "note"
+      ],
+      "sortable": [
+        "clockInAt",
+        "workDate",
+        "workedMinutes",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "technicianId",
+        "status",
+        "workDate"
+      ],
+      "defaultSort": {
+        "column": "clockInAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-TIMECLOCKENTRIES-GETID",
+      "method": "GET",
+      "path": "/api/v1/time-clock/entries/:id",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "timeclock",
+      "purpose": "Read one row by ULID or business code — time_clock_entry.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "timeclock",
+      "permissionAction": "v",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "time_clock_entry",
+      "table": "timeClockEntries",
+      "search": [
+        "technicianName",
+        "note"
+      ],
+      "sortable": [
+        "clockInAt",
+        "workDate",
+        "workedMinutes",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "technicianId",
+        "status",
+        "workDate"
+      ],
+      "defaultSort": {
+        "column": "clockInAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-POST-TIME-CLOCK-ENTRIES-ID-CORRECT",
+      "method": "POST",
+      "path": "/api/v1/time-clock/entries/:id/correct",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-GET-TIME-CLOCK-ENTRIES-ID-HISTORY",
+      "method": "GET",
+      "path": "/api/v1/time-clock/entries/:id/history",
+      "source": "server/src/routes/history.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-POST-TIME-CLOCK-ENTRIES-ID-VOID",
+      "method": "POST",
+      "path": "/api/v1/time-clock/entries/:id/void",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": []
+    },
+    {
+      "id": "API-TIMECLOCKENTRIES-GETEXPORT",
+      "method": "GET",
+      "path": "/api/v1/time-clock/entries/export",
+      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
+      "kind": "GENERATED",
+      "domain": "timeclock",
+      "purpose": "Export the filtered collection as a file — time_clock_entry.",
+      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "permissionModule": "timeclock",
+      "permissionAction": "x",
+      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "entity": "time_clock_entry",
+      "table": "timeClockEntries",
+      "search": [
+        "technicianName",
+        "note"
+      ],
+      "sortable": [
+        "clockInAt",
+        "workDate",
+        "workedMinutes",
+        "status",
+        "createdAt"
+      ],
+      "filterable": [
+        "technicianId",
+        "status",
+        "workDate"
+      ],
+      "defaultSort": {
+        "column": "clockInAt",
+        "dir": "desc"
+      },
+      "idempotent": false,
+      "audited": true,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-TIME-CLOCK-POLICY",
+      "method": "GET",
+      "path": "/api/v1/time-clock/policy",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-TIME-CLOCK-POLICY",
+      "method": "PUT",
+      "path": "/api/v1/time-clock/policy",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "settings",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "settings",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-TIME-CLOCK-SUMMARY",
+      "method": "GET",
+      "path": "/api/v1/time-clock/summary",
+      "source": "server/src/routes/time-clock.ts",
+      "kind": "EXPLICIT",
+      "domain": "timeclock",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "timeclock",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-HR",
+      "tests": [
+        "TS-SERVER-TESTS-TIME-CLOCK-TEST-TS"
+      ]
     },
     {
       "id": "API-TIMESHEETS-GET-LIST",
@@ -19841,6 +22585,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -19891,6 +22636,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",

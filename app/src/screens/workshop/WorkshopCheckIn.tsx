@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Panel, FieldGrid, ReadField } from '@/components/ui/FieldGrid'
 import { Textarea } from '@/components/ui/Textarea'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -107,6 +107,16 @@ export function WorkshopCheckIn() {
               />
               <ReadField label={t('Total Visits')} value={customer?.vehicles ?? '—'} />
             </FieldGrid>
+            {/* The job names its customer rather than linking one, so a name
+              * with no exact match on file is a real case — said here rather
+              * than left as a row of dashes (BLK-013 pack U). */}
+            {job && !customer ? (
+              <EmptyState
+                icon="UserSearch"
+                title={t('No customer record matches this job')}
+                description={t('No customer on file has exactly this name, so no contact details are shown.')}
+              />
+            ) : null}
           </Panel>
 
           <Panel icon="Car" title={t('Vehicle Information')}>
@@ -120,6 +130,13 @@ export function WorkshopCheckIn() {
                 code
               />
             </FieldGrid>
+            {job && !vehicle ? (
+              <EmptyState
+                icon="Car"
+                title={t('No vehicle record matches this job')}
+                description={t("No vehicle on file matches this job's make, model and owner, so no plate or VIN is shown.")}
+              />
+            ) : null}
           </Panel>
         </div>
 
