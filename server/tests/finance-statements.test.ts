@@ -92,6 +92,9 @@ async function expectTiesToTrialBalance(token: string) {
   expect(body.classes.Equity.closingHalalas).toBe(tb.balanceSheet.equityHalalas)
   expect(body.classes.Revenue.closingHalalas).toBe(tb.profitAndLoss.revenueHalalas)
   expect(body.classes.Expense.closingHalalas).toBe(tb.profitAndLoss.expenseHalalas)
+  expect(body.carriedHalalas).toBe(
+    Object.values(body.classes as Record<string, { carriedHalalas: number }>).reduce((s, c) => s + c.carriedHalalas, 0),
+  )
   /* Assets − (liabilities + equity + unclosed earnings) is the trial balance's
    * debit − credit, by definition. The seeded ledger's imbalance shows here,
    * as the same number, rather than being forced to zero. */
@@ -268,6 +271,10 @@ describe('GET /accounting/reports/account-activity', () => {
     const equity = (body.accounts as LedgerRow[]).find((a) => a.code === '3000')!
     expect(body.lines[0].balanceHalalas).toBe(equity.openingHalalas + 5000_00)
     expect(body.lines[0].balanceHalalas).toBe(equity.closingHalalas)
+    /* The class totals are the server's, and equal the statements' Equity class. */
+    const { body: st } = await get('/accounting/reports/statements?year=2019', token)
+    expect(body.totals.closingHalalas).toBe(st.classes.Equity.closingHalalas)
+    expect(body.totals.creditHalalas).toBe(5000_00)
   })
 
   it('refuses a class the chart does not record', async () => {
