@@ -252,6 +252,13 @@ export const SCREEN_ENTRIES = composeScreens({
     'Towing-Assistance',
     'Loaner-Vehicles',
     'Towing-Services',
+    // ── BLK-013 wave 2 · pack AD ──
+    'VIN-Decoder',
+    'Vehicle-Health-Monitoring',
+    'Diagnostics-OBD-Hub',
+    'Video-Estimates',
+    'Routing-Optimizer',
+    'OEM-Software-Subscriptions',
   ]),
   crm: lazyBarrel(() => import('@/screens/domains/crm'), [
     'CustomerDetail',

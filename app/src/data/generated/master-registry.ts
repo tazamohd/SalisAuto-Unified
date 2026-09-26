@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-25'
+export const REGISTRY_GENERATED_AT = '2026-09-26'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -5018,16 +5018,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/routing-optimizer",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5125,16 +5122,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/vehicle-health-monitoring",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "vehicles",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5188,16 +5182,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/vin-decoder",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "vehicles",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5273,16 +5264,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/towing-assistance",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5295,16 +5283,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/towing-services",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5377,16 +5362,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/diagnostics-obd-hub",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "jobcards",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5443,16 +5425,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/oem-software-subscriptions",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "settings",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -5572,16 +5551,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/video-estimates",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "estimates",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

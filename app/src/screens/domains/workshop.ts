@@ -30,6 +30,13 @@ import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
 import { TowingServices } from '../fleet/TowingServices'
+// ── BLK-013 wave 2 · pack AD ──
+import { VinDecoder } from '../workshop/VinDecoder'
+import { VehicleHealthMonitoring } from '../workshop/VehicleHealthMonitoring'
+import { DiagnosticsObdHub } from '../workshop/DiagnosticsObdHub'
+import { VideoEstimates } from '../workshop/VideoEstimates'
+import { RoutingOptimizer } from '../workshop/RoutingOptimizer'
+import { OemSoftwareSubscriptions } from '../admin/OemSoftwareSubscriptions'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -54,4 +61,13 @@ export const SCREENS: DomainScreens = {
   // real implementations, alongside the Fleet-Tracking / Towing-Assistance family.
   'Loaner-Vehicles': LoanerVehicles,
   'Towing-Services': TowingServices,
+  // ── BLK-013 wave 2 · pack AD ──
+  // Feature-map screens graduated from the generic kit (their FeatureDefs are
+  // removed from screens/feature/definitions.ts) onto real collections.
+  'VIN-Decoder': VinDecoder,
+  'Vehicle-Health-Monitoring': VehicleHealthMonitoring,
+  'Diagnostics-OBD-Hub': DiagnosticsObdHub,
+  'Video-Estimates': VideoEstimates,
+  'Routing-Optimizer': RoutingOptimizer,
+  'OEM-Software-Subscriptions': OemSoftwareSubscriptions,
 }
