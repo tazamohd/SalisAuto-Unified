@@ -32,6 +32,7 @@ import { registerBiReportRoutes } from './routes/bi-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
 import { registerSubscriptionRoutes } from './routes/subscription'
+import { registerPortalRoutes } from './routes/portal'
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerFleetRoutes } from './routes/fleets'
@@ -408,6 +409,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerSubscriptionRoutes(api, { db: deps.db })
       registerOrgSettingsRoutes(api, { db: deps.db })
+      registerPortalRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerWorkshopRoutes(api, { db: deps.db })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })

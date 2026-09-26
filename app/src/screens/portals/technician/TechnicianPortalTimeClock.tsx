@@ -1,39 +1,56 @@
-import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
+import type { ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { portalApi, type TechnicianTimesheets } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
+import { ClockPanel } from './tech-portal-views'
 
-/* This screen was MOCK_ONLY (BLK-004): every KPI (6h 30m today, 33.5h this
- * week, 1.5h overtime) and every punch row were hardcoded fixture data, and
- * `clockedIn` was a hardcoded `useState(true)` rather than a real status.
+/* Technician Portal — Time Clock (BLK-013 wave 2, pack AE).
  *
- * There is no time-clock collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json — `TechnicianMobile.tsx`
- * already shows this honestly as a "Not connected" tile rather than
- * inventing hours. This is the same honest GAP state, following
- * CallCenterLogs.tsx's pattern. */
+ * This stayed a gap on purpose: wiring it through the `timesheets` collection
+ * would have meant granting technicians `hr`, and with it payroll, leave and
+ * every other employee's time (the Productivity-Tracker note in
+ * app/src/data/generated/rbac.ts). It now reads and writes through the
+ * technician's own endpoints — `GET /portal/technician/timesheets`,
+ * `POST /portal/technician/clock-in`, `POST /portal/technician/clock-out` —
+ * where `r_own` on `employees`/`timesheets` lets the database return and
+ * accept only this technician's own rows. Clocking out submits the shift;
+ * approving it stays with HR.
+ *
+ * The instant is stamped by the server; the work date and `HH:MM` it shows
+ * are that instant in the workshop's configured time zone (D-051), and the
+ * clock refuses to punch until it is set. Overtime needs a configured standard
+ * day (D-052). Billable time is not shown: no time entry references a job. */
 export function TechnicianPortalTimeClock() {
   const { t } = usePreferences()
+  const client = useQueryClient()
+  const sheets = useQuery<TechnicianTimesheets>({
+    queryKey: ['portal', 'technician', 'timesheets'],
+    queryFn: () => portalApi!.technicianTimesheets(),
+    enabled: portalApi !== null,
+  })
+  const refresh = () => void client.invalidateQueries({ queryKey: ['portal', 'technician', 'timesheets'] })
+  const clockIn = useMutation({ mutationFn: () => portalApi!.clockIn(), onSuccess: refresh })
+  const clockOut = useMutation({ mutationFn: () => portalApi!.clockOut(), onSuccess: refresh })
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')} />
+  const frame = (body: ReactNode) => (
+    <PortalPage icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')}>
+      {body}
+    </PortalPage>
+  )
 
-      <Card className="p-4">
-        <EmptyState
-          icon="Clock"
-          title={t('Time Clock has no data source yet')}
-          description={t(
-            'Clock-in/out punches, break time and overtime are not recorded by any system this API exposes. Nothing is shown here rather than invented hours.',
-          )}
-        />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">timeClock</span>
-        </p>
-      </Card>
-    </div>
+  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/timesheets" />)
+  if (sheets.isError) return frame(<PortalLoadError error={sheets.error} onRetry={() => void sheets.refetch()} />)
+  if (sheets.isLoading || !sheets.data) return frame(<Loading />)
+
+  return frame(
+    <ClockPanel
+      data={sheets.data}
+      onClockIn={() => clockIn.mutate()}
+      onClockOut={() => clockOut.mutate()}
+      pending={clockIn.isPending || clockOut.isPending}
+      error={clockIn.error ?? clockOut.error}
+    />,
   )
 }

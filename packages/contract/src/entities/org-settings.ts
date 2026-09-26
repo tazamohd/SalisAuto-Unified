@@ -109,6 +109,44 @@ export const ORG_SETTINGS = {
     decision: 'D-030',
     description: 'Days between an automatic reorder and the date the goods are needed by.',
   },
+  /* BLK-013 wave 2 — pack AE (portals). */
+  /** How long after a vehicle's last recorded service the next one is due.
+   *  The customer portal's service reminders are derived from it and from
+   *  `vehicles.last_service_at`; unset, the reminders list upcoming
+   *  appointments only and say that service-due dates are not configured.
+   *  In the `portal.` namespace because customers read it (0032 lets portal
+   *  principals read `portal.*` keys and nothing else). */
+  'portal.serviceIntervalDays': {
+    schema: z.number().int().min(1).max(1095),
+    module: 'settings',
+    decision: 'D-050',
+    description: 'Days after a vehicle’s last recorded service at which the next service is due.',
+  },
+  /** The time zone the workshop keeps time in. A clock-in is stamped as an
+   *  instant; which *work date* it falls on and the `HH:MM` it shows are
+   *  that instant in this zone. Unset, the technician time clock refuses to
+   *  punch rather than guess a zone. */
+  'hr.timeZone': {
+    schema: z.string().min(1).max(64).refine((zone) => {
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: zone })
+        return true
+      } catch {
+        return false
+      }
+    }, 'an IANA time zone such as Asia/Riyadh'),
+    module: 'hr',
+    decision: 'D-051',
+    description: 'The IANA time zone work dates and clock times are recorded in.',
+  },
+  /** A standard working day, in minutes. Overtime on the technician time
+   *  clock is recorded minutes beyond it; unset, no overtime figure is shown. */
+  'hr.standardDailyMinutes': {
+    schema: z.number().int().min(1).max(24 * 60),
+    module: 'hr',
+    decision: 'D-052',
+    description: 'Minutes in a standard working day; time recorded beyond it counts as overtime.',
+  },
 } as const satisfies Record<string, OrgSettingDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */
