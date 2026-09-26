@@ -299,6 +299,37 @@ function SettingCard({ row, copy }: { row: OrgSettingEditorRow; copy?: { title: 
   )
 }
 
+/** The organization settings one module governs, rendered where that module's
+ *  own people work — Financial Settings mounts it for `accounting`, because the
+ *  accountant holds `accounting:e` (the grant the fiscal-year key D-001 needs)
+ *  but not `settings`, so Advanced Settings is a screen they cannot open.
+ *  Same query, cards and editor as Advanced Settings; the server already
+ *  lists only keys the caller may view and refuses edits without the module's
+ *  `e`. Renders nothing without the live API or when no key is visible, so a
+ *  role with no view on the module sees the rest of the host screen unchanged. */
+export function ModuleSettingsSection({ modules, title }: { modules: readonly string[]; title: string }) {
+  const { t } = usePreferences()
+  const copy = useSettingCopy()
+  const query = useQuery({
+    queryKey: ['org-settings', 'editor'],
+    queryFn: () => orgSettingsEditor!.list(),
+    enabled: orgSettingsEditor !== null,
+  })
+  if (orgSettingsEditor === null || query.isLoading || query.error) return null
+  const rows = (query.data?.rows ?? []).filter((row) => modules.includes(row.module))
+  if (rows.length === 0) return null
+  return (
+    <section className="flex flex-col gap-3" aria-label={t(title)}>
+      <h2 className="m-0 text-sm font-semibold text-heading">{t(title)}</h2>
+      <div className="grid gap-3 lg:grid-cols-2">
+        {rows.map((row) => (
+          <SettingCard key={row.key} row={row} copy={copy[row.key]} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function AdvancedSettings() {
   const isMobile = useIsMobile()
   const { t } = usePreferences()
