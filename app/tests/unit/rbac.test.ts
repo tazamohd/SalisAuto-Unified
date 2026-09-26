@@ -877,3 +877,41 @@ describe('navFor unknown and edge roles', () => {
     }
   })
 })
+
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+describe('canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)', () => {
+  it('gates Accounts Payable on accounting, and on nothing wider', () => {
+    /* The screen reads `supplierBills` and GET /accounting/payables/summary,
+     * both `accounting:v` server-side. A role that could open it without the
+     * grant would see only 403s; a role granted here that the server refuses
+     * would be the mapping lying. Technician, advisor and parts are the
+     * workshop roles that must not reach supplier payables. */
+    expect(SCREEN_MODULE['Accounts-Payable']).toBe('accounting')
+    for (const role of ROLES) {
+      expect(canScreen('Accounts-Payable', role.id), role.id).toBe(
+        can('accounting', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+      )
+    }
+    for (const denied of ['technician', 'advisor', 'parts', 'customer'] as const) {
+      expect(canScreen('Accounts-Payable', denied), denied).toBe(false)
+    }
+    expect(canScreen('Accounts-Payable', 'accountant')).toBe(true)
+    expect(canScreen('Accounts-Payable', 'owner')).toBe(true)
+  })
+
+  it('gates Refund Management on invoices, and keeps the customer in its portal', () => {
+    /* GET /credit-notes is `invoices:v`. The customer holds that grant but is
+     * self-scoped: canScreen confines it to its portal, and the server's r_self
+     * deny would hand it an empty list in any case. */
+    expect(SCREEN_MODULE['Refund-Management']).toBe('invoices')
+    for (const role of ROLES) {
+      expect(canScreen('Refund-Management', role.id), role.id).toBe(
+        can('invoices', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+      )
+    }
+    expect(canScreen('Refund-Management', 'customer')).toBe(false)
+    expect(canScreen('Refund-Management', 'technician')).toBe(false)
+    expect(canScreen('Refund-Management', 'accountant')).toBe(true)
+  })
+})
+/* ── end pack S ── */

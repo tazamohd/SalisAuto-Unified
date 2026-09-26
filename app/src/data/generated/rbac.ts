@@ -691,6 +691,29 @@ export const RBAC_UNGATED: readonly string[] = [
   "TermsConditions"
 ]
 
+// ── BLK-013 pack S: accounts payable & refunds ──
+// "Accounts-Payable": "accounting" and "Refund-Management": "invoices" — the last
+// two entries of SCREEN_MODULE below — are hand-applied like the exception
+// entries named in this file's header (precedent: Support Chat Dashboard).
+// Both narrow access and widen nothing: no cell in PERMS moves.
+//
+// Accounts Payable reads `supplierBills` and GET /accounting/payables/summary,
+// both gated server-side on `accounting:v`, and every action in it is an
+// `accounting` grant (c record, e pay / void a draft, a post / void a posted
+// bill). Gating the screen on the same module means the roles without it —
+// advisor, technician, qc, parts, hr, frontdesk, callcenter, procurement,
+// supplier, customer — cannot open a screen whose only reads answer 403; it
+// carried no module until now, so every role reached it.
+//
+// Refund Management reads GET /credit-notes, gated on `invoices:v`, so the
+// screen is gated on `invoices`. That module already reaches advisor and
+// frontdesk (`vc`) and callcenter (`v`): they may see the list, exactly as
+// they may already read the invoices it credits; issuing (`invoices:e`) and
+// paying a refund (`payments:c` + `invoices:e`) stay refused by the server
+// and disabled by each row's server-reported standing. `customer` holds
+// `invoices:v` but is self-scoped, so canScreen confines it to its portal —
+// and the server's r_self deny would give it an empty list regardless.
+// ── end pack S ──
 export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianPortal": "portaltech",
   "TechnicianPortal.JobDetail": "portaltech",
@@ -838,7 +861,9 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-My-Jobs": "jobcards",
   "Workshop-Calendar": "jobcards",
   "Email-Marketing-Campaigns": "crm",
-  "Customers-List": "customers"
+  "Customers-List": "customers",
+  "Accounts-Payable": "accounting",
+  "Refund-Management": "invoices"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
