@@ -17,9 +17,9 @@ import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote }
  *  **restore-drill results** §4 requires ("A drill with no recorded result did
  *  not happen"), read from `GET /backup/drills` and recorded through
  *  `POST /backup/drills`. With none on record it says so as the release blocker
- *  it is. Owner-only: the screen and both endpoints are gated on the
- *  `superadmin` module, which the matrix grants to the owner and the platform
- *  operator. Data export lives on the Data Import / Export screen, over the
+ *  it is. The tenant's own owner only: the screen and both endpoints require
+ *  the `owner` role on top of the `superadmin` module (`SCREEN_ROLES`), so the
+ *  platform operator and the test account are refused too. Data export lives on the Data Import / Export screen, over the
  *  real audited `GET /{collection}/export`. */
 export function Backup() {
   const { t } = usePreferences()

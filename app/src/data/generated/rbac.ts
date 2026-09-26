@@ -109,9 +109,12 @@
 // "Backup" moves from "settings" to "superadmin", and "Data-Backup":
 // "superadmin" is new — both screens now show only restore-drill results
 // (`GET /backup/drills`, gated on `superadmin:v`), which the matrix grants to
-// exactly owner, superadmin and test. A narrowing: a branch manager held
-// `settings:ve` and could open Backup, but disaster-recovery evidence is the
-// owner's, and no cell of PERMS moves to say so.
+// owner, superadmin and test. `SCREEN_ROLES` in `src/data/rbac.ts` narrows
+// both screens further, to `owner` alone: drill results are the tenant's own
+// owner's, and the platform operator (whose scope spans every tenant) and the
+// all-access test account are refused, by the route's owner check and, for
+// the platform scope, by `r_not_platform` in `drizzle/0032`. A branch manager
+// held `settings:ve` and could open Backup; no cell of PERMS moves to say so.
 // "Data-Import-Export": "admin" — bulk import is an administrative act. The
 // server needs the entity module's `c` for a dry run and `admin:c` as well for
 // a real run, so the roles holding `admin` (owner/superadmin `vcedax`,

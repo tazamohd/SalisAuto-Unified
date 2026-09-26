@@ -236,6 +236,15 @@ CREATE POLICY r_self ON "backup_drill_results" AS RESTRICTIVE FOR ALL
   USING (app_scope() <> 'self')
   WITH CHECK (app_scope() <> 'self');
 --> statement-breakpoint
+-- Drill results are the tenant's own owner's, and nobody else's. The route
+-- refuses every role but `owner`; this is the database half of that rule for
+-- the one role the route alone would otherwise leave cross-tenant: the
+-- platform operator (`superadmin`, the only `platform`-scoped role), whom
+-- `p_tenant` lets through to every org. Denied outright, reads and writes.
+CREATE POLICY r_not_platform ON "backup_drill_results" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'platform')
+  WITH CHECK (app_scope() <> 'platform');
+--> statement-breakpoint
 CREATE OR REPLACE FUNCTION backup_drill_results_is_immutable() RETURNS trigger
   LANGUAGE plpgsql AS
 $$

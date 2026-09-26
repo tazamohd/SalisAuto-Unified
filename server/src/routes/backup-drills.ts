@@ -15,12 +15,19 @@
  *  `pass` outcome — the §5 open item ("Restore drill result: Not recorded —
  *  release blocker") computed from the table rather than restated.
  *
- *  **Who.** Gated on the `superadmin` module, which the matrix grants to
- *  exactly `owner` and `superadmin` (plus the all-access `test` account) — the
- *  owner of the business and the platform operator who runs the restore.
- *  Nobody else: a branch manager holds `settings:ve` and could open the old
- *  Backup screen, but disaster-recovery evidence is the owner's, and no cell of
- *  the matrix moves to express that.
+ *  **Who.** The tenant's own owner, and nobody else. The route requires the
+ *  `owner` role on top of `superadmin:v`/`c` (the module the screen is gated
+ *  on), which leaves out:
+ *    - the platform operator (`superadmin`), whose `platform` scope would
+ *      otherwise read every tenant's drills; `r_not_platform` in
+ *      `drizzle/0032` refuses that scope at the database as well, so the rule
+ *      does not rest on this check alone;
+ *    - the all-access `test` account, which holds every module but is not
+ *      the business's owner;
+ *    - a branch manager, who held `settings:ve` and could open the old Backup
+ *      screen — disaster-recovery evidence is the owner's.
+ *  No cell of the permission matrix moves to express this: the role check is
+ *  narrower than any module grant could be.
  */
 import { desc } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
@@ -29,12 +36,20 @@ import { backupDrillCreate, type BackupDrillView } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { backupDrillResults } from '../db/schema'
-import { withTenant } from '../db/tenant'
-import { badRequest, notFound } from '../http/errors'
+import { withTenant, type Principal } from '../db/tenant'
+import { badRequest, forbidden, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 
 const MODULE = 'superadmin'
+
+/** Drill results are the owner's: see the header. Checked after the module so
+ *  a role with no grant at all is refused by the same path as everywhere else. */
+function requireOwner(principal: Principal): void {
+  if (principal.role !== 'owner') {
+    throw forbidden("Restore-drill results are the business owner's to read and record.")
+  }
+}
 
 export interface BackupDrillDeps {
   db: Database
@@ -62,6 +77,7 @@ export function registerBackupDrillRoutes(app: FastifyInstance, deps: BackupDril
   app.get('/backup/drills', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'v')
+    requireOwner(principal)
     return withTenant(deps.db, principal, async (tx) => {
       const rows = await tx
         .select()
@@ -86,6 +102,7 @@ export function registerBackupDrillRoutes(app: FastifyInstance, deps: BackupDril
   app.post('/backup/drills', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, MODULE, 'c')
+    requireOwner(principal)
     const parsed = backupDrillCreate.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]

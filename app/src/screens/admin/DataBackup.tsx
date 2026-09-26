@@ -15,7 +15,8 @@ import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote }
  *  shown. What is shown is what `docs/BACKUP_RESTORE.md` §4 makes the
  *  deliverable: recorded restore drills (`GET /backup/drills`), with the release
  *  blocker named when none has passed, and a form to record one
- *  (`POST /backup/drills`). Owner-only, gated on the `superadmin` module. */
+ *  (`POST /backup/drills`). The tenant's own owner only (`SCREEN_ROLES`; the server
+ *  refuses every other role, the platform operator included). */
 export function DataBackup() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()

@@ -230,6 +230,7 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `backup_drill_results` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `backup_drill_results` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `backup_drill_results` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_not_platform` | `backup_drill_results` | RESTRICTIVE | ALL | `app_scope() <> 'platform'` |
 | `r_self` | `parts` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_visible AND deleted_at IS NULL)` |
 | `r_self` | `canned_jobs` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR (customer_visible AND active AND deleted_at IS NULL)` |
 | `p_tenant` | `document_templates` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
