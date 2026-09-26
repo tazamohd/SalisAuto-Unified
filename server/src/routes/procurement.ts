@@ -652,8 +652,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           ),
         )
       const complete = after.every((line) => line.receivedQty >= line.qty)
+      /* `receivedAt` (BLK-013 wave 2) is the moment the order finished
+       * arriving — derived from this transition, never posted — so the
+       * lead-time report can read order → receipt. Set once: a later approved
+       * over-receipt on a received order does not move it. */
       const updated = await updateRow(tx, purchaseOrders, order, {
         status: complete ? 'received' : 'receiving',
+        ...(complete && !order.receivedAt ? { receivedAt: sql`now()` } : {}),
         updatedBy: principal.userId,
       })
 
@@ -765,7 +770,7 @@ type RequisitionRow = typeof requisitions.$inferSelect
 type PurchaseOrderRow = typeof purchaseOrders.$inferSelect
 type SupplierRow = typeof suppliers.$inferSelect
 
-async function insertRequisitionLines(
+export async function insertRequisitionLines(
   tx: Tx,
   principal: { orgId: string; branchId: string | null; userId: string },
   requisitionId: string,
@@ -900,7 +905,7 @@ async function updateRow<T extends { id: string; version: number }>(
 
 /** The next `PREFIX-0001` within the tenant. Counted so two rows never collide
  *  on the unique `(org_id, code)` index. */
-async function nextCode(
+export async function nextCode(
   tx: Tx,
   table: typeof requisitions | typeof purchaseOrders,
   prefix: string,

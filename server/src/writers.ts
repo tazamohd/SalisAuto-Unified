@@ -75,6 +75,10 @@ import {
   partsNetworkQuotationUpdate,
   partsNetworkRequestCreate,
   partsNetworkRequestUpdate,
+  canTransitionReorderRule,
+  reorderRuleCreate,
+  reorderRuleUpdate,
+  type ReorderRuleStatus,
 } from '@salis/contract'
 import { checkBayFree, payrollLineNetHalalas } from '@salis/contract/rules'
 import {
@@ -85,7 +89,9 @@ import {
   partsNetworkOrders,
   partsNetworkQuotations,
   partsNetworkRequests,
+  parts,
   payrollRuns,
+  reorderRules,
   suppliers,
   trainingCourses,
   trainingEnrolments,
@@ -516,6 +522,67 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       const value = { ...input } as Record<string, unknown>
       if (!existing && !value.code) {
         value.code = await nextSupplierCode(ctx.tx)
+      }
+      return value
+    },
+  },
+
+  /* Auto-reorder rules (BLK-013 wave 2, pack AB). Three rules live here
+   * because each reads another row inside the request's transaction:
+   *
+   *   1. the part must be one of this tenant's live parts — RLS makes another
+   *      organization's part invisible, so a foreign id is a 404, never a 403;
+   *   2. a preferred supplier, when named, must likewise be this tenant's;
+   *   3. one live rule per part (also a partial unique index in 0031, so a
+   *      race cannot slip two past this check).
+   *
+   * The lifecycle is `REORDER_RULE_TRANSITIONS` (`active` ⇄ `paused`), enforced
+   * here; `pausedAt` is derived from the move and never accepted as input. The
+   * evaluation's own columns (`lastTriggeredAt`,
+   * `lastRequisitionId`) are absent from the contract, so no body can set them. */
+  reorderRules: {
+    create: reorderRuleCreate,
+    update: reorderRuleUpdate,
+    async toColumns(input, ctx, existing) {
+      const value = { ...input } as Record<string, unknown>
+
+      if (!existing) {
+        const partId = String(value.partId)
+        const [part] = await ctx.tx
+          .select({ id: parts.id })
+          .from(parts)
+          .where(and(eq(parts.id, partId), isNull(parts.deletedAt)))
+          .limit(1)
+        if (!part) throw notFound('Part')
+        const [duplicate] = await ctx.tx
+          .select({ id: reorderRules.id })
+          .from(reorderRules)
+          .where(and(eq(reorderRules.partId, partId), isNull(reorderRules.deletedAt)))
+          .limit(1)
+        if (duplicate) throw conflict('That part already has a reorder rule; edit it instead.')
+      }
+
+      if (typeof value.preferredSupplierId === 'string') {
+        const [supplier] = await ctx.tx
+          .select({ id: suppliers.id })
+          .from(suppliers)
+          .where(and(eq(suppliers.id, value.preferredSupplierId), isNull(suppliers.deletedAt)))
+          .limit(1)
+        if (!supplier) throw notFound('Supplier')
+      }
+
+      if ('status' in value && value.status !== undefined) {
+        const to = value.status as ReorderRuleStatus
+        const from = (existing?.status as ReorderRuleStatus | undefined) ?? 'active'
+        if (existing && !canTransitionReorderRule(from, to)) {
+          throw ruleViolated(`A ${from} reorder rule cannot move to ${to}.`, 'status')
+        }
+        if (to === 'paused') {
+          /* Pausing an already-paused rule keeps the date it was first paused. */
+          value.pausedAt = from === 'paused' && existing?.pausedAt ? existing.pausedAt : new Date()
+        } else {
+          value.pausedAt = null
+        }
       }
       return value
     },

@@ -82,6 +82,7 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   suppliers: '/procurement/suppliers',
   requisitions: '/procurement/requisitions',
   purchaseOrders: '/procurement/purchase-orders',
+  reorderRules: '/reorder-rules',
 
   // ─── Other ──────────────────────────────────────────────────────────────
   branches: '/branches',
