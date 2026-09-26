@@ -76,6 +76,20 @@
 // were hand-applied here. A future full regeneration will fold them in and
 // this note can go.
 //
+// Portals, BLK-013 wave 2 (pack AE) — the fourteen portal screens below
+// ("Client-Portal-Profile" … "Technician-App-Profile") are gated on the portal
+// module whose persona they serve (`portalcustomer`, `portaltech`,
+// `portalsupplier`). They read `server/src/routes/portal.ts`, which requires
+// that module *and* the persona's own scope, so gating the screens on it means
+// no role opens a screen whose reads would answer 403. A narrowing: they were
+// ungated. Two PERMS cells widen, and only on the portal modules — `technician`
+// on `portaltech` and `customer` on `portalcustomer` go from `vx` to `vcex` —
+// because the portals now write the caller's own rows (clock in/out, contact
+// preferences, a review, a message), each narrowed by `r_own` / `r_self` in
+// `drizzle/0032_portal_scopes.sql`. Still no `hr` for technicians: the time
+// clock reads and writes only the technician's own timesheet rows through
+// `r_own`, never payroll, leave or another employee.
+//
 // Also hand-applied: `e`/`d` added to every role already holding `v` on
 // "dashboard" below (BLK-004, Notification Center — packages/contract's
 // PERMS carries the matching change and server/tests/rbac-parity.test.ts
@@ -550,7 +564,7 @@ export const PERMS: PermissionMatrix = {
     "owner": "v",
     "manager": "v",
     "advisor": "v",
-    "technician": "vx",
+    "technician": "vcex",
     "qc": "vx",
     "parts": "",
     "accountant": "",
@@ -573,7 +587,7 @@ export const PERMS: PermissionMatrix = {
     "frontdesk": "v",
     "callcenter": "v",
     "procurement": "",
-    "customer": "vx",
+    "customer": "vcex",
     "superadmin": "v",
     "test": "vcedax"
   },
@@ -838,7 +852,21 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-My-Jobs": "jobcards",
   "Workshop-Calendar": "jobcards",
   "Email-Marketing-Campaigns": "crm",
-  "Customers-List": "customers"
+  "Customers-List": "customers",
+  "Client-Portal-Profile": "portalcustomer",
+  "Client-Portal-Reminders": "portalcustomer",
+  "Client-Portal-Review-Chat": "portalcustomer",
+  "Portal-Dashboard": "portalcustomer",
+  "Portal-Communications": "portalcustomer",
+  "Vendor-Supplier-Portal": "portalsupplier",
+  "Technician-Portal-Parts": "portaltech",
+  "Technician-Portal-Documentation": "portaltech",
+  "Technician-Portal-Profile": "portaltech",
+  "Technician-Portal-Software": "portaltech",
+  "Technician-Portal-Time-Clock": "portaltech",
+  "Technician-Portal-Attendance": "portaltech",
+  "Technician-App-Clock": "portaltech",
+  "Technician-App-Profile": "portaltech"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

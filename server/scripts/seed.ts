@@ -2009,6 +2009,32 @@ export async function seedAll(tx: Tx): Promise<void> {
       .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, demo.email)))
   }
 
+  /* The two portal links 0032 added (BLK-013 wave 2, pack AE), written after
+   * `seed()` for the same reason as the customer link above: the rows they
+   * point at do not exist until it has run.
+   *
+   * - The supplier demo login *is* Al Jazira Auto Parts (SUP-0001), the vendor
+   *   the seeded purchase order is raised against and the network member that
+   *   quotes. Unlinked, `app_supplier()` is NULL and the supplier portal is
+   *   empty — which is what an unlinked supplier login should see.
+   * - The demo technician (Saeed Al-Zahrani) is also an employee in the seeded
+   *   HR roster; linking that record to his login is what lets his time clock
+   *   read and write his own timesheets through `r_own`, without `hr`. */
+  const [aljaziraSupplier] = await tx
+    .select({ id: s.suppliers.id })
+    .from(s.suppliers)
+    .where(and(eq(s.suppliers.orgId, SEED.orgId), eq(s.suppliers.code, 'SUP-0001')))
+    .limit(1)
+  if (!aljaziraSupplier) throw new Error('the seed creates no SUP-0001 for the supplier login to be')
+  await tx
+    .update(s.users)
+    .set({ supplierId: aljaziraSupplier.id })
+    .where(and(eq(s.users.orgId, SEED.orgId), eq(s.users.email, 'supplier@aljazira.sa')))
+  await tx
+    .update(s.employees)
+    .set({ userId: SEED.techUserId })
+    .where(and(eq(s.employees.orgId, SEED.orgId), eq(s.employees.name, 'Saeed Al-Zahrani')))
+
   /* A minimal neighbour: enough rows for a cross-tenant read to have something
    * real to be refused. */
   await tx.insert(s.customers).values({
