@@ -23,6 +23,9 @@ import { sql, type SQL, type SQLWrapper } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { VAT_RATE_BPS } from '@salis/contract/rules'
 import { chartOfAccounts, creditNotes, invoices, journalEntries, journalLines } from '../db/schema'
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { supplierBills } from '../db/schema'
+/* ── end pack S ── */
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -217,12 +220,19 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
    * - **The period is by tax point**: issued_at, read in Riyadh local dates,
    *   half-open so the last day is whole. It used to filter created_at, so a
    *   draft raised in March and issued in April landed in March's return.
-   * - **Input VAT is null, not 0.** Nothing in the schema records a supplier
-   *   tax-invoice VAT amount (goods receipts post net, expenses carry no VAT
-   *   split, a purchase order's tax is an ordered estimate). A zero would read
-   *   as "nothing to reclaim" and overstate the net payable; null with a reason
-   *   is the truth, and the net payable is null with it because it cannot be
-   *   computed without input VAT.
+   * - **Input VAT is the VAT on posted supplier bills** (BLK-013, Batch 4
+   *   pack S). Until supplier bills existed nothing recorded a supplier
+   *   tax-invoice VAT amount and this was null with a reason. It is now the
+   *   sum of `vat_halalas` over supplier bills that are on the books —
+   *   posted, partially paid or paid — whose `bill_date` (the supplier tax
+   *   invoice's date, the input-tax point) falls in the period. `bill_date`
+   *   is a `date`, so the plain inclusive `rangeOn` comparison is the right
+   *   one; no time zone enters it. A draft has claimed nothing and a void
+   *   bill is excluded entirely — a return already filed for a voided bill's
+   *   period is an amendment question, recorded as a known gap in
+   *   CHART_OF_ACCOUNTS_MAPPING.md. Expenses recorded without a supplier bill
+   *   carry no VAT split and contribute none; `inputVatReason` says so. The
+   *   net payable is now computable: output VAT − input VAT.
    * - **Credit notes net off at their own tax point** (S3-T4). An issued
    *   credit note (ZATCA type 381) is a tax document in its own right: its
    *   VAT is subtracted in the period its `issued_at` falls in — not the
@@ -293,6 +303,24 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         ])}
       `)
 
+      /* ── BLK-013 pack S: accounts payable & refunds ──
+       * Input VAT: posted supplier bills by their own tax point, bill_date. */
+      const [input] = await rows<{ count: number; vat: string | number; net: string | number }>(tx, sql`
+        select
+          count(*)::int                                       as count,
+          coalesce(sum(${supplierBills.vatHalalas}), 0)::bigint as vat,
+          coalesce(sum(${supplierBills.netHalalas}), 0)::bigint as net
+        from ${supplierBills}
+        where ${whereFrom([
+          sql`${supplierBills.deletedAt} is null`,
+          sql`${supplierBills.status} in ('posted', 'partially_paid', 'paid')`,
+          ...rangeOn(supplierBills.billDate, range),
+        ])}
+      `)
+      const inputVatHalalas = num(input?.vat)
+      const outputVatHalalas = num(row?.output_vat) - num(credit?.output_vat)
+      /* ── end pack S ── */
+
       return {
         range,
         taxPoint: 'issuedAt' as const,
@@ -313,13 +341,18 @@ export function registerFinanceReportRoutes(app: FastifyInstance, deps: FinanceR
         creditNoteTaxableHalalas: num(credit?.taxable),
         creditNoteGrossHalalas: num(credit?.gross),
         creditNoteVatHalalas: num(credit?.output_vat),
-        /* Kept for existing clients: input VAT is still not modelled. */
-        inputVatModelled: false,
-        inputVatStatus: 'not_recorded' as const,
+        /* ── BLK-013 pack S: accounts payable & refunds ──
+         * Input VAT is recorded now, on supplier bills (see the doc comment). */
+        inputVatModelled: true,
+        inputVatStatus: 'recorded' as const,
+        inputVatSource: 'supplier-bills-by-bill-date' as const,
         inputVatReason:
-          "No purchase records a supplier tax-invoice VAT amount: goods receipts post net to inventory/expense and payables, expenses carry no VAT split, and a purchase order's tax is the ordered estimate, not claimable input tax.",
-        inputVatHalalas: null,
-        netVatPayableHalalas: null,
+          'Input VAT is the VAT on posted supplier bills dated in the period. Expenses recorded without a supplier bill carry no VAT split and contribute none.',
+        inputVatHalalas,
+        supplierBillCount: num(input?.count),
+        inputTaxablePurchasesHalalas: num(input?.net),
+        netVatPayableHalalas: outputVatHalalas - inputVatHalalas,
+        /* ── end pack S ── */
       }
     })
   })

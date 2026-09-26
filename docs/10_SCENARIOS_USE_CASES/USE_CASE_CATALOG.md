@@ -15,12 +15,17 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-81 behavioural use cases.
+100 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | UC-POST-ACCOUNTING-EXPENSES-ID-APPROVE | POST /accounting/expenses/:id/approve | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/expenses.ts` |
 | UC-POST-ACCOUNTING-EXPENSES-ID-PAY | POST /accounting/expenses/:id/pay | accountant, test | accounting:e | — | — | — | — | `server/src/routes/expenses.ts` |
+| UC-POST-ACCOUNTING-SUPPLIER-BILLS | POST /accounting/supplier-bills | accountant, test | accounting:c | — | yes | — | — | `server/src/routes/payables.ts` |
+| UC-PATCH-ACCOUNTING-SUPPLIER-BILLS-ID | PATCH /accounting/supplier-bills/:id | accountant, test | accounting:e | — | — | — | — | `server/src/routes/payables.ts` |
+| UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS | POST /accounting/supplier-bills/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | yes | yes | — | — | `server/src/routes/payables.ts` |
+| UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST | POST /accounting/supplier-bills/:id/post | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/payables.ts` |
+| UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID | POST /accounting/supplier-bills/:id/void | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ADMIN-STAFF | POST /admin/staff | — | admin:c | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-APPOINTMENTS-ID-JOB-CARD | POST /appointments/:id/job-card | owner, manager, advisor, frontdesk, test | jobcards:c | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-AUTH-2FA-ENROL | POST /auth/2fa/enrol | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |
@@ -83,8 +88,15 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-JOBS-ID-TRANSITION | POST /jobs/:id/transition | owner, manager, advisor, technician, test | jobcards:e | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-LEAVE-REQUESTS-ID-APPROVE | POST /leave-requests/:id/approve | owner, hr, test | hr:a | — | — | — | yes | `server/src/routes/leave.ts` |
 | UC-POST-LEAVE-REQUESTS-ID-REJECT | POST /leave-requests/:id/reject | owner, hr, test | hr:a | — | — | — | — | `server/src/routes/leave.ts` |
+| UC-DELETE-ORG-SETTINGS-BRANCHES-BRANCHID | DELETE /org-settings/branches/:branchId | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/org-settings.ts` |
+| UC-PATCH-ORG-SETTINGS-BRANCHES-BRANCHID | PATCH /org-settings/branches/:branchId | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/org-settings.ts` |
+| UC-PATCH-ORG-SETTINGS-ORG | PATCH /org-settings/org | owner, superadmin, manager, test | settings:e | — | — | — | — | `server/src/routes/org-settings.ts` |
 | UC-POST-PARTS-NETWORK-QUOTATIONS-ID-ACCEPT | POST /parts-network/quotations/:id/accept | owner, procurement, test | network:a | — | — | — | yes | `server/src/routes/parts-network.ts` |
 | UC-POST-PAYROLL-RUNS-ID-POST | POST /payroll/runs/:id/post | owner, hr, test | hr:e | — | — | — | — | `server/src/routes/payroll.ts` |
+| UC-POST-PERFORMANCE-REVIEWS-ID-ACKNOWLEDGE | POST /performance-reviews/:id/acknowledge | — | public / auth | — | — | — | yes | `server/src/routes/performance-reviews.ts` |
+| UC-POST-PERFORMANCE-REVIEWS-ID-SUBMIT | POST /performance-reviews/:id/submit | owner, manager, hr, test | performance:e | — | — | — | — | `server/src/routes/performance-reviews.ts` |
+| UC-POST-PLATFORM-ORGANIZATIONS-ID-ACTIVATE | POST /platform/organizations/:id/activate | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
+| UC-POST-PLATFORM-ORGANIZATIONS-ID-SUSPEND | POST /platform/organizations/:id/suspend | — | public / auth | — | — | — | yes | `server/src/routes/platform.ts` |
 | UC-POST-PROCUREMENT-PURCHASE-ORDERS | POST /procurement/purchase-orders | owner, manager, parts, procurement, test | procurement:c | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-PATCH-PROCUREMENT-PURCHASE-ORDERS-ID | PATCH /procurement/purchase-orders/:id | owner, procurement, test | procurement:e | — | — | — | yes | `server/src/routes/procurement.ts` |
 | UC-POST-PROCUREMENT-PURCHASE-ORDERS-ID-APPROVE | POST /procurement/purchase-orders/:id/approve | owner, manager, accountant, procurement, test | procurement:a | yes | — | — | yes | `server/src/routes/procurement.ts` |
@@ -100,6 +112,13 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-PUBLIC-LEADS | POST /public/leads | — | public / auth | — | — | — | yes | `server/src/routes/public.ts` |
 | UC-POST-RECEIPTS | POST /receipts | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-SUBSCRIPTION-REQUESTS | POST /subscription/requests | owner, superadmin, test | settings:c | — | — | — | yes | `server/src/routes/subscription.ts` |
+| UC-PATCH-TECHNICIAN-PROFILE-ME | PATCH /technician-profile/me | owner, superadmin, manager, advisor, technician +2 | portaltech:v | — | — | — | yes | `server/src/routes/technician-profile.ts` |
+| UC-POST-TIME-CLOCK-BREAK-END | POST /time-clock/break/end | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-TIME-CLOCK-BREAK-START | POST /time-clock/break/start | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-TIME-CLOCK-CLOCK-IN | POST /time-clock/clock-in | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-TIME-CLOCK-CLOCK-OUT | POST /time-clock/clock-out | owner, manager, technician, test | timeclock:c | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-TIME-CLOCK-ENTRIES-ID-CORRECT | POST /time-clock/entries/:id/correct | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
+| UC-POST-TIME-CLOCK-ENTRIES-ID-VOID | POST /time-clock/entries/:id/void | owner, manager, hr, test | timeclock:e | — | — | — | — | `server/src/routes/time-clock.ts` |
 
 ## The generated-collection pattern
 

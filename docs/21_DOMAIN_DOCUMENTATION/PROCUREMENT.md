@@ -56,8 +56,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 2 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 2 |
+| GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 3 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 3 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | **0** |
 | POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 2 |
@@ -75,8 +75,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 1 |
 | POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | **0** |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | **0** |
-| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 1 |
-| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 1 |
+| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 3 |
+| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 3 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | generated | — | **0** |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:e | generated | — | **0** |
@@ -96,7 +96,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-_No lifecycle in the contract belongs to this domain._
+### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+  draft --> void
+  posted --> partially_paid
+  posted --> paid
+  posted --> void
+  partially_paid --> paid
+```
+
 
 ## Screens
 

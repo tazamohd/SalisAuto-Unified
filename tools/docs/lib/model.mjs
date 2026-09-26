@@ -42,7 +42,7 @@ const CAPABILITIES = [
   { id: 'CAP-PROCUREMENT', name: 'Procurement', modules: ['procurement'], objective: 'OBJ-MARGIN' },
   { id: 'CAP-BILLING', name: 'Invoicing and payments', modules: ['invoices', 'payments'], objective: 'OBJ-CASH' },
   { id: 'CAP-ACCOUNTING', name: 'Accounting and finance', modules: ['accounting', 'insurance'], objective: 'OBJ-CASH' },
-  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians'], objective: 'OBJ-CAPACITY' },
+  { id: 'CAP-HR', name: 'HR and payroll', modules: ['hr', 'technicians', 'performance'], objective: 'OBJ-CAPACITY' },
   { id: 'CAP-CRM', name: 'CRM and sales', modules: ['crm', 'callcenter'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-REPORTING', name: 'Reporting and analytics', modules: ['reports', 'execreports'], objective: 'OBJ-VISIBILITY' },
   { id: 'CAP-GOVERNANCE', name: 'Approvals and governance', modules: ['approvals', 'audit'], objective: 'OBJ-CONTROL' },
@@ -60,6 +60,14 @@ const CAPABILITIES = [
   { id: 'CAP-CUSTOMERAPP', name: 'Customer mobile application', modules: [], domains: ['customerapp'], objective: 'OBJ-RETENTION' },
   { id: 'CAP-DESIGNSYSTEM', name: 'Design system and reference surfaces', modules: [], domains: ['ui', 'featuremap'], objective: 'OBJ-VISIBILITY' },
 ]
+
+/* ── BLK-013 pack T: time & attendance ── */
+// `timeclock` (the technician punch ledger, attendance summary and policy) is
+// workforce capacity, so it joins CAP-HR beside 'hr' and 'technicians'. Pushed
+// here rather than edited into the literal above so parallel packs touching the
+// map merge as appends, not as conflicting edits to one line.
+CAPABILITIES.find((capability) => capability.id === 'CAP-HR').modules.push('timeclock')
+/* ── end pack T ── */
 
 const OBJECTIVES = [
   { id: 'OBJ-THROUGHPUT', name: 'Increase workshop throughput', benefit: 'More jobs completed per bay per day' },

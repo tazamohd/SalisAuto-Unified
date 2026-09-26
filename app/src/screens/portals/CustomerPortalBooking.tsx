@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Form, FormErrorSummary, ServerValidationError, useZodForm } from '@/components/ui/Form'
-import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
@@ -219,9 +219,11 @@ export function CustomerPortalBooking() {
               onRetry={() => void vehicles.refetch()}
             />
           ) : vehicleRows.length === 0 ? (
-            <p className="text-xs text-muted">
-              {t('No vehicles on file — the front desk can register one for you.')}
-            </p>
+            <EmptyState
+              icon="Car"
+              title={t('No vehicles on file')}
+              description={t('No vehicles on file — the front desk can register one for you.')}
+            />
           ) : (
             <div role="radiogroup" aria-label={t('Select Vehicle')} className="flex flex-col gap-2">
               {vehicleRows.map((vehicle, index) => {
@@ -272,6 +274,14 @@ export function CustomerPortalBooking() {
             <ErrorState
               description={services.error?.message}
               onRetry={() => void services.refetch()}
+            />
+          ) : serviceRows.length === 0 ? (
+            /* No bookable service: say so, rather than an empty row of
+             * choices that looks like it failed to render (BLK-013 pack U). */
+            <EmptyState
+              icon="Wrench"
+              title={t('No services to book')}
+              description={t('The workshop has not listed any bookable services yet. Call the front desk to book.')}
             />
           ) : (
             <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-wrap gap-2">

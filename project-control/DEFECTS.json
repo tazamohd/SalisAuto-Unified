@@ -89,11 +89,14 @@
     {
       "id": "DEF-007",
       "severity": "P2",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "POST /estimates/:id/invoice copies the estimate's jobCardId but never runs checkInvoiceable, and POST /invoices/:id/issue does not check the job stage, so an invoice can be raised from an estimate against a job that has not reached delivery (the DF-002 rule is bypassed on that path)",
       "evidence": "server/src/routes/estimates.ts (estimate→invoice), server/src/routes/invoices.ts create-path DF-002 block; reported by Batch 3 pack K, cited in ADR-011",
-      "closeWhen": "The estimate→invoice path runs the same checkInvoiceable guard as invoice create when a job card is linked, with a test that refuses a pre-delivery job."
+      "closeWhen": "The estimate→invoice path runs the same checkInvoiceable guard as invoice create when a job card is linked, with a test that refuses a pre-delivery job.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Batch 4 pack S",
+      "resolution": "Fixed in 21b28fbb. POST /estimates/:id/invoice lives in server/src/routes/invoices.ts (not estimates.ts as the evidence said); it now runs assertJobInvoiceable — the same checkInvoiceable guard POST /invoices uses, extracted into one helper both routes call — whenever the estimate carries a jobCardId, right after the approved-status check and before any insert. server/tests/estimate-invoice-stage.test.ts: an approved estimate against a job at 'checkin' (and at 'diagnosis', 'repair', 'qc') is refused 422 rule_violated, field jobCardId, 'A job must reach delivery before it can be invoiced.', with no invoice row written and no INV number consumed; at 'delivery' and 'invoiced' it is raised 201. Negative run with the call removed (not committed): 2 of 4 cases failed as required. Not changed: POST /invoices/:id/issue still does not re-check the stage (the title's second clause) — closeWhen does not require it, and adding it would refuse issuing existing drafts, so it is left as a separate product decision."
     },
     {
       "id": "DEF-008",
@@ -124,12 +127,21 @@
       "severity": "P1",
       "status": "closed",
       "opened": "2026-09-26",
-      "title": "superadmin (platform scope) reads through ordinary tenant endpoints are unaudited, and its writes there are audited under its home org — the tenant whose data changed has no record and the home org's log gains another tenant's before/after",
-      "evidence": "server/src/audit/audit.ts writeAudit stamped actor.orgId; no read audit; recorded by Batch 4 pack Q (H.4b)",
-      "closeWhen": "Platform reads via tenant endpoints are audited, and platform writes are audited under the target org without leaking into the home org's log; tests prove both.",
+      "title": "The platform operator (superadmin, scope platform) reads every tenant through ordinary tenant endpoints without a platform audit row, and its writes through them are audited under its HOME organization (writeAudit stamps actor.orgId), so the target tenant's before/after data becomes readable by the home organization's owner, manager and accountant in /audit-log",
+      "evidence": "server/tests/isolation.test.ts 'documents the one role that does cross tenants, deliberately' (superadmin GET of another tenant's customer is 200); server/src/audit/audit.ts writeAudit (orgId: input.actor.orgId); BLK-013 pack Q audits only /platform/* (server/src/audit/platform.ts, org_id NULL)",
+      "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log.",
       "closedAt": "2026-09-26",
       "closedBy": "Track A6 (a6-defects)",
-      "resolution": "Fixed in 27151819 and 6a4aa6a1. Writes: writeAudit files a platform actor's row under the org that owns the record (server/src/audit/target.ts: orgId/branchId from the row, else a lookup of the entity by id, id first, then business code), never the home org unless the record is the home org's; tenant actors are unchanged and pay no extra query. Reads: server/src/audit/platform-reads.ts, an onSend hook for platform GET/HEAD on /api/v1 tenant paths (not /auth, /public), writes one 'read' row per org whose rows were returned, under that org, carrying only that org's ids and the query parameter names (never values); record sub-resources are attributed by lookup (a code several tenants share is filed with each, ambiguous_code); aggregates go to the actor's org with route and parameter names only. It runs before the response is sent, so an unauditable read fails. A platform CSV export writes one export row per org with its own count. createStaffUser and grantCustomerPortalAccess pin the branch/customer to the caller's org. Proof: server/tests/platform-audit.test.ts (17 tests) — on the base commit 9 of the first 13 fail, e.g. \"expected '01JAAAAAAAAAAAAAAAAAAAAAA1' to be '01JBBBBBBBBBBBBBBBBBBBBBB2'\" and a cross-tenant branch staff create answering 201; the 4 review-fix tests fail on 27151819. The remaining 4 pin unchanged tenant behaviour. Known limit: custom aggregate/list GETs outside the generic collection router are filed under the actor's org rather than per tenant."
+      "resolution": "Fixed in 27151819 and 6a4aa6a1. Writes: writeAudit files a platform actor's row under the org that owns the record (server/src/audit/target.ts: orgId/branchId from the row, else a lookup of the entity by id, id first, then business code), never the home org unless the record is the home org's; tenant actors are unchanged and pay no extra query. Reads: server/src/audit/platform-reads.ts, an onSend hook for platform GET/HEAD on /api/v1 tenant paths (not /auth, /public), writes one 'read' row per org whose rows were returned, under that org, carrying only that org's ids and the query parameter names (never values); record sub-resources are attributed by lookup (a code several tenants share is filed with each, ambiguous_code); aggregates go to the actor's org with route and parameter names only. It runs before the response is sent, so an unauditable read fails. A platform CSV export writes one export row per org with its own count. createStaffUser and grantCustomerPortalAccess pin the branch/customer to the caller's org. Proof: server/tests/platform-audit.test.ts (17 tests) — on the base commit 9 of the first 13 fail, e.g. \"expected '01JAAAAAAAAAAAAAAAAAAAAAA1' to be '01JBBBBBBBBBBBBBBBBBBBBBB2'\" and a cross-tenant branch staff create answering 201; the 4 review-fix tests fail on 27151819. The remaining 4 pin unchanged tenant behaviour. Against the closeWhen above: the owner's A6 instruction chose the target-org option (writes 'audited under the TARGET org without leaking into the home org's audit log'), so tenant-route platform acts are filed with the tenant whose data they touched rather than as NULL-org rows; the home tenant's /audit-log shows none of them (asserted through the endpoint in platform-audit.test.ts). /platform/* keeps pack Q's writePlatformAudit and is excluded from the read hook. Known limit: custom aggregate/list GETs outside the generic collection router are filed under the actor's org rather than per tenant."
+    },
+    {
+      "id": "DEF-090",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-26",
+      "title": "Workshop-Calendar renders a hardcoded bay schedule: useSlots() returns eight invented slots (JC-2026-0481..0484, named vehicles) in every build, live included, and the Occupied/Available Slots KPIs are computed from them",
+      "evidence": "app/src/screens/workshop/WorkshopCalendar.tsx useSlots(); found by BLK-013 pack U while adding the screen's empty state. check-no-fake does not flag it because the rows are a useMemo literal, not a marker.",
+      "closeWhen": "The bay grid and its KPIs are derived from a real source (appointments or job cards carrying a bay and a time) or the screen shows an honest gap state; a component test pins that no literal slot renders on a live build."
     }
   ]
 }

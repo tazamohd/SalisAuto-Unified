@@ -155,13 +155,13 @@ describe('GET /accounting/tax/return', () => {
     expect(ret.rateBps).toBe(1500)
     expect(ret.rateSource).toBe('contract-standard-rate')
 
-    /* Input VAT is not recorded anywhere in the schema, so it is null with a
-     * status rather than a fabricated zero, and the net payable — which cannot
-     * be computed without it — is null too. */
-    expect(ret.inputVatModelled).toBe(false)
-    expect(ret.inputVatStatus).toBe('not_recorded')
-    expect(ret.inputVatHalalas).toBeNull()
-    expect(ret.netVatPayableHalalas).toBeNull()
+    /* Input VAT is recorded on supplier bills now (BLK-013 pack S). The seed
+     * carries none, so it is a recorded zero, and the net payable is the
+     * output VAT. vat-return.test.ts pins bills in and out of a period. */
+    expect(ret.inputVatModelled).toBe(true)
+    expect(ret.inputVatStatus).toBe('recorded')
+    expect(ret.inputVatHalalas).toBe(0)
+    expect(ret.netVatPayableHalalas).toBe(ret.outputVatHalalas)
   })
 
   it('does not include another tenant in the return, and is accounting-gated', async () => {

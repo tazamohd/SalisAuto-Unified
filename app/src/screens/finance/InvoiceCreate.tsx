@@ -16,7 +16,7 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { PermissionDenied } from '@/components/ui/States'
+import { ErrorState, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -115,7 +115,13 @@ export function InvoiceCreate() {
    * customer in a larger shop was billed by name alone, unlinked from their
    * record. The typed text stays the value: a walk-in needs no record. */
   const [customerTerm, setCustomerTerm] = useState('')
-  const { rows: customers, searching: customersSearching } = useServerSearch('customers', customerTerm)
+  const {
+    rows: customers,
+    searching: customersSearching,
+    isError: customersFailed,
+    error: customersError,
+    refetch: refetchCustomers,
+  } = useServerSearch('customers', customerTerm)
   /** The customer chosen from the suggestions, until the name is edited away
    *  from theirs. */
   const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(null)
@@ -381,6 +387,16 @@ export function InvoiceCreate() {
                   readOnly={Boolean(saved)}
                 />
               </div>
+              {/* A failed customer search must not look like a registry with
+                * nobody in it (BLK-013 pack U). The field above still takes a
+                * typed name either way. */}
+              {customersFailed && !saved ? (
+                <ErrorState
+                  title={t('Customers could not be loaded')}
+                  description={customersError?.message}
+                  onRetry={() => void refetchCustomers()}
+                />
+              ) : null}
             </Panel>
 
             <Card>

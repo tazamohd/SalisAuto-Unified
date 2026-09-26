@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card'
 import { Chip, ChipGroup } from '@/components/ui/Chip'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { EmptyState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -196,11 +196,13 @@ export function AuditLog() {
           <Loading label={t('Loading the audit trail...')} />
         </Card>
       ) : query.isError ? (
+        /* A failed read is not an empty trail: it says so, as an alert, with
+         * the retry the Definition of Done requires (BLK-013 pack U). */
         <Card className="p-4">
-          <EmptyState
-            icon="ScrollText"
+          <ErrorState
             title={t('The audit trail could not be loaded')}
             description={t('Something went wrong reaching the server. Try again in a moment.')}
+            onRetry={() => void query.refetch()}
           />
         </Card>
       ) : filtered.length === 0 ? (

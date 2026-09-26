@@ -145,6 +145,35 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
+   * every call log is born from an agent logging a call through the Agent
+   * Console, so the collection is empty until someone does. A seeded call would
+   * be exactly the invented caller the console used to show. Exercised with
+   * real rows, written through the API, in tests/call-logs.test.ts. */
+  callLogs: [],
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   *  No design fixture and no seeded row: a supplier bill is born only from
+   *  `POST /accounting/supplier-bills` (routes/payables.ts), so the collection
+   *  starts empty. Exercised end to end in tests/supplier-bills.test.ts. */
+  supplierBills: [],
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /** No design fixture, and deliberately not seeded: attendance nobody punched
+   *  would be fabrication. Every row is born from `POST /time-clock/clock-in`
+   *  (server clock only), so the collection serves an empty set until someone
+   *  clocks in. Exercised end to end in tests/time-clock.test.ts. */
+  timeClockEntries: [],
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /** No app fixture for any of the three — a shift and a review name
+   *  employees, and the app's `employees` fixture is empty by design; the
+   *  criteria are per-tenant configuration. Every row is a declared coherence
+   *  extra (SEED_COHERENCE_EXTRAS). */
+  staffSchedules: [],
+  performanceCriteria: [],
+  performanceReviews: [],
+  /* ── end pack U ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +264,21 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      /* ── BLK-013 pack R ── callLogs starts empty for the reason its FIXTURES
+       * entry gives: an agent logging a call is the only thing that fills it.
+       * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
+      if (def.key === 'callLogs') continue
+      /* ── BLK-013 pack S: accounts payable & refunds ──
+       * supplierBills starts genuinely empty, and every row is born from the
+       * bespoke create route, never the seed. Exercised end to end in
+       * tests/supplier-bills.test.ts. */
+      if (def.key === 'supplierBills') continue
+      /* ── end pack S ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      /* timeClockEntries starts empty for the bespoke-route reason: every row
+       * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
+      if (def.key === 'timeClockEntries') continue
+      /* ── end pack T ── */
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
