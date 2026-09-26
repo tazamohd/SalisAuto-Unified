@@ -11,7 +11,7 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { bankStatementMatch } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
-import { bankStatements } from '../db/schema'
+import { bankStatements, receipts } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -50,6 +50,19 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
           status: 200,
           body: presentRow(statementDef(), principal, line as Record<string, unknown>),
         }
+      }
+
+      /* The book entry must be one this tenant has. There is no foreign key
+       * on `matched_receipt_id`, so without this a line could be reconciled to
+       * a receipt that does not exist — or that RLS hides because it belongs
+       * to another organization — and read as settled against nothing. */
+      if (parsed.data.receiptId) {
+        const [receipt] = await tx
+          .select({ id: receipts.id })
+          .from(receipts)
+          .where(and(eq(receipts.id, parsed.data.receiptId), isNull(receipts.deletedAt)))
+          .limit(1)
+        if (!receipt) throw notFound('Receipt')
       }
 
       const [updated] = await tx
