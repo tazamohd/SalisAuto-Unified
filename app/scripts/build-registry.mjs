@@ -565,8 +565,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -578,6 +578,18 @@ const REPORT_HOOK_ENDPOINT = {
   TimesheetSummary: 'hr/reports/timesheet-summary',
   AiUsageSummary: 'ai/reports/usage-summary',
   SupportQueueSummary: 'support/reports/queue-summary',
+  /* BLK-013 wave 2 — pack AA (Finance/BI): screens/accounting/useFinanceStatements.ts
+   * and screens/bi/useBiReports.ts. */
+  FinancialStatements: 'accounting/reports/statements',
+  CashFlow: 'accounting/reports/cash-flow',
+  Payables: 'accounting/reports/payables',
+  AccountActivity: 'accounting/reports/account-activity',
+  Budgets: 'budgets',
+  BiOverview: 'bi/reports/overview',
+  ProfitReport: 'bi/reports/profit',
+  BusinessHeatmap: 'bi/reports/heatmap',
+  KpiReport: 'bi/reports/kpis',
+  CustomerValue: 'crm/reports/customer-value',
 }
 
 /** One endpoint label, in the shape `dataSource` already uses: no leading

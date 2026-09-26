@@ -2977,3 +2977,425 @@ export async function createRepository(): Promise<Repository> {
 }
 
 export { DEFAULT_PAGE_SIZE }
+
+/* ------------------------------------------ BLK-013 wave 2 — pack AA (Finance/BI)
+ *
+ * Period financial statements, budgets and BI aggregates. Live only, like
+ * `financeReports`: each is a server computation over the posted ledger, and a
+ * mock that invented one would be the fabrication these seams refuse. A screen
+ * reads them when `isLive` and names the gap otherwise. */
+
+/** How a report's period was resolved. `fiscal` when the organization has set
+ *  `finance.fiscalYearStartMonth` (D-001), `calendar` when a year was asked
+ *  for without it, `range` for explicit dates, `all` for no bound. */
+export interface StatementPeriod {
+  from: string | null
+  to: string | null
+  basis: 'all' | 'range' | 'fiscal' | 'calendar'
+  year: number | null
+  fiscalYearStartMonth: number | null
+  fiscalYearDecision: string
+  currentYear: number
+}
+
+/** `?year=` or `?from=&to=`; omit all three for all time. */
+export interface PeriodQuery {
+  from?: string
+  to?: string
+  year?: number
+}
+
+export interface LedgerAccount {
+  code: string
+  name: string
+  type: string
+  carriedHalalas: number
+  openingHalalas: number
+  debitHalalas: number
+  creditHalalas: number
+  movementHalalas: number
+  closingHalalas: number
+}
+
+export interface LedgerClassTotals {
+  carriedHalalas: number
+  openingHalalas: number
+  movementHalalas: number
+  closingHalalas: number
+}
+
+export type LedgerClass = 'Assets' | 'Liabilities' | 'Equity' | 'Revenue' | 'Expense'
+
+/** `GET /accounting/reports/statements`. */
+export interface FinancialStatements {
+  period: StatementPeriod
+  carriedBalancesIncluded: boolean
+  carriedHalalas: number
+  accounts: LedgerAccount[]
+  classes: Record<LedgerClass, LedgerClassTotals>
+  unclassified: string[]
+  balanceSheet: {
+    asOf: string | null
+    assetsHalalas: number
+    liabilitiesHalalas: number
+    equityHalalas: number
+    unclosedEarningsHalalas: number
+    liabilitiesEquityAndEarningsHalalas: number
+    differenceHalalas: number
+    balanced: boolean
+  }
+  profitAndLoss: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
+  movementCheck: {
+    assetsHalalas: number
+    liabilitiesHalalas: number
+    equityHalalas: number
+    netIncomeHalalas: number
+    differenceHalalas: number
+    balanced: boolean
+  }
+  periodClosesTracked: boolean
+}
+
+export interface CashFlowLine {
+  code: string
+  name: string
+  type: string
+  inflowHalalas: number
+  outflowHalalas: number
+  netHalalas: number
+  entryCount: number
+}
+
+/** `GET /accounting/reports/cash-flow` — direct method. */
+export interface CashFlowReport {
+  period: StatementPeriod
+  method: 'direct'
+  carriedBalancesIncluded: boolean
+  cashAccounts: { code: string; name: string }[]
+  byClass: { type: string; inflowHalalas: number; outflowHalalas: number; netHalalas: number }[]
+  byAccount: CashFlowLine[]
+  totals: { inflowHalalas: number; outflowHalalas: number; netHalalas: number }
+  reconciliation: {
+    openingCashHalalas: number
+    closingCashHalalas: number
+    changeHalalas: number
+    netFlowHalalas: number
+    differenceHalalas: number
+    reconciled: boolean
+  }
+  activityClassificationTracked: boolean
+}
+
+export interface PayableSupplier {
+  supplierId: string | null
+  supplierName: string
+  purchaseOrders: number
+  billedHalalas: number
+  settledHalalas: number
+  balanceHalalas: number
+  firstPostedOn: string | null
+  lastPostedOn: string | null
+}
+
+/** `GET /accounting/reports/payables`. */
+export interface PayablesReport {
+  period: StatementPeriod
+  asOf: string | null
+  carriedBalancesIncluded: boolean
+  controlAccount: { code: string; name: string; balanceHalalas: number } | null
+  suppliers: PayableSupplier[]
+  attributedHalalas: number
+  unattributedHalalas: number
+  totalHalalas: number
+  agingTracked: boolean
+}
+
+export interface AccountActivityLine {
+  accountCode: string
+  entryCode: string
+  entryDate: string
+  ref: string | null
+  narration: string | null
+  debitHalalas: number
+  creditHalalas: number
+  balanceHalalas: number
+}
+
+/** `GET /accounting/reports/account-activity?type=`. */
+export interface AccountActivityReport {
+  period: StatementPeriod
+  type: LedgerClass
+  carriedBalancesIncluded: boolean
+  accounts: LedgerAccount[]
+  totals: { openingHalalas: number; debitHalalas: number; creditHalalas: number; closingHalalas: number }
+  lines: AccountActivityLine[]
+  truncated: boolean
+  lineLimit: number
+  partnerAccountsTracked: boolean
+}
+
+export interface FinanceStatementsApi {
+  statements(query?: PeriodQuery): Promise<FinancialStatements>
+  cashFlow(query?: PeriodQuery): Promise<CashFlowReport>
+  payables(query?: PeriodQuery): Promise<PayablesReport>
+  accountActivity(type: LedgerClass, query?: PeriodQuery): Promise<AccountActivityReport>
+}
+
+function periodParams(query: PeriodQuery = {}): Record<string, string | undefined> {
+  return {
+    from: query.from,
+    to: query.to,
+    year: query.year === undefined ? undefined : String(query.year),
+  }
+}
+
+export function createFinanceStatementsApi(baseUrl: string): FinanceStatementsApi {
+  return {
+    async statements(query = {}) {
+      return request<FinancialStatements>(reportUrl(baseUrl, 'accounting/reports/statements', periodParams(query)))
+    },
+    async cashFlow(query = {}) {
+      return request<CashFlowReport>(reportUrl(baseUrl, 'accounting/reports/cash-flow', periodParams(query)))
+    },
+    async payables(query = {}) {
+      return request<PayablesReport>(reportUrl(baseUrl, 'accounting/reports/payables', periodParams(query)))
+    },
+    async accountActivity(type, query = {}) {
+      return request<AccountActivityReport>(
+        reportUrl(baseUrl, 'accounting/reports/account-activity', { ...periodParams(query), type }),
+      )
+    },
+  }
+}
+
+export const financeStatements: FinanceStatementsApi | null = API_URL ? createFinanceStatementsApi(API_URL) : null
+
+/* ----------------------------------------------------------------- budgets */
+
+export type BudgetStatus = 'draft' | 'submitted' | 'approved' | 'closed'
+
+export interface BudgetRow {
+  id: string
+  code: string
+  accountCode: string
+  accountName: string | null
+  accountType: string | null
+  periodStart: string
+  periodEnd: string
+  amountHalalas: number
+  status: BudgetStatus
+  notes: string | null
+  submittedBy: string | null
+  submittedAt: string | null
+  approvedBy: string | null
+  approvedAt: string | null
+  closedBy: string | null
+  closedAt: string | null
+  version: number
+  createdAt: string | null
+  /** Posted movement on the account over the budget's own period. */
+  actualHalalas?: number
+  varianceHalalas?: number
+}
+
+/** `GET /budgets`. */
+export interface BudgetList {
+  period: StatementPeriod
+  actualsScope: 'organization' | 'branch'
+  rows: BudgetRow[]
+  totals: {
+    count: number
+    byStatus: { status: string; count: number; amountHalalas: number }[]
+    approvedBudgetHalalas: number
+    approvedActualHalalas: number
+  }
+}
+
+export interface BudgetCreateInput {
+  accountCode: string
+  periodStart: string
+  periodEnd: string
+  amountHalalas: number
+  notes?: string
+}
+
+export interface BudgetsApi {
+  list(query?: PeriodQuery): Promise<BudgetList>
+  create(input: BudgetCreateInput): Promise<BudgetRow>
+  update(id: string, patch: { amountHalalas?: number; notes?: string | null; version: number }): Promise<BudgetRow>
+  transition(id: string, to: BudgetStatus, reason?: string): Promise<BudgetRow>
+}
+
+export function createBudgetsApi(baseUrl: string): BudgetsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list(query = {}) {
+      return request<BudgetList>(reportUrl(baseUrl, 'budgets', periodParams(query)))
+    },
+    async create(input) {
+      return request<BudgetRow>(`${root}/budgets`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async update(id, patch) {
+      return request<BudgetRow>(`${root}/budgets/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
+    },
+    async transition(id, to, reason) {
+      return request<BudgetRow>(`${root}/budgets/${encodeURIComponent(id)}/transition`, {
+        method: 'POST',
+        body: JSON.stringify(reason ? { to, reason } : { to }),
+      })
+    },
+  }
+}
+
+export const budgetsApi: BudgetsApi | null = API_URL ? createBudgetsApi(API_URL) : null
+
+/* ---------------------------------------------------------- BI aggregates */
+
+export interface BiMonth {
+  month: string
+  revenueHalalas: number
+  expenseHalalas: number
+  netIncomeHalalas: number
+  invoiceCount: number
+  invoicedHalalas: number
+  jobsOpened: number
+}
+
+export interface BiBranch {
+  branchId: string | null
+  branchName: string | null
+  revenueHalalas: number
+  expenseHalalas: number
+  netIncomeHalalas: number
+}
+
+/** `GET /bi/reports/overview`. */
+export interface BiOverview {
+  period: StatementPeriod
+  ledger: { revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }
+  invoices: { count: number; invoicedHalalas: number; paidHalalas: number; outstandingHalalas: number }
+  jobs: { opened: number; byStatus: { status: string; count: number }[] }
+  customers: { total: number; addedInPeriod: number }
+  appointments: { scheduledInPeriod: number }
+  monthly: BiMonth[]
+  byBranch: BiBranch[]
+  completionDatesTracked: boolean
+}
+
+/** `GET /bi/reports/profit`. */
+export interface ProfitReport {
+  period: StatementPeriod
+  revenueHalalas: number
+  expenseHalalas: number
+  netIncomeHalalas: number
+  marginBps: number | null
+  accounts: { code: string; name: string; type: string; amountHalalas: number; shareOfRevenueBps: number | null }[]
+  byMonth: { month: string; revenueHalalas: number; expenseHalalas: number; netIncomeHalalas: number }[]
+  byBranch: BiBranch[]
+}
+
+export interface HeatCell {
+  weekday: number
+  hour: number
+  count: number
+  invoicedHalalas?: number
+}
+
+export interface BranchMonthCell {
+  branchId: string | null
+  branchName: string | null
+  month: string
+  count: number
+  invoicedHalalas?: number
+}
+
+/** `GET /bi/reports/heatmap`. */
+export interface HeatmapReport {
+  period: StatementPeriod
+  timeZone: string
+  timeZoneConfigured: boolean
+  timeZoneDecision: string
+  weekdayHour: { jobsOpened: HeatCell[]; invoicesRaised: HeatCell[] }
+  branchMonth: { jobsOpened: BranchMonthCell[]; invoicesRaised: BranchMonthCell[] }
+}
+
+export interface KpiFigure {
+  key: string
+  unit: 'halalas' | 'count' | 'bps' | 'tenths'
+  actual: number | null
+  parts: Record<string, number>
+  settingKey: string
+  decision: string
+  target: number | null
+  targetConfigured: boolean
+}
+
+/** `GET /bi/reports/kpis?month=YYYY-MM`. */
+export interface KpiReport {
+  month: string
+  period: { from: string; to: string }
+  kpis: KpiFigure[]
+}
+
+export interface CustomerValueRow {
+  customerId: string | null
+  name: string
+  invoiceCount: number
+  invoicedHalalas: number
+  paidHalalas: number
+  jobCards: number
+  firstInvoiceOn: string
+  lastInvoiceOn: string
+  lastInvoiceEverOn: string
+  lapsing: boolean | null
+}
+
+/** `GET /crm/reports/customer-value`. */
+export interface CustomerValueReport {
+  period: StatementPeriod
+  ltvModelled: boolean
+  lapse: { days: number | null; configured: boolean; decision: string; cutoff: string | null }
+  counted: {
+    customers: number
+    invoicedHalalas: number
+    repeatCustomers: number
+    topDecileCustomers: number
+    topDecileInvoicedHalalas: number
+    lapsing: number | null
+  }
+  rows: CustomerValueRow[]
+  rowLimit: number
+}
+
+export interface BiReportsApi {
+  overview(query?: PeriodQuery): Promise<BiOverview>
+  profit(query?: PeriodQuery): Promise<ProfitReport>
+  heatmap(query?: PeriodQuery): Promise<HeatmapReport>
+  kpis(month?: string): Promise<KpiReport>
+  customerValue(query?: PeriodQuery): Promise<CustomerValueReport>
+}
+
+export function createBiReportsApi(baseUrl: string): BiReportsApi {
+  return {
+    async overview(query = {}) {
+      return request<BiOverview>(reportUrl(baseUrl, 'bi/reports/overview', periodParams(query)))
+    },
+    async profit(query = {}) {
+      return request<ProfitReport>(reportUrl(baseUrl, 'bi/reports/profit', periodParams(query)))
+    },
+    async heatmap(query = {}) {
+      return request<HeatmapReport>(reportUrl(baseUrl, 'bi/reports/heatmap', periodParams(query)))
+    },
+    async kpis(month) {
+      return request<KpiReport>(reportUrl(baseUrl, 'bi/reports/kpis', { month }))
+    },
+    async customerValue(query = {}) {
+      return request<CustomerValueReport>(reportUrl(baseUrl, 'crm/reports/customer-value', periodParams(query)))
+    },
+  }
+}
+
+export const biReports: BiReportsApi | null = API_URL ? createBiReportsApi(API_URL) : null

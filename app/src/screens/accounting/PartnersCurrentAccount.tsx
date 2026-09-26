@@ -1,34 +1,148 @@
+import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { DataTable, type Column } from '@/components/ui/DataTable'
+import { formatSar } from '@/components/ui/Money'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { GapCard } from '@/components/ui/GapCard'
+import { financeStatements, type AccountActivityLine } from '@/data/repository'
+import { fromHalalas } from '@/screens/finance/money'
+import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
+import { ReportGap, ServerTotalsNote } from './ReportControls'
+import { HalalasCell } from './StatementViews'
+import { useAccountActivity } from './useFinanceStatements'
 
-/** Partners Current Account.
+/** Partners' Current Account (BLK-013 wave 2, pack AA).
  *
- *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09). No collection in `packages/contract` or
- *  `API_REGISTRY.json` serves this screen, so it now shows the honest gap
- *  state (`GapCard`) instead of fixture data presented as real. Wire it to
- *  `partnersCurrentAccount` once the API serves it. */
+ *  A partners' current account is a running statement of what each owner put
+ *  in and took out. What this system can say is narrower, and the screen says
+ *  exactly that: the chart of accounts records one `type` per account and
+ *  nothing that marks an equity account as a particular partner's current or
+ *  drawing account (the seeded chart has a single `3000 Owner's Equity`). So
+ *  this is the statement of the equity accounts the chart does have — opening
+ *  balance, every posted line in the period with a running balance, closing
+ *  balance — from `GET /accounting/reports/account-activity?type=Equity`. A
+ *  credit is capital put in, a debit a withdrawal. No per-partner split is
+ *  shown, because none is recorded. */
 export function PartnersCurrentAccount() {
   const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const gap = <GapCard icon="Users" collection="partnersCurrentAccount" />
+  const { choice, setChoice, query } = usePeriodChoice()
+  const report = useAccountActivity('Equity', query)
+  const data = report.data
 
-  if (isMobile) {
+  const header = (
+    <FeatureHeader
+      icon="Users"
+      title="Partners' Current Account"
+      subtitle="Statement of the owners' equity accounts"
+      actions={
+        financeStatements ? (
+          <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
+        ) : null
+      }
+    />
+  )
+
+  if (financeStatements === null) {
     return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Users" title={t('Partners Current Account')} subtitle={t('Partner capital contributions, drawings and balances')} />
-        {gap}
+      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+        {header}
+        <ReportGap
+          icon="Users"
+          title="Partners' Current Account"
+          collection="GET /accounting/reports/account-activity?type=Equity"
+          detail="The equity statement is read by the server from the posted ledger. This build has no API configured, so no figure is shown."
+        />
       </div>
     )
   }
 
+  const stats: Stat[] = data
+    ? [
+        {
+          label: 'Closing Balance',
+          value: formatSar(fromHalalas(data.totals.closingHalalas)),
+          caption: 'Equity accounts',
+          highlight: true,
+        },
+        { label: 'Opening Balance', value: formatSar(fromHalalas(data.totals.openingHalalas)), caption: 'Start of period' },
+        {
+          label: 'Put In',
+          value: formatSar(fromHalalas(data.totals.creditHalalas)),
+          caption: 'Credits in period',
+          tone: 'info',
+        },
+        {
+          label: 'Taken Out',
+          value: formatSar(fromHalalas(data.totals.debitHalalas)),
+          caption: 'Debits in period',
+          tone: 'warning',
+        },
+      ]
+    : []
+
+  const columns: Column<AccountActivityLine>[] = [
+    { header: 'Date', cell: (l) => l.entryDate, code: true },
+    { header: 'Entry', cell: (l) => l.entryCode, code: true },
+    { header: 'Account', cell: (l) => l.accountCode, code: true },
+    { header: 'Narration', cell: (l) => l.narration ?? l.ref ?? '—' },
+    { header: 'Put In', cell: (l) => <HalalasCell value={l.creditHalalas} />, className: 'text-end' },
+    { header: 'Taken Out', cell: (l) => <HalalasCell value={l.debitHalalas} />, className: 'text-end' },
+    { header: 'Balance', cell: (l) => <HalalasCell value={l.balanceHalalas} strong />, className: 'text-end' },
+  ]
+
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Users" title={t('Partners Current Account')} subtitle={t('Partner capital contributions, drawings and balances')} />
-      {gap}
+      {header}
+      <ReportState
+        isLoading={report.isLoading}
+        error={report.error}
+        onRetry={() => void report.refetch()}
+        label="Loading the equity statement..."
+      />
+      {data ? (
+        <>
+          <PeriodNote period={data.period} />
+          <ServerTotalsNote endpoint="GET /accounting/reports/account-activity?type=Equity" />
+          {!data.partnerAccountsTracked ? (
+            <NotTrackedNote title="No per-partner accounts in the chart">
+              {t(
+                'The chart of accounts has no partner current or drawing accounts — it records one type per account and nothing that ties an equity account to a partner. The statement below is of the equity accounts the chart has; balances per partner cannot be derived.',
+              )}
+            </NotTrackedNote>
+          ) : null}
+          <StatRow stats={stats} />
+          {data.accounts.length === 0 ? (
+            <p className="m-0 text-[12.5px] text-muted">{t('The chart of accounts has no equity accounts.')}</p>
+          ) : null}
+          <DataTable
+            caption="Equity statement"
+            columns={columns}
+            rows={data.lines}
+            rowKey={(l, i) => `${l.entryCode}-${l.accountCode}-${i}`}
+            empty={
+              <p className="m-0 p-4 text-center text-[13px] text-muted">
+                {t('No journal line was posted to an equity account in this period.')}
+              </p>
+            }
+            mobileCard={(l) => (
+              <>
+                <MobileCardHeader title={l.narration ?? l.entryCode} trailing={<HalalasCell value={l.balanceHalalas} strong />} />
+                <MobileCardRow label={t('Date')} value={l.entryDate} />
+                <MobileCardRow label={t('Put In')}>
+                  <HalalasCell value={l.creditHalalas} />
+                </MobileCardRow>
+                <MobileCardRow label={t('Taken Out')}>
+                  <HalalasCell value={l.debitHalalas} />
+                </MobileCardRow>
+              </>
+            )}
+          />
+          {data.truncated ? (
+            <p className="m-0 text-[12.5px] text-salis-orange">
+              {t('Only the first lines of this period are listed; narrow the period to see the rest. The balances above cover every line.')}
+            </p>
+          ) : null}
+        </>
+      ) : null}
     </div>
   )
 }

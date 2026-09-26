@@ -268,6 +268,8 @@ export async function accountLedger(
 }
 
 export interface ClassTotals {
+  /** The part of the class's balances no posted line explains. */
+  carriedHalalas: number
   openingHalalas: number
   movementHalalas: number
   closingHalalas: number
@@ -275,11 +277,12 @@ export interface ClassTotals {
 
 export function classTotals(accounts: readonly AccountLedgerRow[]): Record<AccountClass, ClassTotals> {
   const out = Object.fromEntries(
-    ACCOUNT_CLASSES.map((c) => [c, { openingHalalas: 0, movementHalalas: 0, closingHalalas: 0 }]),
+    ACCOUNT_CLASSES.map((c) => [c, { carriedHalalas: 0, openingHalalas: 0, movementHalalas: 0, closingHalalas: 0 }]),
   ) as Record<AccountClass, ClassTotals>
   for (const a of accounts) {
     const bucket = out[a.type as AccountClass]
     if (!bucket) continue
+    bucket.carriedHalalas += a.carriedHalalas
     bucket.openingHalalas += a.openingHalalas
     bucket.movementHalalas += a.movementHalalas
     bucket.closingHalalas += a.closingHalalas
@@ -676,6 +679,14 @@ export function registerFinanceStatementRoutes(
         type,
         carriedBalancesIncluded: withCarried,
         accounts: ledger,
+        /* The class's totals, summed here over every account of the type so
+         * the screen displays them rather than adding its rows up. */
+        totals: {
+          openingHalalas: ledger.reduce((sum, a) => sum + a.openingHalalas, 0),
+          debitHalalas: ledger.reduce((sum, a) => sum + a.debitHalalas, 0),
+          creditHalalas: ledger.reduce((sum, a) => sum + a.creditHalalas, 0),
+          closingHalalas: ledger.reduce((sum, a) => sum + a.closingHalalas, 0),
+        },
         lines: activity,
         truncated,
         lineLimit: LIMIT,
