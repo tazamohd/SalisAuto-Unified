@@ -1,6 +1,7 @@
 import type { FeatureDef } from '../types'
 
-/** Feature-map definitions — AI, emerging platforms, documents & data, settings, tasks and tools.
+/** Feature-map definitions — AI, emerging platforms, documents & data,
+ *  settings, tasks and tools.
  *
  *  One slice of `FEATURE_DEFS` (see `../definitions.ts`), which concatenates
  *  the slices in their original order. */

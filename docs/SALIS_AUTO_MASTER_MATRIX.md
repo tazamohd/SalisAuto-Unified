@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-435 capabilities · 435 rendering · 0 placeholder · 187 data-backed.
+435 capabilities · 435 rendering · 0 placeholder · 194 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -22,7 +22,7 @@
 | DeclinedJobs | `/declined-jobs` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
 | CannedJobs | `/canned-jobs` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
 | HealthCheckReport | `/customer-portal/health-check-report` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
-| AuditLog | `/audit-log` | app | audit | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
+| AuditLog | `/audit-log` | app | audit | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | AutomationRules | `/automation-rules` | app | aiadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 3 roles | route | IMPLEMENTED |
 | Backup | `/backup` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
 | BankReconciliation | `/bank-reconciliation` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
@@ -183,7 +183,7 @@
 | SocialLogin | `/social-login` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Splash | `/splash` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | SSOLogin | `/ssologin` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Subscription | `/subscription` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
+| Subscription | `/subscription` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | SuperAdmin | `/super-admin` | app | superadmin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 3 roles | route | IMPLEMENTED |
 | SupplierPortal | `/supplier-portal` | portal | portalsupplier | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | SupplierPortal · Orders | `/supplier-portal/orders` | portal | portalsupplier | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
@@ -386,7 +386,7 @@
 | Expenses Management | `/expenses-management` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
 | Sales Management | `/sales-management` | app | invoices | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | Accounting Integration | `/accounting-integration` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
-| Financial Settings | `/financial-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
+| Financial Settings | `/financial-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Warranty Management | `/warranty-management` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | TESTED |
 | Contract Management | `/contract-management` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
 | Insurance Claims | `/insurance-claims` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
@@ -400,9 +400,9 @@
 | Support Chat Dashboard | `/support-chat-dashboard` | app | callcenter | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Notifications | `/notifications` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | TESTED |
 | Compliance Management | `/compliance-management` | app | audit | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
-| ZATCA Settings | `/zatca-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
+| ZATCA Settings | `/zatca-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | VAT Settings | `/vat-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
-| Zakat Settings | `/zakat-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
+| Zakat Settings | `/zakat-settings` | app | accounting | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Safety Incidents | `/safety-incidents` | app | hr | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 6 roles | route | IMPLEMENTED |
 | Environmental Compliance | `/environmental-compliance` | app | audit | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
 | ISO Quality Management | `/iso-quality-management` | app | audit | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 5 roles | route | IMPLEMENTED |
@@ -431,9 +431,9 @@
 | Data Import Export | `/data-import-export` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
 | Data Backup | `/data-backup` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
 | User Profile | `/user-profile` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 13 roles | route | DATA_BACKED |
-| System Settings | `/system-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
+| System Settings | `/system-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | User Settings | `/user-settings` | app | dashboard | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 13 roles | route | IMPLEMENTED |
-| Security Settings | `/security-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
+| Security Settings | `/security-settings` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | Role Management | `/role-management` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | Tasks | `/tasks` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Task Management | `/task-management` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
