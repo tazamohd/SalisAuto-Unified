@@ -59,6 +59,11 @@ import { messagingTransportFor, type MessagingTransport } from './integrations/m
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
+// ── BLK-013 wave 2 · pack AH1 ──
+import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
+import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerBackupDrillRoutes } from './routes/backup-drills'
+import { registerDataImportRoutes } from './routes/data-import'
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
@@ -168,6 +173,11 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Overrides the payment tokeniser. Only the test suite passes one;
+   *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
+   *  refuses rather than pretending a card was saved. */
+  paymentTokeniser?: PaymentTokeniser
 }
 
 declare module 'fastify' {
@@ -423,6 +433,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AH1 ──
+      registerCustomerAppRoutes(api, {
+        db: deps.db,
+        tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
+        config: integrationConfig,
+      })
+      registerBackupDrillRoutes(api, { db: deps.db })
+      registerDataImportRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )

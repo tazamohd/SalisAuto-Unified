@@ -204,6 +204,13 @@
       "when": 1790517400000,
       "tag": "0028_dashboard_widget_prefs",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1790863000000,
+      "tag": "0032_customer_app",
+      "breakpoints": true
     }
   ]
 }
