@@ -48,7 +48,9 @@ CREATE POLICY p_tenant ON "org_settings" AS PERMISSIVE FOR ALL
   USING (app_scope() = 'platform' OR org_id = app_org())
   WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
 --> statement-breakpoint
-CREATE POLICY r_external ON "org_settings" AS RESTRICTIVE FOR ALL
+-- Named `r_self` because that is the policy customer-self-scope.test.ts
+-- requires on every RLS table; it denies the supplier's `external` scope too.
+CREATE POLICY r_self ON "org_settings" AS RESTRICTIVE FOR ALL
   USING (app_scope() NOT IN ('self','external'))
   WITH CHECK (app_scope() NOT IN ('self','external'));
 --> statement-breakpoint
