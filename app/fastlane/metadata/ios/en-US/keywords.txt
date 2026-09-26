@@ -1,0 +1,1 @@
+garage,workshop,job card,auto repair,service center,invoice,estimate,appointment,inventory,arabic

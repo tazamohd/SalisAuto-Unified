@@ -1251,6 +1251,54 @@ export const dashboardWidgetPrefs = pgTable(
   }),
 )
 
+/* ------------------------------------------------------- push notifications */
+
+/** Device tokens (MB2) — the push address of one user's phone.
+ *
+ *  **Own-scope, for every role.** `drizzle/0029` narrows both tables below to
+ *  `user_id = app_user()` with no platform or owner exception: a push token is
+ *  a way to put text on one person's lock screen, and nobody else needs to
+ *  read it. The dispatcher (`src/notify/notify.ts`) reads a recipient's tokens
+ *  *as that recipient*, never with a wider principal.
+ *
+ *  The token is stored as given because it is what the provider needs to
+ *  deliver; it is an address, not a credential — sending to it still takes the
+ *  server's FCM/APNs key. It is never echoed in a response. */
+export const deviceTokens = pgTable(
+  'device_tokens',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** `ios` · `android`. */
+    platform: varchar('platform', { length: 16 }).notNull(),
+    /** `apns` · `fcm` — derived from the platform, never accepted. */
+    provider: varchar('provider', { length: 16 }).notNull(),
+    token: text('token').notNull(),
+    /** `ar` · `en` — which template the payload is written in. */
+    locale: varchar('locale', { length: 8 }).notNull().default('ar'),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    userToken: uniqueIndex('device_tokens_user_token_idx').on(t.orgId, t.userId, t.token),
+  }),
+)
+
+/** Push preference per user per notification category (MB2). A category with
+ *  no row pushes; a row with `push = false` is the opt-out. The inbox row is
+ *  written regardless — this governs the push only. Own-scope, as above. */
+export const notificationPreferences = pgTable(
+  'notification_preferences',
+  {
+    ...tenant,
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    category: varchar('category', { length: 16 }).notNull(),
+    push: boolean('push').notNull().default(true),
+  },
+  (t) => ({
+    userCategory: uniqueIndex('notification_preferences_user_category_idx').on(t.orgId, t.userId, t.category),
+  }),
+)
+
 /* ---------------------------------------------------- parts supply network */
 
 /** Parts Network (BLK-004) — a garage-to-garage / garage-to-dealer parts

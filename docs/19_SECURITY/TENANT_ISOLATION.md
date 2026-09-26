@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**81 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 80 tenant-scoped tables, **0 lack a policy**.
+**83 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 82 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -138,6 +138,12 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `dashboard_widget_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `device_tokens` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_user` | `device_tokens` | RESTRICTIVE | ALL | `user_id = app_user()` |
+| `r_self` | `device_tokens` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
+| `p_tenant` | `notification_preferences` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_user` | `notification_preferences` | RESTRICTIVE | ALL | `user_id = app_user()` |
+| `r_self` | `notification_preferences` | RESTRICTIVE | ALL | `app_scope() <> 'self' OR user_id = app_user()` |
 
 ## Triggers
 
@@ -184,6 +190,8 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_courses_bump_version` | `training_courses` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `training_enrolments_bump_version` | `training_enrolments` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `dashboard_widget_prefs_bump_version` | `dashboard_widget_prefs` | `bump_version` | `server/drizzle/0028_dashboard_widget_prefs.sql` |
+| `device_tokens_bump_version` | `device_tokens` | `bump_version` | `server/drizzle/0029_device_tokens_push.sql` |
+| `notification_preferences_bump_version` | `notification_preferences` | `bump_version` | `server/drizzle/0029_device_tokens_push.sql` |
 
 ## Sequence: a request that reads tenant data
 

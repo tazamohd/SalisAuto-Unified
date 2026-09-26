@@ -56,6 +56,8 @@ import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
+import { pushTransportFor, type PushTransport } from './notify/push'
+import { registerPushRoutes } from './routes/push'
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
@@ -168,6 +170,10 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the push transport. Only the test suite passes one; otherwise
+   *  it comes from `PUSH_TRANSPORT`, whose default writes the inbox row and
+   *  reports every push as skipped. */
+  pushTransport?: PushTransport
 }
 
 declare module 'fastify' {
@@ -266,6 +272,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const integrationConfig = loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
+  const pushTransport = deps.pushTransport ?? pushTransportFor(integrationConfig)
   const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
 
   app.addHook('onRequest', async (request) => {
@@ -409,7 +416,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerWorkshopReportRoutes(api, { db: deps.db, env: deps.env })
       registerTechnicianLeaderboardRoutes(api, { db: deps.db })
       registerDeclinedJobsReportRoutes(api, { db: deps.db, env: deps.env })
-      registerObdRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, config: integrationConfig })
+      registerObdRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, push: pushTransport, config: integrationConfig })
       registerEstimateOtpRoutes(api, { db: deps.db })
       registerInventoryRoutes(api, { db: deps.db })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
@@ -421,6 +428,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
+      registerPushRoutes(api, { db: deps.db, push: pushTransport })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
     },

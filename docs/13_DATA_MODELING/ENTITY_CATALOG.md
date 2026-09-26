@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-85 tables. 80 are tenant-scoped (carry `org_id`) and 81 have row-level security enabled and forced.
+87 tables. 82 are tenant-scoped (carry `org_id`) and 83 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -76,6 +76,8 @@
 | ENT-WAREHOUSE-ZONES | `warehouse_zones` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NOTIFICATIONS | `notifications` | 15 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-DASHBOARD-WIDGET-PREFS | `dashboard_widget_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-DEVICE-TOKENS | `device_tokens` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-NOTIFICATION-PREFERENCES | `notification_preferences` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-MEMBERS | `parts_network_members` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-REQUESTS | `parts_network_requests` | 27 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-QUOTATIONS | `parts_network_quotations` | 22 | yes | yes | yes | yes | yes | yes | 1 | 0 |

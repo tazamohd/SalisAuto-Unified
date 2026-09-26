@@ -21,6 +21,7 @@ import {
 import type { Action, NavGroup, Role, RoleId } from '@/data/types'
 import { API_URL, setAccessTokenProvider } from '@/data/repository'
 import { usePreferences } from './PreferencesProvider'
+import { disablePush } from '@/lib/push'
 import { clearStored, readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
 import {
   activeDemoAccount,
@@ -389,6 +390,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     if (LIVE) {
+      /* Take this phone off the push registry while the access token that
+       * authorises it still exists — a shared workshop device must stop
+       * receiving the previous user's alerts. Fire and forget, like logout. */
+      void disablePush({ apiUrl: API_URL, accessToken: accessTokenRef.current })
       const refreshToken = readStored(REFRESH_KEY)
       if (refreshToken) {
         /* Fire and forget: the local session ends whether or not the server is

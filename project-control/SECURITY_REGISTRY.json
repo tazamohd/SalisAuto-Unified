@@ -27,6 +27,7 @@
       "declined_jobs",
       "delivery_signoffs",
       "departments",
+      "device_tokens",
       "diag_copies",
       "diag_findings",
       "diag_labour",
@@ -56,6 +57,7 @@
       "leave_requests",
       "loan_contracts",
       "loan_repayments",
+      "notification_preferences",
       "notifications",
       "obd_devices",
       "obd_dtc_readings",
@@ -110,6 +112,7 @@
       "declined_jobs",
       "delivery_signoffs",
       "departments",
+      "device_tokens",
       "diag_copies",
       "diag_findings",
       "diag_labour",
@@ -139,6 +142,7 @@
       "leave_requests",
       "loan_contracts",
       "loan_repayments",
+      "notification_preferences",
       "notifications",
       "obd_devices",
       "obd_dtc_readings",
@@ -1101,6 +1105,60 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "device_tokens",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_device_tokens_push.sql"
+      },
+      {
+        "name": "r_user",
+        "appliesTo": "device_tokens",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_device_tokens_push.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "device_tokens",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_device_tokens_push.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "notification_preferences",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_device_tokens_push.sql"
+      },
+      {
+        "name": "r_user",
+        "appliesTo": "notification_preferences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_device_tokens_push.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "notification_preferences",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR user_id = app_user()",
+        "purpose": null,
+        "file": "server/drizzle/0029_device_tokens_push.sql"
       }
     ],
     "triggers": [
@@ -1350,6 +1408,18 @@
         "table": "dashboard_widget_prefs",
         "function": "bump_version",
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "device_tokens_bump_version",
+        "table": "device_tokens",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_device_tokens_push.sql"
+      },
+      {
+        "name": "notification_preferences_bump_version",
+        "table": "notification_preferences",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_device_tokens_push.sql"
       }
     ],
     "contextFunctions": [
@@ -1359,9 +1429,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 80,
-      "rlsEnabled": 81,
-      "forced": 81,
+      "tenantScopedTables": 82,
+      "rlsEnabled": 83,
+      "forced": 83,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1394,7 +1464,8 @@
       "server/drizzle/0025_warehouse_zones.sql",
       "server/drizzle/0026_training_lms.sql",
       "server/drizzle/0027_money_and_quantity_invariants.sql",
-      "server/drizzle/0028_dashboard_widget_prefs.sql"
+      "server/drizzle/0028_dashboard_widget_prefs.sql",
+      "server/drizzle/0029_device_tokens_push.sql"
     ]
   },
   "authenticationSurface": [

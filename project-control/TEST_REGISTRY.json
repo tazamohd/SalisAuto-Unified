@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 269,
-    "cases": 2728,
+    "suites": 271,
+    "cases": 2768,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 229,
-      "UNIT_OR_API": 1598,
+      "UNIT_OR_API": 1638,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -4963,6 +4963,40 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-PUSH-REGISTRATION-TEST-TSX",
+      "file": "app/tests/push-registration.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "enablePush",
+        "disablePush",
+        "the opt-in prompt"
+      ],
+      "cases": [
+        "asks, registers, and hands the token to the server with the device language",
+        "never shows the OS dialog on a silent refresh",
+        "reports a refusal as denied and registers nothing",
+        "is unavailable, not registered, when the server refuses the token",
+        "is unavailable in a build with no API to register with",
+        "is unavailable when the push service returns no token",
+        "does nothing in a browser",
+        "removes the remembered token from the server and the device",
+        "never throws — a sign-out completes with the server unreachable",
+        "is a no-op with nothing registered",
+        "speaks Arabic, and says the alert carries no details",
+        "routes the two answers to their handlers",
+        "is not shown without a live session — there is nowhere to register a token",
+        "opens the inbox on a tap, never a path taken from the payload"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [
+        "/notification-center"
+      ],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-RBAC-MATRIX-TEST-TS",
       "file": "app/tests/rbac-matrix.test.ts",
       "kind": "SECURITY",
@@ -7761,6 +7795,64 @@
         "procurement",
         "manager",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-PUSH-NOTIFICATIONS-TEST-TS",
+      "file": "server/tests/push-notifications.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "device tokens",
+        "notification preferences",
+        "POST /notifications/events",
+        "integration status",
+        "live adapters (no network)"
+      ],
+      "cases": [
+        "registers a device and never echoes the token back",
+        "re-registering the same token refreshes it rather than duplicating",
+        "derives the provider from the platform: iOS is APNs",
+        "rejects an unknown platform",
+        "another user of the same org sees none of them",
+        "an owner sees none of them either — r_user has no role exception",
+        "a platform-scoped connection sees none of them",
+        "cannot unregister someone else’s token",
+        "cannot insert a row for another user even through the database",
+        "a customer portal account can register its own device",
+        "lists every category, defaulting to push on",
+        "rejects an unknown category",
+        "stores an opt-out that only its owner sees",
+        "is system-only: an advisor cannot file one",
+        "writes the inbox row and pushes each device of each opted-in staff recipient",
+        "puts no personal data in the payload — only a template and an opaque id",
+        "sends in the device’s own language",
+        "honours the recipient’s opt-out for the category — the inbox row is still written",
+        "without an explicit list, reaches the org’s staff and never a customer",
+        "removes a token the provider reports dead",
+        "unconfigured: the inbox row is written and every push is reported skipped, never delivered",
+        "unregistering on sign-out stops the pushes",
+        "reports push honestly on /diagnostics/integrations",
+        "live without a platform’s credentials leaves that platform unconfigured, not mocked",
+        "FCM v1: mints an OAuth token from the service account and posts to messages:send",
+        "APNs: signs an ES256 provider token and posts over HTTP/2 with the bundle as topic"
+      ],
+      "caseCount": 26,
+      "touchesPaths": [
+        "/devices/push-token",
+        "/devices/push-tokens",
+        "/notification-preferences",
+        "/notification-preferences/marketing",
+        "/notification-preferences/job",
+        "/notifications/events",
+        "/diagnostics/integrations",
+        "/3/device/good"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "owner",
+        "customer",
+        "test"
       ]
     },
     {

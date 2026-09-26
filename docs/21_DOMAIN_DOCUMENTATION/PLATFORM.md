@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 87 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -88,6 +88,9 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | **0** |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | **0** |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:x | generated | — | **0** |
+| DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
+| POST | `/api/v1/devices/push-token` | — | explicit | — | 1 |
+| GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | **0** |
@@ -96,6 +99,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | explicit | — | **0** |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | generated | — | **0** |
+| GET | `/api/v1/notification-preferences` | — | explicit | — | 1 |
+| PUT | `/api/v1/notification-preferences/:category` | — | explicit | — | **0** |
 | GET | `/api/v1/notifications` | dashboard:v | generated | — | 2 |
 | POST | `/api/v1/notifications` | dashboard:c | generated | — | 2 |
 | DELETE | `/api/v1/notifications/:id` | dashboard:d | generated | — | **0** |
@@ -104,6 +109,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/notifications/:id/history` | dashboard:v | explicit | — | **0** |
 | POST | `/api/v1/notifications/bulk-delete` | dashboard:d | generated | — | **0** |
 | POST | `/api/v1/notifications/bulk-update` | dashboard:e | generated | — | **0** |
+| POST | `/api/v1/notifications/events` | dashboard:c | explicit | — | 1 |
 | GET | `/api/v1/notifications/export` | dashboard:x | generated | — | **0** |
 | GET | `/api/v1/organization` | — | explicit | — | 1 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 1 |
@@ -201,7 +207,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **59 of 87 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

@@ -114,6 +114,13 @@ export const CAPABILITIES: readonly Capability[] = [
     plugin: '@capacitor/haptics',
   },
   {
+    title: 'Push notifications',
+    description:
+      'Alerts about jobs, appointments, invoices and stock, once you allow them. The alert names the kind of update, never its details — those open inside the app after you sign in.',
+    icon: 'Bell',
+    plugin: '@capacitor/push-notifications',
+  },
+  {
     title: 'Fits the hardware',
     description: 'Layout clears the notch and the home indicator, in both orientations.',
     icon: 'Smartphone',
@@ -167,12 +174,6 @@ export const GAPS: readonly Gap[] = [
     needs: 'an NFC plugin, the Android NFC permission and an iOS entitlement',
     icon: 'Radio',
     plugin: '@capawesome-team/capacitor-nfc',
-  },
-  {
-    title: 'Push notifications',
-    needs: 'a push plugin plus Firebase and Apple push credentials',
-    icon: 'Bell',
-    plugin: '@capacitor/push-notifications',
   },
   {
     title: 'Working offline and syncing later',
