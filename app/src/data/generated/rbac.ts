@@ -53,6 +53,16 @@
 // `customer`, none of which holds `callcenter`: a customer's own support thread
 // would need a customer-scoped read that `support_tickets` has no column for
 // (it carries no customer reference), so the customer app keeps its honest gap.
+// Pack AB, BLK-013 wave 2 — nine procurement/parts screens gated on the module
+// the server already enforces for their reads, so no role opens a screen whose
+// only read would answer 403: Purchase-Agent Tasks / Delivery / Tracking /
+// Reports and Automated-Reordering / Parts-Auto-Reorder on `procurement`
+// (GET /procurement/tasks, /deliveries, /reports/summary and
+// /procurement/reorder/status all need `procurement:v`), Purchase-Agent
+// Price-Compare and Parts-Marketplace on `network` (quotations are that
+// module's), Parts-Availability on `inventory` (GET
+// /inventory/reports/availability). All nine were ungated, so this narrows and
+// widens nothing: every module and grant already existed.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -831,6 +841,15 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Leaderboards": "hr",
   "Productivity-Tracker": "hr",
   "Support-Chat-Dashboard": "callcenter",
+  "Purchase-Agent-Tasks": "procurement",
+  "Purchase-Agent-Delivery": "procurement",
+  "Purchase-Agent-Tracking": "procurement",
+  "Purchase-Agent-Reports": "procurement",
+  "Purchase-Agent-Price-Compare": "network",
+  "Automated-Reordering": "procurement",
+  "Parts-Auto-Reorder": "procurement",
+  "Parts-Availability": "inventory",
+  "Parts-Marketplace": "network",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",

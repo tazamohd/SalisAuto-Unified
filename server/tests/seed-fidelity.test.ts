@@ -145,6 +145,11 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  /** No design fixture — auto-reorder rules are new (BLK-013 wave 2, pack AB)
+   *  and not seeded: a reorder point is a figure a person records against a
+   *  part, so the collection serves an empty set until someone sets one.
+   *  Exercised with real rows in tests/reorder-procurement.test.ts. */
+  reorderRules: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +240,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      /* reorderRules starts genuinely empty: every rule is a person's record
+       * against a part. `_id`/`_version` are exercised on real rows in
+       * tests/reorder-procurement.test.ts. */
+      if (def.key === 'reorderRules') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

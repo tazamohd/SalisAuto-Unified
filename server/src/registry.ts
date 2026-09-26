@@ -2032,6 +2032,46 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       expectedAt: row.expectedAt ? new Date(row.expectedAt as Date).toISOString() : null,
       submittedBy: row.submittedBy ?? null,
       approvedBy: row.approvedBy ?? null,
+      /* BLK-013 wave 2 (pack AB): both derived from a transition, never
+       * posted — the delivery and tracking screens show them as recorded
+       * milestones, and the lead-time report reads `orderedAt → receivedAt`. */
+      approvedAt: row.approvedAt ? new Date(row.approvedAt as Date).toISOString() : null,
+      receivedAt: row.receivedAt ? new Date(row.receivedAt as Date).toISOString() : null,
+    }),
+  }),
+
+  /* Auto-reorder rules (BLK-013 wave 2, pack AB). A flat, writable directory —
+   * one rule per part — gated on `inventory`, the module the part itself
+   * belongs to: owner/manager/parts hold `c/e/d`, procurement `c/e`, and
+   * everyone else who can see stock can see the rule. No grant moved.
+   *
+   * What is presented is only what the rule records. The part's name, stock
+   * and whether the rule is due are joined server-side by
+   * `GET /procurement/reorder/status`, not duplicated onto the rule, so they
+   * cannot drift from the stock ledger. Turning a due rule into a draft
+   * requisition is `POST /procurement/reorder/evaluate` (routes/reorder.ts). */
+  define({
+    key: 'reorderRules',
+    path: 'reorder-rules',
+    table: s.reorderRules,
+    module: 'inventory',
+    entity: 'reorder_rule',
+    search: ['notes'],
+    sortable: ['reorderPoint', 'reorderQty', 'status', 'createdAt'],
+    filterable: ['status', 'partId', 'preferredSupplierId'],
+    defaultSort: { column: 'createdAt', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      partId: row.partId,
+      reorderPoint: count(row.reorderPoint),
+      reorderQty: count(row.reorderQty),
+      preferredSupplierId: row.preferredSupplierId ?? null,
+      status: row.status,
+      pausedAt: row.pausedAt ? new Date(row.pausedAt as Date).toISOString() : null,
+      lastTriggeredAt: row.lastTriggeredAt ? new Date(row.lastTriggeredAt as Date).toISOString() : null,
+      lastRequisitionId: row.lastRequisitionId ?? null,
+      notes: row.notes ?? null,
     }),
   }),
 ]
