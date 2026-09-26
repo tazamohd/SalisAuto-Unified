@@ -7,7 +7,7 @@ import { RepositoryError, useCreate, useUpdate } from '@/data/useCollection'
 import type { CalibrationEquipmentRow, CalibrationRecordRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
-import { todayIso } from './shared'
+import { todayIso, useRefreshReports } from './shared'
 
 export const CATEGORY_OPTIONS = [
   { value: 'torque_tool', label: 'Torque Tool' },
@@ -73,6 +73,7 @@ export function EquipmentFormModal({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
+  const refreshReports = useRefreshReports()
   const create = useCreate('calibrationEquipment')
   const update = useUpdate('calibrationEquipment')
   const editing = Boolean(existingRecord)
@@ -110,6 +111,7 @@ export function EquipmentFormModal({
         if (attributed) throw attributed
         throw cause instanceof RepositoryError ? new Error(cause.message) : cause
       }
+      await refreshReports()
       toast.show({ title: t(editing ? 'Equipment updated' : 'Equipment added'), description: values.name })
       onClose()
     },
@@ -207,6 +209,7 @@ export function CalibrationRecordModal({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
+  const refreshReports = useRefreshReports()
   const create = useCreate('calibrationRecords')
 
   const form = useZodForm({
@@ -230,6 +233,7 @@ export function CalibrationRecordModal({
         if (attributed) throw attributed
         throw cause instanceof RepositoryError ? new Error(cause.message) : cause
       }
+      await refreshReports()
       toast.show({ title: t('Calibration recorded'), description: equipment.name })
       onClose()
     },

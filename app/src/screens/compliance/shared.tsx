@@ -146,6 +146,7 @@ export function TransitionActions<S extends string>({
   const { t } = usePreferences()
   const toast = useToast()
   const update = useUpdate(collection)
+  const refreshReports = useRefreshReports()
   const [busy, setBusy] = useState<S | null>(null)
   const next = table[status] ?? []
   if (next.length === 0) return null
@@ -156,6 +157,7 @@ export function TransitionActions<S extends string>({
     setBusy(to)
     try {
       await update.mutateAsync({ id, patch: { status: to } as never })
+      await refreshReports()
       toast.show({ title: t('Status updated'), description: rowLabel })
     } catch (cause) {
       toast.show({
@@ -187,6 +189,17 @@ export function TransitionActions<S extends string>({
       })}
     </>
   )
+}
+
+/** Refetches every compliance aggregate after a write. The collection hooks
+ *  refresh their own list; the server-side figures (overdue counts, next due
+ *  dates, this month's totals) are separate queries and would otherwise show
+ *  the state from before the write. */
+export function useRefreshReports(): () => Promise<void> {
+  const client = useQueryClient()
+  return async () => {
+    await client.invalidateQueries({ queryKey: ['compliance-report'] })
+  }
 }
 
 /** One organization setting, live only. `null` data on a build with no API:

@@ -7,6 +7,7 @@ import { RepositoryError, useCreate, useUpdate } from '@/data/useCollection'
 import type { NonconformityRow } from '@/data/compliance-types'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
+import { useRefreshReports } from './shared'
 
 const SEVERITY_OPTIONS = [
   { value: 'minor', label: 'Minor' },
@@ -91,6 +92,7 @@ export function NonconformityFormModal({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
+  const refreshReports = useRefreshReports()
   const create = useCreate('qualityNonconformities')
   const update = useUpdate('qualityNonconformities')
   const editing = Boolean(existingRecord)
@@ -122,6 +124,7 @@ export function NonconformityFormModal({
         if (attributed) throw attributed
         throw cause instanceof RepositoryError ? new Error(cause.message) : cause
       }
+      await refreshReports()
       toast.show({ title: t(editing ? 'Nonconformity updated' : 'Nonconformity raised'), description: values.title })
       onClose()
     },
