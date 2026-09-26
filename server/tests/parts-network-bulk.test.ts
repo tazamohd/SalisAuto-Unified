@@ -121,6 +121,25 @@ describe('network orders', () => {
 })
 
 describe('network members and requests in bulk', () => {
+  it('reads, edits and deletes one request by code; lifecycle stamps are derived', async () => {
+    const created = await request('Thermostat', 1)
+    const read = await api('parts').get('/api/v1/parts-network/requests/:id', { id: created.code })
+    expect(expectStatus(read, 200)).toMatchObject({ _id: created._id, status: 'open', quotationCount: 0 })
+
+    const cancelled = await api('procurement').patch('/api/v1/parts-network/requests/:id', { id: created.code }, {
+      status: 'cancelled',
+      closedAt: '2000-01-01',
+    })
+    const body = expectStatus(cancelled, 200)
+    expect(body.status).toBe('cancelled')
+    expect(Date.parse(body.closedAt)).toBeGreaterThan(Date.parse('2026-01-01'))
+    expectStatus(await api('owner', OTHER).patch('/api/v1/parts-network/requests/:id', { id: created._id }, { notes: 'x' }), 404)
+
+    expectStatus(await api('supplier').delete('/api/v1/parts-network/requests/:id', { id: created._id }), 403)
+    expect((await api('procurement').delete('/api/v1/parts-network/requests/:id', { id: created._id })).status).toBe(204)
+    expectStatus(await api('parts').get('/api/v1/parts-network/requests/:id', { id: created._id }), 404)
+  })
+
   it('bulk-suspends members and bulk-deletes them', async () => {
     const a = await member('Bulk Member A')
     const b = await member('Bulk Member B')

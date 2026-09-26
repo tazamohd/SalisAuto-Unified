@@ -27,12 +27,16 @@ export interface CollectionSpec {
   one: string
   bulkUpdate: string
   bulkDelete: string
+  export: string
   editor: RoleId
   /** Holds view (or nothing) on the module but not edit. */
   cannotEdit: RoleId
   deleter: RoleId
   /** Holds view (or edit) but not delete. */
   cannotDelete: RoleId
+  exporter: RoleId
+  /** Holds view but not export. */
+  cannotExport: RoleId
   patch: Record<string, unknown>
   /** Presented fields the patch must produce. */
   expected: Record<string, unknown>
@@ -51,6 +55,13 @@ const PLUMBING = new Set(['_version', '_updatedAt'])
 export async function runCollectionContract(api: ReturnType<typeof client>, spec: CollectionSpec): Promise<void> {
   const listed = expectStatus(await api(spec.editor).get(spec.list, undefined, { query: { pageSize: 50 } }), 200)
     .rows as Row[]
+  /* Export first, while the seed is untouched: gated on export, and complete. */
+  const total = (expectStatus(await api(spec.exporter).get(spec.list), 200) as { page: { total: number } }).page.total
+  const csv = await api(spec.exporter).get(spec.export)
+  expect(csv.status, `${spec.name}: ${csv.text}`).toBe(200)
+  expect(csv.text.split('\r\n').filter((line) => line.length > 0).length - 1, `${spec.name}: export rows`).toBe(total)
+  expectStatus(await api(spec.cannotExport).get(spec.export), 403)
+
   const [a, b] = spec.pick ? spec.pick(listed) : listed
   expect(a && b, `${spec.name}: the seed must carry two rows to operate on`).toBeTruthy()
   const ids = [a!._id, b!._id]
