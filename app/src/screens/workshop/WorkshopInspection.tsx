@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Panel } from '@/components/ui/FieldGrid'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -216,12 +216,23 @@ export function WorkshopInspection() {
 
       <StageNotice stage={stage} />
 
+      {/* The saved-findings read's states (BLK-013 pack U): a failure offers
+        * the retry, and a job nobody has inspected yet says so rather than
+        * presenting an unticked checklist as a result. */}
       {findingsUnavailable ? (
-        <p className="text-[13px] text-muted">
-          {t("Couldn't load saved findings for this job — new ones will still save.")}
-        </p>
+        <ErrorState
+          title={t("Couldn't load saved findings for this job — new ones will still save.")}
+          description={findingsQuery.error?.message}
+          onRetry={() => void findingsQuery.refetch()}
+        />
       ) : findingsQuery.isLoading ? (
         <Loading inline label={t('Loading saved findings...')} />
+      ) : findings.length === 0 && stage.job ? (
+        <EmptyState
+          icon="SearchCheck"
+          title={t('No findings recorded yet')}
+          description={t('Record a pass or a fail for each check below; each one saves to the job card as you go.')}
+        />
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">

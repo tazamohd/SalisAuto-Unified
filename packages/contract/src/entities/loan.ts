@@ -13,8 +13,31 @@ import { appRow } from './common'
 export const loanContractStatus = z.enum(['active', 'settled', 'defaulted', 'cancelled'])
 export type LoanContractStatus = z.infer<typeof loanContractStatus>
 
+/** The loan-contract lifecycle (enforced by
+ *  `checkTransition('loanContract', …)` in `rules/transitions.ts`). No write
+ *  route exists yet; any future one must call `assertTransition`. Deliberately
+ *  conservative: a defaulted contract may still be settled, but there is no
+ *  cure path from defaulted back to active until a route and a test exist for
+ *  one. Settled and cancelled are final. */
+export const LOAN_CONTRACT_STATUS_TRANSITIONS: Readonly<Record<LoanContractStatus, readonly LoanContractStatus[]>> = {
+  active: ['settled', 'defaulted', 'cancelled'],
+  settled: [],
+  defaulted: ['settled'],
+  cancelled: [],
+}
+
 export const loanRepaymentStatus = z.enum(['due', 'paid', 'overdue'])
 export type LoanRepaymentStatus = z.infer<typeof loanRepaymentStatus>
+
+/** The loan-repayment lifecycle (enforced by
+ *  `checkTransition('loanRepayment', …)` in `rules/transitions.ts`). No write
+ *  route exists yet; any future one must call `assertTransition`. An instalment
+ *  falls due, may go overdue, and is paid; a paid instalment is final. */
+export const LOAN_REPAYMENT_STATUS_TRANSITIONS: Readonly<Record<LoanRepaymentStatus, readonly LoanRepaymentStatus[]>> = {
+  due: ['paid', 'overdue'],
+  paid: [],
+  overdue: ['paid'],
+}
 
 export const loanContractRow = appRow({
   /** `LN-2026-0001` — the human contract number the design shows. */

@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import {
+  MAX_PAGE_SIZE,
   RepositoryError,
   useCollection,
   useCreate,
@@ -22,6 +23,10 @@ import {
   useDelete,
   type RowOf,
 } from '@/data/useCollection'
+
+/** See the picker comment in `VehicleFormModal`. A module constant so the
+ *  query key is stable across renders. */
+const NEWEST_CUSTOMERS = { pageSize: MAX_PAGE_SIZE, sort: 'createdAt:desc' }
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
@@ -113,7 +118,13 @@ export function VehicleFormModal({
   const create = useCreate('vehicles')
   const update = useUpdate('vehicles')
   const remove = useDelete('vehicles')
-  const { data: customers = [] } = useCollection('customers')
+  /* The newest customers first, at the page-size ceiling: a bare
+   * `useCollection('customers')` is page 1 of 25 in creation order (the
+   * server's default sort is createdAt ascending), so a customer registered
+   * today was missing from the picker once the registry passed 25 (a DEF-002
+   * sibling). The newest 200 is a bound, not the whole registry — a
+   * server-searched combobox is the real follow-up. */
+  const { data: customers = [] } = useCollection('customers', NEWEST_CUSTOMERS)
   const editing = Boolean(vehicle)
 
   /** A customer is addressed by its ULID when the API issued one, and by name

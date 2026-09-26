@@ -19,7 +19,7 @@
  *  `API_ENDPOINTS.md` `POST /public/customers/resend-otp`.
  */
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto'
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNull } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { otpChallenges } from '../db/schema'
 import type { Tx } from '../db/tenant'
@@ -31,8 +31,23 @@ export const OTP_LENGTH = 6
  *  recovery-token challenges whose destination is a user id rather than an
  *  address — `reset` for an existing account regaining access, `invite` for
  *  a staff account created `pending` and waiting to set its first
- *  password. */
-export type OtpChannel = 'email' | 'sms' | 'reset' | 'invite'
+ *  password.
+ *
+ *  `approval` is a *row* channel, not a transport: the code is still delivered
+ *  by SMS, but the row is kept apart from login codes so that neither can be
+ *  spent as the other (DEF-004). An approval row always carries a binding
+ *  (`purpose` + `subject_id`), which the database enforces (0034). The name is
+ *  eight characters because `otp_challenges.channel` is varchar(8). */
+export type OtpChannel = 'email' | 'sms' | 'reset' | 'invite' | 'approval'
+
+/** What a bound challenge is proof of. One today: a customer's signature on
+ *  one estimate. */
+export type OtpPurpose = 'estimate_approval'
+
+/** The channels a *login* code lives on. `verifyChallenge` without an explicit
+ *  channel is restricted to these, so `/auth/verify-otp` can never match an
+ *  approval, reset or invite row by destination. */
+const LOGIN_CHANNELS: readonly OtpChannel[] = ['email', 'sms']
 
 export interface OtpTransport {
   readonly name: string
@@ -160,13 +175,32 @@ export interface IssuedChallenge {
 }
 
 /** Creates a challenge and returns the plaintext code **once**, for the
- *  transport to deliver. It is never returned to an HTTP client. */
+ *  transport to deliver. It is never returned to an HTTP client.
+ *
+ *  `binding` is required for, and only allowed on, the `approval` channel: a
+ *  bound challenge names what it proves and about which record, and
+ *  `verifyBoundChallenge` checks both. The mismatch is a programming error, so
+ *  it throws a plain Error (a 500) rather than a user-facing refusal — and the
+ *  0034 CHECKs would refuse the row anyway. The resend cooldown stays per
+ *  destination across channels: it is an SMS-cannon guard, and one phone is
+ *  one phone. */
 export async function issueChallenge(
   tx: Tx,
-  input: { channel: OtpChannel; destination: string },
+  input: {
+    channel: OtpChannel
+    destination: string
+    binding?: { purpose: OtpPurpose; subjectId: string }
+  },
   config: AuthConfig,
   now = new Date(),
 ): Promise<IssuedChallenge> {
+  if ((input.channel === 'approval') !== Boolean(input.binding)) {
+    throw new Error(
+      input.binding
+        ? `An OTP binding is only valid on the 'approval' channel, not '${input.channel}'.`
+        : "An 'approval' challenge must be bound to a purpose and a subject.",
+    )
+  }
   const cooldown = await resendCooldown(tx, input.destination, config, now)
   if (cooldown > 0) throw new ResendTooSoon(cooldown)
 
@@ -186,6 +220,8 @@ export async function issueChallenge(
     destination: input.destination,
     codeHash: hashCode(code),
     expiresAt,
+    purpose: input.binding?.purpose ?? null,
+    subjectId: input.binding?.subjectId ?? null,
   })
 
   return { id, code, expiresAt }
@@ -198,10 +234,49 @@ export type OtpVerdict =
   | { kind: 'exhausted' }
   | { kind: 'wrong_code'; attemptsLeft: number }
 
-/** Verifies `code` against the newest live challenge for `destination`.
+type ChallengeRow = typeof otpChallenges.$inferSelect
+
+/** The shared tail of every verifier: expiry, the attempt cap, a constant-time
+ *  compare that counts a wrong guess, and consumption on success. Selecting
+ *  the row (and locking it `FOR UPDATE`) is the caller's job, because *which*
+ *  row a code may be checked against is exactly what differs between them. */
+async function settle(
+  tx: Tx,
+  challenge: ChallengeRow,
+  code: string,
+  config: AuthConfig,
+  now: Date,
+): Promise<OtpVerdict> {
+  if (challenge.expiresAt.getTime() <= now.getTime()) return { kind: 'expired' }
+  if (challenge.attempts >= config.OTP_MAX_ATTEMPTS) return { kind: 'exhausted' }
+
+  if (!codesMatch(challenge.codeHash, hashCode(code))) {
+    const attempts = challenge.attempts + 1
+    await tx.update(otpChallenges).set({ attempts }).where(eq(otpChallenges.id, challenge.id))
+    return { kind: 'wrong_code', attemptsLeft: Math.max(0, config.OTP_MAX_ATTEMPTS - attempts) }
+  }
+
+  /* Consumed on success — a code that works twice is a code an attacker can
+   * use after watching it work once. */
+  await tx
+    .update(otpChallenges)
+    .set({ verifiedAt: now, attempts: challenge.attempts + 1 })
+    .where(eq(otpChallenges.id, challenge.id))
+  return { kind: 'verified', challengeId: challenge.id, destination: challenge.destination }
+}
+
+/** Verifies `code` against the newest live *unbound* challenge for
+ *  `destination` — the login path.
  *
- *  Consumes the challenge on success — a code that works twice is a code an
- *  attacker can use after watching it work once. */
+ *  Two restrictions keep a code to its purpose (DEF-004):
+ *
+ *  - `purpose IS NULL` always, so a bound (approval) challenge is invisible
+ *    here whatever channel is asked for.
+ *  - With no `channel`, only the login channels (`email`, `sms`) are
+ *    searched. Before, `/auth/verify-otp` passed no channel and matched the
+ *    newest row of *any* channel for the destination — an unauthenticated
+ *    caller who knew a customer's phone could spend or burn their pending
+ *    estimate-approval code there. */
 export async function verifyChallenge(
   tx: Tx,
   input: { destination: string; code: string; channel?: OtpChannel },
@@ -215,7 +290,10 @@ export async function verifyChallenge(
       and(
         eq(otpChallenges.destination, input.destination),
         isNull(otpChallenges.verifiedAt),
-        input.channel ? eq(otpChallenges.channel, input.channel) : undefined,
+        isNull(otpChallenges.purpose),
+        input.channel
+          ? eq(otpChallenges.channel, input.channel)
+          : inArray(otpChallenges.channel, [...LOGIN_CHANNELS]),
       ),
     )
     .orderBy(desc(otpChallenges.createdAt))
@@ -223,23 +301,40 @@ export async function verifyChallenge(
     .for('update')
 
   if (!challenge) return { kind: 'no_challenge' }
-  if (challenge.expiresAt.getTime() <= now.getTime()) return { kind: 'expired' }
-  if (challenge.attempts >= config.OTP_MAX_ATTEMPTS) return { kind: 'exhausted' }
+  return settle(tx, challenge, input.code, config, now)
+}
 
-  if (!codesMatch(challenge.codeHash, hashCode(input.code))) {
-    const attempts = challenge.attempts + 1
-    await tx
-      .update(otpChallenges)
-      .set({ attempts })
-      .where(eq(otpChallenges.id, challenge.id))
-    return { kind: 'wrong_code', attemptsLeft: Math.max(0, config.OTP_MAX_ATTEMPTS - attempts) }
-  }
+/** Verifies a *bound* challenge: the caller names the challenge by id, and it
+ *  must be an `approval` row for exactly this purpose, this subject and this
+ *  destination, still unconsumed. Anything else is `no_challenge` — and,
+ *  deliberately, *no attempt is counted* on a mismatch, so presenting estimate
+ *  A's challenge on estimate B neither signs B nor burns A (DEF-004). The
+ *  lookup does not say which part failed to match; that would tell a prober
+ *  which ids exist. */
+export async function verifyBoundChallenge(
+  tx: Tx,
+  input: { challengeId: string; code: string; destination: string; purpose: OtpPurpose; subjectId: string },
+  config: AuthConfig,
+  now = new Date(),
+): Promise<OtpVerdict> {
+  const [challenge] = await tx
+    .select()
+    .from(otpChallenges)
+    .where(
+      and(
+        eq(otpChallenges.id, input.challengeId),
+        eq(otpChallenges.channel, 'approval'),
+        eq(otpChallenges.purpose, input.purpose),
+        eq(otpChallenges.subjectId, input.subjectId),
+        eq(otpChallenges.destination, input.destination),
+        isNull(otpChallenges.verifiedAt),
+      ),
+    )
+    .limit(1)
+    .for('update')
 
-  await tx
-    .update(otpChallenges)
-    .set({ verifiedAt: now, attempts: challenge.attempts + 1 })
-    .where(eq(otpChallenges.id, challenge.id))
-  return { kind: 'verified', challengeId: challenge.id, destination: challenge.destination }
+  if (!challenge) return { kind: 'no_challenge' }
+  return settle(tx, challenge, input.code, config, now)
 }
 
 /** A recovery token is `<challengeId>.<code>`: the id names the row so the user
@@ -278,20 +373,7 @@ export async function verifyRecoveryToken(
     .for('update')
 
   if (!challenge || challenge.verifiedAt) return { kind: 'no_challenge' }
-  if (challenge.expiresAt.getTime() <= now.getTime()) return { kind: 'expired' }
-  if (challenge.attempts >= config.OTP_MAX_ATTEMPTS) return { kind: 'exhausted' }
-
-  if (!codesMatch(challenge.codeHash, hashCode(parts.code))) {
-    const attempts = challenge.attempts + 1
-    await tx.update(otpChallenges).set({ attempts }).where(eq(otpChallenges.id, challenge.id))
-    return { kind: 'wrong_code', attemptsLeft: Math.max(0, config.OTP_MAX_ATTEMPTS - attempts) }
-  }
-
-  await tx
-    .update(otpChallenges)
-    .set({ verifiedAt: now, attempts: challenge.attempts + 1 })
-    .where(eq(otpChallenges.id, challenge.id))
-  return { kind: 'verified', challengeId: challenge.id, destination: challenge.destination }
+  return settle(tx, challenge, parts.code, config, now)
 }
 
 /** A read-only look at a recovery/invite token: does it exist, is it still

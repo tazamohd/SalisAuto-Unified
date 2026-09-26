@@ -7,6 +7,7 @@ import { DetailPage, type DetailStat } from '@/components/shell/DetailPage'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useEntity, MAX_PAGE_SIZE } from '@/data/useCollection'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { InvoiceStatusBadge } from './Invoices'
 import { fromHalalas, invoiceMoney, lineUnitHalalas, roundHalfUp } from './money'
 
@@ -40,10 +41,20 @@ export function InvoicePreview() {
   const list = useCollection('invoices')
   const invoice = invoiceId ? single.data : list.data?.[0]
   const isLoading = invoiceId ? single.isLoading : list.isLoading
+  const isError = invoiceId ? single.isError : list.isError
   const loadError = invoiceId ? single.error : list.error
 
   const serverId = (invoice as { _id?: string } | undefined)?._id
-  const { data: lines = [] } = useCollection(
+  /* The lines are a second read with states of their own (BLK-013 pack U): a
+   * failed read used to fall through to "no priced lines", which is a claim
+   * about the invoice the screen could not make. */
+  const {
+    data: lines = [],
+    isLoading: linesLoading,
+    isError: linesFailed,
+    error: linesError,
+    refetch: refetchLines,
+  } = useCollection(
     'invoiceLines',
     serverId ? { filter: { invoiceId: serverId }, pageSize: MAX_PAGE_SIZE } : undefined,
   )
@@ -58,13 +69,13 @@ export function InvoicePreview() {
     return <DetailPage back={back} title={t('Invoice')} loading />
   }
 
-  if (loadError) {
+  if (isError) {
     return (
       <DetailPage
         back={back}
         title={t('Invoice')}
         error={{
-          message: loadError.message,
+          message: loadError?.message ?? t('The invoice could not be loaded.'),
           onRetry: () => void (invoiceId ? single.refetch() : list.refetch()),
         }}
       />
@@ -213,9 +224,20 @@ export function InvoicePreview() {
           title: 'Line items',
           icon: 'List',
           span: 'full',
-          children:
-            lines.length === 0 ? (
-              <p className="py-2 text-[13px] text-muted">{t('This invoice carries no priced lines.')}</p>
+          children: linesLoading ? (
+            <Loading inline label="Loading line items..." />
+          ) : linesFailed ? (
+            <ErrorState
+              title={t('The line items could not be loaded')}
+              description={linesError?.message}
+              onRetry={() => void refetchLines()}
+            />
+          ) : lines.length === 0 ? (
+              <EmptyState
+                icon="List"
+                title={t('No line items')}
+                description={t('This invoice carries no priced lines.')}
+              />
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-sm">

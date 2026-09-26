@@ -22,10 +22,5 @@
       "@salis/contract/rules": ["../packages/contract/src/rules/index.ts"]
     }
   },
-  "include": ["src", "scripts", "tests", "drizzle.config.ts", "vitest.config.ts"],
-  "exclude": [
-    "src/auth/jwt.ts",
-    "src/db/migrate.ts",
-    "src/db/seed.ts"
-  ]
+  "include": ["src", "scripts", "tests", "drizzle.config.ts", "vitest.config.ts"]
 }

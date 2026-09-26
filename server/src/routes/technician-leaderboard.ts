@@ -103,14 +103,17 @@ export function registerTechnicianLeaderboardRoutes(app: FastifyInstance, deps: 
 
       /* Invoiced value of the completed jobs. Joined invoice → job card, so an
        * invoice with no job behind it (a parts sale, a fee) belongs to nobody
-       * here and is not spread over the roster. */
+       * here and is not spread over the roster. The value is net of issued
+       * credit notes (`total − credited_halalas`, S3-T4): revenue a credit note
+       * reversed is not revenue the technician earned, and a fully credited
+       * invoice therefore contributes 0 while still counting as an invoice. */
       const money = await rows<{ technician_id: string; invoices: number; total: number }>(
         tx,
         sql`
           select
             ${jobCards.assignedTechId}                                   as technician_id,
             count(*)::int                                                as invoices,
-            coalesce(sum(${invoices.totalHalalas}), 0)::bigint           as total
+            coalesce(sum(${invoices.totalHalalas} - ${invoices.creditedHalalas}), 0)::bigint as total
           from ${invoices}
           join ${jobCards}
             on ${jobCards.id} = ${invoices.jobCardId} and ${jobCards.orgId} = ${invoices.orgId}
