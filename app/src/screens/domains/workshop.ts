@@ -30,6 +30,13 @@ import { FleetTracking } from '../workshop/FleetTracking'
 import { TowingAssistance } from '../workshop/TowingAssistance'
 import { LoanerVehicles } from '../fleet/LoanerVehicles'
 import { TowingServices } from '../fleet/TowingServices'
+import { ServiceBayDashboard } from '../workshop-ops/ServiceBayDashboard'
+import { LiveServiceTracking } from '../workshop-ops/LiveServiceTracking'
+import { QualityControl } from '../workshop-ops/QualityControl'
+import { DigitalVehicleWalkaround, VehicleChecklist, VideoEstimates } from '../workshop-ops/InspectionViews'
+import { DiagnosticsObdHub } from '../workshop-ops/DiagnosticsObdHub'
+import { OemSoftwareSubscriptions } from '../workshop-ops/OemSoftwareSubscriptions'
+import { AppointmentReminders } from '../workshop-ops/AppointmentReminders'
 
 export const SCREENS: DomainScreens = {
   JobCardDetail,
@@ -54,4 +61,18 @@ export const SCREENS: DomainScreens = {
   // real implementations, alongside the Fleet-Tracking / Towing-Assistance family.
   'Loaner-Vehicles': LoanerVehicles,
   'Towing-Services': TowingServices,
+  // BLK-013 wave 2 (pack AC): the workshop service-operation feature-map screens,
+  // graduated from the kit's zero tiles to recorded data. Service Templates is
+  // the canned-job catalogue under its feature-map name — one collection, one
+  // component, so the two cannot disagree about what a template is.
+  'Service-Templates': CannedJobs,
+  'Service-Bay-Dashboard': ServiceBayDashboard,
+  'Live-Service-Tracking': LiveServiceTracking,
+  'Quality-Control': QualityControl,
+  'Video-Estimates': VideoEstimates,
+  'Vehicle-Checklist': VehicleChecklist,
+  'Digital-Vehicle-Walkaround': DigitalVehicleWalkaround,
+  'Diagnostics-OBD-Hub': DiagnosticsObdHub,
+  'OEM-Software-Subscriptions': OemSoftwareSubscriptions,
+  'Appointment-Reminders': AppointmentReminders,
 }

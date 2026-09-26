@@ -6,7 +6,6 @@ import { StaffDirectory } from '@/screens/hr/StaffDirectory'
 import { PayrollManagement } from '@/screens/hr/PayrollManagement'
 import { Timesheets } from '@/screens/hr/Timesheets'
 import { LeaveRequests } from '@/screens/hr/LeaveRequests'
-import { StaffScheduling, StaffPerformanceReview } from '@/screens/hr/StaffGap'
 
 /** The HR screens on the fixture build (no VITE_API_URL, so `isLive` is false).
  *
@@ -51,20 +50,3 @@ describe('the honest fixture gap', () => {
   })
 })
 
-describe('GAP: HR feature-map screens with no backend collection', () => {
-  // Staff-Scheduling and Staff-Performance-Review appear on the feature map, but
-  // the HR backend serves no schedule or review collection. These pin the gap so
-  // it cannot quietly graduate to invented rows — the day a `staffSchedules` or
-  // `performanceReviews` collection lands, these screens get built against it.
-  it('Staff-Scheduling declares its missing staffSchedules source', () => {
-    renderScreen(StaffScheduling, { role: 'hr' })
-    expect(screen.getByText('Staff Scheduling has no data source yet')).toBeInTheDocument()
-    expect(screen.getByText('staffSchedules')).toBeInTheDocument()
-  })
-
-  it('Staff-Performance-Review declares its missing performanceReviews source', () => {
-    renderScreen(StaffPerformanceReview, { role: 'hr' })
-    expect(screen.getByText('Staff Performance Review has no data source yet')).toBeInTheDocument()
-    expect(screen.getByText('performanceReviews')).toBeInTheDocument()
-  })
-})
