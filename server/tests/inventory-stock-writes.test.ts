@@ -311,4 +311,13 @@ describe('warehouse zones', () => {
       .toEqual({ deleted: 1 })
     expectStatus(await api('parts').get('/api/v1/warehouse-zones/:id', { id: zone._id }), 404)
   })
+
+  it('exports zones to a role with export, one line per zone, and refuses view-only', async () => {
+    const total = expectStatus(await api('parts').get('/api/v1/warehouse-zones'), 200).page.total as number
+    const csv = await api('parts').get('/api/v1/warehouse-zones/export')
+    expect(csv.status, csv.text).toBe(200)
+    expect(csv.text.split('\r\n').filter((line) => line.length > 0)).toHaveLength(total + 1)
+    expect(csv.text).not.toContain('Neighbour bay')
+    expectStatus(await api('advisor').get('/api/v1/warehouse-zones/export'), 403)
+  })
 })
