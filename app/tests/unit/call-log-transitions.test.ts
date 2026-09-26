@@ -7,6 +7,7 @@ import {
   CALL_LOG_STATUS_TRANSITIONS,
   formatDuration,
   localIsoDate,
+  rowStatusOptions,
 } from '@/screens/call-center/call-log'
 import * as contract from '../../../packages/contract/src/entities/call-log'
 
@@ -38,6 +39,26 @@ describe('call-log transcription parity', () => {
     expect(allowedCallLogStatuses('resolved')).toEqual(['resolved'])
     /* An unknown stored status fails closed, as the server does. */
     expect(allowedCallLogStatuses('archived')).toEqual(['archived'])
+  })
+})
+
+describe('rowStatusOptions', () => {
+  it('drops follow_up_required from a row with no follow-up date, which the writer would 422', () => {
+    expect(rowStatusOptions({ status: 'logged', followUpDue: null })).toEqual(['logged', 'resolved'])
+    expect(rowStatusOptions({ status: 'logged' })).toEqual(['logged', 'resolved'])
+  })
+
+  it('keeps it when the saved row already carries a date', () => {
+    expect(rowStatusOptions({ status: 'logged', followUpDue: '2031-01-01' })).toEqual([
+      'logged',
+      'follow_up_required',
+      'resolved',
+    ])
+    /* The current status is always offered, date or not, so the select can show it. */
+    expect(rowStatusOptions({ status: 'follow_up_required', followUpDue: null })).toEqual([
+      'follow_up_required',
+      'resolved',
+    ])
   })
 })
 

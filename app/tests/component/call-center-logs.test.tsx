@@ -130,6 +130,21 @@ describe('CallCenterLogs', () => {
     expect(selects.every((s) => (s as HTMLSelectElement).value !== 'resolved')).toBe(true)
   })
 
+  it('does not offer a logged call a follow-up it cannot set without a date', async () => {
+    /* The writer 422s status=follow_up_required on a row with no followUpDue,
+     * and this screen PATCHes status alone — so the move is not offered. */
+    live.isLive = true
+    const row = await seed({ status: 'logged', followUpDue: null, phone: '0550000005' })
+    const { CallCenterLogs } = await import('@/screens/call-center/CallCenterLogs')
+    renderWithProviders(<CallCenterLogs />, { role: 'callcenter' })
+
+    const selects = await screen.findAllByRole('combobox', { name: `Status: ${row.code}` })
+    for (const select of selects) {
+      const offered = within(select).getAllByRole('option').map((o) => (o as HTMLOptionElement).value)
+      expect(offered).toEqual(['logged', 'resolved'])
+    }
+  })
+
   it('moves a status through the collection update', async () => {
     live.isLive = true
     const row = await seed({ status: 'logged', phone: '0550000003' })
