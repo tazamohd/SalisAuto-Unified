@@ -144,10 +144,14 @@ async function layoutProblems(page: Page): Promise<string[]> {
         if (!mobile && (tabs || !inline)) problems.push('the portal should show its inline nav, not its bottom tab bar')
       }
     } else if (shell === 'public') {
+      /* The public header has its own line, 1120px (COMPACT_HEADER_QUERY in
+       * PublicShell): seven nav links plus theme, language and sign-in do not
+       * fit an iPad in landscape, so the hamburger holds until well above it. */
+      const compact = W <= 1120
       const inline = any('[data-shell-nav="inline"]')
       const menu = byLabel(/^menu$/i)
-      if (mobile && (inline || !menu)) problems.push('the public site should show its menu button, not its inline nav')
-      if (!mobile && (!inline || menu)) problems.push('the public site should show its inline nav, not its menu button')
+      if (compact && (inline || !menu)) problems.push('the public site should show its menu button, not its inline nav')
+      if (!compact && (!inline || menu)) problems.push('the public site should show its inline nav, not its menu button')
     } else if (shell === 'customer-app') {
       const frame = document.querySelector('[data-shell-frame]')?.getBoundingClientRect()
       if (!frame) problems.push('the customer app frame is missing')
@@ -161,7 +165,11 @@ async function layoutProblems(page: Page): Promise<string[]> {
     if (!main) problems.push('no main region')
     else {
       const box = main.getBoundingClientRect()
-      if (box.width < Math.min(W, 430) * 0.9) problems.push(`main is ${Math.round(box.width)}px wide at ${W}px`)
+      /* Only inside a chrome: an auth screen with no shell renders its centred
+       * card as <main> itself, which is the design rather than a collapse. */
+      if (shell !== 'none' && box.width < Math.min(W, 430) * 0.9) {
+        problems.push(`main is ${Math.round(box.width)}px wide at ${W}px`)
+      }
       if (!(main.textContent ?? '').trim()) problems.push('main rendered no content')
     }
     return problems
