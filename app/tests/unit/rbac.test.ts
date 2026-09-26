@@ -213,6 +213,43 @@ describe('canScreen()', () => {
     expect(canScreen('Support-Chat-Dashboard', 'callcenter')).toBe(true)
   })
 
+  // ── BLK-013 wave 2 · pack AG ──
+  it('gates the CRM / loyalty screens on exactly the modules their routes enforce', () => {
+    /* Each of these read routes the server gates on the same module
+     * (server/src/routes/loyalty.ts, referrals.ts, marketing-automation.ts,
+     * appointment-reminders.ts, chat.ts). A role reaching one of these screens
+     * without the grant sees an error state; a role granted one here that
+     * should not have it is a customer base handed to the wrong audience. */
+    const expected: Record<string, string> = {
+      'Loyalty-Program': 'crm',
+      'Customer-Loyalty': 'crm',
+      'Referral-Program': 'crm',
+      'Marketing-Automation': 'crm',
+      'Appointment-Reminders': 'appointments',
+      Chat: 'callcenter',
+    }
+    for (const [screen, module] of Object.entries(expected)) {
+      expect(SCREEN_MODULE[screen], screen).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+    }
+    /* The customer is the one that matters most. It holds `appointments: vc`
+     * for its own bookings, and that must not open the workshop's reminder
+     * log; it holds no `crm` or `callcenter` at all. Its own ledger and chat
+     * threads are portal reads, not these screens. */
+    for (const screen of Object.keys(expected)) {
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+    }
+    expect(canScreen('Appointment-Reminders', 'technician')).toBe(true)
+    expect(canScreen('Chat', 'technician')).toBe(false)
+    expect(canScreen('Customer-Loyalty', 'technician')).toBe(false)
+    expect(canScreen('Customer-Loyalty', 'advisor')).toBe(true)
+    expect(canScreen('Chat', 'callcenter')).toBe(true)
+  })
+
   it('leaves the ungated screens open to all 14 roles, and none of them is module-mapped', () => {
     // An ungated screen that also carried a module mapping would be gated after
     // all, which would make the list a lie about which pages skip RBAC.

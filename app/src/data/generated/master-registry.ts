@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-25'
+export const REGISTRY_GENERATED_AT = '2026-09-26'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -4803,16 +4803,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customer-loyalty",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "crm",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -4846,16 +4843,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/referral-program",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "crm",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -4868,16 +4862,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/loyalty-program",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "crm",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -4912,16 +4903,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/appointment-reminders",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "appointments",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -7924,16 +7912,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/marketing-automation",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "crm",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8022,16 +8007,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/chat",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "callcenter",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
