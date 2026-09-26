@@ -130,7 +130,22 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (parsed.data.customerName) patch.customerName = parsed.data.customerName
       if (parsed.data.vehicleLabel) patch.vehicleLabel = parsed.data.vehicleLabel
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
-      if (parsed.data.status) patch.status = parsed.data.status
+      if (parsed.data.status) {
+        /* Approval and rejection are decisions, and they have routes that make
+         * them one: `/approve` checks the approver's ceiling and segregation of
+         * duties and records who approved; `/reject` needs a reason and tracks
+         * the declined lines. An edit needs only `estimates:e`, so accepting
+         * either status here let any editor approve an estimate of any size —
+         * unrecorded, and invoiceable. The workflow states that are not
+         * decisions (draft, sent, expired) still move by edit. */
+        if (parsed.data.status === 'approved' || parsed.data.status === 'rejected') {
+          throw badRequest(
+            `An estimate is ${parsed.data.status} through POST /estimates/:id/${parsed.data.status === 'approved' ? 'approve' : 'reject'}, not by an edit.`,
+            'status',
+          )
+        }
+        patch.status = parsed.data.status
+      }
 
       if (parsed.data.lines) {
         const totals = computeInvoiceTotals(
