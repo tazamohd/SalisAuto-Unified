@@ -1693,6 +1693,13 @@ export const oemTools = pgTable('oem_tools', {
    *  the label beside the date means "no expiry" renders as the product wrote
    *  it rather than as an empty cell. */
   expiresLabel: varchar('expires_label', { length: 32 }),
+  /* ── BLK-013 wave 2 · pack AD ── OEM Software Subscriptions: the tool's
+   * commercial terms (drizzle/0030). All nullable — null is "not recorded",
+   * never zero. `expiresOn` above doubles as the renewal date. */
+  seats: integer('seats'),
+  seatsInUse: integer('seats_in_use'),
+  annualCostHalalas: money('annual_cost_halalas'),
+  subscriptionStatus: varchar('subscription_status', { length: 16 }),
 })
 
 export const integrations = pgTable('integrations', {
@@ -2050,3 +2057,124 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+// ── BLK-013 wave 2 · pack AD ──
+/* Workshop ops B (drizzle/0030_workshop_ops_b.sql). Every table below is
+ * tenant-owned under FORCE'd RLS with `p_tenant`, `r_branch` and a flat
+ * `r_self` deny — no customer-portal screen reads any of them. */
+
+/** VIN Decoder — one row per decode a user ran. `vin` is the normalised input
+ *  and may be structurally invalid, which is exactly what an invalid decode
+ *  records. `vehicleId`/`savedAt` are set together when the VIN is written onto
+ *  a vehicle (`POST /vin/decodes/:id/save-to-vehicle`). */
+export const vinDecodes = pgTable(
+  'vin_decodes',
+  {
+    ...tenant,
+    vin: varchar('vin', { length: 40 }).notNull(),
+    wmi: varchar('wmi', { length: 3 }).notNull(),
+    valid: boolean('valid').notNull(),
+    matched: boolean('matched').notNull(),
+    manufacturer: varchar('manufacturer', { length: 120 }),
+    make: varchar('make', { length: 60 }),
+    country: varchar('country', { length: 80 }),
+    modelYear: integer('model_year'),
+    /** `valid` · `invalid` · `not_applicable` (CHECK). */
+    checkDigit: varchar('check_digit', { length: 16 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    savedAt: timestamp('saved_at', { withTimezone: true }),
+    decodedBy: varchar('decoded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byOrg: index('vin_decodes_org_idx').on(t.orgId, t.branchId, t.createdAt) }),
+)
+
+/** Towing — partner tow operators. */
+export const towProviders = pgTable(
+  'tow_providers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 24 }),
+    /** `active` · `inactive` (CHECK). */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({ byOrg: index('tow_providers_org_idx').on(t.orgId, t.branchId, t.status) }),
+)
+
+/** Towing — a provider's trucks. Plate unique per tenant among live rows. */
+export const towTrucks = pgTable(
+  'tow_trucks',
+  {
+    ...tenant,
+    providerId: varchar('provider_id', { length: ULID_LENGTH }).notNull(),
+    plate: varchar('plate', { length: 16 }).notNull(),
+    /** `flatbed` · `wheel_lift` · `heavy_duty` (CHECK). */
+    kind: varchar('kind', { length: 16 }).notNull().default('flatbed'),
+    /** `available` · `busy` · `out_of_service` (CHECK). */
+    status: varchar('status', { length: 16 }).notNull().default('available'),
+    driverName: varchar('driver_name', { length: 200 }),
+  },
+  (t) => ({
+    byProvider: index('tow_trucks_provider_idx').on(t.orgId, t.providerId),
+    platePerOrg: uniqueIndex('tow_trucks_org_plate_idx')
+      .on(t.orgId, t.plate)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** Towing — a recovery job from a pickup to a drop location. Coordinates are
+ *  integer micro-degrees, paired or absent (CHECK). The status timestamps are
+ *  stamped by `WRITERS.towRequests` on the transition that sets them. */
+export const towRequests = pgTable(
+  'tow_requests',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    contactName: varchar('contact_name', { length: 200 }),
+    contactPhone: varchar('contact_phone', { length: 24 }),
+    pickupLocation: varchar('pickup_location', { length: 300 }).notNull(),
+    pickupLatMicro: integer('pickup_lat_micro'),
+    pickupLngMicro: integer('pickup_lng_micro'),
+    dropLocation: varchar('drop_location', { length: 300 }).notNull(),
+    dropLatMicro: integer('drop_lat_micro'),
+    dropLngMicro: integer('drop_lng_micro'),
+    /** `requested` → `dispatched` → `en_route` → `arrived` → `towing` →
+     *  `delivered`, or `cancelled` before towing starts (CHECK). */
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    providerId: varchar('provider_id', { length: ULID_LENGTH }),
+    truckId: varchar('truck_id', { length: ULID_LENGTH }),
+    feeHalalas: money('fee_halalas'),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    etaAt: timestamp('eta_at', { withTimezone: true }),
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }),
+    arrivedAt: timestamp('arrived_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('tow_requests_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('tow_requests_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Video Estimates — a walkthrough clip on an estimate. The bytes live in the
+ *  A1 media store; `storageKey` is never returned to a client, which reads
+ *  `GET /estimate-videos/:id/file` instead. */
+export const estimateVideos = pgTable(
+  'estimate_videos',
+  {
+    ...tenant,
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    caption: varchar('caption', { length: 300 }),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byEstimate: index('estimate_videos_estimate_idx').on(t.orgId, t.estimateId) }),
+)

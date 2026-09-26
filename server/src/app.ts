@@ -50,6 +50,13 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
+// ── BLK-013 wave 2 · pack AD ──
+import { registerVinRoutes } from './routes/vin'
+import { registerTowingRoutes } from './routes/towing'
+import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+import { registerEstimateVideoRoutes } from './routes/estimate-videos'
+import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
+import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
 import { bearerToken, createVerifier } from './security/principal'
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
@@ -423,6 +430,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AD ──
+      registerVinRoutes(api, { db: deps.db })
+      registerTowingRoutes(api, { db: deps.db })
+      registerVehicleHealthRoutes(api, { db: deps.db })
+      registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
+      registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
+      registerOemSubscriptionRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
