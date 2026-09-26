@@ -942,6 +942,46 @@ export const journalLines = pgTable(
   }),
 )
 
+/** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
+ *  `drizzle/0030_budgets.sql`). Only the plan is stored: the actual it is
+ *  compared against is derived from posted `journal_lines` on the same account
+ *  and period, every time it is read.
+ *
+ *  `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted
+ *  → approved → closed, with submitted → draft to return one), enforced by
+ *  `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching
+ *  `*By` columns are written by the transition, never accepted from a client.
+ *  Organization-owned, so `branch_id` is null. */
+export const budgets = pgTable(
+  'budgets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    accountId: varchar('account_id', { length: ULID_LENGTH }).notNull(),
+    accountCode: varchar('account_code', { length: 24 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    amountHalalas: money('amount_halalas').notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    notes: text('notes'),
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    approvedBy: varchar('approved_by', { length: ULID_LENGTH }),
+    approvedAt: timestamp('approved_at', { withTimezone: true }),
+    closedBy: varchar('closed_by', { length: ULID_LENGTH }),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('budgets_org_code_idx').on(t.orgId, t.code),
+    accountPeriod: uniqueIndex('budgets_org_account_period_idx').on(
+      t.orgId,
+      t.accountCode,
+      t.periodStart,
+      t.periodEnd,
+    ),
+  }),
+)
+
 export const expenses = pgTable(
   'expenses',
   {
