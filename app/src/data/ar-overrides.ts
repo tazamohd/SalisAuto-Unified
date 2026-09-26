@@ -5974,7 +5974,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Open bills": "الفواتير المفتوحة",
   "Paid on": "تاريخ الدفع",
   "Payment method": "طريقة الدفع",
-  "Posting records the expense and the input VAT against accounts payable. It is checked against your approval ceiling, and the person who recorded the bill cannot post it.": "يسجّل الترحيل المصروف وضريبة المدخلات مقابل الذمم الدائنة. يُتحقق منه مقابل حد اعتمادك، ولا يجوز لمن سجّل الفاتورة أن يرحّلها.",
+  "Posting records the expense and the input VAT against accounts payable. It is checked against your approval ceiling, and whoever recorded or edited the bill cannot post it.": "يسجّل الترحيل المصروف وضريبة المدخلات مقابل الذمم الدائنة. يُتحقق منه مقابل حد اعتمادك، ولا يجوز لمن سجّل الفاتورة أو عدّلها أن يرحّلها.",
   "Purchase order (optional)": "أمر الشراء (اختياري)",
   "Record a supplier’s tax invoice to start tracking what is owed.": "سجّل فاتورة المورّد الضريبية لبدء تتبّع المبالغ المستحقة.",
   "Recording and paying bills needs the live API": "تسجيل الفواتير ودفعها يتطلب الاتصال بالخادم",

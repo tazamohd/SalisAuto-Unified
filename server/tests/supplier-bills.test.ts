@@ -35,6 +35,8 @@ const VAT_NO = '300000000000003'
  *  role, so segregation of duties needs a distinct user. 25 characters, like
  *  the harness's own subjects. */
 const OTHER_ACCOUNTANT = '01JUSERACCOUNTANTTWOXXXXX'
+/** A third accountant, for the edit-then-post segregation cases. */
+const THIRD_ACCOUNTANT = '01JUSERACCOUNTANTTHREEXXX'
 
 const freshKey = (prefix: string) => `${prefix}-${crypto.randomUUID()}`
 let billNo = 0
@@ -414,6 +416,48 @@ describe('RBAC', () => {
     expect(byColleague.statusCode, byColleague.body).toBe(200)
   })
 
+  it('refuses a colleague who edited the draft posting it: the last editor is barred', async () => {
+    /* A records a placeholder; B rewrites the figures, supplier-side and all,
+     * then tries to post. B authored the liability — refused, nothing posted.
+     * A third accountant who touched nothing may post. */
+    const recorder = await harness.token('accountant')
+    const bill = await createBill({ netHalalas: 100, vatHalalas: 0, supplierVatNumber: undefined }, recorder)
+    const editor = await harness.token('accountant', { sub: OTHER_ACCOUNTANT })
+    const edited = await inject('PATCH', `/accounting/supplier-bills/${bill._id}`, editor, { netHalalas: 2_400_000 }, {
+      'if-match-version': String(bill._version),
+    })
+    expect(edited.statusCode, edited.body).toBe(200)
+    const refused = await post(`/accounting/supplier-bills/${bill._id}/post`, editor)
+    expect(refused.statusCode, refused.body).toBe(403)
+    expect(refused.json()).toMatchObject({ error: { code: 'forbidden' } })
+    expect(await entriesFor('supplier_bill', bill._id)).toHaveLength(0)
+
+    const third = await harness.token('accountant', { sub: THIRD_ACCOUNTANT })
+    const ok = await post(`/accounting/supplier-bills/${bill._id}/post`, third)
+    expect(ok.statusCode, ok.body).toBe(200)
+  })
+
+  it('bars an earlier editor too, even after someone else edited last (the audit trail)', async () => {
+    const recorder = await harness.token('accountant')
+    const bill = await createBill({ netHalalas: 100, vatHalalas: 0, supplierVatNumber: undefined }, recorder)
+    const editor = await harness.token('accountant', { sub: OTHER_ACCOUNTANT })
+    const first = await inject('PATCH', `/accounting/supplier-bills/${bill._id}`, editor, { netHalalas: 2_400_000 }, {
+      'if-match-version': String(bill._version),
+    })
+    expect(first.statusCode, first.body).toBe(200)
+    /* The recorder touches a note last: `updatedBy` is the recorder again. */
+    const second = await inject('PATCH', `/accounting/supplier-bills/${bill._id}`, recorder, { notes: 'Checked' }, {
+      'if-match-version': String((first.json() as BillWire)._version),
+    })
+    expect(second.statusCode, second.body).toBe(200)
+
+    const refused = await post(`/accounting/supplier-bills/${bill._id}/post`, editor)
+    expect(refused.statusCode, refused.body).toBe(403)
+    expect(refused.json()).toMatchObject({ error: { code: 'forbidden' } })
+    const row = await get(`/accounting/supplier-bills/${bill._id}`, recorder)
+    expect((row.json() as BillWire).status).toBe('draft')
+  })
+
   it("refuses posting above the accountant's ceiling (403 approval_required); the owner may", async () => {
     const tester = await harness.token('test')
     const bill = await createBill({ netHalalas: 2_500_001, vatHalalas: 0, supplierVatNumber: undefined }, tester)
@@ -575,6 +619,40 @@ describe('POST /accounting/supplier-bills/:id/payments', () => {
     expect(await paymentRowsFor(bill._id)).toBe(1)
     const row = await get(`/accounting/supplier-bills/${bill._id}`, await harness.token('accountant'))
     expect((row.json() as BillWire).paidHalalas).toBe(2_000_000)
+  })
+
+  it("lets the owner settle a bill above the accountant's ceiling (payments:c + unlimited approvals)", async () => {
+    /* The dead end this closes: the accountant pays to its SAR 25,000 ceiling,
+     * the bill is partially_paid and cannot be voided; the balance must still
+     * be payable by someone. */
+    const bill = await createBill({ netHalalas: 3_000_000, vatHalalas: 450_000 })
+    await postBill(bill._id)
+    const first = await pay(bill._id, { method: 'Bank transfer', amountHalalas: 2_500_000 })
+    expect(first.statusCode, first.body).toBe(201)
+    const over = await pay(bill._id, { method: 'Bank transfer' })
+    expect(over.statusCode, over.body).toBe(403)
+    expect(over.json()).toMatchObject({ error: { code: 'approval_required' } })
+
+    const owner = await harness.token('owner')
+    const rest = await post(`/accounting/supplier-bills/${bill._id}/payments`, owner, { method: 'Bank transfer' }, {
+      'idempotency-key': freshKey('owner-pay'),
+    })
+    expect(rest.statusCode, rest.body).toBe(201)
+    const row = await get(`/accounting/supplier-bills/${bill._id}`, owner)
+    expect(row.json()).toMatchObject({ status: 'paid', paidHalalas: 3_450_000, balanceHalalas: 0 })
+    expect(await paymentRowsFor(bill._id)).toBe(2)
+  })
+
+  it('refuses a role that moves cash but cannot see the books (frontdesk: payments:c, no accounting:v)', async () => {
+    const bill = await createBill()
+    await postBill(bill._id)
+    const frontdesk = await harness.token('frontdesk')
+    const res = await post(`/accounting/supplier-bills/${bill._id}/payments`, frontdesk, { method: 'Cash' }, {
+      'idempotency-key': freshKey('fd-pay'),
+    })
+    expect(res.statusCode, res.body).toBe(403)
+    expect(res.json()).toMatchObject({ error: { code: 'forbidden' } })
+    expect(await paymentRowsFor(bill._id)).toBe(0)
   })
 
   it('lists a bill\'s payments', async () => {
@@ -769,7 +847,7 @@ describe('GET /accounting/payables/summary', () => {
     const accountant = await summary('accountant')
     expect(accountant.authority).toMatchObject({ ceilingHalalas: 2_500_000, canCreate: true, canPost: true, canPay: true, canVoid: true })
     const owner = await summary('owner')
-    expect(owner.authority).toMatchObject({ ceilingHalalas: null, canCreate: false, canPost: true, canPay: false, canVoid: true })
+    expect(owner.authority).toMatchObject({ ceilingHalalas: null, canCreate: false, canPost: true, canPay: true, canVoid: true })
   })
 
   it('refuses a malformed asOf (400)', async () => {
