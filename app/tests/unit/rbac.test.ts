@@ -877,3 +877,32 @@ describe('navFor unknown and edge roles', () => {
     }
   })
 })
+
+// ── BLK-013 wave 2 · pack AH2 ──
+describe('admin-remainder screens (BLK-013 pack AH2)', () => {
+  /* Each screen is gated on exactly the module its reads are enforced under
+   * server-side, so the audience of the screen and the audience of its data are
+   * the same set of roles. A role able to open one without the grant would see
+   * only 403s; a role granted here that the server refuses would be the matrix
+   * and the API disagreeing. None of the six reaches `customer` or `supplier`. */
+  const cases: [screen: string, module: string, allowed: RoleId[], refused: RoleId[]][] = [
+    ['Templates', 'admin', ['owner', 'manager', 'superadmin'], ['advisor', 'technician', 'customer']],
+    ['Document-Management', 'admin', ['owner', 'manager'], ['advisor', 'accountant', 'technician', 'customer', 'supplier']],
+    ['Franchise-Management', 'admin', ['owner', 'manager'], ['advisor', 'accountant', 'customer']],
+    ['Globalization-Layer', 'settings', ['owner', 'manager'], ['advisor', 'hr', 'technician', 'customer']],
+    ['Tools', 'inventory', ['owner', 'manager', 'parts', 'technician', 'procurement'], ['frontdesk', 'callcenter', 'hr', 'customer']],
+    ['Sales-Guide', 'crm', ['owner', 'manager', 'advisor', 'callcenter'], ['technician', 'parts', 'accountant', 'customer']],
+  ]
+  for (const [screen, module, allowed, refused] of cases) {
+    it(`gates ${screen} on ${module}, and on nothing wider`, () => {
+      expect(SCREEN_MODULE[screen]).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} · ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+      for (const role of allowed) expect(canScreen(screen, role), `${screen} · ${role}`).toBe(true)
+      for (const role of refused) expect(canScreen(screen, role), `${screen} · ${role}`).toBe(false)
+    })
+  }
+})
