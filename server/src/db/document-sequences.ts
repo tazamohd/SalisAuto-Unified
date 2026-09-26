@@ -1,0 +1,170 @@
+/** Org-wide document numbering and the invoice hash-chain head.
+ *
+ *  Every document code used to be `count(*) + 1` over its own table. Under RLS
+ *  a branch-scoped caller counted only its own branch's rows while the unique
+ *  index it had to satisfy is `(org_id, code)`, so two branches proposed the
+ *  same code and the second got a 409; two concurrent requests raced on the
+ *  same count; and the yearly formats never reset. `document_sequences`
+ *  (`drizzle/0029`) replaces the count with one counter row per
+ *  (org, document type, period), and this module is the only thing that
+ *  advances it.
+ *
+ *  FORMATS — unchanged from before, now guaranteed unique per org:
+ *    INV-YYYY-NNNN, RCP-YYYY-NNNN, JE-YYYY-NNNN, CN-YYYY-NNNN   yearly. The
+ *        number restarts at 0001 each calendar year, by the UTC year (as
+ *        `getUTCFullYear` always decided it), because the year is already in
+ *        the code. CN (credit notes, S3-T4) is allocated at draft creation,
+ *        as INV is, so a cancelled draft leaves a gap in the CN series;
+ *        Batch 6 may move allocation to issue if ZATCA requires it.
+ *    EST-, PO-, REQ-, INS-CLM-, NWM-, NRQ-, NQT-, NOR-NNNN   never reset: the
+ *        format carries no year, and adding one would change visible codes.
+ *    NNNN is zero-padded to four digits and widens naturally past 9999.
+ *
+ *  ATOMICITY — the counter is advanced by INSERT … ON CONFLICT DO UPDATE …
+ *  RETURNING inside the caller's `withTenant` transaction, the same one that
+ *  inserts the document. The row lock the upsert takes is held to commit,
+ *  which is what serializes concurrent allocators in one org. Never call this
+ *  on a separate connection: the document and its number must commit or roll
+ *  back together.
+ *
+ *  GAPLESSNESS — a table row, not a PostgreSQL SEQUENCE, so a rolled-back
+ *  request rolls its increment back too. Gaps come only from soft deletes.
+ *  The cost is contention: every create of one document type in one org
+ *  queues on one row until commit. The transactions are short; that is the
+ *  price of a gapless tax-document series.
+ *
+ *  TENANCY — the org is `app_org()`, i.e. whatever `withTenant` SET LOCAL-ed,
+ *  never an argument. The helper cannot be pointed at another tenant, and a
+ *  missing context fails closed (NOT NULL violation on `org_id`) instead of
+ *  numbering into NULL. The table's RLS is org-only by design (no r_branch):
+ *  the number space belongs to the organization, and a branch-narrowed view of
+ *  it is precisely the old bug.
+ *
+ *  LOCK ORDER — kept, so a future change does not introduce a deadlock:
+ *    the document row (invoice / estimate FOR UPDATE)
+ *      → one sequence row (INV | RCP | EST | … | INV-CHAIN)
+ *      → chart_of_accounts rows (postJournalEntry)
+ *      → the JE sequence row.
+ *  No transaction takes a document-type sequence row after the JE row. Checked
+ *  against every postJournalEntry caller (invoice issue, payment, procurement
+ *  receiving, credit-note issue and refund). A deadlock would surface as
+ *  40P01 → 500, not as a wrong number.
+ *
+ *  Credit notes (S3-T4) keep that order:
+ *    create      the CN sequence row only (the invoice is read, not locked —
+ *                a draft reserves nothing and is re-validated at issue);
+ *    issue       invoice FOR UPDATE → credit_note FOR UPDATE
+ *                  → chart_of_accounts (the 2300 provisioning insert, then
+ *                    postJournalEntry's lock) → the JE sequence row;
+ *    refund      the same order as issue;
+ *    cancel      the credit_note row only.
+ *  A credit note does not touch the INV-CHAIN row: its place in the ZATCA
+ *  chain is Batch 6's decision.
+ */
+import { and, eq, sql } from 'drizzle-orm'
+import { documentSequences } from './schema'
+import type { Tx } from './tenant'
+
+/** Every prefix this module numbers. Only generated documents: master-data
+ *  codes (SUP, WRN, ZN, TRN, EMP) are still counted in `writers.ts`. */
+export type SequencePrefix =
+  | 'INV'
+  | 'RCP'
+  | 'CN'
+  | 'JE'
+  | 'EST'
+  | 'REQ'
+  | 'PO'
+  | 'INS-CLM'
+  | 'NWM'
+  | 'NRQ'
+  | 'NQT'
+  | 'NOR'
+  /* ── BLK-013 pack R: call center ── CALL-YYYY-NNNN, yearly, a call log's
+   * code. Allocated at creation like every other generated document here. */
+  | 'CALL'
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * Supplier bills, BILL-YYYY-NNNN, allocated yearly at draft creation like
+   * INV and CN. A voided draft keeps its number (a gap, never a reuse). */
+  | 'BILL'
+  /* ── end pack S ── */
+
+/** The doc_type of the invoice hash-chain head row. Not a code prefix. */
+const INVOICE_CHAIN = 'INV-CHAIN'
+
+/** Advances the org's counter for (docType, period) and returns the new value.
+ *  The first allocation inserts the row at 1; every later one increments it.
+ *  The row stays locked until the caller's transaction ends. */
+async function allocate(tx: Tx, docType: string, period: number): Promise<number> {
+  const [row] = await tx
+    .insert(documentSequences)
+    .values({ orgId: sql`app_org()`, docType, period, lastValue: 1 })
+    .onConflictDoUpdate({
+      target: [documentSequences.orgId, documentSequences.docType, documentSequences.period],
+      set: { lastValue: sql`${documentSequences.lastValue} + 1`, updatedAt: sql`now()` },
+    })
+    .returning({ value: documentSequences.lastValue })
+  if (!row) throw new Error(`document_sequences: no row returned for ${docType}/${period}`)
+  return Number(row.value)
+}
+
+/** The next code for `prefix`, unique within the caller's organization.
+ *
+ *  One `year` value feeds both the counter key and the printed code, so the
+ *  two can never disagree across midnight on 31 December. */
+export async function nextDocumentCode(
+  tx: Tx,
+  prefix: SequencePrefix,
+  opts: { yearly: boolean },
+): Promise<string> {
+  const year = new Date().getUTCFullYear()
+  const n = await allocate(tx, prefix, opts.yearly ? year : 0)
+  const pad = String(n).padStart(4, '0')
+  return opts.yearly ? `${prefix}-${year}-${pad}` : `${prefix}-${pad}`
+}
+
+/** Locks the org's invoice hash-chain head and returns the previous hash — the
+ *  hash_self of the org's last issued invoice, or null for an empty chain.
+ *
+ *  `orgId` is the invoice's own org. For every staff scope RLS's WITH CHECK
+ *  pins it to `app_org()` anyway, so it cannot reach another tenant's chain;
+ *  it matters only for the platform scope, where a superadmin issuing another
+ *  org's invoice must extend *that* org's chain, not their own.
+ *
+ *  `chain_hash` is not in the SET list, so RETURNING yields the head as it was
+ *  before this statement. The upsert's row lock is held to commit: a
+ *  concurrent issuer in the same org waits here, then reads the hash this
+ *  transaction wrote — which is what makes the chain linear. */
+export async function lockInvoiceChain(tx: Tx, orgId: string): Promise<string | null> {
+  const [row] = await tx
+    .insert(documentSequences)
+    .values({ orgId, docType: INVOICE_CHAIN, period: 0, lastValue: 1, chainHash: null })
+    .onConflictDoUpdate({
+      target: [documentSequences.orgId, documentSequences.docType, documentSequences.period],
+      set: { lastValue: sql`${documentSequences.lastValue} + 1`, updatedAt: sql`now()` },
+    })
+    .returning({ hash: documentSequences.chainHash })
+  if (!row) throw new Error('document_sequences: the invoice chain head could not be locked')
+  return row.hash ?? null
+}
+
+/** Moves the org's chain head to `hash`. Must follow `lockInvoiceChain` in the
+ *  same transaction; zero rows updated means it did not, which is a
+ *  programming error rather than a request error. */
+export async function advanceInvoiceChain(tx: Tx, orgId: string, hash: string): Promise<void> {
+  const rows = await tx
+    .update(documentSequences)
+    .set({ chainHash: hash, updatedAt: sql`now()` })
+    .where(
+      and(
+        eq(documentSequences.orgId, orgId),
+        eq(documentSequences.docType, INVOICE_CHAIN),
+        eq(documentSequences.period, 0),
+      ),
+    )
+    .returning({ orgId: documentSequences.orgId })
+  if (rows.length === 0) {
+    throw new Error('document_sequences: advanceInvoiceChain without lockInvoiceChain')
+  }
+}

@@ -17,14 +17,14 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | designed mobile owed | 0 |
 | untested | 0 |
 | mock only | 0 |
-| no backend | 95 |
-| data backed | 207 |
+| no backend | 79 |
+| data backed | 223 |
 | e2e covered | 432 |
 | content asserted | 432 |
 | rendered without assertion | 0 |
-| has loading state | 233 |
-| has error state | 195 |
-| has empty state | 274 |
+| has loading state | 254 |
+| has error state | 228 |
+| has empty state | 301 |
 | tablet verified | 432 |
 | arabic verified | 404 |
 | rtl hazards | 0 |
@@ -33,13 +33,13 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | golden paths passing | 23 |
 | golden paths failing | 0 |
 | golden paths unwritten | 0 |
-| crud create | 40 |
-| crud read | 173 |
-| crud update | 39 |
-| crud delete | 32 |
+| crud create | 43 |
+| crud read | 185 |
+| crud update | 44 |
+| crud delete | 33 |
 | unregistered designs | 0 |
 | orphan screen files | 0 |
-| production ready | 17 |
+| production ready | 24 |
 
 ## By surface
 
@@ -78,7 +78,7 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 
 | Module | Capabilities | Rendering |
 |---|---|---|
-| accounting | 11 | 11 |
+| accounting | 12 | 12 |
 | admin | 4 | 4 |
 | ai | 9 | 9 |
 | aiadmin | 6 | 6 |
@@ -88,13 +88,13 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | callcenter | 3 | 3 |
 | crm | 12 | 12 |
 | customers | 4 | 4 |
-| dashboard | 4 | 4 |
+| dashboard | 5 | 5 |
 | estimates | 8 | 8 |
 | execreports | 5 | 5 |
 | hr | 11 | 11 |
 | insurance | 1 | 1 |
 | inventory | 4 | 4 |
-| invoices | 4 | 4 |
+| invoices | 5 | 5 |
 | jobcards | 19 | 19 |
 | kiosk | 1 | 1 |
 | network | 2 | 2 |
@@ -102,11 +102,12 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | portalcustomer | 2 | 2 |
 | portalprocure | 2 | 2 |
 | portalsupplier | 2 | 2 |
-| portaltech | 2 | 2 |
+| portaltech | 4 | 4 |
 | procurement | 3 | 3 |
 | reports | 6 | 6 |
 | settings | 6 | 6 |
 | superadmin | 3 | 3 |
-| technicians | 3 | 3 |
+| technicians | 4 | 4 |
+| timeclock | 3 | 3 |
 | ungated | 16 | 16 |
 | vehicles | 6 | 6 |

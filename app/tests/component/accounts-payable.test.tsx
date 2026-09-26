@@ -1,0 +1,233 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { RepositoryError, repository, type CollectionKey, type PayablesSummary } from '@/data/repository'
+import { apAgingBucket } from '../../../packages/contract/src/rules/payables'
+import { renderWithProviders } from '../helpers/render'
+
+/** Accounts Payable (BLK-013, Batch 4 pack S). Previously a `GapCard`; it now
+ *  reads the real `supplierBills` collection and the server's payables summary.
+ *
+ *  Demo build: the collection's fixture is empty by design, so the screen shows
+ *  its empty state and explains that recording and paying need the API — no
+ *  row, no KPI and no aging is invented. Live build (the accessor and `isLive`
+ *  mocked, rows seeded through the fixture repository's own create path, as
+ *  the bank-account screen's test does): the rows, the server's aging and KPIs
+ *  render, Post and Pay call the API, a payment carries an idempotency key, and
+ *  a refusal is shown in the server's words. */
+
+const live = vi.hoisted(() => ({
+  isLive: false,
+  api: null as Record<string, ReturnType<typeof vi.fn>> | null,
+}))
+
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...mod,
+    get isLive() {
+      return live.isLive
+    },
+    get payablesApi() {
+      return live.api
+    },
+  }
+})
+
+const AS_OF = '2031-06-30'
+
+const SUMMARY: PayablesSummary = {
+  asOf: AS_OF,
+  openCount: 57,
+  outstandingHalalas: 98_765_400,
+  overdueHalalas: 12_300_000,
+  dueNext7DaysHalalas: 4_500_000,
+  buckets: [
+    { bucket: 'current', count: 40, balanceHalalas: 80_000_000 },
+    { bucket: 'd1_30', count: 10, balanceHalalas: 10_000_000 },
+    { bucket: 'd31_60', count: 4, balanceHalalas: 5_000_000 },
+    { bucket: 'd61_90', count: 2, balanceHalalas: 2_000_000 },
+    { bucket: 'd90_plus', count: 1, balanceHalalas: 1_765_400 },
+  ],
+  authority: { ceilingHalalas: 2_500_000, canCreate: true, canEdit: true, canPost: true, canPay: true, canVoid: true },
+}
+
+function bill(overrides: Record<string, unknown>) {
+  return {
+    supplierId: '01JSUPPLIERXXXXXXXXXXXXXX1',
+    supplier: 'Gulf Parts Trading',
+    supplierVatNumber: '300000000000003',
+    billDate: '2031-05-01',
+    dueDate: '2031-06-10',
+    purchaseOrderId: null,
+    purchaseOrderCode: null,
+    expenseAccountCode: '6000',
+    netHalalas: 100_000,
+    vatHalalas: 15_000,
+    grossHalalas: 115_000,
+    paidHalalas: 0,
+    balanceHalalas: 115_000,
+    accrualClearedHalalas: 0,
+    net: 'SAR 1,000',
+    vat: 'SAR 150',
+    gross: 'SAR 1,150',
+    balance: 'SAR 1,150',
+    postedAt: null,
+    voidedAt: null,
+    voidReason: null,
+    notes: null,
+    ...overrides,
+  }
+}
+
+async function seed(row: Record<string, unknown>): Promise<void> {
+  await (
+    repository as unknown as Record<CollectionKey, { create: (input: unknown) => Promise<unknown> }>
+  ).supplierBills.create(row)
+}
+
+beforeEach(() => {
+  live.isLive = false
+  live.api = null
+})
+
+describe('AccountsPayable — demo build', () => {
+  it('shows the empty state and the live-API note, with no GapCard and no invented figures', async () => {
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    const { container } = renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    expect(await screen.findByText('No supplier bills yet')).toBeInTheDocument()
+    expect(screen.getByText('Accounts Payable')).toBeInTheDocument()
+    expect(screen.getAllByText('Recording and paying bills needs the live API').length).toBeGreaterThan(0)
+    expect(screen.getByRole('button', { name: /New bill/ })).toBeDisabled()
+    expect(container.textContent).not.toContain('No data source connected yet')
+    expect(container.textContent).not.toContain('Bills outstanding')
+    expect(container.textContent).not.toContain('Aging of open bills')
+  })
+})
+
+describe('AccountsPayable — live build', () => {
+  it('renders the rows, the server aging and the KPIs', async () => {
+    await seed(bill({ id: 'BILL-2031-0101', code: 'BILL-2031-0101', supplierBillNumber: 'GP-778', status: 'posted' }))
+    live.isLive = true
+    live.api = { summary: vi.fn(async () => SUMMARY) }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    expect(await screen.findByText('BILL-2031-0101')).toBeInTheDocument()
+    expect(await screen.findByText('Bills outstanding')).toBeInTheDocument()
+    /* The server's totals, not a count of the one visible row. */
+    expect(screen.getByText('SAR 987,654.00')).toBeInTheDocument()
+    expect(screen.getByText('57')).toBeInTheDocument()
+    expect(screen.getAllByText('Over 90 days overdue').length).toBeGreaterThan(0)
+    expect(screen.getByText('SAR 17,654.00')).toBeInTheDocument()
+    /* Due 2031-06-10 as of 2031-06-30: twenty days late. */
+    expect(screen.getAllByText('1–30 days overdue').length).toBeGreaterThan(1)
+    expect(live.api.summary).toHaveBeenCalled()
+  })
+
+  it('posts a draft through the API', async () => {
+    const created = bill({ id: 'BILL-2031-0102', code: 'BILL-2031-0102', supplierBillNumber: 'GP-779', status: 'draft' })
+    await seed(created)
+    live.isLive = true
+    const post = vi.fn(async () => ({ ...created, status: 'posted' }))
+    live.api = { summary: vi.fn(async () => SUMMARY), post }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Post BILL-2031-0102' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Post bill' }))
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1))
+    expect((post.mock.calls[0] as unknown[])[0]).toEqual(expect.any(String))
+  })
+
+  it("shows an approval_required refusal in the server's own words", async () => {
+    await seed(bill({ id: 'BILL-2031-0103', code: 'BILL-2031-0103', supplierBillNumber: 'GP-780', status: 'draft' }))
+    live.isLive = true
+    live.api = {
+      summary: vi.fn(async () => SUMMARY),
+      post: vi.fn(async () => {
+        throw new RepositoryError(
+          'approval_required',
+          'SAR 26,000.00 is above the accountant ceiling of SAR 25,000.00. Escalate to a senior approver.',
+          { status: 403 },
+        )
+      }),
+    }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Post BILL-2031-0103' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Post bill' }))
+    expect(
+      await within(dialog).findByText(/above the accountant ceiling of SAR 25,000\.00/),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText('The server refused this action')).toBeInTheDocument()
+  })
+
+  it('disables Post above the reported ceiling, with the ceiling in its reason', async () => {
+    await seed(
+      bill({
+        id: 'BILL-2031-0104',
+        code: 'BILL-2031-0104',
+        supplierBillNumber: 'GP-781',
+        status: 'draft',
+        netHalalas: 3_000_000,
+        vatHalalas: 0,
+        grossHalalas: 3_000_000,
+        balanceHalalas: 3_000_000,
+      }),
+    )
+    live.isLive = true
+    live.api = { summary: vi.fn(async () => SUMMARY) }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    const button = await screen.findByRole('button', { name: 'Post BILL-2031-0104' })
+    expect(button).toBeDisabled()
+    expect(button.getAttribute('title')).toContain('SAR 25,000.00')
+  })
+
+  it('records a payment with an idempotency key, defaulting to the balance', async () => {
+    const posted = bill({
+      id: 'BILL-2031-0105',
+      code: 'BILL-2031-0105',
+      supplierBillNumber: 'GP-782',
+      status: 'partially_paid',
+      paidHalalas: 15_000,
+      balanceHalalas: 100_000,
+    })
+    await seed(posted)
+    live.isLive = true
+    const pay = vi.fn(async () => ({
+      payment: { _id: 'p1', supplierBillId: 'x', paidOn: '2031-06-30', method: 'Bank transfer', reference: null, amountHalalas: 100_000, amount: 'SAR 1,000', note: null },
+      bill: { ...posted, status: 'paid' },
+    }))
+    live.api = { summary: vi.fn(async () => SUMMARY), pay }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Record payment BILL-2031-0105' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Record payment' }))
+    await waitFor(() => expect(pay).toHaveBeenCalledTimes(1))
+    const [, input, key] = pay.mock.calls[0] as unknown as [string, { amountHalalas: number; method: string }, string]
+    expect(input).toMatchObject({ amountHalalas: 100_000, method: 'Bank transfer' })
+    expect(key).toMatch(/^bill-pay-.{8,}/)
+  })
+})
+
+describe('agingBucket (screen) agrees with the contract apAgingBucket', () => {
+  it('on every boundary', async () => {
+    const { agingBucket } = await import('@/screens/accounting/AccountsPayable')
+    const minus = (days: number) => {
+      const d = new Date(`${AS_OF}T00:00:00Z`)
+      d.setUTCDate(d.getUTCDate() - days)
+      return d.toISOString().slice(0, 10)
+    }
+    for (const days of [-10, -1, 0, 1, 29, 30, 31, 60, 61, 90, 91, 400]) {
+      expect(agingBucket(minus(days), AS_OF), String(days)).toBe(apAgingBucket(minus(days), AS_OF))
+    }
+  })
+})

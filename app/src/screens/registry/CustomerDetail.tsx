@@ -10,7 +10,7 @@ import { ActivityFeed, type ActivityItem } from '@/components/ui/ActivityFeed'
 import { Attachments, type AttachmentFile } from '@/components/ui/Attachments'
 import { Comments, type Comment } from '@/components/ui/Comments'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
@@ -62,17 +62,27 @@ export function CustomerDetail() {
 
   const ref = params.get('id') ?? params.get('name') ?? ''
 
-  const customers = useCollection('customers')
-  const vehicles = useCollection('vehicles')
-  const invoices = useCollection('invoices')
-  const jobs = useCollection('jobs')
-  const remove = useDelete('customers')
-
-  const rows = (customers.data ?? []) as readonly Customer[]
-  // The design's own screens fall back to the first record when the query
-  // string names nobody, and the route is reachable that way.
-  const customer = ref ? rows.find((row) => rowId(row) === ref || row.name === ref) : rows[0]
+  /* The customer is fetched by the id the link carries (ULID), falling back
+   * to a server search on the name for `?name=` links and for rows that have
+   * no id (the demo fixtures). Never `.find()` over `useCollection`: that is
+   * page 1 of 25, and a customer past it was "not found" after a reload
+   * (DEF-002). With no ref at all, the design's own screens show the first
+   * record, and `useRecord` keeps that. */
+  const customers = useRecord('customers', ref, { naturalKey: (row) => row.name })
+  const customer = customers.data as Customer | undefined
   const customerName = customer?.name ?? ''
+
+  /* The panels are searched on the server by the customer's name (vehicles
+   * search `ownerName`, invoices and jobs `customerName`), at the page-size
+   * ceiling, then narrowed to the exact name below — so they list this
+   * customer's records wherever those sit in the collection, not only the
+   * ones that happen to be on page 1. */
+  const byCustomer = { q: customerName, pageSize: MAX_PAGE_SIZE }
+  const panelOpts = { enabled: Boolean(customerName) }
+  const vehicles = useCollection('vehicles', byCustomer, panelOpts)
+  const invoices = useCollection('invoices', byCustomer, panelOpts)
+  const jobs = useCollection('jobs', byCustomer, panelOpts)
+  const remove = useDelete('customers')
   const owned = (vehicles.data ?? []).filter((v: Vehicle) => customerName && v.owner === customerName)
   const billed = (invoices.data ?? []).filter((row) => customerName && row.cust === customerName)
   const worked = (jobs.data ?? []).filter((row: Job) => customerName && row.cust === customerName)

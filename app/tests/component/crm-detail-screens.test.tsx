@@ -40,6 +40,11 @@ vi.mock('@/data/repository', async (importOriginal) => {
       return { rows, page: { page: 1, pageSize: rows.length || 1, total: rows.length, totalPages: 1 } }
     },
     async get(id: string) {
+      /* The detail screens fetch their record by id (DEF-002), so "the server
+       * could not be reached" has to fail that read too, not only the list. */
+      if (state.failList) {
+        throw new actual.RepositoryError('network', 'The server could not be reached.')
+      }
       const row = rowsOf(key).find((r) => r._id === id)
       if (!row) throw new actual.RepositoryError('not_found', 'No record.')
       return row

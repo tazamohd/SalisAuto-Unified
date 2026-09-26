@@ -1,13 +1,18 @@
 /** Workshop and appointment rules (`MASTER_BUSINESS_RULES.md` §Workshop). */
-import { canTransition, type JobStage } from '../entities/jobCard'
+import type { JobStage } from '../entities/jobCard'
 import type { RuleFailure } from './money'
+import { isTransitionAllowed } from './transitions'
 
-/** A stage gate cannot be skipped. */
+/** A stage gate cannot be skipped. The table is consulted through the shared
+ *  lifecycle framework (`rules/transitions.ts`), but the job keeps its own
+ *  sentences and its `to` field: `POST /jobs/:id/transition` and the app's
+ *  workshop screens pin these exact messages, and routing them through
+ *  `checkTransition` would append " closed is final." to the closed case. */
 export function checkStageTransition(from: JobStage, to: JobStage): RuleFailure | null {
   if (from === to) {
     return { code: 'rule_violated', message: `The job is already at ${to}.`, field: 'to' }
   }
-  if (!canTransition(from, to)) {
+  if (!isTransitionAllowed('jobStage', from, to)) {
     return {
       code: 'rule_violated',
       message: `A job at ${from} cannot move to ${to}.`,

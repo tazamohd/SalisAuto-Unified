@@ -1,0 +1,257 @@
+# SALIS AUTO — native mobile builds (MB1).
+#
+# Runs on main and on demand only: a native build takes minutes and a macOS
+# runner, and nothing on a feature branch needs one that the web build and the
+# check-native gate in ci.yml do not already cover. Start it by hand from a tag
+# (Actions → Mobile → Run workflow → pick the tag) to build a store version.
+#
+# Signing material never enters the repository. Each job reads it from GitHub
+# secrets; when they are not set — a fork, a new repository, before anyone has
+# enrolled in the developer programmes — the job still builds, and uploads an
+# unsigned debug artifact instead of failing. Which one it produced is in the
+# artifact name and the job summary.
+#
+#   Android: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#            ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#   iOS:     IOS_CERTIFICATE_P12_BASE64, IOS_CERTIFICATE_PASSWORD,
+#            IOS_PROVISIONING_PROFILE_BASE64, IOS_TEAM_ID
+#
+# Versioning: scripts/mobile-version.mjs — the build number is the run number,
+# the version is the tag (or the committed default off a tag).
+name: Mobile
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Mobile / Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      # capacitor.build.gradle compiles for Java 21.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Install
+        run: npm ci
+
+      - name: Version
+        id: version
+        run: node scripts/mobile-version.mjs
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Sync into the Android project
+        run: npx cap sync android
+
+      # Decoded to the runner's temp directory, never the workspace, and
+      # deleted in the last step whatever happens in between.
+      - name: Signing key
+        id: signing
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Android signing secrets — building an unsigned debug APK."
+            exit 0
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/salis-release.jks"
+          echo "SALIS_ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/salis-release.jks" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        working-directory: app/android
+        env:
+          SALIS_VERSION_CODE: ${{ steps.version.outputs.code }}
+          SALIS_VERSION_NAME: ${{ steps.version.outputs.name }}
+          SALIS_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SALIS_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SALIS_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            ./gradlew --no-daemon bundleRelease assembleRelease
+            # A release built without a signing config is named -unsigned; one
+            # of those reaching the artifact would mean a secret is missing.
+            if ls app/build/outputs/apk/release/*-unsigned.apk >/dev/null 2>&1; then
+              echo "::error::The release APK is unsigned — check the four ANDROID_* secrets."
+              exit 1
+            fi
+          else
+            ./gradlew --no-daemon assembleDebug
+          fi
+
+      - name: Summary
+        run: |
+          kind=$([ "${{ steps.signing.outputs.signed }}" = "true" ] && echo "signed release (AAB + APK)" || echo "unsigned debug APK")
+          echo "### Android ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: salis-android-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
+          path: |
+            app/android/app/build/outputs/bundle/release/*.aab
+            app/android/app/build/outputs/apk/release/*.apk
+            app/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/salis-release.jks"
+
+  ios:
+    name: Mobile / iOS
+    runs-on: macos-15
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    env:
+      IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+      IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+      IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Version
+        id: version
+        run: node scripts/mobile-version.mjs
+
+      - name: Build the web app
+        run: npm run build
+
+      - name: Sync into the iOS project
+        run: npx cap sync ios
+
+      # A throwaway keychain holding the distribution certificate, and the
+      # provisioning profile installed where Xcode looks for it. Both live under
+      # the runner's temp directory and are removed in the last step.
+      - name: Signing identity
+        id: signing
+        env:
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+        run: |
+          if [ -z "$IOS_CERTIFICATE_P12_BASE64" ] || [ -z "$IOS_PROVISIONING_PROFILE_BASE64" ] || [ -z "$IOS_TEAM_ID" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No iOS signing secrets — building an unsigned simulator app."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/salis-signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "$IOS_CERTIFICATE_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/salis-dist.p12"
+          echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$RUNNER_TEMP/salis.mobileprovision"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/salis-dist.p12" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+
+          security cms -D -i "$RUNNER_TEMP/salis.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$RUNNER_TEMP/salis.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+
+          echo "IOS_PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
+          echo "SALIS_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+          echo "SALIS_PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            node scripts/ios-ci-signing.mjs
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+              -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+              MARKETING_VERSION="$VERSION_NAME" CURRENT_PROJECT_VERSION="$VERSION_CODE" \
+              archive
+            PROFILE_XML=$(printf '%s' "$IOS_PROFILE_NAME" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$IOS_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict><key>com.salisauto.app</key><string>$PROFILE_XML</string></dict>
+          </dict>
+          </plist>
+          PLIST
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+              -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/out"
+          else
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/dd" \
+              MARKETING_VERSION="$VERSION_NAME" CURRENT_PROJECT_VERSION="$VERSION_CODE" \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+            ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app" \
+              "$RUNNER_TEMP/out/SALIS-AUTO-simulator-unsigned.zip"
+          fi
+
+      - name: Summary
+        run: |
+          kind=$([ "${{ steps.signing.outputs.signed }}" = "true" ] && echo "signed App Store IPA" || echo "unsigned simulator app")
+          echo "### iOS ${{ steps.version.outputs.name }} (${{ steps.version.outputs.code }}) — $kind" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: salis-ios-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}-${{ steps.signing.outputs.signed == 'true' && 'release' || 'debug-unsigned' }}
+          path: ${{ runner.temp }}/out/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove the signing identity
+        if: always()
+        run: |
+          if [ -n "$SALIS_KEYCHAIN" ]; then security delete-keychain "$SALIS_KEYCHAIN" || true; fi
+          if [ -n "$SALIS_PROFILE_UUID" ]; then rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$SALIS_PROFILE_UUID.mobileprovision"; fi
+          rm -f "$RUNNER_TEMP/salis-dist.p12" "$RUNNER_TEMP/salis.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/ExportOptions.plist"

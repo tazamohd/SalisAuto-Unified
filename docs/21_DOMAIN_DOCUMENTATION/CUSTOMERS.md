@@ -58,18 +58,18 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 13 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 13 |
-| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | **0** |
-| GET | `/api/v1/customers/:id` | customers:v | generated | — | **0** |
-| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | **0** |
+| GET | `/api/v1/customers` | customers:v | generated | — | 18 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 18 |
+| DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 1 |
+| GET | `/api/v1/customers/:id` | customers:v | generated | — | 1 |
+| PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 1 |
 | GET | `/api/v1/customers/:id/history` | customers:v | explicit | — | **0** |
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | **0** |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 1 |
 | POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/customers/export` | customers:x | generated | — | 1 |
-| GET | `/api/v1/fleets` | customers:v | generated | — | 1 |
-| POST | `/api/v1/fleets` | customers:c | generated | — | 1 |
+| GET | `/api/v1/fleets` | customers:v | generated | — | 2 |
+| POST | `/api/v1/fleets` | customers:c | generated | — | 2 |
 | DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |
 | GET | `/api/v1/fleets/:id` | customers:v | generated | — | **0** |
 | PATCH | `/api/v1/fleets/:id` | customers:e | generated | — | **0** |
@@ -85,9 +85,22 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-### `fleetContractStatus` (fleet)
+### `FLEET_CONTRACT_STATUS_TRANSITIONS` (fleet)
 
-**State set only** — states: `active`, `renewal`, `expired`, `suspended`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 4 states, 9 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> renewal
+  active --> expired
+  active --> suspended
+  renewal --> active
+  renewal --> expired
+  renewal --> suspended
+  suspended --> active
+  suspended --> expired
+  expired --> active
+```
 
 
 ## Screens
@@ -101,8 +114,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **14 of 20 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`fleetContractStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **11 of 20 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

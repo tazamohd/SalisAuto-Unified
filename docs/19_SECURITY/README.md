@@ -17,6 +17,7 @@ Authentication, authorization, isolation, audit, threat model.
 
 | Document | Title | Kind |
 | --- | --- | --- |
+| [`INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md`](INCIDENT_2026-09-25_PUBLIC_DB_DUMP.md) | Incident INC-2026-09-25-01 — Production-shaped database dump published in a public repository | authored |
 | [`RBAC_MATRIX.md`](RBAC_MATRIX.md) | RBAC matrix | generated |
 | [`SECURITY_ARCHITECTURE.md`](SECURITY_ARCHITECTURE.md) | Security architecture | authored |
 | [`TENANT_ISOLATION.md`](TENANT_ISOLATION.md) | Tenant and branch isolation | generated |

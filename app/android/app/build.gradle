@@ -1,5 +1,31 @@
 apply plugin: 'com.android.application'
 
+/* Version and signing come from the environment, never from this file.
+ *
+ * CI (.github/workflows/mobile.yml) sets SALIS_VERSION_CODE from the run number
+ * and SALIS_VERSION_NAME from the tag (scripts/mobile-version.mjs). A local
+ * build sets neither and gets the defaults below, which are what
+ * src/screens/native/native-build.ts reports and check-native compares against.
+ *
+ * Release signing is configured only when all four SALIS_ANDROID_* values are
+ * present. They come from GitHub secrets; the keystore itself is never
+ * committed. Without them no release signing config exists, so a release
+ * task can only produce an `-unsigned` artifact that no store accepts — which
+ * is why CI builds the debug APK instead in that case. */
+def defaultVersionCode = 1
+def defaultVersionName = "1.0"
+
+def envOr = { String name, fallback ->
+    def value = System.getenv(name)
+    return (value != null && !value.trim().isEmpty()) ? value.trim() : fallback
+}
+
+def releaseKeystore = envOr('SALIS_ANDROID_KEYSTORE_PATH', null)
+def releaseSigningAvailable = releaseKeystore != null &&
+    envOr('SALIS_ANDROID_KEYSTORE_PASSWORD', null) != null &&
+    envOr('SALIS_ANDROID_KEY_ALIAS', null) != null &&
+    envOr('SALIS_ANDROID_KEY_PASSWORD', null) != null
+
 android {
     namespace = "com.salisauto.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +33,8 @@ android {
         applicationId "com.salisauto.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode envOr('SALIS_VERSION_CODE', defaultVersionCode.toString()).toInteger()
+        versionName envOr('SALIS_VERSION_NAME', defaultVersionName)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +42,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (releaseSigningAvailable) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('SALIS_ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SALIS_ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('SALIS_ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseSigningAvailable) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
