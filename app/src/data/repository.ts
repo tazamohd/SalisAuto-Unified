@@ -2975,3 +2975,104 @@ export async function createRepository(): Promise<Repository> {
 }
 
 export { DEFAULT_PAGE_SIZE }
+
+/* ── BLK-013 pack P: settings ── */
+
+/** Organization and branch settings (BLK-013), live only — `org_settings`
+ *  through `server/src/routes/org-settings.ts`. `Settings.tsx` and
+ *  `AdvancedSettings.tsx` used to show an honest gap naming
+ *  `workshopSettings`; before that, fabricated literals.
+ *
+ *  Every value is nullable. On the org row null is "not configured" and the
+ *  screen says so; on a branch row it is "inherit the organization value".
+ *  The VAT rate is deliberately absent (deployment configuration, read from
+ *  `organizationApi`), and display prefixes are labels only — they never
+ *  change a document number. Null on the fixtures with no mock: an invented
+ *  phone number or opening hours is exactly what these screens used to show. */
+export interface BusinessHoursDay {
+  /** `Date#getDay()` numbering, 0 = Sunday. */
+  day: number
+  closed: boolean
+  opensAt: string | null
+  closesAt: string | null
+}
+
+export type DisplayPrefixDoc =
+  | 'invoice'
+  | 'receipt'
+  | 'creditNote'
+  | 'estimate'
+  | 'jobCard'
+  | 'purchaseOrder'
+  | 'requisition'
+
+export interface OrgSettingsValues {
+  contactPhone: string | null
+  businessHours: BusinessHoursDay[] | null
+  notifyEmail: boolean | null
+  notifySms: boolean | null
+  invoiceTerms: string | null
+  invoiceTermsAr: string | null
+  invoiceFooter: string | null
+  invoiceFooterAr: string | null
+  defaultLanguage: 'ar' | 'en' | null
+  timezone: string | null
+  calendar: 'gregory' | 'islamic-umalqura' | null
+  displayPrefixes: Partial<Record<DisplayPrefixDoc, string>> | null
+}
+
+export interface OrgSettingsRow extends OrgSettingsValues {
+  _id: string
+  _version: number
+  branchId: string | null
+  updatedAt: string
+  updatedBy: string | null
+}
+
+export type SettingSource = 'branch' | 'org' | 'unset'
+
+export interface EffectiveOrgSettings {
+  settings: OrgSettingsValues
+  sources: Record<keyof OrgSettingsValues, SettingSource>
+  /** The branch this resolved for — the caller's own unless one was asked. */
+  branchId: string | null
+}
+
+export interface OrgSettingsAdmin {
+  org: OrgSettingsRow | null
+  branches: OrgSettingsRow[]
+}
+
+export interface OrgSettingsApi {
+  effective(branchId?: string): Promise<EffectiveOrgSettings>
+  admin(): Promise<OrgSettingsAdmin>
+  /** `version` undefined on the first save (no row yet); required after. */
+  saveOrg(patch: Partial<OrgSettingsValues>, version?: number): Promise<OrgSettingsRow>
+  saveBranch(branchId: string, patch: Partial<OrgSettingsValues>, version?: number): Promise<OrgSettingsRow>
+  resetBranch(branchId: string, version: number): Promise<void>
+}
+
+export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async effective(branchId) {
+      const url = `${root}/org-settings/effective`
+      return request<EffectiveOrgSettings>(branchId ? `${url}?branchId=${encodeURIComponent(branchId)}` : url)
+    },
+    async admin() {
+      return request<OrgSettingsAdmin>(`${root}/org-settings`)
+    },
+    async saveOrg(patch, version) {
+      return request<OrgSettingsRow>(`${root}/org-settings/org`, { method: 'PATCH', body: JSON.stringify(patch), version })
+    },
+    async saveBranch(branchId, patch, version) {
+      return request<OrgSettingsRow>(`${root}/org-settings/branches/${encodeURIComponent(branchId)}`, { method: 'PATCH', body: JSON.stringify(patch), version })
+    },
+    async resetBranch(branchId, version) {
+      return request<void>(`${root}/org-settings/branches/${encodeURIComponent(branchId)}`, { method: 'DELETE', version })
+    },
+  }
+}
+
+export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
+/* ── end pack P ── */

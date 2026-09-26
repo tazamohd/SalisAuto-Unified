@@ -30,3 +30,6 @@ export * from './warehouse'
 export * from './training'
 export * from './dashboard-widget'
 export * from './subscription'
+/* ── BLK-013 pack P: settings ── */
+export * from './org-settings'
+/* ── end pack P ── */
