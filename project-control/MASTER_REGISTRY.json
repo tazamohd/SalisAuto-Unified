@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-25",
+  "generatedAt": "2026-09-26",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -12,14 +12,14 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 115,
-    "dataBacked": 194,
+    "noBackend": 114,
+    "dataBacked": 195,
     "e2eCovered": 435,
     "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 222,
-    "hasErrorState": 182,
-    "hasEmptyState": 274,
+    "hasLoadingState": 223,
+    "hasErrorState": 183,
+    "hasEmptyState": 273,
     "tabletVerified": 435,
     "arabicVerified": 407,
     "rtlHazards": 0,
@@ -29,8 +29,8 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 172,
-    "crudUpdate": 39,
+    "crudRead": 173,
+    "crudUpdate": 40,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -15504,7 +15504,7 @@
       "crud": {
         "create": false,
         "read": true,
-        "update": false,
+        "update": true,
         "delete": false
       },
       "approval": false,
@@ -19495,16 +19495,18 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "parts"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -19525,12 +19527,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },

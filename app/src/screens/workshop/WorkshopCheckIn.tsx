@@ -15,6 +15,7 @@ import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
 import { StageNotice, stageBusy, stageLabel } from './StageNotice'
 import { useJobStage } from './useJobStage'
+import { WalkaroundPhotos } from './WalkaroundPhotos'
 
 const FUEL_LEVELS = ['1/4', '1/2', '3/4', 'Full'] as const
 const BELONGINGS = ['Sunglasses', 'Phone charger', 'Documents', 'Spare key', 'GPS device'] as const
@@ -199,19 +200,7 @@ export function WorkshopCheckIn() {
                 <span className="font-action text-[11px] font-medium text-heading">
                   {t('Exterior Condition')}
                 </span>
-                {/* A live-looking dropzone that swallowed every click was the
-                    worst of both worlds. There is no object storage and no
-                    upload endpoint yet (handoff README §10), so the control
-                    says so instead of accepting photos it would drop. */}
-                <div
-                  className="flex h-[120px] flex-col items-center justify-center gap-1.5 rounded border-[1.5px] border-dashed border-border bg-inset px-4 text-center text-faint"
-                  aria-disabled="true"
-                >
-                  <Icon name="Camera" size={22} />
-                  <span className="text-xs">
-                    {t('Photo capture needs file storage, which this build has no endpoint for.')}
-                  </span>
-                </div>
+                <WalkaroundPhotos jobRef={job?._id ?? job?.id ?? ''} disabled={stageBusy(stage)} />
               </div>
             </div>
           </Panel>

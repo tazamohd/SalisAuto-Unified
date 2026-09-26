@@ -216,6 +216,33 @@ jobs:
       - name: Axe sweep — ratcheted against the baseline
         run: npx playwright test e2e/a11y.spec.ts
 
+  capture-fallbacks:
+    name: Camera and scanning — web fallbacks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # On a device, photos and scans go through the Capacitor camera and
+      # barcode plugins (src/lib/capture.ts). A browser uses neither: a file
+      # input that asks for the rear camera, and typed entry through the same
+      # part lookup and VIN check-digit validation. This proves those fallbacks
+      # work, on both viewports. playwright.config.ts owns the webServer.
+      - name: File input and typed-entry fallbacks
+        run: npx playwright test e2e/native-capture.spec.ts
+
   tablet:
     # Every registered capability at eight tablet viewports — the four iPad
     # portrait sizes and their landscape rotations — asserting no horizontal
