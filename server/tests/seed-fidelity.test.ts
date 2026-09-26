@@ -150,7 +150,32 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  part, so the collection serves an empty set until someone sets one.
    *  Exercised with real rows in tests/reorder-procurement.test.ts. */
   reorderRules: [],
+  /** No design fixture — the compliance registers are new (BLK-013 wave 2,
+   *  pack AF) and nothing is seeded into any of them: every row is a record a
+   *  person makes (an obligation, a nonconformity, a waste consignment, an
+   *  incident, a tool and its calibrations, a contract), and a seeded one would
+   *  be an invented compliance history. Each collection serves an empty set
+   *  until a test or a user records something. */
+  complianceObligations: [],
+  qualityNonconformities: [],
+  wasteDisposals: [],
+  safetyIncidents: [],
+  calibrationEquipment: [],
+  calibrationRecords: [],
+  contracts: [],
 }
+
+/** The compliance registers (pack AF): new, unseeded, and filled only by
+ *  people recording things. */
+const COMPLIANCE_REGISTERS = new Set([
+  'complianceObligations',
+  'qualityNonconformities',
+  'wasteDisposals',
+  'safetyIncidents',
+  'calibrationEquipment',
+  'calibrationRecords',
+  'contracts',
+])
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
  *  the halalas values a screen may want, and extra keys are additive by
@@ -244,6 +269,12 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * against a part. `_id`/`_version` are exercised on real rows in
        * tests/reorder-procurement.test.ts. */
       if (def.key === 'reorderRules') continue
+      /* The compliance registers (BLK-013 wave 2, pack AF) start genuinely
+       * empty: every row is a record a person makes, and a seeded one would be
+       * an invented compliance history. `_id` and `_version` are exercised on
+       * real rows, created through the API, in
+       * tests/compliance-registers.test.ts. */
+      if (COMPLIANCE_REGISTERS.has(def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

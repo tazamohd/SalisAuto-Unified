@@ -122,6 +122,27 @@
 // one read or dismissing it is a personal act on a user's own feed, not a
 // business-record edit, so it rides the same broad view grant every
 // operating role already holds here.
+//
+// Also hand-applied (BLK-013 wave 2, pack AF): three new modules in PERMS —
+// "compliance", "quality" and "safety" — and six SCREEN_MODULE entries:
+// "Compliance-Management" / "Environmental-Compliance": "compliance",
+// "ISO-Quality-Management" / "Equipment-Calibration": "quality",
+// "Safety-Incidents": "safety", and "Contract-Management": "accounting".
+// packages/contract's PERMS carries the matching modules and
+// server/tests/rbac-parity.test.ts keeps the two in step. Three modules
+// rather than one because the registers have three different audiences:
+// owner and branch manager for the obligations register and waste records;
+// the same plus `qc` (`vce`) for nonconformities and calibration, which are
+// QC's own work; and the same plus `hr` (`v` only) for the incident log.
+// Owner and the all-access `test` account hold `vcedax`, manager `vce`,
+// superadmin `v` as on every tenant module, and no external role holds any.
+// The grants are proposals recorded as D-072 in
+// project-control/DECISIONS.md for the organization to confirm. Every one of
+// the six screens was ungated before, so each mapping is a narrowing: a role
+// without the module can no longer open a screen whose only reads would
+// answer 403. "Contract-Management" moves no PERMS cell — the `contracts`
+// collection is gated on the existing `accounting` module, the same module
+// "Warranty-Management" and its `equipmentWarranties` use.
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -706,6 +727,26 @@ export const PERMS: PermissionMatrix = {
     "supplier": "vce",
     "superadmin": "v",
     "test": "vcedax"
+  },
+  "compliance": {
+    "owner": "vcedax",
+    "manager": "vce",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
+  "quality": {
+    "owner": "vcedax",
+    "manager": "vce",
+    "qc": "vce",
+    "superadmin": "v",
+    "test": "vcedax"
+  },
+  "safety": {
+    "owner": "vcedax",
+    "manager": "vce",
+    "hr": "v",
+    "superadmin": "v",
+    "test": "vcedax"
   }
 }
 
@@ -864,6 +905,12 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Parts-Auto-Reorder": "procurement",
   "Parts-Availability": "inventory",
   "Parts-Marketplace": "network",
+  "Compliance-Management": "compliance",
+  "Environmental-Compliance": "compliance",
+  "ISO-Quality-Management": "quality",
+  "Equipment-Calibration": "quality",
+  "Safety-Incidents": "safety",
+  "Contract-Management": "accounting",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",

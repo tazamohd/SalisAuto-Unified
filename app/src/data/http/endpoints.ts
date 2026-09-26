@@ -91,6 +91,15 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   savedReports: '/accounting/saved-reports',
   obdReadings: null,
 
+  // ─── Compliance registers (BLK-013 wave 2, pack AF) ──────────────────────
+  complianceObligations: '/compliance/obligations',
+  qualityNonconformities: '/quality/nonconformities',
+  wasteDisposals: '/environment/waste-disposals',
+  safetyIncidents: '/safety/incidents',
+  calibrationEquipment: '/quality/calibration/equipment',
+  calibrationRecords: '/quality/calibration/records',
+  contracts: '/contracts',
+
   // ─── Not in the contract ─────────────────────────────────────────────────
   invoiceLines: null,
   invoicePayments: null,
