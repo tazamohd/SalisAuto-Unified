@@ -19,6 +19,8 @@ import { CRMCalendar } from '../crm/CRMCalendar'
 import { CustomersList } from '../crm/CustomersList'
 import { CustomerReviews } from '../crm/CustomerReviews'
 import { CustomerLtvAnalysis } from '../crm/CustomerLtvAnalysis'
+import { CustomerLoyalty } from '../crm/CustomerLoyalty'
+import { ReferralProgram } from '../crm/ReferralProgram'
 
 export const SCREENS: DomainScreens = {
   CustomerDetail,
@@ -30,4 +32,7 @@ export const SCREENS: DomainScreens = {
   'Customers-List': CustomersList,
   'Customer-Reviews-Ratings': CustomerReviews,
   'Customer-LTV-Analysis': CustomerLtvAnalysis,
+  /* BLK-013 wave 2, pack AG. */
+  'Customer-Loyalty': CustomerLoyalty,
+  'Referral-Program': ReferralProgram,
 }
