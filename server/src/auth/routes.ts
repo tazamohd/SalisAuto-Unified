@@ -123,6 +123,9 @@ const verifyOtpBody = z.object({
   destination: z.string().trim().min(3).max(254),
   otp: z.string().trim().regex(/^\d{6}$/, 'A one-time code is six digits.'),
 })
+/** Re-authentication for account deletion: the password, and nothing that
+ *  could be replayed from a request log to mean anything else. */
+const deleteAccountBody = z.object({ password: z.string().min(1).max(200) })
 const revokeAllBody = z.object({ keepCurrent: z.boolean().optional(), sessionId: z.string().optional() })
 
 const updateProfileBody = z.object({
@@ -553,6 +556,28 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       })
     }
     return { ok: true }
+  })
+
+  /** Deletes the caller's own account. Like `change-password`, every session
+   *  dies on success, this one included, so the client signs itself out
+   *  after a 200. 409 for the last owner of an organization — a state the
+   *  caller can fix — rather than 403, which would read as "not allowed". */
+  app.post('/auth/delete-account', veryStrictLimit, async (request, reply) => {
+    const principal = principalOf(request)
+    const body = parse(deleteAccountBody, request.body)
+    const result = await service.deleteAccount(principal, { password: body.password }, facts(request))
+    if (!result.ok) {
+      const status = result.code === 'last_owner' ? 409 : result.code === 'gone' ? 404 : 400
+      return reply.code(status).send({
+        error: {
+          code: result.code === 'last_owner' ? 'conflict' : result.code === 'gone' ? 'not_found' : 'invalid_credentials',
+          message: result.reason,
+          field: result.code === 'invalid_credentials' ? 'password' : undefined,
+          requestId: request.id,
+        },
+      })
+    }
+    return { deleted: true, sessionsRevoked: result.sessionsRevoked, devicesRemoved: result.devicesRemoved }
   })
 
   app.post('/auth/switch-role', async (request, reply) => {

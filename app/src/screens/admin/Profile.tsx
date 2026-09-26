@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
@@ -195,6 +196,8 @@ export function Profile() {
           <Icon name="Check" size={16} />
           {t('Save Changes')}
         </Button>
+
+        <DeleteAccountSection compact />
       </div>
     )
   }
@@ -278,6 +281,8 @@ export function Profile() {
         <Icon name="Check" size={16} />
         {t('Save Changes')}
       </Button>
+
+      <DeleteAccountSection />
     </div>
   )
 }

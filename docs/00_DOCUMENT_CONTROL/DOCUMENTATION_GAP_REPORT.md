@@ -22,13 +22,13 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 87 of 87 |
 | Relationships documented | 220 (83 FK-backed, 137 convention only) |
-| Endpoints documented | 551 of 551 |
-| Endpoints with a linked test | 158 of 551 |
+| Endpoints documented | 552 of 552 |
+| Endpoints with a linked test | 159 of 552 |
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 29 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 194 of 435 |
-| Test suites catalogued | 271 containing 2770 cases |
+| Test suites catalogued | 273 containing 2783 cases |
 | Capabilities with no linked test suite | 5 |
 | Canonical registers at least 3 days behind the newest | 5 of 9 |
 | Direct contradictions between registers | 0 |
@@ -51,7 +51,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 `jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 28 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 32 authenticated endpoints state no permission guard in the handler
+### 3. 33 authenticated endpoints state no permission guard in the handler
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -60,6 +60,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | POST | `/api/v1/auth/biometric/challenge` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/biometric/enrol` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/change-password` | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/delete-account` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/invite/:token` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/invite/:token/accept` | `server/src/auth/routes.ts` |
@@ -205,7 +206,7 @@ _None — every required document is present._
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 28 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 32 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+3. **Confirm the 33 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 393 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 0 screens to the API**, which is the bulk of the product work still outstanding.

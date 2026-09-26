@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 551,
-    "endpointsTotal": 551
+    "endpointsMapped": 552,
+    "endpointsTotal": 552
   },
   "capabilities": [
     {
@@ -1323,13 +1323,14 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 28,
+      "endpointCount": 29,
       "endpoints": [
         "API-POST-AUTH-2FA-ENROL",
         "API-POST-AUTH-2FA-VERIFY",
         "API-POST-AUTH-BIOMETRIC-CHALLENGE",
         "API-POST-AUTH-BIOMETRIC-ENROL",
         "API-POST-AUTH-CHANGE-PASSWORD",
+        "API-POST-AUTH-DELETE-ACCOUNT",
         "API-POST-AUTH-FORGOT-PASSWORD",
         "API-GET-AUTH-INVITE-TOKEN",
         "API-POST-AUTH-INVITE-TOKEN-ACCEPT",

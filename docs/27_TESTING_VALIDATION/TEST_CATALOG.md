@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-271 spec files containing 2770 test cases.
+273 spec files containing 2783 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,7 +22,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 192 | 1640 | Handler behaviour, repository seam, presentation |
+| UNIT_OR_API | 194 | 1653 | Handler behaviour, repository seam, presentation |
 | E2E | 34 | 308 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 14 | 199 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 229 | Permission grants, tenant isolation, segregation of duties, session handling |
@@ -35,8 +35,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Surface | Suites | Cases |
 | --- | --- | --- |
-| server | 60 | 740 |
-| app | 167 | 1651 |
+| server | 61 | 748 |
+| app | 168 | 1656 |
 | browser | 44 | 379 |
 
 ## Suites
@@ -92,6 +92,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/src/data/http/client.test.ts` | UNIT_OR_API | 13 | — |
 | `app/src/data/http/repository.test.ts` | UNIT_OR_API | 19 | — |
 | `app/src/data/repository.test.ts` | UNIT_OR_API | 3 | — |
+| `app/tests/account-deletion.test.tsx` | UNIT_OR_API | 5 | advisor |
 | `app/tests/accounting-gap-reports.test.tsx` | UNIT_OR_API | 2 | accountant |
 | `app/tests/accounting-report-screens.test.tsx` | UNIT_OR_API | 8 | accountant, owner |
 | `app/tests/accounting-reporting.test.ts` | UNIT_OR_API | 8 | — |
@@ -254,6 +255,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/workshop-api.test.ts` | UNIT_OR_API | 7 | qc |
 | `app/tests/unit/workshop-stages.test.ts` | UNIT_OR_API | 5 | qc |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |
+| `server/tests/account-deletion.test.ts` | UNIT_OR_API | 8 | owner, advisor, manager, customer |
 | `server/tests/ai-usage-summary.test.ts` | UNIT_OR_API | 6 | owner, advisor, technician |
 | `server/tests/api.test.ts` | UNIT_OR_API | 45 | frontdesk, technician, owner, manager, accountant, advisor, parts, customer |
 | `server/tests/approvals-queue.test.ts` | UNIT_OR_API | 13 | manager, advisor, technician, owner, accountant, procurement, hr |

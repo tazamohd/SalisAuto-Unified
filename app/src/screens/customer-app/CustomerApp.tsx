@@ -5,6 +5,7 @@ import {
   AppListRow,
   AppSection,
 } from '@/components/shell/CustomerAppShell'
+import { DeleteAccountSection } from '@/components/account/DeleteAccount'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -568,6 +569,10 @@ export function CustomerAppProfile() {
           navigate('/login', { replace: true })
         }}
       />
+
+      <div className="mt-4">
+        <DeleteAccountSection compact />
+      </div>
     </>
   )
 }

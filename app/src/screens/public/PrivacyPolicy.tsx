@@ -60,6 +60,23 @@ const CLAUSES: readonly LegalClause[] = [
     ],
   },
   {
+    heading: 'Push notifications',
+    id: 'push-notifications',
+    paragraphs: [
+      'If you allow notifications in the SALIS AUTO app, we store a push token for your device so we can send you alerts about jobs, appointments, invoices and stock. Alerts are delivered through Google Firebase Cloud Messaging on Android and the Apple Push Notification service on iOS.',
+      'An alert only says what kind of update it is — never a name, a vehicle, an amount or any other detail. The details open inside the app after you sign in. You can turn notifications off in the app at any time, and signing out removes the device.',
+    ],
+  },
+  {
+    heading: 'Deleting your account',
+    id: 'delete-account',
+    paragraphs: [
+      'You can delete your SALIS AUTO account yourself at any time. Sign in to the app, or at app.salisauto.app, open your profile, choose Delete account and confirm with your password.',
+      'Deleting your account signs you out on every device, removes your devices from notifications, and erases your name, email address and password from the account. It cannot be undone.',
+      'The workshop you used keeps the records it is required to keep, such as invoices and your vehicle’s service history, under its own obligations. To have your personal data removed from those records, contact the workshop. If you cannot sign in, use our Contact page to ask us to delete your account.',
+    ],
+  },
+  {
     heading: 'Your rights',
     paragraphs: [
       'Subject to the Saudi PDPL and its implementing regulations, you may request access to the personal data we hold about you, ask us to correct or delete it, request its transfer, withdraw consent, or object to certain processing.',
@@ -88,8 +105,8 @@ export function PublicPrivacyPolicy() {
     <div className={isMobile ? 'px-1' : ''}>
       <LegalDocument
         title="Privacy Policy"
-        updated="16 September 2026"
-        version="1.1"
+        updated="26 September 2026"
+        version="1.2"
         intro="This Privacy Policy explains how SALIS AUTO handles personal information when you visit our website, contact us, or use our workshop management platform, and how it aligns with the Saudi Personal Data Protection Law (PDPL)."
         clauses={CLAUSES}
       />

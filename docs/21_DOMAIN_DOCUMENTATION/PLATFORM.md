@@ -88,8 +88,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | **0** |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | **0** |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:x | generated | — | **0** |
-| DELETE | `/api/v1/devices/push-token` | — | explicit | — | 1 |
-| POST | `/api/v1/devices/push-token` | — | explicit | — | 1 |
+| DELETE | `/api/v1/devices/push-token` | — | explicit | — | 2 |
+| POST | `/api/v1/devices/push-token` | — | explicit | — | 2 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
 | GET | `/api/v1/integrations` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | **0** |
