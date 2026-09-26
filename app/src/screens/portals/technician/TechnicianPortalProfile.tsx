@@ -97,7 +97,12 @@ export function TechnicianPortalProfile() {
           ))}
         </MobileCard>
         {form}
-        <AttendanceStrip rows={recent.data ?? []} loading={recent.isLoading} />
+        <AttendanceStrip
+          rows={recent.data ?? []}
+          loading={recent.isLoading}
+          error={recent.error}
+          onRetry={() => void recent.refetch()}
+        />
         <CertificationsNote title="Work Details & Certifications" />
       </div>
     )
@@ -110,7 +115,12 @@ export function TechnicianPortalProfile() {
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <IdentityCard title={t('Personal')} fields={fields} />
         {form}
-        <AttendanceStrip rows={recent.data ?? []} loading={recent.isLoading} />
+        <AttendanceStrip
+          rows={recent.data ?? []}
+          loading={recent.isLoading}
+          error={recent.error}
+          onRetry={() => void recent.refetch()}
+        />
         <CertificationsNote title="Work Details & Certifications" />
       </div>
     </div>

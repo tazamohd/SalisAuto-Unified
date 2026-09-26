@@ -99,7 +99,12 @@ describe('Settings', () => {
   it('fixture: shows the honest gap — no invented phone, no Save', async () => {
     live.org = null
     await mount()
-    expect(await screen.findByText('Settings has no data source yet')).toBeInTheDocument()
+    /* The collection exists now (org_settings, BLK-013 pack P); what a fixture
+     * build lacks is the API, and the copy says exactly that (A6 minor). */
+    expect(await screen.findByText('Settings needs the API')).toBeInTheDocument()
+    expect(screen.getByText(/Set VITE_API_URL to manage settings/)).toBeInTheDocument()
+    expect(screen.queryByText(/no data source yet/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/no collection this API serves/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Workshop phone number')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Save Changes/ })).not.toBeInTheDocument()
   })
