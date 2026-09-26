@@ -749,24 +749,32 @@ export async function seed(tx: Tx, orgId: string, branchId: string | null): Prom
    * `GET /reports/technician-leaderboard` — which reaches the technician
    * through `customer_feedback.job_card_id` → `job_cards.assigned_tech_id` —
    * could only ever report "no rated jobs". A customer with no job card keeps a
-   * null, rather than being attached to somebody else's work. */
+   * null, rather than being attached to somebody else's work.
+   *
+   * BLK-013 wave 2 (pack AE): each row also names its customer by id, by the
+   * same join. `r_self` shows a customer the feedback whose `customer_id` is
+   * theirs, so a review carrying only a name was invisible to its own author
+   * in the customer portal's Reviews & Chat. */
   await tx.insert(s.customerFeedback).values([
     row({
       rating: 5,
       comment: 'Excellent service, my car was ready ahead of schedule.',
       customerName: 'Ahmed Al-Rashid',
+      customerId: customerIdFor('Ahmed Al-Rashid'),
       jobCardId: jobIdByCustomer.get('Ahmed Al-Rashid') ?? null,
     }),
     row({
       rating: 4,
       comment: 'Friendly staff and clear pricing. Waiting area could be better.',
       customerName: 'Layla Al-Sulaiman',
+      customerId: customerIdFor('Layla Al-Sulaiman'),
       jobCardId: jobIdByCustomer.get('Layla Al-Sulaiman') ?? null,
     }),
     row({
       rating: 5,
       comment: 'Diagnostics were thorough and the estimate was honest.',
       customerName: 'Fahad Al-Qahtani',
+      customerId: customerIdFor('Fahad Al-Qahtani'),
       jobCardId: jobIdByCustomer.get('Fahad Al-Qahtani') ?? null,
     }),
   ])

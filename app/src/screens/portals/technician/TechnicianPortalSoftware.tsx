@@ -1,39 +1,79 @@
+import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
+import { StatusBadge } from '@/components/ui/Badge'
+import { DataTable, type Column } from '@/components/ui/DataTable'
+import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { EmptyState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { portalApi, type TechnicianSoftware } from '@/data/repository'
+import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
 
-/* This screen was MOCK_ONLY (BLK-004): every "software tool" row (Toyota
- * Techstream, Honda HDS, ...) was a hardcoded fixture with an invented
- * version number and license-expiry date.
+/* Technician Portal — Diagnostic Software (BLK-013 wave 2, pack AE).
  *
- * There is no software/license collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json — diagnostic tool
- * licenses are managed outside this app. Rather than invent a license
- * tracker, this is an honest GAP state, following CallCenterLogs.tsx's
- * pattern. */
+ * The OEM diagnostic tools the workshop has recorded (`oem_tools`, the same
+ * rows OEM Integrations shows), from `GET /portal/technician/software`, each
+ * marked with the technician's own open jobs whose vehicle make it covers —
+ * the jobs come through `r_own`. The tool list is the workshop's shared
+ * equipment, not anyone's own record; licence expiry is compared with today
+ * by the server. */
+type Tool = TechnicianSoftware['tools'][number]
+
 export function TechnicianPortalSoftware() {
   const { t } = usePreferences()
+  const software = useQuery<TechnicianSoftware>({
+    queryKey: ['portal', 'technician', 'software'],
+    queryFn: () => portalApi!.technicianSoftware(),
+    enabled: portalApi !== null,
+  })
 
-  return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Cpu" title={t('Diagnostic Software')} subtitle={t('Software tools and license management')} />
+  const frame = (body: ReactNode) => (
+    <PortalPage icon="Cpu" title={t('Diagnostic Software')} subtitle={t('OEM tools and the jobs they cover')}>
+      {body}
+    </PortalPage>
+  )
 
-      <Card className="p-4">
-        <EmptyState
-          icon="Cpu"
-          title={t('Diagnostic Software has no data source yet')}
-          description={t(
-            'Diagnostic tool versions and license status are not recorded by any system this API exposes. Nothing is shown here rather than invented licenses.',
+  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/software" />)
+  if (software.isError) return frame(<PortalLoadError error={software.error} onRetry={() => void software.refetch()} />)
+  if (software.isLoading || !software.data) return frame(<Loading />)
+
+  const licence = (tool: Tool) =>
+    tool.expiresOn ? (
+      <span dir="ltr" className="font-mono">{tool.expiresOn}</span>
+    ) : (
+      '—'
+    )
+  const columns: Column<Tool>[] = [
+    { header: 'Brand', cell: (tool) => tool.brand },
+    { header: 'Tool', cell: (tool) => tool.tool },
+    { header: 'Status', cell: (tool) => <StatusBadge value={tool.expired ? 'expired' : tool.status} label={t(tool.expired ? 'expired' : tool.status)} /> },
+    { header: 'Licence expires', cell: licence },
+    {
+      header: 'Your jobs',
+      cell: (tool) =>
+        tool.forMyJobs.length ? <span dir="ltr" className="font-mono text-[12px]">{tool.forMyJobs.join(', ')}</span> : '—',
+    },
+  ]
+
+  return frame(
+    <Card className="rounded-2xl p-4 shadow-sm">
+      {software.data.tools.length === 0 ? (
+        <EmptyState icon="Cpu" title={t('No diagnostic tools recorded')} description={t('OEM tools the workshop records appear here.')} />
+      ) : (
+        <DataTable
+          caption="Diagnostic tools"
+          columns={columns}
+          rows={software.data.tools}
+          rowKey={(tool) => tool.id}
+          mobileCard={(tool) => (
+            <>
+              <MobileCardHeader title={tool.tool} trailing={<StatusBadge value={tool.expired ? 'expired' : tool.status} label={t(tool.expired ? 'expired' : tool.status)} />} />
+              <MobileCardRow label={t('Brand')} value={tool.brand} />
+              <MobileCardRow label={t('Your jobs')} value={tool.forMyJobs.length ? tool.forMyJobs.join(', ') : '—'} />
+            </>
           )}
         />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">diagnosticSoftware</span>
-        </p>
-      </Card>
-    </div>
+      )}
+    </Card>,
   )
 }
