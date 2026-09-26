@@ -35,6 +35,9 @@ export type AuditAction =
    *  (`x`) exists to control, and the log is where "who took the customer list"
    *  is answered (DF-006). */
   | 'export'
+  /** One auto-reorder evaluation run (BLK-013 wave 2): what it looked at and
+   *  which draft requisitions it created, as one row for the set. */
+  | 'evaluate'
   | 'seed'
 
 export interface AuditInput {

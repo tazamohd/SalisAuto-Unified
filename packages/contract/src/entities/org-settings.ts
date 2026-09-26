@@ -37,6 +37,17 @@ export const ORG_SETTINGS = {
     decision: 'D-001',
     description: 'The calendar month (1–12) the financial year starts in.',
   },
+  // BLK-013 wave 2 — pack AB
+  /** How many days after an automatic reorder a drafted requisition's goods
+   *  are needed by. The auto-reorder evaluation stamps `neededBy = today +
+   *  this` on each draft; unset, drafts carry no needed-by date and the
+   *  Auto-Reorder screen says the lead time is not configured. */
+  'procurement.reorderLeadTimeDays': {
+    schema: z.number().int().min(0).max(365),
+    module: 'procurement',
+    decision: 'D-030',
+    description: 'Days between an automatic reorder and the date the goods are needed by.',
+  },
 } as const satisfies Record<string, OrgSettingDef>
 
 export type OrgSettingKey = keyof typeof ORG_SETTINGS

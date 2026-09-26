@@ -752,6 +752,28 @@ export interface PurchaseOrderRow extends EntityMeta {
   expectedAt: string | null
   submittedBy: string | null
   approvedBy: string | null
+  /** When it was approved and when its last line arrived (BLK-013 wave 2) —
+   *  derived from the transitions server-side, never sent. */
+  approvedAt?: string | null
+  receivedAt?: string | null
+}
+
+/** An auto-reorder rule, as `GET /reorder-rules` presents it (BLK-013 wave 2,
+ *  pack AB). One live rule per part; writable through the collection under
+ *  `inventory`. `pausedAt`, `lastTriggeredAt` and `lastRequisitionId` are the
+ *  server's — derived from the lifecycle and the evaluation, never sent. The
+ *  part's stock and whether the rule is due are joined by
+ *  `procurementInsights.reorderStatus()`, not carried here. */
+export interface ReorderRuleRow extends EntityMeta {
+  partId: string
+  reorderPoint: number
+  reorderQty: number
+  preferredSupplierId: string | null
+  status: 'active' | 'paused'
+  pausedAt: string | null
+  lastTriggeredAt: string | null
+  lastRequisitionId: string | null
+  notes: string | null
 }
 
 /** A purchase-order line, as `GET /procurement/purchase-orders/:id/lines`
@@ -931,6 +953,7 @@ export interface Repository {
   suppliers: Collection<SupplierRow>
   requisitions: Collection<RequisitionRow>
   purchaseOrders: Collection<PurchaseOrderRow>
+  reorderRules: Collection<ReorderRuleRow>
   equipmentWarranties: Collection<EquipmentWarrantyRow>
   notifications: Collection<NotificationRow>
   dashboardWidgets: Collection<DashboardWidgetPrefRow>
@@ -1009,6 +1032,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   suppliers: 'procurement/suppliers',
   requisitions: 'procurement/requisitions',
   purchaseOrders: 'procurement/purchase-orders',
+  reorderRules: 'reorder-rules',
   equipmentWarranties: 'equipment-warranties',
   notifications: 'notifications',
   dashboardWidgets: 'dashboard-widgets',
@@ -1407,6 +1431,11 @@ export const mockRepository: Repository = {
   suppliers: fixture<SupplierRow>([]),
   requisitions: fixture<RequisitionRow>([]),
   purchaseOrders: fixture<PurchaseOrderRow>([]),
+  /* No design fixture — auto-reorder rules are new (BLK-013 wave 2). Empty:
+   * a reorder point is a figure a person records against a real part, and the
+   * evaluation that acts on it needs a server, so the demo build shows no
+   * rules rather than invented ones. */
+  reorderRules: fixture<ReorderRuleRow>([]),
   /* No design fixture — equipment warranties are new (BLK-004). Unlike
    * `cannedJobs`/`declinedJobs`, a warranty is born from a plain create on
    * this same collection rather than a bespoke route, so `fixture()`'s
@@ -2832,6 +2861,295 @@ export function createPartsNetworkApi(baseUrl: string): PartsNetworkApi {
 }
 
 export const partsNetwork: PartsNetworkApi | null = API_URL ? createPartsNetworkApi(API_URL) : null
+
+/* ------------------------------------------ procurement insights (BLK-013 wave 2, pack AB)
+ *
+ * The server-derived read models behind the Purchase-Agent Tasks / Delivery /
+ * Tracking / Price-Compare / Reports screens, Parts Availability, and the
+ * auto-reorder status and evaluation (`server/src/routes/procurement-reports.ts`,
+ * `server/src/routes/reorder.ts`). Every count and total is aggregated over the
+ * caller's whole RLS scope on the server (§A10) — the client never sums a page.
+ * Live only, `null` on the fixtures: a task list, a lead time or a drafted
+ * requisition invented locally would be the fabrication this seam refuses. */
+
+export type ProcurementTaskKind =
+  | 'submit_requisition'
+  | 'approve_requisition'
+  | 'raise_purchase_order'
+  | 'approve_purchase_order'
+  | 'receive_purchase_order'
+  | 'chase_quotations'
+  | 'compare_quotations'
+
+export interface ProcurementTaskItem {
+  refId: string
+  ref: string
+  title: string
+  qty: number | null
+  amountHalalas: number | null
+  raisedAt: string | null
+  dueAt: string | null
+  overdue: boolean
+  canAct: boolean
+  pendingQuotations: number | null
+}
+
+export interface ProcurementTasks {
+  asOf: string
+  networkIncluded: boolean
+  total: number
+  groups: { kind: ProcurementTaskKind; count: number; truncated: boolean; items: ProcurementTaskItem[] }[]
+}
+
+export interface DeliveryOrder {
+  _id: string
+  code: string
+  supplierName: string
+  status: PurchaseOrderRow['status']
+  orderedAt: string | null
+  approvedAt: string | null
+  expectedAt: string | null
+  receivedAt: string | null
+  createdAt: string | null
+  totalHalalas: number
+  orderedQty: number
+  receivedQty: number
+  lineCount: number
+  overdue: boolean
+}
+
+export interface DeliveryNetworkOrder {
+  _id: string
+  code: string
+  memberName: string
+  partName: string
+  qty: number
+  status: PartsNetworkOrderRow['status']
+  trackingRef: string | null
+  expectedAt: string | null
+  shippedAt: string | null
+  receivedAt: string | null
+  createdAt: string | null
+  overdue: boolean
+}
+
+export interface ProcurementDeliveries {
+  asOf: string
+  view: 'open' | 'all'
+  counts: {
+    awaitingApproval: number
+    awaitingDelivery: number
+    partiallyReceived: number
+    received: number
+    closed: number
+    overdue: number
+    noExpectedDate: number
+  }
+  orders: DeliveryOrder[]
+  truncated: boolean
+  networkIncluded: boolean
+  networkOrders: DeliveryNetworkOrder[]
+}
+
+export interface ProcurementSummary {
+  range: { from: string | null; to: string | null }
+  timeZone: string
+  committed: { orders: number; subtotalHalalas: number; taxHalalas: number; totalHalalas: number }
+  draftsExcluded: { orders: number; totalHalalas: number }
+  bySupplier: { supplierId: string | null; supplierName: string; orders: number; totalHalalas: number }[]
+  byMonth: { month: string; orders: number; totalHalalas: number }[]
+  leadTime: {
+    samples: number
+    avgMinutes: number | null
+    receivedWithoutOrderDate: number
+    bySupplier: {
+      supplierId: string | null
+      supplierName: string
+      samples: number
+      avgMinutes: number
+      minMinutes: number
+      maxMinutes: number
+    }[]
+  }
+  networkIncluded: boolean
+  network: {
+    orders: number
+    totalHalalas: number
+    byMember: { memberId: string | null; memberName: string; orders: number; totalHalalas: number }[]
+  } | null
+  savingsTracked: boolean
+}
+
+export interface PriceCompareQuotation {
+  _id: string
+  code: string
+  memberName: string
+  unitPriceHalalas: number
+  qtyAvailable: number
+  leadTimeDays: number | null
+  condition: PartsNetworkQuotationRow['condition']
+  warrantyMonths: number | null
+  status: PartsNetworkQuotationRow['status']
+  coversQty: boolean
+  lowest: boolean
+}
+
+export interface PriceCompareRequest {
+  _id: string
+  code: string
+  partName: string
+  partSku: string | null
+  partNumber: string | null
+  qty: number
+  status: PartsNetworkRequestRow['status']
+  urgency: PartsNetworkRequestRow['urgency']
+  neededBy: string | null
+  lastPurchasePriceHalalas: number | null
+  lowestPendingHalalas: number | null
+  highestPendingHalalas: number | null
+  spreadHalalas: number | null
+  quotations: PriceCompareQuotation[]
+}
+
+export interface PriceCompare {
+  lastPurchasePriceIncluded: boolean
+  truncated: boolean
+  requests: PriceCompareRequest[]
+}
+
+export interface AvailabilityRow {
+  _id: string
+  sku: string
+  name: string
+  branchId: string | null
+  branchName: string | null
+  zoneCode: string | null
+  onHand: number
+  reserved: number
+  available: number
+  reorderLevel: number
+  stockStatus: 'out' | 'low' | 'ok'
+  onOrderQty: number | null
+  networkOfferCount: number | null
+  networkOffers:
+    | {
+        quotationCode: string
+        requestCode: string
+        memberName: string
+        qtyAvailable: number
+        unitPriceHalalas: number
+        leadTimeDays: number | null
+        condition: string
+      }[]
+    | null
+}
+
+export interface PartsAvailability {
+  onOrderTracked: boolean
+  networkIncluded: boolean
+  summary: { tracked: number; outOfStock: number; low: number; inStock: number; onOrder: number | null }
+  page: { page: number; pageSize: number; total: number; totalPages: number }
+  rows: AvailabilityRow[]
+}
+
+export type ReorderStanding = 'paused' | 'not_due' | 'covered' | 'due'
+
+export interface ReorderStatusRow {
+  _id: string
+  _version: number
+  partId: string
+  partSku: string
+  partName: string
+  onHand: number
+  reserved: number
+  available: number
+  partReorderLevel: number
+  reorderPoint: number
+  reorderQty: number
+  preferredSupplierId: string | null
+  preferredSupplierName: string | null
+  preferredSupplierCode: string | null
+  status: 'active' | 'paused'
+  pausedAt: string | null
+  standing: ReorderStanding
+  coveredBy: string | null
+  lastTriggeredAt: string | null
+  lastRequisitionId: string | null
+  lastRequisitionCode: string | null
+  lastRequisitionStatus: string | null
+  notes: string | null
+}
+
+export interface ReorderStatus {
+  leadTime: { key: string; decision: string; configured: boolean; days: number | null }
+  counts: { rules: number; active: number; paused: number; due: number; covered: number; notDue: number }
+  rows: ReorderStatusRow[]
+  truncated: boolean
+}
+
+export interface ReorderEvaluation {
+  evaluatedAt: string
+  rulesEvaluated: number
+  created: {
+    ruleId: string
+    partSku: string
+    requisitionId: string
+    requisitionCode: string
+    qty: number
+    priceSource: 'last_purchase_order' | 'none'
+  }[]
+  covered: { ruleId: string; partSku: string; coveredBy: string }[]
+  notDue: number
+  paused: number
+  leadTimeDays: number | null
+}
+
+export interface ProcurementInsightsApi {
+  tasks(): Promise<ProcurementTasks>
+  deliveries(view?: 'open' | 'all'): Promise<ProcurementDeliveries>
+  summary(range?: { from?: string; to?: string }): Promise<ProcurementSummary>
+  priceCompare(): Promise<PriceCompare>
+  availability(query?: { q?: string; page?: number; pageSize?: number }): Promise<PartsAvailability>
+  reorderStatus(): Promise<ReorderStatus>
+  evaluateReorder(): Promise<ReorderEvaluation>
+}
+
+export function createProcurementInsightsApi(baseUrl: string): ProcurementInsightsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async tasks() {
+      return request<ProcurementTasks>(`${root}/procurement/tasks`)
+    },
+    async deliveries(view = 'open') {
+      return request<ProcurementDeliveries>(reportUrl(baseUrl, 'procurement/deliveries', { view }))
+    },
+    async summary(range = {}) {
+      return request<ProcurementSummary>(
+        reportUrl(baseUrl, 'procurement/reports/summary', { from: range.from, to: range.to }),
+      )
+    },
+    async priceCompare() {
+      return request<PriceCompare>(`${root}/procurement/reports/price-compare`)
+    },
+    async availability(query = {}) {
+      return request<PartsAvailability>(
+        reportUrl(baseUrl, 'inventory/reports/availability', {
+          q: query.q,
+          page: query.page === undefined ? undefined : String(query.page),
+          pageSize: query.pageSize === undefined ? undefined : String(query.pageSize),
+        }),
+      )
+    },
+    async reorderStatus() {
+      return request<ReorderStatus>(`${root}/procurement/reorder/status`)
+    },
+    async evaluateReorder() {
+      return request<ReorderEvaluation>(`${root}/procurement/reorder/evaluate`, { method: 'POST', body: '{}' })
+    },
+  }
+}
+
+export const procurementInsights: ProcurementInsightsApi | null = API_URL ? createProcurementInsightsApi(API_URL) : null
 
 /** Setting a dashboard widget's `enabled`/`position` (BLK-004). Not a plain
  *  field write on an existing row: the first toggle of a widget an org has
