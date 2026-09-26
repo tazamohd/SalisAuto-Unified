@@ -2925,6 +2925,49 @@ export function createSubscriptionApi(baseUrl: string): SubscriptionApi {
  *  to show. */
 export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscriptionApi(API_URL) : null
 
+/* ------------------------------------------------------------ org settings */
+
+/** The organization's own configuration (BLK-013 wave 2), live only. Each
+ *  key's type, governing module and open decision is declared in
+ *  `@salis/contract`'s `ORG_SETTINGS`; an unset key comes back
+ *  `configured: false, value: null`, and a screen that depends on one says
+ *  "not configured" and names the decision rather than assuming a value. */
+export interface OrgSettingRow {
+  key: string
+  module: string
+  /** The `[D]` id in project-control/DECISIONS.md. */
+  decision: string
+  description: string
+  configured: boolean
+  value: unknown
+  updatedAt: string | null
+  version: number | null
+}
+
+export interface OrgSettingsApi {
+  list(): Promise<{ rows: OrgSettingRow[] }>
+  set(key: string, value: unknown): Promise<OrgSettingRow>
+}
+
+export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<{ rows: OrgSettingRow[] }>(`${root}/org-settings`)
+    },
+    async set(key, value) {
+      return request<OrgSettingRow>(`${root}/org-settings/${encodeURIComponent(key)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ value }),
+      })
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: a configured value with no organization
+ *  behind it is the invented business value this seam exists to refuse. */
+export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
+
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
 export const isLive: boolean = httpRepository !== null
