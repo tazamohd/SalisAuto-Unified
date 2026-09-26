@@ -75,7 +75,7 @@ import { loadIntegrationConfig, type IntegrationConfig } from './integrations/co
 import type { FatooraClient } from './zatca/fatoora'
 import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
-import { registerDebitNoteRoutes } from './routes/debit-notes'
+import { debitReversalHandlers, registerDebitNoteRoutes, registerDebitReversalRoutes } from './routes/debit-notes'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { createLocalMediaStore } from './storage/media'
@@ -497,9 +497,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
-      registerInvoiceRoutes(api, { db: deps.db, zatca })
+      /* A credit note is issued and refunded at one URL whichever document it
+       * corrects; one that reverses a debit note is served by the debit-note
+       * router's handlers. */
+      registerInvoiceRoutes(api, { db: deps.db, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
       registerZatcaRoutes(api, { db: deps.db, zatca })
       registerDebitNoteRoutes(api, { db: deps.db, zatca })
+      registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })

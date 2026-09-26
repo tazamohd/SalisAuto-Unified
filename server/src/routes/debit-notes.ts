@@ -29,11 +29,27 @@ import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
-import { debitNoteCreate, debitNotePaymentCreate, ZATCA_DEBIT_NOTE_TYPE_CODE } from '@salis/contract'
-import { computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
+import {
+  creditNoteRefundCreate,
+  debitNoteCreate,
+  debitNotePaymentCreate,
+  debitNoteReversalCreate,
+  QTY_SCALE,
+  ZATCA_DEBIT_NOTE_TYPE_CODE,
+} from '@salis/contract'
+import {
+  checkCreditQuantity,
+  checkRefund,
+  computeCreditNoteTotals,
+  computeInvoiceTotals,
+  lineAmountHalalas,
+  quantityToMilli,
+} from '@salis/contract/rules'
+import type { FastifyReply, FastifyRequest } from 'fastify'
+import { applyDebitReversalEffects, CUSTOMER_REFUNDS_ACCOUNT, ensureCustomerRefundsAccount } from '../accounting/credit-effects'
 import { ACCOUNT, postJournalEntry } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
-import { debitNoteLines, debitNotePayments, debitNotes, organizations } from '../db/schema'
+import { creditNoteLines, creditNoteRefunds, creditNotes, debitNoteLines, debitNotePayments, debitNotes, organizations } from '../db/schema'
 import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document-sequences'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
@@ -42,11 +58,22 @@ import { count, meta, sarString } from '../present'
 import { redact, requireApproval, requirePermission } from '../security/permissions'
 import { assertTransition } from '../writers'
 import { pihOf } from '../zatca/chain'
-import { debitNoteDocument, postDebitNote, profileFor, ZatcaService } from '../zatca/service'
+import { creditNoteDocument, debitNoteDocument, postDebitNote, profileFor, ZatcaService } from '../zatca/service'
 import { zatcaShareable } from '../zatca/share'
 import { ZatcaTotalsError } from '../zatca/ubl'
 import { QrValueTooLong } from '../zatca/xades'
-import { idempotencyKeyOf, loadInvoice, once, submitAfterCommit, type InvoiceRouteDeps } from './invoices'
+import {
+  creditNoteLinesOf,
+  creditNoteRefundsOf,
+  idempotencyKeyOf,
+  loadCreditNote,
+  loadInvoice,
+  once,
+  presentCreditNote,
+  presentRefund,
+  submitAfterCommit,
+  type InvoiceRouteDeps,
+} from './invoices'
 
 type DebitNoteRecord = typeof debitNotes.$inferSelect
 type DebitNoteLineRecord = typeof debitNoteLines.$inferSelect
@@ -118,7 +145,11 @@ function presentDebitNote(
     totalHalalas: count(dn.totalHalalas),
     amount: sarString(dn.totalHalalas),
     paidHalalas: count(dn.paidHalalas),
-    balanceHalalas: count(dn.totalHalalas) - count(dn.paidHalalas),
+    /* Reversal credit notes (`drizzle/0044`): the total credited, and the
+     * part that reduced this receivable rather than becoming refundable. */
+    creditedHalalas: count(dn.creditedHalalas),
+    creditAppliedHalalas: count(dn.creditAppliedHalalas),
+    balanceHalalas: count(dn.totalHalalas) - count(dn.paidHalalas) - count(dn.creditAppliedHalalas),
     issuedAt: iso(dn.issuedAt),
     zatca: {
       /* The QR is withheld while a standard note awaits clearance or was
@@ -476,7 +507,7 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
             'status',
           )
         }
-        const balance = dn.totalHalalas - dn.paidHalalas
+        const balance = dn.totalHalalas - dn.paidHalalas - dn.creditAppliedHalalas
         if (balance <= 0) throw ruleViolated(`${dn.code} is already paid in full.`, 'amountHalalas')
         const amount = input.amountHalalas ?? balance
         if (amount > balance) {
@@ -540,4 +571,453 @@ export function registerDebitNoteRoutes(app: FastifyInstance, deps: InvoiceRoute
     reply.code(result.status)
     return result.body
   })
+}
+
+/* ================================================= reversal by credit note */
+
+/** Reversed quantity per debit-note line, in integer thousandths: issued
+ *  credit notes that ZATCA has not rejected (a note pending clearance still
+ *  reserves its quantity). `exceptNoteId` leaves out the note being issued. */
+async function reversedByLine(tx: Tx, debitNoteId: string, exceptNoteId?: string): Promise<Map<string, number>> {
+  const rows = (await tx.execute(sql`
+    select l.debit_note_line_id as line_id, sum((l.qty * 1000)::bigint) as milli
+      from credit_note_lines l
+      join credit_notes n on n.id = l.credit_note_id
+     where n.debit_note_id = ${debitNoteId}
+       and n.status = 'issued'
+       and n.zatca_status is distinct from 'rejected'
+       and n.deleted_at is null and l.deleted_at is null
+       and n.id <> ${exceptNoteId ?? ''}
+     group by l.debit_note_line_id
+  `)) as unknown as { line_id: string; milli: string | number }[]
+  return new Map(rows.map((row) => [row.line_id, Number(row.milli)]))
+}
+
+/** Prices a reversal of `requested` on top of `reversed`, by cumulative
+ *  differencing against the debit note's own figures — as an invoice credit
+ *  is priced (`computeCreditNoteTotals`), so several partial reversals can
+ *  never add up to more than the debit note. */
+function priceReversal(
+  dn: DebitNoteRecord,
+  lines: readonly DebitNoteLineRecord[],
+  reversed: ReadonlyMap<string, number>,
+  requested: ReadonlyMap<string, number>,
+) {
+  const header = {
+    subtotalHalalas: dn.subtotalHalalas,
+    discountHalalas: dn.discountHalalas,
+    taxHalalas: dn.taxHalalas,
+    totalHalalas: dn.totalHalalas,
+  }
+  const at = (extra: ReadonlyMap<string, number> | null) =>
+    lines.map((line) => ({
+      qty: ((reversed.get(line.id) ?? 0) + (extra?.get(line.id) ?? 0)) / QTY_SCALE,
+      unitPriceHalalas: line.unitPriceHalalas,
+    }))
+  return computeCreditNoteTotals(header, at(null), at(requested))
+}
+
+function assertReversible(dn: DebitNoteRecord): void {
+  if (dn.status !== 'issued') {
+    throw ruleViolated(`Only an issued debit note can be reversed — ${dn.code} is ${dn.status}.`, 'status')
+  }
+  if (!zatcaShareable(dn)) {
+    throw ruleViolated(`${dn.code} is not a cleared tax document yet, so it cannot be reversed.`, 'status')
+  }
+}
+
+/** Σ totals of reversal notes issued but still awaiting clearance: reserved,
+ *  not yet on the debit note, so the approval ceiling adds them back. */
+async function pendingReversalTotal(tx: Tx, debitNoteId: string): Promise<number> {
+  const [row] = await tx
+    .select({ total: sql<string | null>`coalesce(sum(${creditNotes.totalHalalas}), 0)` })
+    .from(creditNotes)
+    .where(
+      and(
+        eq(creditNotes.debitNoteId, debitNoteId),
+        eq(creditNotes.status, 'issued'),
+        eq(creditNotes.zatcaStatus, 'pending_clearance'),
+        isNull(creditNotes.deletedAt),
+      ),
+    )
+  return Number(row?.total ?? 0)
+}
+
+/** The routes that reverse a debit note, and the issue/refund handlers the
+ *  invoice router dispatches to for such a credit note (`POST
+ *  /credit-notes/:id/issue` and `/refund` serve every credit note). */
+export function registerDebitReversalRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
+  /** `POST /debit-notes/:id/credit-notes` — a draft reversal. Nothing is
+   *  reserved by a draft; it is re-validated and re-priced at issue. */
+  app.post('/debit-notes/:id/credit-notes', async (request, reply) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'e')
+    const input = parse(debitNoteReversalCreate, request.body, 'credit note')
+    const { id } = request.params as { id: string }
+    const key = idempotencyKeyOf(request, null)
+
+    const result = await withTenant(deps.db, principal, async (tx) =>
+      once(tx, request, { principal, endpoint: 'POST /debit-notes/:id/credit-notes', status: 201, key }, async () => {
+        const dn = await loadDebitNote(tx, id)
+        assertReversible(dn)
+        const lines = await linesOf(tx, dn.id)
+        const reversed = await reversedByLine(tx, dn.id)
+        const requested = requestedQuantities(dn, lines, reversed, input.lines)
+        const totals = priceReversal(dn, lines, reversed, requested)
+        if (totals.totalHalalas <= 0) throw ruleViolated('This reversal comes to SAR 0; there is nothing to credit.', 'lines')
+
+        const cnId = ulid()
+        const [cn] = await tx
+          .insert(creditNotes)
+          .values({
+            id: cnId,
+            orgId: dn.orgId,
+            branchId: dn.branchId,
+            code: await nextDocumentCode(tx, 'CN', { yearly: true }),
+            debitNoteId: dn.id,
+            debitNoteCode: dn.code,
+            debitNoteIssuedAt: dn.issuedAt as Date,
+            customerId: dn.customerId,
+            customerName: dn.customerName,
+            status: 'draft',
+            reasonCode: input.reasonCode,
+            reason: input.reason,
+            subtotalHalalas: totals.subtotalHalalas,
+            discountHalalas: totals.discountHalalas,
+            taxHalalas: totals.taxHalalas,
+            totalHalalas: totals.totalHalalas,
+            buyerVatNumber: dn.buyerVatNumber,
+            notes: input.notes ?? null,
+            createdBy: principal.userId,
+            updatedBy: principal.userId,
+          })
+          .returning()
+        if (!cn) throw notFound('Credit note')
+        const byId = new Map(lines.map((l) => [l.id, l]))
+        const cnLines = await tx
+          .insert(creditNoteLines)
+          .values(
+            [...requested.entries()].map(([lineId, milli], index) => {
+              const line = byId.get(lineId) as DebitNoteLineRecord
+              return {
+                id: ulid(),
+                orgId: dn.orgId,
+                branchId: dn.branchId,
+                creditNoteId: cnId,
+                debitNoteLineId: lineId,
+                description: line.description,
+                descriptionAr: line.descriptionAr,
+                kind: line.kind,
+                qty: milli / QTY_SCALE,
+                unitPriceHalalas: line.unitPriceHalalas,
+                sort: index,
+                createdBy: principal.userId,
+                updatedBy: principal.userId,
+              }
+            }),
+          )
+          .returning()
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'create',
+          entity: 'credit_note',
+          entityId: cnId,
+          after: cn,
+          reason: `reversing ${dn.code}: ${input.reason}`,
+          ...metaOf(request),
+        })
+        return presentCreditNote(principal, cn, cnLines.sort((a, b) => a.sort - b.sort), [])
+      }),
+    )
+    reply.code(result.status)
+    return result.body
+  })
+
+  app.get('/debit-notes/:id/credit-notes', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'v')
+    const { id } = request.params as { id: string }
+    return withTenant(deps.db, principal, async (tx) => {
+      const dn = await loadDebitNote(tx, id)
+      const notes = await tx
+        .select()
+        .from(creditNotes)
+        .where(and(eq(creditNotes.debitNoteId, dn.id), isNull(creditNotes.deletedAt)))
+        .orderBy(creditNotes.createdAt)
+      const rows = []
+      for (const cn of notes) {
+        rows.push(presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id)))
+      }
+      return {
+        debitNoteId: dn.id,
+        debitNoteCode: dn.code,
+        creditedHalalas: count(dn.creditedHalalas),
+        creditAppliedHalalas: count(dn.creditAppliedHalalas),
+        balanceHalalas: count(dn.totalHalalas) - count(dn.paidHalalas) - count(dn.creditAppliedHalalas),
+        rows,
+      }
+    })
+  })
+}
+
+function requestedQuantities(
+  dn: DebitNoteRecord,
+  lines: readonly DebitNoteLineRecord[],
+  reversed: ReadonlyMap<string, number>,
+  wanted: readonly { debitNoteLineId: string; qty: number }[] | undefined,
+): Map<string, number> {
+  const requested = new Map<string, number>()
+  if (!wanted) {
+    for (const line of lines) {
+      const remaining = quantityToMilli(line.qty) - (reversed.get(line.id) ?? 0)
+      if (remaining > 0) requested.set(line.id, remaining)
+    }
+    if (requested.size === 0) throw ruleViolated(`${dn.code} has nothing left to reverse.`, 'lines')
+    return requested
+  }
+  const byId = new Map(lines.map((l) => [l.id, l]))
+  wanted.forEach((want, index) => {
+    const line = byId.get(want.debitNoteLineId)
+    if (!line) throw badRequest(`That line is not on ${dn.code}.`, `lines.${index}.debitNoteLineId`)
+    const failure = checkCreditQuantity({
+      invoiceQty: line.qty,
+      creditedQty: (reversed.get(line.id) ?? 0) / QTY_SCALE,
+      requestedQty: want.qty,
+      index,
+      label: line.description,
+    })
+    if (failure) throw ruleViolated(failure.message, failure.field)
+    requested.set(line.id, quantityToMilli(want.qty))
+  })
+  return requested
+}
+
+/** Issue and refund for a credit note that reverses a debit note, dispatched
+ *  from `POST /credit-notes/:id/issue` and `/refund`. */
+export function debitReversalHandlers(deps: InvoiceRouteDeps): NonNullable<InvoiceRouteDeps['debitReversal']> {
+  return {
+    async issue(request: FastifyRequest, principal: Principal, id: string) {
+      const issued = await withTenant(deps.db, principal, async (tx) => {
+        const head = await loadCreditNote(tx, id)
+        /* Lock order: the debit note, then the credit note (as the queue
+         * takes them when it applies a cleared reversal). */
+        const dn = await loadDebitNote(tx, head.debitNoteId as string, { forUpdate: true })
+        const cn = await loadCreditNote(tx, head.id, { forUpdate: true })
+        if (cn.status === 'issued') throw conflict('This credit note has already been issued.')
+        assertTransition('creditNote', cn.status, 'issued', { allowSame: false })
+        assertReversible(dn)
+
+        const lines = await linesOf(tx, dn.id)
+        const cnLines = await creditNoteLinesOf(tx, cn.id)
+        const reversed = await reversedByLine(tx, dn.id, cn.id)
+        const requested = requestedQuantities(
+          dn,
+          lines,
+          reversed,
+          cnLines.map((l) => ({ debitNoteLineId: l.debitNoteLineId as string, qty: l.qty })),
+        )
+        const totals = priceReversal(dn, lines, reversed, requested)
+        if (totals.totalHalalas <= 0) throw ruleViolated('This reversal comes to SAR 0; there is nothing to credit.', 'lines')
+        requireApproval(principal, dn.creditedHalalas + (await pendingReversalTotal(tx, dn.id)) + totals.totalHalalas)
+
+        const invoice = await loadInvoice(tx, dn.invoiceId)
+        const unit = deps.zatca ? await deps.zatca.unitForSigning(tx, dn.orgId) : null
+        const profile =
+          (dn.zatcaProfile as 'standard' | 'simplified' | null) ??
+          (invoice.zatcaProfile as 'standard' | 'simplified' | null) ??
+          profileFor(invoice.buyerVatNumber)
+        if (unit && profile === 'standard' && !invoice.buyerAddress) {
+          throw ruleViolated(`A standard (B2B) credit note needs the buyer’s national address, and ${invoice.code} has none on record.`, 'buyerAddress')
+        }
+        const [orgRow] = await tx
+          .select({ vatNumber: organizations.vatNumber })
+          .from(organizations)
+          .where(eq(organizations.id, dn.orgId))
+          .limit(1)
+        if (!unit && !orgRow?.vatNumber) {
+          throw ruleViolated('This organization has no VAT registration number on file. Set it in organization settings before issuing credit notes.')
+        }
+        /* A standard reversal is not a tax document until ZATCA clears it;
+         * its effects wait, as a standard invoice credit's do. */
+        const deferred = unit !== null && profile === 'standard'
+
+        const issuedAt = new Date()
+        let zatcaSet: Partial<typeof creditNotes.$inferInsert> = {}
+        if (unit && deps.zatca) {
+          const { previousHash, icv } = await lockChain(tx, dn.orgId)
+          const position = ZatcaService.position({ icv, pih: pihOf(previousHash), issuedAt })
+          let signed
+          try {
+            signed = deps.zatca.sign(
+              creditNoteDocument({ ...cn, ...totals }, cnLines, { ...invoice, zatcaProfile: profile }, unit, position),
+              unit,
+            )
+          } catch (err) {
+            if (err instanceof ZatcaTotalsError) throw ruleViolated(err.message)
+            if (err instanceof QrValueTooLong) throw ruleViolated(err.message, 'sellerName')
+            throw err
+          }
+          await advanceInvoiceChain(tx, dn.orgId, signed.invoiceHash)
+          zatcaSet = {
+            hashPrev: previousHash,
+            hashSelf: signed.invoiceHash,
+            hashScheme: 'zatca',
+            icv,
+            signedXml: signed.xml,
+            qrCode: signed.qr,
+            zatcaUuid: position.uuid,
+            zatcaProfile: profile,
+            zatcaStatus: profile === 'standard' ? 'pending_clearance' : 'pending_reporting',
+            zatcaMessages: { warnings: signed.warnings },
+          }
+        }
+
+        const [after] = await tx
+          .update(creditNotes)
+          .set({
+            status: 'issued',
+            issuedAt,
+            issuedBy: principal.userId,
+            subtotalHalalas: totals.subtotalHalalas,
+            discountHalalas: totals.discountHalalas,
+            taxHalalas: totals.taxHalalas,
+            totalHalalas: totals.totalHalalas,
+            appliedToReceivableHalalas: 0,
+            refundableHalalas: 0,
+            sellerVatNumber: unit ? unit.vatNumber : (orgRow?.vatNumber as string),
+            ...zatcaSet,
+            updatedBy: principal.userId,
+          })
+          .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
+          .returning()
+        if (!after) throw conflict('This credit note changed since you loaded it.')
+
+        const effects = deferred
+          ? null
+          : await applyDebitReversalEffects(tx, { ...principal, branchId: dn.branchId }, { debitNote: dn, note: after, meta: metaOf(request) })
+        const noteNow = effects?.note ?? after
+
+        const submissionId =
+          unit && deps.zatca
+            ? await deps.zatca.enqueue(tx, {
+                orgId: dn.orgId,
+                documentType: 'credit_note',
+                documentId: after.id,
+                egsUnitId: unit.id,
+                profile,
+                issuedAt,
+              })
+            : null
+        await writeAudit(tx, {
+          actor: principal,
+          action: 'issue',
+          entity: 'credit_note',
+          entityId: after.id,
+          before: cn,
+          after: { ...noteNow, signedXml: noteNow.signedXml ? '[stored on the credit note]' : null },
+          reason: `reversing ${dn.code}${deferred ? '; its effects apply when ZATCA clears it' : ''}`,
+          ...metaOf(request),
+        })
+        return { noteNow, cnLines, submissionId, profile }
+      })
+
+      if (issued.submissionId && deps.zatca) {
+        if (issued.profile === 'standard') {
+          await submitAfterCommit(deps.zatca, request, issued.noteNow.orgId, issued.submissionId)
+          return withTenant(deps.db, principal, async (tx) => {
+            const cn = await loadCreditNote(tx, issued.noteNow.id)
+            return presentCreditNote(principal, cn, issued.cnLines, [])
+          })
+        }
+        deps.zatca.schedule(issued.noteNow.orgId, 0)
+      }
+      return presentCreditNote(principal, issued.noteNow, issued.cnLines, [])
+    },
+
+    async refund(request: FastifyRequest, reply: FastifyReply, principal: Principal) {
+      const input = parse(creditNoteRefundCreate, request.body, 'refund')
+      const key = idempotencyKeyOf(request, 'Recording a refund')
+      const { id } = request.params as { id: string }
+      const result = await withTenant(deps.db, principal, async (tx) =>
+        once(tx, request, { principal, endpoint: 'POST /credit-notes/:id/refund', status: 201, key }, async () => {
+          const head = await loadCreditNote(tx, id)
+          const dn = await loadDebitNote(tx, head.debitNoteId as string, { forUpdate: true })
+          const cn = await loadCreditNote(tx, head.id, { forUpdate: true })
+          if (cn.status !== 'issued') {
+            throw ruleViolated(`Only an issued credit note can be refunded — ${cn.code} is ${cn.status}.`, 'status')
+          }
+          const remaining = cn.refundableHalalas - cn.refundedHalalas
+          if (remaining <= 0) throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
+          const amount = input.amountHalalas ?? remaining
+          if (amount > remaining) {
+            throw ruleViolated(`${cn.code} has ${sarString(remaining)} left to refund; ${sarString(amount)} was requested.`, 'amountHalalas')
+          }
+          /* Money collected on THIS debit note, less what has been paid back
+           * against any of its reversals — never the invoice's money. */
+          const [refundedRow] = await tx
+            .select({ total: sql<string | null>`coalesce(sum(${creditNoteRefunds.amountHalalas}), 0)` })
+            .from(creditNoteRefunds)
+            .where(and(eq(creditNoteRefunds.debitNoteId, dn.id), isNull(creditNoteRefunds.deletedAt)))
+          const refundedOnDebit = Number(refundedRow?.total ?? 0)
+          const failure = checkRefund({ refundHalalas: amount, collectedHalalas: dn.paidHalalas - refundedOnDebit })
+          if (failure) throw ruleViolated(failure.message, 'amountHalalas')
+          requireApproval(principal, refundedOnDebit + amount)
+
+          const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
+          const [refund] = await tx
+            .insert(creditNoteRefunds)
+            .values({
+              id: ulid(),
+              orgId: dn.orgId,
+              branchId: cn.branchId,
+              creditNoteId: cn.id,
+              debitNoteId: dn.id,
+              paidOn,
+              method: input.method,
+              reference: input.reference ?? null,
+              amountHalalas: amount,
+              note: input.note ?? null,
+              createdBy: principal.userId,
+              updatedBy: principal.userId,
+            })
+            .returning()
+          if (!refund) throw notFound('Refund')
+          const [after] = await tx
+            .update(creditNotes)
+            .set({ refundedHalalas: cn.refundedHalalas + amount, updatedBy: principal.userId })
+            .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
+            .returning()
+          if (!after) throw conflict('This credit note changed since you loaded it.')
+          await ensureCustomerRefundsAccount(tx, principal)
+          await postJournalEntry(tx, { ...principal, branchId: cn.branchId }, {
+            entryDate: paidOn,
+            ref: cn.code,
+            narration: `Refund against credit note ${cn.code} (${dn.code})`,
+            source: 'credit_note_refund',
+            sourceId: refund.id,
+            lines: [
+              { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, debitHalalas: amount },
+              { accountCode: ACCOUNT.cash, creditHalalas: amount },
+            ],
+          })
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'pay',
+            entity: 'credit_note',
+            entityId: cn.id,
+            before: { refundedHalalas: cn.refundedHalalas },
+            after: { refundId: refund.id, refundedHalalas: after.refundedHalalas },
+            reason: input.note ?? 'refund',
+            ...metaOf(request),
+          })
+          return {
+            refund: presentRefund(refund),
+            creditNote: presentCreditNote(principal, after, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id)),
+          }
+        }),
+      )
+      reply.code(result.status)
+      return result.body
+    },
+  }
 }

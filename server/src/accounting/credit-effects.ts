@@ -26,7 +26,7 @@ import { applyCreditToInvoice } from '@salis/contract/rules'
 import { eq } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import { writeAudit, type AuditInput } from '../audit/audit'
-import { chartOfAccounts, creditNotes, invoices } from '../db/schema'
+import { chartOfAccounts, creditNotes, debitNotes, invoices } from '../db/schema'
 import type { Principal, Tx } from '../db/tenant'
 import { assertTransition } from '../writers'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from './posting'
@@ -160,4 +160,86 @@ export async function applyCreditNoteEffects(
     ...(args.meta ?? {}),
   })
   return { invoice: invoiceAfter, note: noteAfter, applied: true }
+}
+
+type DebitNoteRow = typeof debitNotes.$inferSelect
+
+export interface DebitReversalEffects {
+  debitNote: DebitNoteRow
+  note: CreditNoteRow
+  applied: boolean
+}
+
+/** Applies an issued credit note that reverses a DEBIT note — the twin of
+ *  `applyCreditNoteEffects`, on the debit note's own receivable (the invoice
+ *  is never touched: a debit note is a separate receivable, `drizzle/0042`).
+ *
+ *  The part of the credit still owed on the debit note reduces its balance
+ *  (`credit_applied`); the part already paid becomes refundable on the credit
+ *  note. The reversal posts Dr revenue / Dr VAT against Cr receivables and Cr
+ *  Customer Refunds Payable, exactly as an invoice credit does. A debit note's
+ *  status does not move — `issued` is final and its settlement lives in its
+ *  money columns. Idempotent on the journal entry; the caller holds the debit
+ *  note FOR UPDATE (lock order: debit_note → credit_note). */
+export async function applyDebitReversalEffects(
+  tx: Tx,
+  principal: Principal,
+  args: {
+    debitNote: DebitNoteRow
+    note: CreditNoteRow
+    meta?: Pick<AuditInput, 'requestId' | 'ip' | 'userAgent'>
+    source?: AuditInput['source']
+  },
+): Promise<DebitReversalEffects> {
+  const { debitNote, note } = args
+  if (await alreadyPosted(tx, 'credit_note', note.id)) return { debitNote, note, applied: false }
+
+  const outstanding = Math.max(0, debitNote.totalHalalas - debitNote.paidHalalas - debitNote.creditAppliedHalalas)
+  const applied = Math.min(note.totalHalalas, outstanding)
+  const refundable = note.totalHalalas - applied
+
+  const [noteAfter] = await tx
+    .update(creditNotes)
+    .set({ appliedToReceivableHalalas: applied, refundableHalalas: refundable, updatedBy: principal.userId })
+    .where(eq(creditNotes.id, note.id))
+    .returning()
+  const [debitAfter] = await tx
+    .update(debitNotes)
+    .set({
+      creditedHalalas: debitNote.creditedHalalas + note.totalHalalas,
+      creditAppliedHalalas: debitNote.creditAppliedHalalas + applied,
+      updatedBy: principal.userId,
+    })
+    .where(eq(debitNotes.id, debitNote.id))
+    .returning()
+  if (!noteAfter || !debitAfter) throw new Error('reversal effects: the note or its debit note vanished under lock')
+
+  if (refundable > 0) await ensureCustomerRefundsAccount(tx, principal)
+  const issuedOn = note.issuedAt ? new Date(note.issuedAt) : new Date()
+  await postJournalEntry(tx, principal, {
+    entryDate: issuedOn.toISOString().slice(0, 10),
+    ref: note.code,
+    narration: `Credit note ${note.code} reversing debit note ${debitNote.code}`,
+    source: 'credit_note',
+    sourceId: note.id,
+    lines: [
+      { accountCode: ACCOUNT.revenue, debitHalalas: note.totalHalalas - note.taxHalalas },
+      { accountCode: ACCOUNT.vatPayable, debitHalalas: note.taxHalalas },
+      { accountCode: ACCOUNT.accountsReceivable, creditHalalas: applied },
+      { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: refundable },
+    ],
+  })
+
+  await writeAudit(tx, {
+    actor: { ...principal, orgId: debitNote.orgId, branchId: debitNote.branchId },
+    action: 'transition',
+    entity: 'debit_note',
+    entityId: debitNote.id,
+    before: { creditedHalalas: debitNote.creditedHalalas, creditAppliedHalalas: debitNote.creditAppliedHalalas },
+    after: { creditedHalalas: debitAfter.creditedHalalas, creditAppliedHalalas: debitAfter.creditAppliedHalalas },
+    reason: `credit note ${note.code}`,
+    ...(args.source ? { source: args.source } : {}),
+    ...(args.meta ?? {}),
+  })
+  return { debitNote: debitAfter, note: noteAfter, applied: true }
 }

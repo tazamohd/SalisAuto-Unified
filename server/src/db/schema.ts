@@ -652,12 +652,16 @@ export const creditNotes = pgTable(
   {
     ...tenant,
     code: varchar('code', { length: 32 }).notNull(),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** Exactly one of the invoice or the debit note the note corrects
+     *  (`drizzle/0044`): a debit-note reversal never touches the invoice. */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).references(() => invoices.id, { onDelete: 'restrict' }),
     /** ZATCA BG-3: the original invoice's number and issue date. */
-    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
-    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    invoiceCode: varchar('invoice_code', { length: 32 }),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }),
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH }),
+    /** ZATCA BG-3 for a debit-note reversal: the debit note's number and date. */
+    debitNoteCode: varchar('debit_note_code', { length: 32 }),
+    debitNoteIssuedAt: timestamp('debit_note_issued_at', { withTimezone: true }),
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     customerName: varchar('customer_name', { length: 200 }).notNull(),
     status: varchar('status', { length: 16 }).notNull().default('draft'),
@@ -714,9 +718,11 @@ export const creditNoteLines = pgTable(
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => creditNotes.id, { onDelete: 'restrict' }),
-    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH })
-      .notNull()
-      .references(() => invoiceLines.id, { onDelete: 'restrict' }),
+    /** Exactly one of an invoice line or a debit-note line (`drizzle/0044`). */
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH }).references(() => invoiceLines.id, {
+      onDelete: 'restrict',
+    }),
+    debitNoteLineId: varchar('debit_note_line_id', { length: ULID_LENGTH }),
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
@@ -740,7 +746,10 @@ export const creditNoteRefunds = pgTable(
     creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
       .notNull()
       .references(() => creditNotes.id, { onDelete: 'restrict' }),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    /** Exactly one: the invoice or the debit note whose collected money this
+     *  pays back (`drizzle/0044`). */
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH }),
     paidOn: date('paid_on').notNull(),
     method: varchar('method', { length: 40 }).notNull(),
     reference: varchar('reference', { length: 64 }),
@@ -776,6 +785,10 @@ export const debitNotes = pgTable(
     taxHalalas: money('tax_halalas').notNull().default(0),
     totalHalalas: money('total_halalas').notNull().default(0),
     paidHalalas: money('paid_halalas').notNull().default(0),
+    /** Σ issued reversal credit notes, and the part of that which reduced
+     *  the receivable (`drizzle/0044`). Balance = total − paid − creditApplied. */
+    creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
     sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
     buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
     issuedAt: timestamp('issued_at', { withTimezone: true }),

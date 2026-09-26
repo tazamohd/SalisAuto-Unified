@@ -13,7 +13,7 @@
  *  ledger reversal are derived from the invoice's own figures.
  */
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
   IDEMPOTENCY_HEADER,
@@ -77,6 +77,14 @@ import { zatcaShareable } from '../zatca/share'
  *  this deployment has one. Absent, every invoice issues as Phase 1. */
 export interface InvoiceRouteDeps extends RouteDeps {
   zatca?: ZatcaService
+  /** Issue and refund for a credit note that reverses a DEBIT note
+   *  (`routes/debit-notes.ts`). Injected rather than imported: the debit-note
+   *  router builds on this module's helpers, and a credit note is addressed
+   *  by one URL whichever document it corrects. */
+  debitReversal?: {
+    issue(request: FastifyRequest, principal: Principal, id: string): Promise<unknown>
+    refund(request: FastifyRequest, reply: FastifyReply, principal: Principal): Promise<unknown>
+  }
 }
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { creditNoteStatus } from '@salis/contract'
@@ -1084,6 +1092,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
     const { id } = request.params as { id: string }
+    if (deps.debitReversal && (await reversesDebitNote(deps, principal, id))) {
+      return deps.debitReversal.issue(request, principal, id)
+    }
 
     const issued = await withTenant(deps.db, principal, async (tx) => {
       const { invoice, cn } = await lockCreditNoteAndInvoice(tx, id)
@@ -1101,7 +1112,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       const byId = new Map(lines.map((line) => [line.id, line]))
       const requested = new Map<string, number>()
       cnLines.forEach((cnLine, index) => {
-        const line = byId.get(cnLine.invoiceLineId)
+        const line = cnLine.invoiceLineId ? byId.get(cnLine.invoiceLineId) : undefined
         if (!line) throw conflict(`${cn.code} names a line that is no longer on ${invoice.code}.`)
         const failure = checkCreditQuantity({
           invoiceQty: line.qty,
@@ -1326,6 +1337,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
     requirePermission(principal, 'invoices', 'e')
+    if (deps.debitReversal && (await reversesDebitNote(deps, principal, (request.params as { id: string }).id))) {
+      return deps.debitReversal.refund(request, reply, principal)
+    }
     const parsed = creditNoteRefundCreate.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -1579,7 +1593,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
 
       /* The running totals each note's standing is judged against, per
        * invoice: credited (issued notes) and refunded (across all its notes). */
-      const invoiceIds = [...new Set(notes.map((note) => note.invoiceId))]
+      const invoiceIds = [...new Set(notes.flatMap((note) => (note.invoiceId ? [note.invoiceId] : [])))]
       const running = new Map<string, { credited: number; refunded: number }>()
       if (invoiceIds.length) {
         const sums = (await tx.execute(sql`
@@ -1619,7 +1633,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       const mayRefund = granted('payments', 'c', role) && mayEdit
       return {
         rows: notes.map((note) => {
-          const totals = running.get(note.invoiceId) ?? { credited: 0, refunded: 0 }
+          /* A debit-note reversal is judged on its own total (the debit
+           * note's running figures are on GET /debit-notes/:id/credit-notes). */
+          const totals = (note.invoiceId ? running.get(note.invoiceId) : undefined) ?? { credited: 0, refunded: 0 }
           const balance = count(note.refundableHalalas) - count(note.refundedHalalas)
           /* The exact sums the two action routes put to requireApproval. */
           const issueWithinCeiling = canApprove(role, totals.credited + count(note.totalHalalas))
@@ -1630,6 +1646,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             code: note.code,
             invoiceId: note.invoiceId,
             invoiceCode: note.invoiceCode,
+            debitNoteId: note.debitNoteId ?? null,
+            debitNoteCode: note.debitNoteCode ?? null,
             customerName: note.customerName,
             status: note.status,
             reasonCode: note.reasonCode,
@@ -1892,8 +1910,21 @@ async function settleInvoice(
 /* ------------------------------------------------------ credit-note helpers */
 
 type InvoiceLineRecord = typeof invoiceLines.$inferSelect
-type CreditNoteRecord = typeof creditNotes.$inferSelect
-type CreditNoteLineRecord = typeof creditNoteLines.$inferSelect
+/** Whether the credit note `ref` (id or code) reverses a debit note. A 404
+ *  for another tenant's note is left to the route that serves it. */
+async function reversesDebitNote(deps: RouteDeps, principal: Principal, ref: string): Promise<boolean> {
+  return withTenant(deps.db, principal, async (tx) => {
+    const [row] = await tx
+      .select({ debitNoteId: creditNotes.debitNoteId })
+      .from(creditNotes)
+      .where(and(isNull(creditNotes.deletedAt), sql`(${creditNotes.id} = ${ref} or ${creditNotes.code} = ${ref})`))
+      .limit(1)
+    return Boolean(row?.debitNoteId)
+  })
+}
+
+export type CreditNoteRecord = typeof creditNotes.$inferSelect
+export type CreditNoteLineRecord = typeof creditNoteLines.$inferSelect
 type CreditNoteRefundRecord = typeof creditNoteRefunds.$inferSelect
 
 /** The statuses an invoice can be credited from: issued and not already
@@ -2009,7 +2040,7 @@ function priceCredit(
   return computeCreditNoteTotals(header, before, after)
 }
 
-async function loadCreditNote(
+export async function loadCreditNote(
   tx: Tx,
   ref: string,
   options: { forUpdate?: boolean } = {},
@@ -2038,12 +2069,17 @@ async function lockCreditNoteAndInvoice(
   ref: string,
 ): Promise<{ invoice: InvoiceRow; cn: CreditNoteRecord }> {
   const head = await loadCreditNote(tx, ref)
+  if (!head.invoiceId) {
+    /* A debit-note reversal is served by routes/debit-notes.ts; reaching an
+     * invoice-only path with one is a routing bug, not a request error. */
+    throw new Error(`credit note ${head.code} reverses a debit note, not an invoice`)
+  }
   const invoice = await loadInvoice(tx, head.invoiceId, { forUpdate: true })
   const cn = await loadCreditNote(tx, head.id, { forUpdate: true })
   return { invoice, cn }
 }
 
-async function creditNoteLinesOf(tx: Tx, creditNoteId: string): Promise<CreditNoteLineRecord[]> {
+export async function creditNoteLinesOf(tx: Tx, creditNoteId: string): Promise<CreditNoteLineRecord[]> {
   return tx
     .select()
     .from(creditNoteLines)
@@ -2051,7 +2087,7 @@ async function creditNoteLinesOf(tx: Tx, creditNoteId: string): Promise<CreditNo
     .orderBy(creditNoteLines.sort)
 }
 
-async function creditNoteRefundsOf(tx: Tx, creditNoteId: string): Promise<CreditNoteRefundRecord[]> {
+export async function creditNoteRefundsOf(tx: Tx, creditNoteId: string): Promise<CreditNoteRefundRecord[]> {
   return tx
     .select()
     .from(creditNoteRefunds)
@@ -2063,7 +2099,7 @@ function sortLines(lines: CreditNoteLineRecord[]): CreditNoteLineRecord[] {
   return [...lines].sort((a, b) => a.sort - b.sort)
 }
 
-function presentRefund(refund: CreditNoteRefundRecord) {
+export function presentRefund(refund: CreditNoteRefundRecord) {
   return {
     _id: refund.id,
     paidOn: refund.paidOn,
@@ -2076,7 +2112,7 @@ function presentRefund(refund: CreditNoteRefundRecord) {
 /** The credit-note wire shape (`creditNoteRow` in the contract). Presented
  *  here rather than through the registry: credit notes are not a generic
  *  collection. `redact` applies the global field rules like any row. */
-function presentCreditNote(
+export function presentCreditNote(
   principal: Principal,
   cn: CreditNoteRecord,
   lines: readonly CreditNoteLineRecord[],
@@ -2089,6 +2125,9 @@ function presentCreditNote(
     code: cn.code,
     invoiceId: cn.invoiceId,
     invoiceCode: cn.invoiceCode,
+    /* Set instead of the invoice when the note reverses a debit note. */
+    debitNoteId: cn.debitNoteId ?? null,
+    debitNoteCode: cn.debitNoteCode ?? null,
     status: cn.status,
     reasonCode: cn.reasonCode,
     reason: cn.reason,
@@ -2112,8 +2151,8 @@ function presentCreditNote(
       icv: cn.icv ?? null,
       qrCode: zatcaShareable(cn) ? (cn.qrCode ?? null) : null,
       documentTypeCode: ZATCA_CREDIT_NOTE_TYPE_CODE,
-      billingReference: cn.invoiceCode,
-      billingReferenceIssuedAt: iso(cn.invoiceIssuedAt),
+      billingReference: cn.invoiceCode ?? cn.debitNoteCode,
+      billingReferenceIssuedAt: iso(cn.invoiceIssuedAt ?? cn.debitNoteIssuedAt),
       reasonCode: cn.reasonCode,
       reason: cn.reason,
     },
@@ -2122,6 +2161,7 @@ function presentCreditNote(
     lines: lines.map((line) => ({
       _id: line.id,
       invoiceLineId: line.invoiceLineId,
+      debitNoteLineId: line.debitNoteLineId ?? null,
       desc: line.description,
       ar: line.descriptionAr ?? '',
       kind: line.kind,

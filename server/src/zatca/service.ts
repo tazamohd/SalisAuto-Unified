@@ -32,7 +32,7 @@ import { and, asc, eq, lte, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
 import type { FastifyBaseLogger } from 'fastify'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
-import { applyCreditNoteEffects } from '../accounting/credit-effects'
+import { applyCreditNoteEffects, applyDebitReversalEffects } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import {
@@ -191,7 +191,7 @@ export function invoiceDocument(
 type CreditNoteLineRow = typeof creditNoteLines.$inferSelect
 
 export function creditNoteDocument(
-  note: Pick<CreditNoteRow, 'code' | 'reason' | 'invoiceCode' | 'invoiceIssuedAt'> & {
+  note: Pick<CreditNoteRow, 'code' | 'reason' | 'invoiceCode' | 'invoiceIssuedAt' | 'debitNoteCode' | 'debitNoteIssuedAt'> & {
     subtotalHalalas: number
     discountHalalas: number
     taxHalalas: number
@@ -224,7 +224,12 @@ export function creditNoteDocument(
       taxHalalas: note.taxHalalas,
       totalHalalas: note.totalHalalas,
     },
-    billingReference: { code: note.invoiceCode, issuedAt: note.invoiceIssuedAt },
+    /* BG-3 names the document corrected: the invoice, or — for a note that
+     * reverses a debit note — the debit note. */
+    billingReference: {
+      code: (note.invoiceCode ?? note.debitNoteCode) as string,
+      issuedAt: note.invoiceIssuedAt ?? note.debitNoteIssuedAt,
+    },
     reason: note.reason,
     paymentMeansCode: '10',
   }
@@ -577,22 +582,32 @@ export class ZatcaService {
        * then the note (`db/document-sequences.ts`). The note's invoice id is
        * read unlocked — it never changes. */
       const [ref] = await tx
-        .select({ invoiceId: creditNotes.invoiceId })
+        .select({ invoiceId: creditNotes.invoiceId, debitNoteId: creditNotes.debitNoteId })
         .from(creditNotes)
         .where(eq(creditNotes.id, row.documentId))
       if (!ref) return
-      const [invoice] = await tx.select().from(invoices).where(eq(invoices.id, ref.invoiceId)).for('update')
+      /* The document the note corrects is locked first, then the note — as
+       * the issue and refund routes take them. */
+      const [invoice] = ref.invoiceId
+        ? await tx.select().from(invoices).where(eq(invoices.id, ref.invoiceId)).for('update')
+        : [undefined]
+      const [debitNote] = ref.debitNoteId
+        ? await tx.select().from(debitNotes).where(eq(debitNotes.id, ref.debitNoteId)).for('update')
+        : [undefined]
       const [note] = await tx.select().from(creditNotes).where(eq(creditNotes.id, row.documentId)).for('update')
-      if (!note || !invoice) return
+      if (!note || (!invoice && !debitNote)) return
       assertTransition('invoiceZatca', String(note.zatcaStatus), zatcaNext)
       /* A standard note's effects wait for this moment: accepted, it now
-       * reduces the invoice and reverses the posting (idempotent — a note
-       * applied at issue is already posted and is skipped); rejected, it
+       * reduces what it corrects and reverses the posting (idempotent — a
+       * note applied at issue is already posted and is skipped); rejected, it
        * never does. Applied BEFORE the status moves: `credit_notes_issued_split`
        * admits a 0/0 split only while the note is pending or rejected. */
-      if (accepted) {
-        await applyCreditNoteEffects(tx, { ...principal, branchId: invoice.branchId }, {
-          invoice,
+      if (accepted && invoice) {
+        await applyCreditNoteEffects(tx, { ...principal, branchId: invoice.branchId }, { invoice, note, source: 'job' })
+      }
+      if (accepted && debitNote) {
+        await applyDebitReversalEffects(tx, { ...principal, branchId: debitNote.branchId }, {
+          debitNote,
           note,
           source: 'job',
         })

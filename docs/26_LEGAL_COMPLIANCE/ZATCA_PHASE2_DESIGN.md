@@ -84,6 +84,15 @@ Otherwise a debit note behaves like a credit note:
 - a simplified note is posted at issue and reported in the background;
 - the approval ceiling applies to the invoice's running debit total.
 
+**An issued debit note is reduced only by a credit note that references it** (migration `0044_debit_note_reversal`). `POST /debit-notes/:id/credit-notes` drafts a 381 whose BillingReference (BG-3) is the debit note's code and issue date, not the invoice's. Its lines point at the debit note's lines (`credit_note_lines.debit_note_line_id`), and it is priced from the debit note's own figures by the same cumulative differencing as an invoice credit, so partial reversals can never add up to more than the debit note. A CHECK (`credit_notes_one_reference`) makes every credit note name exactly one of an invoice or a debit note.
+
+It is issued and refunded through the ordinary `POST /credit-notes/:id/issue` and `/refund`, which dispatch to the reversal handlers in `routes/debit-notes.ts`. Its effects (`applyDebitReversalEffects` in `accounting/credit-effects.ts`) land on the **debit note's** receivable and never touch the invoice:
+- the part still owed reduces the debit note's balance (`debit_notes.credit_applied_halalas`);
+- the part already paid becomes refundable on the credit note, and a refund draws only on money collected on that debit note;
+- it posts Dr revenue / Dr VAT against Cr receivables and Cr Customer Refunds Payable, as an invoice credit does.
+
+The debit note's status does not move; `issued` is final and its settlement lives in its money columns. The rules of §8.3 apply unchanged: a standard reversal waits for clearance, reserves its quantities while pending, and never applies if rejected. Lock order is debit note → credit note.
+
 ### 4.2 Mapping from the invoice aggregate
 
 | UBL | Source |
@@ -370,7 +379,7 @@ The **real onboarding OTP** for each organization comes from the Fatoora portal 
 
 ## 13. Known gaps and follow-ups
 
-- **Debit notes.** A debit note is a separate receivable from the invoice. The app has no screen yet that shows an invoice together with its notes' balances. Reversing a debit note (a credit note that references it) is not modelled.
+- **Debit notes.** A debit note is a separate receivable from the invoice. The app has no screen yet that shows an invoice together with its notes' balances, or that drafts a debit-note reversal (the API exists, §4.1).
 - **KEK rotation script** (§7): decrypt and re-seal every org's sealed columns.
 - **Certificate renewal.** CSIDs expire (`certificate_expires_at` is stored). The renewal flow (`PATCH /production/csids`) is not built, and neither is an alert ahead of expiry.
 - **Reporting deadline breach.** A submission still pending past `deadline_at` should raise an alert. Today it is only visible in `GET /zatca/submissions`.

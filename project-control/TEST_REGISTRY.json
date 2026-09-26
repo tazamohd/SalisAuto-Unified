@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 336,
-    "cases": 3563,
+    "cases": 3571,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2317,
+      "UNIT_OR_API": 2325,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -7820,7 +7820,8 @@
         "drafting",
         "issuing",
         "payments",
-        "tenancy"
+        "tenancy",
+        "reversal by credit note"
       ],
       "cases": [
         "prices the note on the server and references the invoice",
@@ -7833,9 +7834,15 @@
         "require an Idempotency-Key, and only an issued note takes one",
         "are capped at the balance, posted, and a replay pays nothing twice",
         "another org cannot read, issue or pay a note — 404, never 403",
-        "lists an invoice’s notes with the issued total"
+        "lists an invoice’s notes with the issued total",
+        "fully reverses an unpaid note: its balance goes to zero, the reversal posts, the invoice is untouched",
+        "reverses part of a note by quantity, and refuses more than was billed",
+        "a paid note reverses into a refund owed, paid back from the debit note’s own money",
+        "only an issued debit note is reversed",
+        "needs invoices:e, and another org sees nothing — 404",
+        "the database refuses a credit note that names both an invoice and a debit note, or neither"
       ],
-      "caseCount": 11,
+      "caseCount": 17,
       "touchesPaths": [
         "/invoices"
       ],
@@ -10507,6 +10514,7 @@
         "credit notes join the chain",
         "a standard credit note posts at clearance, not at issue",
         "debit notes join the chain",
+        "a debit note is reversed by a credit note that references it",
         "the chain verifies end to end, across both recipes",
         "a pending document is submitted under the unit that signed it",
         "tenancy",
@@ -10539,6 +10547,8 @@
         "a rejected note never applies, and its quantities can be credited again",
         "a debit note on a cleared B2B invoice is signed (383), chained, cleared and then payable",
         "while its clearance is pending it takes no payment and is not posted",
+        "the 381 is signed, chained and cleared with the debit note as its billing reference",
+        "while its clearance is pending it moves nothing; the queue applies it on clearance",
         "walks every document in ICV order with no break",
         "a branch-scoped role may not verify a chain it can only partly see",
         "survives a revoke and re-onboard while it waits",
@@ -10547,7 +10557,7 @@
         "the database refuses to rewrite a signed document or its chain position",
         "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 33,
+      "caseCount": 35,
       "touchesPaths": [
         "/invoices",
         "/zatca/status",

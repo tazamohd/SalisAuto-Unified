@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-111 behavioural use cases.
+112 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -59,6 +59,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-CRM-LEADS-ID-CONVERT | POST /crm/leads/:id/convert | owner, manager, advisor, callcenter, test | crm:c | — | — | — | yes | `server/src/routes/crm.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-DEBIT-NOTES-ID-CANCEL | POST /debit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/debit-notes.ts` |
+| UC-POST-DEBIT-NOTES-ID-CREDIT-NOTES | POST /debit-notes/:id/credit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-DEBIT-NOTES-ID-ISSUE | POST /debit-notes/:id/issue | owner, manager, accountant, test | invoices:e | yes | — | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-DEBIT-NOTES-ID-PAYMENTS | POST /debit-notes/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-DIAGNOSTICS-DEVICES-ID-CLEAR-CODES | POST /diagnostics/devices/:id/clear-codes | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/obd.ts` |

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-Every column of every table, 1898 in total.
+Every column of every table, 1905 in total.
 
 ## `organizations`
 
@@ -675,9 +675,12 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoices | — | — |
-| `invoice_code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_issued_at` | timestamptz | NOT NULL | — | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | nullable | FK → invoices | — | — |
+| `invoice_code` | varchar(32) | nullable | — | — | — |
+| `invoice_issued_at` | timestamptz | nullable | — | — | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `debit_note_code` | varchar(32) | nullable | — | — | — |
+| `debit_note_issued_at` | timestamptz | nullable | — | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'draft' | — |
@@ -730,7 +733,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
-| `invoice_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoiceLines | — | — |
+| `invoice_line_id` | varchar(ULID_LENGTH) | nullable | FK → invoiceLines | — | — |
+| `debit_note_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
@@ -758,7 +762,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `paid_on` | date | NOT NULL | — | — | — |
 | `method` | varchar(40) | NOT NULL | — | — | — |
 | `reference` | varchar(64) | nullable | — | — | — |
@@ -798,6 +803,8 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credited_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credit_applied_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `seller_vat_number` | varchar(20) | nullable | — | — | — |
 | `buyer_vat_number` | varchar(20) | nullable | — | — | — |
 | `issued_at` | timestamptz | nullable | — | — | — |

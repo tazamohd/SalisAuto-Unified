@@ -2190,7 +2190,8 @@
       "server/drizzle/0040_staff_scheduling_reviews.sql",
       "server/drizzle/0041_zatca_phase2.sql",
       "server/drizzle/0042_debit_notes.sql",
-      "server/drizzle/0043_credit_note_clearance.sql"
+      "server/drizzle/0043_credit_note_clearance.sql",
+      "server/drizzle/0044_debit_note_reversal.sql"
     ]
   },
   "authenticationSurface": [
