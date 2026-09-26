@@ -764,12 +764,12 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
      * and runs in the background. */
     if (issued.submissionId && deps.zatca) {
       if (issued.profile === 'standard') {
-        await deps.zatca.process(principal.orgId, issued.submissionId)
+        await submitAfterCommit(deps.zatca, request, issued.after.orgId, issued.submissionId)
         return withTenant(deps.db, principal, async (tx) =>
           presentRow(INVOICES(), principal, (await loadInvoice(tx, issued.after.id)) as Record<string, unknown>),
         )
       }
-      deps.zatca.schedule(principal.orgId, 0)
+      deps.zatca.schedule(issued.after.orgId, 0)
     }
     return presentRow(INVOICES(), principal, issued.after as Record<string, unknown>)
   })
@@ -1284,7 +1284,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
               issuedAt,
             })
           : null
-      return { presented: presentCreditNote(principal, after, cnLines, []), submissionId, profile, id: after.id }
+      return {
+        presented: presentCreditNote(principal, after, cnLines, []),
+        submissionId,
+        profile,
+        id: after.id,
+        orgId: after.orgId,
+      }
     })
 
     /* As for invoices: clearance synchronously after the commit, reporting in
@@ -1292,13 +1298,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
      * §8.3 records why, and what a rejection then requires). */
     if (issued.submissionId && deps.zatca) {
       if (issued.profile === 'standard') {
-        await deps.zatca.process(principal.orgId, issued.submissionId)
+        await submitAfterCommit(deps.zatca, request, issued.orgId, issued.submissionId)
         return withTenant(deps.db, principal, async (tx) => {
           const cn = await loadCreditNote(tx, issued.id)
           return presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id))
         })
       }
-      deps.zatca.schedule(principal.orgId, 0)
+      deps.zatca.schedule(issued.orgId, 0)
     }
     return issued.presented
   })
@@ -1540,6 +1546,27 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       }
     })
   })
+}
+
+/** The synchronous clearance attempt that follows an issue's commit. The
+ *  document is already issued, signed, chained and queued; this only tries to
+ *  settle it now. Anything unexpected here must not turn a committed issue
+ *  into a 500 — the row stays pending and the queue retries it. */
+async function submitAfterCommit(
+  zatca: ZatcaService,
+  request: FastifyRequest,
+  orgId: string,
+  submissionId: string,
+): Promise<void> {
+  try {
+    await zatca.process(orgId, submissionId)
+  } catch (err) {
+    request.log.error(
+      { submissionId, err: err instanceof Error ? err.message : String(err) },
+      'zatca: clearance after issue failed; the queue will retry',
+    )
+    zatca.schedule(orgId, 30_000)
+  }
 }
 
 type InvoiceRow = typeof invoices.$inferSelect
