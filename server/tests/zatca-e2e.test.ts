@@ -482,6 +482,87 @@ describe('credit notes join the chain', () => {
   })
 })
 
+describe('a standard credit note posts at clearance, not at issue', () => {
+  async function invoiceState(id: string) {
+    const [row] = await rows<{ status: string; credited_halalas: string; credit_applied_halalas: string; paid_halalas: string; total_halalas: string }>(
+      sql`select status, credited_halalas, credit_applied_halalas, paid_halalas, total_halalas from invoices where id = ${id}`,
+    )
+    return row!
+  }
+  async function noteState(code: string) {
+    const [row] = await rows<{ id: string; zatca_status: string; applied_to_receivable_halalas: string; refundable_halalas: string; total_halalas: string }>(
+      sql`select id, zatca_status, applied_to_receivable_halalas, refundable_halalas, total_halalas from credit_notes where code = ${code}`,
+    )
+    return row!
+  }
+  async function creditPostings(noteId: string): Promise<number> {
+    const [row] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'credit_note' and source_id = ${noteId}`)
+    return row!.n
+  }
+
+  it('moves nothing while pending; on clearance it applies, splitting against the payments made meanwhile', async () => {
+    const owner = await harness.token('owner')
+    const inv = await draft({ b2b: true })
+    await issue(inv._id)
+    const before = await invoiceState(inv._id)
+
+    const note = (await call('POST', `/invoices/${inv._id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'Job cancelled' })).json() as { id: string }
+    mock.failNext('/invoices/clearance/single', { status: 503 })
+    const issued = await call('POST', `/credit-notes/${note.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(issued.json()).toMatchObject({ status: 'issued', zatca: { status: 'pending_clearance', qrCode: null }, appliedToReceivableHalalas: 0, refundableHalalas: 0 })
+
+    const pending = await noteState(note.id)
+    expect(await invoiceState(inv._id)).toEqual(before)
+    expect(await creditPostings(pending.id)).toBe(0)
+
+    /* The customer pays the invoice in full while the credit awaits clearance. */
+    const pay = await call('POST', `/invoices/${inv._id}/payments`, owner, { amountHalalas: Number(before.total_halalas), method: 'Cash' }, `pay-${crypto.randomUUID()}`)
+    expect(pay.statusCode, pay.body).toBe(201)
+
+    await makeDue(pending.id)
+    const drain = await call('POST', '/zatca/submissions/drain', owner, {})
+    expect(drain.json().results[0], drain.body).toMatchObject({ outcome: 'accepted', status: 'CLEARED' })
+
+    const cleared = await noteState(note.id)
+    expect(cleared.zatca_status).toBe('cleared')
+    /* Already paid, so the whole credit is owed back rather than applied. */
+    expect(Number(cleared.applied_to_receivable_halalas)).toBe(0)
+    expect(Number(cleared.refundable_halalas)).toBe(Number(cleared.total_halalas))
+    const after = await invoiceState(inv._id)
+    expect(after.status).toBe('paid')
+    expect(Number(after.credited_halalas)).toBe(Number(cleared.total_halalas))
+    expect(await creditPostings(cleared.id)).toBe(1)
+
+    /* And the refund it now owes can be paid. */
+    const refund = await call('POST', `/credit-notes/${note.id}/refund`, owner, { method: 'Cash' }, `ref-${crypto.randomUUID()}`)
+    expect(refund.statusCode, refund.body).toBe(201)
+  })
+
+  it('a rejected note never applies, and its quantities can be credited again', async () => {
+    const owner = await harness.token('owner')
+    const inv = await draft({ b2b: true })
+    await issue(inv._id)
+    const before = await invoiceState(inv._id)
+    const note = (await call('POST', `/invoices/${inv._id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'Job cancelled' })).json() as { id: string }
+    mock.failNext('/invoices/clearance/single', {
+      status: 400,
+      body: { clearanceStatus: 'NOT_CLEARED', validationResults: { status: 'ERROR', errorMessages: [{ code: 'BR-KSA-56', message: 'billing reference' }] } },
+    })
+    const issued = await call('POST', `/credit-notes/${note.id}/issue`, owner, {})
+    expect(issued.json()).toMatchObject({ zatca: { status: 'rejected', qrCode: null } })
+    const rejected = await noteState(note.id)
+    expect(await invoiceState(inv._id)).toEqual(before)
+    expect(await creditPostings(rejected.id)).toBe(0)
+
+    const again = await call('POST', `/invoices/${inv._id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'Job cancelled (resubmitted)' })
+    expect(again.statusCode, again.body).toBe(201)
+    const reissued = await call('POST', `/credit-notes/${(again.json() as { id: string }).id}/issue`, owner, {})
+    expect(reissued.json()).toMatchObject({ zatca: { status: 'cleared' } })
+    expect((await invoiceState(inv._id)).status).toBe('credited')
+  })
+})
+
 describe('debit notes join the chain', () => {
   const extra = {
     reasonCode: 'additional_supply',

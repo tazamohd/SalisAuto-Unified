@@ -42,9 +42,9 @@ import {
 } from '@salis/contract/rules'
 import { z } from 'zod'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { CUSTOMER_REFUNDS_ACCOUNT, applyCreditNoteEffects, ensureCustomerRefundsAccount } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import {
-  chartOfAccounts,
   creditNoteLines,
   creditNoteRefunds,
   creditNotes,
@@ -1124,7 +1124,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
        * the ceiling cannot be walked round by splitting one credit into
        * several sub-ceiling notes. Before any write: a 403 here leaves the
        * note a draft and the ledger untouched. */
-      requireApproval(principal, invoice.creditedHalalas + totals.totalHalalas)
+      requireApproval(principal, invoice.creditedHalalas + (await pendingCreditTotal(tx, invoice.id)) + totals.totalHalalas)
 
       /* The seller's VAT registration, captured onto the document at the
        * moment it becomes a tax document — as invoice issue does. */
@@ -1150,16 +1150,25 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         )
       }
 
-      const settle = applyCreditToInvoice({
-        status: invoice.status,
-        totalHalalas: invoice.totalHalalas,
-        paidHalalas: invoice.paidHalalas,
-        creditedHalalas: invoice.creditedHalalas,
-        creditAppliedHalalas: invoice.creditAppliedHalalas,
-        creditTotalHalalas: totals.totalHalalas,
-      })
-      if (settle.nextStatus !== invoice.status) {
-        assertTransition('invoice', invoice.status, settle.nextStatus)
+      /* A standard (B2B) note of an onboarded org is not a tax document until
+       * ZATCA clears it, so its effects — the invoice's credited figures and
+       * status, the refundable split, the ledger reversal — wait for the
+       * clearance (`accounting/credit-effects.ts`, applied by the queue), as
+       * a standard invoice's posting does. Every other note applies now; its
+       * invoice transition is checked before any write. */
+      const deferred = unit !== null && profile === 'standard'
+      if (!deferred) {
+        const preview = applyCreditToInvoice({
+          status: invoice.status,
+          totalHalalas: invoice.totalHalalas,
+          paidHalalas: invoice.paidHalalas,
+          creditedHalalas: invoice.creditedHalalas,
+          creditAppliedHalalas: invoice.creditAppliedHalalas,
+          creditTotalHalalas: totals.totalHalalas,
+        })
+        if (preview.nextStatus !== invoice.status) {
+          assertTransition('invoice', invoice.status, preview.nextStatus)
+        }
       }
 
       /* One clock read: the row's issued_at and the entry date agree. */
@@ -1207,8 +1216,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
           discountHalalas: totals.discountHalalas,
           taxHalalas: totals.taxHalalas,
           totalHalalas: totals.totalHalalas,
-          appliedToReceivableHalalas: settle.appliedHalalas,
-          refundableHalalas: settle.refundableHalalas,
+          /* Set by the effects below (now, or at clearance). */
+          appliedToReceivableHalalas: 0,
+          refundableHalalas: 0,
           sellerVatNumber: unit ? unit.vatNumber : (orgRow?.vatNumber as string),
           ...zatcaSet,
           updatedBy: principal.userId,
@@ -1217,41 +1227,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         .returning()
       if (!after) throw conflict('This credit note changed since you loaded it.')
 
-      const [invoiceAfter] = await tx
-        .update(invoices)
-        .set({
-          creditedHalalas: settle.creditedHalalas,
-          creditAppliedHalalas: settle.creditAppliedHalalas,
-          status: settle.nextStatus,
-          updatedBy: principal.userId,
-        })
-        .where(eq(invoices.id, invoice.id))
-        .returning()
-      if (!invoiceAfter) throw notFound('Invoice')
-
-      /* The reversal of the invoice's own posting, in proportion: Dr revenue
-       * for the net credited and Dr VAT payable for the VAT reversed (the
-       * output tax is no longer owed to the authority), against Cr receivables
-       * for the part that reduced what the customer owed and Cr Customer
-       * Refunds Payable for the part already paid, which is now owed back.
-       * A zero line (nothing applied, or nothing refundable) is dropped by
-       * postJournalEntry. Same transaction as the status change, as always. */
-      if (!(await alreadyPosted(tx, 'credit_note', after.id))) {
-        if (settle.refundableHalalas > 0) await ensureCustomerRefundsAccount(tx, principal)
-        await postJournalEntry(tx, principal, {
-          entryDate: issuedAt.toISOString().slice(0, 10),
-          ref: after.code,
-          narration: `Credit note ${after.code} against ${invoice.code}`,
-          source: 'credit_note',
-          sourceId: after.id,
-          lines: [
-            { accountCode: ACCOUNT.revenue, debitHalalas: totals.totalHalalas - totals.taxHalalas },
-            { accountCode: ACCOUNT.vatPayable, debitHalalas: totals.taxHalalas },
-            { accountCode: ACCOUNT.accountsReceivable, creditHalalas: settle.appliedHalalas },
-            { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: settle.refundableHalalas },
-          ],
-        })
-      }
+      const effects = deferred
+        ? null
+        : await applyCreditNoteEffects(tx, principal, { invoice, note: after, meta: metaOf(request) })
+      const noteNow = effects?.note ?? after
 
       await writeAudit(tx, {
         actor: principal,
@@ -1259,25 +1238,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         entity: 'credit_note',
         entityId: after.id,
         before: cn,
-        after,
-        ...metaOf(request),
-      })
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'invoice',
-        entityId: invoice.id,
-        before: {
-          status: invoice.status,
-          creditedHalalas: invoice.creditedHalalas,
-          creditAppliedHalalas: invoice.creditAppliedHalalas,
-        },
-        after: {
-          status: invoiceAfter.status,
-          creditedHalalas: invoiceAfter.creditedHalalas,
-          creditAppliedHalalas: invoiceAfter.creditAppliedHalalas,
-        },
-        reason: `credit note ${after.code}`,
+        after: { ...noteNow, signedXml: noteNow.signedXml ? '[stored on the credit note]' : null },
+        reason: deferred ? 'awaiting ZATCA clearance; its effects apply when it is cleared' : null,
         ...metaOf(request),
       })
       const submissionId =
@@ -1292,7 +1254,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
             })
           : null
       return {
-        presented: presentCreditNote(principal, after, cnLines, []),
+        presented: presentCreditNote(principal, noteNow, cnLines, []),
         submissionId,
         profile,
         id: after.id,
@@ -1934,49 +1896,6 @@ type CreditNoteRecord = typeof creditNotes.$inferSelect
 type CreditNoteLineRecord = typeof creditNoteLines.$inferSelect
 type CreditNoteRefundRecord = typeof creditNoteRefunds.$inferSelect
 
-/** Customer Refunds Payable: what the workshop owes a customer whose paid
- *  invoice was credited, until the refund is paid out. A liability, so the
- *  class string is exactly 'Liabilities' — the one `postJournalEntry`'s
- *  natural-side rule and the trial balance match on.
- *
- *  2300, not 2200: 2200 is Salaries Payable in the payroll posting work. The
- *  code is local here rather than in `accounting/posting.ts` `ACCOUNT` so the
- *  two packs do not edit one object; at merge it moves into the shared
- *  provisioned-accounts list. */
-const CUSTOMER_REFUNDS_ACCOUNT = {
-  code: '2300',
-  name: 'Customer Refunds Payable',
-  type: 'Liabilities',
-} as const
-
-/** Makes sure the organization has account 2300. The chart of accounts exists
- *  only because the seed writes it — after migrations run — so a migration
- *  cannot provision it for every org. Instead it is created on first need,
- *  org-level (branch_id NULL), in the caller's transaction. `coa_org_code_idx`
- *  is a plain unique index on (org_id, code), so a concurrent first use or a
- *  pre-existing row is a no-op. A soft-deleted 2300 also conflicts, nothing
- *  is inserted, and `postJournalEntry` then refuses "no account 2300" — fail
- *  closed, which is right for an account someone deliberately retired.
- *
- *  Superseded at merge by the shared `ensureProvisionedAccounts`. */
-async function ensureCustomerRefundsAccount(tx: Tx, principal: Principal): Promise<void> {
-  await tx
-    .insert(chartOfAccounts)
-    .values({
-      id: ulid(),
-      orgId: principal.orgId,
-      branchId: null,
-      code: CUSTOMER_REFUNDS_ACCOUNT.code,
-      name: CUSTOMER_REFUNDS_ACCOUNT.name,
-      type: CUSTOMER_REFUNDS_ACCOUNT.type,
-      balanceHalalas: 0,
-      childrenCount: 0,
-      createdBy: principal.userId,
-      updatedBy: principal.userId,
-    })
-    .onConflictDoNothing({ target: [chartOfAccounts.orgId, chartOfAccounts.code] })
-}
-
 /** The statuses an invoice can be credited from: issued and not already
  *  reversed. A paid invoice can be credited — its credit becomes refundable. */
 const CREDITABLE_STATUSES: readonly string[] = ['unpaid', 'partial', 'overdue', 'paid']
@@ -2038,11 +1957,31 @@ async function creditedByLine(tx: Tx, invoiceId: string): Promise<Map<string, nu
       join credit_notes n on n.id = l.credit_note_id
      where n.invoice_id = ${invoiceId}
        and n.status = 'issued'
+       and n.zatca_status is distinct from 'rejected'
        and n.deleted_at is null
        and l.deleted_at is null
      group by l.invoice_line_id
   `)) as unknown as { line_id: string; milli: string | number }[]
   return new Map(rows.map((row) => [row.line_id, Number(row.milli)]))
+}
+
+/** Σ totals of standard notes issued but still awaiting ZATCA clearance. Their
+ *  quantities are already reserved (`creditedByLine` counts them) but their
+ *  money is not yet on the invoice, so the approval ceiling adds it back:
+ *  otherwise notes pending clearance would walk round the running total. */
+async function pendingCreditTotal(tx: Tx, invoiceId: string): Promise<number> {
+  const [row] = await tx
+    .select({ total: sql<string | null>`coalesce(sum(${creditNotes.totalHalalas}), 0)` })
+    .from(creditNotes)
+    .where(
+      and(
+        eq(creditNotes.invoiceId, invoiceId),
+        eq(creditNotes.status, 'issued'),
+        eq(creditNotes.zatcaStatus, 'pending_clearance'),
+        isNull(creditNotes.deletedAt),
+      ),
+    )
+  return Number(row?.total ?? 0)
 }
 
 /** Prices a credit of `requested` (milli-qty per line) on top of `credited`

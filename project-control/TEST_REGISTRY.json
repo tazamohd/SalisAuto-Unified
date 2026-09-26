@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 336,
-    "cases": 3561,
+    "cases": 3563,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2315,
+      "UNIT_OR_API": 2317,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -10505,6 +10505,7 @@
         "clearance switched off (HTTP 303)",
         "issue → sign → report (simplified, B2C)",
         "credit notes join the chain",
+        "a standard credit note posts at clearance, not at issue",
         "debit notes join the chain",
         "the chain verifies end to end, across both recipes",
         "a pending document is submitted under the unit that signed it",
@@ -10534,6 +10535,8 @@
         "is shareable at once, and reported in the background",
         "rounds per line and still reproduces the stored totals to the halala",
         "a credit note against a cleared B2B invoice is signed (381), chained and cleared",
+        "moves nothing while pending; on clearance it applies, splitting against the payments made meanwhile",
+        "a rejected note never applies, and its quantities can be credited again",
         "a debit note on a cleared B2B invoice is signed (383), chained, cleared and then payable",
         "while its clearance is pending it takes no payment and is not posted",
         "walks every document in ICV order with no break",
@@ -10544,7 +10547,7 @@
         "the database refuses to rewrite a signed document or its chain position",
         "an edit made around the guard (as the table owner) still breaks the chain report"
       ],
-      "caseCount": 31,
+      "caseCount": 33,
       "touchesPaths": [
         "/invoices",
         "/zatca/status",

@@ -244,7 +244,20 @@ A simplified invoice is shareable and payable at once. It is posted at issue, as
 
 An onboarded org's credit note is a signed 381 in the same ICV/PIH chain (§9). It takes the profile of the invoice it corrects, and it is cleared (synchronously) or reported like an invoice. Its `status` stays `draft → issued | cancelled`, and its authority state is `credit_notes.zatca_status`. Its QR is withheld until a standard note is cleared.
 
-**Known limitation.** The note's ledger reversal and its effect on the invoice balance are applied at issue, as before this track, not deferred to clearance. A rejected standard credit note has therefore already moved the ledger, and it must be corrected by a new compliant document. The invoice path defers; the credit-note path does not yet. §13 records the follow-up.
+**A standard credit note's effects wait for clearance, as a standard invoice's posting does.** `server/src/accounting/credit-effects.ts` is the one function that applies a credit note:
+- it reduces the invoice's receivable, or makes the already-paid part refundable;
+- it moves the invoice's credited figures and status;
+- it posts the proportional reversal.
+
+The issue route calls it at issue for every note that is a tax document the moment it is issued: all notes of an org that isn't onboarded, and every simplified note. For a standard note of an onboarded org, the ZATCA queue calls it when ZATCA clears the note, or reports it if clearance is switched off.
+
+- **While the note is pending clearance**, it is signed and chained but moves no money. Its applied/refundable split is 0/0 (migration `0043_credit_note_clearance` admits that only while the note is pending or rejected).
+- **Its quantities are reserved.** `creditedByLine` counts it, so a competing note cannot over-credit.
+- **Its total counts towards the approval ceiling's running total**, so notes waiting on clearance cannot be used to get round the ceiling.
+- **The split is decided at clearance**, against the invoice's payments at that moment. A payment made while the note waited is correctly treated as paid, so that part becomes refundable.
+- **A rejected note never applies.** Its quantities are released, so the supply can be credited again by a new, compliant note.
+
+Lock order is invoice → credit note in every path, the queue included (`db/document-sequences.ts`).
 
 ## 9. The chain: ICV, PIH, and migrating it forward (Z2)
 
@@ -349,7 +362,7 @@ The mock is not ZATCA. It applies no BR-KSA business rules. Passing it proves th
 4. **Supply date (KSA-5)** is the tax point, because the system records no separate delivery date. Is the job card's completion date the better value?
 5. **Chain continuity at onboarding (§9.2).** The first signed document continues the org's existing ICV numbering, and its PIH is the last Phase-1 invoice's hash, rather than restarting at ICV 1 with the initial PIH. The alternative is a one-line change in `pihOf`.
 6. **Rejected documents stay in the chain.** A rejected invoice keeps its ICV, and the next document's PIH is its hash. Confirm this against ZATCA's current guidance.
-7. **Standard invoices post to the ledger at clearance, not at issue (§8.2).** Simplified invoices and credit notes post at issue.
+7. **Standard documents post to the ledger at clearance, not at issue (§8.2, §8.3).** This covers invoices, credit notes and debit notes. Simplified documents post at issue.
 8. **Times.** `IssueTime` and QR tag 3 are KSA civil time without a zone suffix.
 9. **Payment means** defaults to code 10 (cash) on credit and debit notes. Should it follow the refund method?
 
@@ -358,7 +371,6 @@ The **real onboarding OTP** for each organization comes from the Fatoora portal 
 ## 13. Known gaps and follow-ups
 
 - **Debit notes.** A debit note is a separate receivable from the invoice. The app has no screen yet that shows an invoice together with its notes' balances. Reversing a debit note (a credit note that references it) is not modelled.
-- **Standard credit notes** apply their ledger reversal at issue (§8.3). Deferring it to clearance needs the credit-note issue route split into "sign" and "apply".
 - **KEK rotation script** (§7): decrypt and re-seal every org's sealed columns.
 - **Certificate renewal.** CSIDs expire (`certificate_expires_at` is stored). The renewal flow (`PATCH /production/csids`) is not built, and neither is an alert ahead of expiry.
 - **Reporting deadline breach.** A submission still pending past `deadline_at` should raise an alert. Today it is only visible in `GET /zatca/submissions`.

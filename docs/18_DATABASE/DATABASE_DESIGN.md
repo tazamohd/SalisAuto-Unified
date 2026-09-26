@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 43 migrations.
+PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 44 migrations.
 
 ## Migrations
 
@@ -59,6 +59,7 @@ PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 43 migration
 | `server/drizzle/0040_staff_scheduling_reviews.sql` | — |
 | `server/drizzle/0041_zatca_phase2.sql` | — |
 | `server/drizzle/0042_debit_notes.sql` | — |
+| `server/drizzle/0043_credit_note_clearance.sql` | — |
 
 ## Structural guarantees
 
