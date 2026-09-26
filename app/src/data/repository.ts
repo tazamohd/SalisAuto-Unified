@@ -27,6 +27,22 @@ import type {
   SafetySummary,
   WasteDisposalRow,
 } from './compliance-types'
+import type {
+  BayBoard,
+  Checklists,
+  DiagnosticsHub,
+  LiveTracking,
+  OemSummary,
+  PerformanceReviewRow,
+  QcSummary,
+  Reminders,
+  ReminderSent,
+  ScanResolution,
+  ServiceBayRow,
+  StaffShiftRow,
+  VideoEstimates,
+  Walkarounds,
+} from './workshop-ops-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -1000,6 +1016,10 @@ export interface Repository {
   calibrationEquipment: Collection<CalibrationEquipmentRow>
   calibrationRecords: Collection<CalibrationRecordRow>
   contracts: Collection<ContractRow>
+  /* Workshop service operations (BLK-013 wave 2, pack AC) — `./workshop-ops-types`. */
+  serviceBays: Collection<ServiceBayRow>
+  staffShifts: Collection<StaffShiftRow>
+  performanceReviews: Collection<PerformanceReviewRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1084,6 +1104,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   calibrationEquipment: 'quality/calibration/equipment',
   calibrationRecords: 'quality/calibration/records',
   contracts: 'contracts',
+  serviceBays: 'workshop/bays',
+  staffShifts: 'hr/shifts',
+  performanceReviews: 'hr/performance-reviews',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1541,6 +1564,12 @@ export const mockRepository: Repository = {
   calibrationEquipment: fixture<CalibrationEquipmentRow>([]),
   calibrationRecords: fixture<CalibrationRecordRow>([]),
   contracts: fixture<ContractRow>([]),
+  /* Pack AC registers: no design fixture and no seed — a bay list, a rota and a
+   * review are records a person makes, and an invented one would be the
+   * fabrication the gates refuse. Empty, like the compliance registers. */
+  serviceBays: fixture<ServiceBayRow>([]),
+  staffShifts: fixture<StaffShiftRow>([]),
+  performanceReviews: fixture<PerformanceReviewRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3375,6 +3404,82 @@ export function createComplianceReportsApi(baseUrl: string): ComplianceReportsAp
 export const complianceReports: ComplianceReportsApi | null = API_URL
   ? createComplianceReportsApi(API_URL)
   : null
+
+/* ------------------------------------ workshop service operations (AC) */
+
+/** A period as two instants — the caller's own local day or month — so
+ *  "today" on a workshop screen is the user's day, not a guessed zone. */
+export interface PeriodParams {
+  from: string
+  to: string
+}
+
+/** The pack AC read models (BLK-013 wave 2) and the one command, sending an
+ *  appointment reminder. Every figure is aggregated on the server over every
+ *  record in the caller's scope (§A10); each method is one endpoint in
+ *  `server/src/routes/workshop-ops.ts`. */
+export interface WorkshopOpsApi {
+  bayBoard(date: string): Promise<BayBoard>
+  liveTracking(): Promise<LiveTracking>
+  qcSummary(period: PeriodParams): Promise<QcSummary>
+  checklists(period: PeriodParams): Promise<Checklists>
+  walkarounds(period: PeriodParams): Promise<Walkarounds>
+  videoEstimates(): Promise<VideoEstimates>
+  diagnosticsHub(period: PeriodParams): Promise<DiagnosticsHub>
+  reminders(today: string, period: PeriodParams): Promise<Reminders>
+  sendReminder(appointmentId: string, channel: 'sms' | 'whatsapp'): Promise<ReminderSent>
+  oemSummary(today: string): Promise<OemSummary>
+  scanResolve(code: string): Promise<ScanResolution>
+}
+
+export function createWorkshopOpsApi(baseUrl: string): WorkshopOpsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const span = (p: PeriodParams) => `from=${encodeURIComponent(p.from)}&to=${encodeURIComponent(p.to)}`
+  return {
+    async bayBoard(date) {
+      return request<BayBoard>(`${root}/workshop/bays/board?date=${encodeURIComponent(date)}`)
+    },
+    async liveTracking() {
+      return request<LiveTracking>(`${root}/workshop/live-tracking`)
+    },
+    async qcSummary(period) {
+      return request<QcSummary>(`${root}/workshop/qc/summary?${span(period)}`)
+    },
+    async checklists(period) {
+      return request<Checklists>(`${root}/workshop/checklists?${span(period)}`)
+    },
+    async walkarounds(period) {
+      return request<Walkarounds>(`${root}/workshop/walkarounds?${span(period)}`)
+    },
+    async videoEstimates() {
+      return request<VideoEstimates>(`${root}/workshop/video-estimates`)
+    },
+    async diagnosticsHub(period) {
+      return request<DiagnosticsHub>(`${root}/diagnostics/hub?${span(period)}`)
+    },
+    async reminders(today, period) {
+      return request<Reminders>(`${root}/appointments/reminders?today=${encodeURIComponent(today)}&${span(period)}`)
+    },
+    async sendReminder(appointmentId, channel) {
+      return request<ReminderSent>(`${root}/appointments/${encodeURIComponent(appointmentId)}/reminders`, {
+        method: 'POST',
+        body: JSON.stringify({ channel }),
+      })
+    },
+    async oemSummary(today) {
+      return request<OemSummary>(`${root}/integrations/oem-tools/summary?today=${encodeURIComponent(today)}`)
+    },
+    async scanResolve(code) {
+      return request<ScanResolution>(`${root}/scan/resolve?code=${encodeURIComponent(code)}`)
+    },
+  }
+}
+
+/** Null on the fixtures, with no mock: a bay's occupancy, a QC pass rate or a
+ *  reminder queue computed from a demo build's session rows would be presented
+ *  as the workshop's own, which is the fabrication this seam refuses. The
+ *  screens say the figures need the server instead. */
+export const workshopOps: WorkshopOpsApi | null = API_URL ? createWorkshopOpsApi(API_URL) : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */

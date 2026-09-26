@@ -15,15 +15,16 @@
  *  pairs share one component because they list one backend collection between
  *  them: `Staff-Directory` / `HR-Management` (employees) and `Timesheet-Management`
  *  / `Timeclock-Payroll` (timesheets). `Staff-Scheduling` and
- *  `Staff-Performance-Review` have no backend, so they render an honest gap shell
- *  rather than fake rows. */
+ *  `Staff-Performance-Review` read the rota and review registers pack AC added
+ *  (BLK-013 wave 2): `staffShifts` and `performanceReviews`. */
 import type { DomainScreens } from '../registry'
 import { HRPayroll } from '../hr/HRPayroll'
 import { StaffDirectory } from '../hr/StaffDirectory'
 import { PayrollManagement } from '../hr/PayrollManagement'
 import { LeaveRequests } from '../hr/LeaveRequests'
 import { Timesheets } from '../hr/Timesheets'
-import { StaffScheduling, StaffPerformanceReview } from '../hr/StaffGap'
+import { StaffScheduling } from '../workshop-ops/StaffScheduling'
+import { StaffPerformanceReview } from '../workshop-ops/StaffPerformanceReview'
 import { TechnicianManagement } from '../hr/TechnicianManagement'
 import { TechnicianLeaderboards } from '../hr/TechnicianLeaderboards'
 import { TechnicianPerformance } from '../hr/TechnicianPerformance'

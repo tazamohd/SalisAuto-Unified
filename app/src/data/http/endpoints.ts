@@ -99,6 +99,9 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   calibrationEquipment: '/quality/calibration/equipment',
   calibrationRecords: '/quality/calibration/records',
   contracts: '/contracts',
+  serviceBays: '/workshop/bays',
+  staffShifts: '/hr/shifts',
+  performanceReviews: '/hr/performance-reviews',
 
   // ─── Not in the contract ─────────────────────────────────────────────────
   invoiceLines: null,

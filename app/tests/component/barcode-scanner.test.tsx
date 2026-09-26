@@ -2,39 +2,35 @@ import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 
-/** Barcode Scanner (BLK-004). Previously five invented scan entries
- *  (`SCN-301` ...) with 13-digit barcodes, warehouse locations and Check-In/
- *  Check-Out actions, under four fixed KPI strings ("Scans Today 47", ...),
- *  plus a "Ready to Scan" panel inviting the user to point a camera at a
- *  barcode nothing was listening for.
+/** Barcode Scanner. BLK-004 removed five invented scan entries (`SCN-301`
+ *  ...), four fixed KPI strings ("Scans Today 47", ...) and a "Ready to Scan"
+ *  panel nothing listened to, and left an honest gap: no scanner, nothing to
+ *  match a code against, no scan history.
  *
- *  Nothing backs any of it: no scanner or camera integration exists, `parts`
- *  carries `sku` rather than a barcode to match against, and no collection
- *  records scan history. The screen now shows the honest GAP state.
- *
- *  The first case asserts the gap text is present so the second case's
- *  absence checks cannot pass vacuously against a screen rendering nothing. */
+ *  BLK-013 wave 2 (pack AC) wired the lookup: a scanned or typed code is
+ *  resolved by `GET /scan/resolve` against recorded SKUs, plates, VINs, job
+ *  cards and asset tags (covered in `workshop-ops.test.tsx`). There is still
+ *  no scan log, and on a fixture build — no API — the screen names the
+ *  endpoint instead of resolving anything. These pin that the fiction stays
+ *  gone. */
 
 describe('BarcodeScanner', () => {
-  it('shows the honest gap naming the missing collection', async () => {
+  it('names its endpoint on a build with no API rather than resolving anything', async () => {
     const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
     renderWithProviders(<BarcodeScanner />, { role: 'owner' })
-
-    expect(await screen.findByText('Barcode scanning has no data source yet')).toBeInTheDocument()
-    expect(screen.getByText('partScans')).toBeInTheDocument()
+    expect(await screen.findByText('scan/resolve')).toBeInTheDocument()
   })
 
   it('no longer renders the invented scan log, KPIs or a scanner that does not exist', async () => {
     const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
     const { container } = renderWithProviders(<BarcodeScanner />, { role: 'owner' })
+    await screen.findByText('scan/resolve')
 
     const body = container.textContent ?? ''
-    /* The fabricated rows: part, barcode and location. */
-    for (const fiction of ['Oil Filter 5W-30', '6281023456789', 'Warehouse A', 'Check-Out']) {
+    for (const fiction of ['Oil Filter 5W-30', '6281023456789', 'Warehouse A', 'Check-Out', 'SCN-301']) {
       expect(body).not.toContain(fiction)
     }
-    /* The fixed KPI values, and the camera prompt for hardware that is absent. */
-    for (const fiction of ['47', '18', '22', 'Ready to Scan']) {
+    for (const fiction of ['Scans Today', 'Ready to Scan']) {
       expect(body).not.toContain(fiction)
     }
   })

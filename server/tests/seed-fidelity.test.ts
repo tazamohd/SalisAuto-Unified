@@ -163,6 +163,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   calibrationEquipment: [],
   calibrationRecords: [],
   contracts: [],
+  /** No design fixture — the pack AC registers (BLK-013 wave 2) are new and
+   *  unseeded: a bay list, a rota and a performance review are records a person
+   *  makes, and a seeded one would be an invented workshop. Each serves an empty
+   *  set until someone records something. */
+  serviceBays: [],
+  staffShifts: [],
+  performanceReviews: [],
 }
 
 /** The compliance registers (pack AF): new, unseeded, and filled only by
@@ -176,6 +183,10 @@ const COMPLIANCE_REGISTERS = new Set([
   'calibrationRecords',
   'contracts',
 ])
+
+/** The pack AC registers (BLK-013 wave 2): new, unseeded, filled only by
+ *  people recording things. */
+const WORKSHOP_OPS_REGISTERS = new Set(['serviceBays', 'staffShifts', 'performanceReviews'])
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
  *  the halalas values a screen may want, and extra keys are additive by
@@ -275,6 +286,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * real rows, created through the API, in
        * tests/compliance-registers.test.ts. */
       if (COMPLIANCE_REGISTERS.has(def.key)) continue
+      /* The pack AC registers start empty for the same reason. `_id` and
+       * `_version` are exercised on real rows, created through the API, in
+       * tests/workshop-ops.test.ts. */
+      if (WORKSHOP_OPS_REGISTERS.has(def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
