@@ -513,9 +513,9 @@ Active vendor relationships: 12-15 vendors across 6 categories.
 | Document                    | Reference                                                          |
 |-----------------------------|--------------------------------------------------------------------|
 | Integration Management Plan | [integration-management-plan.md](./integration-management-plan.md) |
-| Third-Party Services        | [third-party-services.md](../third-party-services.md)              |
-| Procurement Management      | [procurement-management.md](./procurement-management.md)           |
-| Security Plan               | [security-plan.md](./security-plan.md)                             |
+| Third-Party Services        | [third-party-services.md](../system/integration/third-party-services.md)              |
+| Procurement Management      | [procurement-management.md](../project-management/procurement-management.md)           |
+| Security Plan               | [security-plan.md](../system/security/security-architecture.md)                             |
 | Financial Plan              | [financial-plan.md](./financial-plan.md)                           |
 | Business Plan               | [business-plan.md](./business-plan.md)                             |
 

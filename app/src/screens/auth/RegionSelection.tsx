@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { readStored, writeStored, STORAGE_KEYS } from '@/lib/storage'
+import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** City picker. The choice scopes which branch a customer signs up against —
  *  `POST /public/customers/register` carries it alongside `garageId`
@@ -31,11 +32,7 @@ export function RegionSelection() {
 
       <div className={`relative z-[1] flex w-full animate-fade-up motion-reduce:animate-none flex-col ${isMobile ? 'max-w-full gap-4 p-3' : 'max-w-[420px] gap-5 p-4'}`}>
         <div className="text-center">
-          <img
-            src="/assets/logo-blue-orange.png"
-            alt="SALIS AUTO"
-            width={1024}
-            height={1024}
+          <BrandLogo
             className={`mx-auto h-auto ${isMobile ? 'w-[80px]' : 'w-[100px]'}`}
           />
           <h1 className={`mt-3 font-display font-extrabold text-heading ${isMobile ? 'text-lg' : 'text-xl'}`}>
