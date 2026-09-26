@@ -765,7 +765,7 @@ type RequisitionRow = typeof requisitions.$inferSelect
 type PurchaseOrderRow = typeof purchaseOrders.$inferSelect
 type SupplierRow = typeof suppliers.$inferSelect
 
-async function insertRequisitionLines(
+export async function insertRequisitionLines(
   tx: Tx,
   principal: { orgId: string; branchId: string | null; userId: string },
   requisitionId: string,
@@ -900,7 +900,7 @@ async function updateRow<T extends { id: string; version: number }>(
 
 /** The next `PREFIX-0001` within the tenant. Counted so two rows never collide
  *  on the unique `(org_id, code)` index. */
-async function nextCode(
+export async function nextCode(
   tx: Tx,
   table: typeof requisitions | typeof purchaseOrders,
   prefix: string,
