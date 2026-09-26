@@ -40,6 +40,12 @@ export interface OtpTransport {
   /** Delivers, or throws `TransportUnavailable`. Never returns quietly having
    *  done nothing. */
   send(message: { channel: OtpChannel; destination: string; code: string }): Promise<void>
+  /** An informational message — an approval-link reminder, a job-done note.
+   *  Optional, so a transport that only carries codes stays valid; throws
+   *  `TransportUnavailable` when no provider is configured, exactly like
+   *  `send`, so a worker never claims "reminder sent" for a message that was
+   *  never delivered. */
+  notify?(message: { channel: OtpChannel; destination: string; body: string }): Promise<void>
 }
 
 export class TransportUnavailable extends Error {
