@@ -1,64 +1,370 @@
+import { useMemo, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
+import { Textarea } from '@/components/ui/Textarea'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { orgSettingsEditor, type OrgSettingEditorRow } from '@/data/repository'
+import { Pill, formatHalalas, halalasToSarInput, sarInputToHalalas } from '../compliance/shared'
+import { AdminPage, Instant, LiveOnlyNotice, errorMessage } from './admin-shared'
 
-/* This screen was MOCK_ONLY (BLK-004): every setting item was a hardcoded
- * literal — the workshop's own name ("Al-Amri Auto Center"), VAT rate,
- * business hours, security toggle states, and integration connection
- * statuses ("ZATCA E-Invoice: Connected", "Accounting Software:
- * Disconnected") — none of it read from anywhere, all of it fake and
- * un-savable (`Save Changes` only fires a toast).
+/** Advanced Settings — the organization's `[D]` decisions (BLK-013 wave 2,
+ *  pack AH).
  *
- * There is no settings/workshop-profile collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json. Rather than invent a
- * configuration state, this is an honest GAP state, following
- * CallCenterLogs.tsx's pattern. */
-export function AdvancedSettings() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
+ *  Was an honest GAP: every setting it once showed was a hardcoded literal.
+ *  The values an organization actually decides now live in `org_settings`,
+ *  catalogued by `ORG_SETTINGS` in `@salis/contract` — fiscal year start
+ *  (D-001), KPI targets (D-010…D-015), reporting and work time zones, lapsing
+ *  and service intervals, the reorder lead time, calibration and waste limits.
+ *  Until this screen, the only way to set one was the API.
+ *
+ *  It is a generic editor driven by that catalog, not a form per key:
+ *
+ *  - Each row's input comes from `input`, which the server derives from the
+ *    key's own Zod schema — an integer with its bounds and unit (SAR for
+ *    halalas, percent for basis points, stars for tenths, a month picker), a
+ *    time-zone field, or JSON for a structured value. A key another change
+ *    adds to the catalog appears here with a typed input and no edit to this
+ *    file.
+ *  - Module-gated per key: the list holds only the keys this role may view
+ *    (`<module>:v`), and a row is editable only where `editable` says the role
+ *    holds `<module>:e`. Everywhere else it is shown read-only with the
+ *    module that governs it.
+ *  - "Not configured" is a state, never a default: an unset key says so and
+ *    names its decision id; clearing a key (DELETE) returns it to that state.
+ *
+ *  Saving invalidates every query, because any screen may read a key — the
+ *  KPI Dashboard's targets, the finance period basis, the heatmap zone. */
 
-  const gap = (
-    <Card className="p-4">
-      <EmptyState
-        icon="Settings"
-        title={t('Advanced Settings has no data source yet')}
-        description={t(
-          'Workshop profile, VAT rate, security preferences and integration status have no collection this API serves. Nothing is shown here rather than invented settings.',
-        )}
-      />
-      <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-        <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-        {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" translate="no" className="font-mono text-body">workshopSettings</span>
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+] as const
+
+/** Titles and descriptions for the catalog keys this build knows, as literals
+ *  so both reach the Arabic dictionary. A key added later falls back to its
+ *  own `description` from the server. */
+function useSettingCopy(): Record<string, { title: string; description: string }> {
+  const { t } = usePreferences()
+  return {
+    'finance.fiscalYearStartMonth': { title: t('Financial year start month'), description: t('The calendar month the financial year starts in. Fiscal periods on the finance and BI screens are computed from it.') },
+    'kpi.monthlyRevenueTargetHalalas': { title: t('Monthly revenue target'), description: t('Revenue the ledger should recognise in a month.') },
+    'kpi.monthlyJobsOpenedTarget': { title: t('Monthly job cards target'), description: t('Job cards the workshop aims to open in a month.') },
+    'kpi.averageInvoiceTargetHalalas': { title: t('Average invoice target'), description: t('Target average value of an invoice raised in a month.') },
+    'kpi.collectionRateTargetBps': { title: t('Collection rate target'), description: t('Target share of a month’s invoiced value that is collected.') },
+    'kpi.customerRatingTargetTenths': { title: t('Customer rating target'), description: t('Target average customer rating in a month, in stars.') },
+    'kpi.netMarginTargetBps': { title: t('Net margin target'), description: t('Target net income as a share of revenue in a month.') },
+    'bi.reportingTimeZone': { title: t('Reporting time zone'), description: t('The time zone weekday and hour reports are read in.') },
+    'crm.lapsedCustomerDays': { title: t('Lapsing customer threshold'), description: t('Days since a customer’s last invoice after which they count as lapsing.') },
+    'procurement.reorderLeadTimeDays': { title: t('Reorder lead time'), description: t('Days between an automatic reorder and the date the goods are needed by.') },
+    'portal.serviceIntervalDays': { title: t('Service interval'), description: t('Days after a vehicle’s last recorded service at which the next service is due.') },
+    'hr.timeZone': { title: t('Workshop time zone'), description: t('The time zone work dates and clock times are recorded in.') },
+    'hr.standardDailyMinutes': { title: t('Standard working day'), description: t('Minutes in a standard working day; time recorded beyond it counts as overtime.') },
+    'quality.calibrationDueSoonDays': { title: t('Calibration due-soon window'), description: t('Days before a tool’s next calibration date that it counts as due soon.') },
+    'environment.monthlyWasteLimits': { title: t('Monthly waste limits'), description: t('The most of each waste type the permit allows to be disposed of per calendar month.') },
+  }
+}
+
+/** Basis points ↔ a percent the user types, by string so no float creeps in. */
+function percentToBps(input: string): number | null {
+  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(input.trim())
+  if (!match) return null
+  const bps = Number(match[2]) * 100 + Number((match[3] ?? '').padEnd(2, '0'))
+  return match[1] === '-' ? -bps : bps
+}
+
+function bpsToPercent(bps: number): string {
+  const sign = bps < 0 ? '-' : ''
+  const abs = Math.abs(bps)
+  const fraction = abs % 100
+  return `${sign}${Math.floor(abs / 100)}${fraction ? `.${String(fraction).padStart(2, '0')}` : ''}`
+}
+
+function tenthsFromInput(input: string): number | null {
+  const match = /^(\d+)(?:\.(\d))?$/.exec(input.trim())
+  return match ? Number(match[1]) * 10 + Number(match[2] ?? '0') : null
+}
+
+/** The stored value as the field shows it for editing. */
+function toField(row: OrgSettingEditorRow): string {
+  const value = row.value
+  if (value === null || value === undefined) return ''
+  const input = row.input
+  if (input.kind === 'json') return JSON.stringify(value, null, 2)
+  if (input.kind === 'text') return String(value)
+  const n = Number(value)
+  if (input.unit === 'halalas') return halalasToSarInput(n)
+  if (input.unit === 'bps') return bpsToPercent(n)
+  if (input.unit === 'tenths') return (n / 10).toFixed(1)
+  return String(n)
+}
+
+/** A field back to the value `PUT /org-settings/:key` stores, or an error. */
+function fromField(row: OrgSettingEditorRow, raw: string, t: (s: string) => string): { value: unknown } | { error: string } {
+  const input = row.input
+  if (input.kind === 'json') {
+    try {
+      return { value: JSON.parse(raw) as unknown }
+    } catch {
+      return { error: t('Not valid JSON.') }
+    }
+  }
+  if (input.kind === 'text') return raw.trim() ? { value: raw.trim() } : { error: t('Enter a value.') }
+  let n: number | null
+  if (input.unit === 'halalas') n = sarInputToHalalas(raw)
+  else if (input.unit === 'bps') n = percentToBps(raw)
+  else if (input.unit === 'tenths') n = tenthsFromInput(raw)
+  else n = /^-?\d+$/.test(raw.trim()) ? Number(raw.trim()) : null
+  if (n === null) return { error: t('Enter a number in the unit shown.') }
+  if ((input.min !== null && n < input.min) || (input.max !== null && n > input.max)) return { error: t('Outside the allowed range.') }
+  return { value: n }
+}
+
+function UnitHint({ row }: { row: OrgSettingEditorRow }) {
+  const { t } = usePreferences()
+  const input = row.input
+  if (input.kind === 'json') return <>{t('JSON, checked against the setting’s schema when saved')}</>
+  if (input.kind === 'text') return <>{input.format === 'timeZone' ? t('An IANA time zone, e.g. Asia/Riyadh') : t('Text')}</>
+  const unit =
+    input.unit === 'halalas' ? t('SAR (riyals)')
+      : input.unit === 'bps' ? t('Percent')
+        : input.unit === 'tenths' ? t('Stars (one decimal)')
+          : input.unit === 'days' ? t('Days')
+            : input.unit === 'minutes' ? t('Minutes')
+              : input.unit === 'month' ? t('Month')
+                : t('Whole number')
+  return <>{unit}</>
+}
+
+function DisplayValue({ row }: { row: OrgSettingEditorRow }) {
+  const { t } = usePreferences()
+  if (!row.configured) return <span className="text-muted">—</span>
+  const input = row.input
+  const value = row.value
+  if (input.kind === 'json') {
+    return (
+      <code dir="ltr" className="block max-h-32 overflow-auto whitespace-pre-wrap rounded bg-inset px-2 py-1 font-mono text-[11.5px] text-body">
+        {JSON.stringify(value)}
+      </code>
+    )
+  }
+  if (input.kind === 'text') return <span dir="ltr" className="font-mono text-body">{String(value)}</span>
+  const n = Number(value)
+  const text =
+    input.unit === 'halalas' ? formatHalalas(n)
+      : input.unit === 'bps' ? `${bpsToPercent(n)}%`
+        : input.unit === 'tenths' ? `${(n / 10).toFixed(1)} ★`
+          : input.unit === 'month' ? t(MONTHS[n - 1] ?? 'January')
+            : String(n)
+  return <span className="font-semibold text-heading">{text}</span>
+}
+
+function SettingEditor({ row, title }: { row: OrgSettingEditorRow; title: string }) {
+  const { t } = usePreferences()
+  const toast = useToast()
+  const client = useQueryClient()
+  const [draft, setDraft] = useState(() => toField(row))
+  const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  const run = async (action: () => Promise<unknown>, done: string) => {
+    setBusy(true)
+    setProblem(null)
+    try {
+      await action()
+      await client.invalidateQueries()
+      toast.show({ title: done, description: title })
+    } catch (cause) {
+      setProblem(errorMessage(cause))
+      toast.show({ title: t('Could not save the setting'), description: errorMessage(cause), error: true })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const save = () => {
+    const parsed = fromField(row, draft, t)
+    if ('error' in parsed) {
+      setProblem(parsed.error)
+      return
+    }
+    void run(() => orgSettingsEditor!.set(row.key, parsed.value), t('Setting saved'))
+  }
+
+  const clear = () => {
+    void run(async () => {
+      await orgSettingsEditor!.clear(row.key)
+      setDraft('')
+    }, t('Setting cleared'))
+  }
+
+  const input = row.input
+  const field =
+    input.kind === 'json' ? (
+      <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} dir="ltr" aria-label={title} className="font-mono text-[12px]" />
+    ) : input.kind === 'integer' && input.unit === 'month' ? (
+      <Select value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={title}>
+        <option value="">{t('Choose a month')}</option>
+        {MONTHS.map((month, i) => (
+          <option key={month} value={String(i + 1)}>
+            {t(month)}
+          </option>
+        ))}
+      </Select>
+    ) : (
+      <Input value={draft} onChange={(e) => setDraft(e.target.value)} inputSize="sm" dir="ltr" aria-label={title} className="max-w-[260px]" />
+    )
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {field}
+        <Button size="sm" onClick={save} disabled={busy || draft.trim() === ''}>
+          {busy ? <Loading inline label={t('Saving…')} /> : t('Save')}
+        </Button>
+        {row.configured ? (
+          <Button size="sm" variant="ghost" onClick={clear} disabled={busy}>
+            <Icon name="RotateCcw" size={14} /> {t('Clear to not configured')}
+          </Button>
+        ) : null}
+      </div>
+      <p className="m-0 text-[11.5px] text-muted">
+        <UnitHint row={row} />
+        {input.kind === 'integer' && (input.min !== null || input.max !== null) ? (
+          <span dir="ltr" className="ms-1 font-mono">
+            [{input.min ?? '…'} – {input.max ?? '…'}]
+          </span>
+        ) : null}
       </p>
+      {problem ? (
+        <p role="alert" className="m-0 text-[12px] font-medium text-salis-orange">
+          {problem}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+function SettingCard({ row, copy }: { row: OrgSettingEditorRow; copy?: { title: string; description: string } }) {
+  const { t } = usePreferences()
+  const title = copy?.title ?? row.key
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-setting={row.key}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="m-0 text-[14px] font-semibold text-heading">{title}</h3>
+          <p className="m-0 mt-0.5 font-mono text-[11px] text-muted" dir="ltr" translate="no">
+            {row.key}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Pill tone="navy">
+            <span dir="ltr" translate="no">{row.decision}</span>
+          </Pill>
+          {row.configured ? <Pill tone="blue">{t('Configured')}</Pill> : <Pill tone="orange">{t('Not configured')}</Pill>}
+        </div>
+      </div>
+      <p className="m-0 text-[12.5px] leading-relaxed text-body">{copy?.description ?? row.description}</p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
+        <span className="text-muted">{t('Current value')}:</span>
+        <DisplayValue row={row} />
+        {row.updatedAt ? (
+          <span className="text-muted">
+            {t('Last changed')} <Instant value={row.updatedAt} />
+          </span>
+        ) : null}
+      </div>
+      {!row.configured ? (
+        <p className="m-0 flex items-center gap-1.5 text-[12px] text-muted">
+          <Icon name="Info" size={13} className="flex-shrink-0 text-salis-blue" />
+          {t('Not configured: screens that depend on this say so instead of assuming a value.')}
+        </p>
+      ) : null}
+      {row.editable ? (
+        <SettingEditor key={`${row.key}:${row.version ?? 'unset'}`} row={row} title={title} />
+      ) : (
+        <p className="m-0 flex items-center gap-1.5 border-t border-border/60 pt-3 text-[12px] text-muted">
+          <Icon name="Lock" size={13} className="flex-shrink-0" />
+          {t('View only: changing this needs edit permission on')}{' '}
+          <span dir="ltr" translate="no" className="font-mono">{row.module}</span>
+        </p>
+      )}
     </Card>
   )
+}
 
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Settings" title={t('Advanced Settings')} subtitle={t('Configure your system')} />
-        {gap}
-      </div>
+export function AdvancedSettings() {
+  const isMobile = useIsMobile()
+  const { t } = usePreferences()
+  const copy = useSettingCopy()
+  const query = useQuery({
+    queryKey: ['org-settings', 'editor'],
+    queryFn: () => orgSettingsEditor!.list(),
+    enabled: orgSettingsEditor !== null,
+  })
+
+  const groups = useMemo(() => {
+    const byModule = new Map<string, OrgSettingEditorRow[]>()
+    for (const row of query.data?.rows ?? []) {
+      const list = byModule.get(row.module) ?? []
+      list.push(row)
+      byModule.set(row.module, list)
+    }
+    return [...byModule]
+  }, [query.data])
+
+  const rows = query.data?.rows ?? []
+  const unset = rows.filter((r) => !r.configured).length
+
+  let body
+  if (orgSettingsEditor === null) {
+    body = <LiveOnlyNotice icon="Settings" title={t('Organization settings need the live API')} source="GET /org-settings" />
+  } else if (query.isLoading) {
+    body = <Card className="p-6"><Loading label={t('Reading the organization’s settings…')} /></Card>
+  } else if (query.error) {
+    body = <Card className="p-6"><ErrorState title={t('Could not read the settings')} description={errorMessage(query.error)} onRetry={() => void query.refetch()} /></Card>
+  } else if (rows.length === 0) {
+    body = <Card className="p-6"><EmptyState icon="Settings" title={t('No settings you can view')} description={t('None of the organization’s settings is governed by a module your role can view.')} /></Card>
+  } else {
+    body = (
+      <>
+        <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-[13px]">
+          <span className="flex items-center gap-2">
+            <Icon name="Settings" size={16} className="text-salis-blue" />
+            <span className="text-muted">{t('Settings you can view')}:</span>
+            <strong className="text-heading">{rows.length}</strong>
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="text-muted">{t('Not configured')}:</span>
+            <strong className="text-salis-orange">{unset}</strong>
+          </span>
+          <span className="text-[12px] text-muted">{t('Each is an open decision in the register; nothing here has a default.')}</span>
+        </Card>
+        {groups.map(([module, list]) => (
+          <section key={module} className="flex flex-col gap-3" aria-label={t(module)}>
+            <h2 className="m-0 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-muted">
+              <span dir="ltr" translate="no" className="font-mono normal-case">{module}</span>
+            </h2>
+            <div className="grid gap-3 lg:grid-cols-2">
+              {list.map((row) => (
+                <SettingCard key={row.key} row={row} copy={copy[row.key]} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </>
     )
   }
 
   return (
-    <div className="flex max-w-[900px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex items-center gap-3">
-        <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-          <Icon name="Settings" size={28} />
-        </span>
-        <div>
-          <h1 className="font-display text-[26px] font-black text-heading">{t('Advanced Settings')}</h1>
-          <p className="mt-0.5 text-sm text-muted">{t('Configure your system')}</p>
-        </div>
-      </div>
-
-      {gap}
-    </div>
+    <AdminPage isMobile={isMobile} icon="Settings" title={t('Advanced Settings')} subtitle={t('The organization’s own decisions')} maxWidth="max-w-[1100px]">
+      {body}
+    </AdminPage>
   )
 }
