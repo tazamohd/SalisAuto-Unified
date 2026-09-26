@@ -375,10 +375,10 @@ A rollback is initiated if any of the following occur within the first
 
 | Document                                | Relevance                         |
 |-----------------------------------------|-----------------------------------|
-| [Deployment Plan](deployment-plan.md)   | Infrastructure and CI/CD pipeline |
-| [Capacity & Rollback Plan](capacity-rollback-plan.md) | Scaling and recovery |
-| [Release Plan](release-plan.md)         | Sprint cadence and release gates  |
-| [Training & Rollout Plan](training-rollout-plan.md)   | User training program |
+| [Deployment Plan](../project-management/planning/deployment-plan.md)   | Infrastructure and CI/CD pipeline |
+| [Capacity & Rollback Plan](../project-management/planning/capacity-rollback-plan.md) | Scaling and recovery |
+| [Release Plan](../project-management/planning/release-plan.md)         | Sprint cadence and release gates  |
+| [Training & Rollout Plan](../project-management/planning/training-rollout-plan.md)   | User training program |
 | [Integration Management Plan](integration-management-plan.md) | ZATCA + Stripe readiness |
 | [Operations Management Plan](operations-management-plan.md) | Post-launch operations |
 
