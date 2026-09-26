@@ -467,6 +467,10 @@ export const cannedJobs = pgTable(
     active: boolean('active').notNull().default(true),
     priceHalalas: money('price_halalas').notNull().default(0),
     lineCount: integer('line_count').notNull().default(0),
+    /** Shown in the customer app's marketplace (BLK-013, `drizzle/0032`).
+     *  Defaults to hidden; `r_self` lets a customer read only visible, active
+     *  packages. */
+    customerVisible: boolean('customer_visible').notNull().default(false),
   },
   (t) => ({
     byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
@@ -605,6 +609,9 @@ export const parts = pgTable(
      *  zone's item count and utilisation *derived* rather than a number
      *  someone typed onto the zone. */
     zoneCode: varchar('zone_code', { length: 16 }),
+    /** Shown in the customer app's marketplace (BLK-013, `drizzle/0032`).
+     *  Defaults to hidden; `r_self` lets a customer read only visible rows. */
+    customerVisible: boolean('customer_visible').notNull().default(false),
   },
   (t) => ({
     skuPerOrg: uniqueIndex('parts_org_sku_idx').on(t.orgId, t.sku),
@@ -2050,3 +2057,75 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+// ── BLK-013 wave 2 · pack AH1 ──
+
+/** Saved payment methods (customer app wallet) — the payment provider's opaque
+ *  token reference only. No PAN, CVV, expiry or cardholder name has a column;
+ *  `drizzle/0032_customer_app.sql` CHECKs every free-text column against a 12+
+ *  digit run. `brand`/`last4` are as the tokeniser reported them. Readable only
+ *  under the `self` scope (`r_holder_only`): staff never see a token reference. */
+export const paymentTokens = pgTable(
+  'payment_tokens',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    provider: varchar('provider', { length: 40 }).notNull(),
+    tokenRef: varchar('token_ref', { length: 200 }).notNull(),
+    brand: varchar('brand', { length: 24 }),
+    last4: varchar('last4', { length: 4 }),
+    label: varchar('label', { length: 60 }),
+    /** `active` · `removed`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** True when the reference came from the mock tokeniser. */
+    mock: boolean('mock').notNull().default(false),
+    removedAt: timestamp('removed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    refPerOrg: uniqueIndex('payment_tokens_org_ref_idx').on(t.orgId, t.provider, t.tokenRef),
+    byCustomer: index('payment_tokens_customer_idx').on(t.orgId, t.customerId, t.status),
+  }),
+)
+
+/** The customer's in-app inbox — separate from the staff `notifications` feed
+ *  (see `drizzle/0032_customer_app.sql` for why). `r_self` narrows a customer
+ *  to their own rows. Push is not implemented; the seam is
+ *  `src/notifications/customer-inbox.ts`. */
+export const customerNotifications = pgTable(
+  'customer_notifications',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    /** `service` · `estimate` · `invoice` · `appointment` · `message`. */
+    category: varchar('category', { length: 16 }).notNull().default('message'),
+    title: varchar('title', { length: 200 }).notNull(),
+    body: text('body').notNull(),
+    link: varchar('link', { length: 300 }),
+    readAt: timestamp('read_at', { withTimezone: true }),
+  },
+  (t) => ({
+    inbox: index('customer_notifications_inbox_idx').on(t.orgId, t.customerId, t.readAt, t.createdAt),
+  }),
+)
+
+/** Restore-drill results (`docs/BACKUP_RESTORE.md` §4 step 9). Append-only:
+ *  statement-level triggers refuse UPDATE, DELETE and TRUNCATE. */
+export const backupDrillResults = pgTable(
+  'backup_drill_results',
+  {
+    ...tenant,
+    drilledAt: timestamp('drilled_at', { withTimezone: true }).notNull(),
+    performedBy: varchar('performed_by', { length: ULID_LENGTH }).notNull(),
+    performedByName: varchar('performed_by_name', { length: 200 }),
+    backupLabel: varchar('backup_label', { length: 120 }).notNull(),
+    restoreTarget: varchar('restore_target', { length: 200 }).notNull(),
+    durationSeconds: integer('duration_seconds').notNull(),
+    rowsVerified: bigint('rows_verified', { mode: 'number' }).notNull(),
+    /** `pass` · `fail`. */
+    outcome: varchar('outcome', { length: 8 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('backup_drill_results_org_idx').on(t.orgId, t.drilledAt),
+  }),
+)
