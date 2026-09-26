@@ -89,7 +89,11 @@ export function SupplierPortalOrders() {
           className="w-full sm:w-72"
           aria-label={t('Search orders')}
         />
-        <div className="flex gap-2">
+        {/* Wraps: five status pills are 398px of a row, so on a phone the last
+            one used to sit off the edge of the screen with nothing to scroll
+            it back into view. The bar above already wraps for the same
+            reason. */}
+        <div className="flex flex-wrap gap-2">
           {STATUS_OPTIONS.map((st) => (
             <button
               key={st}
@@ -132,7 +136,7 @@ export function SupplierPortalOrders() {
               <MobileCardRow label={t('Workshop')}>{order.workshop}</MobileCardRow>
               <MobileCardRow label={t('Items')}>{order.items}</MobileCardRow>
               <MobileCardRow label={t('Total')}><span dir="ltr">{order.total.toLocaleString()} SAR</span></MobileCardRow>
-              <MobileCardRow label={t('Date')}>{order.date}</MobileCardRow>
+              <MobileCardRow label={t('Date')}>{t(order.date)}</MobileCardRow>
             </>
           )}
         />

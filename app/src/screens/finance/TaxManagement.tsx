@@ -95,7 +95,7 @@ export function TaxManagement() {
       cell: (i) => (i as { issuedAt?: string | null }).issuedAt?.slice(0, 10) ?? i.due,
     },
     { header: 'Net', cell: (i) => <NetCell invoice={i} /> },
-    { header: `VAT ${VAT_PERCENT}%`, cell: (i) => <VatCell invoice={i} /> },
+    { header: `${t('VAT')} ${VAT_PERCENT}%`, cell: (i) => <VatCell invoice={i} /> },
     {
       header: 'Total',
       cell: (i) => <Money sar={fromHalalas(invoiceMoney(i).totalHalalas)} className="font-semibold" />,

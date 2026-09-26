@@ -1,4 +1,5 @@
 import { Card } from '@/components/ui/Card'
+import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Icon } from '@/components/ui/Icon'
 import { EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -28,7 +29,7 @@ export function GapCard({ icon, collection }: { icon: string; collection: string
       <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
         <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
         {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" className="font-mono text-body">{collection}</span>
+        <EndpointRef value={collection} />
       </p>
     </Card>
   )

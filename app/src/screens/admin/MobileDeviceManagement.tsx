@@ -61,7 +61,7 @@ export function MobileDeviceManagement() {
       ),
     },
     { header: 'App Version', cell: (device) => device.appVersion, code: true },
-    { header: 'Last Seen', cell: (device) => <span className="text-muted">{device.lastSeen}</span> },
+    { header: 'Last Seen', cell: (device) => <span className="text-muted">{t(device.lastSeen)}</span> },
     { header: 'Status', cell: (device) => <Badge background={STATUS_STYLES[device.status].bg} color={STATUS_STYLES[device.status].fg}>{t(device.status)}</Badge> },
   ]
 
@@ -89,7 +89,7 @@ export function MobileDeviceManagement() {
           />
           <MobileCardRow label={t('User')} value={device.user} />
           <MobileCardRow label={t('Battery')} value={`${device.battery}%`} />
-          <MobileCardRow label={t('Last Seen')} value={device.lastSeen} />
+          <MobileCardRow label={t('Last Seen')} value={t(device.lastSeen)} />
         </>
       )}
     />

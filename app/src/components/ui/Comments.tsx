@@ -54,7 +54,7 @@ export function Comments({ items, title, onAdd, className }: CommentsProps) {
                     {t(c.role)}
                   </span>
                 ) : null}
-                <span className="ms-auto text-xs text-muted">{c.time}</span>
+                <span className="ms-auto text-xs text-muted">{t(c.time)}</span>
               </div>
               <p className="mt-1.5 text-sm text-body">{c.text}</p>
             </div>

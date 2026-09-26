@@ -136,7 +136,7 @@ export function DiagnosticReport() {
                   </span>
                 </div>
                 <span className="block truncate font-mono text-[10px] text-muted" dir="ltr">
-                  {stage.at || '—'}
+                  {stage.at ? t(stage.at) : '—'}
                 </span>
               </li>
             ))}
@@ -319,7 +319,7 @@ export function DiagnosticReport() {
                         {rtl ? copy.ar || copy.to : copy.to}
                       </p>
                       <p className="truncate font-mono text-[10.5px] text-muted" dir="ltr">
-                        {copy.at}
+                        {t(copy.at)}
                       </p>
                     </div>
                     <Badge

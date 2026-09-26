@@ -50,7 +50,7 @@ export function Appointments() {
   }
 
   const columns: Column<Appointment>[] = [
-    { header: 'Time', cell: (a) => <span className="font-mono text-[13px]" dir="ltr">{a.time}</span> },
+    { header: 'Time', cell: (a) => <span className="font-mono text-[13px]" dir="ltr">{t(a.time)}</span> },
     { header: 'Customer', cell: (a) => a.cust },
     { header: 'Vehicle', cell: (a) => a.veh },
     { header: 'Plate', cell: (a) => a.plate, code: true },
@@ -94,11 +94,11 @@ export function Appointments() {
           loading={isLoading}
           mobileCard={(a) => (
             <>
-              <MobileCardHeader title={a.time} code trailing={statusBadge(a.status)} />
+              <MobileCardHeader title={t(a.time)} code trailing={statusBadge(a.status)} />
               <MobileCardRow>{a.cust}</MobileCardRow>
               <MobileCardRow>{a.veh} · <span className="font-mono" dir="ltr">{a.plate}</span></MobileCardRow>
               <MobileCardRow label={t('Service')}>{t(a.svc)}</MobileCardRow>
-              <MobileCardRow label={t('Bay')}>{a.bay} · {a.tech}</MobileCardRow>
+              <MobileCardRow label={t('Bay')}>{t(a.bay)} · {a.tech}</MobileCardRow>
             </>
           )}
           empty={<EmptyState icon="CalendarX" title={t('No appointments in this view')} description={t('Try another status filter, or add a booking.')} />}
@@ -153,14 +153,14 @@ export function Appointments() {
         loading={isLoading}
         mobileCard={(a) => (
           <>
-            <MobileCardHeader title={a.time} code trailing={statusBadge(a.status)} />
+            <MobileCardHeader title={t(a.time)} code trailing={statusBadge(a.status)} />
             <MobileCardRow>{a.cust}</MobileCardRow>
             <MobileCardRow>
               {a.veh} · <span className="font-mono" dir="ltr">{a.plate}</span>
             </MobileCardRow>
             <MobileCardRow label={t('Service')}>{t(a.svc)}</MobileCardRow>
             <MobileCardRow label={t('Bay')}>
-              {a.bay} · {a.tech}
+              {t(a.bay)} · {a.tech}
             </MobileCardRow>
           </>
         )}

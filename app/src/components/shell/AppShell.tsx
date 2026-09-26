@@ -174,7 +174,7 @@ export function PageHeader({
           <h1 className="bg-salis-gradient-r bg-clip-text font-display text-5xl font-black leading-[1.1] text-transparent">
             {t(title)}
           </h1>
-          {subtitle ? <p className="font-light text-muted">{subtitle}</p> : null}
+          {subtitle ? <p className="font-light text-muted">{typeof subtitle === 'string' ? t(subtitle) : subtitle}</p> : null}
         </div>
       </div>
       {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}

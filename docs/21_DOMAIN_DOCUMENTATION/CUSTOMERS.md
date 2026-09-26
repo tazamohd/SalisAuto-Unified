@@ -94,9 +94,9 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Customers | `/customers` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-CustomerDetail | `/customer-detail` | app | yes | yes | yes | yes | verified | yes |
+| D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
+| D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain

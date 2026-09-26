@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24 · 8 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-24 · 9 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,6 +22,7 @@
 | GET | `/api/v1/ai/conversations/:id` | ai:v | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/conversations/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/ai/conversations/export` | ai:x | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/reports/usage-summary` | ai:v | token | — | — | 1 | `server/src/routes/ai-reports.ts` |
 
 ## Query contract for generated collection routes
 

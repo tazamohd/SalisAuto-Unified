@@ -22,11 +22,14 @@ import { registerCrmRoutes } from './routes/crm'
 import { registerEstimateRoutes } from './routes/estimates'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
 import { registerObdRoutes } from './routes/obd'
+import { registerAiReportRoutes } from './routes/ai-reports'
 import { registerCrmReportRoutes } from './routes/crm-reports'
 import { registerHrReportRoutes } from './routes/hr-reports'
 import { registerFinanceReportRoutes } from './routes/finance-reports'
 import { registerOrganizationRoutes } from './routes/organization'
 import { registerSecurityRoutes } from './routes/security'
+import { registerSubscriptionRoutes } from './routes/subscription'
+import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
@@ -390,8 +393,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
+      registerAiReportRoutes(api, { db: deps.db })
+      registerSupportReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
+      registerSubscriptionRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerWorkshopRoutes(api, { db: deps.db })
       registerInspectionRoutes(api, { db: deps.db, mediaStore })

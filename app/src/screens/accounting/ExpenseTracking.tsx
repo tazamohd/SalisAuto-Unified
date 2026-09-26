@@ -88,7 +88,7 @@ export function ExpenseTracking() {
 
   const columns: Column<ExpenseRow>[] = [
     { header: 'ID', cell: (e) => e.code, code: true },
-    { header: 'Date', cell: (e) => <span dir="ltr" className="text-muted">{e.date}</span> },
+    { header: 'Date', cell: (e) => <span dir="ltr" className="text-muted">{t(e.date)}</span> },
     { header: 'Category', cell: (e) => t(e.category) },
     { header: 'Vendor', cell: (e) => e.vendor || '—' },
     { header: 'Amount', cell: (e) => <Money sar={e.amountSar} className="font-semibold" />, className: 'text-end' },

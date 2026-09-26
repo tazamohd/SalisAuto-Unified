@@ -92,20 +92,20 @@ PRINCE2 asks for a risk register, an issue register, a quality register and a le
 | F-039 | RESOLVED | The departments collection has no write routes at all — Add Department 404s for every role | server/src/registry.ts's departments define() block carries no `writable: true` (unlike collections such as branches or suppliers that do), and server/src/routes/collections.ts:182 only registers crea |
 | F-040 | RESOLVED | AuditLog (D-AuditLog) rendered its hardcoded fixture rows even when isLive — one of BLK-004's 280 mock-only capabilities | app/src/screens/admin/AuditLog.tsx's `isLive` branch existed only to swap an empty-state gap notice for the real screen; once past that check, the component filtered the same module-level `FIXTURE_ENT |
 
-_7 further findings in `project-control/FINDINGS.json`._
+_9 further findings in `project-control/FINDINGS.json`._
 
 ## Quality register (PRINCE2 view)
 
 | Quality criterion | Method | Result |
 | --- | --- | --- |
-| Every capability renders | Registry build + e2e | 436 of 436 |
-| Content asserted, not just routed | e2e content assertions | 436 of 436 |
+| Every capability renders | Registry build + e2e | 435 of 435 |
+| Content asserted, not just routed | e2e content assertions | 435 of 435 |
 | Golden paths pass | Playwright | 23 of 23 |
 | Permission matrix enforced server-side | `server/tests/authz-matrix.test.ts` | suite present |
 | Frontend and server matrices identical | `server/tests/rbac-parity.test.ts` | suite present |
 | Tenant isolation | `server/tests/isolation.test.ts` + RLS | suite present |
 | Segregation of duties enforced | `server/tests/authz-sod.test.ts` | suite present |
 | Accessibility contrast ratchet | `app/e2e/a11y.spec.ts` + `BASELINE.json` | ratcheted |
-| Arabic and RTL | Registry verification | 120 verified, 0 hazards |
+| Arabic and RTL | Registry verification | 407 verified, 0 hazards |
 
 **Present is not passing.** The rows that say "suite present" mean the suite exists and was catalogued by reading it. Whether it passes is a dated statement made only after a run — see the test catalogue.

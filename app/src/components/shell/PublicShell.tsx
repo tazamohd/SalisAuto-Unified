@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useIsMobile } from '@/lib/useMediaQuery'
+import { useMediaQuery } from '@/lib/useMediaQuery'
 import { cn } from '@/lib/cn'
 import { Footer } from '@/screens/public/sections/Footer'
 
@@ -16,7 +16,7 @@ import { Footer } from '@/screens/public/sections/Footer'
  *  - a language toggle (Arabic is mandatory on the public site and the design
  *    files expose language only as an editor prop), and
  *  - a mobile pattern — the designs ship no `PublicPortal.*.Mobile.dc.html`,
- *    so below the app's 860px breakpoint the centred nav becomes a hamburger
+ *    so below 1120px (see COMPACT_HEADER_QUERY) the centred nav becomes a hamburger
  *    disclosure panel. That pattern is this shell's own, not the handoff's.
  *
  *  `Marketplace` (Tier A) was retired in favour of two Tier B pages, `Parts &
@@ -36,6 +36,8 @@ const NAV_LINKS = [
   { label: 'Contact', to: '/public-portal/contact' },
 ] as const
 
+const COMPACT_HEADER_QUERY = '(max-width: 1120px)'
+
 function navLinkClass({ isActive }: { isActive: boolean }): string {
   return cn(
     'text-[13px] font-medium no-underline transition-colors hover:text-salis-blue hover:no-underline',
@@ -45,7 +47,11 @@ function navLinkClass({ isActive }: { isActive: boolean }): string {
 
 export function PublicShell({ children }: { children: ReactNode }) {
   const { t, theme, toggleTheme, language, toggleLanguage } = usePreferences()
-  const isMobile = useIsMobile()
+  // Not the app-wide 860px line: this bar's full row — logo, seven links,
+  // theme, language, Request a Demo, Sign In — measures ~1106px, so between
+  // 861px and there (iPad landscape, small laptops) it overflowed and wrapped
+  // the wordmark. Below this the hamburger layout takes over.
+  const isMobile = useMediaQuery(COMPACT_HEADER_QUERY)
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -67,10 +73,10 @@ export function PublicShell({ children }: { children: ReactNode }) {
       {/* The bar sticks to the top of a page that now paints under the status
           bar, so it pads itself clear of the inset and grows by the same amount
           rather than losing 16px of its 64px row. */}
-      <header className="sticky top-0 z-10 flex h-[calc(4rem+var(--safe-top))] items-center gap-4 border-b border-border bg-sidebar pt-safe-top ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))] md:ps-[calc(2.5rem+var(--safe-start))] md:pe-[calc(2.5rem+var(--safe-end))]">
+      <header className="sticky top-0 z-10 flex h-[calc(4rem+var(--safe-top))] items-center gap-2 border-b border-border bg-sidebar pt-safe-top md:gap-4 ps-[calc(1rem+var(--safe-start))] pe-[calc(1rem+var(--safe-end))] md:ps-[calc(2.5rem+var(--safe-start))] md:pe-[calc(2.5rem+var(--safe-end))]">
         <Link
           to="/public-portal/landing"
-          className="flex items-center gap-2 no-underline hover:no-underline"
+          className="flex flex-shrink-0 items-center gap-2 no-underline hover:no-underline"
           aria-label={t('SALIS AUTO home')}
         >
           <img
@@ -78,9 +84,12 @@ export function PublicShell({ children }: { children: ReactNode }) {
             alt=""
             width={500}
             height={500}
-            className="h-10 w-10 object-contain"
+            className="h-9 w-9 flex-shrink-0 object-contain md:h-10 md:w-10"
           />
-          <span dir="ltr" className="font-display text-base font-extrabold text-heading">
+          {/* Below the 360px floor (docs/MOBILE_RESPONSIVE.md §3) the Arabic
+              row no longer fits even without the theme toggle; the logo and
+              the link's aria-label still name it. */}
+          <span dir="ltr" className="hidden whitespace-nowrap font-display text-base font-extrabold text-heading min-[360px]:inline">
             SALIS AUTO
           </span>
         </Link>
@@ -96,19 +105,24 @@ export function PublicShell({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
           </nav>
-        ) : (
-          <span className="flex-1" />
-        )}
+        ) : null}
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={t('Toggle theme')}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
-          >
-            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
-          </button>
+        {/* Every control keeps its one line. On a phone the full row — logo,
+            wordmark, theme, language, sign in, menu — needed ~412px in Arabic,
+            so a 393px iPhone either wrapped "Sign In" or scrolled sideways.
+            The theme toggle moves into the menu panel there; the language
+            button keeps only its globe. */}
+        <div className="ms-auto flex flex-shrink-0 items-center gap-1 md:gap-2">
+          {!isMobile ? (
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={t('Toggle theme')}
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            >
+              <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={toggleLanguage}
@@ -116,7 +130,9 @@ export function PublicShell({ children }: { children: ReactNode }) {
             className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border-none bg-transparent px-2 font-action text-[13px] font-medium text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name="Globe" size={16} />
-            <span lang={language === 'ar' ? 'ar' : 'en'}>
+            {/* The icon plus aria-label already identify the control, so
+                below `sm` the label is the one thing safe to drop. */}
+            <span lang={language === 'ar' ? 'en' : 'ar'} className="hidden sm:inline">
               {language === 'ar' ? 'English' : 'عربي'}
             </span>
           </button>
@@ -130,7 +146,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
           ) : null}
           <Link
             to="/login"
-            className="inline-flex h-9 items-center rounded-lg bg-salis-gradient px-4 font-action text-[13px] font-semibold text-white no-underline hover:no-underline"
+            className="inline-flex h-9 items-center whitespace-nowrap rounded-lg bg-salis-gradient px-3 font-action text-[13px] font-semibold text-white no-underline hover:no-underline md:px-4"
           >
             {t('Sign In')}
           </Link>
@@ -169,6 +185,14 @@ export function PublicShell({ children }: { children: ReactNode }) {
               {t(link.label)}
             </NavLink>
           ))}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex cursor-pointer items-center gap-2 rounded-lg border-none bg-transparent px-2 py-3 text-start font-ui text-[15px] font-medium text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+          >
+            <Icon name={theme === 'dark' ? 'Sun' : 'Moon'} size={16} />
+            {t('Toggle theme')}
+          </button>
           <Link
             to="/public-portal/request-demo"
             className="mt-2 inline-flex h-11 items-center justify-center rounded-lg bg-salis-gradient px-4 font-action text-[15px] font-semibold text-white no-underline hover:no-underline"

@@ -51,7 +51,7 @@ function AggregateNote() {
     <p className="flex items-start gap-1.5 text-[11px] text-muted">
       <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
       {t('Server aggregate:')}{' '}
-      <span dir="ltr" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
+      <span dir="ltr" translate="no" className="font-mono text-body">{AGGREGATE_GAP.sales}</span>
     </p>
   )
 }
@@ -171,7 +171,7 @@ export function CustomerAppPayments() {
               <MobileCardRow label={t('Balance')}>
                 <BalanceLine invoice={inv} />
               </MobileCardRow>
-              <MobileCardRow label={t('Due')} value={derived(inv.due)} />
+              <MobileCardRow label={t('Due')} value={t(derived(inv.due))} />
             </MobileCard>
           ))
         )}
@@ -220,7 +220,7 @@ export function CustomerAppPayments() {
                       {inv.id}
                     </td>
                     <td className="border-t border-border py-3 text-body">{derived(inv.svc)}</td>
-                    <td className="border-t border-border py-3 text-body">{derived(inv.due)}</td>
+                    <td className="border-t border-border py-3 text-body">{t(derived(inv.due))}</td>
                     <td className="border-t border-border py-3 text-end">
                       <Money sar={fromHalalas(invoiceMoney(inv).totalHalalas)} className="font-semibold text-heading" />
                     </td>

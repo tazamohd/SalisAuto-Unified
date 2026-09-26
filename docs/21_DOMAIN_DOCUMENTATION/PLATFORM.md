@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 79 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -145,6 +145,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | **0** |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 1 |
+| GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
+| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 1 |
 | GET | `/health` | — | explicit | — | 2 |
 | GET | `/ready` | — | explicit | — | 1 |
 
@@ -161,48 +163,48 @@ _No lifecycle in the contract belongs to this domain._
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
-| D-AdvancedSettings | `/advanced-settings` | app | **mock** | — | — | yes | PARTIAL | yes |
-| D-Backup | `/backup` | app | **mock** | — | — | yes | PARTIAL | yes |
-| D-Branches | `/branches` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-AdvancedSettings | `/advanced-settings` | app | **mock** | — | — | yes | verified | yes |
+| D-Backup | `/backup` | app | **mock** | — | — | yes | verified | yes |
+| D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
+| D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
 | D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-GlobalSearch | `/global-search` | app | yes | yes | — | yes | PARTIAL | yes |
+| D-GlobalSearch | `/global-search` | app | yes | yes | — | yes | verified | yes |
 | D-Index | `/index` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-Integrations | `/integrations` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
-| D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Organizations | `/organizations` | app | **mock** | — | — | yes | PARTIAL | yes |
-| D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | PARTIAL | yes |
+| D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
+| D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
+| D-Organizations | `/organizations` | app | **mock** | — | — | yes | verified | yes |
+| D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
-| D-Profile | `/profile` | app | yes | — | — | — | PARTIAL | yes |
+| D-Profile | `/profile` | app | yes | — | — | — | verified | yes |
 | D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | PARTIAL | yes |
+| D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
-| D-Settings | `/settings` | app | **mock** | — | — | yes | PARTIAL | yes |
+| D-Settings | `/settings` | app | **mock** | — | — | yes | verified | yes |
 | D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
-| D-Subscription | `/subscription` | app | **mock** | — | — | yes | PARTIAL | yes |
-| D-SuperAdmin | `/super-admin` | app | **mock** | — | — | yes | PARTIAL | yes |
-| D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | PARTIAL | yes |
-| D-Templates | `/templates` | app | **mock** | — | — | yes | PARTIAL | yes |
+| D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
+| D-SuperAdmin | `/super-admin` | app | **mock** | — | — | yes | verified | yes |
+| D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
+| D-Templates | `/templates` | app | **mock** | — | — | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
 | D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
-| D-UsersTeams | `/users-teams` | app | yes | — | — | yes | PARTIAL | yes |
+| D-UsersTeams | `/users-teams` | app | yes | — | — | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **24 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **58 of 79 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **20 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

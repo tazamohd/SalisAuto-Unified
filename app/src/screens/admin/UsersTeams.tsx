@@ -200,7 +200,7 @@ export function UsersTeams() {
       ),
     },
     { header: 'Team', cell: (u) => <span className="text-[13px] text-muted">{t(u.team)}</span> },
-    { header: 'Last Login', cell: (u) => <span className="text-[13px] text-muted">{u.lastLogin}</span> },
+    { header: 'Last Login', cell: (u) => <span className="text-[13px] text-muted">{t(u.lastLogin)}</span> },
     {
       header: 'Status',
       cell: (u) => (
@@ -380,7 +380,7 @@ export function UsersTeams() {
                   }
                 />
                 <MobileCardRow label={t('Team')} value={t(u.team)} />
-                <MobileCardRow label={t('Last Login')} value={u.lastLogin} />
+                <MobileCardRow label={t('Last Login')} value={t(u.lastLogin)} />
               </>
             )}
           />

@@ -1,0 +1,9 @@
+kit/
+out/
+html/
+rev/
+extras/
+manifest.json
+__pycache__/
+*.tgz
+package/

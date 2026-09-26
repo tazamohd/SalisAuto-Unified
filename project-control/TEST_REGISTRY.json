@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 252,
-    "cases": 2654,
+    "suites": 269,
+    "cases": 2728,
     "byKind": {
       "ACCESSIBILITY": 2,
-      "E2E": 306,
-      "INVENTORY_INTEGRITY": 197,
+      "E2E": 308,
+      "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
-      "SECURITY": 228,
-      "UNIT_OR_API": 1529,
+      "SECURITY": 229,
+      "UNIT_OR_API": 1598,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -1122,6 +1122,24 @@
       ]
     },
     {
+      "id": "TS-APP-E2E-RTL-LAYOUT-SPEC-TS",
+      "file": "app/e2e/rtl-layout.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "RTL layout — ${viewport.name} ${viewport.width}x${viewport.height}"
+      ],
+      "cases": [
+        "RTL layout — ${viewport.name} ${viewport.width}x${viewport.height}",
+        "${screen.path} mirrors without overflowing"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-E2E-SAFE-AREA-SPEC-TS",
       "file": "app/e2e/safe-area.spec.ts",
       "kind": "E2E",
@@ -1828,6 +1846,27 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-AI-ANALYTICS-TEST-TSX",
+      "file": "app/tests/component/ai-analytics.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AIAnalytics"
+      ],
+      "cases": [
+        "lists a real conversation from the collection",
+        "fixture build: explains the missing aggregate rather than summing the rows it holds",
+        "live build: shows the server totals, not ones computed from the visible rows",
+        "live build: shows the monthly split the server grouped, and says what the split omits",
+        "live build: names response time, satisfaction and tokens as unmeasured rather than zero"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-BADGE-TEST-TSX",
       "file": "app/tests/component/Badge.test.tsx",
       "kind": "UNIT_OR_API",
@@ -1847,6 +1886,24 @@
       "caseCount": 6,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BANK-ACCOUNT-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/bank-account-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "BankAccountManagement (fixture build)"
+      ],
+      "cases": [
+        "groups real statement lines into a directory by their real account label",
+        "counts unreconciled lines in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-BARCODE-SCANNER-TEST-TSX",
@@ -1960,6 +2017,24 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-COST-CENTERS-TEST-TSX",
+      "file": "app/tests/component/cost-centers.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CostCenters (fixture build)"
+      ],
+      "cases": [
+        "lists the real seeded departments with their real cost centers",
+        "counts real cost centers and total headcount in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "accountant"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CRM-CALENDAR-FEEDBACK-TEST-TSX",
@@ -2466,6 +2541,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-INVENTORY-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/inventory-management.test.tsx",
+      "kind": "INVENTORY_INTEGRITY",
+      "surface": "app",
+      "describes": [
+        "InventoryManagement (fixture build)"
+      ],
+      "cases": [
+        "lists the real seeded parts at or below their reorder point",
+        "counts real parts and low-stock alerts in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-MODAL-TEST-TSX",
       "file": "app/tests/component/Modal.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2491,6 +2584,24 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/multi-location-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "MultiLocationDashboard (fixture build)"
+      ],
+      "cases": [
+        "lists a real branch with its real city",
+        "counts real branches and names the real main branch in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-NOTIFICATION-CENTER-TEST-TSX",
@@ -2650,6 +2761,24 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-PURCHASE-AGENT-QUOTATIONS-TEST-TSX",
+      "file": "app/tests/component/purchase-agent-quotations.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PurchaseAgentQuotations (fixture build)"
+      ],
+      "cases": [
+        "lists a real quotation linked to its real request",
+        "filters by search term"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "procurement"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-RETAINED-EARNINGS-TEST-TSX",
       "file": "app/tests/component/retained-earnings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2724,6 +2853,51 @@
       "caseCount": 13,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUBSCRIPTION-TEST-TSX",
+      "file": "app/tests/component/subscription.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Subscription"
+      ],
+      "cases": [
+        "fixture: shows the honest gap rather than an invented plan or billing figure",
+        "live: shows the real current plan and request history, not fabricated ones",
+        "live: filing a request calls the real create endpoint, not a fake success",
+        "live: a manager may view but not file a request, per the settings module grant",
+        "live: a failed read is an error state, never a substituted plan"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SUPPORT-CHAT-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/support-chat-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SupportChatDashboard"
+      ],
+      "cases": [
+        "lists a real ticket from the collection",
+        "fixture build: explains the missing aggregate rather than counting the rows it holds",
+        "live build: shows the server backlog, not one counted from the visible rows",
+        "live build: shows the split the server grouped, for the values the rows actually hold",
+        "live build: names first response, resolution time and satisfaction as unmeasured",
+        "renders a thread as a count of recorded entries, never as a transcript",
+        "shows an unheld ticket as unassigned rather than as a blank cell"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "callcenter"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-TABS-TEST-TSX",
@@ -2855,6 +3029,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TECHNICIAN-PORTAL-GUIDES-TEST-TSX",
+      "file": "app/tests/component/technician-portal-guides.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TechnicianPortalGuides"
+      ],
+      "cases": [
+        "renders the seeded procedures",
+        "filters by search term",
+        "opens a procedure in a modal with its torque spec"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [
+        "/technician-kb"
+      ],
+      "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TOOLTIP-TEST-TSX",
       "file": "app/tests/component/Tooltip.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2895,6 +3090,24 @@
       "touchesPaths": [],
       "touchesRoles": [
         "hr",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-INSPECTIONS-TEST-TSX",
+      "file": "app/tests/component/vehicle-inspections.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VehicleInspections (fixture build)"
+      ],
+      "cases": [
+        "lists a real finding against the real vehicle its job belongs to",
+        "counts failed and unsafe findings in the KPIs"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": [
         "technician"
       ]
     },
@@ -3844,6 +4057,46 @@
         "never renders an empty label, warm or cold"
       ],
       "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-I18N-SUPPLEMENT-TEST-TS",
+      "file": "app/tests/i18n-supplement.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "the Arabic supplement"
+      ],
+      "cases": [
+        "has entries",
+        "every entry still has an English source somewhere in src",
+        "never duplicates an override, which would win and hide it",
+        "uses Western digits, per the numerals rule",
+        "has no empty translation"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-I18N-T-FALLBACKS-TEST-TSX",
+      "file": "app/tests/i18n-t-fallbacks.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Arabic t() on a string with no dictionary entry"
+      ],
+      "cases": [
+        "translates a dictionary key",
+        "re-renders a pre-formatted English date instead of showing it as-is",
+        "keeps the number of a quantity and translates its unit",
+        "returns record data unchanged, and reports it to an installed audit",
+        "does not report a hit, a date or a quantity as a miss",
+        "does not mistake an Object prototype name for a dictionary entry",
+        "passes a non-string through instead of throwing"
+      ],
+      "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": []
     },
@@ -5429,6 +5682,28 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-UNIT-FORMAT-TEST-TS",
+      "file": "app/tests/unit/format.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "dateLocale",
+        "localizeLabel"
+      ],
+      "cases": [
+        "pins Arabic to the Gregorian calendar and Western digits",
+        "formats an Arabic date with an Arabic month and Western digits",
+        "returns an unparseable value as given rather than \"Invalid Date\"",
+        "formats a time with the Arabic meridiem",
+        "leaves English untouched",
+        "localizes a time",
+        "localizes each part of a \" · \" line and leaves record data alone"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
       "file": "app/tests/unit/generated-tables.test.ts",
       "kind": "UNIT_OR_API",
@@ -5575,6 +5850,7 @@
         "gates every mapped screen on its module and lets no role past the module check",
         "confines a self-scoped role to its portal, whatever the matrix grants it",
         "gates Productivity on hr, and keeps it shut to the roles without that grant",
+        "gates Support Chat Dashboard on callcenter, and on nothing wider",
         "leaves the ungated screens open to all 14 roles, and none of them is module-mapped",
         "opens an unmapped screen rather than closing it",
         "denies the operational screens to the roles the matrix excludes",
@@ -5627,7 +5903,7 @@
         "preserves group ordering from the source nav",
         "never duplicates a nav item within a role"
       ],
-      "caseCount": 61,
+      "caseCount": 62,
       "touchesPaths": [
         "/super-admin",
         "/roles-permissions",
@@ -5641,6 +5917,7 @@
         "customer",
         "technician",
         "hr",
+        "callcenter",
         "accountant",
         "advisor",
         "test",
@@ -5648,8 +5925,7 @@
         "supplier",
         "procurement",
         "qc",
-        "frontdesk",
-        "callcenter"
+        "frontdesk"
       ]
     },
     {
@@ -5873,6 +6149,32 @@
       "touchesPaths": [],
       "touchesRoles": [
         "manager"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-USAGE-SUMMARY-TEST-TS",
+      "file": "server/tests/ai-usage-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "AI usage summary"
+      ],
+      "cases": [
+        "counts the conversations the tenant holds, and splits dated from undated",
+        "groups only the dated conversations by month, and loses none of them",
+        "rolls the agent roster up by status without dropping an agent or a task",
+        "reports what it cannot measure as untracked rather than as zero",
+        "is gated on the ai module a role already holds, and refuses one that does not",
+        "never counts another tenant\\'s conversations"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/ai/reports/usage-summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician"
       ]
     },
     {
@@ -7715,6 +8017,62 @@
       ],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS",
+      "file": "server/tests/subscription.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /subscription",
+        "POST /subscription/requests"
+      ],
+      "cases": [
+        "returns the seeded organization's real plan, not a fabricated one",
+        "never returns another organization's plan or requests",
+        "401s with no token",
+        "files a real request with fromPlan read from the organization, not trusted from the client",
+        "a manager may view the subscription but not file a request",
+        "rejects an empty target plan rather than filing a request with nothing to review",
+        "a technician may not view or file a subscription request"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/subscription",
+        "/subscription/requests"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SUPPORT-QUEUE-SUMMARY-TEST-TS",
+      "file": "server/tests/support-queue-summary.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "support queue summary"
+      ],
+      "cases": [
+        "counts a new ticket into the total and into its own status and priority",
+        "counts an unheld ticket as unassigned, and a held one as not",
+        "counts thread entries without reading them, and only for tickets that have any",
+        "reports what it cannot measure as untracked rather than as zero",
+        "is gated on the callcenter module, and refuses a role without it",
+        "never counts, or lists, another tenant\\'s tickets",
+        "serves a ticket\\'s thread as a count, never as its contents"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/support/reports/queue-summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "callcenter",
+        "technician"
       ]
     },
     {

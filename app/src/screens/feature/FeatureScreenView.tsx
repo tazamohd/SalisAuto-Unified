@@ -74,7 +74,7 @@ function FeatureSectionView({ section }: { section: FeatureSection }) {
         <MobileCard key={row[0]}>
           <MobileCardHeader title={row[0]} />
           {row.slice(1).map((cell, cellIndex) => (
-            <MobileCardRow key={cellIndex} label={t(section.columns![cellIndex + 1])}>
+            <MobileCardRow key={cellIndex} label={section.columns![cellIndex + 1]}>
               {cell}
             </MobileCardRow>
           ))}
@@ -108,7 +108,7 @@ function FeatureSectionView({ section }: { section: FeatureSection }) {
                     (cellIndex === 0 ? 'font-medium text-heading' : 'text-body')
                   }
                 >
-                  {cell}
+                  {t(cell)}
                 </td>
               ))}
             </tr>

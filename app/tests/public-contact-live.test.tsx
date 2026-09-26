@@ -22,6 +22,9 @@ vi.mock('@/data/repository', async (importOriginal) => ({
 const { PublicContact } = await import('@/screens/public/Contact')
 
 function renderContact() {
+  // English: initialLanguage() defaults an unseeded session to Arabic; this
+  // suite asserts English copy and error text explicitly.
+  window.localStorage.setItem('salis-lang', 'en')
   return render(
     <PreferencesProvider>
       <MemoryRouter initialEntries={['/public-portal/contact']}>

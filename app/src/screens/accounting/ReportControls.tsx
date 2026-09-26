@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button'
+import { EndpointRef } from '@/components/ui/EndpointRef'
 import { EmptyState } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
@@ -116,9 +117,7 @@ export function AggregateGapNotice({ endpoint }: { endpoint: string }) {
           {t(
             'Each figure below is a value the API computed for one record. A cross-record total for the selected range needs a server aggregate that does not exist yet:',
           )}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">
-            {endpoint}
-          </span>
+          <EndpointRef value={endpoint} className="text-[11px]" />
           {'. '}
           {t('The rows here are exact and exportable; sum them in your ledger, not the browser.')}
         </p>
@@ -144,7 +143,7 @@ export function ServerTotalsNote({ endpoint }: { endpoint: string }) {
           {t(
             'Each total below is summed by the server over your whole organization for the selected range, not from the page of rows shown here:',
           )}{' '}
-          <span dir="ltr" className="font-mono text-[11px] text-body">
+          <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">
             {endpoint}
           </span>
         </p>
@@ -178,9 +177,7 @@ export function ReportGap({
       <p className="flex items-start justify-center gap-1.5 text-[11px] text-muted">
         <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         {t('Server aggregate:')}{' '}
-        <span dir="ltr" className="font-mono text-body">
-          {collection}
-        </span>
+        <EndpointRef value={collection} />
       </p>
     </Section>
   )
@@ -189,9 +186,10 @@ export function ReportGap({
 /** A labelled money figure — the server's, displayed, never computed here.
  *  Takes integer halalas, the wire unit every finance-report hook returns. */
 export function Figure({ label, halalas, accent }: { label: string; halalas: number; accent?: boolean }) {
+  const { t } = usePreferences()
   return (
     <div className="rounded-lg border border-line bg-surface px-4 py-3">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{label}</div>
+      <div className="text-[11px] uppercase tracking-wide text-muted">{t(label)}</div>
       <div dir="ltr" className={`mt-1 font-mono text-lg font-semibold ${accent ? 'text-salis-orange' : 'text-body'}`}>
         {formatSar(halalas / 100)}
       </div>

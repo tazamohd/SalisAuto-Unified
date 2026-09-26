@@ -56,6 +56,7 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   // ─── AI platform and knowledge base ──────────────────────────────────────
   aiAgents: '/ai/agents',
   conversations: '/ai/conversations',
+  supportTickets: '/support-tickets',
   kbProcedures: '/kb/procedures',
 
   // ─── HR & Payroll ────────────────────────────────────────────────────────

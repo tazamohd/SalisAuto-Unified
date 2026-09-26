@@ -172,7 +172,7 @@ export function InvoiceDetail() {
         <MetaCard label={t('Customer')} value={invoice.cust} sub={t('Bill to')} />
         <MetaCard
           label={t('Due date')}
-          value={invoice.due}
+          value={t(invoice.due)}
           sub={money.balanceHalalas > 0 ? t('Outstanding') : t('Settled')}
         />
         <MetaCard
@@ -300,7 +300,7 @@ export function InvoiceDetail() {
                       {rtl && payment.ar_method ? payment.ar_method : payment.method}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] text-muted" dir="ltr">
-                      {payment.ref || '—'} · {payment.date}
+                      {payment.ref || '—'} · {t(payment.date)}
                     </p>
                   </div>
                   <Money

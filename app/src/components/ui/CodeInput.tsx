@@ -1,4 +1,5 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { usePreferences } from '@/providers/PreferencesProvider'
 
 /** Six-box verification code entry, shared by OTP and 2FA.
  *
@@ -21,6 +22,7 @@ export function CodeInput({
   length?: number
   autoFocus?: boolean
 }) {
+  const { t } = usePreferences()
   const refs = useRef<(HTMLInputElement | null)[]>([])
 
   const setChar = (index: number, char: string) => {
@@ -68,7 +70,7 @@ export function CodeInput({
           inputMode="numeric"
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
           autoFocus={autoFocus && index === 0}
-          aria-label={`Digit ${index + 1}`}
+          aria-label={`${t('Digit')} ${index + 1}`}
           maxLength={1}
           className="h-[52px] w-11 rounded border border-border bg-inset text-center text-xl font-bold text-heading outline-none transition-all duration-200 focus:border-salis-blue focus:bg-card focus:shadow-[0_0_0_3px_rgba(10,94,215,.15)]"
         />

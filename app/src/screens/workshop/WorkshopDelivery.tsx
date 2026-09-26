@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DATE_TIME, formatDate } from '@/lib/format'
 import { useNavigate } from 'react-router-dom'
 import { BackLink } from '@/components/ui/BackLink'
 import { Icon } from '@/components/ui/Icon'
@@ -54,7 +55,7 @@ type Signoff = RowOf<'deliverySignoffs'>
  *  captured signature is refused outright: a hand-off record with no
  *  signature on it isn't one. */
 export function WorkshopDelivery() {
-  const { t } = usePreferences()
+  const { t, language } = usePreferences()
   const isMobile = useIsMobile()
   const toast = useToast()
   const navigate = useNavigate()
@@ -211,9 +212,7 @@ export function WorkshopDelivery() {
                 <div className="flex min-w-0 flex-col gap-0.5">
                   <span className="truncate text-[13px] font-semibold text-heading">{signoff.signedByName}</span>
                   <span className="text-[11px] text-muted" dir="ltr">
-                    {new Intl.DateTimeFormat('en-US', {
-                      month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
-                    }).format(new Date(signoff.agreedAt))}
+                    {formatDate(signoff.agreedAt, language, DATE_TIME)}
                   </span>
                 </div>
               </div>

@@ -32,6 +32,7 @@ export function FeatureHeader({
   subtitle?: string
   actions?: ReactNode
 }) {
+  const { t } = usePreferences()
   const isMobile = useIsMobile()
 
   return (
@@ -53,10 +54,10 @@ export function FeatureHeader({
               isMobile ? 'text-xl' : 'text-[34px] leading-[1.15]'
             )}
           >
-            {title}
+            {t(title)}
           </h1>
           {subtitle ? (
-            <p className={cn('text-muted', isMobile ? 'text-xs' : 'mt-0.5 text-sm')}>{subtitle}</p>
+            <p className={cn('text-muted', isMobile ? 'text-xs' : 'mt-0.5 text-sm')}>{t(subtitle)}</p>
           ) : null}
         </div>
       </div>
@@ -171,12 +172,13 @@ export function Section({
   children: ReactNode
   className?: string
 }) {
+  const { t } = usePreferences()
   return (
     <Card className={cn('flex flex-col gap-4 rounded-lg p-5', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-display text-base font-bold text-heading">{title}</h2>
-          {subtitle ? <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p> : null}
+          <h2 className="font-display text-base font-bold text-heading">{t(title)}</h2>
+          {subtitle ? <p className="mt-0.5 text-[13px] text-muted">{t(subtitle)}</p> : null}
         </div>
         {toolbar}
       </div>

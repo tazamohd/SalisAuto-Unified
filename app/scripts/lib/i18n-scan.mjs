@@ -67,12 +67,40 @@ export function scanFile(text) {
       dynamic++
       continue
     }
-    // The literal must be the whole argument: next non-space char is `)`.
+    // The literal must be the whole argument: next non-space char is `)`, or a
+    // single trailing comma and then `)`. The comma matters — prettier breaks a
+    // long call across lines and leaves one behind, so `t(\n  'long string',\n)`
+    // is the normal shape for exactly the strings most worth checking: the gap
+    // notices that tell a reader why a screen is empty. Reading that as dynamic
+    // hid them from this gate, which then reported full coverage over the
+    // strings it could see and said nothing about the ones it could not.
     let m = k + 1
     while (m < text.length && /\s/.test(text[m])) m++
+    if (text[m] === ',') {
+      m++
+      while (m < text.length && /\s/.test(text[m])) m++
+    }
     if (interpolated || text[m] !== ')') dynamic++
     else literals.push(value)
     i = k
   }
   return { literals, dynamic }
+}
+
+// ── Scan one source file for literal text props ──────────────────────────────
+// `<Field label="Hire date">`, `<DataTable caption="Users list">`: the shared
+// components translate these props themselves, so the literal is a dictionary
+// key exactly as a `t('…')` argument is — but it is not a `t()` call, and much
+// of it sits in modals and forms that no route crawl ever opens. On a
+// lowercase HTML element the literal is never translated at all.
+// `(?:[^<>]|=>)` steps over an arrow function in an earlier attribute
+// (`onClick={() => …}`), whose `>` would otherwise end the tag.
+const TEXT_PROP = /<([A-Za-z][\w.]*)\b(?:[^<>]|=>)*?\s(label|title|subtitle|caption|hint|placeholder|description|aria-label|alt|confirmLabel|emptyText|heading)="([^"]*)"/g
+export function scanTextProps(text) {
+  const found = []
+  for (const m of text.matchAll(TEXT_PROP)) {
+    if (!/[A-Za-z]{2}/.test(m[3])) continue
+    found.push({ tag: m[1], prop: m[2], value: m[3], html: /^[a-z]/.test(m[1]) })
+  }
+  return found
 }

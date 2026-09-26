@@ -456,6 +456,26 @@ export interface BankStatementRow extends EntityMeta {
  *  declared here, like `BranchRow`. Read-only through the collection; the writes
  *  are the OBD command routes, which touch the external bridge. `mock` is true
  *  when the reading came from the mock bridge rather than a live scan. */
+/** One support ticket and the thread recorded on it.
+ *
+ *  No design fixture: the table pre-dates any screen that reads it, so the
+ *  shape is declared here like `BranchRow`. Read-only through the collection —
+ *  a ticket is opened by a support flow that does not exist yet, and `thread`
+ *  is `jsonb` of unverified shape, so nothing writes into it generically.
+ *
+ *  `messages` is the thread's length, not its content. Its entries are
+ *  `unknown[]`: nothing validates an author, a body or a timestamp, so the
+ *  count of recorded entries is the one honest thing the server serves from it.
+ *  `assignee` is a user id and `''` when nobody holds the ticket. */
+export interface SupportTicketRow extends EntityMeta {
+  subject: string
+  body: string
+  priority: string
+  status: string
+  assignee: string
+  messages: number
+}
+
 export interface ObdReadingRow extends EntityMeta {
   deviceId: string
   deviceCode: string
@@ -923,6 +943,7 @@ export interface Repository {
   aiAgents: Collection<WithMeta<(typeof T.AI_AGENTS)[number]>>
   conversations: Collection<WithMeta<(typeof T.CONVERSATIONS)[number]>>
   obdDevices: Collection<WithMeta<(typeof T.OBD_DEVICES)[number]>>
+  supportTickets: Collection<SupportTicketRow>
   obdReadings: Collection<ObdReadingRow>
   dtcCodes: Collection<WithMeta<(typeof T.DTC_CODES)[number]>>
   oemTools: Collection<WithMeta<(typeof T.OEM_TOOLS)[number]>>
@@ -997,6 +1018,7 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   partsNetworkOrders: 'parts-network/orders',
   aiAgents: 'ai/agents',
   conversations: 'ai/conversations',
+  supportTickets: 'support-tickets',
   obdDevices: 'diagnostics/devices',
   obdReadings: 'diagnostics/readings',
   dtcCodes: 'kb/dtc',
@@ -1432,6 +1454,9 @@ export const mockRepository: Repository = {
   /* No design fixture — the device↔dtc readings link is new (F-029). An empty
    * read-only collection is the honest mock; the live API serves recorded
    * readings, and the commands that write them refuse without a bridge. */
+  /* Empty rather than invented: the design data has no support tickets, and a
+   * fabricated one would be the fixture-as-real defect this seam refuses. */
+  supportTickets: fixture<SupportTicketRow>([]),
   obdReadings: fixture<ObdReadingRow>([]),
   dtcCodes: fixture(T.DTC_CODES),
   oemTools: fixture(T.OEM_TOOLS),
@@ -2235,6 +2260,116 @@ export interface HrReportsApi {
   timesheetSummary(): Promise<TimesheetSummary>
 }
 
+/* ------------------------------------------------------- AI usage reports */
+
+/** One month of recorded AI conversations. `month` is `YYYY-MM` from the
+ *  database, not a formatted label: the client owns presentation. */
+export interface AiUsageMonth {
+  month: string
+  conversations: number
+  messages: number
+}
+
+/** The configured agents of one status, with the tasks they carry. */
+export interface AiAgentStatus {
+  status: string
+  agents: number
+  tasks: number
+}
+
+/** `GET /ai/reports/usage-summary` — AI usage from what is recorded (§A10).
+ *
+ *  Reports the two figures the data supports (conversations and the messages
+ *  they hold, by month, plus the agent roster by status) and names the three it
+ *  does not. `responseTimeTracked` and `satisfactionTracked` are false because
+ *  no column anywhere measures either; `tokensAggregated` is false because
+ *  `conversations.tokens_label` is a display string (`2.4k`), so a total would
+ *  invent precision the column never had. A screen reads these flags and says
+ *  so, rather than rendering a zero that reads as "none". */
+export interface AiUsageSummary {
+  conversations: {
+    total: number
+    messages: number
+    dated: number
+    undated: number
+    firstDate: string | null
+    lastDate: string | null
+  }
+  byMonth: readonly AiUsageMonth[]
+  agents: {
+    total: number
+    tasks: number
+    byStatus: readonly AiAgentStatus[]
+  }
+  responseTimeTracked: boolean
+  satisfactionTracked: boolean
+  tokensAggregated: boolean
+}
+
+export interface AiReportsApi {
+  usageSummary(): Promise<AiUsageSummary>
+}
+
+/* --------------------------------------------------- support queue reports */
+
+/** The tickets of one status, or of one priority. Both are read from the rows
+ *  rather than assumed: the columns are `varchar` with a default, not enums. */
+export interface SupportTicketGroup {
+  tickets: number
+}
+
+export interface SupportStatusCount extends SupportTicketGroup {
+  status: string
+}
+
+export interface SupportPriorityCount extends SupportTicketGroup {
+  priority: string
+}
+
+/** `GET /support/reports/queue-summary` — the support queue counted over every
+ *  ticket (§A10).
+ *
+ *  `withThread` and `messages` answer different questions: how many tickets have
+ *  had anything said on them, and how much has been said across the queue. The
+ *  three `*Tracked` flags are false because first-response time, resolution time
+ *  and satisfaction are recorded nowhere — a ticket carries only `createdAt` and
+ *  `updatedAt`, nothing rates one, and `thread`'s entries are unvalidated, so no
+ *  reply can be dated. A screen reads the flags and says so rather than showing
+ *  a zero that reads as a measurement. */
+export interface SupportQueueSummary {
+  tickets: number
+  unassigned: number
+  withThread: number
+  messages: number
+  byStatus: readonly SupportStatusCount[]
+  byPriority: readonly SupportPriorityCount[]
+  firstResponseTracked: boolean
+  resolutionTimeTracked: boolean
+  satisfactionTracked: boolean
+}
+
+export interface SupportReportsApi {
+  queueSummary(): Promise<SupportQueueSummary>
+}
+
+export function createSupportReports(baseUrl: string): SupportReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async queueSummary() {
+      return request<SupportQueueSummary>(`${root}/support/reports/queue-summary`)
+    },
+  }
+}
+
+export function createAiReports(baseUrl: string): AiReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async usageSummary() {
+      return request<AiUsageSummary>(`${root}/ai/reports/usage-summary`)
+    },
+  }
+}
+
 export function createHrReports(baseUrl: string): HrReportsApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
@@ -2571,6 +2706,19 @@ export const workshopReports: WorkshopReportsApi | null = API_URL
  *  column as unavailable rather than summing the page of invoices it holds. */
 export const hrReports: HrReportsApi | null = API_URL ? createHrReports(API_URL) : null
 
+/** The AI usage aggregates (BLK-013), live only. Null on the fixtures and with
+ *  no mock: a fabricated usage figure presented as a platform metric is exactly
+ *  what `AIAnalytics` used to render, and the screen says it has no source
+ *  rather than substituting one. */
+export const aiReports: AiReportsApi | null = API_URL ? createAiReports(API_URL) : null
+
+/** The support-queue aggregate (BLK-013), live only. Null on the fixtures and
+ *  with no mock: a fabricated backlog is exactly what the dashboard used to
+ *  render, and the screen explains the missing aggregate instead. */
+export const supportReports: SupportReportsApi | null = API_URL
+  ? createSupportReports(API_URL)
+  : null
+
 /** The OBD device commands and integration status (F-029), live only. Null on
  *  the fixtures: a device command touches an external bridge, and even live it
  *  refuses with a 503 until a bridge is deployed (§40) — the mock never fakes a
@@ -2714,6 +2862,68 @@ export function createDashboardWidgetsApi(baseUrl: string): DashboardWidgetsApi 
 }
 
 export const dashboardWidgetsApi: DashboardWidgetsApi | null = API_URL ? createDashboardWidgetsApi(API_URL) : null
+
+/* -------------------------------------------------------------- subscription */
+
+/** The organization's current plan and its own subscription-change request
+ *  history (BLK-013), live only. `Subscription.tsx` used to show a fabricated
+ *  plan name, a fabricated billing amount and fabricated usage stats
+ *  disclosed as "simulated demo data" but rendered either way (BLK-004), then
+ *  — once nothing in this repository backed any of it — was converted to an
+ *  honest gap state naming `subscription_requests` as its missing source.
+ *
+ *  There is no plan catalogue anywhere in the schema this reads from: no
+ *  price list, no per-plan seat or storage limit, no billing-amount column.
+ *  `plan` is the one real fact — `organizations.plan` — and `requests` is
+ *  this org's own upgrade/downgrade filings against it, each with the
+ *  `direction` the requester themselves characterized it as (there is no
+ *  plan ranking to derive that from). No billing figure is invented to fill
+ *  the gap the old fixture left. */
+export interface SubscriptionRequestRow {
+  id: string
+  fromPlan: string
+  toPlan: string
+  direction: 'upgrade' | 'downgrade'
+  reason: string | null
+  status: 'pending' | 'approved' | 'rejected'
+  reviewedAt: string | null
+  effectiveAt: string | null
+  createdAt: string
+}
+
+export interface SubscriptionOverview {
+  plan: string
+  requests: SubscriptionRequestRow[]
+}
+
+export interface SubscriptionApi {
+  overview(): Promise<SubscriptionOverview>
+  requestChange(input: {
+    toPlan: string
+    direction: 'upgrade' | 'downgrade'
+    reason?: string
+  }): Promise<SubscriptionRequestRow>
+}
+
+export function createSubscriptionApi(baseUrl: string): SubscriptionApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<SubscriptionOverview>(`${root}/subscription`)
+    },
+    async requestChange(input) {
+      return request<SubscriptionRequestRow>(`${root}/subscription/requests`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+/** Null on the fixtures, and deliberately with no mock: an invented plan name
+ *  or billing figure with nothing behind it is exactly what this screen used
+ *  to show. */
+export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscriptionApi(API_URL) : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */

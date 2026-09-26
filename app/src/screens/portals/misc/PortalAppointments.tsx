@@ -68,7 +68,7 @@ export function PortalAppointments() {
     { label: t('Avg Duration'), value: UNKNOWN, icon: 'Timer', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
   ]
 
-  const when = (a: Appointment) => (a.scheduledDate ? `${a.scheduledDate} ${a.time}` : a.time)
+  const when = (a: Appointment) => (a.scheduledDate ? `${a.scheduledDate} ${t(a.time)}` : a.time)
 
   const columns: Column<Appointment>[] = [
     { header: t('Ref'), cell: (a) => derived(a.ref), code: true },
@@ -94,7 +94,7 @@ export function PortalAppointments() {
       <p className="flex items-start gap-1.5 text-[11px] text-muted">
         <Icon name="Info" size={12} className="mt-0.5 flex-shrink-0 text-salis-blue" />
         {t('Server aggregate:')}{' '}
-        <span dir="ltr" className="font-mono text-body">GET /appointments/summary</span>
+        <span dir="ltr" translate="no" className="font-mono text-body">GET /appointments/summary</span>
       </p>
 
       {isError ? (

@@ -136,6 +136,15 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  so the collection serves an empty set until an org customizes a
    *  widget. */
   dashboardWidgets: [],
+  /** No design fixture, and — unlike every other entry above — no writer of any
+   *  kind yet. `support_tickets` is a real tenant table under the same FORCE'd
+   *  RLS policy as the rest, and BLK-013 gave it its first reader; nothing in
+   *  this system opens a ticket, so the collection serves an empty set in every
+   *  environment until a support flow exists. That is a gap in the product, not
+   *  a property of this collection, and it is recorded here rather than papered
+   *  over with a seeded row that no code path could have produced. Exercised
+   *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
+  supportTickets: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -219,6 +228,13 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * row is born from the bespoke upsert route, never the seed.
        * Exercised end to end in tests/dashboard-widgets.test.ts. */
       if (def.key === 'dashboardWidgets') continue
+      /* supportTickets starts empty for a weaker reason than the five above,
+       * and the difference is worth stating: they are empty because a bespoke
+       * route is the only thing that fills them, whereas nothing fills this one
+       * at all yet. A ticket's `_id` and `_version` are exercised against real
+       * inserted rows in tests/support-queue-summary.test.ts; when a support
+       * flow lands, this skip should go. */
+      if (def.key === 'supportTickets') continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

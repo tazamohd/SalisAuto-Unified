@@ -61,7 +61,7 @@ function FieldGap() {
       <span>
         {t('Not recorded in this dataset')}: {t('Subject')}, {t('Sent')}, {t('Date')}.{' '}
         {t('Endpoint')}:{' '}
-        <span dir="ltr" className="font-mono text-body">
+        <span dir="ltr" translate="no" className="font-mono text-body">
           GET /crm/campaigns/:id/messages
         </span>
       </span>

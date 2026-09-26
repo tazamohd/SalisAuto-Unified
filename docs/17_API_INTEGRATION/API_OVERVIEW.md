@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-09-24
 
-537 endpoints under `/api/v1`, plus the two unauthenticated probes.
+545 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**361 of them are generated.** `server/src/registry.ts` describes each of the 67 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 67 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**364 of them are generated.** `server/src/registry.ts` describes each of the 68 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 68 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**176 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**181 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -51,11 +51,12 @@ Everything reachable without a token, in full. This list is short on purpose and
 | --- | --- | --- | --- | --- |
 | accounting | 38 | 28 | 10 | 38 |
 | admin | 2 | 0 | 2 | 2 |
-| ai | 8 | 6 | 2 | 8 |
+| ai | 9 | 6 | 3 | 9 |
 | appointments | 9 | 8 | 1 | 9 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 1 | 0 | 1 | 1 |
 | auth | 28 | 0 | 28 | 0 |
+| callcenter | 5 | 3 | 2 | 5 |
 | crm | 52 | 43 | 9 | 52 |
 | customers | 20 | 16 | 4 | 20 |
 | dashboard | 18 | 14 | 4 | 18 |
@@ -70,6 +71,6 @@ Everything reachable without a token, in full. This list is short on purpose and
 | payments | 11 | 6 | 5 | 11 |
 | platform | 5 | 0 | 5 | 0 |
 | procurement | 28 | 14 | 14 | 28 |
-| settings | 8 | 6 | 2 | 8 |
+| settings | 10 | 6 | 4 | 10 |
 | technicians | 4 | 3 | 1 | 4 |
 | vehicles | 9 | 8 | 1 | 9 |

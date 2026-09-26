@@ -162,7 +162,7 @@ export function TechnicianKB() {
                   <p className="text-[13px] font-bold leading-snug text-heading">
                     {rtl ? p.ar || p.title : p.title}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-muted">{p.make}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-muted">{t(p.make)}</p>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -212,7 +212,7 @@ export function TechnicianKB() {
                   TSB
                 </Badge>
               ) : null}
-              <span className="text-[12px] text-muted">{open.make}</span>
+              <span className="text-[12px] text-muted">{t(open.make)}</span>
             </div>
             <div className="rounded-lg border-s-2 border-salis-blue bg-salis-blue/[.05] p-3">
               <p className="font-action text-[10px] font-bold uppercase tracking-wide text-salis-blue">

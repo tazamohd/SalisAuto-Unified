@@ -188,26 +188,36 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         {t('Skip to main content')}
       </a>
       <header className="sticky top-0 z-20 border-b border-border bg-sidebar pt-safe-top">
-        <div className="mx-auto flex w-full max-w-[960px] items-center gap-2.5 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-[960px] items-center gap-1 px-4 py-3 sm:gap-2.5">
           <NavLink
             to={config.base || '/'}
             end
-            className="flex items-center gap-2.5 no-underline hover:no-underline"
+            className="flex min-w-0 items-center gap-2.5 no-underline hover:no-underline"
           >
             <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[10px] bg-salis-gradient text-white">
               <Icon name={config.icon} size={16} />
             </span>
-            <span className="flex flex-col">
-              <span className="font-display text-sm font-bold leading-tight text-heading">
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate font-display text-sm font-bold leading-tight text-heading">
                 SALIS AUTO
               </span>
-              <span className="text-[11px] leading-tight text-muted">{t(config.title)}</span>
+              <span className="truncate text-[11px] leading-tight text-muted">
+                {t(config.title)}
+              </span>
             </span>
           </NavLink>
 
-          {/* Inline nav on wide viewports; the bottom bar covers small ones. */}
+          {/* Inline nav on the desktop design's side of the 860px line; the
+              bottom bar covers everything below it. This used to switch at
+              Tailwind's `md` (768px), which put the full desktop header — nav,
+              long demo badge and user block — onto an iPad in portrait, where
+              it needed about 990px and overflowed every tablet width the sweep
+              checks. See `desktop:` in tailwind.config.js. */}
           {tabbed ? (
-            <nav aria-label={t(config.title)} className="ms-4 hidden items-center gap-1 md:flex">
+            <nav
+              aria-label={t(config.title)}
+              className="ms-4 hidden min-w-0 items-center gap-1 desktop:flex"
+            >
               {nav.map((item) => (
                 <NavLink
                   key={item.to}
@@ -231,15 +241,24 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
 
           <span className="flex-1" />
 
-          <DemoBadge />
+          {/* Compact, as in the customer app's equally narrow header: the
+              full label is 256px wide and this row cannot spare it. The badge
+              still reads DEMO, and its `title` carries the whole sentence. */}
+          <DemoBadge compact />
 
           <button
             type="button"
             onClick={toggleLanguage}
-            className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent px-2 font-action text-xs font-medium text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
+            aria-label={t('Switch language')}
+            className="flex h-8 flex-shrink-0 cursor-pointer items-center gap-1.5 rounded-md border-none bg-transparent px-2 font-action text-xs font-medium text-muted transition-colors hover:bg-salis-blue/[.08] hover:text-salis-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-salis-blue"
           >
             <Icon name="Globe" size={14} />
-            <span>{rtl ? 'English' : 'عربي'}</span>
+            {/* On a phone the label cost the brand its name — "SALIS A…" on a
+                393px iPhone — so below `sm` the globe alone carries the
+                control, named by its aria-label, as the public header does. */}
+            <span lang={rtl ? 'en' : 'ar'} className="hidden sm:inline">
+              {rtl ? 'English' : 'عربي'}
+            </span>
           </button>
 
           <button
@@ -253,9 +272,9 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
 
           <span className="hidden h-6 w-px bg-border sm:block" aria-hidden />
 
-          <span className="hidden items-center gap-2 sm:flex">
+          <span className="hidden min-w-0 items-center gap-2 sm:flex">
             <Avatar name={userName} aria-hidden />
-            <span className="hidden min-w-0 flex-col md:flex">
+            <span className="hidden min-w-0 flex-col desktop:flex">
               <span className="max-w-[160px] truncate text-[13px] font-semibold leading-tight text-heading">
                 {userName}
               </span>
@@ -283,7 +302,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         id="main-content"
         className={cn(
           'mx-auto w-full max-w-[960px] flex-1 p-4 md:p-6',
-          tabbed && 'pb-[calc(6rem+var(--safe-bottom))] md:pb-6'
+          tabbed && 'pb-[calc(6rem+var(--safe-bottom))] desktop:pb-6'
         )}
       >
         {children}
@@ -296,7 +315,7 @@ function PortalFrame({ config, children }: { config: PortalConfig; children: Rea
         <nav
           aria-label={t(config.title)}
           data-hide-on-keyboard
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end md:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-border bg-sidebar pb-safe-bottom ps-safe-start pe-safe-end desktop:hidden"
         >
           {nav.map((item) => (
             <NavLink

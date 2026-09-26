@@ -98,9 +98,10 @@ export function FinancialSettings() {
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const { t } = usePreferences()
   return (
     <div className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
-      <span className="text-sm text-muted">{label}</span>
+      <span className="text-sm text-muted">{t(label)}</span>
       <span dir="ltr" className="font-mono text-sm font-medium text-heading">
         {value}
       </span>

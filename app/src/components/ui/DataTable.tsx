@@ -170,7 +170,7 @@ export function DataTable<TRow>({
                         column.className
                       )}
                     >
-                      {column.cell(row)}
+                      {translateCell(column.cell(row), column.code ? undefined : t)}
                     </td>
                   ))}
                 </tr>
@@ -209,4 +209,13 @@ export function TableFooter({ summary, children }: { summary: ReactNode; childre
       {children ? <div className="flex gap-1.5">{children}</div> : null}
     </div>
   )
+}
+
+/** A cell that is a bare string is usually a value a reader should see in
+ *  their language — a status ("unpaid"), a category, a date ("Jul 15, 2026"),
+ *  a quantity ("85 tons") — so it goes through `t()`, which knows all four.
+ *  Record data (a name, a plate) simply has no entry and passes through. A
+ *  `code` column is an identifier and is never looked up. */
+function translateCell(cell: ReactNode, t?: (source: string) => string): ReactNode {
+  return t && typeof cell === 'string' ? t(cell) : cell
 }

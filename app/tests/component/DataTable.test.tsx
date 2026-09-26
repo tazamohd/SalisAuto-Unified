@@ -6,7 +6,7 @@ import { DataTable, TableFooter, type Column } from '@/components/ui/DataTable'
 import { EmptyState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { setViewportWidth } from '@/test-setup'
-import { renderWithProviders } from '../helpers/render'
+import { arabic, renderWithProviders } from '../helpers/render'
 
 interface Job {
   id: string
@@ -59,7 +59,7 @@ describe('DataTable — desktop', () => {
     expect(cell).toHaveAttribute('dir', 'ltr')
     expect(cell.className).toContain('font-mono')
     // A non-code column inherits the page direction instead.
-    expect(screen.getByText('Ahmed Al-Rashid').closest('td')).not.toHaveAttribute('dir')
+    expect(screen.getByText(arabic('Ahmed Al-Rashid')).closest('td')).not.toHaveAttribute('dir')
   })
 
   it('shows a real empty state instead of a headed table with no body', () => {
