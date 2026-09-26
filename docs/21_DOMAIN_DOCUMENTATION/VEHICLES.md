@@ -57,8 +57,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 8 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 8 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 9 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 9 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |

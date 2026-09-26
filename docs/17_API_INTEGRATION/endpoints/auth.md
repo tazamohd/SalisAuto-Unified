@@ -22,12 +22,12 @@
 | POST | `/api/v1/auth/forgot-password` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/invite/:token` | — | token | — | — | — | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/invite/:token/accept` | — | token | — | — | — | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/login` | — | token | — | — | 20 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/login` | — | token | — | — | 21 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | PATCH | `/api/v1/auth/me` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/providers` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/refresh` | — | token | — | — | 7 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/refresh` | — | token | — | — | 8 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/register` | — | token | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
@@ -37,7 +37,7 @@
 | POST | `/api/v1/auth/social/:provider` | — | token | — | — | — | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sso/callback` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sso/start` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/switch-role` | — | token | — | — | 3 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/switch-role` | — | token | — | — | 4 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/register` | — | public | — | — | 6 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/public/customers/resend-otp` | — | public | — | — | 1 | `server/src/auth/routes.ts` |
