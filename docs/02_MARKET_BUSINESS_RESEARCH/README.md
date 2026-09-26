@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # Market and business research
@@ -14,16 +15,20 @@ Market, segments, personas and competitors — with claims marked by evidence le
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
 
-## Related material not yet migrated
+## Pre-existing material destined for this section
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/marketing/market-analysis.md` | Market analysis |
-| `docs/marketing/competitive-analysis.md` | Competitive analysis |
-| `docs/knowledge-base/library/saudi-automotive-market-guide.md` | Saudi market guide |
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/knowledge-base/library/saudi-automotive-market-guide.md`](../knowledge-base/library/saudi-automotive-market-guide.md) | SALIS AUTO -- Saudi Automotive Market Guide | `KEEP` |
+| [`docs/marketing/competitive-analysis.md`](../marketing/competitive-analysis.md) | SALIS AUTO -- Competitive Analysis | `MOVE` |
+| [`docs/marketing/market-analysis.md`](../marketing/market-analysis.md) | SALIS AUTO -- Market Analysis | `MOVE` |
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Around this section
+
+- Previous: [Executive and strategy](../01_EXECUTIVE_STRATEGY/README.md)
+- Next: [PRINCE2 governance](../03_PRINCE2_GOVERNANCE/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)
