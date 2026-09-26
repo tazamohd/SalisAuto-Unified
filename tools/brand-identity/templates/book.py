@@ -35,7 +35,7 @@ def build():
     items = [("Brand foundation", "أساس العلامة"), ("Logo", "الشعار"), ("Logo usage", "استخدام الشعار"), ("Logo system (redrawn alternates)", "نظام الشعار البديل"),
              ("Colour", "الألوان"), ("Contrast", "التباين"), ("Typography", "الخطوط"), ("Pattern & icons", "النمط والأيقونات"),
              ("Stationery", "القرطاسية"), ("Print", "المطبوعات"), ("Signage & vehicles", "اللافتات والمركبات"), ("Merchandise", "الهدايا الترويجية"),
-             ("Social media", "التواصل الاجتماعي"), ("Digital & video", "الرقمي والفيديو"), ("Mockups", "النماذج"), ("Contact", "التواصل")]
+             ("Social media", "التواصل الاجتماعي"), ("Digital & video", "الرقمي والفيديو"), ("Workshop forms", "نماذج الورشة"), ("Customer & events", "العملاء والفعاليات"), ("Events", "الفعاليات"), ("App store", "متاجر التطبيقات"), ("Email newsletter", "النشرة البريدية"), ("Photography", "التصوير"), ("Motion", "الحركة"), ("Mockups", "النماذج"), ("Contact", "التواصل")]
     toc = "".join(f'<div class="row" style="justify-content:space-between;padding:3mm 0;border-bottom:.3mm solid var(--line);font-size:12pt"><span><span class="mono b" style="margin-inline-end:6mm">{i + 3:02d}</span>{a}</span><span style="font-family:var(--fa)">{b}</span></div>' for i, (a, b) in enumerate(items))
     pg("contents", '<div class="fill" style="background:#fff"></div>' + head("Contents", "المحتويات", "Index") + f'<div class="abs" style="left:20mm;right:20mm;top:50mm;columns:2;column-gap:20mm">{toc}</div>')
     attrs = [("Saudi-native", "ZATCA, SAR and Arabic are the assumptions the product is built from."), ("Operational", "Every screen is judged on whether it survives the workshop floor."),
@@ -72,8 +72,16 @@ def build():
                              ("signage", "Signage & vehicles", "اللافتات والمركبات", "03_signage/_contact-sheet.png"), ("merch", "Merchandise", "الهدايا الترويجية", "04_merch/_contact-sheet.png"),
                              ("social", "Social media", "التواصل الاجتماعي", "07_post-templates/_contact-sheet.png"), ("digital", "Digital & video", "الرقمي والفيديو", "06_covers/_contact-sheet.png")):
         pg(key, '<div class="fill" style="background:#fff"></div>' + head(en, ar, "Applications") + picture(rel))
+    for key, en, ar, rel in (("workshop-forms", "Workshop forms", "نماذج الورشة", "14_workshop-forms/_contact-sheet.png"),
+                             ("customer-events", "Customer & events", "العملاء والفعاليات", "15_customer-extras/_contact-sheet.png"),
+                             ("events", "Events", "الفعاليات", "16_events/_contact-sheet.png"),
+                             ("app-store", "App store", "متاجر التطبيقات", "17_app-store/_contact-sheet.png"),
+                             ("email", "Email newsletter", "النشرة البريدية", "18_email-newsletter/_contact-sheet.png")):
+        pg(key, '<div class="fill" style="background:#fff"></div>' + head(en, ar, "Applications") + picture(rel))
+    for key, rel in (("photography", "19_guides/photography-guide_A3_300dpi.png"), ("motion", "19_guides/motion-guide_A3_300dpi.png")):
+        pg(key, '<div class="fill" style="background:#fff"></div>' + picture(rel, "left:16mm;right:16mm;top:14mm;bottom:18mm"))
     for m in ("business-cards_en", "stationery-flatlay", "invoice-letterhead", "shopfront", "rollups", "apparel-mug", "phone-stories", "laptop-website", "service-van", "wayfinding-badge", "social-feed", "business-cards_ar"):
-        pg(f"mockup_{m}", f'<div class="fill" style="background:#0B1F3B"></div><img src="{O}/12_mockups/mockup_{m}@2x.png" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover">', True)
+        pg(f"mockup_{m}", f'<div class="fill" style="background:#0B1F3B"></div><img src="{O}/12_mockups/mockup_{m}@2x.png" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain">', True)
     pg("contact", f'<div class="fill navy"></div>{pattern("navy", "150mm", .4)}<div class="fill col" style="justify-content:center;align-items:center;gap:10mm;color:#fff">'
        f'{logo("en", "reversed", "width:120mm")}<div class="mono" style="font-size:14pt;color:#9DB4D6">{CO["web"]} · {CO["mail"]} · {CO["phone"]}</div>'
        f'<div style="font-size:11pt;color:#9DB4D6">{CO["city_en"]} · <span style="font-family:var(--fa)">{CO["city_ar"]}</span></div></div>', True)
