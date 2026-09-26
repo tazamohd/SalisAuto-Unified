@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 336,
-    "cases": 3574,
+    "suites": 341,
+    "cases": 3618,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2328,
+      "UNIT_OR_API": 2372,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -1814,6 +1814,8 @@
         "live: an organization with no VAT number reads as not recorded, with the consequence",
         "live: a failed read is an error state, never a substituted number",
         "live: output VAT is the server’s figure, and no net VAT is shown",
+        "live: input VAT recorded on supplier bills is shown, with the server’s net payable",
+        "live: recorded input VAT still shows when no invoice has been issued yet",
         "fixture: discloses the VAT-return gap instead of a period total",
         "no fabricated registration number or invented tax total survives",
         "follows the accounting module, the same gate the endpoints enforce",
@@ -1828,7 +1830,7 @@
         "states the statutory rate as law, not as a configured setting",
         "fixture: reads no registration number rather than inventing one"
       ],
-      "caseCount": 19,
+      "caseCount": 21,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant",
@@ -1879,6 +1881,7 @@
       "describes": [
         "AccountsPayable — demo build",
         "AccountsPayable — live build",
+        "AccountsPayable — the paid-on date is bounded by the bill date and today",
         "agingBucket (screen) agrees with the contract apAgingBucket"
       ],
       "cases": [
@@ -1888,12 +1891,31 @@
         "shows an approval_required refusal in the server's own words",
         "disables Post above the reported ceiling, with the ceiling in its reason",
         "records a payment with an idempotency key, defaulting to the balance",
+        "sets min/max on the date input, refuses before and after with a message, allows both ends",
+        "paidOnProblem (screen) agrees with the contract checkBillPaidOn",
         "on every boundary"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
+      "file": "app/tests/component/advanced-settings-branch-pin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AdvancedSettings branch picker"
+      ],
+      "cases": [
+        "offers a superadmin only its own org’s branches, asking the server for exactly those"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "superadmin"
       ]
     },
     {
@@ -1913,9 +1935,10 @@
         "shows the VAT rate read-only, as deployment configuration",
         "manager: locked to their branch, no org-only sections, can revert the override",
         "manager: saving hours writes the branch override, never the org row",
+        "translates the reset dialog, description included, in Arabic",
         "renders in Arabic"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touchesPaths": [],
       "touchesRoles": [
         "owner",
@@ -3057,6 +3080,34 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
+      "file": "app/tests/component/server-search-registries.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DEF-008: the Vehicles status filter narrows every row, not the page",
+        "DEF-008: the vehicle-owner picker searches every customer on the server",
+        "DEF-008: the invoice-customer picker searches every customer on the server"
+      ],
+      "cases": [
+        "sends the search to the server as q and shows the match from past page 1",
+        "shows the real total and pages to row 30",
+        "sends filter[status] and lists the one match, which is past page 1",
+        "finds a customer older than the newest 200 and saves them as the owner",
+        "suggests a customer older than the newest 200 and bills their record, not just their name",
+        "still bills a walk-in by name when no customer record matches"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/vehicles",
+        "/invoice-create"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
       "file": "app/tests/component/settings.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3443,9 +3494,10 @@
       "cases": [
         "demo: disables the form and says why, inventing no contact details",
         "live: shows the real technician and saves only the changed whitelisted key",
+        "attendance: a failed read says so and retries, instead of claiming no entries",
         "live: an unlinked account cannot edit"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": [
         "technician"
@@ -8688,6 +8740,27 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-JOURNAL-SOURCE-UNIQUE-TEST-TS",
+      "file": "server/tests/journal-source-unique.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "journal_entries: one posting per (org, source, source_id)",
+        "drizzle/0048 verifies existing data before building the index"
+      ],
+      "cases": [
+        "is a unique partial index with the alreadyPosted predicate",
+        "refuses a second entry for the same business event",
+        "refuses a duplicate posting through postJournalEntry, which has no replay check of its own",
+        "leaves manual entries (no source), soft-deleted entries and other tenants alone",
+        "raises and names the event when a duplicate posting already exists",
+        "passes on the seeded ledger"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
       "file": "server/tests/ledger-invariants.test.ts",
       "kind": "UNIT_OR_API",
@@ -9458,6 +9531,54 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+      "file": "server/tests/platform-audit.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "superadmin writes are audited under the target org",
+        "customer portal grant is pinned to the caller’s org",
+        "a superadmin can pin a branch list to its own org",
+        "superadmin reads through tenant endpoints are audited",
+        "the target org can see the platform operator’s acts on its data",
+        "entity lookup"
+      ],
+      "cases": [
+        "files a PATCH to another tenant’s record in that tenant’s log, not the home org’s",
+        "resolves the target org by lookup when the payload is a summary rather than a row",
+        "still files a tenant actor’s write under its own org",
+        "refuses to pair another tenant’s branch with the home org on staff creation",
+        "refuses another tenant’s customer for a platform principal",
+        "narrows GET /branches to one org with filter[orgId]",
+        "records a detail read in the owning org’s log only",
+        "splits a cross-tenant list into one read per org, each carrying only its own ids",
+        "attributes a custom sub-resource read by its record’s owner",
+        "files an aggregate read under the actor’s org with no other tenant’s identifiers",
+        "splits a cross-tenant export into one export row per org and adds no duplicate read",
+        "records the query parameter names, never their values",
+        "audits HEAD like GET, since it runs the same handler",
+        "files a read by a business code several tenants share with each of them, not a guess",
+        "does not audit a tenant principal’s ordinary reads",
+        "does not audit a refused or missing platform read",
+        "shows up in the neighbour owner’s GET /audit-log",
+        "finds the owner of a record by id and by business code"
+      ],
+      "caseCount": 18,
+      "touchesPaths": [
+        "/admin/departments",
+        "/admin/staff",
+        "/invoices/summary",
+        "/customers/export",
+        "/notifications/export"
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner",
+        "customer",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
       "file": "server/tests/procurement.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -9595,6 +9716,25 @@
         "/api/v1/auth/me"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTRY-SEARCH-PAGING-TEST-TS",
+      "file": "server/tests/registry-search-paging.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [],
+      "cases": [
+        "row 30 is not on the unsearched default page (the premise)",
+        "q on the ${column} finds row 30 with a one-row page envelope",
+        "a q that matches all 30 pages them: 25 on page 1, the last 5 (row 30 among them) on page 2",
+        "a q that matches nothing is an empty page, not the whole table"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS",
@@ -9990,6 +10130,8 @@
         "holds the ceiling on the CUMULATIVE paid total, writing nothing above it",
         "lets the owner settle a bill above the accountant's ceiling (payments:c + unlimited approvals)",
         "refuses a role that moves cash but cannot see the books (frontdesk: payments:c, no accounting:v)",
+        "bounds paidOn by the bill date and today (Riyadh), both inclusive; a refusal writes nothing",
+        "refuses any payment on a bill dated after today: no paid-on date can satisfy both bounds",
         "lists a bill\\'s payments",
         "voids a draft with a reason and posts nothing",
         "voids a posted bill with the exact mirror entry, returning every balance",
@@ -10000,9 +10142,10 @@
         "reports the caller's authority: the accountant's ceiling, the owner's unlimited",
         "refuses a malformed asOf (400)",
         "draws the bucket boundaries at 0, 30, 60 and 90 days past due",
-        "refuses a payment above the remaining balance, or of nothing"
+        "refuses a payment above the remaining balance, or of nothing",
+        "checkBillPaidOn: bill date and today inclusive, before or after refused on paidOn"
       ],
-      "caseCount": 37,
+      "caseCount": 40,
       "touchesPaths": [
         "/api/v1",
         "/procurement/suppliers",

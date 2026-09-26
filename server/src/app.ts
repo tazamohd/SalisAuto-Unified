@@ -69,6 +69,9 @@ import { bearerToken, createVerifier } from './security/principal'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── end pack U ── */
+/* ── a6-defects/DEF-010 ── */
+import { registerPlatformReadAudit } from './audit/platform-reads'
+/* ── end ── */
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
@@ -326,6 +329,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     reply.header('x-request-id', request.id)
     return payload
   })
+
+  /* ── a6-defects/DEF-010 ── */
+  /* A superadmin's reads through tenant endpoints are recorded in the audit
+   * log of each organization whose rows they returned. Here, on the root
+   * instance and before the API context is registered, so every route
+   * inherits it. */
+  registerPlatformReadAudit(app, deps.db)
+  /* ── end ── */
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {

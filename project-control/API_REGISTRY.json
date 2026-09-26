@@ -15,7 +15,7 @@
     "unauthenticated": 6,
     "withPermissionGuard": 609,
     "idempotent": 14,
-    "withTests": 211
+    "withTests": 212
   },
   "collections": [
     {
@@ -34,7 +34,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -2935,7 +2936,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -2973,7 +2975,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3227,7 +3230,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3250,7 +3254,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -4911,7 +4916,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -4950,7 +4956,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -5007,7 +5014,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -8101,7 +8109,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-EXPORT-TEST-TS"
+        "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -13815,7 +13824,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
-        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -15598,7 +15608,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ORG-SETTINGS",
@@ -22763,6 +22775,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
@@ -22814,6 +22827,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",

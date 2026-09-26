@@ -359,7 +359,7 @@ All sales roles use a **Base + Variable** model with a 60/40 split
 
 ## 11. Pricing Summary
 
-For complete pricing details, see [Pricing Guide](../pricing-guide.md).
+For complete pricing details, see [Pricing Guide](../marketing/pricing-guide.md).
 
 | Tier          | Monthly Price | Annual Price    | Target Segment        |
 |---------------|---------------|-----------------|-----------------------|
@@ -376,10 +376,10 @@ Multi-year commitments (2-year: 15% discount, 3-year: 20% discount).
 
 | Document                  | Reference                                                  |
 |---------------------------|------------------------------------------------------------|
-| Pricing Guide             | [pricing-guide.md](../pricing-guide.md)                    |
-| Demo Script               | [demo-script.md](../demo-script.md)                       |
-| Competitive Analysis      | [competitive-analysis.md](../competitive-analysis.md)      |
-| Go-to-Market Plan         | [go-to-market-plan.md](../go-to-market-plan.md)            |
+| Pricing Guide             | [pricing-guide.md](../marketing/pricing-guide.md)                    |
+| Demo Script               | [demo-script.md](../marketing/demo-script.md)                       |
+| Competitive Analysis      | [competitive-analysis.md](../marketing/competitive-analysis.md)      |
+| Go-to-Market Plan         | [go-to-market-plan.md](../project-management/planning/go-to-market-plan.md)            |
 | Marketing Management Plan | [marketing-management-plan.md](./marketing-management-plan.md) |
 | Business Plan             | [business-plan.md](./business-plan.md)                     |
 | Financial Plan            | [financial-plan.md](./financial-plan.md)                   |

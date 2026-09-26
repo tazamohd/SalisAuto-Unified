@@ -75,7 +75,7 @@ export function CustomerAppHome() {
       </div>
 
       {inService ? (
-        <AppHeroCard icon="Wrench" label={t('Active Service')} value={inService.make}>
+        <AppHeroCard icon="Wrench" label={t('Active Service')} value={t(inService.make)}>
           <p className="mt-1 text-xs opacity-90" dir="ltr">
             {inService.plate}
           </p>
@@ -127,7 +127,7 @@ export function CustomerAppHome() {
         <AppListRow
           key={vehicle.plate}
           icon="Car"
-          title={vehicle.make}
+          title={t(vehicle.make)}
           subtitle={vehicle.plate}
           onClick={() => navigate('/customer-app/garage')}
           trailing={
@@ -164,7 +164,7 @@ export function CustomerAppGarage() {
               <Icon name="Car" size={18} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-semibold text-heading">{vehicle.make}</p>
+              <p className="truncate text-[13px] font-semibold text-heading">{t(vehicle.make)}</p>
               <p className="font-mono text-[11px] text-muted" dir="ltr">
                 {vehicle.plate}
               </p>
@@ -213,7 +213,7 @@ export function CustomerAppAppointments() {
           key={`${appointment.plate}-${index}`}
           icon="Calendar"
           title={t(appointment.svc)}
-          subtitle={`${t(appointment.time)} · ${appointment.veh}`}
+          subtitle={`${t(appointment.time)} · ${t(appointment.veh)}`}
           trailing={
             <Badge
               background={
@@ -291,7 +291,7 @@ export function CustomerAppServiceTracking() {
 
   return (
     <>
-      <AppHeroCard icon="Radio" label={t('Active Service')} value={active.veh}>
+      <AppHeroCard icon="Radio" label={t('Active Service')} value={t(active.veh)}>
         <p className="mt-1 text-xs opacity-90" dir="ltr">
           {active.id}
         </p>

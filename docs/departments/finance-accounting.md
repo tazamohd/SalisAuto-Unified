@@ -318,9 +318,9 @@ As a multi-tenant SaaS platform, SALIS AUTO enforces strict financial data isola
 
 | Document                                                                              | Relevance                          |
 |---------------------------------------------------------------------------------------|------------------------------------|
-| [Financial Reporting Guide](../knowledge-base/financial-reporting-guide.md)           | Detailed reporting procedures      |
-| [ZATCA Compliance Checklist](../knowledge-base/zatca-compliance-checklist.md)         | E-invoicing implementation guide   |
-| [Invoice & Payment](../knowledge-base/invoice-payment.md)                            | Invoice lifecycle and payment flow |
+| [Financial Reporting Guide](../knowledge-base/library/financial-reporting-guide.md)           | Detailed reporting procedures      |
+| [ZATCA Compliance Checklist](../knowledge-base/library/zatca-compliance-checklist.md)         | E-invoicing implementation guide   |
+| [Invoice & Payment](../user-documentation/workflows/invoice-payment.md)                            | Invoice lifecycle and payment flow |
 | [Business Rules](../MASTER_BUSINESS_RULES.md)                                        | SOD and financial business rules   |
 | [RBAC Matrix](../MASTER_RBAC_MATRIX.md)                                              | Finance role permissions           |
 | [Architecture](../MASTER_ARCHITECTURE.md)                                            | System integration architecture    |
