@@ -7,6 +7,9 @@
  *  it, so "which prompt said that?" always has an answer.
  *
  *  Resolution: the highest org version for (key, locale), else the built-in.
+ *  Every read names the org explicitly beside RLS: a `platform`-scoped caller
+ *  passes every tenant policy and would otherwise pick up another tenant's
+ *  prompt.
  *
  *  The built-in system prompts carry the assistant's non-negotiables. An org
  *  template can change tone and emphasis, but the server re-appends
@@ -106,12 +109,18 @@ function builtinFor(key: AiTemplateKey, locale: AiLocale): Builtin {
   return found
 }
 
-export async function resolveTemplate(tx: Tx, key: AiTemplateKey, locale: AiLocale): Promise<ResolvedTemplate> {
+export async function resolveTemplate(
+  tx: Tx,
+  orgId: string,
+  key: AiTemplateKey,
+  locale: AiLocale,
+): Promise<ResolvedTemplate> {
   const [row] = await tx
     .select()
     .from(aiPromptTemplates)
     .where(
       and(
+        eq(aiPromptTemplates.orgId, orgId),
         eq(aiPromptTemplates.templateKey, key),
         eq(aiPromptTemplates.locale, locale),
         isNull(aiPromptTemplates.deletedAt),
@@ -126,11 +135,11 @@ export async function resolveTemplate(tx: Tx, key: AiTemplateKey, locale: AiLoca
 
 /** Every template the org can see: built-ins plus its own versions, with the
  *  one a new call would use flagged `active`. */
-export async function listTemplates(tx: Tx): Promise<AiTemplate[]> {
+export async function listTemplates(tx: Tx, orgId: string): Promise<AiTemplate[]> {
   const rows = await tx
     .select()
     .from(aiPromptTemplates)
-    .where(isNull(aiPromptTemplates.deletedAt))
+    .where(and(eq(aiPromptTemplates.orgId, orgId), isNull(aiPromptTemplates.deletedAt)))
     .orderBy(aiPromptTemplates.templateKey, aiPromptTemplates.locale, desc(aiPromptTemplates.templateVersion))
 
   const latestOrg = new Map<string, string>()
@@ -166,11 +175,18 @@ export async function listTemplates(tx: Tx): Promise<AiTemplate[]> {
 
 /** The next version number for a new org template. Built-in v1 counts, so an
  *  org's first override is v2 and never reads as the built-in itself. */
-export async function nextTemplateVersion(tx: Tx, key: AiTemplateKey, locale: AiLocale): Promise<number> {
+export async function nextTemplateVersion(
+  tx: Tx,
+  orgId: string,
+  key: AiTemplateKey,
+  locale: AiLocale,
+): Promise<number> {
   const [row] = await tx
     .select({ v: aiPromptTemplates.templateVersion })
     .from(aiPromptTemplates)
-    .where(and(eq(aiPromptTemplates.templateKey, key), eq(aiPromptTemplates.locale, locale)))
+    .where(
+      and(eq(aiPromptTemplates.orgId, orgId), eq(aiPromptTemplates.templateKey, key), eq(aiPromptTemplates.locale, locale)),
+    )
     .orderBy(desc(aiPromptTemplates.templateVersion))
     .limit(1)
   return Math.max(row?.v ?? 0, builtinFor(key, locale).version) + 1

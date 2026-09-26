@@ -309,6 +309,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const modelClient = deps.modelClient ?? anthropicModelClient(aiConfig.apiKey)
   const automation = new AutomationEngine(deps.db, app.log)
   app.decorate('automation', automation)
+  /* Evaluations queued after a response must finish before the pool closes,
+   * or they are lost without a run record and die on a closed connection. */
+  app.addHook('onClose', async () => {
+    await automation.drain()
+  })
 
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)

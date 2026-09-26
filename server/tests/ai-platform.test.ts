@@ -95,6 +95,12 @@ describe('default OFF and consent', () => {
     expect(settings.consentAt).toEqual(expect.any(String))
   })
 
+  it('keeps the original consent record when an org that is already on saves again', async () => {
+    const first = (await api('GET', '/ai/settings', owner)).json()
+    const again = await api('PUT', '/ai/settings', owner, { ...CONSENT, monthlyTokenBudget: 300_000 })
+    expect(again.json()).toMatchObject({ consentAt: first.consentAt, consentBy: first.consentBy, monthlyTokenBudget: 300_000 })
+  })
+
   it('lets only aiadmin change the settings', async () => {
     expect((await api('PUT', '/ai/settings', advisor, CONSENT)).statusCode).toBe(403)
     expect((await api('GET', '/ai/settings', technician)).statusCode).toBe(403)
@@ -199,6 +205,37 @@ describe('token budget', () => {
   })
 })
 
+describe('scope of the settings and the budget', () => {
+  it('never lets a platform-scoped superadmin read or change another tenant’s AI settings', async () => {
+    const neighbour = await harness.token('owner', { sub: '01JBBBBBBBBBBBBBBBBBBBOWN2', orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
+    expect((await api('PUT', '/ai/settings', neighbour, { ...CONSENT, monthlyTokenBudget: 777_777 })).statusCode).toBe(200)
+    const superadmin = await harness.token('superadmin', { sub: '01JAAAAAAAAAAAAAAAAAAASUP1' })
+    const seen = (await api('GET', '/ai/settings', superadmin)).json()
+    expect(seen.monthlyTokenBudget).not.toBe(777_777)
+    expect(seen.consentBy).not.toBe('01JBBBBBBBBBBBBBBBBBBBOWN2')
+    await api('PUT', '/ai/settings', superadmin, { enabled: false })
+    const theirs = (await api('GET', '/ai/settings', neighbour)).json()
+    expect(theirs).toMatchObject({ enabled: true, monthlyTokenBudget: 777_777, consentBy: '01JBBBBBBBBBBBBBBBBBBBOWN2' })
+    /* Put this org back on for the tests that follow. */
+    await api('PUT', '/ai/settings', owner, CONSENT)
+  })
+
+  it('counts the whole organization’s spend against the budget, whichever branch spent it', async () => {
+    const used = (await api('GET', '/ai/settings', owner)).json().tokensUsedThisMonth as number
+    await api('PUT', '/ai/settings', owner, { ...CONSENT, monthlyTokenBudget: used + 200 })
+    const otherBranch = await harness.token('advisor', { sub: '01JAAAAAAAAAAAAAAAAAAAADV2', branchId: SEED.secondBranchId })
+    const mainBranch = await harness.token('advisor', { sub: '01JAAAAAAAAAAAAAAAAAAAADV3', branchId: SEED.mainBranchId })
+    model.queue(reply('spent in branch two', { input: 150, output: 100 }))
+    const id = await thread(otherBranch)
+    expect((await api('POST', `/ai/assistant/threads/${id}/messages`, otherBranch, { content: 'x' })).statusCode).toBe(200)
+    /* A main-branch user sees the other branch's spend and is refused. */
+    expect((await api('GET', '/ai/settings', mainBranch)).json().tokensUsedThisMonth).toBe(used + 250)
+    const refused = await api('POST', '/ai/explain', mainBranch, { kind: 'inventory', result: { rows: [] } })
+    expect(refused.statusCode).toBe(429)
+    await api('PUT', '/ai/settings', owner, { ...CONSENT, monthlyTokenBudget: 10_000_000 })
+  })
+})
+
 describe('who may use it', () => {
   it('lets an advisor (ai:v) converse, and keeps each conversation private to its author', async () => {
     model.queue(reply('Hello advisor.'))
@@ -206,6 +243,18 @@ describe('who may use it', () => {
     expect((await api('POST', `/ai/assistant/threads/${id}/messages`, advisor, { content: 'hi' })).statusCode).toBe(200)
     /* The owner of the same org still cannot read another person's thread. */
     expect((await api('GET', `/ai/assistant/threads/${id}`, owner)).statusCode).toBe(404)
+  })
+
+  it('lets an advisor read the prompt templates but not author one', async () => {
+    expect((await api('GET', '/ai/templates', advisor)).statusCode).toBe(200)
+    const created = await api('POST', '/ai/templates', advisor, {
+      templateKey: 'assistant.system',
+      locale: 'en',
+      title: 'Mine',
+      body: 'Be brief.',
+    })
+    expect(created.statusCode).toBe(403)
+    expect((await api('GET', '/ai/outputs', advisor)).statusCode).toBe(403)
   })
 
   it('refuses a technician, who holds no ai grant', async () => {

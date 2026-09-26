@@ -71,6 +71,10 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       /* The audit log is append-only even for the application role. The trigger
        * enforces it too; this makes the intent visible in the grant table. */
       await db.execute(sql.raw(`revoke update, delete on audit_log from "${role}"`))
+      /* The AI output log and the automation run log are append-only for the
+       * same reason (drizzle/0029): the record of what a model said, or what an
+       * automation did, is not something the application may rewrite. */
+      await db.execute(sql.raw(`revoke update, delete on ai_outputs, automation_runs from "${role}"`))
 
       /* `otp_challenges` holds live authentication material, so the blanket
        * grant above is too wide for it. The narrowing below is derived from

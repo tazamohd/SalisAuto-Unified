@@ -208,12 +208,13 @@ export async function createAssessment(
   return presentAssessment(row as Row)
 }
 
-export async function listAssessments(tx: Tx, jobCardId?: string): Promise<DamageAssessment[]> {
+export async function listAssessments(tx: Tx, orgId: string, jobCardId?: string): Promise<DamageAssessment[]> {
   const rows = await tx
     .select()
     .from(damageAssessments)
     .where(
       and(
+        eq(damageAssessments.orgId, orgId),
         isNull(damageAssessments.deletedAt),
         jobCardId ? eq(damageAssessments.jobCardId, jobCardId) : undefined,
       ),
@@ -232,7 +233,7 @@ export async function discardAssessment(
   const [before] = await tx
     .select()
     .from(damageAssessments)
-    .where(and(eq(damageAssessments.id, id), isNull(damageAssessments.deletedAt)))
+    .where(and(eq(damageAssessments.id, id), eq(damageAssessments.orgId, principal.orgId), isNull(damageAssessments.deletedAt)))
     .limit(1)
   if (!before) throw notFound('Damage assessment')
   if (before.status === 'discarded') throw conflict('This assessment is already discarded.')
