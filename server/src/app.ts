@@ -58,6 +58,9 @@ import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── BLK-013 pack Q: platform administration ── */
 import { registerPlatformRoutes } from './routes/platform'
 /* ── end pack Q ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { registerPayablesRoutes } from './routes/payables'
+/* ── end pack S ── */
 import { bearerToken, createVerifier } from './security/principal'
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
@@ -452,6 +455,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
+      /* ── BLK-013 pack S: accounts payable & refunds ── */
+      registerPayablesRoutes(api, { db: deps.db })
+      /* ── end pack S ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })

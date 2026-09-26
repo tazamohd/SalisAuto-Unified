@@ -84,6 +84,11 @@ export type SequencePrefix =
    * code. Allocated at creation like every other generated document here. */
   | 'CALL'
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * Supplier bills, BILL-YYYY-NNNN, allocated yearly at draft creation like
+   * INV and CN. A voided draft keeps its number (a gap, never a reuse). */
+  | 'BILL'
+  /* ── end pack S ── */
 
 /** The doc_type of the invoice hash-chain head row. Not a code prefix. */
 const INVOICE_CHAIN = 'INV-CHAIN'

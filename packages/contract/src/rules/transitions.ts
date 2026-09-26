@@ -105,6 +105,9 @@ import { ORGANIZATION_STATUS_TRANSITIONS } from '../entities/organization'
 /* ── BLK-013 pack R: call center ── */
 import { CALL_LOG_STATUS_TRANSITIONS } from '../entities/call-log'
 /* ── end pack R ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { SUPPLIER_BILL_STATUS_TRANSITIONS } from '../entities/supplierBill'
+/* ── end pack S ── */
 
 export type LifecycleKey =
   | 'jobStage'
@@ -144,6 +147,9 @@ export type LifecycleKey =
   /* ── BLK-013 pack R: call center ── */
   | 'callLog'
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  | 'supplierBill'
+  /* ── end pack S ── */
 
 export interface Lifecycle {
   /** The declared table: every state a key, terminal states an empty list. */
@@ -406,6 +412,18 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: ['logged', 'follow_up_required', 'resolved'],
   },
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  supplierBill: {
+    table: SUPPLIER_BILL_STATUS_TRANSITIONS,
+    label: 'A supplier bill',
+    field: 'status',
+    /* Every move is an action with a ledger consequence — post (ceiling and
+     * segregation of duties), pay (Idempotency-Key, cumulative ceiling), void
+     * (a reason, and the mirror entry) — so nothing is set by an edit. */
+    editable: [],
+    editHint: 'Post it, record a payment against it, or void it.',
+  },
+  /* ── end pack S ── */
 }
 
 function hasState(table: Readonly<Record<string, readonly string[]>>, state: string): boolean {

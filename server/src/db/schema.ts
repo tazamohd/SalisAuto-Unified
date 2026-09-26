@@ -2225,6 +2225,10 @@ export const TENANT_TABLES = [
   'ai_agents',
   'conversations',
   'support_tickets',
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  'supplier_bills',
+  'supplier_bill_payments',
+  /* ── end pack S ── */
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
@@ -2334,3 +2338,81 @@ export const callLogs = pgTable(
 )
 
 /* ── end pack R ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+
+/** A supplier's tax invoice, recorded as a payable (`drizzle/0038`).
+ *
+ *  Draft, then posted (the ledger hears about it), then paid in one or more
+ *  payments — or voided, with a reason, while nothing has been paid. Every
+ *  move is a named action in `routes/payables.ts`; the collection is read-only
+ *  on the generic router, because a generic PATCH or DELETE would move the
+ *  status (or remove the row) without the posting that goes with it.
+ *
+ *  `accrualClearedHalalas` is the part of the net that the linked purchase
+ *  order's goods receipts had already credited to 2000 Accounts Payable: the
+ *  posting credits payables only for VAT + (net − cleared), so a PO-linked
+ *  bill never books the same goods into payables twice. The duplicate-bill
+ *  control is the expression index in the migration (`lower(supplier_bill_
+ *  number)` per supplier among live non-void bills); drizzle cannot declare an
+ *  expression column in `.on(...)` portably, so it lives in SQL only. */
+export const supplierBills = pgTable(
+  'supplier_bills',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => suppliers.id, { onDelete: 'restrict' }),
+    supplierName: varchar('supplier_name', { length: 200 }).notNull(),
+    supplierVatNumber: varchar('supplier_vat_number', { length: 20 }),
+    supplierBillNumber: varchar('supplier_bill_number', { length: 64 }).notNull(),
+    /** The supplier tax invoice's date: the input-VAT tax point. */
+    billDate: date('bill_date').notNull(),
+    dueDate: date('due_date').notNull(),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }).references(
+      () => purchaseOrders.id,
+      { onDelete: 'restrict' },
+    ),
+    purchaseOrderCode: varchar('purchase_order_code', { length: 32 }),
+    expenseAccountCode: varchar('expense_account_code', { length: 16 }).notNull().default('6000'),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    netHalalas: money('net_halalas').notNull().default(0),
+    vatHalalas: money('vat_halalas').notNull().default(0),
+    grossHalalas: money('gross_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    accrualClearedHalalas: money('accrual_cleared_halalas').notNull().default(0),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    postedBy: varchar('posted_by', { length: ULID_LENGTH }),
+    voidedAt: timestamp('voided_at', { withTimezone: true }),
+    voidedBy: varchar('voided_by', { length: ULID_LENGTH }),
+    voidReason: text('void_reason'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('supplier_bills_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('supplier_bills_org_idx').on(t.orgId, t.branchId, t.status),
+    openByDue: index('supplier_bills_open_due_idx')
+      .on(t.orgId, t.dueDate)
+      .where(sql`${t.status} in ('posted', 'partially_paid') and ${t.deletedAt} is null`),
+    byPurchaseOrder: index('supplier_bills_po_idx').on(t.orgId, t.purchaseOrderId),
+  }),
+)
+
+/** Money out against one supplier bill. Posted Dr 2000 / Cr 1000 with this
+ *  row's id as the journal source. */
+export const supplierBillPayments = pgTable(
+  'supplier_bill_payments',
+  {
+    ...tenant,
+    supplierBillId: varchar('supplier_bill_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => supplierBills.id, { onDelete: 'restrict' }),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byBill: index('supplier_bill_payments_bill_idx').on(t.orgId, t.supplierBillId) }),
+)
+/* ── end pack S ── */

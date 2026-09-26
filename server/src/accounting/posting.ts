@@ -43,6 +43,10 @@ export const ACCOUNT = {
   salariesPayable: '2200',
   payrollDeductionsPayable: '2210',
   salariesExpense: '6100',
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * Input VAT on posted supplier bills. Provisioned, like the five above. */
+  inputVat: '1400',
+  /* ── end pack S ── */
 } as const
 
 /** Which side increases an account, by its class.
@@ -257,6 +261,12 @@ export const PROVISIONED_ACCOUNTS: readonly ProvisionedAccount[] = [
   { code: '2200', name: 'Salaries Payable', type: 'Liabilities' },
   { code: '2210', name: 'Payroll Deductions Payable', type: 'Liabilities' },
   { code: '6100', name: 'Salaries & Wages', type: 'Expense' },
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * The VAT a supplier charged on a posted bill: an asset (reclaimable from
+   * the authority) until the VAT return nets it against output VAT. Not in
+   * the seed for the reasons above; created on a bill's first posting. */
+  { code: '1400', name: 'Input VAT Recoverable', type: 'Assets' },
+  /* ── end pack S ── */
 ]
 
 /** Creates whichever of `codes` are catalogue accounts and do not yet exist.

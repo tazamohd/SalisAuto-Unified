@@ -92,6 +92,9 @@ import {
   type LifecycleKey,
 } from '@salis/contract/rules'
 import { ApiError } from '../src/http/errors'
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { SUPPLIER_BILL_STATUS_TRANSITIONS, supplierBillStatus } from '@salis/contract'
+/* ── end pack S ── */
 import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 /* ── BLK-013 pack R: call center ── */
 import { CALL_LOG_STATUS_TRANSITIONS, callLogStatus } from '@salis/contract'
@@ -276,6 +279,14 @@ const CASES: readonly {
   /* ── BLK-013 pack R: call center ── */
   { key: 'callLog', table: CALL_LOG_STATUS_TRANSITIONS, states: callLogStatus.options, terminal: ['resolved'] },
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  {
+    key: 'supplierBill',
+    table: SUPPLIER_BILL_STATUS_TRANSITIONS,
+    states: supplierBillStatus.options,
+    terminal: ['paid', 'void'],
+  },
+  /* ── end pack S ── */
 ]
 
 const sorted = (xs: Iterable<string>) => [...xs].sort()
@@ -500,6 +511,9 @@ describe('checkTransition · the remaining lifecycles are wired to their writers
     /* ── BLK-013 pack R: call center ── */
     callLogs: 'callLog',
     /* ── end pack R ── */
+    /* ── BLK-013 pack S: accounts payable & refunds ── */
+    supplierBills: 'supplierBill',
+    /* ── end pack S ── */
   }
   for (const [writer, lifecycle] of Object.entries(WIRED)) {
     it(`${writer} declares the ${lifecycle} lifecycle`, () => {
