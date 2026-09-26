@@ -36,6 +36,7 @@ import { registerPortalRoutes } from './routes/portal'
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerComplianceReportRoutes } from './routes/compliance-reports'
+import { registerMobilityReportRoutes } from './routes/mobility-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
@@ -407,6 +408,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAiReportRoutes(api, { db: deps.db })
       registerSupportReportRoutes(api, { db: deps.db })
       registerComplianceReportRoutes(api, { db: deps.db })
+      registerMobilityReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerSubscriptionRoutes(api, { db: deps.db })

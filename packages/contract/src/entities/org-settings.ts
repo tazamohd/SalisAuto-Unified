@@ -169,6 +169,41 @@ export const ORG_SETTINGS = {
     decision: 'D-071',
     description: 'The most of each waste type the permit allows to be disposed of per calendar month.',
   },
+  /* BLK-013 wave 2 — pack AD (vehicle & mobility services). Governed by
+   * `settings` (owner and manager may change them); the storage and tire
+   * report endpoints echo each value to their own `vehicles:v` audience. */
+  /** What one chargeable day of vehicle storage costs, in halalas. Unset,
+   *  Vehicle Storage shows days stored and no fee. */
+  'storage.dailyFeeHalalas': {
+    schema: z.number().int().min(0).max(100_000_000),
+    module: 'settings',
+    decision: 'D-120',
+    description: 'The storage fee for one chargeable day a vehicle is held on site, in halalas.',
+  },
+  /** How many days a vehicle may be held before storage becomes chargeable.
+   *  Unset, no vehicle is counted as chargeable. */
+  'storage.freeDays': {
+    schema: z.number().int().min(0).max(3650),
+    module: 'settings',
+    decision: 'D-121',
+    description: 'Days a vehicle may be stored free of charge before the daily fee applies.',
+  },
+  /** The legal minimum tread depth, in tenths of a millimetre. Unset, Tire
+   *  Management shows each tire's recorded depth and flags none as illegal. */
+  'tires.legalMinTreadTenthsMm': {
+    schema: z.number().int().min(1).max(100),
+    module: 'settings',
+    decision: 'D-122',
+    description: 'The minimum legal tread depth, in tenths of a millimetre (1.6 mm = 16).',
+  },
+  /** The depth at which the workshop recommends replacement, in tenths of a
+   *  millimetre. Unset, no tire is flagged "replace soon". */
+  'tires.replaceSoonTreadTenthsMm': {
+    schema: z.number().int().min(1).max(100),
+    module: 'settings',
+    decision: 'D-123',
+    description: 'The tread depth at or below which a tire is flagged for replacement soon, in tenths of a millimetre.',
+  },
 } as const satisfies Record<string, OrgSettingDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */

@@ -163,7 +163,30 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   calibrationEquipment: [],
   calibrationRecords: [],
   contracts: [],
+  /** No design fixture — the vehicle & mobility registers are new (BLK-013
+   *  wave 2, pack AD) and nothing is seeded into any of them: a loaner, a loan
+   *  hand-over, a tow, a stored car, a tire and its tread readings are each a
+   *  record a person makes, and a seeded one would be an invented history. */
+  loanerVehicles: [],
+  loanerLoans: [],
+  towProviders: [],
+  towRequests: [],
+  vehicleStorage: [],
+  tireRecords: [],
+  tireTreadReadings: [],
 }
+
+/** The vehicle & mobility registers (pack AD): new, unseeded, and filled only
+ *  by people recording things. */
+const MOBILITY_REGISTERS = new Set([
+  'loanerVehicles',
+  'loanerLoans',
+  'towProviders',
+  'towRequests',
+  'vehicleStorage',
+  'tireRecords',
+  'tireTreadReadings',
+])
 
 /** The compliance registers (pack AF): new, unseeded, and filled only by
  *  people recording things. */
@@ -275,6 +298,9 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * real rows, created through the API, in
        * tests/compliance-registers.test.ts. */
       if (COMPLIANCE_REGISTERS.has(def.key)) continue
+      /* Same for the vehicle & mobility registers (pack AD): `_id` and
+       * `_version` are exercised on real rows in tests/mobility-services.test.ts. */
+      if (MOBILITY_REGISTERS.has(def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

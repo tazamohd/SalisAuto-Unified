@@ -2016,6 +2016,217 @@ export const contracts = pgTable(
   }),
 )
 
+/* ------------------------------------- vehicle & mobility services (pack AD) */
+
+/** The workshop's own courtesy cars (BLK-013 wave 2, `drizzle/0035`). Whether
+ *  one is available, reserved or on loan is derived from `loaner_loans`, never
+ *  stored, so it cannot disagree with the loans. Gated on `vehicles`. */
+export const loanerVehicles = pgTable(
+  'loaner_vehicles',
+  {
+    ...tenant,
+    /** `LNR-7K3QX9`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    plate: varchar('plate', { length: 16 }).notNull(),
+    makeModel: varchar('make_model', { length: 160 }).notNull(),
+    vin: varchar('vin', { length: 17 }),
+    color: varchar('color', { length: 40 }),
+    /** `active` · `out_of_service` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('loaner_vehicles_org_code_idx').on(t.orgId, t.code),
+    platePerOrg: uniqueIndex('loaner_vehicles_org_plate_idx').on(t.orgId, t.plate),
+    byOrg: index('loaner_vehicles_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** A loan agreement: one loaner to one customer, usually while their own car
+ *  is on a job card. `reserved → out → returned` (or `cancelled` before it
+ *  leaves). The odometer and fuel readings at each hand-over are recorded by a
+ *  person and required by the move; the hand-over times and who recorded them
+ *  are the server's. One active loan per loaner is a partial unique index in
+ *  `drizzle/0035`. Gated on `vehicles`. */
+export const loanerLoans = pgTable(
+  'loaner_loans',
+  {
+    ...tenant,
+    /** `LNL-7K3QX9`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    loanerVehicleId: varchar('loaner_vehicle_id', { length: ULID_LENGTH }).notNull(),
+    loanerPlate: varchar('loaner_plate', { length: 16 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    jobCardCode: varchar('job_card_code', { length: 32 }),
+    /** `reserved` · `out` · `returned` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('reserved'),
+    dueBackOn: date('due_back_on'),
+    outAt: timestamp('out_at', { withTimezone: true }),
+    outOdometerKm: integer('out_odometer_km'),
+    outFuelEighths: integer('out_fuel_eighths'),
+    outRecordedBy: varchar('out_recorded_by', { length: ULID_LENGTH }),
+    outRecordedByName: varchar('out_recorded_by_name', { length: 200 }),
+    returnedAt: timestamp('returned_at', { withTimezone: true }),
+    returnOdometerKm: integer('return_odometer_km'),
+    returnFuelEighths: integer('return_fuel_eighths'),
+    returnRecordedBy: varchar('return_recorded_by', { length: ULID_LENGTH }),
+    returnRecordedByName: varchar('return_recorded_by_name', { length: 200 }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('loaner_loans_org_code_idx').on(t.orgId, t.code),
+    oneActivePerLoaner: uniqueIndex('loaner_loans_org_loaner_vehicle_id_idx')
+      .on(t.orgId, t.loanerVehicleId)
+      .where(sql`status IN ('reserved','out') AND deleted_at IS NULL`),
+    byOrg: index('loaner_loans_org_idx').on(t.orgId, t.branchId, t.status, t.dueBackOn),
+    byLoaner: index('loaner_loans_loaner_idx').on(t.orgId, t.loanerVehicleId),
+  }),
+)
+
+/** The tow operators the workshop calls — a directory. No rate, no response
+ *  time: nothing records one. Gated on `appointments`. */
+export const towProviders = pgTable(
+  'tow_providers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    serviceArea: varchar('service_area', { length: 200 }),
+    active: boolean('active').notNull().default(true),
+    notes: text('notes'),
+  },
+  (t) => ({
+    namePerOrg: uniqueIndex('tow_providers_org_name_idx').on(t.orgId, t.name),
+    byOrg: index('tow_providers_org_idx').on(t.orgId, t.active),
+  }),
+)
+
+/** A tow request, shared by Towing Assistance and Towing Services. The pickup
+ *  location is the caller's description (no GPS is recorded); the destination
+ *  is one of the organization's branches; the operator is a directory row.
+ *  `requested → dispatched → en_route → delivered`, cancellable before
+ *  delivery, each transition dated by the server. No ETA and no price are
+ *  recorded. Gated on `appointments`. */
+export const towRequests = pgTable(
+  'tow_requests',
+  {
+    ...tenant,
+    /** `TOW-7K3QX9`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    contactPhone: varchar('contact_phone', { length: 32 }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    plate: varchar('plate', { length: 16 }),
+    pickupLocation: varchar('pickup_location', { length: 500 }).notNull(),
+    destinationBranchId: varchar('destination_branch_id', { length: ULID_LENGTH }).notNull(),
+    destinationBranchName: varchar('destination_branch_name', { length: 200 }).notNull(),
+    providerId: varchar('provider_id', { length: ULID_LENGTH }),
+    providerName: varchar('provider_name', { length: 200 }),
+    providerRef: varchar('provider_ref', { length: 120 }),
+    /** `requested` · `dispatched` · `en_route` · `delivered` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }),
+    enRouteAt: timestamp('en_route_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('tow_requests_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('tow_requests_org_idx').on(t.orgId, t.branchId, t.status, t.createdAt),
+  }),
+)
+
+/** A vehicle held on site: when it went in (recorded), where it is parked,
+ *  why, and when it was released (the transition's date). Days stored,
+ *  chargeable days and the accrued fee are derived on read from these dates
+ *  and D-120/D-121. Gated on `vehicles`. */
+export const vehicleStorageRecords = pgTable(
+  'vehicle_storage_records',
+  {
+    ...tenant,
+    /** `STG-7K3QX9`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    plate: varchar('plate', { length: 16 }).notNull(),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    ownerName: varchar('owner_name', { length: 200 }),
+    slotCode: varchar('slot_code', { length: 32 }),
+    reason: varchar('reason', { length: 24 }).notNull(),
+    /** `stored` · `released`. */
+    status: varchar('status', { length: 16 }).notNull().default('stored'),
+    storedOn: date('stored_on').notNull(),
+    releasedOn: date('released_on'),
+    releasedAt: timestamp('released_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('vehicle_storage_records_org_code_idx').on(t.orgId, t.code),
+    oneOpenPerVehicle: uniqueIndex('vehicle_storage_records_org_vehicle_id_idx')
+      .on(t.orgId, t.vehicleId)
+      .where(sql`status = 'stored' AND deleted_at IS NULL`),
+    onePerSlot: uniqueIndex('vehicle_storage_records_org_slot_code_idx')
+      .on(t.orgId, t.branchId, t.slotCode)
+      .where(sql`status = 'stored' AND slot_code IS NOT NULL AND deleted_at IS NULL`),
+    byOrg: index('vehicle_storage_records_org_idx').on(t.orgId, t.branchId, t.status, t.storedOn),
+  }),
+)
+
+/** One tire on one vehicle: position, brand and size, its DOT week-year, when
+ *  it was fitted, and whether it is on the car, in storage or removed. Age is
+ *  derived from the DOT week-year; tread state from the latest reading and
+ *  D-122/D-123. Gated on `vehicles`. */
+export const tireRecords = pgTable(
+  'tire_records',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    plate: varchar('plate', { length: 16 }).notNull(),
+    position: varchar('position', { length: 16 }).notNull(),
+    brand: varchar('brand', { length: 80 }).notNull(),
+    size: varchar('size', { length: 32 }).notNull(),
+    dotCode: varchar('dot_code', { length: 24 }),
+    dotWeekYear: varchar('dot_week_year', { length: 4 }),
+    fittedOn: date('fitted_on').notNull(),
+    fittedOdometerKm: integer('fitted_odometer_km'),
+    /** `fitted` · `stored` · `removed`. */
+    status: varchar('status', { length: 16 }).notNull().default('fitted'),
+    removedOn: date('removed_on'),
+    removalReason: varchar('removal_reason', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    oneFittedPerPosition: uniqueIndex('tire_records_org_position_idx')
+      .on(t.orgId, t.vehicleId, t.position)
+      .where(sql`status = 'fitted' AND position <> 'other' AND deleted_at IS NULL`),
+    byVehicle: index('tire_records_vehicle_idx').on(t.orgId, t.vehicleId, t.status),
+  }),
+)
+
+/** A tread depth read off a gauge on a day, in tenths of a millimetre. The
+ *  tire reference is composite in `drizzle/0035` — same-tenant by
+ *  construction. Gated on `vehicles`. */
+export const tireTreadReadings = pgTable(
+  'tire_tread_readings',
+  {
+    ...tenant,
+    tireId: varchar('tire_id', { length: ULID_LENGTH }).notNull(),
+    measuredOn: date('measured_on').notNull(),
+    depthTenthsMm: integer('depth_tenths_mm').notNull(),
+    odometerKm: integer('odometer_km'),
+    measuredByName: varchar('measured_by_name', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byTire: index('tire_tread_readings_tire_idx').on(t.orgId, t.tireId, t.measuredOn),
+  }),
+)
+
 /* -------------------------------------------------- diagnostics & knowledge */
 
 export const obdDevices = pgTable('obd_devices', {
