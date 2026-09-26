@@ -76,6 +76,29 @@
 // were hand-applied here. A future full regeneration will fold them in and
 // this note can go.
 //
+// ── BLK-013 wave 2 · pack AH1 ──
+// "CustomerApp.Wallet" / "CustomerApp.Orders" / "CustomerApp.Marketplace" /
+// "CustomerApp.Notifications": "portalcustomer" — the four customer-app screens
+// read `GET /customer-app/wallet`, `/customer-app/notifications`,
+// `/customer-app/marketplace` (all gated on `portalcustomer:v`) and the
+// self-scoped `jobs`/`estimates`/`invoices` collections. They carried no module,
+// so every role reached them; mapping them to the portal module the endpoints
+// enforce narrows that to the roles holding it (customer `vx`; owner, manager,
+// advisor, frontdesk, callcenter, superadmin `v`; test `vcedax`) and widens
+// nothing. Wallet and inbox additionally require the `self` scope server-side,
+// so a staff member who opens them sees a 403 explained, never a customer's
+// payment tokens or messages.
+// "Backup" moves from "settings" to "superadmin", and "Data-Backup":
+// "superadmin" is new — both screens now show only restore-drill results
+// (`GET /backup/drills`, gated on `superadmin:v`), which the matrix grants to
+// exactly owner, superadmin and test. A narrowing: a branch manager held
+// `settings:ve` and could open Backup, but disaster-recovery evidence is the
+// owner's, and no cell of PERMS moves to say so.
+// "Data-Import-Export": "admin" — bulk import is an administrative act. The
+// server needs the entity module's `c` for a dry run and `admin:c` as well for
+// a real run, so the roles holding `admin` (owner/superadmin `vcedax`,
+// manager `v`, test) may open the screen; a manager can check a file but only
+// the owner commits one. No grant moves.
 // Also hand-applied: `e`/`d` added to every role already holding `v` on
 // "dashboard" below (BLK-004, Notification Center — packages/contract's
 // PERMS carries the matching change and server/tests/rbac-parity.test.ts
@@ -801,7 +824,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Templates": "admin",
   "Settings": "settings",
   "AdvancedSettings": "settings",
-  "Backup": "settings",
+  "Backup": "superadmin",
   "Subscription": "settings",
   "NotificationCenter": "dashboard",
   "GlobalSearch": "dashboard",
@@ -838,7 +861,13 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-My-Jobs": "jobcards",
   "Workshop-Calendar": "jobcards",
   "Email-Marketing-Campaigns": "crm",
-  "Customers-List": "customers"
+  "Customers-List": "customers",
+  "CustomerApp.Wallet": "portalcustomer",
+  "CustomerApp.Orders": "portalcustomer",
+  "CustomerApp.Marketplace": "portalcustomer",
+  "CustomerApp.Notifications": "portalcustomer",
+  "Data-Backup": "superadmin",
+  "Data-Import-Export": "admin"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

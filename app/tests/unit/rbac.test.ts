@@ -877,3 +877,49 @@ describe('navFor unknown and edge roles', () => {
     }
   })
 })
+
+// ── BLK-013 wave 2 · pack AH1 ──
+describe('customer app, backup and import/export screen gates (BLK-013 pack AH1)', () => {
+  const CUSTOMER_APP = ['CustomerApp.Wallet', 'CustomerApp.Orders', 'CustomerApp.Marketplace', 'CustomerApp.Notifications']
+
+  it('gates the four customer-app screens on portalcustomer, and on nothing wider', () => {
+    /* Their endpoints are gated on `portalcustomer:v`; wallet and inbox also
+     * require the self scope server-side, so a staff role that opens them sees
+     * a refusal explained, never another customer's data. */
+    for (const screen of CUSTOMER_APP) {
+      expect(SCREEN_MODULE[screen], screen).toBe('portalcustomer')
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(can('portalcustomer', 'v', role.id))
+      }
+      expect(canScreen(screen, 'customer'), screen).toBe(true)
+      expect(canScreen(screen, 'technician'), screen).toBe(false)
+      expect(canScreen(screen, 'supplier'), screen).toBe(false)
+    }
+  })
+
+  it('gates both backup screens on superadmin: the owner and the platform operator only', () => {
+    /* Restore-drill evidence is the owner's. `superadmin` grants exactly owner,
+     * superadmin and the all-access test account; a branch manager, who held
+     * `settings` and could open Backup before, is now refused. */
+    for (const screen of ['Backup', 'Data-Backup']) {
+      expect(SCREEN_MODULE[screen], screen).toBe('superadmin')
+      const allowed = ROLES.filter((role) => canScreen(screen, role.id)).map((role) => role.id).sort()
+      expect(allowed, screen).toEqual(['owner', 'superadmin', 'test'])
+      expect(canScreen(screen, 'manager'), screen).toBe(false)
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+    }
+  })
+
+  it('gates Data Import / Export on admin', () => {
+    expect(SCREEN_MODULE['Data-Import-Export']).toBe('admin')
+    for (const role of ROLES) {
+      expect(canScreen('Data-Import-Export', role.id), role.id).toBe(
+        can('admin', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+      )
+    }
+    expect(canScreen('Data-Import-Export', 'owner')).toBe(true)
+    expect(canScreen('Data-Import-Export', 'manager')).toBe(true)
+    expect(canScreen('Data-Import-Export', 'advisor')).toBe(false)
+    expect(canScreen('Data-Import-Export', 'customer')).toBe(false)
+  })
+})
