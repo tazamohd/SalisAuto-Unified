@@ -38,8 +38,10 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/network.md`](endpoints/network.md) | generated |
 | [`endpoints/payments.md`](endpoints/payments.md) | generated |
 | [`endpoints/platform.md`](endpoints/platform.md) | generated |
+| [`endpoints/portalcustomer.md`](endpoints/portalcustomer.md) | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | generated |
+| [`endpoints/superadmin.md`](endpoints/superadmin.md) | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | generated |
 

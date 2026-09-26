@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 5 screens, 9 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 10 screens, 17 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -57,6 +57,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicles` | vehicles:v | generated | — | 7 |
 | POST | `/api/v1/vehicles` | vehicles:c | generated | — | 7 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
@@ -66,6 +67,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
 | POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 1 |
+| POST | `/api/v1/vin/decode` | vehicles:c | explicit | — | 1 |
+| GET | `/api/v1/vin/decodes` | vehicles:v | generated | — | 1 |
+| GET | `/api/v1/vin/decodes/:id` | vehicles:v | generated | — | **0** |
+| GET | `/api/v1/vin/decodes/:id/history` | vehicles:v | explicit | — | **0** |
+| POST | `/api/v1/vin/decodes/:id/save-to-vehicle` | vehicles:e | explicit | — | **0** |
+| GET | `/api/v1/vin/decodes/export` | vehicles:x | generated | — | **0** |
+| GET | `/api/v1/vin/decodes/summary` | vehicles:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -77,6 +85,10 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 **State set only** — states: `active`, `service`, `inactive`. No transition table is declared; legal moves are whatever the route handlers check.
 
+### `vinCheckDigitStatus` (vin)
+
+**State set only** — states: `valid`, `invalid`, `not_applicable`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -86,12 +98,17 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-024 | `/vehicle-health-monitoring` | app | yes | yes | yes | yes | verified | yes |
+| F-026 | `/vehicle-storage` | app | yes | yes | yes | yes | verified | yes |
+| F-027 | `/vin-decoder` | app | yes | yes | yes | yes | verified | yes |
+| F-030 | `/tire-management` | app | yes | yes | yes | yes | verified | yes |
+| F-031 | `/loaner-vehicles` | app | yes | yes | yes | yes | verified | yes |
 | F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **6 of 9 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`vehicleStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **10 of 17 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 lifecycles (`vehicleStatus`, `vinCheckDigitStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
@@ -100,7 +117,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/vehicle-health.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/vin.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

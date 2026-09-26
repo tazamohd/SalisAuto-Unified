@@ -27,6 +27,10 @@ erDiagram
     varchar vat_number
     varchar plan
     varchar status
+    varchar default_language
+    varchar timezone
+    varchar calendar
+    varchar number_format
   }
   branches {
     varchar id PK
@@ -141,6 +145,7 @@ erDiagram
     integer reorder_level
     boolean backorderable
     varchar zone_code
+    boolean customer_visible
   }
   purchase_orders {
     varchar id PK

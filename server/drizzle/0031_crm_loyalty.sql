@@ -497,61 +497,252 @@ CREATE TRIGGER chat_messages_no_truncate BEFORE TRUNCATE ON "chat_messages"
 -- ────────────────────────────────────────────────────────── row security
 
 --> statement-breakpoint
-DO $$
-DECLARE
-  pack_tables text[] := ARRAY[
-    'loyalty_settings','loyalty_tiers','loyalty_entries',
-    'referral_codes','referrals',
-    'marketing_automation_rules','marketing_automation_runs',
-    'appointment_reminders',
-    'chat_threads','chat_messages'
-  ];
-  -- What a self-scoped principal (a customer portal login) may reach, and how
-  -- the row is tied to them. Absent means denied (0014's discipline).
-  --
-  -- The program's own terms — the earn rate and the tier thresholds — are
-  -- nobody's private data, the same footing `services` stands on: a customer
-  -- reading their own tier needs them. Their own ledger entries and their own
-  -- chat threads narrow on `app_customer()`; a thread's messages narrow
-  -- through the thread, whose subquery runs under the caller's own RLS.
-  self_predicates jsonb := '{
-    "loyalty_settings": "true",
-    "loyalty_tiers":    "true",
-    "loyalty_entries":  "customer_id = app_customer()",
-    "chat_threads":     "customer_id = app_customer()",
-    "chat_messages":    "thread_id IN (SELECT id FROM chat_threads)"
-  }'::jsonb;
-  t text;
-  predicate text;
-BEGIN
-  FOREACH t IN ARRAY pack_tables LOOP
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
-    EXECUTE format($p$
-      CREATE POLICY p_tenant ON %I AS PERMISSIVE FOR ALL
-        USING (app_scope() = 'platform' OR org_id = app_org())
-        WITH CHECK (app_scope() = 'platform' OR org_id = app_org())
-    $p$, t);
-    EXECUTE format($p$
-      CREATE POLICY r_branch ON %I AS RESTRICTIVE FOR ALL
-        USING (
-          app_scope() NOT IN ('branch','own','self','assigned','external')
-          OR branch_id IS NULL
-          OR branch_id = app_branch()
-        )
-        WITH CHECK (
-          app_scope() NOT IN ('branch','own','self','assigned','external')
-          OR branch_id IS NULL
-          OR branch_id = app_branch()
-        )
-    $p$, t);
-    predicate := format('app_scope() <> %L OR (%s)', 'self',
-                        coalesce(self_predicates ->> t, 'false'));
-    EXECUTE format(
-      'CREATE POLICY r_self ON %I AS RESTRICTIVE FOR ALL USING (%s) WITH CHECK (%s)',
-      t, predicate, predicate);
-  END LOOP;
-END $$;
+-- Written out per table rather than generated in a DO loop, so each table's
+-- policies are readable here and visible to the docs extractor.
+-- What a self-scoped principal (a customer portal login) may reach: the
+-- program's own terms (earn rate, tier thresholds) are nobody's private data;
+-- their own ledger entries and chat threads narrow on `app_customer()`; a
+-- thread's messages narrow through the thread, whose subquery runs under the
+-- caller's own RLS. Every other table is denied to `self` (0014's discipline).
+ALTER TABLE "loyalty_settings" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "loyalty_settings" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "loyalty_settings" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "loyalty_settings" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "loyalty_settings" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (true))
+  WITH CHECK (app_scope() <> 'self' OR (true));
+--> statement-breakpoint
+ALTER TABLE "loyalty_tiers" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "loyalty_tiers" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "loyalty_tiers" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "loyalty_tiers" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "loyalty_tiers" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (true))
+  WITH CHECK (app_scope() <> 'self' OR (true));
+--> statement-breakpoint
+ALTER TABLE "loyalty_entries" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "loyalty_entries" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "loyalty_entries" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "loyalty_entries" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "loyalty_entries" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (customer_id = app_customer()))
+  WITH CHECK (app_scope() <> 'self' OR (customer_id = app_customer()));
+--> statement-breakpoint
+ALTER TABLE "referral_codes" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "referral_codes" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "referral_codes" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "referral_codes" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "referral_codes" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (false))
+  WITH CHECK (app_scope() <> 'self' OR (false));
+--> statement-breakpoint
+ALTER TABLE "referrals" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "referrals" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "referrals" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "referrals" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "referrals" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (false))
+  WITH CHECK (app_scope() <> 'self' OR (false));
+--> statement-breakpoint
+ALTER TABLE "marketing_automation_rules" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "marketing_automation_rules" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "marketing_automation_rules" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "marketing_automation_rules" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "marketing_automation_rules" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (false))
+  WITH CHECK (app_scope() <> 'self' OR (false));
+--> statement-breakpoint
+ALTER TABLE "marketing_automation_runs" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "marketing_automation_runs" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "marketing_automation_runs" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "marketing_automation_runs" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "marketing_automation_runs" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (false))
+  WITH CHECK (app_scope() <> 'self' OR (false));
+--> statement-breakpoint
+ALTER TABLE "appointment_reminders" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "appointment_reminders" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "appointment_reminders" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "appointment_reminders" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "appointment_reminders" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (false))
+  WITH CHECK (app_scope() <> 'self' OR (false));
+--> statement-breakpoint
+ALTER TABLE "chat_threads" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "chat_threads" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "chat_threads" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "chat_threads" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "chat_threads" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (customer_id = app_customer()))
+  WITH CHECK (app_scope() <> 'self' OR (customer_id = app_customer()));
+--> statement-breakpoint
+ALTER TABLE "chat_messages" ENABLE ROW LEVEL SECURITY;
+--> statement-breakpoint
+ALTER TABLE "chat_messages" FORCE ROW LEVEL SECURITY;
+--> statement-breakpoint
+CREATE POLICY p_tenant ON "chat_messages" AS PERMISSIVE FOR ALL
+  USING (app_scope() = 'platform' OR org_id = app_org())
+  WITH CHECK (app_scope() = 'platform' OR org_id = app_org());
+--> statement-breakpoint
+CREATE POLICY r_branch ON "chat_messages" AS RESTRICTIVE FOR ALL
+  USING (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  )
+  WITH CHECK (
+    app_scope() NOT IN ('branch','own','self','assigned','external')
+    OR branch_id IS NULL
+    OR branch_id = app_branch()
+  );
+--> statement-breakpoint
+CREATE POLICY r_self ON "chat_messages" AS RESTRICTIVE FOR ALL
+  USING (app_scope() <> 'self' OR (thread_id IN (SELECT id FROM chat_threads)))
+  WITH CHECK (app_scope() <> 'self' OR (thread_id IN (SELECT id FROM chat_threads)));
 
 --> statement-breakpoint
 -- A reminder is visible only where its appointment is. `appointments` already
