@@ -43,6 +43,21 @@ import type {
   VideoEstimates,
   Walkarounds,
 } from './workshop-ops-types'
+import type {
+  LoanerLoanRow,
+  LoanerStatus,
+  LoanerVehicleRow,
+  StorageSummary,
+  TireRecordRow,
+  TireStatusReport,
+  TireTreadReadingRow,
+  TowProviderRow,
+  TowRequestRow,
+  TowingSummary,
+  VehicleHealth,
+  VehicleStorageRow,
+  VinLookup,
+} from './mobility-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -1020,6 +1035,14 @@ export interface Repository {
   serviceBays: Collection<ServiceBayRow>
   staffShifts: Collection<StaffShiftRow>
   performanceReviews: Collection<PerformanceReviewRow>
+  /* Vehicle & mobility registers (BLK-013 wave 2, pack AD) — `./mobility-types`. */
+  loanerVehicles: Collection<LoanerVehicleRow>
+  loanerLoans: Collection<LoanerLoanRow>
+  towProviders: Collection<TowProviderRow>
+  towRequests: Collection<TowRequestRow>
+  vehicleStorage: Collection<VehicleStorageRow>
+  tireRecords: Collection<TireRecordRow>
+  tireTreadReadings: Collection<TireTreadReadingRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1107,6 +1130,13 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   serviceBays: 'workshop/bays',
   staffShifts: 'hr/shifts',
   performanceReviews: 'hr/performance-reviews',
+  loanerVehicles: 'loaners/vehicles',
+  loanerLoans: 'loaners/loans',
+  towProviders: 'towing/providers',
+  towRequests: 'towing/requests',
+  vehicleStorage: 'vehicle-storage/records',
+  tireRecords: 'tires/records',
+  tireTreadReadings: 'tires/readings',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1570,6 +1600,19 @@ export const mockRepository: Repository = {
   serviceBays: fixture<ServiceBayRow>([]),
   staffShifts: fixture<StaffShiftRow>([]),
   performanceReviews: fixture<PerformanceReviewRow>([]),
+  /* No design fixture — the vehicle & mobility registers are new (BLK-013
+   * wave 2, pack AD) and the server seeds none of them: a loaner, a loan
+   * hand-over, a tow, a stored car and a tread reading are each a record a
+   * person makes, and a seeded one would be an invented history. Empty, for
+   * the reason the compliance registers are; the derived figures need the
+   * server, and the screens say so rather than computing them here. */
+  loanerVehicles: fixture<LoanerVehicleRow>([]),
+  loanerLoans: fixture<LoanerLoanRow>([]),
+  towProviders: fixture<TowProviderRow>([]),
+  towRequests: fixture<TowRequestRow>([]),
+  vehicleStorage: fixture<VehicleStorageRow>([]),
+  tireRecords: fixture<TireRecordRow>([]),
+  tireTreadReadings: fixture<TireTreadReadingRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3475,11 +3518,59 @@ export function createWorkshopOpsApi(baseUrl: string): WorkshopOpsApi {
   }
 }
 
+/* ------------------------------------------ vehicle & mobility reports (AD) */
+
+/** The vehicle & mobility read models (BLK-013 wave 2, pack AD). Each figure
+ *  is derived on the server over every record in scope — a loaner's
+ *  availability from its loans, days stored and the accrued fee from recorded
+ *  dates and the organization's settings, a tire's tread state from its latest
+ *  reading, a vehicle's recorded health signals — so a screen shows these,
+ *  never a tally of the page it holds. `vinLookup` finds the organization's
+ *  own vehicles carrying a VIN; the decoding itself is a pure function the
+ *  screen runs. */
+export interface MobilityReportsApi {
+  loanerStatus(): Promise<LoanerStatus>
+  towingSummary(): Promise<TowingSummary>
+  storageSummary(): Promise<StorageSummary>
+  tireStatus(): Promise<TireStatusReport>
+  vehicleHealth(): Promise<VehicleHealth>
+  vinLookup(vin: string): Promise<VinLookup>
+}
+
+export function createMobilityReportsApi(baseUrl: string): MobilityReportsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async loanerStatus() {
+      return request<LoanerStatus>(`${root}/loaners/status`)
+    },
+    async towingSummary() {
+      return request<TowingSummary>(`${root}/towing/summary`)
+    },
+    async storageSummary() {
+      return request<StorageSummary>(`${root}/vehicle-storage/summary`)
+    },
+    async tireStatus() {
+      return request<TireStatusReport>(`${root}/tires/status`)
+    },
+    async vehicleHealth() {
+      return request<VehicleHealth>(`${root}/vehicle-health`)
+    },
+    async vinLookup(vin) {
+      return request<VinLookup>(`${root}/vehicle-lookup/vin?vin=${encodeURIComponent(vin)}`)
+    },
+  }
+}
+
 /** Null on the fixtures, with no mock: a bay's occupancy, a QC pass rate or a
  *  reminder queue computed from a demo build's session rows would be presented
  *  as the workshop's own, which is the fabrication this seam refuses. The
  *  screens say the figures need the server instead. */
 export const workshopOps: WorkshopOpsApi | null = API_URL ? createWorkshopOpsApi(API_URL) : null
+/** Null on the fixtures, with no mock: availability, days stored or a tread
+ *  verdict computed from a demo build's session rows would be presented as the
+ *  workshop's real position. The screens show the register and say the
+ *  figures need the server. */
+export const mobilityReports: MobilityReportsApi | null = API_URL ? createMobilityReportsApi(API_URL) : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
