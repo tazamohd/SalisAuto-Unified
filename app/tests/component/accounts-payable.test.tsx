@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { RepositoryError, repository, type CollectionKey, type PayablesSummary } from '@/data/repository'
-import { apAgingBucket } from '../../../packages/contract/src/rules/payables'
+import { apAgingBucket, checkBillPaidOn } from '../../../packages/contract/src/rules/payables'
 import { renderWithProviders } from '../helpers/render'
 
 /** Accounts Payable (BLK-013, Batch 4 pack S). Previously a `GapCard`; it now
@@ -197,6 +197,9 @@ describe('AccountsPayable — live build', () => {
       status: 'partially_paid',
       paidHalalas: 15_000,
       balanceHalalas: 100_000,
+      /* Dated before today: the pay form's paid-on date defaults to today and
+       * may not precede the bill (a6-defects/minors). */
+      billDate: '2026-01-15',
     })
     await seed(posted)
     live.isLive = true
@@ -217,6 +220,77 @@ describe('AccountsPayable — live build', () => {
     expect(key).toMatch(/^bill-pay-.{8,}/)
   })
 })
+
+/* ── a6-defects/minors ── */
+const riyadhToday = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+const shiftDays = (date: string, days: number) => {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+describe('AccountsPayable — the paid-on date is bounded by the bill date and today', () => {
+  it('sets min/max on the date input, refuses before and after with a message, allows both ends', async () => {
+    const today = riyadhToday()
+    const billDate = shiftDays(today, -10)
+    await seed(
+      bill({
+        id: 'BILL-2031-0106',
+        code: 'BILL-2031-0106',
+        supplierBillNumber: 'GP-783',
+        status: 'posted',
+        billDate,
+      }),
+    )
+    live.isLive = true
+    const pay = vi.fn(async () => ({
+      payment: { _id: 'p2', supplierBillId: 'x', paidOn: billDate, method: 'Bank transfer', reference: null, amountHalalas: 115_000, amount: 'SAR 1,150', note: null },
+      bill: bill({ status: 'paid' }),
+    }))
+    live.api = { summary: vi.fn(async () => SUMMARY), pay }
+    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
+    renderWithProviders(<AccountsPayable />, { role: 'accountant' })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Record payment BILL-2031-0106' }))
+    const dialog = await screen.findByRole('dialog')
+    const date = within(dialog).getByLabelText('Paid on') as HTMLInputElement
+    const submit = within(dialog).getByRole('button', { name: 'Record payment' })
+    expect(date.value).toBe(today)
+    expect(date.min).toBe(billDate)
+    expect(date.max).toBe(today)
+    expect(submit).toBeEnabled()
+
+    fireEvent.change(date, { target: { value: shiftDays(billDate, -1) } })
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('A payment cannot be dated before the bill date.')
+    expect(date).toHaveAttribute('aria-invalid', 'true')
+    expect(submit).toBeDisabled()
+
+    fireEvent.change(date, { target: { value: shiftDays(today, 1) } })
+    expect(within(dialog).getByRole('alert')).toHaveTextContent('A payment cannot be dated in the future.')
+    expect(submit).toBeDisabled()
+    fireEvent.click(submit)
+    expect(pay).not.toHaveBeenCalled()
+
+    fireEvent.change(date, { target: { value: billDate } })
+    expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument()
+    expect(submit).toBeEnabled()
+    fireEvent.click(submit)
+    await waitFor(() => expect(pay).toHaveBeenCalledTimes(1))
+    expect((pay.mock.calls[0] as unknown as [string, { paidOn: string }])[1].paidOn).toBe(billDate)
+  })
+
+  it('paidOnProblem (screen) agrees with the contract checkBillPaidOn', async () => {
+    const { paidOnProblem } = await import('@/screens/accounting/AccountsPayable')
+    const billDate = '2026-03-10'
+    const asOf = '2026-03-20'
+    for (const paidOn of ['2026-03-09', '2026-03-10', '2026-03-15', '2026-03-20', '2026-03-21']) {
+      const contract = checkBillPaidOn({ paidOn, billDate, today: asOf })
+      expect(paidOnProblem(paidOn, billDate, asOf) === null, paidOn).toBe(contract === null)
+    }
+  })
+})
+/* ── end ── */
 
 describe('agingBucket (screen) agrees with the contract apAgingBucket', () => {
   it('on every boundary', async () => {

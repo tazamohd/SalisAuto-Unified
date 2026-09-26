@@ -21,7 +21,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
+import { useServerSearch } from '@/data/useServerSearch'
 import { isLive } from '@/data/repository'
 import {
   createInvoice,
@@ -108,22 +108,23 @@ export function InvoiceCreate() {
   const toast = useToast()
   const navigate = useNavigate()
   const { can } = useSession()
-  /* The newest customers first, at the page-size ceiling: a bare
-   * `useCollection('customers')` is page 1 of 25 in creation order (the
-   * server's default sort is createdAt ascending), so a customer registered
-   * today was missing from the picker once the registry passed 25 (a DEF-002
-   * sibling). The newest 200 is a bound, not the whole registry — a
-   * server-searched combobox is the real follow-up. */
+  /* The customer field is a combobox searched on the server (DEF-008): the
+   * typed name goes out as `q` against `/customers`, which searches name, phone
+   * and email across every customer. It used to offer — and resolve the
+   * customer's id against — the newest 200 customers only, so an older
+   * customer in a larger shop was billed by name alone, unlinked from their
+   * record. The typed text stays the value: a walk-in needs no record. */
+  const [customerTerm, setCustomerTerm] = useState('')
   const {
-    data: customers = [],
-    isLoading: customersLoading,
+    rows: customers,
+    searching: customersSearching,
     isError: customersFailed,
     error: customersError,
     refetch: refetchCustomers,
-  } = useCollection('customers', {
-    pageSize: MAX_PAGE_SIZE,
-    sort: 'createdAt:desc',
-  })
+  } = useServerSearch('customers', customerTerm)
+  /** The customer chosen from the suggestions, until the name is edited away
+   *  from theirs. */
+  const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(null)
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
   const [issuing, setIssuing] = useState(false)
 
@@ -191,7 +192,7 @@ export function InvoiceCreate() {
         const created = await createInvoice(
           {
             customerName: values.customerName.trim(),
-            ...customerIdFor(customers, values.customerName),
+            ...customerIdFor(pickedCustomer, customers, values.customerName),
             dueDate: values.dueDate,
             lines: values.lines.map(toLineInput),
             ...(values.discount.trim()
@@ -339,9 +340,20 @@ export function InvoiceCreate() {
                 <Field
                   name="customerName"
                   label="Customer"
+                  kind="combobox"
                   required
                   placeholder={t('Ahmed Al-Rashid')}
                   readOnly={Boolean(saved)}
+                  options={customers.map((customer) => ({
+                    value: customer._id ?? customer.name,
+                    label: customer.name,
+                    hint: customer.phone,
+                  }))}
+                  onSearch={setCustomerTerm}
+                  searching={customersSearching}
+                  onPick={(option) =>
+                    setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
+                  }
                 />
                 <Field
                   name="dueDate"
@@ -375,36 +387,24 @@ export function InvoiceCreate() {
                   readOnly={Boolean(saved)}
                 />
               </div>
-              {/* The picker's three honest states (BLK-013 pack U): a failed read
-                * used to look exactly like a registry with nobody in it. The
+              {/* The picker's honest states (BLK-013 pack U): a failed customer
+                * search must not look like a registry with nobody in it. The
                 * field above still takes a typed name either way. */}
-              {customersLoading && !saved ? (
-                <p className="mt-3 text-xs text-muted">{t('Loading customers...')}</p>
-              ) : customersFailed && !saved ? (
+              {customersFailed && !saved ? (
                 <ErrorState
                   title={t('Customers could not be loaded')}
                   description={customersError?.message}
                   onRetry={() => void refetchCustomers()}
                 />
-              ) : customers.length === 0 && !saved ? (
+              ) : !saved && !customersSearching && customerTerm.trim() === '' && customers.length === 0 ? (
+                /* The unfiltered read answered with nobody: the register is
+                 * empty, not the search (a term with no match is the
+                 * combobox's own "No results found"). */
                 <EmptyState
                   icon="Users"
                   title={t('No customers yet')}
                   description={t('Type the customer name above. The invoice is billed to the name you enter.')}
                 />
-              ) : customers.length > 0 && !saved ? (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {customers.slice(0, 6).map((customer) => (
-                    <button
-                      key={customer.name}
-                      type="button"
-                      onClick={() => form.setValue('customerName', customer.name)}
-                      className="cursor-pointer rounded-full border border-border bg-inset px-2.5 py-1 text-xs text-body hover:border-salis-blue focus-visible:ring-2 focus-visible:ring-salis-blue focus-visible:ring-offset-2"
-                    >
-                      {customer.name}
-                    </button>
-                  ))}
-                </div>
               ) : null}
             </Panel>
 
@@ -726,11 +726,17 @@ function dueInDays(days: number): string {
 }
 
 /** The customer's server id, when the register knows one. Without it the API
- *  still takes the name — an invoice to a walk-in is a real invoice. */
+ *  still takes the name — an invoice to a walk-in is a real invoice.
+ *
+ *  The suggestion the user chose wins, as long as the field still carries that
+ *  customer's name; otherwise an exact name match among the server's current
+ *  matches for the typed name. */
 function customerIdFor(
+  picked: { name: string; id: string } | null,
   customers: readonly { name: string; _id?: string }[],
   name: string
 ): { customerId?: string } {
+  if (picked && picked.name === name.trim()) return { customerId: picked.id }
   const match = customers.find((customer) => customer.name === name.trim())
   return match?._id ? { customerId: match._id } : {}
 }

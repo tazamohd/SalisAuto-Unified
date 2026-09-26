@@ -149,6 +149,49 @@ describe('VATSettings', () => {
     expect(screen.queryByText(/Net VAT/)).not.toBeInTheDocument()
   })
 
+  /* ── a6-defects/minors ── */
+  it('live: input VAT recorded on supplier bills is shown, with the server’s net payable', async () => {
+    flags.live = true
+    org.profile = profile()
+    finance.tax = {
+      ...TAX_RETURN,
+      inputVatModelled: true,
+      inputVatStatus: 'recorded',
+      inputVatReason: 'Input VAT is the VAT on posted supplier bills dated in the period.',
+      inputVatHalalas: 18_400,
+      netVatPayableHalalas: 56_600,
+    }
+    const { VATSettings } = await import('@/screens/compliance/VATSettings')
+    renderScreen(VATSettings, { role: 'accountant' })
+    expect(await screen.findByText('SAR 750.00')).toBeInTheDocument() // outputVatHalalas
+    expect(screen.getByText('SAR 184.00')).toBeInTheDocument() // inputVatHalalas
+    expect(screen.getByText('SAR 566.00')).toBeInTheDocument() // netVatPayableHalalas, the server's
+    expect(screen.getByText(/Net VAT payable/)).toBeInTheDocument()
+    expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
+  })
+
+  it('live: recorded input VAT still shows when no invoice has been issued yet', async () => {
+    flags.live = true
+    org.profile = profile()
+    finance.tax = {
+      ...TAX_RETURN,
+      invoiceCount: 0,
+      taxableSalesHalalas: 0,
+      grossSalesHalalas: 0,
+      outputVatHalalas: 0,
+      inputVatModelled: true,
+      inputVatStatus: 'recorded',
+      inputVatHalalas: 18_400,
+      netVatPayableHalalas: -18_400,
+    }
+    const { VATSettings } = await import('@/screens/compliance/VATSettings')
+    renderScreen(VATSettings, { role: 'accountant' })
+    expect(await screen.findByText('No output VAT charged yet')).toBeInTheDocument()
+    expect(screen.getByText('SAR 184.00')).toBeInTheDocument()
+    expect(screen.queryByText('Not modelled')).not.toBeInTheDocument()
+  })
+  /* ── end ── */
+
   it('fixture: discloses the VAT-return gap instead of a period total', async () => {
     const { VATSettings } = await import('@/screens/compliance/VATSettings')
     renderScreen(VATSettings, { role: 'accountant' })
