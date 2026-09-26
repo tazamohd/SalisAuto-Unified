@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 35 present of 35 |
 | Documents generated from source | 125 |
-| Documents authored by hand | 389 |
+| Documents authored by hand | 390 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 90 of 90 |
 | Relationships documented | 227 (87 FK-backed, 140 convention only) |
@@ -159,7 +159,7 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | --- | --- |
 | `docs/01_EXECUTIVE_STRATEGY/README.md` | 979 |
 | `docs/02_MARKET_BUSINESS_RESEARCH/README.md` | 1040 |
-| `docs/03_PRINCE2_GOVERNANCE/README.md` | 945 |
+| `docs/03_PRINCE2_GOVERNANCE/README.md` | 1003 |
 | `docs/04_PROJECT_MANAGEMENT/README.md` | 1071 |
 | `docs/05_PLANNING/README.md` | 962 |
 | `docs/06_AGILE_DELIVERY/README.md` | 901 |
