@@ -51,14 +51,23 @@ import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
 import { bearerToken, createVerifier } from './security/principal'
-import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
+import { buildAuth, isPublicAuthPath, loadAuthConfig, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
 import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
-import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
+import {
+  createMessageLedger,
+  createSmsSender,
+  messagingTransportFor,
+  unifonicClient,
+  type MessagingTransport,
+} from './integrations/messaging'
+import { emailSenderFor, emailStatus, type EmailSender } from './integrations/email'
+import { liveOtpTransport } from './integrations/otp-delivery'
+import { registerMessagingRoutes, registerMessagingWebhooks } from './routes/messaging'
 import { paymentGatewayFor, paymentsStatus, type PaymentGateway } from './integrations/payments'
 import { captureRawBody, registerPaymentRoutes, registerPaymentWebhooks } from './routes/payments'
-import { createLocalMediaStore } from './storage/media'
+import { mediaStoreFor, storageStatus } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
 
@@ -182,6 +191,9 @@ export interface AppDeps {
   /** Overrides the payment gateway. Only the test suite passes one; otherwise
    *  it comes from `PAYMENT_GATEWAY`, whose default refuses with 503. */
   paymentGateway?: PaymentGateway
+  /** Overrides the transactional email sender. Only the test suite passes
+   *  one; otherwise it comes from `EMAIL_TRANSPORT`, default refusing. */
+  emailSender?: EmailSender
 }
 
 declare module 'fastify' {
@@ -269,19 +281,33 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     audience: deps.env.JWT_AUDIENCE,
   })
 
-  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport })
-  app.decorate('auth', auth)
-
   /* The external-integration adapters. All default to refusing (§40): the OBD
-   * bridge, the OTP/estimate-signature SMS transport (`auth.transport`, above)
-   * and the campaign-dispatch messaging transport are EXTERNAL_DEPENDENCY, and
-   * a test overrides them with a mock rather than the app pretending they are
-   * live. */
+   * bridge, the OTP/estimate-signature transport (`auth.transport`, below),
+   * campaign messaging, email and the payment gateway are
+   * EXTERNAL_DEPENDENCY, live only with every credential present, and a test
+   * overrides them with a mock rather than the app pretending they are live. */
   const integrationConfig = loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
-  const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
+  const messageLedger = createMessageLedger(deps.db, integrationConfig.MESSAGING_PER_NUMBER_PER_HOUR)
+  const unifonic = integrationConfig.messagingConfigured ? unifonicClient(integrationConfig) : null
+  const messagingTransport =
+    deps.messagingTransport ??
+    messagingTransportFor(integrationConfig, unifonic ? { client: unifonic, ledger: messageLedger } : undefined)
+  const emailSender = deps.emailSender ?? emailSenderFor(integrationConfig, messageLedger)
   const paymentGateway = deps.paymentGateway ?? paymentGatewayFor(integrationConfig)
-  const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
+
+  /* `OTP_TRANSPORT=live` delivers through the providers above — phone codes by
+   * Unifonic, email codes and recovery links by SMTP — each only when its own
+   * provider is configured. */
+  const liveTransport = liveOtpTransport({
+    sms: unifonic ? createSmsSender(integrationConfig, unifonic, messageLedger) : null,
+    email: emailSender,
+    integration: integrationConfig,
+    auth: loadAuthConfig(),
+  })
+  const auth = buildAuth({ db: deps.db, env: deps.env, transport: deps.otpTransport, liveTransport })
+  app.decorate('auth', auth)
+  const mediaStore = mediaStoreFor(integrationConfig, deps.env.MEDIA_STORAGE_DIR)
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
@@ -429,15 +455,22 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         bridge: obdBridge,
         messaging: messagingTransport,
         config: integrationConfig,
-        extraStatuses: () => [paymentsStatus(integrationConfig, paymentGateway)],
+        extraStatuses: () => [
+          paymentsStatus(integrationConfig, paymentGateway),
+          emailStatus(integrationConfig, emailSender),
+          storageStatus(integrationConfig, mediaStore),
+        ],
       })
       registerPaymentRoutes(api, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+      const messagingDeps = { db: deps.db, config: integrationConfig, ledger: messageLedger, email: emailSender }
+      registerMessagingRoutes(api, messagingDeps)
       /* Webhooks in their own encapsulated scope: the raw-body parser they
        * need for signature checks must not replace the JSON parser anywhere
        * else. */
       await api.register(async (hooks) => {
         captureRawBody(hooks)
         registerPaymentWebhooks(hooks, { db: deps.db, gateway: paymentGateway, currency: integrationConfig.PAYMENT_CURRENCY })
+        registerMessagingWebhooks(hooks, messagingDeps)
       })
       registerEstimateOtpRoutes(api, { db: deps.db })
       registerInventoryRoutes(api, { db: deps.db })

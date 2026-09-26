@@ -88,6 +88,9 @@ const schema = z.object({
    *  number that has not messaged first, so an OTP there is always a template. */
   WHATSAPP_OTP_TEMPLATE: z.string().default('salis_otp'),
   WHATSAPP_CAMPAIGN_TEMPLATE: z.string().default('salis_campaign'),
+  /** Which channel a one-time code to a phone goes out on. `whatsapp` needs
+   *  the WhatsApp credentials; without them codes fall back to SMS. */
+  OTP_SMS_CHANNEL: z.enum(['sms', 'whatsapp']).default('sms'),
   /** Messages any one number may be sent per rolling hour, across OTP and
    *  campaigns. The OTP resend throttle is per destination per minute; this is
    *  the ceiling above it that stops a number being used to run up a bill. */
@@ -127,6 +130,12 @@ const schema = z.object({
   /** Path-style addressing (`endpoint/bucket/key`) — what MinIO and most
    *  S3-compatible stores need. AWS itself works either way. */
   S3_FORCE_PATH_STYLE: z.enum(['true', 'false']).default('true'),
+  /** Namespaces this deployment's objects in a shared bucket; the org id is
+   *  the per-tenant prefix beneath it. */
+  S3_KEY_PREFIX: z.string().default('media/'),
+  /** `AES256` or `aws:kms` to request server-side encryption on every put;
+   *  empty leaves it to the bucket's default policy. */
+  S3_SERVER_SIDE_ENCRYPTION: z.enum(['', 'AES256', 'aws:kms']).default(''),
   /** Lifetime of a signed download URL, in seconds. Short: the URL is a
    *  bearer credential for one object. */
   S3_SIGNED_URL_TTL_SECONDS: count(300, 3600),

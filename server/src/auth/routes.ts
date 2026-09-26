@@ -118,6 +118,7 @@ const resetBody = z.object({
 const requestOtpBody = z.object({
   channel: z.enum(['email', 'sms']),
   destination: z.string().trim().min(3).max(254),
+  locale: z.enum(['ar', 'en']).optional(),
 })
 const verifyOtpBody = z.object({
   destination: z.string().trim().min(3).max(254),

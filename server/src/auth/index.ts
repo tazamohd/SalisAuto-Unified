@@ -39,6 +39,9 @@ export interface BuildAuthOptions {
   /** Overrides the environment's transport. The test suite passes a memory
    *  transport so a suite can complete a code flow; nothing else should. */
   transport?: OtpTransport
+  /** The provider-backed transport `OTP_TRANSPORT=live` selects, assembled by
+   *  `app.ts` from the messaging and email integrations. */
+  liveTransport?: OtpTransport
   log?: (line: string) => void
 }
 
@@ -52,7 +55,8 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     refreshTokenTtlSeconds: config.refreshTokenTtlSeconds,
   })
   const transport =
-    options.transport ?? transportFor(config, options.log ?? ((line) => process.stderr.write(`${line}\n`)))
+    options.transport ??
+    transportFor(config, options.log ?? ((line) => process.stderr.write(`${line}\n`)), options.liveTransport)
   const providers = buildProviders()
   const service = createAuthService({
     db: options.db,

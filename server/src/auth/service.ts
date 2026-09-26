@@ -626,7 +626,7 @@ export function createAuthService(deps: AuthDeps) {
         return issueChallenge(tx, { channel: 'sms', destination: phone }, config)
       })
 
-      await transport.send({ channel: 'sms', destination: phone, code: issued.code })
+      await transport.send({ channel: 'sms', destination: phone, code: issued.code, purpose: 'registration' })
 
       const principal: Principal = {
         userId,
@@ -742,7 +742,7 @@ export function createAuthService(deps: AuthDeps) {
       const issued = await withAuthPlane(db, (tx) =>
         issueChallenge(tx, { channel: 'sms', destination }, config),
       )
-      await transport.send({ channel: 'sms', destination, code: issued.code })
+      await transport.send({ channel: 'sms', destination, code: issued.code, purpose: 'registration' })
     },
 
     /** `GET /admin/staff` — the organization's own accounts, for the Users &
@@ -1475,6 +1475,7 @@ export function createAuthService(deps: AuthDeps) {
     async requestOtp(input: {
       channel: Exclude<OtpChannel, 'reset'>
       destination: string
+      locale?: 'ar' | 'en'
     }): Promise<{ cooldownSeconds: number; transport: string }> {
       const challenge = await withAuthPlane(db, async (tx) =>
         issueChallenge(tx, { channel: input.channel, destination: input.destination }, config),
@@ -1483,6 +1484,8 @@ export function createAuthService(deps: AuthDeps) {
         channel: input.channel,
         destination: input.destination,
         code: challenge.code,
+        purpose: 'verification',
+        locale: input.locale,
       })
       return { cooldownSeconds: config.OTP_RESEND_SECONDS, transport: transport.name }
     },
