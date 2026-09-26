@@ -37,10 +37,13 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/jobcards.md`](endpoints/jobcards.md) | generated |
 | [`endpoints/network.md`](endpoints/network.md) | generated |
 | [`endpoints/payments.md`](endpoints/payments.md) | generated |
+| [`endpoints/performance.md`](endpoints/performance.md) | generated |
 | [`endpoints/platform.md`](endpoints/platform.md) | generated |
+| [`endpoints/portaltech.md`](endpoints/portaltech.md) | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | generated |
+| [`endpoints/timeclock.md`](endpoints/timeclock.md) | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | generated |
 
 ## Related material not yet migrated

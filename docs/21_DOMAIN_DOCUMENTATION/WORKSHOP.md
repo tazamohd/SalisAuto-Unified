@@ -69,8 +69,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/appointments` | appointments:v | generated | — | 7 |
-| POST | `/api/v1/appointments` | appointments:c | generated | — | 7 |
+| GET | `/api/v1/appointments` | appointments:v | generated | — | 8 |
+| POST | `/api/v1/appointments` | appointments:c | generated | — | 8 |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | generated | — | **0** |
 | GET | `/api/v1/appointments/:id` | appointments:v | generated | — | **0** |
 | PATCH | `/api/v1/appointments/:id` | appointments:e | generated | — | **0** |
@@ -137,8 +137,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/diagnostics/stages/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/diagnostics/stages/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/diagnostics/stages/export` | jobcards:x | generated | — | **0** |
-| GET | `/api/v1/estimates` | estimates:v | generated | — | 13 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 13 |
+| GET | `/api/v1/estimates` | estimates:v | generated | — | 14 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 14 |
 | GET | `/api/v1/estimates/:id` | estimates:v | generated | — | **0** |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | **0** |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 4 |
@@ -171,8 +171,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inspection-media/export` | jobcards:x | generated | — | **0** |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | **0** |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 7 |
-| POST | `/api/v1/jobs` | jobcards:c | generated | — | 7 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 8 |
+| POST | `/api/v1/jobs` | jobcards:c | generated | — | 8 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | **0** |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | **0** |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | generated | — | **0** |
@@ -281,7 +281,7 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | — | verified | yes |
+| D-AppointmentCalendar | `/appointment-calendar` | app | yes | yes | yes | yes | verified | yes |
 | D-Appointments | `/appointments` | app | yes | yes | yes | yes | verified | yes |
 | D-DeclinedJobs | `/declined-jobs` | app | yes | yes | yes | yes | verified | yes |
 | D-CannedJobs | `/canned-jobs` | app | yes | yes | yes | yes | verified | yes |
@@ -294,13 +294,13 @@ stateDiagram-v2
 | D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | — | verified | yes |
-| D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | — | yes | verified | yes |
+| D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | yes | verified | yes |
+| D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopInspection | `/workshop-inspection` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopQC | `/workshop-qc` | app | yes | yes | yes | yes | verified | yes |
-| D-WorkshopSignature | `/workshop-signature` | app | yes | — | — | — | verified | yes |
-| F-015 | `/workshop-calendar` | app | yes | yes | yes | — | verified | yes |
+| D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | yes | verified | yes |
+| F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | verified | yes |
 | F-102 | `/technician-mobile` | app | yes | yes | yes | yes | verified | yes |
@@ -312,7 +312,6 @@ stateDiagram-v2
 - **103 of 128 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **1 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

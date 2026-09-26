@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 40,
-    "guards": 18,
+    "rules": 52,
+    "guards": 20,
     "calculations": 2,
-    "constants": 2
+    "constants": 4
   },
   "rules": [
     {
@@ -64,6 +64,19 @@
       "value": "SOD",
       "enforcedIn": "packages/contract/src/rules/approvals.ts",
       "evidence": "packages/contract/src/rules/approvals.ts"
+    },
+    {
+      "id": "BR-HR-checkShiftFree",
+      "name": "checkShiftFree",
+      "domain": "hr",
+      "kind": "GUARD",
+      "statement": "Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape.",
+      "section": null,
+      "messages": [
+        "${employeeName} already has a shift from ${hhmm(other.startMinute)} to ${hhmm(other.endMinute)} on ${other.workDate}."
+      ],
+      "enforcedIn": "packages/contract/src/rules/hr.ts",
+      "evidence": "packages/contract/src/rules/hr.ts"
     },
     {
       "id": "BR-HR-payrollLineNetHalalas",
@@ -344,6 +357,31 @@
       "evidence": "packages/contract/src/rules/money.ts"
     },
     {
+      "id": "BR-PAYABLES-apAgingBucket",
+      "name": "apAgingBucket",
+      "domain": "payables",
+      "kind": "HELPER",
+      "statement": "The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PAYABLES-checkBillPayment",
+      "name": "checkBillPayment",
+      "domain": "payables",
+      "kind": "GUARD",
+      "statement": "A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`.",
+      "section": null,
+      "messages": [
+        "A payment must be greater than zero.",
+        "This bill has ${formatSar(remaining)} left to pay; ${formatSar(args.amountHalalas)} was requested."
+      ],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
       "id": "BR-PROCUREMENT-checkPurchaseOrderApprovable",
       "name": "checkPurchaseOrderApprovable",
       "domain": "procurement",
@@ -392,6 +430,105 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/procurement.ts",
       "evidence": "packages/contract/src/rules/procurement.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-addDays",
+      "name": "addDays",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "`isoDate` moved by `days` (may be negative).",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-daysInclusive",
+      "name": "daysInclusive",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Inclusive day count of `[from, to]`; 1 for a single day.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-isLate",
+      "name": "isLate",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Was the first clock-in of a day late? `null` when the org has not set a shift start — \"not tracked\", which a screen must not show as \"on time\".",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-MAX_CORRECTED_SHIFT_MINUTES",
+      "name": "MAX_CORRECTED_SHIFT_MINUTES",
+      "domain": "time-clock",
+      "kind": "CONSTANT",
+      "statement": "A sanity cap on a manager correction: a corrected shift longer than a day is a typing mistake (a wrong date), not a shift.",
+      "section": null,
+      "value": "1440",
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-needsCorrection",
+      "name": "needsCorrection",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "An open shift older than the policy's maximum needs a manager to correct it. It is flagged, never auto-closed: closing it would invent a clock-out time.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-overtimeMinutes",
+      "name": "overtimeMinutes",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Minutes worked beyond the standard day, or `null` when no standard day is configured — never a `0` that reads as a measurement.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-TIME_CLOCK_POLICY_DEFAULTS",
+      "name": "TIME_CLOCK_POLICY_DEFAULTS",
+      "domain": "time-clock",
+      "kind": "CONSTANT",
+      "statement": "The policy an org gets before it configures one. Lateness and overtime are `null` here on purpose: neither is computed until the org says what a shift start or a standard day is. Asia/Riyadh with a Sunday week start is the KSA working week; both are org-configurable.",
+      "section": null,
+      "value": "{",
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-weekStartOf",
+      "name": "weekStartOf",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "The first day of the week `isoDate` falls in, for a week starting on `weekStartsOn` (0 = Sunday … 6 = Saturday). Calendar arithmetic on the date alone, in UTC, so no time zone can move it.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
+    },
+    {
+      "id": "BR-TIME-CLOCK-workedMinutes",
+      "name": "workedMinutes",
+      "domain": "time-clock",
+      "kind": "HELPER",
+      "statement": "Worked minutes of one closed shift: whole minutes between the punches, less the break unless breaks are paid. Never negative.",
+      "section": null,
+      "messages": [],
+      "enforcedIn": "packages/contract/src/rules/time-clock.ts",
+      "evidence": "packages/contract/src/rules/time-clock.ts"
     },
     {
       "id": "BR-TRANSITIONS-allowedTransitions",

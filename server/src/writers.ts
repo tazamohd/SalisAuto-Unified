@@ -98,6 +98,27 @@ import {
 } from './db/schema'
 import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
 import type { Principal, Tx } from './db/tenant'
+/* ── BLK-013 pack R: call center ── */
+import { callLogCreate, callLogUpdate } from '@salis/contract'
+import { customers, jobCards, vehicles } from './db/schema'
+/* ── end pack R ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
+import { chartOfAccounts, purchaseOrders } from './db/schema'
+/* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+import { timeClockCorrection, timeClockEntryCreate } from '@salis/contract'
+import {
+  MAX_CORRECTED_SHIFT_MINUTES,
+  TIME_CLOCK_POLICY_DEFAULTS,
+  workedMinutes,
+  type TimeClockPolicyValues,
+} from '@salis/contract/rules'
+import { timeClockPolicies } from './db/schema'
+/* ── end pack T ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+import { STAFF_WRITERS } from './staff-writers'
+/* ── end pack U ── */
 
 export interface WriteContext {
   tx: Tx
@@ -817,6 +838,267 @@ const RAW_WRITERS: Record<string, Writer> = {
       return { ...input }
     },
   },
+
+  /* ── BLK-013 pack R: call center ── */
+  /* Call logs. Everything the record says about *who* and *how long* is the
+   * server's, not the body's: the agent is the principal, the code is the
+   * org's CALL sequence, the duration is ended − started, and every link's
+   * display snapshot is read from the linked row. The contract's schemas strip
+   * any of those a client posts. See `callLogWrite` below for the order. */
+  callLogs: {
+    create: callLogCreate,
+    update: callLogUpdate,
+    lifecycle: 'callLog',
+    toColumns: callLogWrite,
+  },
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * Supplier bills. NOT used by the generic router — the `supplierBills`
+   * collection is deliberately not `writable` (registry.ts says why) — but by
+   * the bespoke draft routes in `routes/payables.ts`, which parse through
+   * `create`/`update` and call `toColumns` here, so the draft rules live in
+   * the one place a writer's rules live and the lifecycle guard wraps them
+   * like any other writer's. `update` has no `status` key at all, so the
+   * guard never fires on a draft edit; `lifecycle` is declared so the wiring
+   * test pins it and so a future status-bearing patch cannot skip the table.
+   *
+   * Every lookup runs under the caller's RLS context, so another tenant's
+   * supplier or order is simply absent: a 400/422 naming the field, never a
+   * write that references something the caller cannot read. */
+  supplierBills: {
+    create: supplierBillCreate,
+    update: supplierBillUpdate,
+    lifecycle: 'supplierBill',
+    async toColumns(input, ctx, existing) {
+      if (existing && existing.status !== 'draft') {
+        throw conflict('A posted bill is not edited; void it and record a new one.')
+      }
+      const value = { ...input } as Record<string, unknown>
+      const merged = { ...(existing ?? {}), ...value } as Record<string, unknown>
+
+      /* The supplier, live and visible, and its name denormalised onto the
+       * bill so the payables list reads without a join. */
+      if (!existing || value.supplierId !== undefined) {
+        const [supplier] = await ctx.tx
+          .select({ id: suppliers.id, name: suppliers.name })
+          .from(suppliers)
+          .where(and(eq(suppliers.id, merged.supplierId as string), isNull(suppliers.deletedAt)))
+          .limit(1)
+        if (!supplier) throw badRequest('That supplier does not exist.', 'supplierId')
+        value.supplierName = supplier.name
+      }
+
+      /* The purchase order, when one is linked: it must exist, be with the
+       * same supplier (when the order names one), and have had something
+       * received against it — an order with no receipt has accrued nothing
+       * for this bill to clear. Re-checked when either side changes. The
+       * accrual itself is measured at posting, under the order's row lock. */
+      const poId = merged.purchaseOrderId as string | null | undefined
+      if (value.purchaseOrderId === null) {
+        value.purchaseOrderCode = null
+      } else if (poId && (!existing || value.purchaseOrderId !== undefined || value.supplierId !== undefined)) {
+        const [po] = await ctx.tx
+          .select({
+            id: purchaseOrders.id,
+            code: purchaseOrders.code,
+            supplierId: purchaseOrders.supplierId,
+            status: purchaseOrders.status,
+          })
+          .from(purchaseOrders)
+          .where(and(eq(purchaseOrders.id, poId), isNull(purchaseOrders.deletedAt)))
+          .limit(1)
+        if (!po) throw badRequest('That purchase order does not exist.', 'purchaseOrderId')
+        if (po.supplierId && po.supplierId !== merged.supplierId) {
+          throw ruleViolated(`${po.code} is with a different supplier.`, 'purchaseOrderId')
+        }
+        if (!['receiving', 'received', 'closed'].includes(po.status)) {
+          throw ruleViolated(
+            `Nothing has been received against ${po.code} yet, so there is no receipt for this bill to match.`,
+            'purchaseOrderId',
+          )
+        }
+        value.purchaseOrderCode = po.code
+      }
+
+      /* The account the un-accrued net is expensed to: a live Expense-class
+       * account in this chart. Inventory is capitalised through goods
+       * receipts, never through a bill, so an asset or liability code here is
+       * refused rather than posted to. */
+      if (value.expenseAccountCode !== undefined) {
+        const [account] = await ctx.tx
+          .select({ type: chartOfAccounts.type })
+          .from(chartOfAccounts)
+          .where(
+            and(
+              eq(chartOfAccounts.code, value.expenseAccountCode as string),
+              isNull(chartOfAccounts.deletedAt),
+            ),
+          )
+          .limit(1)
+        if (!account || account.type !== 'Expense') {
+          throw badRequest(
+            `Account ${String(value.expenseAccountCode)} is not an expense account in this chart.`,
+            'expenseAccountCode',
+          )
+        }
+      }
+
+      /* The one derived figure, recomputed from the merged row every time: a
+       * client never sends a gross. The zod refinements checked the patch;
+       * these check the row the patch produces, and the CHECKs in 0038 are
+       * the last word. */
+      const net = Number(merged.netHalalas ?? 0)
+      const vat = Number(merged.vatHalalas ?? 0)
+      value.grossHalalas = net + vat
+      if (String(merged.dueDate) < String(merged.billDate)) {
+        throw badRequest('The due date cannot be before the bill date.', 'dueDate')
+      }
+      if (vat > 0 && !merged.supplierVatNumber) {
+        throw badRequest(
+          "A bill that carries VAT needs the supplier's VAT number — input tax is only claimable on a valid tax invoice.",
+          'supplierVatNumber',
+        )
+      }
+      if (net + vat <= 0) throw badRequest('A supplier bill must be for more than SAR 0.', 'netHalalas')
+      return value
+    },
+  },
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* The manager correction of a time entry. Unreachable through the generic
+   * router — `timeClockEntries` is not `writable`, and `create` is
+   * `z.never()` — and called only by `POST /time-clock/entries/:id/correct`
+   * (`routes/time-clock.ts`), so the lifecycle and the arithmetic live in one
+   * place however many routes grow around them. The route has already
+   * authorised (`timeclock:e`), loaded the row under RLS and refused a
+   * correction of one's own entry. */
+  timeClockEntries: {
+    create: timeClockEntryCreate,
+    update: timeClockCorrection,
+    lifecycle: 'timeClockEntry',
+    async toColumns(input, ctx, existing) {
+      if (!existing) throw badRequest('A time entry is created only by clocking in.')
+      const status = String(existing.status)
+      /* R1: a voided punch is never revived. Asked of the table rather than
+       * special-cased, so the refusal reads like every other final state. */
+      if (status === 'voided') assertTransition('timeClockEntry', 'voided', 'closed', { via: 'edit' })
+
+      const correction = input as {
+        clockInAt?: string
+        clockOutAt?: string
+        breakMinutes?: number
+        reason: string
+      }
+      /* The ENTRY's org, not the caller's: the entry was bucketed under its own
+       * org's time zone and paid-break rule, and a platform-scoped corrector
+       * belongs to a different org. */
+      const policy = await loadTimeClockPolicy(ctx.tx, String(existing.orgId))
+      /* The database's clock, not this process's: every other time on the row
+       * came from it, so "in the future" is judged against the same clock. */
+      const clock = (await ctx.tx.execute(
+        sql`select (extract(epoch from now()) * 1000)::float8 as now_ms`,
+      )) as unknown as Array<{ now_ms: number | string }>
+      const nowMs = Number(clock[0]?.now_ms)
+
+      const inMs = correction.clockInAt ? Date.parse(correction.clockInAt) : instantMs(existing.clockInAt)
+      const outMs = correction.clockOutAt
+        ? Date.parse(correction.clockOutAt)
+        : existing.clockOutAt
+          ? instantMs(existing.clockOutAt)
+          : null
+
+      if (inMs > nowMs) throw ruleViolated('A clock-in cannot be in the future.', 'clockInAt')
+      if (outMs !== null && outMs > nowMs) throw ruleViolated('A clock-out cannot be in the future.', 'clockOutAt')
+      if (outMs !== null && outMs <= inMs) throw ruleViolated('The clock-out must be after the clock-in.', 'clockOutAt')
+      if (outMs !== null && outMs - inMs > MAX_CORRECTED_SHIFT_MINUTES * 60_000) {
+        throw ruleViolated(
+          `A corrected shift cannot be longer than ${MAX_CORRECTED_SHIFT_MINUTES / 60} hours; check the dates.`,
+          'clockOutAt',
+        )
+      }
+
+      /* No two counted shifts of one technician may overlap. A range with no
+       * upper bound (`tstzrange(x, NULL)`) is an open shift. Read under the
+       * caller's RLS: a manager's view is their branch, which is where the
+       * technician's shifts are recorded. */
+      const overlap = (await ctx.tx.execute(sql`
+        select 1 from time_clock_entries
+         where technician_id = ${String(existing.technicianId)}
+           and id <> ${String(existing.id)}
+           and status <> 'voided'
+           and deleted_at is null
+           and tstzrange(clock_in_at, coalesce(clock_out_at, 'infinity'::timestamptz))
+               && tstzrange(${new Date(inMs).toISOString()}::timestamptz,
+                            ${outMs === null ? null : new Date(outMs).toISOString()}::timestamptz)
+         limit 1
+      `)) as unknown as unknown[]
+      if (overlap.length > 0) {
+        throw ruleViolated('This would overlap another shift recorded for the same technician.', 'clockInAt')
+      }
+
+      const values: Record<string, unknown> = {}
+      let nextStatus = status
+      /* Giving a live shift its clock-out closes it: the one edit-shaped move
+       * the lifecycle whitelists. */
+      if (outMs !== null && (status === 'open' || status === 'on_break')) {
+        assertTransition('timeClockEntry', status, 'closed', { via: 'edit' })
+        nextStatus = 'closed'
+        values.status = 'closed'
+        values.breakStartedAt = null
+      }
+
+      let breakMinutes = correction.breakMinutes ?? Number(existing.breakMinutes ?? 0)
+      /* A break still running when the manager closes the shift is folded in
+       * up to the corrected clock-out, unless the correction states the break
+       * outright. */
+      if (
+        correction.breakMinutes === undefined &&
+        status === 'on_break' &&
+        nextStatus === 'closed' &&
+        existing.breakStartedAt &&
+        outMs !== null
+      ) {
+        breakMinutes += Math.max(0, Math.floor((outMs - instantMs(existing.breakStartedAt)) / 60_000))
+      }
+      if (outMs !== null && breakMinutes > Math.floor((outMs - inMs) / 60_000)) {
+        throw ruleViolated('The break cannot be longer than the shift.', 'breakMinutes')
+      }
+
+      const [day] = (await ctx.tx.execute(sql`
+        select ((${new Date(inMs).toISOString()}::timestamptz) at time zone ${policy.timeZone})::date::text as d
+      `)) as unknown as Array<{ d: string }>
+
+      values.clockInAt = new Date(inMs)
+      if (outMs !== null) values.clockOutAt = new Date(outMs)
+      values.breakMinutes = breakMinutes
+      values.workDate = day?.d
+      values.workedMinutes =
+        nextStatus === 'closed' && outMs !== null
+          ? workedMinutes(inMs, outMs, breakMinutes, policy.paidBreaks)
+          : null
+
+      /* Who, when and why — the CHECK refuses a correction stamp without all
+       * three. The first correction captures the punch as recorded; later ones
+       * leave it alone, so the original survives any number of corrections. */
+      const priorCorrections = Number(existing.correctionCount ?? 0)
+      values.correctedAt = new Date(nowMs)
+      values.correctedBy = ctx.principal.userId
+      values.correctionReason = correction.reason
+      values.correctionCount = priorCorrections + 1
+      if (priorCorrections === 0) {
+        values.originalClockInAt = existing.clockInAt
+        values.originalClockOutAt = existing.clockOutAt ?? null
+      }
+      return values
+    },
+  },
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /* staffSchedules, performanceCriteria, performanceReviews — see
+   * `staff-writers.ts`. Spread here so the lifecycle guard below wraps them
+   * like every other writer. */
+  ...STAFF_WRITERS,
+  /* ── end pack U ── */
 }
 
 /** Throws the 422 `rule_violated` (`field: 'status'`, or `'to'` for jobs) for a
@@ -985,3 +1267,260 @@ async function loadEmployee(tx: Tx, employeeId: string): Promise<{ id: string; n
 export function jobCode(): string {
   return randomBytes(4).toString('hex').toUpperCase()
 }
+
+/* ── BLK-013 pack R: call center ── */
+
+/** How far ahead of the server's clock a call's `startedAt` may be before it is
+ *  refused: a phone's or laptop's clock a little fast is normal, a call logged
+ *  as starting next week is a typo that would sort above every real one. */
+const CALL_START_CLOCK_SKEW_MS = 5 * 60 * 1000
+
+/** One linked record, as far as a call log cares: the customer it belongs to
+ *  (for the consistency check) and the label the log carries for display. */
+interface CallLink {
+  customerId: string | null
+  label: string
+}
+
+/** The three non-customer links, each an RLS-scoped lookup. Under FORCE'd RLS
+ *  another organization's row is invisible to the select, so a foreign id and a
+ *  missing one are the same miss — and the same 404, which is the point: a 403
+ *  would confirm the row exists. `deletedAt is null` so a call cannot be filed
+ *  against a record that has been removed. */
+const CALL_LINKS: readonly {
+  key: 'vehicleId' | 'appointmentId' | 'jobCardId'
+  snapshot: 'vehicleLabel' | 'appointmentLabel' | 'jobCode'
+  entity: string
+  load(tx: Tx, id: string): Promise<CallLink | null>
+}[] = [
+  {
+    key: 'vehicleId',
+    snapshot: 'vehicleLabel',
+    entity: 'Vehicle',
+    async load(tx, id) {
+      const [row] = await tx
+        .select({ customerId: vehicles.customerId, makeModel: vehicles.makeModel, plate: vehicles.plate })
+        .from(vehicles)
+        .where(and(eq(vehicles.id, id), isNull(vehicles.deletedAt)))
+        .limit(1)
+      return row ? { customerId: row.customerId ?? null, label: `${row.makeModel} · ${row.plate}` } : null
+    },
+  },
+  {
+    key: 'appointmentId',
+    snapshot: 'appointmentLabel',
+    entity: 'Appointment',
+    async load(tx, id) {
+      const [row] = await tx
+        .select({
+          customerId: appointments.customerId,
+          scheduledDate: appointments.scheduledDate,
+          timeLabel: appointments.timeLabel,
+        })
+        .from(appointments)
+        .where(and(eq(appointments.id, id), isNull(appointments.deletedAt)))
+        .limit(1)
+      return row ? { customerId: row.customerId ?? null, label: `${row.scheduledDate} ${row.timeLabel}` } : null
+    },
+  },
+  {
+    key: 'jobCardId',
+    snapshot: 'jobCode',
+    entity: 'Job card',
+    async load(tx, id) {
+      const [row] = await tx
+        .select({ customerId: jobCards.customerId, code: jobCards.code })
+        .from(jobCards)
+        .where(and(eq(jobCards.id, id), isNull(jobCards.deletedAt)))
+        .limit(1)
+      return row ? { customerId: row.customerId ?? null, label: row.code } : null
+    },
+  },
+]
+
+async function loadCallCustomer(tx: Tx, id: string): Promise<{ id: string; name: string } | null> {
+  const [row] = await tx
+    .select({ id: customers.id, name: customers.name })
+    .from(customers)
+    .where(and(eq(customers.id, id), isNull(customers.deletedAt)))
+    .limit(1)
+  return row ?? null
+}
+
+const asDate = (value: unknown): Date | null =>
+  value == null ? null : value instanceof Date ? value : new Date(String(value))
+
+/** The call-log writer, in order:
+ *
+ *   1. creation: the code, the agent (the principal — never input), and a
+ *      `startedAt` no further ahead than clock skew allows;
+ *   2. links: each one present in the body is looked up under RLS (404 on a
+ *      miss) and its snapshot read from the row; `null` unlinks and clears it;
+ *   3. customer consistency: a vehicle, appointment or job card that belongs to
+ *      a different customer than the call is refused on its own field; with no
+ *      customer on the call, one the linked rows agree on is adopted;
+ *   4. timing: `endedAt` may not precede `startedAt`, and the duration is
+ *      recomputed from the pair whenever either moves;
+ *   5. a follow-up must have a due date (the DB CHECK is the backstop);
+ *   6. `resolvedAt`/`resolvedBy` follow the status — stamped on the move into
+ *      `resolved`, never by a repeat of it.
+ *
+ *  The status move itself was already checked against
+ *  `CALL_LOG_STATUS_TRANSITIONS` by `guardLifecycles` before this runs. */
+async function callLogWrite(
+  input: Record<string, unknown>,
+  ctx: WriteContext,
+  existing: Record<string, unknown> | null,
+): Promise<Record<string, unknown>> {
+  const value = { ...input } as Record<string, unknown>
+
+  if (!existing) {
+    value.code = await nextDocumentCode(ctx.tx, 'CALL', { yearly: true })
+    value.agentId = ctx.principal.userId
+    /* Real access tokens carry the user's name (auth/tokens.ts); a token
+     * without one records an empty name rather than a stand-in. */
+    value.agentName = ctx.principal.name ?? ''
+  }
+  if (value.startedAt != null) value.startedAt = asDate(value.startedAt)
+  if ('endedAt' in value) value.endedAt = asDate(value.endedAt)
+
+  if (!existing) {
+    const started = value.startedAt as Date
+    if (started.getTime() > Date.now() + CALL_START_CLOCK_SKEW_MS) {
+      throw ruleViolated('A call cannot start in the future.', 'startedAt')
+    }
+  }
+
+  /* 2 + 3 — links, only when the body touches one. An edit to the notes does
+   * not re-validate links it did not change. */
+  const touchesLinks = 'customerId' in value || CALL_LINKS.some((link) => link.key in value)
+  if (touchesLinks) {
+    if ('customerId' in value) {
+      if (value.customerId == null) {
+        value.customerId = null
+        value.customerName = null
+      } else {
+        const customer = await loadCallCustomer(ctx.tx, value.customerId as string)
+        if (!customer) throw notFound('Customer')
+        value.customerName = customer.name
+      }
+    }
+
+    /* Every link the saved record will carry, whether this body set it or it
+     * was already there — a new customer has to agree with an old vehicle too.
+     * A link carried over from before whose row has since been deleted is not
+     * this edit's fault, so it is skipped rather than refused. */
+    const owners: { key: string; entity: string; customerId: string }[] = []
+    for (const link of CALL_LINKS) {
+      const inBody = link.key in value
+      const id = inBody ? value[link.key] : existing?.[link.key]
+      if (inBody && id == null) {
+        value[link.key] = null
+        value[link.snapshot] = null
+        continue
+      }
+      if (id == null) continue
+      const row = await link.load(ctx.tx, id as string)
+      if (!row) {
+        if (inBody) throw notFound(link.entity)
+        continue
+      }
+      if (inBody) value[link.snapshot] = row.label
+      if (row.customerId) owners.push({ key: link.key, entity: link.entity, customerId: row.customerId })
+    }
+
+    const customerId = ('customerId' in value ? value.customerId : existing?.customerId) as string | null | undefined
+    if (customerId) {
+      const stranger = owners.find((owner) => owner.customerId !== customerId)
+      if (stranger) {
+        throw ruleViolated(
+          `That ${stranger.entity.toLowerCase()} belongs to a different customer than the call.`,
+          stranger.key,
+        )
+      }
+    } else if (owners.length) {
+      const distinct = new Set(owners.map((owner) => owner.customerId))
+      if (distinct.size > 1) {
+        throw ruleViolated('The linked records belong to different customers.', owners[owners.length - 1]!.key)
+      }
+      /* The linked records agree on a customer the call does not name yet —
+       * adopt it, read under RLS like any other link. */
+      const customer = await loadCallCustomer(ctx.tx, owners[0]!.customerId)
+      if (customer) {
+        value.customerId = customer.id
+        value.customerName = customer.name
+      }
+    }
+  }
+
+  /* 4 — timing. */
+  if ('startedAt' in value || 'endedAt' in value) {
+    const started = asDate(value.startedAt ?? existing?.startedAt)
+    const ended = asDate('endedAt' in value ? value.endedAt : existing?.endedAt)
+    if (started && ended && ended.getTime() < started.getTime()) {
+      throw ruleViolated('A call cannot end before it started.', 'endedAt')
+    }
+    value.durationSeconds = started && ended ? Math.floor((ended.getTime() - started.getTime()) / 1000) : null
+  }
+
+  /* 5 — a follow-up needs a date. */
+  const status = (value.status ?? existing?.status) as string | undefined
+  const followUpDue = 'followUpDue' in value ? value.followUpDue : existing?.followUpDue
+  if (status === 'follow_up_required' && followUpDue == null) {
+    throw ruleViolated('A call that needs a follow-up needs a follow-up date.', 'followUpDue')
+  }
+
+  /* 6 — resolution stamps, on a real move only. */
+  if ('status' in value && value.status !== existing?.status) {
+    const resolved = value.status === 'resolved'
+    value.resolvedAt = resolved ? new Date() : null
+    value.resolvedBy = resolved ? ctx.principal.userId : null
+  }
+  return value
+}
+
+/* ── end pack R ── */
+/* ── BLK-013 pack T: time & attendance ── */
+/** Epoch milliseconds of a `timestamptz` read back through drizzle (a `Date`)
+ *  or handed in as an ISO string. */
+function instantMs(value: unknown): number {
+  return value instanceof Date ? value.getTime() : Date.parse(String(value))
+}
+
+/** An org's attendance policy, or the defaults when it has configured none
+ *  (`configured: false`). Read under the caller's RLS: `time_clock_policies`
+ *  is org-level (`branch_id IS NULL`), so every staff scope in the org sees the
+ *  one row.
+ *
+ *  `orgId` is REQUIRED and named in the WHERE, not left to RLS. For a tenant
+ *  scope RLS alone would return the one row, but `p_tenant` admits every org to
+ *  `app_scope() = 'platform'`, so an unfiltered `limit(1)` handed a superadmin
+ *  whichever tenant's policy the planner read first — and `PUT /time-clock/
+ *  policy` then rewrote that foreign row by id. The predicate is the same one
+ *  `routes/organization.ts` puts on its singleton; RLS stays the boundary
+ *  underneath it. Callers pass `principal.orgId` for "my org", or the row's own
+ *  `org_id` when judging an existing entry (the correction writer). */
+export async function loadTimeClockPolicy(
+  tx: Tx,
+  orgId: string,
+): Promise<TimeClockPolicyValues & { configured: boolean; id: string | null; version: number | null }> {
+  const [row] = await tx
+    .select()
+    .from(timeClockPolicies)
+    .where(and(eq(timeClockPolicies.orgId, orgId), isNull(timeClockPolicies.deletedAt)))
+    .limit(1)
+  if (!row) return { ...TIME_CLOCK_POLICY_DEFAULTS, configured: false, id: null, version: null }
+  return {
+    timeZone: row.timeZone,
+    weekStartsOn: Number(row.weekStartsOn),
+    shiftStartMinute: row.shiftStartMinute == null ? null : Number(row.shiftStartMinute),
+    lateGraceMinutes: Number(row.lateGraceMinutes),
+    standardDayMinutes: row.standardDayMinutes == null ? null : Number(row.standardDayMinutes),
+    paidBreaks: row.paidBreaks,
+    maxShiftMinutes: Number(row.maxShiftMinutes),
+    configured: true,
+    id: row.id,
+    version: row.version,
+  }
+}
+/* ── end pack T ── */

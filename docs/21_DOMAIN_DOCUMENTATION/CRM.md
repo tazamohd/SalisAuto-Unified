@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 15 screens, 57 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 15 screens, 67 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -61,6 +61,16 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/call-center/follow-ups` | callcenter:v | explicit | — | 2 |
+| GET | `/api/v1/call-logs` | callcenter:v | generated | — | 2 |
+| POST | `/api/v1/call-logs` | callcenter:c | generated | — | 2 |
+| DELETE | `/api/v1/call-logs/:id` | callcenter:d | generated | — | **0** |
+| GET | `/api/v1/call-logs/:id` | callcenter:v | generated | — | **0** |
+| PATCH | `/api/v1/call-logs/:id` | callcenter:e | generated | — | **0** |
+| GET | `/api/v1/call-logs/:id/history` | callcenter:v | explicit | — | **0** |
+| POST | `/api/v1/call-logs/bulk-delete` | callcenter:d | generated | — | **0** |
+| POST | `/api/v1/call-logs/bulk-update` | callcenter:e | generated | — | 1 |
+| GET | `/api/v1/call-logs/export` | callcenter:x | generated | — | 1 |
 | GET | `/api/v1/crm/campaigns` | crm:v | generated | — | 3 |
 | POST | `/api/v1/crm/campaigns` | crm:c | generated | — | 3 |
 | DELETE | `/api/v1/crm/campaigns/:id` | crm:d | generated | — | **0** |
@@ -144,8 +154,8 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-CallCenter | `/call-center` | call-center | **mock** | — | — | yes | verified | yes |
-| D-CallCenter.Logs | `/call-center/logs` | call-center | **mock** | — | — | yes | verified | yes |
+| D-CallCenter | `/call-center` | call-center | yes | yes | yes | yes | verified | yes |
+| D-CallCenter.Logs | `/call-center/logs` | call-center | yes | yes | yes | yes | verified | yes |
 | D-Campaigns | `/campaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-CRMCalendar | `/crmcalendar` | app | yes | yes | yes | yes | verified | yes |
 | D-CRMTasks | `/crmtasks` | app | yes | yes | yes | yes | verified | yes |
@@ -162,18 +172,16 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **44 of 57 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **49 of 67 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts`, `server/src/routes/crm-reports.ts` |
+| Endpoints and guards | `server/src/routes/call-center.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/crm.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

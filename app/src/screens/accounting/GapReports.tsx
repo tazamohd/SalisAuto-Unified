@@ -7,7 +7,7 @@ import {
 import { FeatureHeader, Section } from '@/components/shell/FeatureScreen'
 import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
 import { formatSar } from '@/components/ui/Money'
-import { Loading } from '@/components/ui/States'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { productReports } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { Figure, ReportGap } from './ReportControls'
@@ -69,9 +69,11 @@ export function InsuranceReports() {
         ) : summary.isPending ? (
           <Loading label={t('Summing the claims...')} />
         ) : summary.isError || !summary.data ? (
-          <ReportGap icon="ShieldCheck" title={t('Insurance Reports')}
-            collection="GET /insurance/claims/summary"
-            detail={t('The claim summary could not be loaded.')} />
+          <ErrorState
+            title={t('The claim summary could not be loaded.')}
+            description={summary.error?.message}
+            onRetry={() => void summary.refetch()}
+          />
         ) : (
           <Section title={t('Claim totals')}>
             <div className="grid grid-cols-1 gap-2">
@@ -104,11 +106,12 @@ export function InsuranceReports() {
       ) : summary.isPending ? (
         <Loading label={t('Summing the claims…')} />
       ) : summary.isError || !summary.data ? (
-        <ReportGap
-          icon="ShieldCheck"
-          title={t('Insurance Reports')}
-          collection="GET /insurance/claims/summary"
-          detail={t('The claim summary could not be loaded.')}
+        /* A failed read is an error with a retry, not the no-API gap card —
+         * the endpoint exists; it did not answer (BLK-013 pack U). */
+        <ErrorState
+          title={t('The claim summary could not be loaded.')}
+          description={summary.error?.message}
+          onRetry={() => void summary.refetch()}
         />
       ) : (
         <>
@@ -161,9 +164,11 @@ export function LoanReports() {
         ) : summary.isPending ? (
           <Loading label={t('Summing the portfolio...')} />
         ) : summary.isError || !summary.data ? (
-          <ReportGap icon="Banknote" title={t('Loan Reports')}
-            collection="GET /loans/summary"
-            detail={t('The loan summary could not be loaded.')} />
+          <ErrorState
+            title={t('The loan summary could not be loaded.')}
+            description={summary.error?.message}
+            onRetry={() => void summary.refetch()}
+          />
         ) : (
           <>
             <Section title={t('Financing portfolio')}>
@@ -218,11 +223,12 @@ export function LoanReports() {
       ) : summary.isPending ? (
         <Loading label={t('Summing the portfolio…')} />
       ) : summary.isError || !summary.data ? (
-        <ReportGap
-          icon="Banknote"
-          title={t('Loan Reports')}
-          collection="GET /loans/summary"
-          detail={t('The loan summary could not be loaded.')}
+        /* A failed read is an error with a retry, not the no-API gap card —
+         * the endpoint exists; it did not answer (BLK-013 pack U). */
+        <ErrorState
+          title={t('The loan summary could not be loaded.')}
+          description={summary.error?.message}
+          onRetry={() => void summary.refetch()}
         />
       ) : (
         <>

@@ -1,39 +1,180 @@
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
-import { usePreferences } from '@/providers/PreferencesProvider'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { useCollection } from '@/data/useCollection'
+import {
+  timeClockApi,
+  type TimeClockCorrectionInput,
+  type TimeClockEntryRow,
+} from '@/data/repository'
+import {
+  ClockKpis,
+  ClockStatusCard,
+  CorrectionModal,
+  DemoClockNotice,
+  EntriesTable,
+  NotLinkedNotice,
+  TIME_CLOCK_KEYS,
+  VoidModal,
+  localDate,
+  useClockFormat,
+  useServerClock,
+  type PunchAction,
+} from './time-clock-parts'
 
-/* This screen was MOCK_ONLY (BLK-004): every KPI (6h 35m elapsed, 30m break
- * used, ...) and every punch row were hardcoded fixture data, and
- * `clockedIn` was a hardcoded `useState(true)` rather than a real status.
+/* Technician App · Clock In/Out (BLK-013, pack T). The phone-density twin of
+ * `TechnicianPortalTimeClock.tsx`, reading the same server sources the same
+ * way: `GET /time-clock/current` (live shift, server clock, policy),
+ * `GET /time-clock/summary` for the hour tiles (§A10 — never a sum of the rows
+ * on screen), and the `timeClockEntries` collection, own-scoped by RLS for a
+ * technician. The big punch buttons are the point of this screen; a punch
+ * carries no time, the server stamps `now()`.
  *
- * Same gap as its desktop sibling TechnicianPortalTimeClock.tsx and the
- * TechnicianMobile.tsx hub's own honest "Not connected" time-clock tile —
- * there is no time-clock collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json. This is the same
- * honest GAP state, following CallCenterLogs.tsx's pattern. */
+ * It was MOCK_ONLY ("6h 35m elapsed, 30m break used" with a hardcoded
+ * `clockedIn`) and then an honest gap state. With no API it stays honest:
+ * a read-only notice, no punch button, the fixture's empty list. */
 export function TechnicianAppClock() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const { role, can } = useSession()
+  const queryClient = useQueryClient()
+  const live = timeClockApi !== null
+  const canPunch = can('timeclock', 'c')
+  const canCorrect = can('timeclock', 'e')
+  const [correcting, setCorrecting] = useState<TimeClockEntryRow | null>(null)
+  const [voiding, setVoiding] = useState<TimeClockEntryRow | null>(null)
+
+  const current = useQuery({
+    queryKey: TIME_CLOCK_KEYS.current,
+    queryFn: () => timeClockApi!.current(),
+    enabled: live,
+  })
+  const today = current.data ? localDate(current.data.serverNow, current.data.policy.timeZone) : undefined
+  const todaySummary = useQuery({
+    queryKey: TIME_CLOCK_KEYS.summary({ from: today, to: today }),
+    queryFn: () => timeClockApi!.summary({ from: today, to: today }),
+    enabled: live && today !== undefined,
+  })
+  const weekSummary = useQuery({
+    queryKey: TIME_CLOCK_KEYS.summary({}),
+    queryFn: () => timeClockApi!.summary(),
+    enabled: live,
+  })
+  const entries = useCollection('timeClockEntries', { sort: 'clockInAt:desc', pageSize: 20 })
+
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: TIME_CLOCK_KEYS.all })
+    void queryClient.invalidateQueries({ queryKey: ['timeClockEntries'] })
+  }
+  const punch = useMutation({
+    mutationFn: (action: PunchAction) =>
+      action === 'in'
+        ? timeClockApi!.clockIn()
+        : action === 'out'
+          ? timeClockApi!.clockOut()
+          : action === 'break'
+            ? timeClockApi!.startBreak()
+            : timeClockApi!.endBreak(),
+    onSettled: refresh,
+  })
+  const correct = useMutation({
+    mutationFn: (input: TimeClockCorrectionInput) =>
+      timeClockApi!.correct(correcting!._id ?? '', input, correcting!._version),
+    onSuccess: () => {
+      setCorrecting(null)
+      refresh()
+    },
+  })
+  const voidEntry = useMutation({
+    mutationFn: (reason: string) => timeClockApi!.voidEntry(voiding!._id ?? '', reason),
+    onSuccess: () => {
+      setVoiding(null)
+      refresh()
+    },
+  })
+
+  const fmt = useClockFormat(current.data?.policy.timeZone)
+  const nowMs = useServerClock(current.data?.serverNow)
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Clock" title={t('Clock In/Out')} subtitle={t('Quick time punch and history')} />
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none md:gap-6">
+      {isMobile ? (
+        <MobilePageHeader icon="Clock" title={t('Clock In/Out')} subtitle={t('Quick time punch and history')} />
+      ) : (
+        <PageHeader icon="Clock" title={t('Clock In/Out')} subtitle={t('Quick time punch and history')} />
+      )}
 
-      <Card className="p-4">
-        <EmptyState
-          icon="Clock"
-          title={t('Clock In/Out has no data source yet')}
-          description={t(
-            'Clock-in/out punches are not recorded by any system this API exposes. Nothing is shown here rather than invented punches.',
-          )}
+      {!live ? <DemoClockNotice /> : null}
+
+      {live && current.isLoading ? <Loading /> : null}
+      {live && current.isError ? (
+        <Card className="p-4">
+          <ErrorState onRetry={() => void current.refetch()} />
+        </Card>
+      ) : null}
+      {current.data ? (
+        <>
+          {!current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null}
+          {current.data.linked ? (
+            <ClockStatusCard
+              compact
+              current={current.data}
+              canPunch={canPunch}
+              onPunch={(action) => punch.mutate(action)}
+              busy={punch.isPending}
+              error={punch.error}
+              fmt={fmt}
+              nowMs={nowMs}
+            />
+          ) : null}
+          <ClockKpis today={todaySummary} week={weekSummary} />
+        </>
+      ) : null}
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-heading">{t('Recent punches')}</h2>
+        <EntriesTable
+          caption="Recent punches"
+          rows={entries.data ?? []}
+          loading={entries.isLoading}
+          error={entries.isError}
+          onRetry={() => void entries.refetch()}
+          fmt={fmt}
+          nowMs={nowMs}
+          maxShiftMinutes={current.data?.policy.maxShiftMinutes ?? 960}
+          showTechnician={canCorrect}
+          onCorrect={canCorrect && live ? setCorrecting : undefined}
+          onVoid={canCorrect && live ? setVoiding : undefined}
         />
-        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-          {t('Connect the API — no data source yet:')}{' '}
-          <span dir="ltr" translate="no" className="font-mono text-body">timeClock</span>
-        </p>
-      </Card>
+      </section>
+
+      <CorrectionModal
+        entry={correcting}
+        onClose={() => {
+          setCorrecting(null)
+          correct.reset()
+        }}
+        onSubmit={(input) => correct.mutate(input)}
+        busy={correct.isPending}
+        error={correct.error}
+        orgTimeZone={fmt.zone}
+      />
+      <VoidModal
+        entry={voiding}
+        onClose={() => {
+          setVoiding(null)
+          voidEntry.reset()
+        }}
+        onSubmit={(reason) => voidEntry.mutate(reason)}
+        busy={voidEntry.isPending}
+        error={voidEntry.error}
+      />
     </div>
   )
 }
