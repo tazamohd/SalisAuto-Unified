@@ -347,3 +347,60 @@ describe('input VAT from posted supplier bills', () => {
   })
 })
 /* ── end pack S ── */
+
+/* October and November 2025 are used by this block alone. */
+describe('debit notes and their reversals', () => {
+  interface Wire {
+    _id: string
+    id: string
+    taxHalalas: number
+    subtotalHalalas: number
+  }
+  async function post(url: string, payload: unknown): Promise<Wire> {
+    const token = await harness.token('owner')
+    const res = await harness.app.inject({
+      method: 'POST',
+      url: `/api/v1${url}`,
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      payload: payload as Record<string, unknown>,
+    })
+    expect(res.statusCode, res.body).toBeLessThan(300)
+    return res.json() as Wire
+  }
+  async function stampNote(table: 'debit_notes' | 'credit_notes', id: string, issuedAt: string) {
+    await withAuthPlane(harness.handle.db, async (tx) => {
+      await tx.execute(sql`update ${sql.raw(table)} set issued_at = ${issuedAt}::timestamptz where id = ${id}`)
+    })
+  }
+
+  it('a debit note adds output VAT in its own period, and its reversal takes it off in the reversal’s', async () => {
+    const invoice = await issued()
+    await stamp(invoice._id, { issuedAt: '2025-09-20T09:00:00Z' })
+
+    const draftDn = await post(`/invoices/${invoice._id}/debit-notes`, {
+      reasonCode: 'additional_supply',
+      reason: 'Extra labour on the same job',
+      lines: [{ description: 'Labour', kind: 'labour', qty: 1, unitPriceHalalas: 20_000 }],
+    })
+    const dn = await post(`/debit-notes/${draftDn.id}/issue`, {})
+    expect(dn.taxHalalas).toBe(3_000)
+    await stampNote('debit_notes', dn._id, '2025-10-10T09:00:00Z')
+
+    const october = (await taxReturn('?from=2025-10-01&to=2025-10-31')) as TaxReturn & { debitNoteCount: number; debitNoteVatHalalas: number }
+    expect(october.invoiceCount).toBe(0)
+    expect(october).toMatchObject({ debitNoteCount: 1, debitNoteVatHalalas: 3_000, outputVatHalalas: 3_000, taxableSalesHalalas: 20_000 })
+
+    const draftCn = await post(`/debit-notes/${dn.id}/credit-notes`, { reasonCode: 'cancellation', reason: 'Labour was not done' })
+    const cn = await post(`/credit-notes/${draftCn.id}/issue`, {})
+    await stampNote('credit_notes', cn._id, '2025-11-05T09:00:00Z')
+
+    const november = await taxReturn('?from=2025-11-01&to=2025-11-30')
+    expect(november.outputVatHalalas).toBe(-3_000)
+    expect(november.taxableSalesHalalas).toBe(-20_000)
+
+    /* Over both months the debit note and its full reversal net to nothing. */
+    const both = await taxReturn('?from=2025-10-01&to=2025-11-30')
+    expect(both.outputVatHalalas).toBe(0)
+    expect(both.taxableSalesHalalas).toBe(0)
+  })
+})

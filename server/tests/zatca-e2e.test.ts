@@ -325,7 +325,10 @@ describe('issue → sign → clear (standard, B2B)', () => {
 describe('the durable queue: an unreachable authority, then a retry', () => {
   let invoiceId = ''
 
-  it('a 503 leaves the invoice pending clearance — not shareable, not payable, not posted', async () => {
+  it('a 503 leaves the invoice pending clearance — not shareable, not payable, not posted, not on the VAT return', async () => {
+    const vat = async () =>
+      ((await call('GET', '/accounting/tax/return', await harness.token('owner'))).json() as { outputVatHalalas: number }).outputVatHalalas
+    const vatBefore = await vat()
     mock.failNext('/invoices/clearance/single', { status: 503 })
     const inv = await draft({ b2b: true })
     invoiceId = inv._id
@@ -343,6 +346,7 @@ describe('the durable queue: an unreachable authority, then a retry', () => {
     expect(pay.json().error.message).toMatch(/awaiting ZATCA clearance/)
     expect((await call('GET', `/zatca/documents/invoice/${inv._id}`, owner)).statusCode).toBe(409)
     expect(await journalCount(inv._id)).toBe(0)
+    expect(await vat()).toBe(vatBefore)
   })
 
   it('a dropped connection is a retry too', async () => {
@@ -601,8 +605,11 @@ describe('debit notes join the chain', () => {
     await issue(inv._id)
     const note = (await call('POST', `/invoices/${inv._id}/debit-notes`, owner, extra)).json() as { id: string; _id: string }
     mock.failNext('/invoices/clearance/single', { status: 503 })
+    const outputVat = async () => ((await call('GET', '/accounting/tax/return', owner)).json() as { outputVatHalalas: number }).outputVatHalalas
+    const vatBefore = await outputVat()
     const issued = await call('POST', `/debit-notes/${note.id}/issue`, owner, {})
     expect(issued.json()).toMatchObject({ zatca: { status: 'pending_clearance', qrCode: null } })
+    expect(await outputVat()).toBe(vatBefore)
     const pay = await call('POST', `/debit-notes/${note.id}/payments`, owner, { method: 'Cash' }, `dn-${crypto.randomUUID()}`)
     expect(pay.statusCode, pay.body).toBe(422)
     const [je] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'debit_note' and source_id = ${note._id}`)
@@ -613,6 +620,7 @@ describe('debit notes join the chain', () => {
     expect(drain.json().results[0], drain.body).toMatchObject({ outcome: 'accepted' })
     const [after] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'debit_note' and source_id = ${note._id}`)
     expect(after!.n).toBe(1)
+    expect(await outputVat()).toBe(vatBefore + (issued.json() as { taxHalalas: number }).taxHalalas)
   })
 })
 
@@ -675,10 +683,14 @@ describe('a debit note is reversed by a credit note that references it', () => {
       id: string
       _id: string
     }
+    const outputVat = async () => ((await call('GET', '/accounting/tax/return', owner)).json() as { outputVatHalalas: number }).outputVatHalalas
+    const vatBefore = await outputVat()
     mock.failNext('/invoices/clearance/single', { status: 503 })
     const issued = await call('POST', `/credit-notes/${note.id}/issue`, owner, {})
     expect(issued.json()).toMatchObject({ zatca: { status: 'pending_clearance', qrCode: null }, appliedToReceivableHalalas: 0, refundableHalalas: 0 })
     expect(await debitState(dn._id)).toEqual({ credited: 0, applied: 0 })
+    /* Not a tax document yet, so not on the VAT return either. */
+    expect(await outputVat()).toBe(vatBefore)
     const [je] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'credit_note' and source_id = ${note._id}`)
     expect(je!.n).toBe(0)
     /* The pending note reserves its quantity: nothing is left to reverse again. */
@@ -696,6 +708,7 @@ describe('a debit note is reversed by a credit note that references it', () => {
     )
     expect(cn).toEqual({ zatca_status: 'cleared', applied_to_receivable_halalas: '0', refundable_halalas: String(dn.totalHalalas) })
     expect(await debitState(dn._id)).toEqual({ credited: dn.totalHalalas, applied: 0 })
+    expect(await outputVat()).toBe(vatBefore - (issued.json() as { taxHalalas: number }).taxHalalas)
     const [after] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'credit_note' and source_id = ${note._id}`)
     expect(after!.n).toBe(1)
     const refund = await call('POST', `/credit-notes/${note.id}/refund`, owner, { method: 'Cash' }, `ref-${crypto.randomUUID()}`)

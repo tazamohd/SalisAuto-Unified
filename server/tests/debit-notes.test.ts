@@ -463,6 +463,30 @@ describe('reversal by credit note', () => {
     expect((await call('GET', `/credit-notes/${cn.id}`, owner)).json()).toMatchObject({ debitNoteCode: dn.id })
   })
 
+  it('the credit-note list finds a reversal by its debit note, and judges its standing as the issue route will', async () => {
+    const owner = await harness.token('owner')
+    const accountant = await harness.token('accountant')
+    const ceiling = ceilingHalalas('accountant') as number
+    const invoice = await issuedInvoice()
+    /* One line worth about 1.5× the accountant's ceiling (VAT included). */
+    const big = { ...EXTRA, lines: [{ description: 'Engine work', kind: 'labour', qty: 1, unitPriceHalalas: Math.floor((ceiling * 1.5) / 1.15) }] }
+    const dnDraft = (await call('POST', `/invoices/${invoice._id}/debit-notes`, owner, big)).json() as NoteWire & { lines: { _id: string }[] }
+    const dn = (await call('POST', `/debit-notes/${dnDraft.id}/issue`, owner, {})).json() as NoteWire & { lines: { _id: string }[] }
+    const half = { ...REVERSE, lines: [{ debitNoteLineId: dn.lines[0]!._id, qty: 0.5 }] }
+    const first = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, half)).json() as CreditWire
+    expect((await call('POST', `/credit-notes/${first.id}/issue`, owner, {})).statusCode).toBe(200)
+
+    /* The rest is under the ceiling on its own, over it with what is already reversed. */
+    const rest = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).json() as CreditWire
+    expect(rest.totalHalalas).toBeLessThan(ceiling)
+    const list = await call('GET', `/credit-notes?q=${encodeURIComponent(dn.id)}`, accountant)
+    expect(list.statusCode, list.body).toBe(200)
+    const rows = (list.json() as { rows: (CreditWire & { standing: { issueWithinCeiling: boolean } })[] }).rows
+    expect(rows.map((r) => r.id).sort()).toEqual([first.id, rest.id].sort())
+    expect(rows.find((r) => r.id === rest.id)!.standing.issueWithinCeiling).toBe(false)
+    expect((await call('POST', `/credit-notes/${rest.id}/issue`, accountant, {})).statusCode).toBe(403)
+  })
+
   it('the database refuses a credit note that names both an invoice and a debit note, or neither', async () => {
     const owner = await harness.token('owner')
     const dn = await issuedNote()
@@ -478,5 +502,35 @@ describe('reversal by credit note', () => {
     expect(
       await attempt(sql`update credit_notes set debit_note_id = null, debit_note_code = null, debit_note_issued_at = null where id = ${cn._id}`),
     ).toBe('credit_notes_one_reference')
+  })
+
+  it('the database keeps a reversal inside its tenant and its debit note, and freezes it once issued', async () => {
+    const owner = await harness.token('owner')
+    const dn = await issuedNote()
+    const otherDn = await issuedNote()
+    const cn = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).json() as CreditWire
+    const failure = (statement: ReturnType<typeof sql>) =>
+      rows(statement).then(
+        () => 'ok',
+        (err: { cause?: { constraint_name?: string; message?: string } }) => err.cause?.constraint_name ?? err.cause?.message ?? String(err),
+      )
+
+    /* Another org's row cannot name this org's debit note: the FK is (org_id, id). */
+    expect(await failure(sql`update credit_notes set org_id = ${SEED.otherOrgId} where id = ${cn._id}`)).toMatch(
+      /credit_notes_debit_note_fk|credit_note_lines_debit_note_line_fk/,
+    )
+    /* A line may only credit a line of the note's own debit note. */
+    const [foreignLine] = await rows<{ id: string }>(sql`select id from debit_note_lines where debit_note_id = ${otherDn._id} limit 1`)
+    expect(await failure(sql`update credit_note_lines set debit_note_line_id = ${foreignLine!.id} where credit_note_id = ${cn._id}`)).toMatch(
+      /not on the debit note/,
+    )
+
+    expect((await call('POST', `/credit-notes/${cn.id}/issue`, owner, {})).statusCode).toBe(200)
+    expect(await failure(sql`update credit_notes set debit_note_code = 'DN-FORGED' where id = ${cn._id}`)).toMatch(/is issued/)
+    expect(await failure(sql`update credit_notes set debit_note_id = ${otherDn._id} where id = ${cn._id}`)).toMatch(/is issued/)
+    const [line] = await rows<{ id: string }>(sql`select id from debit_note_lines where debit_note_id = ${dn._id} order by sort desc limit 1`)
+    expect(await failure(sql`update credit_note_lines set debit_note_line_id = ${line!.id} where credit_note_id = ${cn._id} and debit_note_line_id <> ${line!.id}`)).toMatch(
+      /issued note/,
+    )
   })
 })

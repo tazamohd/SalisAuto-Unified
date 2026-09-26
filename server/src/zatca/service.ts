@@ -578,9 +578,10 @@ export class ZatcaService {
         source: 'job',
       })
     } else {
-      /* Lock order, as every credit-note path takes it: the invoice first,
-       * then the note (`db/document-sequences.ts`). The note's invoice id is
-       * read unlocked — it never changes. */
+      /* Lock order, as every credit-note path takes it: the document the
+       * note corrects (its invoice, or for a reversal its debit note) first,
+       * then the note (`db/document-sequences.ts`). The reference is read
+       * unlocked — it is frozen once the note is issued (`drizzle/0044`). */
       const [ref] = await tx
         .select({ invoiceId: creditNotes.invoiceId, debitNoteId: creditNotes.debitNoteId })
         .from(creditNotes)

@@ -69,10 +69,19 @@
  *                      invoice FOR UPDATE; or invoice → credit_note FOR
  *                      UPDATE (the invoice first, as the issue and refund
  *                      routes take them — a standard note's deferred effects
- *                      move the invoice); or the debit_note alone (it never
- *                      touches its invoice) → chart_of_accounts → JE. It
+ *                      move the invoice); or debit_note → credit_note FOR
+ *                      UPDATE for a debit-note reversal; or the debit_note
+ *                      alone (it never touches its invoice) →
+ *                      chart_of_accounts → JE. It
  *                      never takes INV-CHAIN, and an issue only inserts a new
  *                      submission row, so issue and apply cannot cycle.
+ *    debit issue     invoice FOR UPDATE → debit_note FOR UPDATE → INV-CHAIN
+ *                      → submissions insert → chart_of_accounts → JE;
+ *    reversal issue  debit_note FOR UPDATE → credit_note FOR UPDATE (the
+ *                      invoice is read for buyer data, never locked) →
+ *                      INV-CHAIN → submissions insert → chart_of_accounts → JE;
+ *    reversal refund debit_note FOR UPDATE → credit_note FOR UPDATE →
+ *                      chart_of_accounts → JE;
  *    queue lease     the zatca_submissions row alone, released before the
  *                      network call — no lock is held across Fatoora.
  *  An issue inserts its submission row (a fresh key) and never locks an

@@ -276,6 +276,9 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `debit_note_lines_bump_version` | `debit_note_lines` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
 | `debit_note_payments_bump_version` | `debit_note_payments` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
 | `debit_notes_zatca_immutable` | `debit_notes` | `zatca_chained_document_immutable` | `server/drizzle/0042_debit_notes.sql` |
+| `credit_notes_reference_immutable` | `credit_notes` | `credit_note_reference_immutable` | `server/drizzle/0044_debit_note_reversal.sql` |
+| `credit_note_lines_source_consistent` | `credit_note_lines` | `credit_note_source_consistent` | `server/drizzle/0044_debit_note_reversal.sql` |
+| `credit_note_refunds_source_consistent` | `credit_note_refunds` | `credit_note_source_consistent` | `server/drizzle/0044_debit_note_reversal.sql` |
 
 ## Sequence: a request that reads tenant data
 

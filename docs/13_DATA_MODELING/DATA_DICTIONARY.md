@@ -718,6 +718,7 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `credit_notes_org_icv_idx` | yes | orgId, icv |
 | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `credit_notes_debit_note_idx` | no | orgId, debitNoteId |
 
 ## `credit_note_lines`
 
@@ -747,6 +748,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
 | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
+| `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
+| `credit_note_lines_debit_line_idx` | no | orgId, debitNoteLineId |
 
 ## `credit_note_refunds`
 
@@ -829,6 +832,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | `debit_notes_invoice_idx` | no | orgId, invoiceId |
 | `debit_notes_org_icv_idx` | yes | orgId, icv |
 | `debit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
+| `debit_notes_org_id_id_idx` | yes | orgId, id |
 
 ## `debit_note_lines`
 
@@ -855,6 +859,7 @@ A debit note (ZATCA 383): additional charges on an issued invoice, as its own re
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines_org_id_id_idx` | yes | orgId, id |
 
 ## `debit_note_payments`
 
