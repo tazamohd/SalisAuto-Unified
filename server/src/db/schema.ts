@@ -54,6 +54,14 @@ export const organizations = pgTable('organizations', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   version: integer('version').notNull().default(1),
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /** Locale defaults (Globalization Layer, `drizzle/0033`). Display settings
+   *  only: storage is `timestamptz` and money is halalas whatever these say.
+   *  Currency is deliberately absent — see `@salis/contract` `org-locale.ts`. */
+  defaultLanguage: varchar('default_language', { length: 2 }).notNull().default('ar'),
+  timezone: varchar('timezone', { length: 64 }).notNull().default('Asia/Riyadh'),
+  calendar: varchar('calendar', { length: 16 }).notNull().default('gregorian'),
+  numberFormat: varchar('number_format', { length: 8 }).notNull().default('latn'),
 })
 
 /** The universal columns, spread into every tenant-owned table. */
@@ -2050,3 +2058,163 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+// ── BLK-013 wave 2 · pack AH2 ──
+/* Admin remainder: templates, documents, franchise units, workshop tools and
+ * their checkout log, and the sales playbook. `drizzle/0033_admin_remainder.sql`
+ * carries the constraints and policies; each table is tenant-owned under the
+ * usual FORCE'd `p_tenant` / `r_branch` / `r_self`-deny set. */
+
+/** Document and message templates (Templates screen). Org-owned — written with
+ *  `branch_id` null so every branch reads the same wording. Placeholders are
+ *  checked against the per-kind allowlist in `@salis/contract` on every write. */
+export const documentTemplates = pgTable(
+  'document_templates',
+  {
+    ...tenant,
+    name: varchar('name', { length: 120 }).notNull(),
+    /** `estimate` · `invoice` · `job-card` · `sms` · `whatsapp` · `email`. */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    /** `ar` · `en`. */
+    locale: varchar('locale', { length: 2 }).notNull(),
+    /** Email only. */
+    subject: varchar('subject', { length: 200 }),
+    body: text('body').notNull(),
+    /** `draft` · `active` · `archived`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+  },
+  (t) => ({
+    namePerKind: uniqueIndex('document_templates_org_kind_locale_name_idx')
+      .on(t.orgId, t.kind, t.locale, t.name)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('document_templates_org_idx').on(t.orgId, t.kind, t.status),
+  }),
+)
+
+/** Uploaded documents (Document Management). The bytes live on disk through
+ *  `storage/documents.ts`; this row is the metadata and the only way to them.
+ *  `storage_key` is never presented to a client. */
+export const documents = pgTable(
+  'documents',
+  {
+    ...tenant,
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 24 }).notNull().default('other'),
+    /** Optional link to the record the document is about. Both or neither. */
+    entityType: varchar('entity_type', { length: 16 }),
+    entityId: varchar('entity_id', { length: ULID_LENGTH }),
+    fileName: varchar('file_name', { length: 255 }).notNull(),
+    /** The type the file's own signature proved, not the upload's label. */
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+    storageKey: varchar('storage_key', { length: 200 }).notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('documents_org_idx').on(t.orgId, t.branchId, t.category),
+    byEntity: index('documents_entity_idx').on(t.orgId, t.entityType, t.entityId),
+  }),
+)
+
+/** Franchise units (Franchise Management). `branch_id` is the franchised
+ *  branch itself — never null here — so `r_branch` narrows a branch manager to
+ *  their own unit, and the royalty base is that branch's own invoices. */
+export const franchiseUnits = pgTable(
+  'franchise_units',
+  {
+    ...tenant,
+    /** `FRN-0001`, assigned per tenant by `writers.ts`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    franchiseeName: varchar('franchisee_name', { length: 200 }).notNull(),
+    franchiseeContact: varchar('franchisee_contact', { length: 200 }),
+    agreementStart: date('agreement_start').notNull(),
+    agreementEnd: date('agreement_end'),
+    /** Basis points: 500 = 5.00%. */
+    royaltyRateBps: integer('royalty_rate_bps').notNull().default(0),
+    feeHalalas: money('fee_halalas').notNull().default(0),
+    /** `prospect` · `active` · `suspended` · `terminated`. */
+    status: varchar('status', { length: 16 }).notNull().default('prospect'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('franchise_units_org_code_idx').on(t.orgId, t.code),
+    oncePerBranch: uniqueIndex('franchise_units_org_branch_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** Workshop tools & equipment (Tools). Warranty cover is a link to
+ *  `equipment_warranties`, not a copy of it. `checked_out` is reached only
+ *  through the checkout route, which also appends to the log below. */
+export const workshopTools = pgTable(
+  'workshop_tools',
+  {
+    ...tenant,
+    /** `TL-0001`, assigned per tenant by `writers.ts`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 16 }).notNull().default('other'),
+    serialNumber: varchar('serial_number', { length: 80 }),
+    /** Bay or cabinet, as painted on the floor. */
+    location: varchar('location', { length: 80 }),
+    /** The technician the tool is issued to permanently (their own box), if
+     *  any — distinct from who has it checked out right now. */
+    assignedTechnicianId: varchar('assigned_technician_id', { length: ULID_LENGTH }),
+    assignedTechnicianName: varchar('assigned_technician_name', { length: 200 }),
+    /** Null when the tool is not a calibrated instrument. */
+    calibrationDue: date('calibration_due'),
+    warrantyId: varchar('warranty_id', { length: ULID_LENGTH }),
+    /** `available` · `checked_out` · `maintenance` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('available'),
+    /** Who holds it now; set and cleared only by checkout / return. */
+    holderTechnicianId: varchar('holder_technician_id', { length: ULID_LENGTH }),
+    holderTechnicianName: varchar('holder_technician_name', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('workshop_tools_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('workshop_tools_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** The checkout log — append-only. A trigger refuses UPDATE, DELETE and
+ *  TRUNCATE, the same footing `audit_log` stands on: who had a tool when is a
+ *  history, and a history that can be edited is not one. */
+export const workshopToolCheckouts = pgTable(
+  'workshop_tool_checkouts',
+  {
+    ...tenant,
+    toolId: varchar('tool_id', { length: ULID_LENGTH }).notNull(),
+    toolCode: varchar('tool_code', { length: 16 }).notNull(),
+    /** `checkout` · `return`. */
+    action: varchar('action', { length: 16 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }),
+    technicianName: varchar('technician_name', { length: 200 }),
+    note: varchar('note', { length: 500 }),
+    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byTool: index('workshop_tool_checkouts_tool_idx').on(t.orgId, t.toolId, t.recordedAt),
+  }),
+)
+
+/** Sales playbook entries (Sales Guide). Org-owned (`branch_id` null). No win
+ *  rate or conversion column: nothing records which advice closed which sale. */
+export const salesPlaybookEntries = pgTable(
+  'sales_playbook_entries',
+  {
+    ...tenant,
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 16 }).notNull().default('other'),
+    body: text('body').notNull(),
+    locale: varchar('locale', { length: 2 }).notNull(),
+    position: integer('position').notNull().default(0),
+    published: boolean('published').notNull().default(false),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byOrg: index('sales_playbook_entries_org_idx').on(t.orgId, t.locale, t.position),
+  }),
+)

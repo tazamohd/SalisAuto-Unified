@@ -59,6 +59,13 @@ import { messagingTransportFor, type MessagingTransport } from './integrations/m
 import { createLocalMediaStore } from './storage/media'
 import type { Database } from './db/client'
 import type { Env } from './env'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { createLocalDocumentStore } from './storage/documents'
+import { registerDocumentRoutes } from './routes/documents'
+import { registerDocumentTemplateRoutes } from './routes/document-templates'
+import { registerFranchiseRoutes } from './routes/franchise'
+import { registerOrgLocaleRoutes } from './routes/org-locale'
+import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 
 /** Paths served without an access token. Anything not listed is authenticated.
  *
@@ -423,6 +430,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AH2 ──
+      registerDocumentTemplateRoutes(api)
+      registerDocumentRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerFranchiseRoutes(api, { db: deps.db })
+      registerOrgLocaleRoutes(api, { db: deps.db })
+      registerWorkshopToolRoutes(api, { db: deps.db })
     },
     { prefix: '/api/v1' },
   )
