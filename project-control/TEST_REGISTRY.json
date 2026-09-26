@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 331,
-    "cases": 3487,
+    "suites": 335,
+    "cases": 3519,
     "byKind": {
       "ACCESSIBILITY": 2,
-      "E2E": 318,
+      "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2241,
+      "UNIT_OR_API": 2267,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -868,6 +868,32 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-E2E-NATIVE-CAPTURE-SPEC-TS",
+      "file": "app/e2e/native-capture.spec.ts",
+      "kind": "E2E",
+      "surface": "browser",
+      "describes": [
+        "Web fallbacks for camera and scanning"
+      ],
+      "cases": [
+        "Web fallbacks for camera and scanning",
+        "check-in walkaround offers the camera through a file input",
+        "VIN: typed entry is checked against its check digit, with no scan button",
+        "VIN: a wrong check digit stops the save",
+        "parts: a typed part number finds the part, with no scan button",
+        "parts: an unknown code says so rather than guessing"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/workshop-check-in",
+        "/vehicles",
+        "/barcode-scanner"
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -1991,10 +2017,12 @@
         "BarcodeScanner"
       ],
       "cases": [
-        "shows the honest gap naming the missing collection",
+        "finds a part by its part number, however it was typed",
+        "says when no part carries the code, instead of guessing",
+        "offers no scan button off a device",
         "no longer renders the invented scan log, KPIs or a scanner that does not exist"
       ],
-      "caseCount": 2,
+      "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
@@ -2052,6 +2080,31 @@
         "callcenter",
         "owner"
       ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CAMERA-CAPTURE-TEST-TSX",
+      "file": "app/tests/component/camera-capture.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "PhotoCaptureButton on a device",
+        "PhotoCaptureButton in a browser",
+        "VIN field"
+      ],
+      "cases": [
+        "explains, then asks, then hands over the photo",
+        "asks nothing of the OS when the user says not now",
+        "goes straight to the camera once access is granted",
+        "says how to turn the camera back on after a refusal",
+        "does nothing when the user cancels the camera",
+        "renders no file input on a device",
+        "is a file input that asks for the rear camera",
+        "fills a scanned VIN, normalised, and checks its digit",
+        "shows a misread VIN as one, rather than accepting it"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-CHARTS-TEST-TSX",
@@ -6418,6 +6471,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-MOBILE-VERSION-TEST-TS",
+      "file": "app/tests/unit/mobile-version.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "mobile build version"
+      ],
+      "cases": [
+        "reads the committed defaults from build.gradle",
+        "takes the version from a tag, with or without the v",
+        "keeps the committed version on a branch, and still numbers the build",
+        "falls back to the committed build number outside CI",
+        "refuses a tag the App Store would reject",
+        "refuses a build number no store would accept"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-MONEY-TEST-TS",
       "file": "app/tests/unit/money.test.ts",
       "kind": "FINANCIAL_INTEGRITY",
@@ -6740,6 +6813,30 @@
         "has the expected application keys",
         "every key has a string value and the salis- prefix",
         "no two keys share the same localStorage name"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-UNIT-VIN-TEST-TS",
+      "file": "app/tests/unit/vin.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VIN check digit",
+        "VIN normalisation"
+      ],
+      "cases": [
+        "computes the published reference digits",
+        "verifies a correct VIN",
+        "refuses a single wrong character where the digit is mandatory",
+        "applies the mandatory rule to China-built VINs too",
+        "accepts European and Japanese VINs whose position 9 is not a check digit",
+        "leaves format errors to the format check",
+        "strips display spacing and dashes and upper-cases",
+        "drops the Code 39 label's leading import marker",
+        "keeps an 18-character read that is not a marked VIN"
       ],
       "caseCount": 9,
       "touchesPaths": [],
