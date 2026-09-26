@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 273,
-    "cases": 2783,
+    "suites": 274,
+    "cases": 2785,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 308,
       "INVENTORY_INTEGRITY": 199,
       "FINANCIAL_INTEGRITY": 195,
       "SECURITY": 229,
-      "UNIT_OR_API": 1653,
+      "UNIT_OR_API": 1655,
       "CONTRACT": 182,
       "DATA_FIDELITY": 15
     }
@@ -8056,6 +8056,22 @@
         "customer",
         "advisor"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-SCHEMA-PARITY-TEST-TS",
+      "file": "server/tests/schema-parity.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "schema.ts matches the migrated database"
+      ],
+      "cases": [
+        "declares every table the migrations create, and no table they do not",
+        "agrees on every column: name, type and nullability"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-SECURITY-SUMMARY-TEST-TS",
