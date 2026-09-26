@@ -99,41 +99,79 @@ async function audit(page, entry) {
   const keep = (text) => !isExempt(text)
   const leaks = new Map()
   for (const l of found.leaks) if (keep(l.text)) leaks.set(l.kind + '\u0000' + l.text, l)
-  results.push({
+  return {
     route: entry.route,
     category: entry.category,
     misses: found.misses.filter((m) => !/[\u0600-\u06FF]/.test(m)).filter(keep).sort(),
     leaks: [...leaks.values()],
-  })
+  }
 }
 
 const WORKERS = 6
+
+/** A renderer crash or a lazy chunk that failed to load says nothing about
+ *  the route's Arabic: the first is the runner running short of memory, the
+ *  second is the preview server under six parallel workers. Either gets one
+ *  more attempt on a fresh page; a route that fails the same way twice is
+ *  reported, never dropped. */
+const TRANSIENT = /Page crashed|Target crashed|Target page, context or browser has been closed|Failed to fetch dynamically imported module/
+
+/** Each route gets its own page. One page used to carry a worker through
+ *  seventy-odd routes, and on a two-core CI runner its renderer ran out of
+ *  memory part-way: every route after the crash then failed against the dead
+ *  page, which read as 160 routes "still showing English" and hid the one
+ *  route that actually crashed. */
+async function auditFresh(state, entry) {
+  let lastError = null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!state.context) {
+      state.context = await newContext(browser, {
+        // The two widths the product is designed at — the same pair the RTL
+        // layout sweep uses. 1440 used to be the desktop width here, which is
+        // wider than any layout breakpoint and so showed nothing 1280 does
+        // not, while 1280 is where the desktop grids are tightest and a longer
+        // Arabic label is likeliest to truncate into something unreadable.
+        viewport: MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+      })
+      await state.context.addInitScript((role) => {
+        window.localStorage.setItem('salis-role', role)
+        window.localStorage.setItem('salis-lang', 'ar')
+        window.__salisI18nMisses = new Set()
+      }, ROLE)
+    }
+    const page = await state.context.newPage()
+    try {
+      const record = await audit(page, entry)
+      const transientLeak = record.leaks.some((l) => TRANSIENT.test(l.text))
+      if (!transientLeak || attempt === 1) {
+        results.push(record)
+        return
+      }
+      lastError = null
+    } catch (err) {
+      lastError = String(err.message ?? err)
+      if (!TRANSIENT.test(lastError) || attempt === 1) break
+      // The context may be the casualty too; start the retry from nothing.
+      await state.context.close().catch(() => {})
+      state.context = null
+      continue
+    } finally {
+      await page.close().catch(() => {})
+    }
+  }
+  if (lastError) {
+    results.push({ route: entry.route, category: entry.category, error: lastError, misses: [], leaks: [] })
+  }
+}
+
 let next = 0
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
-    const context = await newContext(browser, {
-      // The two widths the product is designed at — the same pair the RTL
-      // layout sweep uses. 1440 used to be the desktop width here, which is
-      // wider than any layout breakpoint and so showed nothing 1280 does not,
-      // while 1280 is where the desktop grids are tightest and a longer Arabic
-      // label is likeliest to truncate into something unreadable.
-      viewport: MOBILE ? { width: 390, height: 844 } : { width: 1280, height: 800 },
-    })
-    await context.addInitScript((role) => {
-      window.localStorage.setItem('salis-role', role)
-      window.localStorage.setItem('salis-lang', 'ar')
-      window.__salisI18nMisses = new Set()
-    }, ROLE)
-    const page = await context.newPage()
+    const state = { context: null }
     while (next < routes.length) {
-      const entry = routes[next++]
-      try {
-        await audit(page, entry)
-      } catch (err) {
-        results.push({ route: entry.route, category: entry.category, error: String(err.message ?? err), misses: [], leaks: [] })
-      }
+      await auditFresh(state, routes[next++])
     }
-    await context.close()
+    await state.context?.close().catch(() => {})
   })
 )
 await browser.close()
@@ -146,7 +184,7 @@ const uniq = (rows, pick) => new Set(rows.flatMap(pick)).size
 const out = flag('--json')
 if (out) fs.writeFileSync(out, JSON.stringify(results, null, 1))
 
-console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1440px'}, role ${ROLE}\n`)
+console.log(`Arabic runtime audit — ${MOBILE ? '390px' : '1280px'}, role ${ROLE}\n`)
 console.log(`  routes rendered      : ${results.length} (${results.filter(gated).length} product)`)
 console.log(`  product routes clean : ${results.filter(gated).length - failing.length}`)
 console.log(`  untranslated t() keys: ${uniq(results.filter(gated), (r) => r.misses)} unique`)
