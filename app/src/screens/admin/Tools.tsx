@@ -276,7 +276,7 @@ export function Tools() {
       </span>
       <p className="m-0 text-[13px] text-body">
         {t('Register totals and calibration counts are computed by the server over every tool, and checkouts are recorded there, so both need the API:')}{' '}
-        <span dir="ltr" className="font-mono text-[11px]">workshop-tools/summary</span>
+        <span dir="ltr" translate="no" className="font-mono text-[11px]">workshop-tools/summary</span>
       </p>
     </Card>
   ) : summary.isError ? (

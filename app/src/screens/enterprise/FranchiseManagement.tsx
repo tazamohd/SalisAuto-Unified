@@ -77,7 +77,7 @@ function RoyaltyPanel() {
         </span>
         <p className="m-0 text-[13px] text-body">
           {t('Royalty due is computed by the server from each branch’s issued invoices, so it needs the API:')}{' '}
-          <span dir="ltr" className="font-mono text-[11px]">franchise/royalty-summary</span>
+          <span dir="ltr" translate="no" className="font-mono text-[11px]">franchise/royalty-summary</span>
         </p>
       </Card>
     )

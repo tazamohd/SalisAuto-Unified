@@ -5161,14 +5161,11 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Marketplace not available yet": "السوق غير متاح بعد",
   "Monthly instalment": "القسط الشهري",
   "No active policy": "لا توجد وثيقة تأمين نشطة",
-  "Notifications not available yet": "الإشعارات غير متاحة بعد",
-  "Order history not available yet": "سجل الطلبات غير متاح بعد",
   "Service Tracking": "تتبع الخدمة",
   "This system has no customer wallet, balance or top-up ledger yet — nothing here is real, so nothing is shown in its place.": "لا يحتوي هذا النظام على محفظة عميل أو رصيد أو سجل شحن رصيد بعد — لا شيء هنا حقيقي، لذا لا يُعرض شيء بدلاً منه.",
   "This system has no notification feed or delivery record on the backend yet.": "لا يحتوي هذا النظام على تغذية إشعارات أو سجل تسليم في الخادم بعد.",
   "This system has no parts or product order record on the backend — no catalog, cart or purchase history exists yet.": "لا يحتوي هذا النظام على سجل طلبات قطع غيار أو منتجات في الخادم — لا يوجد كتالوج أو سلة شراء أو سجل مشتريات بعد.",
   "This system has no parts or services product catalog, cart or checkout on the backend yet.": "لا يحتوي هذا النظام على كتالوج قطع غيار أو خدمات أو سلة شراء أو إتمام شراء في الخادم بعد.",
-  "Wallet not available yet": "المحفظة غير متاحة بعد",
   "A cross-shop parts marketplace — requests, quotes, orders and a member directory — has no backend behind it. This workshop’s own suppliers live in Procurement; the network of other garages and dealers to trade with does not exist as a collection yet, so no counts are shown rather than invented ones.": "سوق قطع غيار بين الورش — الطلبات وعروض الأسعار والطلبات ودليل الأعضاء — لا يوجد له خادم بعد. موردو هذه الورشة موجودون في قسم المشتريات؛ أما شبكة الورش والموزعين الآخرين للتعامل معهم فلا توجد كمجموعة بيانات بعد، لذا لا تُعرض أي أعداد بدلاً من اختلاقها.",
   "A directory of other garages, dealers and stores to trade with would live in a partsNetworkMembers collection the API does not serve yet. This workshop’s own vendors are listed under Procurement → Suppliers instead, so no network members are shown here rather than fabricated ones.": "دليل الورش والموزعين والمتاجر الأخرى للتعامل معها كان سيكون ضمن مجموعة بيانات partsNetworkMembers التي لا تقدمها واجهة البرمجة بعد. موردو هذه الورشة مدرجون بدلاً من ذلك ضمن المشتريات ← الموردين، لذا لا يُعرض أي أعضاء شبكة هنا بدلاً من اختلاقهم.",
   "No data source for incoming requests yet": "لا يوجد مصدر بيانات للطلبات الواردة بعد",
@@ -6579,4 +6576,17 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Progress is the job card’s stage. There is no GPS or telematics source, no job records a completion estimate, and customer viewers are not counted.":
     "التقدّم هو مرحلة بطاقة العمل. لا يوجد مصدر GPS أو تتبع عن بُعد، ولا يسجّل أي عمل موعدًا متوقعًا للإنجاز، ولا يُحتسب العملاء المشاهدون.",
   "Last moved": "آخر انتقال",
+  // ── BLK-013 wave 2 · dynamic keys the Arabic audit found ──
+  // Passed to t() as values (a status, a source, a season label, an empty
+  // state), so check-i18n cannot see them; audit-arabic renders them.
+  "in_progress": "قيد التنفيذ",
+  "idle": "خامل",
+  "live": "مباشر",
+  "Summer": "صيفي",
+  "Winter": "شتوي",
+  "All season": "لكل المواسم",
+  "No tow operators yet": "لا توجد شركات سحب بعد",
+  "No trucks yet": "لا توجد شاحنات بعد",
+  "Partner operators appear here once they are added.": "تظهر شركات السحب الشريكة هنا بعد إضافتها.",
+  "Trucks appear here once an operator adds them.": "تظهر الشاحنات هنا بعد أن تضيفها شركة السحب.",
 }

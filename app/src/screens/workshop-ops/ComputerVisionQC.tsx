@@ -113,7 +113,7 @@ export function ComputerVisionQC() {
           {vision ? (
             <p className="m-0 mt-1 text-muted">
               {vision.transport === 'mock' ? t('Development mock transport: answers carry no score.') : t('Missing settings:')}{' '}
-              <span dir="ltr" className="font-mono text-[11px] text-body">{vision.requires.join(', ')}</span>
+              <span dir="ltr" translate="no" className="font-mono text-[11px] text-body">{vision.requires.join(', ')}</span>
             </p>
           ) : null}
         </div>
