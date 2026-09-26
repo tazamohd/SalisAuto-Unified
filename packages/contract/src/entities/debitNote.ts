@@ -21,6 +21,7 @@ import { halalas, isoDate, isoDateTime, lineQuantity, nonEmpty, ulid } from '../
 import { appRow } from './common'
 import { invoiceLineKind } from './invoice'
 import { paymentMethod } from './payment'
+import { creditNoteReasonCode, creditQuantity } from './creditNote'
 
 /** ZATCA UBL `InvoiceTypeCode` for a debit note. */
 export const ZATCA_DEBIT_NOTE_TYPE_CODE = 383 as const
@@ -97,3 +98,35 @@ export const debitNoteRow = appRow({
   issuedAt: isoDateTime.nullable(),
 })
 export type DebitNoteRow = z.infer<typeof debitNoteRow>
+
+/** A credit note that reverses (part of) an issued debit note — the only way
+ *  an issued debit note is reduced. It references the debit note (BG-3), not
+ *  the invoice, and its effects land on the debit note's own receivable.
+ *  Money is never sent: a request names the debit note's lines and the
+ *  quantity to reverse; the server prices it from the debit note's figures. */
+export const debitNoteReversalCreate = z
+  .object({
+    reasonCode: creditNoteReasonCode,
+    reason: nonEmpty.max(1000),
+    /** Omitted means everything still reversible: the whole debit note. */
+    lines: z
+      .array(z.object({ debitNoteLineId: ulid, qty: creditQuantity }))
+      .min(1)
+      .max(500)
+      .optional(),
+    notes: z.string().max(2000).optional(),
+  })
+  .superRefine((value, ctx) => {
+    const seen = new Set<string>()
+    value.lines?.forEach((line, index) => {
+      if (seen.has(line.debitNoteLineId)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'That debit-note line is listed twice; reverse it once with the combined quantity.',
+          path: ['lines', index, 'debitNoteLineId'],
+        })
+      }
+      seen.add(line.debitNoteLineId)
+    })
+  })
+export type DebitNoteReversalCreate = z.infer<typeof debitNoteReversalCreate>

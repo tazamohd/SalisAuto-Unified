@@ -9,13 +9,13 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 648,
+    "endpoints": 650,
     "generated": 402,
-    "explicit": 246,
+    "explicit": 248,
     "unauthenticated": 6,
-    "withPermissionGuard": 607,
-    "idempotent": 12,
-    "withTests": 209
+    "withPermissionGuard": 609,
+    "idempotent": 14,
+    "withTests": 211
   },
   "collections": [
     {
@@ -8290,6 +8290,52 @@
       "validates": false,
       "capability": "CAP-BILLING",
       "tests": []
+    },
+    {
+      "id": "API-GET-DEBIT-NOTES-ID-CREDIT-NOTES",
+      "method": "GET",
+      "path": "/api/v1/debit-notes/:id/credit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-CREDIT-NOTES",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/credit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
     },
     {
       "id": "API-POST-DEBIT-NOTES-ID-ISSUE",

@@ -616,6 +616,93 @@ describe('debit notes join the chain', () => {
   })
 })
 
+describe('a debit note is reversed by a credit note that references it', () => {
+  const extra = {
+    reasonCode: 'additional_supply',
+    reason: 'Cabin filter fitted on the same visit',
+    lines: [{ description: 'Cabin filter', kind: 'part', qty: 1, unitPriceHalalas: 8_000 }],
+  }
+  async function clearedDebitNote() {
+    const owner = await harness.token('owner')
+    const inv = await draft({ b2b: true })
+    await issue(inv._id)
+    const dn = (await call('POST', `/invoices/${inv._id}/debit-notes`, owner, extra)).json() as { id: string; _id: string; totalHalalas: number }
+    const issued = await call('POST', `/debit-notes/${dn.id}/issue`, owner, {})
+    expect(issued.json()).toMatchObject({ zatca: { status: 'cleared' } })
+    return { inv, dn }
+  }
+  async function debitState(id: string) {
+    const [row] = await rows<{ credited_halalas: string; credit_applied_halalas: string }>(
+      sql`select credited_halalas, credit_applied_halalas from debit_notes where id = ${id}`,
+    )
+    return { credited: Number(row!.credited_halalas), applied: Number(row!.credit_applied_halalas) }
+  }
+
+  it('the 381 is signed, chained and cleared with the debit note as its billing reference', async () => {
+    const owner = await harness.token('owner')
+    const { dn } = await clearedDebitNote()
+    const created = await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'Filter not fitted' })
+    expect(created.statusCode, created.body).toBe(201)
+    const note = created.json() as { id: string; _id: string }
+    const issued = await call('POST', `/credit-notes/${note.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(issued.json()).toMatchObject({
+      status: 'issued',
+      appliedToReceivableHalalas: dn.totalHalalas,
+      zatca: { status: 'cleared', profile: 'standard', billingReference: dn.id },
+    })
+
+    const [row] = await rows<{ signed_xml: string; icv: string; hash_prev: string }>(
+      sql`select signed_xml, icv, hash_prev from credit_notes where id = ${note._id}`,
+    )
+    const [prev] = await rows<{ hash_self: string }>(sql`
+      select hash_self from invoices where org_id = ${SEED.orgId} and icv = ${Number(row!.icv) - 1}
+      union all select hash_self from credit_notes where org_id = ${SEED.orgId} and icv = ${Number(row!.icv) - 1}
+      union all select hash_self from debit_notes where org_id = ${SEED.orgId} and icv = ${Number(row!.icv) - 1}`)
+    expect(row!.hash_prev).toBe(prev!.hash_self)
+    expect(row!.signed_xml).toContain('<cbc:InvoiceTypeCode name="0100000">381</cbc:InvoiceTypeCode>')
+    const reference = /<cac:BillingReference>[\s\S]*?<\/cac:BillingReference>/.exec(row!.signed_xml)?.[0] ?? ''
+    expect(reference).toContain(`<cbc:ID>${dn.id}</cbc:ID>`)
+    expect((await verifyIndependently(row!.signed_xml)).problems).toEqual([])
+    expect((await validateUblInvoice(row!.signed_xml)).valid).toBe(true)
+    expect(await debitState(dn._id)).toEqual({ credited: dn.totalHalalas, applied: dn.totalHalalas })
+  })
+
+  it('while its clearance is pending it moves nothing; the queue applies it on clearance', async () => {
+    const owner = await harness.token('owner')
+    const { dn } = await clearedDebitNote()
+    const note = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'Filter not fitted' })).json() as {
+      id: string
+      _id: string
+    }
+    mock.failNext('/invoices/clearance/single', { status: 503 })
+    const issued = await call('POST', `/credit-notes/${note.id}/issue`, owner, {})
+    expect(issued.json()).toMatchObject({ zatca: { status: 'pending_clearance', qrCode: null }, appliedToReceivableHalalas: 0, refundableHalalas: 0 })
+    expect(await debitState(dn._id)).toEqual({ credited: 0, applied: 0 })
+    const [je] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'credit_note' and source_id = ${note._id}`)
+    expect(je!.n).toBe(0)
+    /* The pending note reserves its quantity: nothing is left to reverse again. */
+    expect((await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, { reasonCode: 'cancellation', reason: 'again' })).statusCode).toBe(422)
+
+    /* The customer pays the debit note meanwhile: at clearance the credit is owed back. */
+    const pay = await call('POST', `/debit-notes/${dn.id}/payments`, owner, { method: 'Cash' }, `dn-${crypto.randomUUID()}`)
+    expect(pay.statusCode, pay.body).toBe(201)
+
+    await makeDue(note._id)
+    const drain = await call('POST', '/zatca/submissions/drain', owner, {})
+    expect(drain.json().results[0], drain.body).toMatchObject({ outcome: 'accepted', status: 'CLEARED' })
+    const [cn] = await rows<{ zatca_status: string; applied_to_receivable_halalas: string; refundable_halalas: string }>(
+      sql`select zatca_status, applied_to_receivable_halalas, refundable_halalas from credit_notes where id = ${note._id}`,
+    )
+    expect(cn).toEqual({ zatca_status: 'cleared', applied_to_receivable_halalas: '0', refundable_halalas: String(dn.totalHalalas) })
+    expect(await debitState(dn._id)).toEqual({ credited: dn.totalHalalas, applied: 0 })
+    const [after] = await rows<{ n: number }>(sql`select count(*)::int as n from journal_entries where source = 'credit_note' and source_id = ${note._id}`)
+    expect(after!.n).toBe(1)
+    const refund = await call('POST', `/credit-notes/${note.id}/refund`, owner, { method: 'Cash' }, `ref-${crypto.randomUUID()}`)
+    expect(refund.statusCode, refund.body).toBe(201)
+  })
+})
+
 describe('the chain verifies end to end, across both recipes', () => {
   it('walks every document in ICV order with no break', async () => {
     const res = await call('GET', '/zatca/chain/verify', await harness.token('owner'))

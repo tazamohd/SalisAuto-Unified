@@ -46,10 +46,10 @@
 | ENT-INVOICE-LINES | `invoice_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
-| ENT-CREDIT-NOTES | `credit_notes` | 43 | yes | yes | yes | yes | yes | yes | 7 | 0 |
-| ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-CREDIT-NOTE-REFUNDS | `credit_note_refunds` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-DEBIT-NOTES | `debit_notes` | 40 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-CREDIT-NOTES | `credit_notes` | 46 | yes | yes | yes | yes | yes | yes | 7 | 0 |
+| ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 18 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-CREDIT-NOTE-REFUNDS | `credit_note_refunds` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-DEBIT-NOTES | `debit_notes` | 42 | yes | yes | yes | yes | yes | yes | 7 | 0 |
 | ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 18 | yes | yes | yes | yes | yes | yes | 2 | 8 |

@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 44 migrations.
+PostgreSQL, accessed through Drizzle ORM. 105 tables, 1905 columns, 45 migrations.
 
 ## Migrations
 
@@ -60,6 +60,7 @@ PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 44 migration
 | `server/drizzle/0041_zatca_phase2.sql` | — |
 | `server/drizzle/0042_debit_notes.sql` | — |
 | `server/drizzle/0043_credit_note_clearance.sql` | — |
+| `server/drizzle/0044_debit_note_reversal.sql` | — |
 
 ## Structural guarantees
 
@@ -77,7 +78,7 @@ PostgreSQL, accessed through Drizzle ORM. 105 tables, 1898 columns, 44 migration
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **109 of 275** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 166 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **109 of 278** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 169 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 

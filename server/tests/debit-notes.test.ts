@@ -6,7 +6,9 @@
  *  for); issue posts the receivable once and freezes the note; the invoice is
  *  never touched; payments are idempotent, capped at the balance and posted;
  *  the approval ceiling applies to the invoice's running debit total; the
- *  lifecycle refuses what it should; and another tenant sees nothing. Money
+ *  lifecycle refuses what it should; an issued note is reduced only by a
+ *  credit note that references it, whose effects land on the debit note and
+ *  never on the invoice; and another tenant sees nothing. Money
  *  is read back from PostgreSQL, not from responses. */
 import { sql } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -263,5 +265,218 @@ describe('tenancy', () => {
     const list = await call('GET', `/invoices/${invoice._id}/debit-notes`, owner)
     expect(list.json()).toMatchObject({ debitedHalalas: a.totalHalalas })
     expect((list.json() as { rows: unknown[] }).rows).toHaveLength(2)
+  })
+})
+
+describe('reversal by credit note', () => {
+  const REVERSE = { reasonCode: 'cancellation', reason: 'Flush was not needed after all' }
+
+  interface CreditWire {
+    _id: string
+    id: string
+    status: string
+    invoiceId: string | null
+    debitNoteId: string | null
+    debitNoteCode: string | null
+    totalHalalas: number
+    taxHalalas: number
+    appliedToReceivableHalalas: number
+    refundableHalalas: number
+    zatca: { documentTypeCode: number; billingReference: string }
+  }
+
+  async function issuedNote(): Promise<NoteWire & { invoiceId: string; lines: { _id: string }[] }> {
+    const owner = await harness.token('owner')
+    const invoice = await issuedInvoice()
+    const draft = (await call('POST', `/invoices/${invoice._id}/debit-notes`, owner, EXTRA)).json() as NoteWire
+    const issued = await call('POST', `/debit-notes/${draft.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    return { ...(issued.json() as NoteWire & { lines: { _id: string }[] }), invoiceId: invoice._id }
+  }
+
+  async function debitRow(id: string) {
+    const [row] = await rows<{ credited_halalas: string; credit_applied_halalas: string; paid_halalas: string; status: string }>(
+      sql`select credited_halalas, credit_applied_halalas, paid_halalas, status from debit_notes where id = ${id}`,
+    )
+    return {
+      credited: Number(row!.credited_halalas),
+      applied: Number(row!.credit_applied_halalas),
+      paid: Number(row!.paid_halalas),
+      status: row!.status,
+    }
+  }
+
+  it('fully reverses an unpaid note: its balance goes to zero, the reversal posts, the invoice is untouched', async () => {
+    const owner = await harness.token('owner')
+    const dn = await issuedNote()
+    const [invBefore] = await rows<Record<string, unknown>>(
+      sql`select version, status, credited_halalas, credit_applied_halalas from invoices where id = ${dn.invoiceId}`,
+    )
+
+    const drafted = await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)
+    expect(drafted.statusCode, drafted.body).toBe(201)
+    const cn = drafted.json() as CreditWire
+    expect(cn).toMatchObject({
+      status: 'draft',
+      invoiceId: null,
+      debitNoteId: dn._id,
+      debitNoteCode: dn.id,
+      totalHalalas: dn.totalHalalas,
+      zatca: { documentTypeCode: 381, billingReference: dn.id },
+    })
+    expect(cn.id).toMatch(/^CN-\d{4}-\d{4}$/)
+
+    const issued = await call('POST', `/credit-notes/${cn.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    expect(issued.json()).toMatchObject({ status: 'issued', appliedToReceivableHalalas: dn.totalHalalas, refundableHalalas: 0 })
+
+    expect(await debitRow(dn._id)).toEqual({ credited: dn.totalHalalas, applied: dn.totalHalalas, paid: 0, status: 'issued' })
+    const read = (await call('GET', `/debit-notes/${dn.id}`, owner)).json() as NoteWire
+    expect(read.balanceHalalas).toBe(0)
+
+    const lines = await journal('credit_note', cn._id)
+    const byAccount = Object.fromEntries(lines.map((l) => [l.account_code, l]))
+    expect(Number(byAccount['4000']?.debit_halalas)).toBe(dn.subtotalHalalas)
+    expect(Number(byAccount['2100']?.debit_halalas)).toBe(dn.taxHalalas)
+    expect(Number(byAccount['1100']?.credit_halalas)).toBe(dn.totalHalalas)
+    expect(byAccount['2300']).toBeUndefined()
+
+    const [invAfter] = await rows<Record<string, unknown>>(
+      sql`select version, status, credited_halalas, credit_applied_halalas from invoices where id = ${dn.invoiceId}`,
+    )
+    expect(invAfter).toEqual(invBefore)
+
+    /* Nothing left: no further reversal, no payment, and a second issue is a conflict. */
+    expect((await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).statusCode).toBe(422)
+    expect((await call('POST', `/debit-notes/${dn.id}/payments`, owner, { method: 'Cash' }, key('p'))).statusCode).toBe(422)
+    expect((await call('POST', `/credit-notes/${cn.id}/issue`, owner, {})).statusCode).toBe(409)
+    expect(await journal('credit_note', cn._id)).toHaveLength(lines.length)
+
+    const list = (await call('GET', `/debit-notes/${dn.id}/credit-notes`, owner)).json() as {
+      creditedHalalas: number
+      balanceHalalas: number
+      rows: CreditWire[]
+    }
+    expect(list).toMatchObject({ creditedHalalas: dn.totalHalalas, balanceHalalas: 0 })
+    expect(list.rows.map((r) => r.id)).toEqual([cn.id])
+  })
+
+  it('reverses part of a note by quantity, and refuses more than was billed', async () => {
+    const owner = await harness.token('owner')
+    const dn = await issuedNote()
+    const labour = dn.lines[1]!._id
+    const part = await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, {
+      ...REVERSE,
+      lines: [{ debitNoteLineId: labour, qty: 0.5 }],
+    })
+    expect(part.statusCode, part.body).toBe(201)
+    const cn = part.json() as CreditWire
+    expect(cn.totalHalalas).toBe(5_000 + 750)
+    expect((await call('POST', `/credit-notes/${cn.id}/issue`, owner, {})).statusCode).toBe(200)
+    expect(await debitRow(dn._id)).toMatchObject({ credited: 5_750, applied: 5_750 })
+
+    const over = await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, {
+      ...REVERSE,
+      lines: [{ debitNoteLineId: labour, qty: 0.75 }],
+    })
+    expect(over.statusCode, over.body).toBe(422)
+    const foreign = await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, {
+      ...REVERSE,
+      lines: [{ debitNoteLineId: '01JZZZZZZZZZZZZZZZZZZZZZZZ', qty: 1 }],
+    })
+    expect(foreign.statusCode).toBe(400)
+    const twice = await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, {
+      ...REVERSE,
+      lines: [
+        { debitNoteLineId: labour, qty: 0.25 },
+        { debitNoteLineId: labour, qty: 0.25 },
+      ],
+    })
+    expect(twice.statusCode).toBe(400)
+
+    /* "Omit lines" reverses exactly what is left: the parts line and half the labour. */
+    const rest = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).json() as CreditWire
+    expect((await call('POST', `/credit-notes/${rest.id}/issue`, owner, {})).statusCode).toBe(200)
+    expect(await debitRow(dn._id)).toMatchObject({ credited: dn.totalHalalas, applied: dn.totalHalalas })
+  })
+
+  it('a paid note reverses into a refund owed, paid back from the debit note’s own money', async () => {
+    const owner = await harness.token('owner')
+    const dn = await issuedNote()
+    const paid = await call('POST', `/debit-notes/${dn.id}/payments`, owner, { amountHalalas: 10_000, method: 'Cash' }, key('p'))
+    expect(paid.statusCode, paid.body).toBe(201)
+
+    const cn = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).json() as CreditWire
+    const issued = await call('POST', `/credit-notes/${cn.id}/issue`, owner, {})
+    expect(issued.statusCode, issued.body).toBe(200)
+    const outstanding = dn.totalHalalas - 10_000
+    expect(issued.json()).toMatchObject({ appliedToReceivableHalalas: outstanding, refundableHalalas: 10_000 })
+    expect(await debitRow(dn._id)).toEqual({ credited: dn.totalHalalas, applied: outstanding, paid: 10_000, status: 'issued' })
+
+    const lines = await journal('credit_note', cn._id)
+    const byAccount = Object.fromEntries(lines.map((l) => [l.account_code, l]))
+    expect(Number(byAccount['1100']?.credit_halalas)).toBe(outstanding)
+    expect(Number(byAccount['2300']?.credit_halalas)).toBe(10_000)
+
+    expect((await call('POST', `/credit-notes/${cn.id}/refund`, owner, { method: 'Cash' })).statusCode).toBe(400)
+    const k = key('r')
+    const refund = await call('POST', `/credit-notes/${cn.id}/refund`, owner, { method: 'Cash' }, k)
+    expect(refund.statusCode, refund.body).toBe(201)
+    expect((refund.json() as { creditNote: { refundedHalalas: number } }).creditNote.refundedHalalas).toBe(10_000)
+    expect((await call('POST', `/credit-notes/${cn.id}/refund`, owner, { method: 'Cash' }, k)).json()).toEqual(refund.json())
+    expect((await call('POST', `/credit-notes/${cn.id}/refund`, owner, { method: 'Cash' }, key('r'))).statusCode).toBe(422)
+
+    const [r] = await rows<{ debit_note_id: string; invoice_id: string | null }>(
+      sql`select debit_note_id, invoice_id from credit_note_refunds where credit_note_id = ${cn._id}`,
+    )
+    expect(r).toEqual({ debit_note_id: dn._id, invoice_id: null })
+    const cash = await rows<{ account_code: string; debit_halalas: string; credit_halalas: string }>(sql`
+      select l.account_code, l.debit_halalas, l.credit_halalas
+        from journal_entries e join journal_lines l on l.journal_entry_id = e.id
+       where e.source = 'credit_note_refund'
+         and e.source_id in (select id from credit_note_refunds where credit_note_id = ${cn._id})`)
+    expect(cash.find((l) => l.account_code === '1000')?.credit_halalas).toBe('10000')
+    expect(cash.find((l) => l.account_code === '2300')?.debit_halalas).toBe('10000')
+  })
+
+  it('only an issued debit note is reversed', async () => {
+    const owner = await harness.token('owner')
+    const invoice = await issuedInvoice()
+    const draft = (await call('POST', `/invoices/${invoice._id}/debit-notes`, owner, EXTRA)).json() as NoteWire
+    expect((await call('POST', `/debit-notes/${draft.id}/credit-notes`, owner, REVERSE)).statusCode).toBe(422)
+    await call('POST', `/debit-notes/${draft.id}/cancel`, owner, {})
+    expect((await call('POST', `/debit-notes/${draft.id}/credit-notes`, owner, REVERSE)).statusCode).toBe(422)
+  })
+
+  it('needs invoices:e, and another org sees nothing — 404', async () => {
+    const owner = await harness.token('owner')
+    const dn = await issuedNote()
+    for (const role of ['frontdesk', 'technician'] as const) {
+      expect((await call('POST', `/debit-notes/${dn.id}/credit-notes`, await harness.token(role), REVERSE)).statusCode, role).toBe(403)
+    }
+    const cn = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).json() as CreditWire
+    const other = await harness.token('owner', { orgId: SEED.otherOrgId, branchId: null })
+    expect((await call('POST', `/debit-notes/${dn.id}/credit-notes`, other, REVERSE)).statusCode).toBe(404)
+    expect((await call('GET', `/debit-notes/${dn.id}/credit-notes`, other)).statusCode).toBe(404)
+    expect((await call('POST', `/credit-notes/${cn.id}/issue`, other, {})).statusCode).toBe(404)
+    expect((await call('GET', `/credit-notes/${cn.id}`, other)).statusCode).toBe(404)
+    expect((await call('GET', `/credit-notes/${cn.id}`, owner)).json()).toMatchObject({ debitNoteCode: dn.id })
+  })
+
+  it('the database refuses a credit note that names both an invoice and a debit note, or neither', async () => {
+    const owner = await harness.token('owner')
+    const dn = await issuedNote()
+    const cn = (await call('POST', `/debit-notes/${dn.id}/credit-notes`, owner, REVERSE)).json() as CreditWire
+    const attempt = (statement: ReturnType<typeof sql>) =>
+      rows(statement).then(
+        () => 'ok',
+        (err: { cause?: { constraint_name?: string } }) => err.cause?.constraint_name ?? String(err),
+      )
+    expect(
+      await attempt(sql`update credit_notes set invoice_id = ${dn.invoiceId}, invoice_code = 'X', invoice_issued_at = now() where id = ${cn._id}`),
+    ).toBe('credit_notes_one_reference')
+    expect(
+      await attempt(sql`update credit_notes set debit_note_id = null, debit_note_code = null, debit_note_issued_at = null where id = ${cn._id}`),
+    ).toBe('credit_notes_one_reference')
   })
 })
