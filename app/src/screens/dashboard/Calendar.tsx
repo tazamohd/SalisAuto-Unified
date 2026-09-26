@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { CalendarView, type CalendarEvent } from '@/components/ui/CalendarView'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCollection } from '@/data/useCollection'
 import { MobileCard, MobileCardHeader, MobilePageHeader } from '@/components/shell/MobileShell'
@@ -96,7 +96,7 @@ export function Calendar() {
           <div className="flex flex-col gap-2">
             <h2 className="text-sm font-bold text-heading">{monthLabel}</h2>
             {selectedAppointments.length === 0 ? (
-              <p className="text-xs text-muted">{t('No appointments')}</p>
+              <EmptyState icon="CalendarX" title={t('No appointments')} description={t('Nothing is booked on this day.')} />
             ) : (
               selectedAppointments.map((ev) => {
                 const a = ev.data as Record<string, string>
@@ -143,10 +143,7 @@ export function Calendar() {
           {!selectedDay ? (
             <p className="text-sm text-muted">{t('Click a day to see appointments')}</p>
           ) : selectedAppointments.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-8 text-center">
-              <Icon name="CalendarX" size={32} className="text-muted" />
-              <p className="text-sm text-muted">{t('No appointments')}</p>
-            </div>
+            <EmptyState icon="CalendarX" title={t('No appointments')} description={t('Nothing is booked on this day.')} />
           ) : (
             <div className="flex flex-col gap-2.5">
               {selectedAppointments.map((ev) => {

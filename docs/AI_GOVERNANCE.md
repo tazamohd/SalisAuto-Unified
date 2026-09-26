@@ -5,7 +5,7 @@
 | Document ID | SA-ENG-AIG-001 |
 | Type | Normative |
 | Owner | 15 AI & Automation (facts) / 24 Documentation (structure) |
-| Source of truth | `server/src/ai/**`, `server/src/routes/ai.ts`, `server/drizzle/0029_ai_platform.sql` |
+| Source of truth | `server/src/ai/**`, `server/src/routes/ai.ts`, `server/drizzle/0041_ai_platform.sql` |
 | Generated | No |
 | Last verified | 2026-09-26 (batch 8, AI1–AI4) |
 

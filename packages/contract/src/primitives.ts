@@ -32,6 +32,39 @@ export const signedHalalas = z
   .min(-Number.MAX_SAFE_INTEGER)
   .max(Number.MAX_SAFE_INTEGER)
 
+/** Line quantities (estimate, invoice and canned-job lines) are exact to three
+ *  decimals — `numeric(12,3)` in the database since `drizzle/0030`.
+ *
+ *  A quantity multiplies money, so it must not be a binary float: `0.7` is
+ *  `0.6999…` in IEEE-754, and three such lines at 45 halalas summed to
+ *  94.4999… and rounded to 94 instead of 95. The money rules therefore scale a
+ *  quantity to an integer count of thousandths (`quantityToMilli`) and do the
+ *  arithmetic in integers. Three decimals is enough for litres of oil and
+ *  fractional labour hours, and it is what the column stores — so the boundary
+ *  refuses a fourth decimal rather than letting the column round it quietly
+ *  (`numeric(12,3)` rounds `1.0005` to `1.001` on write without complaint). */
+export const QTY_DECIMALS = 3
+export const QTY_SCALE = 1000
+
+/** True when `v` is finite and has at most three decimals. The tolerance
+ *  absorbs float noise in the scaling itself (`1.001 * 1000` is
+ *  `1000.9999999999999`), not a genuine fourth decimal, which moves the scaled
+ *  value by at least 0.1. */
+export function isMilliQuantity(v: number): boolean {
+  if (!Number.isFinite(v)) return false
+  const scaled = v * QTY_SCALE
+  return Math.abs(scaled - Math.round(scaled)) < 1e-6
+}
+
+/** A line quantity as the API accepts it. The bounds are the ones every line
+ *  schema carried before `0030`; the three-decimal refinement is the only new
+ *  restriction. */
+export const lineQuantity = z
+  .number()
+  .min(0.01)
+  .max(100_000)
+  .refine(isMilliQuantity, 'a quantity has at most three decimal places')
+
 export const HALALAS_PER_SAR = 100
 
 /** SAR (as a decimal number) → halalas, rounded half-up at the last halala. */

@@ -64,6 +64,12 @@ export interface OrganizationDeps {
 }
 
 export function registerOrganizationRoutes(app: FastifyInstance, deps: OrganizationDeps): void {
+  /* Deliberately no `requirePermission` (S0-T13): any authenticated member of
+   * the organization may read it, for the reasons in the header — every field
+   * is printed on each invoice, and `System-Settings` / `Financial-Settings`
+   * (no `SCREEN_MODULE` entry, so every role opens them) read the name from
+   * here. Tenancy is `principal.orgId` inside `withTenant`, not a module grant.
+   * `tests/security-hardening.test.ts` pins every role → 200 on its own org. */
   app.get('/organization', async (request) => {
     const principal = principalOf(request)
 

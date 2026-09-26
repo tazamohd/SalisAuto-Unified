@@ -1,6 +1,6 @@
 {
-  "note": "What must land before what. The orchestrator reads this to decide which work is unblocked; nothing here is a preference, each edge is a hard technical dependency with the reason stated.",
-  "updatedAt": "2026-08-11",
+  "note": "What must land before what. The orchestrator reads this to decide which work is unblocked; nothing here is a preference, each edge is a hard technical dependency with the reason stated. The wave plan and edges are retained as the original dependency record; `why` texts describe the state when each edge was drawn, not today. Reviewed 2026-09-25: the three contention paths still exist.",
+  "updatedAt": "2026-09-25",
   "waves": [
     { "id": "W0", "name": "Reconnaissance", "requires": [], "agents": ["01", "02"],
       "exit": "Registry, gap report, dependency graph, ownership and risk register exist and regenerate cleanly." },

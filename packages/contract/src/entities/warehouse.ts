@@ -43,6 +43,19 @@ export type WarehouseZoneKind = z.infer<typeof warehouseZoneKind>
 export const warehouseZoneStatus = z.enum(['active', 'maintenance', 'closed'])
 export type WarehouseZoneStatus = z.infer<typeof warehouseZoneStatus>
 
+/** The zone lifecycle (enforced by `checkTransition('warehouseZone', …)`).
+ *
+ *  A zone goes out of service (`maintenance`) and comes back, or is closed.
+ *  `closed` is final: a bay that is reopened is a new zone, so the history of
+ *  what was put away in the closed one is not rewritten. */
+export const WAREHOUSE_ZONE_STATUS_TRANSITIONS: Readonly<
+  Record<WarehouseZoneStatus, readonly WarehouseZoneStatus[]>
+> = {
+  active: ['maintenance', 'closed'],
+  maintenance: ['active', 'closed'],
+  closed: [],
+}
+
 export const warehouseZoneCreate = z.object({
   /** `A1` — the code painted on the floor. Server-assigned (`ZN-0001`,
    *  counted within the tenant) when a caller supplies none. */

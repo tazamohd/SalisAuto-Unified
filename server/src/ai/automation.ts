@@ -308,7 +308,7 @@ async function performAction(
     id,
     orgId: actor.orgId,
     branchId: actor.branchId,
-    code: await nextCode(tx, requisitions, 'REQ'),
+    code: await nextCode(tx, 'REQ'),
     requesterName: actor.name ?? 'automation',
     priority: 'normal',
     /* A draft: it still has to be submitted and approved by people. */

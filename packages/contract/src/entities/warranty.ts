@@ -20,6 +20,17 @@ export type WarrantyCoverage = z.infer<typeof warrantyCoverage>
 export const warrantyStatus = z.enum(['active', 'claimed', 'expired'])
 export type WarrantyStatus = z.infer<typeof warrantyStatus>
 
+/** The warranty lifecycle (enforced by `checkTransition('warranty', …)`).
+ *
+ *  An active warranty is claimed against or lapses. A claim may be withdrawn,
+ *  which returns the warranty to active (and clears `claimedAt`). `expired` is
+ *  final: cover that has run out is not reinstated by an edit. */
+export const WARRANTY_STATUS_TRANSITIONS: Readonly<Record<WarrantyStatus, readonly WarrantyStatus[]>> = {
+  active: ['claimed', 'expired'],
+  claimed: ['active', 'expired'],
+  expired: [],
+}
+
 /** `status`/`claimNotes` are accepted on create as well as update — a
  *  backdated entry for equipment already out of warranty is a legitimate
  *  row, not a two-step create-then-claim — so the same schema covers both

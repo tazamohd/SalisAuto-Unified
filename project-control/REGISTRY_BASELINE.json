@@ -9,5 +9,7 @@
   "rtlBroken": 0,
   "placeholder": 0,
   "noContentAssertion": 0,
-  "updatedAt": "2026-09-03"
+  "updatedAt": "2026-09-03",
+  "note": "Frozen snapshot taken 2026-09-03, before NO_BACKEND and CONTENT_ONLY were split out of MOCK_ONLY. Nothing reads or regenerates this file. The live counts are project-control/STATUS.json totals (e.g. mockOnly, noBackend, dataBacked), written by app/scripts/build-registry.mjs.",
+  "supersededBy": "project-control/STATUS.json"
 }

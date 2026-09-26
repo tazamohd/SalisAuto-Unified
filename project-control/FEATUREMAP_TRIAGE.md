@@ -670,7 +670,7 @@ brief's own AI1–AI4 items were taken as the specification, and the two
 judgement calls they needed are recorded here rather than left implicit.
 
 **AI1–AI3 built** (server `server/src/ai/**`, `server/src/routes/ai.ts`,
-migration `0029_ai_platform.sql`; governance record in
+migration `0041_ai_platform.sql`; governance record in
 `docs/AI_GOVERNANCE.md` §1, §4.1):
 
 - **One assistant surface** — `AIAssistant`, live: its tools call this API as

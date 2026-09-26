@@ -38,14 +38,16 @@ type Estimate = RowOf<'estimates'> & {
 /** The one-time-code step's state. `unavailable` is the honest §40 state: SMS is
  *  an external dependency and `request-approval-otp` refuses with a 503 until a
  *  provider is configured — the screen says so rather than reporting a code as
- *  sent that was not. */
+ *  sent that was not. `rejected` carries the server's verdict token
+ *  (`wrong_code` / `expired` / `exhausted` / `no_challenge`), which is turned
+ *  into copy by `rejectionCopy` — the raw token never reaches the page. */
 type OtpState =
   | { kind: 'idle' }
   | { kind: 'requesting' }
   | { kind: 'sent'; destination: string }
   | { kind: 'verifying' }
   | { kind: 'verified' }
-  | { kind: 'rejected'; reason: string }
+  | { kind: 'rejected'; reason?: string; attemptsLeft?: number }
   | { kind: 'unavailable'; message: string }
   | { kind: 'error'; message: string }
 
@@ -54,6 +56,33 @@ const URGENCY_TINT: Record<string, { bg: string; fg: string; label: string }> = 
   due: { bg: 'rgba(11,179,255,.13)', fg: 'var(--salis-blue-bright)', label: 'Due now' },
   advisory: { bg: 'rgba(100,116,139,.13)', fg: 'var(--text-muted)', label: 'Advisory' },
 }
+
+/** Human copy for a verify verdict. Only a wrong code leaves the challenge
+ *  alive (the input stays, with the attempts the server says remain); every
+ *  other reason means a new code must be sent. */
+function rejectionCopy(
+  otp: { reason?: string; attemptsLeft?: number },
+  t: (key: string) => string,
+): string {
+  switch (otp.reason) {
+    case 'expired':
+      return t('This code has expired. Send a new one.')
+    case 'exhausted':
+      return t('Too many attempts. Send a new code.')
+    case 'no_challenge':
+      return t('No code is pending for this estimate. Send a new one.')
+    case 'wrong_code':
+      return otp.attemptsLeft != null
+        ? `${t('The code did not match.')} ${t('Attempts left')}: ${otp.attemptsLeft}`
+        : t('The code did not match.')
+    default:
+      return t('The code did not match.')
+  }
+}
+
+/** The server's verify body is `z.string().min(4).max(12)`; a shorter code
+ *  cannot be right and would only spend an attempt. */
+const MIN_CODE_LENGTH = 4
 
 function Header({ estimate }: { estimate?: Estimate }) {
   const { t } = usePreferences()
@@ -96,6 +125,12 @@ function Header({ estimate }: { estimate?: Estimate }) {
  *  honest "could not load the details" note in that case; the signature
  *  step stays live.
  *
+ *  The verdicts come back as the server words them: a wrong code (401) keeps
+ *  the code input with the attempts left, and a dead challenge (410 —
+ *  expired, exhausted, none pending) offers a new code. A build with no API
+ *  (`estimateOtp === null`) shows the step disabled with an explicit
+ *  "no API configured" note and makes no request — it never pretends to sign.
+ *
  *  Without `?estimate=`, this is the legacy "no estimate on hand" state:
  *  generic `approvalLines` data with a note that no total can be shown,
  *  kept for the coverage that already pins it (`workshop-approval-gaps.
@@ -136,12 +171,18 @@ export function CustomerApproval() {
   const otpReady = Boolean(estimateOtp) && Boolean(otpTarget) && !decided && !expired
   const [otp, setOtp] = useState<OtpState>({ kind: 'idle' })
   const [code, setCode] = useState('')
+  /* The challenge the code answers. The server binds each approval code to
+   * this estimate and returns its id; verification must name it (DEF-004).
+   * Held only for as long as that challenge can still be answered. */
+  const [challengeId, setChallengeId] = useState<string | null>(null)
 
   async function requestCode() {
     if (!estimateOtp || !otpTarget) return
     setOtp({ kind: 'requesting' })
+    setChallengeId(null)
     try {
       const res = await estimateOtp.request(otpTarget)
+      setChallengeId(res.challengeId)
       setOtp({ kind: 'sent', destination: res.destination })
     } catch (cause) {
       if (isExternalDependency(cause)) {
@@ -153,17 +194,21 @@ export function CustomerApproval() {
   }
 
   async function verifyCode() {
-    if (!estimateOtp || !otpTarget) return
+    if (!estimateOtp || !otpTarget || !challengeId) return
     setOtp({ kind: 'verifying' })
     try {
-      const res = await estimateOtp.verify(otpTarget, code)
+      const res = await estimateOtp.verify(otpTarget, challengeId, code)
       if (res.verified) {
+        setChallengeId(null)
         setOtp({ kind: 'verified' })
         /* The signature just landed on the estimate row (customerSignedAt);
          * refetch so this screen shows it without a reload. */
         void estimateQuery.refetch()
       } else {
-        setOtp({ kind: 'rejected', reason: res.reason ?? t('The code did not match.') })
+        /* Only a wrong code leaves the challenge answerable; every other
+         * reason asks for a new code (see `rejectionCopy`). */
+        if (res.reason !== 'wrong_code') setChallengeId(null)
+        setOtp({ kind: 'rejected', reason: res.reason, attemptsLeft: res.attemptsLeft })
       }
     } catch (cause) {
       if (isExternalDependency(cause)) {
@@ -466,7 +511,11 @@ export function CustomerApproval() {
                   {t('Enter the one-time code we send you to sign off this estimate.')}
                 </p>
 
-                {otp.kind === 'idle' || otp.kind === 'requesting' || otp.kind === 'unavailable' || otp.kind === 'error' ? (
+                {otp.kind === 'idle' ||
+                otp.kind === 'requesting' ||
+                otp.kind === 'unavailable' ||
+                otp.kind === 'error' ||
+                (otp.kind === 'rejected' && otp.reason !== 'wrong_code') ? (
                   <Button
                     size="sm"
                     onClick={() => void requestCode()}
@@ -477,7 +526,9 @@ export function CustomerApproval() {
                   </Button>
                 ) : null}
 
-                {otp.kind === 'sent' || otp.kind === 'verifying' || otp.kind === 'rejected' ? (
+                {otp.kind === 'sent' ||
+                otp.kind === 'verifying' ||
+                (otp.kind === 'rejected' && otp.reason === 'wrong_code') ? (
                   <>
                     {otp.kind === 'sent' ? (
                       <p className="text-[11.5px] text-muted">
@@ -497,15 +548,18 @@ export function CustomerApproval() {
                     <Button
                       size="sm"
                       onClick={() => void verifyCode()}
-                      disabled={otp.kind === 'verifying' || code.length === 0}
+                      disabled={otp.kind === 'verifying' || code.trim().length < MIN_CODE_LENGTH}
                     >
                       <Icon name="Check" size={13} />
                       {t(otp.kind === 'verifying' ? 'Verifying...' : 'Verify and sign')}
                     </Button>
-                    {otp.kind === 'rejected' ? (
-                      <p className="text-[11.5px] text-salis-orange">{otp.reason}</p>
-                    ) : null}
                   </>
+                ) : null}
+
+                {otp.kind === 'rejected' ? (
+                  <p role="alert" className="text-[11.5px] text-salis-orange">
+                    {rejectionCopy(otp, t)}
+                  </p>
                 ) : null}
 
                 {otp.kind === 'verified' ? (
@@ -531,6 +585,20 @@ export function CustomerApproval() {
                 {otp.kind === 'error' ? (
                   <p role="alert" className="text-[11.5px] text-salis-orange">{otp.message}</p>
                 ) : null}
+              </div>
+            ) : !estimateOtp ? (
+              /* No API in this build: the step is shown, disabled, with the
+               * reason — never a button that pretends to send a code. */
+              <div className="flex flex-col gap-2.5">
+                <Button size="sm" disabled>
+                  <Icon name="Smartphone" size={13} />
+                  {t('Send one-time code')}
+                </Button>
+                <p role="note" className="text-[11.5px] leading-relaxed text-muted">
+                  {t(
+                    'This build has no API configured, so no one-time code can be sent and nothing can be signed. Set VITE_API_URL to sign for real.'
+                  )}
+                </p>
               </div>
             ) : (
               <p className="text-[11.5px] leading-relaxed text-muted">

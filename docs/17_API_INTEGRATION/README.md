@@ -39,10 +39,13 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/jobcards.md`](endpoints/jobcards.md) | API — jobcards | generated |
 | [`endpoints/network.md`](endpoints/network.md) | API — network | generated |
 | [`endpoints/payments.md`](endpoints/payments.md) | API — payments | generated |
+| [`endpoints/performance.md`](endpoints/performance.md) | API — performance | generated |
 | [`endpoints/platform.md`](endpoints/platform.md) | API — platform | generated |
+| [`endpoints/portaltech.md`](endpoints/portaltech.md) | API — portaltech | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | API — procurement | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
+| [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |
 
 ## Canonical registers
