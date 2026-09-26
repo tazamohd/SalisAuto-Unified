@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**98 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 96 tenant-scoped tables, **0 lack a policy**.
+**101 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 99 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -192,6 +192,15 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_self` | `zatca_egs_units` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 | `p_tenant` | `zatca_submissions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_self` | `zatca_submissions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `debit_notes` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `debit_notes` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `debit_notes` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `debit_note_lines` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `debit_note_lines` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `debit_note_lines` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `debit_note_payments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `debit_note_payments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `debit_note_payments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -263,6 +272,10 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `zatca_egs_units_no_delete` | `zatca_egs_units` | `zatca_egs_units_no_delete` | `server/drizzle/0041_zatca_phase2.sql` |
 | `zatca_submissions_guard_update` | `zatca_submissions` | `zatca_submissions_guard` | `server/drizzle/0041_zatca_phase2.sql` |
 | `zatca_submissions_guard_delete` | `zatca_submissions` | `zatca_submissions_guard` | `server/drizzle/0041_zatca_phase2.sql` |
+| `debit_notes_bump_version` | `debit_notes` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
+| `debit_note_lines_bump_version` | `debit_note_lines` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
+| `debit_note_payments_bump_version` | `debit_note_payments` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
+| `debit_notes_zatca_immutable` | `debit_notes` | `zatca_chained_document_immutable` | `server/drizzle/0042_debit_notes.sql` |
 
 ## Sequence: a request that reads tenant data
 

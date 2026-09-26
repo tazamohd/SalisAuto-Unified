@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-102 tables. 96 are tenant-scoped (carry `org_id`) and 98 have row-level security enabled and forced.
+105 tables. 99 are tenant-scoped (carry `org_id`) and 101 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -49,6 +49,9 @@
 | ENT-CREDIT-NOTES | `credit_notes` | 43 | yes | yes | yes | yes | yes | yes | 7 | 0 |
 | ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CREDIT-NOTE-REFUNDS | `credit_note_refunds` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-DEBIT-NOTES | `debit_notes` | 40 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-DEBIT-NOTE-LINES | `debit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-DEBIT-NOTE-PAYMENTS | `debit_note_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 18 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |

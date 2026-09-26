@@ -18,6 +18,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  DEBIT_NOTE_STATUS_TRANSITIONS,
+  debitNoteStatus,
   INVOICE_ZATCA_TRANSITIONS,
   zatcaStatus,
   CREDIT_NOTE_STATUS_TRANSITIONS,
@@ -138,6 +140,12 @@ const CASES: readonly {
     table: INVOICE_ZATCA_TRANSITIONS,
     states: zatcaStatus.options,
     terminal: ['cleared', 'reported', 'rejected'],
+  },
+  {
+    key: 'debitNote',
+    table: DEBIT_NOTE_STATUS_TRANSITIONS,
+    states: debitNoteStatus.options,
+    terminal: ['issued', 'cancelled'],
   },
   {
     key: 'creditNote',

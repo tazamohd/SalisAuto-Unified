@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 37,
-    "withDeclaredTransitions": 37,
+    "machines": 38,
+    "withDeclaredTransitions": 38,
     "stateSetOnly": 0
   },
   "machines": [
@@ -187,6 +187,42 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/crm.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-DEBITNOTE-DEBIT_NOTE_STATUS_TRANSITIONS",
+      "entity": "debitNote",
+      "name": "DEBIT_NOTE_STATUS_TRANSITIONS",
+      "statement": "The debit-note lifecycle (enforced by `checkTransition('debitNote', …)`). - draft to issued is `POST /debit-notes/:id/issue`: the approval ceiling is applied, the note is signed and chained when the org is onboarded to ZATCA Phase 2, and the receivable is posted (for a standard B2B note, at clearance instead — as for invoices). - draft to cancelled is `POST /debit-notes/:id/cancel`; a draft moved nothing, so cancelling moves nothing. - issued and cancelled are final. How much of an issued note has been paid lives in its money columns (`paidHalalas`), not in its status, so a payment is not a transition.",
+      "states": [
+        "draft",
+        "issued",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "issued"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "issued",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "issued",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/debitNote.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",

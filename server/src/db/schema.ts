@@ -750,6 +750,94 @@ export const creditNoteRefunds = pgTable(
   (t) => ({ byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId) }),
 )
 
+/* ------------------------------------------------------ debit notes (0042) */
+
+/** A debit note (ZATCA 383): additional charges on an issued invoice, as its
+ *  own receivable. See `packages/contract/src/entities/debitNote.ts`. */
+export const debitNotes = pgTable(
+  'debit_notes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** ZATCA BG-3: the original invoice's number and issue date. */
+    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** ZATCA KSA-10, as a code and as mandatory text. */
+    reasonCode: varchar('reason_code', { length: 32 }).notNull(),
+    reason: text('reason').notNull(),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
+    buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+    qrCode: text('qr_code'),
+    hashPrev: varchar('hash_prev', { length: 64 }),
+    hashSelf: varchar('hash_self', { length: 64 }),
+    hashScheme: varchar('hash_scheme', { length: 8 }),
+    icv: bigint('icv', { mode: 'number' }),
+    zatcaStatus: varchar('zatca_status', { length: 20 }),
+    zatcaProfile: varchar('zatca_profile', { length: 10 }),
+    zatcaUuid: varchar('zatca_uuid', { length: 36 }),
+    signedXml: text('signed_xml'),
+    clearedXml: text('cleared_xml'),
+    zatcaMessages: jsonb('zatca_messages'),
+    zatcaSettledAt: timestamp('zatca_settled_at', { withTimezone: true }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('debit_notes_org_code_idx').on(t.orgId, t.code),
+    byInvoice: index('debit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    icvPerOrg: uniqueIndex('debit_notes_org_icv_idx').on(t.orgId, t.icv).where(sql`${t.icv} is not null`),
+    zatcaUuidPerOrg: uniqueIndex('debit_notes_org_zatca_uuid_idx')
+      .on(t.orgId, t.zatcaUuid)
+      .where(sql`${t.zatcaUuid} is not null`),
+  }),
+)
+
+export const debitNoteLines = pgTable(
+  'debit_note_lines',
+  {
+    ...tenant,
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    partSku: varchar('part_sku', { length: 64 }),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({ byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId) }),
+)
+
+export const debitNotePayments = pgTable(
+  'debit_note_payments',
+  {
+    ...tenant,
+    debitNoteId: varchar('debit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => debitNotes.id, { onDelete: 'restrict' }),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byNote: index('debit_note_payments_note_idx').on(t.orgId, t.debitNoteId) }),
+)
+
 /* --------------------------------------------------------- parts & purchase */
 
 export const parts = pgTable(

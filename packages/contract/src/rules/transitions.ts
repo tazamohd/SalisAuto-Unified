@@ -60,6 +60,7 @@ import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCa
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
 import { INVOICE_STATUS_TRANSITIONS, INVOICE_ZATCA_TRANSITIONS } from '../entities/invoice'
 import { CREDIT_NOTE_STATUS_TRANSITIONS } from '../entities/creditNote'
+import { DEBIT_NOTE_STATUS_TRANSITIONS } from '../entities/debitNote'
 import {
   PURCHASE_ORDER_STATUS_TRANSITIONS,
   REQUISITION_STATUS_TRANSITIONS,
@@ -121,6 +122,7 @@ export type LifecycleKey =
   | 'invoice'
   | 'invoiceZatca'
   | 'creditNote'
+  | 'debitNote'
   | 'requisition'
   | 'purchaseOrder'
   | 'payrollRun'
@@ -212,6 +214,15 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     field: 'status',
     /* Both moves are actions: issue posts the ledger reversal under the
      * approval ceiling, cancel is explicit. Nothing is set by an edit. */
+    editable: [],
+    editHint: 'Issue it or cancel it.',
+  },
+  debitNote: {
+    table: DEBIT_NOTE_STATUS_TRANSITIONS,
+    label: 'A debit note',
+    field: 'status',
+    /* As for credit notes: issue signs, chains and posts under the ceiling;
+     * cancel is explicit. Nothing is set by an edit. */
     editable: [],
     editHint: 'Issue it or cancel it.',
   },

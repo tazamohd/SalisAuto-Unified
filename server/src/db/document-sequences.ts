@@ -83,6 +83,7 @@ export type SequencePrefix =
   | 'INV'
   | 'RCP'
   | 'CN'
+  | 'DN'
   | 'JE'
   | 'EST'
   | 'REQ'

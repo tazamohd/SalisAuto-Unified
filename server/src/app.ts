@@ -75,6 +75,7 @@ import { loadIntegrationConfig, type IntegrationConfig } from './integrations/co
 import type { FatooraClient } from './zatca/fatoora'
 import { ZatcaService } from './zatca/service'
 import { registerZatcaRoutes } from './routes/zatca'
+import { registerDebitNoteRoutes } from './routes/debit-notes'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { createLocalMediaStore } from './storage/media'
@@ -498,6 +499,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerCollectionRoutes(api, { db: deps.db })
       registerInvoiceRoutes(api, { db: deps.db, zatca })
       registerZatcaRoutes(api, { db: deps.db, zatca })
+      registerDebitNoteRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })
