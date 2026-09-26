@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-09-25",
+  "generatedAt": "2026-09-26",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
-    "capabilities": 435,
-    "product": 380,
+    "capabilities": 432,
+    "product": 373,
     "referenceOnly": 28,
-    "externalDependency": 27,
-    "rendered": 435,
+    "externalDependency": 31,
+    "rendered": 432,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 115,
-    "dataBacked": 194,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "noBackend": 95,
+    "dataBacked": 207,
+    "e2eCovered": 432,
+    "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 222,
-    "hasErrorState": 182,
+    "hasLoadingState": 233,
+    "hasErrorState": 195,
     "hasEmptyState": 274,
-    "tabletVerified": 435,
-    "arabicVerified": 407,
+    "tabletVerified": 432,
+    "arabicVerified": 404,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 40,
-    "crudRead": 172,
+    "crudRead": 173,
     "crudUpdate": 39,
     "crudDelete": 32,
     "unregisteredDesigns": 0,
@@ -318,12 +318,9 @@
       "route": "/ai-automation",
       "surface": "app",
       "shell": "AppShell",
-      "module": "ai",
+      "module": "aiadmin",
       "permissions": [
         "owner:vcedax",
-        "manager:vce",
-        "advisor:v",
-        "accountant:v",
         "superadmin:vcedax",
         "test:vcedax"
       ],
@@ -344,13 +341,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "automation/rules",
+        "automation/rules/:id",
+        "automation/runs",
+        "settings"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -374,226 +376,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
-    },
-    {
-      "screenId": "D-AI-Chatbot",
-      "name": "AI-Chatbot",
-      "title": "AI-Chatbot",
-      "route": "/ai-chatbot",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "ai",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "advisor:v",
-        "accountant:v",
-        "superadmin:vcedax",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "ai",
-      "owner": "15",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Customer-facing AI chatbot",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
-    },
-    {
-      "screenId": "D-AI-Chatbot-Assistant",
-      "name": "AI-Chatbot-Assistant",
-      "title": "AI-Chatbot-Assistant",
-      "route": "/ai-chatbot-assistant",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "ai",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "advisor:v",
-        "accountant:v",
-        "superadmin:vcedax",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "ai",
-      "owner": "15",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "Staff-facing AI chatbot assistant",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
-    },
-    {
-      "screenId": "D-AI-Service-Advisor",
-      "name": "AI-Service-Advisor",
-      "title": "AI-Service-Advisor",
-      "route": "/ai-service-advisor",
-      "surface": "app",
-      "shell": "AppShell",
-      "module": "ai",
-      "permissions": [
-        "owner:vcedax",
-        "manager:vce",
-        "advisor:v",
-        "accountant:v",
-        "superadmin:vcedax",
-        "test:vcedax"
-      ],
-      "category": "PRODUCT",
-      "domain": "ai",
-      "owner": "15",
-      "source": [
-        "design"
-      ],
-      "designSource": null,
-      "designMobileSource": null,
-      "featureMapSource": null,
-      "mobileType": "B-responsive",
-      "purpose": "AI-assisted service advisor recommendations",
-      "desktop": "DONE",
-      "tablet": "DONE",
-      "mobile": "DONE",
-      "responsive": "DONE",
-      "arabic": "VERIFIED",
-      "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
-      "successState": "MISSING",
-      "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
-      "crud": {
-        "create": false,
-        "read": false,
-        "update": false,
-        "delete": false
-      },
-      "approval": false,
-      "export": false,
-      "print": false,
-      "notifications": false,
-      "audit": false,
-      "tests": {
-        "unit": false,
-        "component": false,
-        "integration": false,
-        "e2e": true
-      },
-      "e2eContent": true,
-      "visualTests": false,
-      "accessibilityTests": false,
-      "securityTests": false,
-      "performanceTest": false,
-      "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
-      "dependencies": [],
-      "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AIAnalytics",
@@ -702,11 +489,18 @@
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
       "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "assistant/actions/:id/confirm",
+        "assistant/actions/:id/reject",
+        "assistant/threads",
+        "assistant/threads/:id",
+        "assistant/threads/:id/messages",
+        "settings"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -730,13 +524,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-AppointmentCalendar",
@@ -1285,13 +1077,18 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "automation/rules",
+        "automation/rules/:id",
+        "automation/runs",
+        "settings"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -1315,13 +1112,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Backup",
@@ -6509,7 +6304,7 @@
         "superadmin:vcedax",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "EXTERNAL_DEPENDENCY",
       "domain": "admin",
       "owner": "—",
       "source": [
@@ -6527,7 +6322,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "DONE",
+      "emptyState": "MISSING",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -6556,13 +6351,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
+      "status": "BLOCKED",
+      "blockers": [
+        "EXTERNAL_DEPENDENCY: trained fraud-detection model service"
+      ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ModelSettings",
@@ -6594,13 +6389,16 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "outputs",
+        "settings"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -6624,13 +6422,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Native.Android",
@@ -6778,7 +6574,7 @@
         "superadmin:vcedax",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "EXTERNAL_DEPENDENCY",
       "domain": "admin",
       "owner": "—",
       "source": [
@@ -6796,7 +6592,7 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
-      "emptyState": "DONE",
+      "emptyState": "MISSING",
       "errorState": "MISSING",
       "successState": "MISSING",
       "accessibility": "MISSING",
@@ -6825,13 +6621,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
+      "status": "BLOCKED",
+      "blockers": [
+        "EXTERNAL_DEPENDENCY: trained model-serving infrastructure"
+      ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-NotificationCenter",
@@ -8473,13 +8269,15 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "DONE",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "templates"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -8503,13 +8301,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-PublicPortal.About",
@@ -11906,13 +11702,18 @@
       "route": "/smart-damage-assessment",
       "surface": "app",
       "shell": "AppShell",
-      "module": "ai",
+      "module": "jobcards",
       "permissions": [
         "owner:vcedax",
-        "manager:vce",
-        "advisor:v",
-        "accountant:v",
-        "superadmin:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
         "test:vcedax"
       ],
       "category": "PRODUCT",
@@ -11934,14 +11735,19 @@
       "rtl": "VERIFIED",
       "loadingState": "MISSING",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "damage-assessments",
+        "damage-assessments${jobCardId ",
+        "damage-assessments/:id/discard",
+        "jobs"
+      ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": false,
         "delete": false
       },
@@ -11962,13 +11768,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-SMSCampaigns",
@@ -15124,7 +14928,7 @@
         "superadmin:vcedax",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "EXTERNAL_DEPENDENCY",
       "domain": "admin",
       "owner": "—",
       "source": [
@@ -15171,13 +14975,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
+      "status": "BLOCKED",
+      "blockers": [
+        "EXTERNAL_DEPENDENCY: speech provider credential"
+      ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Voice-Commands",
@@ -15195,7 +14999,7 @@
         "superadmin:vcedax",
         "test:vcedax"
       ],
-      "category": "PRODUCT",
+      "category": "EXTERNAL_DEPENDENCY",
       "domain": "admin",
       "owner": "—",
       "source": [
@@ -15242,13 +15046,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "IMPLEMENTED",
-      "blockers": [],
+      "status": "BLOCKED",
+      "blockers": [
+        "EXTERNAL_DEPENDENCY: speech provider credential"
+      ],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Welcome",
@@ -16875,8 +16679,17 @@
       "route": "/ai-scheduling",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "appointments",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vced",
+        "technician:v",
+        "frontdesk:vced",
+        "callcenter:vced",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16888,19 +16701,21 @@
       "featureMapSource": "project/spec-shots/016-AI-Scheduling.png",
       "mobileType": "B-responsive",
       "purpose": "Intelligent scheduling optimized for workshop capacity.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "recommend/schedule"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -16924,14 +16739,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-017",
@@ -16940,8 +16752,20 @@
       "route": "/smart-assignment",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -16953,19 +16777,21 @@
       "featureMapSource": "project/spec-shots/017-Smart-Assignment.png",
       "mobileType": "B-responsive",
       "purpose": "Automatic assignment of jobs based on technician skill and load.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "recommend/assignment"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -16989,14 +16815,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-018",
@@ -18177,8 +18000,20 @@
       "route": "/predictive-diagnostics",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "jobcards",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:vcea",
+        "technician:ve",
+        "qc:va",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:vc",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -18190,19 +18025,21 @@
       "featureMapSource": "project/spec-shots/038-Predictive-Diagnostics.png",
       "mobileType": "B-responsive",
       "purpose": "AI-driven prediction of potential component failures.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "predict/diagnostics"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18226,14 +18063,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-039",
@@ -18242,8 +18076,19 @@
       "route": "/predictive-maintenance",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "vehicles",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedx",
+        "advisor:vce",
+        "technician:v",
+        "qc:v",
+        "accountant:v",
+        "frontdesk:vce",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -18255,19 +18100,21 @@
       "featureMapSource": "project/spec-shots/039-Predictive-Maintenance.png",
       "mobileType": "B-responsive",
       "purpose": "Scheduling maintenance based on usage and AI predictions.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "predict/maintenance"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -18291,14 +18138,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-040",
@@ -19150,8 +18994,19 @@
       "route": "/smart-parts-recommender",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "estimates",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vceax",
+        "advisor:vce",
+        "technician:v",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:v",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19163,19 +19018,21 @@
       "featureMapSource": "project/spec-shots/057-Smart-Parts-Recommender.png",
       "mobileType": "B-responsive",
       "purpose": "AI-driven suggestions for related parts during estimation.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "recommend/parts"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -19199,14 +19056,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-058",
@@ -19215,8 +19069,19 @@
       "route": "/smart-parts-recommendations",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "estimates",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vceax",
+        "advisor:vce",
+        "technician:v",
+        "parts:v",
+        "accountant:vx",
+        "frontdesk:v",
+        "callcenter:v",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19234,13 +19099,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "recommend/parts"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -19264,14 +19131,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-059",
@@ -19280,8 +19144,18 @@
       "route": "/smart-inventory-forecasting",
       "surface": "app",
       "shell": "AppShell",
-      "module": null,
-      "permissions": [],
+      "module": "inventory",
+      "permissions": [
+        "owner:vcedax",
+        "manager:vcedax",
+        "advisor:v",
+        "technician:v",
+        "parts:vcedax",
+        "accountant:vx",
+        "procurement:vcex",
+        "superadmin:v",
+        "test:vcedax"
+      ],
       "category": "PRODUCT",
       "domain": "featuremap",
       "owner": "08–17",
@@ -19293,19 +19167,21 @@
       "featureMapSource": "project/spec-shots/059-Smart-Inventory-Forecasting.png",
       "mobileType": "B-responsive",
       "purpose": "AI-predicted stock needs based on historical trends.",
-      "desktop": "PARTIAL",
+      "desktop": "DONE",
       "tablet": "DONE",
       "mobile": "PARTIAL",
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "loadingState": "DONE",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "predict/inventory"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -19329,14 +19205,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "NO_BACKEND",
-        "NO_RBAC_MODULE"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-060",

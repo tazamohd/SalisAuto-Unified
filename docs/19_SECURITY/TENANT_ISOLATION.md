@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**81 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 80 tenant-scoped tables, **0 lack a policy**.
+**90 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 89 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -138,6 +138,38 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `dashboard_widget_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_org_settings` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_org_settings` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_org_settings` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_prompt_templates` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_prompt_templates` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_prompt_templates` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_threads` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant` | `ai_messages` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant_read` | `ai_outputs` | PERMISSIVE | SELECT | `app_scope() = 'platform' OR org_id = app_org()` |
+| `p_tenant_insert` | `ai_outputs` | PERMISSIVE | INSERT | — |
+| `r_branch` | `ai_outputs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_outputs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_pending_actions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant` | `automation_rules` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `automation_rules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `automation_rules` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant_read` | `automation_runs` | PERMISSIVE | SELECT | `app_scope() = 'platform' OR org_id = app_org()` |
+| `p_tenant_insert` | `automation_runs` | PERMISSIVE | INSERT | — |
+| `r_branch` | `automation_runs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `automation_runs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `damage_assessments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `damage_assessments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `damage_assessments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -184,6 +216,19 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_courses_bump_version` | `training_courses` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `training_enrolments_bump_version` | `training_enrolments` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `dashboard_widget_prefs_bump_version` | `dashboard_widget_prefs` | `bump_version` | `server/drizzle/0028_dashboard_widget_prefs.sql` |
+| `ai_org_settings_bump_version` | `ai_org_settings` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_prompt_templates_bump_version` | `ai_prompt_templates` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_threads_bump_version` | `ai_threads` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_messages_bump_version` | `ai_messages` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_pending_actions_bump_version` | `ai_pending_actions` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `automation_rules_bump_version` | `automation_rules` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `damage_assessments_bump_version` | `damage_assessments` | `bump_version` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_outputs_no_update` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_outputs_no_delete` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0029_ai_platform.sql` |
+| `ai_outputs_no_truncate` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0029_ai_platform.sql` |
+| `automation_runs_no_update` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0029_ai_platform.sql` |
+| `automation_runs_no_delete` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0029_ai_platform.sql` |
+| `automation_runs_no_truncate` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0029_ai_platform.sql` |
 
 ## Sequence: a request that reads tenant data
 

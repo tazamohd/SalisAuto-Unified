@@ -3033,44 +3033,87 @@ export function createAiApi(baseUrl: string): AiApi {
     for (const [key, value] of Object.entries(params)) if (value !== undefined) search.set(key, String(value))
     return search.toString()
   }
-  const post = <T,>(url: string, body: unknown = {}) => request<T>(url, { method: 'POST', body: JSON.stringify(body) })
+  const json = (method: string, body: unknown = {}) => ({ method, body: JSON.stringify(body) })
+  const id = encodeURIComponent
   return {
-    settings: () => request<AiSettings>(`${root}/settings`),
-    updateSettings: (input) => request<AiSettings>(`${root}/settings`, { method: 'PUT', body: JSON.stringify(input) }),
-    templates: () => request<{ data: AiTemplate[] }>(`${root}/templates`),
-    createTemplate: (input) => post<AiTemplate>(`${root}/templates`, input),
-    outputs: () => request<{ data: AiOutput[] }>(`${root}/outputs`),
-    threads: () => request<{ data: AssistantThread[] }>(`${root}/assistant/threads`),
-    createThread: (input) => post<AssistantThread>(`${root}/assistant/threads`, input),
-    thread: (id) => request<AssistantThreadDetail>(`${root}/assistant/threads/${encodeURIComponent(id)}`),
-    send: (threadId, content) =>
-      post<AssistantThreadDetail>(`${root}/assistant/threads/${encodeURIComponent(threadId)}/messages`, { content }),
-    confirm: (actionId) =>
-      post<{ action: PendingAction; result: unknown }>(`${root}/assistant/actions/${encodeURIComponent(actionId)}/confirm`),
-    reject: (actionId) => post<PendingAction>(`${root}/assistant/actions/${encodeURIComponent(actionId)}/reject`),
-    recommendParts: (jobCardId) => request<PartsRecommendation>(`${root}/recommend/parts?${q({ jobCardId })}`),
-    recommendAssignment: (jobCardId) =>
-      request<AssignmentRecommendation>(`${root}/recommend/assignment?${q({ jobCardId })}`),
-    recommendSchedule: (date, durationMins) =>
-      request<ScheduleRecommendation>(`${root}/recommend/schedule?${q({ date, durationMins })}`),
-    predictMaintenance: (vehicleId) => request<MaintenancePrediction>(`${root}/predict/maintenance?${q({ vehicleId })}`),
-    predictDiagnostics: (vehicleId) => request<DiagnosticsPrediction>(`${root}/predict/diagnostics?${q({ vehicleId })}`),
-    forecastInventory: () => request<InventoryForecast>(`${root}/predict/inventory`),
-    explain: (input) => post<AiOutput>(`${root}/explain`, input),
-    damageAssessments: (jobCardId) =>
-      request<{ data: DamageAssessment[] }>(`${root}/damage-assessments${jobCardId ? `?${q({ jobCardId })}` : ''}`),
-    createDamageAssessment: (input) => post<DamageAssessment>(`${root}/damage-assessments`, input),
-    discardDamageAssessment: (id) => post<DamageAssessment>(`${root}/damage-assessments/${encodeURIComponent(id)}/discard`),
-    automationRules: () => request<{ data: AutomationRule[] }>(`${root}/automation/rules`),
-    createAutomationRule: (input) => post<AutomationRule>(`${root}/automation/rules`, input),
-    toggleAutomationRule: (id, enabled) =>
-      request<AutomationRule>(`${root}/automation/rules/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ enabled }),
-      }),
-    deleteAutomationRule: (id) =>
-      request<void>(`${root}/automation/rules/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-    automationRuns: () => request<{ data: AutomationRun[] }>(`${root}/automation/runs`),
+    async settings() {
+      return request<AiSettings>(`${root}/settings`)
+    },
+    async updateSettings(input) {
+      return request<AiSettings>(`${root}/settings`, json('PUT', input))
+    },
+    async templates() {
+      return request<{ data: AiTemplate[] }>(`${root}/templates`)
+    },
+    async createTemplate(input) {
+      return request<AiTemplate>(`${root}/templates`, json('POST', input))
+    },
+    async outputs() {
+      return request<{ data: AiOutput[] }>(`${root}/outputs`)
+    },
+    async threads() {
+      return request<{ data: AssistantThread[] }>(`${root}/assistant/threads`)
+    },
+    async createThread(input) {
+      return request<AssistantThread>(`${root}/assistant/threads`, json('POST', input))
+    },
+    async thread(threadId) {
+      return request<AssistantThreadDetail>(`${root}/assistant/threads/${id(threadId)}`)
+    },
+    async send(threadId, content) {
+      return request<AssistantThreadDetail>(`${root}/assistant/threads/${id(threadId)}/messages`, json('POST', { content }))
+    },
+    async confirm(actionId) {
+      return request<{ action: PendingAction; result: unknown }>(`${root}/assistant/actions/${id(actionId)}/confirm`, json('POST'))
+    },
+    async reject(actionId) {
+      return request<PendingAction>(`${root}/assistant/actions/${id(actionId)}/reject`, json('POST'))
+    },
+    async recommendParts(jobCardId) {
+      return request<PartsRecommendation>(`${root}/recommend/parts?${q({ jobCardId })}`)
+    },
+    async recommendAssignment(jobCardId) {
+      return request<AssignmentRecommendation>(`${root}/recommend/assignment?${q({ jobCardId })}`)
+    },
+    async recommendSchedule(date, durationMins) {
+      return request<ScheduleRecommendation>(`${root}/recommend/schedule?${q({ date, durationMins })}`)
+    },
+    async predictMaintenance(vehicleId) {
+      return request<MaintenancePrediction>(`${root}/predict/maintenance?${q({ vehicleId })}`)
+    },
+    async predictDiagnostics(vehicleId) {
+      return request<DiagnosticsPrediction>(`${root}/predict/diagnostics?${q({ vehicleId })}`)
+    },
+    async forecastInventory() {
+      return request<InventoryForecast>(`${root}/predict/inventory`)
+    },
+    async explain(input) {
+      return request<AiOutput>(`${root}/explain`, json('POST', input))
+    },
+    async damageAssessments(jobCardId) {
+      return request<{ data: DamageAssessment[] }>(`${root}/damage-assessments${jobCardId ? `?${q({ jobCardId })}` : ''}`)
+    },
+    async createDamageAssessment(input) {
+      return request<DamageAssessment>(`${root}/damage-assessments`, json('POST', input))
+    },
+    async discardDamageAssessment(assessmentId) {
+      return request<DamageAssessment>(`${root}/damage-assessments/${id(assessmentId)}/discard`, json('POST'))
+    },
+    async automationRules() {
+      return request<{ data: AutomationRule[] }>(`${root}/automation/rules`)
+    },
+    async createAutomationRule(input) {
+      return request<AutomationRule>(`${root}/automation/rules`, json('POST', input))
+    },
+    async toggleAutomationRule(ruleId, enabled) {
+      return request<AutomationRule>(`${root}/automation/rules/${id(ruleId)}`, json('PATCH', { enabled }))
+    },
+    async deleteAutomationRule(ruleId) {
+      return request<void>(`${root}/automation/rules/${id(ruleId)}`, { method: 'DELETE' })
+    },
+    async automationRuns() {
+      return request<{ data: AutomationRun[] }>(`${root}/automation/runs`)
+    },
   }
 }
 

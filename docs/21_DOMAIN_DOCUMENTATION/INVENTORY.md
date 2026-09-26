@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 9 screens, 22 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 10 screens, 23 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -54,6 +54,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/inventory` | inventory:v | explicit | — | 10 |
 | GET | `/api/v1/inventory` | inventory:v | generated | — | 11 |
 | POST | `/api/v1/inventory` | inventory:c | generated | — | 11 |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | **0** |
@@ -105,12 +106,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
+| F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
 | F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
 | F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **17 of 22 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **17 of 23 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`warehouseZoneStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
@@ -119,7 +121,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/inventory.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/inventory.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | `packages/contract/src/rules/inventory.ts` |
 | Screens | `project-control/MASTER_REGISTRY.json` |

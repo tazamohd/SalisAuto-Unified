@@ -5,9 +5,9 @@
 | Document ID | SA-ENG-AIG-001 |
 | Type | Normative |
 | Owner | 15 AI & Automation (facts) / 24 Documentation (structure) |
-| Source of truth | `server/src/db/schema.ts` (`ai_agents`, `conversations`) — absence of inference verified by search |
+| Source of truth | `server/src/ai/**`, `server/src/routes/ai.ts`, `server/drizzle/0029_ai_platform.sql` |
 | Generated | No |
-| Last verified | 2026-09-05 against `7d83317a` |
+| Last verified | 2026-09-26 (batch 8, AI1–AI4) |
 
 Related: [Data Model](DATA_MODEL.md) · [Security](system/security/security-architecture.md) · [Business Rules](MASTER_BUSINESS_RULES.md)
 
@@ -15,24 +15,41 @@ Related: [Data Model](DATA_MODEL.md) · [Security](system/security/security-arch
 
 ## 1. Current state, stated plainly
 
-**The product performs no AI inference.** Verified at the commit above: no
-model provider client is present in `server/` or in the shared contract, and
-no route calls one.
+**Batch 8 (2026-09-26) added AI inference, behind every gate in §4.** Before
+it, no model provider client existed anywhere in the codebase. What exists now:
 
-Two tables exist and hold display metadata only:
+| Capability | Where | Does a model decide anything? |
+|------------|-------|-------------------------------|
+| One assistant surface (`AIAssistant`); `/ai-chatbot`, `/ai-chatbot-assistant`, `/ai-service-advisor` redirect to it | `server/src/ai/assistant.ts`, `tools.ts` | It answers questions and **drafts** writes. It commits nothing. |
+| Per-org settings: on/off (default **off**), PDPL consent, sub-processor, token budget, automation kill switch | `ai_org_settings`, `server/src/ai/settings.ts` | No |
+| Prompt templates, AR and EN, versioned | `ai_prompt_templates`, `server/src/ai/templates.ts` | No |
+| Output log: every model output with template id, model, tokens, `ai_generated = true` | `ai_outputs` — append-only three ways (no UPDATE/DELETE policy, grants revoked, statement triggers). A governance log readable under `aiadmin`; the chat transcript itself (`ai_messages`) stays private to its author. | — |
+| Parts, assignment and scheduling recommenders; maintenance, diagnostics and inventory predictions | `server/src/ai/algorithms.ts`, `recommend.ts` | **No.** Deterministic and statistical; the model may only explain a computed result (`explain.ts`). |
+| Damage assessment | `server/src/ai/damage.ts` | **No.** Observations → fixed operations table → an `advisory` draft; never an estimate. |
+| Automation: event → condition → action | `server/src/ai/automation.ts` | **No.** Actions limited to notify / assign / create-draft; org kill switch, off by default. |
 
-| Table | Columns of note | What it is |
-|-------|-----------------|------------|
-| `ai_agents` | `name`, `role`, `model`, `status`, `tasks`, `success_rate_label`, `icon` | A directory of agent *descriptions* |
-| `conversations` | `title`, `user_name`, `message_count`, `conversation_date`, `tokens_label` | Conversation *summaries* |
+`ai_agents` and `conversations` are unchanged: display metadata for the CRM
+agent-monitoring panel, not the assistant's records.
 
-Note `success_rate_label` and `tokens_label` are `varchar`, not numerics. They
-are labels for a UI, not measurements of anything the system computed.
+### 1.1 How each rule below is enforced
 
-No message content, no prompt, no completion and no model call is stored or
-made.
+| Rule | Enforcement | Proven by |
+|------|-------------|-----------|
+| §3.1 tenancy | The assistant's read tools call this API through `app.inject` **with the signed-in user's own bearer token**, so RBAC, RLS and field redaction apply exactly as in the app. Threads, messages and drafts carry a restrictive `r_owner` policy on top of tenant and branch policies. | `tests/ai-safety-evals.test.ts` (eval 3) |
+| §3.2 personal data | `minimise()` strips phone, email, national/iqama id, address, IBAN, card, date of birth and VIN keys from every tool result before a model sees it. Settings require an explicit PDPL opt-in and a sub-processor acknowledgement; the sub-processor and region are copied onto the org row at consent time. | `tests/ai-safety-evals.test.ts`, `tests/ai-algorithms.test.ts` |
+| §3.3 no AI source of truth | No tool approves, rejects, pays, posts, voids, refunds, issues, moves stock or transitions a workflow. Draft tools only record `ai_pending_actions`; the same person must confirm, and the write then runs with their permissions. `FORBIDDEN_PATH` re-checks at confirm. Automation's three actions are fixed by a contract union and a table CHECK. | `tests/ai-safety-evals.test.ts` (evals 1–2), `tests/ai-automation.test.ts` |
+| §3.4 attribution | The confirmed write is authored by the person (`created_by`); an `ai_pending_action` audit row links it back to the draft. Automation actions audit with the rule's author as actor and `source: 'job'`. Every model output is stored with its template id and model and shown labelled "AI-generated". | `tests/ai-platform.test.ts` |
+| §3.5 honest unavailability | No `ANTHROPIC_API_KEY` → every model call is a 503 `external_dependency_unavailable`. Org switched off → 422. The recommenders, predictions, damage drafts and automation need no key and keep working. | `tests/ai-platform.test.ts` |
+| §3.6 cost | Per-org monthly token budget, counted on the org's branch-less settings row in the same transaction that stores each output — so every branch's spend counts against one budget (429 when spent). The check precedes a call, so concurrent calls can overrun by at most what is in flight. The two model-calling routes carry their own `AI_RATE_LIMIT_PER_MINUTE`. | `tests/ai-platform.test.ts` |
+| §3.7 human review | Assistant replies go only to the staff member who asked; nothing is sent to a customer. Customer-visible text still goes through the existing, human-sent channels. | — |
 
----
+### 1.2 Model and provider
+
+`claude-opus-5` by default (`AI_MODEL` overrides), via the official
+`@anthropic-ai/sdk`, with server-side refusal fallbacks enabled
+(`fallbacks: 'default'`) — a fallback runs on the same provider, so the
+recorded sub-processor does not change. A `refusal` stop reason is answered
+with a plain refusal, never a guess.
 
 ## 2. Why this document exists now
 
@@ -123,3 +140,16 @@ Arabic and English to the same standard as the rest of the product.
 | Kill switch | A configuration flag that disables the feature without a deploy |
 
 An AI feature that ships without these is not governed; it is merely deployed.
+
+### 4.1 Status of each gate for the batch 8 features
+
+| Gate | Status |
+|------|--------|
+| Data flow record | Minimised tool results and the user's own messages go to the sub-processor named in Model Settings (default Anthropic, PBC, United States). Stored locally: user messages, final replies, drafts, outputs. Retention of provider-side data is governed by the provider agreement below. |
+| Legal basis | Org-level PDPL opt-in recorded with actor and time; withdrawn on switch-off. **Legal review of the basis per data class is still owed** (`LEGAL_REVIEW_REQUIRED.md`). |
+| Provider agreement | **Owed** — a DPA with training exclusion must be signed before any org turns AI on in production. The code cannot verify this; the default-off switch is what holds the line until it is. |
+| Prompt inventory | Built-ins in `server/src/ai/templates.ts` (reviewed like code); org versions immutable in `ai_prompt_templates`. |
+| Evaluation | Safety evals with a scripted model (`tests/ai-safety-evals.test.ts`); the recommenders are deterministic and unit-tested. **A measured quality eval of live assistant answers is still owed.** |
+| Failure behaviour | Verified 503 with no key (`tests/ai-platform.test.ts`). |
+| Audit | Provenance on every confirmed draft and every automation action. |
+| Kill switch | Per-org AI switch and automation switch, no deploy needed. |

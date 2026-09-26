@@ -661,3 +661,73 @@ this wave's branch took PR #152's versions of those four files on its
 next `main` merge and kept only its own unique work:
 `AIAnalytics.tsx`'s GAP conversion and `AIAssistant.tsx`'s
 fake-success fix, neither of which PR #152 touched.
+
+## Batch 8 — AI platform (2026-09-26)
+
+Track `b2-ai`. The brief referenced an "H.8" batch definition and a "default
+triage table" that are not in this repository (searched every text file); the
+brief's own AI1–AI4 items were taken as the specification, and the two
+judgement calls they needed are recorded here rather than left implicit.
+
+**AI1–AI3 built** (server `server/src/ai/**`, `server/src/routes/ai.ts`,
+migration `0029_ai_platform.sql`; governance record in
+`docs/AI_GOVERNANCE.md` §1, §4.1):
+
+- **One assistant surface** — `AIAssistant`, live: its tools call this API as
+  the signed-in user and every write is a draft the same person confirms.
+- **Model Settings / Prompt Library** wired to per-org settings (default OFF,
+  PDPL consent, recorded sub-processor, token budget, automation kill switch)
+  and versioned AR/EN templates; every output stored with template id and
+  model and labelled AI-generated.
+- **Seven feature-map screens graduated from PRODUCT backlog** to
+  deterministic recommenders / statistical predictors, with a model only
+  explaining a computed result: Smart Parts Recommender, Smart Parts
+  Recommendations, Smart Assignment, AI Scheduling, Predictive Maintenance,
+  Predictive Diagnostics, Smart Inventory Forecasting. This is the list wave 2
+  deliberately left as "real, buildable features against this app's own
+  data" — now built.
+- **Smart Damage Assessment** — advisory draft from recorded observations
+  through a fixed operations table. Removed from `EXTERNAL`: it no longer
+  waits on a computer-vision model, because it no longer claims to be one.
+- **Automation Rules / AI-Automation** — one engine (notify / assign /
+  create-draft only, kill switch off by default, every run recorded), one
+  screen: `AI-Automation` is now an alias of `AutomationRules` in the AI
+  barrel, and `AIAutomation.tsx` was deleted.
+
+**AI4, the three deleted screens** — read as the three chatbot screens the
+brief names as redirecting to the one assistant: `AI-Chatbot`,
+`AI-Chatbot-Assistant`, `AI-Service-Advisor`. (The brief's list reads
+"AI-Chatbot, AIAssistant and AI-Service-Advisor"; `AIAssistant` *is* the
+surface, so the third redirecting screen was taken to be
+`AI-Chatbot-Assistant`, the only other chatbot screen.) Removed everywhere:
+component files, the AI barrel and `routes/index.tsx`'s barrel list,
+`screens.ts` / `spec-screens.ts` / `nav.ts` / `rbac.ts` (generated, hand-edited
+the way their headers already record), `feature/definitions.ts`,
+`ar-overrides.ts`, `smoke.mjs`, `route-smoke.test.tsx`, the registry's
+`EXTERNAL` list, and the design-bundle sources (`project/handoff/SCREEN_MAP.md`,
+`project/gms-data.js`, `project/spec/194–196`, `project/spec-shots/194–196`).
+`port-design-data.mjs` gained a `RETIRED_SCREENS` guard so a refreshed design
+bundle cannot bring them back. Their old URLs redirect to the assistant.
+
+**AI4, the four deferred screens** — `ML-Fraud-Detection`,
+`Neural-Network-Prediction`, `Voice-Commands`, `Voice-Command-Interface`.
+All four were already listed in `EXTERNAL` (trained fraud model, model-serving
+infrastructure, speech provider ×2) and their own screen comments said
+`EXTERNAL_DEPENDENCY`, yet the registry counted them as PRODUCT backlog: the
+design-screen loop in `build-registry.mjs` never consulted `EXTERNAL`, and the
+feature-map loop looked keys up by raw title, so a hyphenated design title
+never matched a spaced key. One normalised `externalFor()` used by both loops
+reclassifies exactly these four (checked: no other screen changes category).
+The two ML screens now name their missing dependency instead of a generic gap
+card.
+
+**Also fixed while here**: six feature-map AI screens had no `SCREEN_MODULE`
+(visible to every role, including customers, while the server refused them).
+They now map to the module whose grant their endpoint checks — `estimates`,
+`jobcards`, `appointments`, `vehicles`, `inventory` — and `AI-Automation` /
+`Smart-Damage-Assessment` moved from `ai` to `aiadmin` / `jobcards` for the
+same reason.
+
+`npm run registry`: capabilities 435 → 432; `externalDependency` 27 → 31;
+`noBackend` 115 → 95; `dataBacked` 194 → 207; `mockOnly` 0 → 0; open blockers
+unchanged (BLK-013 only).

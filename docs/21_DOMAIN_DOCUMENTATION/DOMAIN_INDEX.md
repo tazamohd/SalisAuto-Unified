@@ -18,10 +18,10 @@ One document per domain, all to the same standard: purpose, actors and their dat
 
 | Domain | Document | Screens | Endpoints | Entities | Data-backed screens |
 | --- | --- | --- | --- | --- | --- |
-| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 25 | 128 | 18 | 25 of 25 |
+| Workshop operations | [CAP-WORKSHOP](WORKSHOP.md) | 31 | 135 | 18 | 31 of 31 |
 | Customer management | [CAP-CUSTOMERS](CUSTOMERS.md) | 4 | 20 | 2 | 4 of 4 |
-| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 5 | 9 | 1 | 5 of 5 |
-| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 9 | 22 | 2 | 9 of 9 |
+| Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 6 | 10 | 1 | 6 of 6 |
+| Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 10 | 23 | 2 | 10 of 10 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 3 | 28 | 3 | 3 of 3 |
 | Invoicing and payments | [CAP-BILLING](BILLING.md) | 6 | 25 | 4 | 6 of 6 |
 | Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 12 | 60 | 10 | 12 of 12 |
@@ -30,9 +30,9 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 11 | 0 | 0 | 11 of 11 |
 | Approvals and governance | [CAP-GOVERNANCE](GOVERNANCE.md) | 2 | 6 | 1 | 2 of 2 |
 | Portals and channels | [CAP-PORTALS](PORTALS.md) | 11 | 0 | 0 | 9 of 11 |
-| AI and automation | [CAP-AI](AI.md) | 19 | 9 | 2 | 5 of 19 |
+| AI and automation | [CAP-AI](AI.md) | 15 | 27 | 2 | 10 of 15 |
 | Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 35 | 81 | 10 | 12 of 35 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 28 | 0 | 1 of 19 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 39 | 0 | 0 | 0 of 39 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 11 | 0 | 0 | 6 of 11 |
-| Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 195 | 0 | 0 | 57 of 195 |
+| Design system and reference surfaces | [CAP-DESIGNSYSTEM](DESIGNSYSTEM.md) | 188 | 0 | 0 | 57 of 188 |
