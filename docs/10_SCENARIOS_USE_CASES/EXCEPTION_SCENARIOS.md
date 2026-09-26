@@ -11,7 +11,7 @@
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-20 guards, each returning a named failure with a message intended for the user.
+21 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -27,6 +27,7 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | "A journal entry needs at least two lines." / "Journal entry debits must equal credits." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | "A cancelled invoice cannot take a payment." / "A fully credited invoice cannot take a payment." / "An invoice must be issued before it can take a payment." / "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkRefund | `Refund ≤ amount collected`. Called by `POST /credit-notes/:id/refund` with the invoice's payments net of refunds already made; the route renames the field to its own body field, `amountHalalas`. | "A refund cannot exceed the amount collected." | `packages/contract/src/rules/money.ts` |
+| SCN-PAYABLES-checkBillPaidOn | A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`. | "A payment cannot be dated before the bill date (${args.billDate})." / "A payment cannot be dated in the future (today is ${args.today})." | `packages/contract/src/rules/payables.ts` |
 | SCN-PAYABLES-checkBillPayment | A payment against a bill may not exceed what is still owed on it, and must move something. The field is the route's own body field, `amountHalalas`. | "A payment must be greater than zero." / "This bill has ${formatSar(remaining)} left to pay; ${formatSar(args.amountHalalas)} was requested." | `packages/contract/src/rules/payables.ts` |
 | SCN-PROCUREMENT-checkPurchaseOrderApprovable | A purchase order may only be approved while it is a draft. | "This purchase order is already approved." / "A ${status} purchase order can no longer be approved." | `packages/contract/src/rules/procurement.ts` |
 | SCN-PROCUREMENT-checkReceive | Receiving quantity ≤ ordered quantity (§5b). An over-receipt is never returned as `ok`: the caller must refuse it or route it to approval. | "Receive a positive whole number of units." / "Receiving ${incomingQty} takes this line to ${after} of ${orderedQty} ordered — ${" | `packages/contract/src/rules/procurement.ts` |

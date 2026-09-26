@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ListPageHeader } from '@/components/shell/ListPage'
 import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
@@ -16,7 +16,9 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
+import { vehicleStatus } from '@contract'
+import { useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
+import type { CollectionKey, Query } from '@/data/repository'
 import {
   EstimateStatusBadge,
   FleetContractBadge,
@@ -87,17 +89,60 @@ function RowActions({
   )
 }
 
-/** Small helper for the search-filter every registry uses. */
-function useSearch<TRow>(rows: readonly TRow[], fields: (row: TRow) => (string | number)[]) {
-  const [query, setQuery] = useState('')
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return rows
-    return rows.filter((row) =>
-      fields(row).some((value) => String(value).toLowerCase().includes(needle))
-    )
-  }, [rows, query, fields])
-  return { query, setQuery, filtered }
+/** One page of a registry — the server's own default page size. */
+const REGISTRY_PAGE_SIZE = 25
+
+/** The search-and-page path every registry shares: searched and paged **on the
+ *  server** (DEF-002 for customers, DEF-008 for the rest).
+ *
+ *  These lists used to be page 1 of `useCollection(key)` — 25 rows — sieved in
+ *  the browser, so a record past row 25 could be neither seen nor found by
+ *  searching once a shop had more than one page of it. Now the search box's
+ *  text goes out as `q` and the server searches its configured columns across
+ *  every row (`server/src/registry.ts` `search`: plate, make & model, owner and
+ *  VIN for vehicles; code, customer and vehicle for estimates; name and
+ *  specialty for technicians; name and contact for fleets) and reports the real
+ *  total; the table shows one page of it with a pager. A new search starts at
+ *  page 1. `keepPrevious` keeps the current rows on screen while the next page
+ *  or search result loads, instead of flashing the loading state on every
+ *  keystroke. `filter` is sent as `filter[field]=value` (equality, on the
+ *  collection's `filterable` columns). */
+function useRegistryPage<K extends CollectionKey>(key: K, filter?: Query['filter']) {
+  const [query, setQueryText] = useState('')
+  const [page, setPage] = useState(1)
+  const setQuery = useCallback((value: string) => {
+    setQueryText(value)
+    setPage(1)
+  }, [])
+  const listQuery = useMemo<Query>(
+    () => ({
+      page,
+      pageSize: REGISTRY_PAGE_SIZE,
+      ...(query.trim() ? { q: query.trim() } : {}),
+      ...(filter && Object.keys(filter).length > 0 ? { filter } : {}),
+    }),
+    [page, query, filter],
+  )
+  const paged = usePagedCollection(key, listQuery, { keepPrevious: true })
+  const rows = (paged.data?.rows ?? []) as readonly RowOf<K>[]
+  const total = paged.data?.page.total ?? rows.length
+  const pagination =
+    total > REGISTRY_PAGE_SIZE
+      ? { page, pageSize: REGISTRY_PAGE_SIZE, total, onPageChange: setPage }
+      : undefined
+  return {
+    query,
+    setQuery,
+    rows,
+    total,
+    pagination,
+    /** Back to page 1 — for a filter change, which narrows the set. */
+    firstPage: () => setPage(1),
+    isLoading: paged.isLoading,
+    isError: paged.isError,
+    error: paged.error,
+    refetch: paged.refetch,
+  }
 }
 
 function NoMatches({ query, icon, title, description, action }: {
@@ -140,40 +185,25 @@ const CUSTOMER_IMPORT_FIELDS: ImportField[] = [
   { name: 'Type', required: false, example: 'individual' },
 ]
 
-/** One page of the customer registry — the server's own default page size. */
-const CUSTOMER_PAGE_SIZE = 25
-
 export function Customers() {
   const { t } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  /* Searched and paged on the server (DEF-002). This list used to be page 1
-   * of `useCollection('customers')` — 25 rows — sieved in the browser, so a
-   * customer past row 25 could be neither seen nor found by searching. The
-   * server searches name, phone and email across every row and reports the
-   * real total; the table shows one page of it with a pager. `keepPrevious`
-   * keeps the current rows on screen while the next page or search result
-   * loads, instead of flashing the loading state on every keystroke. */
-  const [query, setQueryText] = useState('')
-  const [page, setPage] = useState(1)
-  const setQuery = (value: string) => {
-    setQueryText(value)
-    setPage(1)
-  }
-  const listQuery = useMemo(
-    () => ({ page, pageSize: CUSTOMER_PAGE_SIZE, ...(query.trim() ? { q: query.trim() } : {}) }),
-    [page, query],
-  )
-  const paged = usePagedCollection('customers', listQuery, { keepPrevious: true })
-  const { isLoading, isError, error, refetch } = paged
-  const filtered = (paged.data?.rows ?? []) as readonly Customer[]
-  const total = paged.data?.page.total ?? filtered.length
-  const pagination =
-    total > CUSTOMER_PAGE_SIZE
-      ? { page, pageSize: CUSTOMER_PAGE_SIZE, total, onPageChange: setPage }
-      : undefined
+  /* Searched and paged on the server (DEF-002): name, phone and email across
+   * every row. See `useRegistryPage`. */
+  const {
+    query,
+    setQuery,
+    rows: filtered,
+    total,
+    pagination,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('customers')
   const remove = useDelete('customers')
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
@@ -415,39 +445,61 @@ export function Vehicles() {
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  const { data: vehicles = [], isLoading, isError, error, refetch } = useCollection('vehicles')
-  const { query, setQuery, filtered: searched } = useSearch(vehicles, (v) => [v.plate, v.make, v.owner])
+  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
+  /* Status is filtered on the server (`filter[status]`, one of the vehicle
+   * statuses), so it narrows every row rather than the page on screen. The
+   * server matches one value per field, so the status group is single-choice:
+   * picking a second status replaces the first. */
+  const status = activeFilters.find((f) => f.groupId === 'status')?.value
+  const serverFilter = useMemo(() => (status ? { status } : undefined), [status])
+  const {
+    query,
+    setQuery,
+    rows: searched,
+    pagination,
+    firstPage,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('vehicles', serverFilter)
   const remove = useDelete('vehicles')
 
   const [form, setForm] = useState<Vehicle | null | undefined>(undefined)
   const [doomed, setDoomed] = useState<Vehicle | undefined>(undefined)
   const [showFilters, setShowFilters] = useState(false)
-  const [activeFilters, setActiveFilters] = useState<ActiveFilter[]>([])
 
   const filterGroups = useMemo<FilterGroup[]>(() => {
-    const statuses = [...new Set(vehicles.map((v) => v.status))].filter(Boolean)
-    const makes = [...new Set(vehicles.map((v) => (v.make ?? '').split(' ')[0]))].filter(Boolean)
+    const makes = [...new Set(searched.map((v) => (v.make ?? '').split(' ')[0]))].filter(Boolean)
     return [
-      { id: 'status', label: 'Status', icon: 'Activity', options: statuses },
+      { id: 'status', label: 'Status', icon: 'Activity', options: vehicleStatus.options },
       { id: 'make', label: 'Make', icon: 'Car', options: makes },
     ]
-  }, [vehicles])
+  }, [searched])
 
+  const selectFilter = (groupId: string, value: string) => {
+    setActiveFilters((prev) => [
+      ...prev.filter((f) => groupId !== 'status' || f.groupId !== 'status'),
+      { groupId, value },
+    ])
+    if (groupId === 'status') firstPage()
+  }
+  const removeFilter = (groupId: string, value: string) => {
+    setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))
+    if (groupId === 'status') firstPage()
+  }
+  const clearFilters = () => {
+    setActiveFilters([])
+    firstPage()
+  }
+
+  /* Make has no column of its own on the server (it is the first word of
+   * `makeModel`, which the search box already reaches), so the make chips
+   * narrow the page on screen; their options are the makes on that page. */
   const filtered = useMemo(() => {
-    if (activeFilters.length === 0) return searched
-    const groups = new Map<string, string[]>()
-    for (const f of activeFilters) {
-      const arr = groups.get(f.groupId) ?? []
-      arr.push(f.value)
-      groups.set(f.groupId, arr)
-    }
-    return searched.filter((v) => {
-      for (const [groupId, values] of groups) {
-        const field = groupId === 'status' ? v.status : (v.make ?? '').split(' ')[0]
-        if (!values.includes(field)) return false
-      }
-      return true
-    })
+    const makes = activeFilters.filter((f) => f.groupId === 'make').map((f) => f.value)
+    if (makes.length === 0) return searched
+    return searched.filter((v) => makes.includes((v.make ?? '').split(' ')[0]))
   }, [searched, activeFilters])
 
   const mayEdit = can('vehicles', 'e')
@@ -511,9 +563,9 @@ export function Vehicles() {
           <AdvancedFilters
             groups={filterGroups}
             active={activeFilters}
-            onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-            onRemove={(groupId, value) => setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))}
-            onClear={() => setActiveFilters([])}
+            onSelect={selectFilter}
+            onRemove={removeFilter}
+            onClear={clearFilters}
           />
         ) : null}
         {isError ? (
@@ -527,6 +579,7 @@ export function Vehicles() {
             rows={filtered}
             rowKey={(v) => rowId(v) ?? v.plate}
             loading={isLoading}
+            pagination={pagination}
             onRowClick={(v) => navigate(`/vehicle-detail?id=${encodeURIComponent(rowId(v) ?? v.plate)}`)}
             mobileCard={(v) => (
               <>
@@ -610,9 +663,9 @@ export function Vehicles() {
         <AdvancedFilters
           groups={filterGroups}
           active={activeFilters}
-          onSelect={(groupId, value) => setActiveFilters((prev) => [...prev, { groupId, value }])}
-          onRemove={(groupId, value) => setActiveFilters((prev) => prev.filter((f) => f.groupId !== groupId || f.value !== value))}
-          onClear={() => setActiveFilters([])}
+          onSelect={selectFilter}
+          onRemove={removeFilter}
+          onClear={clearFilters}
         />
       ) : null}
 
@@ -627,6 +680,7 @@ export function Vehicles() {
           rows={filtered}
           rowKey={(v) => rowId(v) ?? v.plate}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(v) => navigate(`/vehicle-detail?id=${encodeURIComponent(rowId(v) ?? v.plate)}`)}
           mobileCard={(v) => (
             <>
@@ -708,8 +762,17 @@ export function Estimates() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: estimates = [], isLoading, isError, error, refetch } = useCollection('estimates')
-  const { query, setQuery, filtered } = useSearch(estimates, (e) => [e.id, e.cust, e.veh])
+  /* Server-searched on code, customer and vehicle, and paged (DEF-008). */
+  const {
+    query,
+    setQuery,
+    rows: filtered,
+    pagination,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('estimates')
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
 
@@ -733,6 +796,7 @@ export function Estimates() {
           rows={filtered}
           rowKey={(e) => e.id}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(e) => navigate(`/estimate-detail?id=${encodeURIComponent(e.id)}`)}
           mobileCard={(e) => (
             <>
@@ -770,6 +834,7 @@ export function Estimates() {
         rows={filtered}
         rowKey={(e) => e.id}
         loading={isLoading}
+        pagination={pagination}
         onRowClick={(e) => navigate(`/estimate-detail?id=${encodeURIComponent(e.id)}`)}
         mobileCard={(e) => (
           <>
@@ -801,8 +866,17 @@ export function Technicians() {
   const { t } = usePreferences()
   const { can } = useSession()
   const isMobile = useIsMobile()
-  const { data: techs = [], isLoading, isError, error, refetch } = useCollection('technicians')
-  const { query, setQuery, filtered } = useSearch(techs, (x) => [x.name, x.specialty])
+  /* Server-searched on name and specialty, and paged (DEF-008). */
+  const {
+    query,
+    setQuery,
+    rows: filtered,
+    pagination,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useRegistryPage('technicians')
   const [techForm, setTechForm] = useState(false)
 
   if (isError) return <Card className="p-6"><ErrorState description={error?.message} onRetry={() => void refetch()} /></Card>
@@ -850,6 +924,7 @@ export function Technicians() {
           rows={filtered}
           rowKey={(x) => x.name}
           loading={isLoading}
+          pagination={pagination}
           mobileCard={(x) => (
             <>
               <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
@@ -893,6 +968,7 @@ export function Technicians() {
         rows={filtered}
         rowKey={(x) => x.name}
         loading={isLoading}
+        pagination={pagination}
         mobileCard={(x) => (
           <>
             <MobileCardHeader title={x.name} trailing={rating(x.rating)} />
@@ -925,8 +1001,8 @@ export function FleetManagement() {
   const { can } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
-  const { data: fleets = [], isLoading } = useCollection('fleets')
-  const { query, setQuery, filtered } = useSearch(fleets, (f) => [f.name])
+  /* Server-searched on name and contact, and paged (DEF-008). */
+  const { query, setQuery, rows: filtered, pagination, isLoading } = useRegistryPage('fleets')
   const [fleetForm, setFleetForm] = useState(false)
 
   const contractBadge = (value: string) => <FleetContractBadge value={value} />
@@ -948,6 +1024,7 @@ export function FleetManagement() {
           rows={filtered}
           rowKey={(f) => f.name}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(f) => navigate(`/fleet-contract?name=${encodeURIComponent(f.name)}`)}
           mobileCard={(f) => (
             <>
@@ -982,6 +1059,7 @@ export function FleetManagement() {
         rows={filtered}
         rowKey={(f) => f.name}
         loading={isLoading}
+        pagination={pagination}
         onRowClick={(f) => navigate(`/fleet-contract?name=${encodeURIComponent(f.name)}`)}
         mobileCard={(f) => (
           <>

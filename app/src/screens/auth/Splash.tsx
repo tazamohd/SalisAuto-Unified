@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** Boot screen. Auto-advances to Welcome after 2.2s, matching the design.
  *
@@ -38,11 +39,7 @@ export function Splash() {
             className="absolute -inset-5 animate-pulse motion-reduce:animate-none rounded-[20px] bg-salis-gradient opacity-25 blur-[28px]"
             aria-hidden
           />
-          <img
-            src="/assets/logo-blue-orange.png"
-            alt="SALIS AUTO"
-            width={1024}
-            height={1024}
+          <BrandLogo
             className={`relative h-auto ${isMobile ? 'w-[140px]' : 'w-[180px]'}`}
           />
         </div>

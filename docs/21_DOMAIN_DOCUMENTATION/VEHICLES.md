@@ -57,8 +57,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 9 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 9 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 10 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 10 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |
@@ -93,13 +93,14 @@ stateDiagram-v2
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-FleetContract | `/fleet-contract` | app | yes | yes | yes | yes | verified | yes |
-| D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
+| D-FleetManagement | `/fleet-management` | app | **mock** | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
 | F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
+- **1 of 5 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **5 of 9 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

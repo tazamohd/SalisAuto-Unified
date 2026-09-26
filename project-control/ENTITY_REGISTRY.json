@@ -719,9 +719,11 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
         "TS-SERVER-TESTS-STAFF-SCHEDULING-TEST-TS"
       ]
     },
@@ -16553,6 +16555,15 @@
         {
           "name": "journal_entries_source_idx",
           "unique": false,
+          "columns": [
+            "orgId",
+            "source",
+            "sourceId"
+          ]
+        },
+        {
+          "name": "journal_entries_source_uniq",
+          "unique": true,
           "columns": [
             "orgId",
             "source",
@@ -32834,6 +32845,7 @@
       ],
       "rlsEnabled": true,
       "tests": [
+        "TS-APP-TESTS-COMPLIANCE-TAX-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS"
       ]
     },

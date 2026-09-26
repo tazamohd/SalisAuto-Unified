@@ -8,7 +8,7 @@
 
 # SALIS AUTO documentation index
 
-**Sources as of:** 2026-09-26 · 532 documents, 170 in the numbered architecture
+**Sources as of:** 2026-09-26 · 534 documents, 172 in the numbered architecture
 
 ## Start here
 
@@ -30,10 +30,10 @@ An executive or an agent should be able to understand the state of this project 
 
 | Section | Purpose | Documents |
 | --- | --- | --- |
-| `00_DOCUMENT_CONTROL/` | The index, the registry, the standards and the traceability model. Start here. | 12 |
+| `00_DOCUMENT_CONTROL/` | The index, the registry, the standards and the traceability model. Start here. | 13 |
 | `01_EXECUTIVE_STRATEGY/` | Why SALIS AUTO exists, what it is for, and what success is. | 2 |
 | `02_MARKET_BUSINESS_RESEARCH/` | Market, segments, personas and competitors — with claims marked by evidence level. | 1 |
-| `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 3 |
+| `03_PRINCE2_GOVERNANCE/` | Project governance in PRINCE2 form, as views over the canonical registers. | 4 |
 | `04_PROJECT_MANAGEMENT/` | The live control centre: dashboard, plan, risks, blockers, decisions. | 2 |
 | `05_PLANNING/` | Roadmap, work breakdown, milestones, dependencies, release plan. | 1 |
 | `06_AGILE_DELIVERY/` | Epics, features, stories, acceptance criteria, definition of done. | 1 |
@@ -102,9 +102,9 @@ The Markdown is a view. These are the canonical form, and what `docs:check` and 
 | `project-control/RELATIONSHIP_REGISTRY.json` | 278 relationships, declared versus inferred | `server/src/db/schema.ts` |
 | `project-control/API_REGISTRY.json` | 650 endpoints with guards and scopes | the route files |
 | `project-control/PERMISSION_REGISTRY.json` | 540 permission cells, scopes, ceilings, SOD | `packages/contract/src/rbac.ts` |
-| `project-control/BUSINESS_RULES.json` | 52 rules, each naming its function | `packages/contract/src/rules/*.ts` |
+| `project-control/BUSINESS_RULES.json` | 53 rules, each naming its function | `packages/contract/src/rules/*.ts` |
 | `project-control/STATE_MACHINE_REGISTRY.json` | 38 lifecycles | `packages/contract/src/entities/*.ts` |
-| `project-control/TEST_REGISTRY.json` | 336 suites, 3574 cases | the spec files |
+| `project-control/TEST_REGISTRY.json` | 341 suites, 3618 cases | the spec files |
 | `project-control/CAPABILITY_REGISTRY.json` | 18 capabilities linked to everything below them | modules + screen domains |
 | `project-control/SECURITY_REGISTRY.json` | RLS policies, triggers, unauthenticated surface | `server/drizzle/*.sql` |
 | `project-control/MASTER_REGISTRY.json` | 435 screens — **owned by `app/scripts/build-registry.mjs`, not by this system** | the screen sources |

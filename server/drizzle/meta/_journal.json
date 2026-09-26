@@ -316,6 +316,13 @@
       "when": 1791899800000,
       "tag": "0044_debit_note_reversal",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1792245400000,
+      "tag": "0048_journal_source_unique",
+      "breakpoints": true
     }
   ]
 }

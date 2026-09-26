@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 105 tables, 1905 columns, 45 migrations.
+PostgreSQL, accessed through Drizzle ORM. 105 tables, 1905 columns, 46 migrations.
 
 ## Migrations
 
@@ -61,6 +61,7 @@ PostgreSQL, accessed through Drizzle ORM. 105 tables, 1905 columns, 45 migration
 | `server/drizzle/0042_debit_notes.sql` | — |
 | `server/drizzle/0043_credit_note_clearance.sql` | — |
 | `server/drizzle/0044_debit_note_reversal.sql` | — |
+| `server/drizzle/0048_journal_source_unique.sql` | — |
 
 ## Structural guarantees
 
@@ -161,6 +162,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |
+| `journal_entries` | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
 | `expenses` | `expenses_org_code_idx` | yes | orgId, code |

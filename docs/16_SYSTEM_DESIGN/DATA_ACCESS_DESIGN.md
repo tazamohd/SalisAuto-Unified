@@ -55,7 +55,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 | Collection | Path | Module | Writable | Search | Sortable | Filterable |
 | --- | --- | --- | --- | --- | --- | --- |
-| branches | `/branches` | dashboard | read-only | 2 | 3 | 1 |
+| branches | `/branches` | dashboard | read-only | 2 | 3 | 2 |
 | customers | `/customers` | customers | yes | 3 | 5 | 2 |
 | vehicles | `/vehicles` | vehicles | yes | 4 | 5 | 2 |
 | fleets | `/fleets` | customers | yes | 2 | 5 | 2 |

@@ -96,7 +96,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 2 |
 | GET | `/api/v1/invoices/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 2 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 3 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 2 |
 | GET | `/api/v1/payments/:id` | payments:v | generated | — | **0** |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | **0** |
@@ -159,7 +159,7 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
+| D-InvoiceCreate | `/invoice-create` | app | **mock** | — | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
@@ -169,6 +169,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 of 7 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **28 of 45 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.

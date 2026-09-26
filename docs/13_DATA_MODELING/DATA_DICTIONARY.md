@@ -1343,6 +1343,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | --- | --- | --- |
 | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
+| `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 
 ## `journal_lines`
 

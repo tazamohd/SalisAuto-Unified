@@ -107,7 +107,7 @@ export function CustomerAppVehicles() {
                   <div className="flex items-center gap-2">
                     <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden><Icon name="Car" size={14} /></span>
                     <div>
-                      <p className="text-[13px] font-semibold text-heading">{derived(v.make)}</p>
+                      <p className="text-[13px] font-semibold text-heading">{t(derived(v.make))}</p>
                       <p className="text-xs text-muted" dir="ltr">{v.plate}</p>
                     </div>
                   </div>
@@ -151,7 +151,7 @@ export function CustomerAppVehicles() {
                 <div className="flex items-center gap-3">
                   <span className="flex rounded-xl bg-tint-blue p-2.5 text-salis-blue" aria-hidden><Icon name="Car" size={22} /></span>
                   <div>
-                    <h2 className="font-display text-base font-bold text-heading">{derived(v.make)}</h2>
+                    <h2 className="font-display text-base font-bold text-heading">{t(derived(v.make))}</h2>
                     <p className="font-mono text-xs text-muted" dir="ltr">{v.plate}</p>
                   </div>
                 </div>
