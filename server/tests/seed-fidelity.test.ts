@@ -152,6 +152,12 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    * real rows, written through the API, in tests/call-logs.test.ts. */
   callLogs: [],
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   *  No design fixture and no seeded row: a supplier bill is born only from
+   *  `POST /accounting/supplier-bills` (routes/payables.ts), so the collection
+   *  starts empty. Exercised end to end in tests/supplier-bills.test.ts. */
+  supplierBills: [],
+  /* ── end pack S ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -246,6 +252,12 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * entry gives: an agent logging a call is the only thing that fills it.
        * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
       if (def.key === 'callLogs') continue
+      /* ── BLK-013 pack S: accounts payable & refunds ──
+       * supplierBills starts genuinely empty, and every row is born from the
+       * bespoke create route, never the seed. Exercised end to end in
+       * tests/supplier-bills.test.ts. */
+      if (def.key === 'supplierBills') continue
+      /* ── end pack S ── */
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

@@ -102,6 +102,10 @@ import type { Principal, Tx } from './db/tenant'
 import { callLogCreate, callLogUpdate } from '@salis/contract'
 import { customers, jobCards, vehicles } from './db/schema'
 /* ── end pack R ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+import { supplierBillCreate, supplierBillUpdate } from '@salis/contract'
+import { chartOfAccounts, purchaseOrders } from './db/schema'
+/* ── end pack S ── */
 
 export interface WriteContext {
   tx: Tx
@@ -835,6 +839,118 @@ const RAW_WRITERS: Record<string, Writer> = {
     toColumns: callLogWrite,
   },
   /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   * Supplier bills. NOT used by the generic router — the `supplierBills`
+   * collection is deliberately not `writable` (registry.ts says why) — but by
+   * the bespoke draft routes in `routes/payables.ts`, which parse through
+   * `create`/`update` and call `toColumns` here, so the draft rules live in
+   * the one place a writer's rules live and the lifecycle guard wraps them
+   * like any other writer's. `update` has no `status` key at all, so the
+   * guard never fires on a draft edit; `lifecycle` is declared so the wiring
+   * test pins it and so a future status-bearing patch cannot skip the table.
+   *
+   * Every lookup runs under the caller's RLS context, so another tenant's
+   * supplier or order is simply absent: a 400/422 naming the field, never a
+   * write that references something the caller cannot read. */
+  supplierBills: {
+    create: supplierBillCreate,
+    update: supplierBillUpdate,
+    lifecycle: 'supplierBill',
+    async toColumns(input, ctx, existing) {
+      if (existing && existing.status !== 'draft') {
+        throw conflict('A posted bill is not edited; void it and record a new one.')
+      }
+      const value = { ...input } as Record<string, unknown>
+      const merged = { ...(existing ?? {}), ...value } as Record<string, unknown>
+
+      /* The supplier, live and visible, and its name denormalised onto the
+       * bill so the payables list reads without a join. */
+      if (!existing || value.supplierId !== undefined) {
+        const [supplier] = await ctx.tx
+          .select({ id: suppliers.id, name: suppliers.name })
+          .from(suppliers)
+          .where(and(eq(suppliers.id, merged.supplierId as string), isNull(suppliers.deletedAt)))
+          .limit(1)
+        if (!supplier) throw badRequest('That supplier does not exist.', 'supplierId')
+        value.supplierName = supplier.name
+      }
+
+      /* The purchase order, when one is linked: it must exist, be with the
+       * same supplier (when the order names one), and have had something
+       * received against it — an order with no receipt has accrued nothing
+       * for this bill to clear. Re-checked when either side changes. The
+       * accrual itself is measured at posting, under the order's row lock. */
+      const poId = merged.purchaseOrderId as string | null | undefined
+      if (value.purchaseOrderId === null) {
+        value.purchaseOrderCode = null
+      } else if (poId && (!existing || value.purchaseOrderId !== undefined || value.supplierId !== undefined)) {
+        const [po] = await ctx.tx
+          .select({
+            id: purchaseOrders.id,
+            code: purchaseOrders.code,
+            supplierId: purchaseOrders.supplierId,
+            status: purchaseOrders.status,
+          })
+          .from(purchaseOrders)
+          .where(and(eq(purchaseOrders.id, poId), isNull(purchaseOrders.deletedAt)))
+          .limit(1)
+        if (!po) throw badRequest('That purchase order does not exist.', 'purchaseOrderId')
+        if (po.supplierId && po.supplierId !== merged.supplierId) {
+          throw ruleViolated(`${po.code} is with a different supplier.`, 'purchaseOrderId')
+        }
+        if (!['receiving', 'received', 'closed'].includes(po.status)) {
+          throw ruleViolated(
+            `Nothing has been received against ${po.code} yet, so there is no receipt for this bill to match.`,
+            'purchaseOrderId',
+          )
+        }
+        value.purchaseOrderCode = po.code
+      }
+
+      /* The account the un-accrued net is expensed to: a live Expense-class
+       * account in this chart. Inventory is capitalised through goods
+       * receipts, never through a bill, so an asset or liability code here is
+       * refused rather than posted to. */
+      if (value.expenseAccountCode !== undefined) {
+        const [account] = await ctx.tx
+          .select({ type: chartOfAccounts.type })
+          .from(chartOfAccounts)
+          .where(
+            and(
+              eq(chartOfAccounts.code, value.expenseAccountCode as string),
+              isNull(chartOfAccounts.deletedAt),
+            ),
+          )
+          .limit(1)
+        if (!account || account.type !== 'Expense') {
+          throw badRequest(
+            `Account ${String(value.expenseAccountCode)} is not an expense account in this chart.`,
+            'expenseAccountCode',
+          )
+        }
+      }
+
+      /* The one derived figure, recomputed from the merged row every time: a
+       * client never sends a gross. The zod refinements checked the patch;
+       * these check the row the patch produces, and the CHECKs in 0038 are
+       * the last word. */
+      const net = Number(merged.netHalalas ?? 0)
+      const vat = Number(merged.vatHalalas ?? 0)
+      value.grossHalalas = net + vat
+      if (String(merged.dueDate) < String(merged.billDate)) {
+        throw badRequest('The due date cannot be before the bill date.', 'dueDate')
+      }
+      if (vat > 0 && !merged.supplierVatNumber) {
+        throw badRequest(
+          "A bill that carries VAT needs the supplier's VAT number — input tax is only claimable on a valid tax invoice.",
+          'supplierVatNumber',
+        )
+      }
+      if (net + vat <= 0) throw badRequest('A supplier bill must be for more than SAR 0.', 'netHalalas')
+      return value
+    },
+  },
+  /* ── end pack S ── */
 }
 
 /** Throws the 422 `rule_violated` (`field: 'status'`, or `'to'` for jobs) for a

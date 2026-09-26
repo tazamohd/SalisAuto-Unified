@@ -267,6 +267,13 @@
       "when": 1791295000000,
       "tag": "0037_call_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1791381400000,
+      "tag": "0038_supplier_bills",
+      "breakpoints": true
     }
   ]
 }
