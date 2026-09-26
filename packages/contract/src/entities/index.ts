@@ -36,3 +36,10 @@ export * from './payment-token'
 export * from './customer-app'
 // ── BLK-013 wave 2 · pack AG ──
 export * from './crm-loyalty'
+// ── BLK-013 wave 2 · pack AD ──
+export * from './vin'
+export * from './routing'
+export * from './towing'
+export * from './vehicle-health'
+export * from './estimate-video'
+export * from './oem-subscription'

@@ -15,32 +15,6 @@ import type { FeatureDef } from './types'
 export const FEATURE_DEFS: readonly FeatureDef[] = [
   // ── Vehicle management ────────────────────────────────────────────────────
   {
-    id: '027',
-    route: '/vin-decoder',
-    title: 'VIN Decoder',
-    subtitle: 'Decode a vehicle identification number into make, model and specification',
-    icon: 'ScanLine',
-    action: { label: 'Decode VIN', icon: 'Search' },
-    stats: [
-      { label: 'Decoded Today', value: 0, caption: 'Lookups', highlight: true },
-      { label: 'Matched', value: 0, caption: 'Known vehicles', tone: 'info' },
-      { label: 'Unmatched', value: 0, caption: 'Needs review', tone: 'warning' },
-      { label: 'Saved to Garage', value: 0, caption: 'Added vehicles' },
-    ],
-    sections: [
-      {
-        title: 'Recent Decodes',
-        subtitle: 'VIN lookups performed in this branch',
-        columns: ['VIN', 'Make & Model', 'Year', 'Decoded'],
-        empty: {
-          icon: 'ScanLine',
-          title: 'No VINs decoded yet',
-          description: 'Decoded vehicles will appear here automatically.',
-        },
-      },
-    ],
-  },
-  {
     id: '025',
     route: '/vehicle-tracking',
     title: 'Vehicle Tracking',
@@ -211,26 +185,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
         searchable: true,
         columns: ['Vehicle', 'Plate', 'Service', 'Projected Due', 'Status'],
         empty: { icon: 'CalendarClock', title: 'No maintenance projected yet' },
-      },
-    ],
-  },
-  {
-    id: '024',
-    route: '/vehicle-health-monitoring',
-    title: 'Vehicle Health Monitoring',
-    subtitle: 'Continuous health scoring from connected vehicle data',
-    icon: 'HeartPulse',
-    stats: [
-      { label: 'Monitored', value: 0, caption: 'Connected vehicles', highlight: true },
-      { label: 'Healthy', value: 0, caption: 'No alerts', tone: 'info' },
-      { label: 'Warnings', value: 0, caption: 'Attention needed', tone: 'warning' },
-      { label: 'Avg Health Score', value: '0%', caption: 'Fleet-wide' },
-    ],
-    sections: [
-      {
-        title: 'Health Alerts',
-        columns: ['Vehicle', 'System', 'Severity', 'Detected'],
-        empty: { icon: 'HeartPulse', title: 'No health alerts' },
       },
     ],
   },
@@ -810,26 +764,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '018',
-    route: '/routing-optimizer',
-    title: 'Routing Optimizer',
-    subtitle: 'Efficient routes for mobile service and vehicle collection',
-    icon: 'Route',
-    stats: [
-      { label: 'Routes Planned', value: 0, caption: 'Today', highlight: true },
-      { label: 'Stops', value: 0, caption: 'Scheduled', tone: 'info' },
-      { label: 'Distance Saved', value: '0 km', caption: 'Versus manual' },
-      { label: 'Late Risk', value: 0, caption: 'Stops at risk', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Planned Routes',
-        columns: ['Route', 'Driver', 'Stops', 'Distance', 'Window'],
-        empty: { icon: 'Route', title: 'No routes planned' },
-      },
-    ],
-  },
 
   // ── Enterprise / quality ──────────────────────────────────────────────────
   {
@@ -897,26 +831,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
 
   // ── Video / consultation ──────────────────────────────────────────────────
   {
-    id: '049',
-    route: '/video-estimates',
-    title: 'Video Estimates',
-    subtitle: 'Estimates supported by a technician video walkthrough',
-    icon: 'Video',
-    stats: [
-      { label: 'Video Estimates', value: 0, caption: 'Sent', highlight: true },
-      { label: 'Viewed', value: 0, caption: 'By customer', tone: 'info' },
-      { label: 'Approved', value: 0, caption: 'After viewing' },
-      { label: 'Awaiting Response', value: 0, caption: 'No reply yet', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Sent Estimates',
-        columns: ['Estimate', 'Customer', 'Vehicle', 'Sent', 'Status'],
-        empty: { icon: 'Video', title: 'No video estimates sent yet' },
-      },
-    ],
-  },
-  {
     id: '050',
     route: '/video-consultations',
     title: 'Video Consultations',
@@ -961,27 +875,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
     ],
   },
   {
-    id: '033',
-    route: '/towing-services',
-    title: 'Towing Services',
-    subtitle: 'Recovery jobs and partner tow operators',
-    icon: 'Truck',
-    action: { label: 'Request Tow', icon: 'Plus' },
-    stats: [
-      { label: 'Active Requests', value: 0, caption: 'In progress', highlight: true },
-      { label: 'Completed', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Delayed', value: 0, caption: 'Past ETA', tone: 'warning' },
-      { label: 'Avg Response', value: '0m', caption: 'Request to arrival' },
-    ],
-    sections: [
-      {
-        title: 'Tow Requests',
-        columns: ['Reference', 'Vehicle', 'Pickup', 'Operator', 'Status'],
-        empty: { icon: 'Truck', title: 'No tow requests' },
-      },
-    ],
-  },
-  {
     id: '030',
     route: '/tire-management',
     title: 'Tire Management',
@@ -1004,46 +897,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
   },
 
   // ── Diagnostics hub ───────────────────────────────────────────────────────
-  {
-    id: '037',
-    route: '/diagnostics-obd-hub',
-    title: 'Diagnostics & OBD Hub',
-    subtitle: 'Connected diagnostic tools and live fault codes',
-    icon: 'Cpu',
-    stats: [
-      { label: 'Devices Online', value: 0, caption: 'Connected', highlight: true },
-      { label: 'Active Sessions', value: 0, caption: 'Reading now', tone: 'info' },
-      { label: 'Open Fault Codes', value: 0, caption: 'Unresolved', tone: 'warning' },
-      { label: 'Scans Today', value: 0, caption: 'Completed' },
-    ],
-    sections: [
-      {
-        title: 'Connected Devices',
-        columns: ['Device', 'Bay', 'Vehicle', 'Status', 'Fault Codes'],
-        empty: { icon: 'Cpu', title: 'No diagnostic devices connected' },
-      },
-    ],
-  },
-  {
-    id: '040',
-    route: '/oem-software-subscriptions',
-    title: 'OEM Software Subscriptions',
-    subtitle: 'Manufacturer diagnostic licences and renewal dates',
-    icon: 'KeyRound',
-    stats: [
-      { label: 'Subscriptions', value: 0, caption: 'Active licences', highlight: true },
-      { label: 'Expiring Soon', value: 0, caption: 'Within 30 days', tone: 'warning' },
-      { label: 'Seats In Use', value: 0, caption: 'Of allocated', tone: 'info' },
-      { label: 'Annual Cost', value: 'SAR 0.00', caption: 'Committed' },
-    ],
-    sections: [
-      {
-        title: 'Licences',
-        columns: ['Manufacturer', 'Product', 'Seats', 'Renews', 'Status'],
-        empty: { icon: 'KeyRound', title: 'No OEM subscriptions recorded' },
-      },
-    ],
-  },
   {
     id: '001',
     route: '/dashboard-home',
@@ -1283,27 +1136,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
         searchable: true,
         columns: ['Vehicle', 'Driver', 'Location', 'Speed', 'Last Updated'],
         empty: { icon: 'Navigation', title: 'No fleet vehicles tracked' },
-      },
-    ],
-  },
-  {
-    id: '032',
-    route: '/towing-assistance',
-    title: 'Towing Assistance',
-    subtitle: 'Roadside recovery requests and dispatch',
-    icon: 'Truck',
-    action: { label: 'New Request', icon: 'Plus' },
-    stats: [
-      { label: 'Active Requests', value: 0, caption: 'In progress', highlight: true },
-      { label: 'Dispatched', value: 0, caption: 'En route', tone: 'info' },
-      { label: 'Completed Today', value: 0, caption: 'Delivered' },
-      { label: 'Avg Response', value: '0m', caption: 'This month' },
-    ],
-    sections: [
-      {
-        title: 'Tow Requests',
-        columns: ['Reference', 'Customer', 'Pickup Location', 'Operator', 'ETA', 'Status'],
-        empty: { icon: 'Truck', title: 'No towing requests' },
       },
     ],
   },

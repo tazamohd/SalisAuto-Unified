@@ -105,6 +105,13 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   services: null,
   departments: null,
   integrations: null,
+
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: '/vin/decodes',
+  towProviders: '/towing/providers',
+  towTrucks: '/towing/trucks',
+  towRequests: '/towing/requests',
+  estimateVideos: '/estimate-videos',
 }
 
 /** Collections the API can actually serve today. */

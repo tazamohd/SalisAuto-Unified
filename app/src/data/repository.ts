@@ -946,7 +946,7 @@ export interface Repository {
   supportTickets: Collection<SupportTicketRow>
   obdReadings: Collection<ObdReadingRow>
   dtcCodes: Collection<WithMeta<(typeof T.DTC_CODES)[number]>>
-  oemTools: Collection<WithMeta<(typeof T.OEM_TOOLS)[number]>>
+  oemTools: Collection<OemToolRow>
   integrations: Collection<WithMeta<(typeof T.SYS_INTEGRATIONS)[number]>>
   kbProcedures: Collection<WithMeta<(typeof T.KB_PROCEDURES)[number]>>
   approvalLines: Collection<WithMeta<(typeof T.APPROVAL_LINES)[number]>>
@@ -955,6 +955,12 @@ export interface Repository {
   diagParts: Collection<WithMeta<(typeof T.DIAG_PARTS)[number]>>
   diagLabour: Collection<WithMeta<(typeof T.DIAG_LABOUR)[number]>>
   diagCopies: Collection<WithMeta<(typeof T.DIAG_COPIES)[number]>>
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: Collection<VinDecodeRow>
+  towProviders: Collection<TowProviderRow>
+  towTrucks: Collection<TowTruckRow>
+  towRequests: Collection<TowRequestRow>
+  estimateVideos: Collection<EstimateVideoRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1031,6 +1037,12 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   diagParts: 'diagnostics/parts',
   diagLabour: 'diagnostics/labour',
   diagCopies: 'diagnostics/copies',
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: 'vin/decodes',
+  towProviders: 'towing/providers',
+  towTrucks: 'towing/trucks',
+  towRequests: 'towing/requests',
+  estimateVideos: 'estimate-videos',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1468,6 +1480,16 @@ export const mockRepository: Repository = {
   diagParts: fixture(T.DIAG_PARTS),
   diagLabour: fixture(T.DIAG_LABOUR),
   diagCopies: fixture(T.DIAG_COPIES),
+  // ── BLK-013 wave 2 · pack AD ──
+  /* Empty rather than invented: no design fixture carries a VIN decode, a tow
+   * request, a tow operator or an estimate video, and a fabricated one would be
+   * the fixture-as-real defect this seam refuses. The live API serves the real
+   * rows; on a fixture build the screens show their empty states. */
+  vinDecodes: fixture<VinDecodeRow>([]),
+  towProviders: fixture<TowProviderRow>([]),
+  towTrucks: fixture<TowTruckRow>([]),
+  towRequests: fixture<TowRequestRow>([]),
+  estimateVideos: fixture<EstimateVideoRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -3704,3 +3726,416 @@ export function createChatApi(baseUrl: string): ChatApi {
 }
 
 export const chatApi: ChatApi | null = API_URL ? createChatApi(API_URL) : null
+
+// ── BLK-013 wave 2 · pack AD ──
+/* Workshop ops B: VIN Decoder, Vehicle Health Monitoring, Diagnostics & OBD
+ * Hub, Towing (Assistance + Services), Video Estimates, OEM Software
+ * Subscriptions and Routing Optimizer. The collections above are generic; the
+ * aggregates and actions below are live-only, `null` on a fixture build, for
+ * the reason every sibling above gives: a count over the whole tenant, a
+ * decode log entry or an uploaded clip invented locally would be the
+ * fabrication this seam refuses. */
+
+/** `oemTools` plus the subscription terms `drizzle/0030` added. Null is "not
+ *  recorded", never zero; the design fixture carries none of them. */
+export type OemToolRow = WithMeta<(typeof T.OEM_TOOLS)[number]> & {
+  seats?: number | null
+  seatsInUse?: number | null
+  annualCostHalalas?: number | null
+  subscriptionStatus?: 'active' | 'trial' | 'expired' | 'cancelled' | null
+  renewsOn?: string | null
+}
+
+/** One logged VIN decode (`GET /vin/decodes`). */
+export interface VinDecodeRow extends EntityMeta {
+  vin: string
+  wmi: string
+  valid: boolean
+  matched: boolean
+  manufacturer: string | null
+  make: string | null
+  country: string | null
+  modelYear: number | null
+  checkDigit: 'valid' | 'invalid' | 'not_applicable'
+  vehicleId: string | null
+  savedAt: string | null
+  decodedAt: string
+}
+
+export interface VinDecodeSummary {
+  total: number
+  today: number
+  matched: number
+  unmatched: number
+  invalid: number
+  saved: number
+}
+
+/** What the server's offline decoder (`decodeVin` in `@salis/contract`)
+ *  returned. The VDS is raw by design — no model name is invented from it. */
+export interface VinDecodeResult {
+  vin: string
+  valid: boolean
+  problems: ('length' | 'characters')[]
+  wmi: string
+  vds: string
+  vis: string
+  region: string | null
+  country: string | null
+  manufacturer: string | null
+  make: string | null
+  matched: boolean
+  checkDigit: { required: boolean; status: 'valid' | 'invalid' | 'not_applicable'; expected: string | null; actual: string | null }
+  modelYear: number | null
+  modelYearCandidates: number[]
+  modelYearBasis: 'position_7_rule' | 'latest_plausible' | 'none'
+  plantCode: string | null
+  serial: string | null
+}
+
+export interface VinApi {
+  decode(vin: string): Promise<{ log: VinDecodeRow; decode: VinDecodeResult }>
+  summary(): Promise<VinDecodeSummary>
+  saveToVehicle(decodeId: string, vehicleId: string): Promise<{ log: VinDecodeRow }>
+}
+
+export function createVinApi(baseUrl: string): VinApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async decode(vin) {
+      return request(`${root}/vin/decode`, { method: 'POST', body: JSON.stringify({ vin }) })
+    },
+    async summary() {
+      return request<VinDecodeSummary>(`${root}/vin/decodes/summary`)
+    },
+    async saveToVehicle(decodeId, vehicleId) {
+      return request(`${root}/vin/decodes/${encodeURIComponent(decodeId)}/save-to-vehicle`, {
+        method: 'POST',
+        body: JSON.stringify({ vehicleId }),
+      })
+    },
+  }
+}
+
+export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
+
+export type TowRequestStatus = 'requested' | 'dispatched' | 'en_route' | 'arrived' | 'towing' | 'delivered' | 'cancelled'
+
+export interface TowProviderRow extends EntityMeta {
+  name: string
+  phone: string
+  status: 'active' | 'inactive'
+  notes: string
+}
+
+export interface TowTruckRow extends EntityMeta {
+  providerId: string
+  plate: string
+  kind: 'flatbed' | 'wheel_lift' | 'heavy_duty'
+  status: 'available' | 'busy' | 'out_of_service'
+  driverName: string
+}
+
+/** A tow request (`GET /towing/requests`). Coordinates are integer
+ *  micro-degrees or null; the status timestamps are stamped by the server. */
+export interface TowRequestRow extends EntityMeta {
+  code: string
+  customerId: string | null
+  vehicleId: string | null
+  vehicleLabel: string
+  contactName: string
+  contactPhone: string
+  pickupLocation: string
+  pickupLatMicro: number | null
+  pickupLngMicro: number | null
+  dropLocation: string
+  dropLatMicro: number | null
+  dropLngMicro: number | null
+  status: TowRequestStatus
+  providerId: string | null
+  truckId: string | null
+  feeHalalas: number | null
+  fee: string | null
+  requestedAt: string
+  etaAt: string | null
+  dispatchedAt: string | null
+  arrivedAt: string | null
+  completedAt: string | null
+  cancelledAt: string | null
+  notes: string
+}
+
+export interface TowingSummary {
+  total: number
+  active: number
+  dispatched: number
+  delayed: number
+  completedThisMonth: number
+  completedToday: number
+  cancelled: number
+  withCoordinates: number
+  /** Request → arrival over requests that have arrived; null until one has. */
+  avgResponseMinutes: number | null
+  responseSample: number
+  feesThisMonthHalalas: number
+  byStatus: { status: string; requests: number }[]
+}
+
+export interface RoutePlanStop {
+  requestId: string
+  code: string
+  status: string
+  vehicleLabel: string
+  pickupLocation: string
+  latMicro: number
+  lngMicro: number
+  legMetres: number
+}
+
+/** `GET /towing/route-plan`. Distances are straight-line (great-circle), never
+ *  road distance — `distanceBasis` says so on the wire. */
+export interface RoutePlan {
+  distanceBasis: 'straight_line'
+  method: 'exact' | 'heuristic' | 'trivial'
+  exactLimit: number
+  totalMetres: number
+  stops: RoutePlanStop[]
+  withoutCoordinates: { requestId: string; code: string; pickupLocation: string }[]
+  truncated: boolean
+  maxStops: number
+}
+
+export interface TowingApi {
+  summary(): Promise<TowingSummary>
+  routePlan(startId?: string): Promise<RoutePlan>
+}
+
+export function createTowingApi(baseUrl: string): TowingApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<TowingSummary>(`${root}/towing/summary`)
+    },
+    async routePlan(startId) {
+      const url = new URL(`${root}/towing/route-plan`)
+      if (startId) url.searchParams.set('startId', startId)
+      return request<RoutePlan>(url.toString())
+    },
+  }
+}
+
+export const towingApi: TowingApi | null = API_URL ? createTowingApi(API_URL) : null
+
+export type VehicleHealthBand = 'critical' | 'attention' | 'watch' | 'good' | 'unknown'
+
+export interface VehicleHealthRow {
+  vehicleId: string
+  plate: string
+  makeModel: string
+  band: VehicleHealthBand
+  inspectedJobCode: string | null
+  findings: number
+  flaggedFindings: number
+  worstFinding: string | null
+  openDtcs: number
+  highDtcs: number
+  lastServiceAt: string | null
+  daysSinceService: number | null
+}
+
+/** `GET /vehicle-health`. The three `*Tracked`/telemetry flags are false:
+ *  service due-ness, continuous telemetry and a percentage score are measured
+ *  nowhere, and the screen names them rather than showing zeros. */
+export interface VehicleHealthOverview {
+  vehicles: number
+  byBand: Record<VehicleHealthBand, number>
+  rows: VehicleHealthRow[]
+  truncated: boolean
+  serviceDueTracked: boolean
+  continuousTelemetry: boolean
+  scoreTracked: boolean
+}
+
+export interface VehicleHealthApi {
+  overview(): Promise<VehicleHealthOverview>
+}
+
+export function createVehicleHealthApi(baseUrl: string): VehicleHealthApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<VehicleHealthOverview>(`${root}/vehicle-health`)
+    },
+  }
+}
+
+export const vehicleHealthApi: VehicleHealthApi | null = API_URL ? createVehicleHealthApi(API_URL) : null
+
+/** `GET /diagnostics/hub-summary`. Live and mock readings are separate counts
+ *  on purpose; `onlineTracked` is false because nothing observes a device's
+ *  connection while the bridge is not live. */
+export interface DiagnosticsHubSummary {
+  bridge: { configured: boolean; state: string; requires: string[]; transport: string }
+  devices: number
+  devicesWithCodes: number
+  devicesByStatus: { status: string; devices: number }[]
+  readings: number
+  openCodes: number
+  liveReadings: number
+  mockReadings: number
+  readingsToday: number
+  lastReadAt: string | null
+  openCodesBySeverity: { severity: string; readings: number }[]
+  onlineTracked: boolean
+}
+
+export interface DiagnosticsHubApi {
+  summary(): Promise<DiagnosticsHubSummary>
+}
+
+export function createDiagnosticsHubApi(baseUrl: string): DiagnosticsHubApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<DiagnosticsHubSummary>(`${root}/diagnostics/hub-summary`)
+    },
+  }
+}
+
+export const diagnosticsHubApi: DiagnosticsHubApi | null = API_URL ? createDiagnosticsHubApi(API_URL) : null
+
+/** One walkthrough clip (`GET /estimate-videos`). `url` is the authenticated
+ *  byte route relative to the API root; the storage key never reaches here. */
+export interface EstimateVideoRow extends EntityMeta {
+  estimateId: string
+  mimeType: string
+  sizeBytes: number
+  caption: string
+  uploadedBy: string | null
+  uploadedAt: string
+  url: string
+}
+
+export interface VideoEstimateEntry {
+  estimateId: string
+  code: string
+  customerName: string
+  vehicleLabel: string
+  status: string
+  totalHalalas: number
+  videos: number
+  lastUploadAt: string
+}
+
+/** `GET /video-estimates`. `customerViewingTracked` is false: no customer path
+ *  serves these clips, so no view is ever recorded. */
+export interface VideoEstimatesOverview {
+  videos: number
+  estimatesWithVideo: number
+  byStatus: { status: string; estimates: number }[]
+  estimates: VideoEstimateEntry[]
+  truncated: boolean
+  customerViewingTracked: boolean
+}
+
+export interface VideoEstimatesApi {
+  overview(): Promise<VideoEstimatesOverview>
+  /** Multipart — the one request shape `request()` does not send. */
+  upload(estimateId: string, file: File, caption?: string): Promise<EstimateVideoRow>
+}
+
+export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<VideoEstimatesOverview>(`${root}/video-estimates`)
+    },
+    async upload(estimateId, file, caption) {
+      const url = new URL(`${root}/estimates/${encodeURIComponent(estimateId)}/videos`)
+      if (caption) url.searchParams.set('caption', caption)
+      const form = new FormData()
+      form.append('file', file)
+      const headers = new Headers({ accept: 'application/json' })
+      const token = accessToken()
+      if (token) headers.set('authorization', `Bearer ${token}`)
+      let response: Response
+      try {
+        response = await fetch(url.toString(), {
+          method: 'POST',
+          body: form,
+          headers,
+          credentials: 'include',
+        })
+      } catch {
+        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+      }
+      const text = await response.text()
+      const body = text ? (JSON.parse(text) as unknown) : null
+      if (!response.ok) {
+        const envelope = (body ?? {}) as ErrorBody
+        throw new RepositoryError(
+          (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
+          envelope.error?.message ?? `Request failed with status ${response.status}.`,
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+        )
+      }
+      return body as EstimateVideoRow
+    },
+  }
+}
+
+export const videoEstimatesApi: VideoEstimatesApi | null = API_URL ? createVideoEstimatesApi(API_URL) : null
+
+/** `GET /integrations/oem-subscriptions/summary`. Every figure is counted
+ *  over the tools that record it, and is null when none does. */
+export interface OemSubscriptionSummary {
+  tools: number
+  withTerms: number
+  active: number
+  expiringSoon: number
+  expiringWithinDays: number
+  expired: number
+  seats: number | null
+  seatsRecorded: number
+  seatsInUse: number | null
+  seatsInUseRecorded: number
+  annualCostHalalas: number | null
+  annualCostRecorded: number
+}
+
+export interface OemSubscriptionTerms {
+  seats?: number | null
+  seatsInUse?: number | null
+  annualCostHalalas?: number | null
+  subscriptionStatus?: 'active' | 'trial' | 'expired' | 'cancelled' | null
+  renewsOn?: string | null
+}
+
+export interface OemSubscriptionsApi {
+  summary(): Promise<OemSubscriptionSummary>
+  create(input: { brand: string; tool: string; protocol?: string } & OemSubscriptionTerms): Promise<OemToolRow>
+  update(id: string, terms: OemSubscriptionTerms): Promise<OemToolRow>
+}
+
+export function createOemSubscriptionsApi(baseUrl: string): OemSubscriptionsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<OemSubscriptionSummary>(`${root}/integrations/oem-subscriptions/summary`)
+    },
+    async create(input) {
+      return request<OemToolRow>(`${root}/integrations/oem-subscriptions`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async update(id, terms) {
+      return request<OemToolRow>(`${root}/integrations/oem-subscriptions/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(terms),
+      })
+    },
+  }
+}
+
+export const oemSubscriptionsApi: OemSubscriptionsApi | null = API_URL ? createOemSubscriptionsApi(API_URL) : null
