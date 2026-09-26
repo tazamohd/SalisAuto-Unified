@@ -1690,9 +1690,21 @@ const SHELL_CONTRACT = {
   },
 }
 
+/** Whether the registry says this route renders `PendingScreen`.
+ *
+ *  Read from the computed PLACEHOLDER flag, not from `status`. `status` is a
+ *  cumulative ladder — DISCOVERED, IMPLEMENTED, DATA_BACKED, TESTED,
+ *  VISUAL_VERIFIED, PRODUCTION_READY — so `!== 'IMPLEMENTED'` is true both for
+ *  a screen that was never built and for every screen built *better* than the
+ *  floor. While the generator only ever emitted the two bottom values the two
+ *  readings coincided; the moment it emitted the rest, this test called 181
+ *  fully-built screens placeholders. The flag means the one thing intended
+ *  here and cannot drift as the ladder grows. */
+const isPlaceholderEntry = (entry) => (entry.flags ?? []).includes('PLACEHOLDER')
+
 function expectedShell(entry) {
   // A screen that has not been rebuilt renders PendingScreen in the app shell.
-  if (entry.status !== 'IMPLEMENTED') return 'AppShell'
+  if (isPlaceholderEntry(entry)) return 'AppShell'
   if (SHELL_NOT_BUILT.has(entry.route)) return 'AppShell'
   return entry.shell
 }
@@ -1819,7 +1831,7 @@ const failures = []
     // Routes whose screen exists but isn't wired into the router fall to
     // PendingScreen — this is a wiring gap, not a placeholder mismatch.
     const UNWIRED_ROUTES = new Set([])
-    const isPlaceholder = entry.status !== 'IMPLEMENTED'
+    const isPlaceholder = isPlaceholderEntry(entry)
     if (!UNWIRED_ROUTES.has(entry.route) && isPlaceholder !== rendered.pending) {
       problems.push(
         rendered.pending
