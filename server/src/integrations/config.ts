@@ -30,6 +30,16 @@ const schema = z.object({
   MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
   MESSAGING_PROVIDER_URL: z.string().default(''),
   MESSAGING_PROVIDER_TOKEN: z.string().default(''),
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** The card tokeniser behind the customer app wallet. Same idiom again:
+   *  `unconfigured` (default) refuses with a 503 naming the keys below, `mock`
+   *  is the development/test transport and flags every response `mock: true`,
+   *  and there is no `live` value because no provider adapter ships here. No
+   *  card data ever passes through this server either way — only the
+   *  provider's opaque token reference is stored. */
+  PAYMENT_TOKENISER_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  PAYMENT_TOKENISER_URL: z.string().default(''),
+  PAYMENT_TOKENISER_KEY: z.string().default(''),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
@@ -38,6 +48,9 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   obdConfigured: boolean
   /** Same honest-false as `obdConfigured`, for the messaging transport. */
   messagingConfigured: boolean
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Same honest-false, for the payment tokeniser. */
+  paymentTokeniserConfigured: boolean
 }
 
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
@@ -53,5 +66,7 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,
     messagingConfigured: false,
+    // ── BLK-013 wave 2 · pack AH1 ──
+    paymentTokeniserConfigured: false,
   }
 }

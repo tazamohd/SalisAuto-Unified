@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-25'
+export const REGISTRY_GENERATED_AT = '2026-09-26'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -371,15 +371,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/backup",
     "surface": "app",
     "shell": "AppShell",
-    "module": "settings",
+    "module": "superadmin",
     "category": "PRODUCT",
     "domain": "admin",
     "owner": "—",
     "mobileType": "A-designed",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": true,
     "designSource": "project/Backup.dc.html",
     "designMobileSource": "project/Backup.Mobile.dc.html",
@@ -754,16 +752,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customer-app/marketplace",
     "surface": "customer-app",
     "shell": "CustomerAppShell",
-    "module": null,
+    "module": "portalcustomer",
     "category": "PRODUCT",
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Marketplace.dc.html",
     "designMobileSource": null,
@@ -776,16 +771,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customer-app/notifications",
     "surface": "customer-app",
     "shell": "CustomerAppShell",
-    "module": null,
+    "module": "portalcustomer",
     "category": "PRODUCT",
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Notifications.dc.html",
     "designMobileSource": null,
@@ -798,16 +790,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customer-app/orders",
     "surface": "customer-app",
     "shell": "CustomerAppShell",
-    "module": null,
+    "module": "portalcustomer",
     "category": "PRODUCT",
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Orders.dc.html",
     "designMobileSource": null,
@@ -863,16 +852,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/customer-app/wallet",
     "surface": "customer-app",
     "shell": "CustomerAppShell",
-    "module": null,
+    "module": "portalcustomer",
     "category": "PRODUCT",
     "domain": "customerapp",
     "owner": "16",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": "project/CustomerApp.Wallet.dc.html",
     "designMobileSource": null,
@@ -8667,16 +8653,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/data-import-export",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "admin",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,
@@ -8689,16 +8672,13 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "route": "/data-backup",
     "surface": "app",
     "shell": "AppShell",
-    "module": null,
+    "module": "superadmin",
     "category": "PRODUCT",
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
-    "flags": [
-      "NO_BACKEND",
-      "NO_RBAC_MODULE"
-    ],
+    "status": "DATA_BACKED",
+    "flags": [],
     "inNav": false,
     "designSource": null,
     "designMobileSource": null,

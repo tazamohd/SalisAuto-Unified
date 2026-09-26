@@ -2934,3 +2934,304 @@ export async function createRepository(): Promise<Repository> {
 }
 
 export { DEFAULT_PAGE_SIZE }
+
+// ── BLK-013 wave 2 · pack AH1 ──
+/* Customer app (wallet, inbox, marketplace), restore-drill results and bulk
+ * CSV import. Every accessor below is live only and `null` on the fixtures,
+ * with no mock, for the reason each says: a saved card, a notification, a
+ * catalogue price, a drill result or an import result invented locally would
+ * be the fabrication BLK-013 exists to remove. */
+
+/* The wire shapes, transcribed from `packages/contract/src/entities/
+ * {payment-token,customer-app,data-import}.ts` because the app deliberately
+ * does not depend on `@salis/contract` (see `useCollection.ts`'s
+ * `MAX_PAGE_SIZE`). `tests/unit/customer-app-contract-parity.test.ts` imports
+ * the contract and asserts the import columns agree, so the copy cannot drift
+ * silently. */
+
+/** A saved payment method. The provider's token reference is never served to
+ *  the device; `brand`/`last4` are as the tokeniser reported them. */
+export interface PaymentMethodView {
+  id: string
+  provider: string
+  brand: string | null
+  last4: string | null
+  label: string | null
+  status: 'active' | 'removed'
+  /** True when the reference came from the mock tokeniser. */
+  mock: boolean
+  createdAt: string
+}
+
+export interface CustomerNotificationView {
+  id: string
+  category: 'service' | 'estimate' | 'invoice' | 'appointment' | 'message'
+  title: string
+  body: string
+  link: string | null
+  read: boolean
+  readAt: string | null
+  createdAt: string
+}
+
+export interface MarketplaceItem {
+  id: string
+  kind: 'service' | 'package' | 'part'
+  name: string
+  nameAr: string | null
+  category: string | null
+  description: string | null
+  /** Null for a service: `services` carries no price. */
+  priceHalalas: number | null
+  /** Null for anything that is not a part. */
+  inStock: boolean | null
+}
+
+export interface BackupDrillView {
+  id: string
+  drilledAt: string
+  performedBy: string
+  performedByName: string | null
+  backupLabel: string
+  restoreTarget: string
+  durationSeconds: number
+  rowsVerified: number
+  outcome: 'pass' | 'fail'
+  notes: string | null
+  createdAt: string
+}
+
+export interface BackupDrillInput {
+  drilledAt: string
+  backupLabel: string
+  restoreTarget: string
+  durationSeconds: number
+  rowsVerified: number
+  outcome: 'pass' | 'fail'
+  notes?: string
+}
+
+export type ImportEntityKey = 'customers' | 'vehicles' | 'parts'
+
+/** The columns each entity's import accepts — the contract create schema's
+ *  field names, not the export's presented keys (`IMPORT_SPECS`). */
+export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>> = {
+  customers: ['name', 'phone', 'email', 'type', 'notes'],
+  vehicles: ['plate', 'makeModel', 'customerId', 'ownerName', 'vin', 'mileageKm', 'status'],
+  parts: ['name', 'sku', 'priceHalalas', 'costHalalas', 'reorderLevel', 'backorderable', 'openingStock'],
+}
+
+/** `IMPORT_MAX_ROWS` in the contract. */
+export const IMPORT_ROW_LIMIT = 1000
+
+export interface ImportRowErrorView {
+  line: number
+  column: string | null
+  message: string
+}
+
+export interface ImportResultView {
+  entity: ImportEntityKey
+  dryRun: boolean
+  rows: number
+  valid: number
+  created: number
+  errors: ImportRowErrorView[]
+}
+
+/** `GET /customer-app/wallet`. `balanceTracked` is false because no stored
+ *  value, top-up or ledger exists anywhere in this schema — a screen names the
+ *  balance as absent rather than showing a zero. */
+export interface WalletOverview {
+  methods: PaymentMethodView[]
+  tokeniser: {
+    id: string
+    configured: boolean
+    requires: string[]
+    state: string
+    dependency: string
+    transport: string
+  }
+  balanceTracked: false
+}
+
+export interface CustomerWalletApi {
+  overview(): Promise<WalletOverview>
+  /** Attach the session token a provider's hosted field returned. Never a card
+   *  number — the server refuses one by name. */
+  attach(input: { sessionToken: string; label?: string }): Promise<PaymentMethodView>
+  remove(id: string): Promise<PaymentMethodView & { providerDetached: boolean }>
+}
+
+export function createCustomerWalletApi(baseUrl: string): CustomerWalletApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<WalletOverview>(`${root}/customer-app/wallet`)
+    },
+    async attach(input) {
+      return request<PaymentMethodView>(`${root}/customer-app/wallet/tokens`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async remove(id) {
+      return request<PaymentMethodView & { providerDetached: boolean }>(
+        `${root}/customer-app/wallet/tokens/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+      )
+    },
+  }
+}
+
+export const customerWalletApi: CustomerWalletApi | null = API_URL ? createCustomerWalletApi(API_URL) : null
+
+/** `GET /customer-app/notifications` — the customer's own inbox, with totals
+ *  counted by the server over the whole inbox (§A10). `pushDelivery` is false:
+ *  no push transport exists, so the in-app inbox is the only delivery. */
+export interface CustomerInbox {
+  notifications: CustomerNotificationView[]
+  total: number
+  unread: number
+  pushDelivery: false
+}
+
+export interface CustomerInboxApi {
+  list(): Promise<CustomerInbox>
+  markRead(id: string): Promise<CustomerNotificationView>
+  markAllRead(): Promise<{ updated: number }>
+}
+
+export function createCustomerInboxApi(baseUrl: string): CustomerInboxApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<CustomerInbox>(`${root}/customer-app/notifications`)
+    },
+    async markRead(id) {
+      return request<CustomerNotificationView>(
+        `${root}/customer-app/notifications/${encodeURIComponent(id)}/read`,
+        { method: 'POST' },
+      )
+    },
+    async markAllRead() {
+      return request<{ updated: number }>(`${root}/customer-app/notifications/read-all`, { method: 'POST' })
+    },
+  }
+}
+
+export const customerInboxApi: CustomerInboxApi | null = API_URL ? createCustomerInboxApi(API_URL) : null
+
+/** `GET /customer-app/marketplace` — real catalogue rows: the workshop's
+ *  services (no price column exists for them) and the parts and packages staff
+ *  flagged customer-visible. `checkout` is false: nothing takes an order or a
+ *  payment. */
+export interface MarketplaceCatalogue {
+  items: MarketplaceItem[]
+  checkout: false
+}
+
+export interface MarketplaceApi {
+  catalogue(): Promise<MarketplaceCatalogue>
+}
+
+export function createMarketplaceApi(baseUrl: string): MarketplaceApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async catalogue() {
+      return request<MarketplaceCatalogue>(`${root}/customer-app/marketplace`)
+    },
+  }
+}
+
+export const marketplaceApi: MarketplaceApi | null = API_URL ? createMarketplaceApi(API_URL) : null
+
+/** `GET /backup/drills` — recorded restore drills (`docs/BACKUP_RESTORE.md`
+ *  §4). `releaseBlocker` is true until a passing drill is recorded; schedule
+ *  and size are untracked because no backup subsystem exists in this system. */
+export interface BackupDrills {
+  drills: BackupDrillView[]
+  latest: BackupDrillView | null
+  lastPass: BackupDrillView | null
+  releaseBlocker: boolean
+  scheduleTracked: false
+  sizeTracked: false
+}
+
+export interface BackupDrillsApi {
+  list(): Promise<BackupDrills>
+  record(input: BackupDrillInput): Promise<BackupDrillView>
+}
+
+export function createBackupDrillsApi(baseUrl: string): BackupDrillsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<BackupDrills>(`${root}/backup/drills`)
+    },
+    async record(input) {
+      return request<BackupDrillView>(`${root}/backup/drills`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+export const backupDrillsApi: BackupDrillsApi | null = API_URL ? createBackupDrillsApi(API_URL) : null
+
+/** The export path each importable entity already has (`GET /{path}/export`,
+ *  gated on the `x` grant and audited server-side). */
+export const IMPORT_EXPORT_PATHS: Readonly<Record<ImportEntityKey, string>> = {
+  customers: 'customers',
+  vehicles: 'vehicles',
+  parts: 'inventory',
+}
+
+export interface DataTransferApi {
+  /** `POST /data-import/:entity`. A dry run writes nothing; a real run is
+   *  all-or-nothing and refuses (422) if any row has an error. */
+  importCsv(entity: ImportEntityKey, csv: string, dryRun: boolean): Promise<ImportResultView>
+  /** The CSV text of an existing export, for the browser to save. */
+  exportCsv(entity: ImportEntityKey): Promise<string>
+}
+
+export function createDataTransferApi(baseUrl: string): DataTransferApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async importCsv(entity, csv, dryRun) {
+      return request<ImportResultView>(
+        `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
+        { method: 'POST', body: JSON.stringify({ csv }) },
+      )
+    },
+    async exportCsv(entity) {
+      /* Text, not JSON, so this cannot go through `request()`; the token and
+       * the error envelope are handled the same way it would. */
+      const headers = new Headers({ accept: 'text/csv' })
+      const token = accessToken()
+      if (token) headers.set('authorization', `Bearer ${token}`)
+      let response: Response
+      try {
+        response = await fetch(`${root}/${IMPORT_EXPORT_PATHS[entity]}/export`, { headers, credentials: 'include' })
+      } catch {
+        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+      }
+      const text = await response.text()
+      if (!response.ok) {
+        let message = `Export failed with status ${response.status}.`
+        try {
+          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+        } catch {
+          /* Not an envelope; keep the status line. */
+        }
+        throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, {
+          status: response.status,
+        })
+      }
+      return text
+    },
+  }
+}
+
+export const dataTransferApi: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
