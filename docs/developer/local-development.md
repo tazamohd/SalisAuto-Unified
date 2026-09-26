@@ -432,7 +432,7 @@ Add to `.vscode/settings.json`:
     "source.fixAll.eslint": "explicit"
   },
   "tailwindCSS.experimental.classRegex": [
-    ["cn\\(([^)]*)\\)", "[\"'`]([^\"'`]*)[\"'`]"]
+    ["cn\\(([^)]*)\\)", "[\"'`]{1}([^\"'`]*)[\"'`]"]
   ],
   "typescript.preferences.importModuleSpecifier": "non-relative"
 }

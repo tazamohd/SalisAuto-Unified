@@ -2,7 +2,7 @@
 
 **Status:** NORMATIVE · **Owner:** Documentation architect
 
-296 documents existed under `docs/` before the numbered architecture was introduced. This manifest classifies all of them and records where each folder is going.
+296 documents existed under `docs/` before the numbered architecture was introduced; the pre-existing tree has grown since. This manifest argues the disposition of every folder. The [migration ledger](MIGRATION_LEDGER.md) applies it to every single document: one row per file, generated from the rules in `tools/docs/lib/migration.mjs`. `docs:check` fails when a document outside the numbered sections has no rule, so the classification cannot fall behind the tree.
 
 ## The decision that shapes this manifest
 
@@ -88,24 +88,65 @@ These stated implementation facts by hand. Generated equivalents now derive the 
 
 They are retained and indexed rather than deleted, because several have no Mermaid equivalent. But `docs/visualizations/database-er-diagram.html` and `domain-model.html` are now superseded by generated ERDs, and should be archived once the generated versions are reviewed. New diagrams go in as Mermaid source; no new HTML diagram should be added.
 
+### The root of `docs/` — the `MASTER_*` set and the cross-cutting notes
+
+The earlier drafts of this manifest classified folders and left the documents sitting directly in `docs/` unaddressed. They are classified here and row by row in the ledger.
+
+| Current | Action | Target |
+|---|---|---|
+| `MASTER_RBAC_MATRIX.md`, `STATE_MACHINES.md` | `REGENERATE` | `19_SECURITY/RBAC_MATRIX.md`, `12_UML_BPMN_MODELS/STATE_MACHINES.md` |
+| `MASTER_ARCHITECTURE.md`, `DATABASE.md`, `DATA_MODEL.md`, `DEPLOYMENT.md`, `OBSERVABILITY.md`, `DOCS_INDEX.md`, `development.md` | `MERGE` | The numbered document with the same subject: rationale kept, transcribed facts dropped |
+| `MASTER_TEST_STRATEGY.md`, `MASTER_RELEASE_PLAN.md`, `MASTER_DEFINITION_OF_DONE.md`, `MASTER_DEPENDENCY_GRAPH.md`, `MASTER_SCOPE_REGISTRY.md`, `MASTER_AGENT_OWNERSHIP.md`, `SALIS_AUTO_EXECUTION_PLAN.md` | `MOVE` | 27, 30, 06, 05, 04, 04, 05 |
+| `BACKUP_RESTORE.md`, `DISASTER_RECOVERY.md`, `OPERATIONS.md` | `MOVE` | `29_OPERATIONS_DEVOPS/` |
+| `ERROR_HANDLING.md`, `FILES_STORAGE.md`, `NOTIFICATIONS.md` | `MOVE` | `16_SYSTEM_DESIGN/` |
+| `I18N_RTL.md`, `MOBILE_RESPONSIVE.md` | `MOVE` | `20_UI_UX_EXPERIENCE/` |
+| `AI_GOVERNANCE.md` | `MOVE` | `26_LEGAL_COMPLIANCE/` — it governs a data-transfer decision |
+| `SALIS_AUTO_MASTER_MATRIX.md`, `MASTER_SRS.md`, `MASTER_GAP_REPORT.md`, `components.md`, `domains.md` | `UPDATE` | Review against the generated equivalent before anything moves |
+| `MASTER_BUSINESS_RULES.md` | `SPLIT` | As above |
+| `brand-guidelines.md` | `KEEP` | Indexed from `20_UI_UX_EXPERIENCE/`, beside `brand-kit/` |
+
+### Folders the first draft did not reach
+
+| Current | Action | Why |
+|---|---|---|
+| `docs/enablement/` | `KEEP` | The bilingual enablement manual and how-tos — a coherent set with its own index, indexed from `23_BUSINESS_OPERATIONS/`. |
+| `docs/marketing/media/` | `KEEP` | The campaign production library; indexed from `25_…`, not interleaved with sales collateral. |
+| `docs/brand-kit/` | `KEEP` | Vector masters; the notes travel with the assets. |
+| `docs/unification/` | `ARCHIVE` | Consolidation records dated up to 2026-09-20 — historical by nature. `ARCHITECTURE_DECISIONS.md` is the exception: each decision still in force becomes an ADR in `31_…` first. |
+| `docs/research/` | `ARCHIVE` | Tooling research, not product documentation. |
+
+### Non-document assets
+
+The ledger covers Markdown and JSON. The remaining files in the legacy tree are assets, and their disposition is by folder:
+
+| Current | Disposition |
+|---|---|
+| `docs/visualizations/*.html` | Retained and indexed per the caveat above; the two superseded ERD pages archive after review. |
+| `docs/social-kit/`, `docs/brand-kit/` images, `brand-board.html`, `brand-social-kit.html` | `KEEP` — brand assets, owned by the brand kit, not by documentation. |
+| `server-request-lifecycle.html` | `MOVE` to `33_MASTER_DIAGRAM_LIBRARY/` with its `.sequence.json` source. |
+
 ## Order of work
 
-Each step is its own commit, reviewable on its own.
+Each step is its own commit, reviewable on its own. Status as of 2026-09-26:
 
-1. **Repoint inbound links** to the new index, so nothing breaks when files move.
-2. **Archive the point-in-time reports** — the clearest cut, no judgement needed.
-3. **Archive documents superseded by generated equivalents**, one at a time, confirming the generated version covers the same ground.
-4. **Split `MASTER_BUSINESS_RULES.md`**, keeping the rationale.
-5. **Merge the two architecture documents.**
-6. **Move the project-management and requirements trees** into their numbered sections.
-7. **Move the diagram sources** into the diagram library.
-8. **Review `MASTER_SRS.md`** last — the largest and the one most likely to contain something the generators cannot see.
+| Step | Work | Status |
+|---|---|---|
+| 1 | **Repoint inbound links** to the new index, so nothing breaks when files move | **Done** 2026-09-26. The 48 inherited broken links were repointed at the documents that actually hold the material — `departments/` and `management/` pointed at folders that never existed (`technical/`, bare `knowledge-base/` paths). With the tree clean, `docs:check` now fails on a broken link anywhere under `docs/`, not only in the numbered sections. |
+| 2 | **Archive the point-in-time reports** — the clearest cut, no judgement needed | **Done** 2026-09-21 — see [`ARCHIVE_LOG.md`](../99_ARCHIVE/ARCHIVE_LOG.md). |
+| 3 | **Archive documents superseded by generated equivalents**, one at a time, confirming the generated version covers the same ground | **Partly done** 2026-09-21: `api.md`, `architecture.md`, `documentation-index.md`, the knowledge-base data dictionary and screen catalogue archived; `knowledge-base/reference/rbac-matrix.md` reduced to a pointer. Remaining: `MASTER_RBAC_MATRIX.md`, `STATE_MACHINES.md` (`REGENERATE` rows in the ledger). |
+| 4 | **Split `MASTER_BUSINESS_RULES.md`**, keeping the rationale | Not started. |
+| 5 | **Merge the two architecture documents** — now the `MERGE` rows in the ledger | Not started. |
+| 6 | **Move the project-management and requirements trees** into their numbered sections | Not started. Every destination README already links the material, so the move changes paths, not reachability. |
+| 7 | **Move the diagram sources** into the diagram library | Not started. |
+| 8 | **Review `MASTER_SRS.md`** last — the largest and the one most likely to contain something the generators cannot see | Not started. |
+| — | **Owner ratification** of the `ARCHIVE` dispositions and of moving `docs/legal/` | Open — [`OWNER_ACTIONS.md`](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md) OA-32 and OA-33. |
 
-**Progress.** Steps 2 and 3 were executed on 2026-09-21 for the point-in-time reports and for `api.md`, `architecture.md`, `documentation-index.md` and the knowledge-base data dictionary and screen catalogue; the record, with what was deliberately left in place, is [`99_ARCHIVE/ARCHIVE_LOG.md`](../99_ARCHIVE/ARCHIVE_LOG.md). `knowledge-base/reference/rbac-matrix.md` was reduced to a pointer rather than moved.
+The numbered-section READMEs are generated from the same rules: each lists, with links, every pre-existing document destined for that section. A reader reaches the material from its final home before it moves there, and the READMEs update themselves as documents move.
 
 ## What must not happen
 
 - **Nothing is deleted outright.** Superseded material goes to `99_ARCHIVE/` and stays reachable.
-- **No document is moved without its inbound links being repointed.** `docs:check` fails on a broken link, which is the mechanism that enforces this.
+- **No document is moved without its inbound links being repointed.** `docs:check` fails on a broken link anywhere under `docs/`, which is the mechanism that enforces this.
+- **No document is added outside the numbered sections without a disposition.** `docs:check` fails with `legacy-doc-unclassified` until `tools/docs/lib/migration.mjs` has a rule for it.
 - **No archived document is cited as current truth**, by a person or by an agent.
 - **The generated documents are never hand-edited during migration.** If a generated document is wrong, the source is wrong or the generator is; fix that.

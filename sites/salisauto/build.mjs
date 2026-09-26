@@ -149,13 +149,16 @@ function head(page) {
 <meta property="og:title" content="${page.title[0]}">
 <meta property="og:description" content="${page.desc[0]}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}/assets/logo-full-colour.svg">
+<meta property="og:image" content="${SITE}/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_SA">
 <meta property="og:locale:alternate" content="ar_SA">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@SalisAuto">
 <meta name="theme-color" content="#0B1F3B">
 <link rel="icon" href="${B}assets/logo-reversed-white.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${B}assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&family=Poppins:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Arabic:wght@400;600;700;800&display=swap">
