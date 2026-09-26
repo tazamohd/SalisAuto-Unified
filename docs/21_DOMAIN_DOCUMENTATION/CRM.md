@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 15 screens, 57 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 29 screens, 57 API endpoints and 4 entities, gated by the `crm`, `callcenter` permission modules.
 
 
 ## Actors
@@ -146,18 +146,32 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-Opportunities | `/opportunities` | app | yes | yes | yes | yes | verified | yes |
 | D-SMSCampaigns | `/smscampaigns` | app | yes | yes | yes | yes | verified | yes |
 | D-WhatsAppCampaigns | `/whats-app-campaigns` | app | yes | yes | yes | yes | verified | yes |
+| F-006 | `/customer-loyalty` | app | **mock** | — | — | — | verified | yes |
+| F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
+| F-008 | `/referral-program` | app | **mock** | — | — | — | verified | yes |
+| F-010 | `/loyalty-program` | app | **mock** | — | — | yes | verified | yes |
+| F-011 | `/customer-ltv-analysis` | app | **mock** | — | — | — | verified | yes |
+| F-050 | `/video-consultations` | app | **mock** | — | — | — | verified | yes |
+| F-172 | `/marketing-hub` | app | yes | yes | yes | yes | verified | yes |
+| F-173 | `/marketing-automation` | app | **mock** | — | — | yes | verified | yes |
 | F-174 | `/email-marketing-campaigns` | app | yes | yes | yes | yes | verified | yes |
+| F-175 | `/social-media-integration` | app | **mock** | — | — | — | verified | yes |
+| F-176 | `/social-media-monitoring` | app | **mock** | — | — | — | verified | yes |
+| F-177 | `/google-my-business` | app | **mock** | — | — | — | verified | yes |
 | F-180 | `/support-chat-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-210 | `/vr-showroom` | app | **mock** | — | — | — | verified | yes |
 | F-230 | `/tasks` | app | yes | yes | yes | yes | verified | yes |
+| F-231 | `/task-management` | app | yes | yes | yes | yes | verified | yes |
+| F-235 | `/sales-guide` | app | **mock** | — | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **2 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **13 of 29 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **44 of 57 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`crmTaskStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **13 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

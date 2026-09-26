@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 14 screens, 72 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 21 screens, 72 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
 
 
 ## Actors
@@ -164,21 +164,30 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
+| F-099 | `/technician-management` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
-| F-134 | `/productivity-tracker` | app | yes | yes | yes | — | verified | yes |
+| F-101 | `/technician-performance` | app | **mock** | — | — | yes | verified | yes |
+| F-134 | `/productivity-tracker` | app | yes | yes | yes | yes | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
 | F-136 | `/staff-directory` | app | yes | yes | yes | yes | verified | yes |
+| F-137 | `/staff-scheduling` | app | **mock** | — | — | — | verified | yes |
+| F-138 | `/staff-performance-review` | app | **mock** | — | — | — | verified | yes |
 | F-139 | `/timesheet-management` | app | yes | yes | yes | yes | verified | yes |
 | F-140 | `/timeclock-payroll` | app | yes | yes | yes | yes | verified | yes |
 | F-141 | `/payroll-management` | app | yes | yes | yes | yes | verified | yes |
 | F-142 | `/leave-requests` | app | yes | yes | yes | yes | verified | yes |
 | F-143 | `/training-lms` | app | yes | yes | yes | yes | verified | yes |
+| F-144 | `/wearable-integration` | app | **mock** | — | — | — | verified | yes |
+| F-186 | `/safety-incidents` | app | **mock** | — | — | yes | verified | yes |
+| F-208 | `/ar-repair-guide` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
+- **6 of 21 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **55 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`trainingCourseStatus`, `trainingEnrolmentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 9 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **6 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

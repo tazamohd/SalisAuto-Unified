@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 35 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 152 screens, 81 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -165,46 +165,163 @@ _No lifecycle in the contract belongs to this domain._
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
 | D-AdvancedSettings | `/advanced-settings` | app | **mock** | — | — | yes | verified | yes |
 | D-Backup | `/backup` | app | **mock** | — | — | yes | verified | yes |
+| D-BiometricSetup | `/biometric-setup` | auth | **mock** | — | — | — | verified | yes |
 | D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
+| D-CookiePolicy | `/cookie-policy` | auth | **mock** | — | — | — | verified | yes |
+| D-CreatePIN | `/create-pin` | auth | **mock** | — | — | — | verified | yes |
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
-| D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-GlobalSearch | `/global-search` | app | yes | yes | — | yes | verified | yes |
-| D-Index | `/index` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-FlowSpec | `/flow-spec` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-ForgotPassword | `/forgot-password` | auth | **mock** | — | — | — | verified | yes |
+| D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
+| D-Index | `/index` | reference | **mock** | — | — | — | PARTIAL | yes |
 | D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
+| D-InviteAcceptance | `/invite-acceptance` | auth | **mock** | — | — | — | verified | yes |
+| D-LanguageSelection | `/language-selection` | auth | **mock** | — | — | — | verified | yes |
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
+| D-LogoutConfirmation | `/logout-confirmation` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
+| D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
+| D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
 | D-NotificationCenter | `/notification-center` | app | yes | yes | yes | yes | verified | yes |
 | D-OEMIntegrations | `/oemintegrations` | app | yes | yes | yes | yes | verified | yes |
+| D-Onboarding | `/onboarding` | auth | **mock** | — | — | — | verified | yes |
 | D-Organizations | `/organizations` | app | **mock** | — | — | yes | verified | yes |
+| D-OrganizationSelection | `/organization-selection` | auth | **mock** | — | — | yes | verified | yes |
+| D-OTPVerification | `/otpverification` | auth | **mock** | — | — | — | verified | yes |
 | D-PartsNetwork | `/parts-network` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
+| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-Profile | `/profile` | app | yes | — | — | — | verified | yes |
-| D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-ProfileCompletion | `/profile-completion` | auth | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.About | `/public-portal/about` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Accounting | `/public-portal/accounting` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.AI | `/public-portal/ai` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Automation | `/public-portal/automation` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Blog | `/public-portal/blog` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.BookDemo | `/public-portal/book-demo` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Careers | `/public-portal/careers` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.CompanyStory | `/public-portal/story` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.ComparePlans | `/public-portal/compare-plans` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Contact | `/public-portal/contact` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.CRM | `/public-portal/crm` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.CustomerPortal | `/public-portal/customer-portal` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.DealsOffers | `/public-portal/deals-offers` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.FAQ | `/public-portal/faq` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Features | `/public-portal/features` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Fleet | `/public-portal/fleet` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.GettingStarted | `/public-portal/getting-started` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Industries | `/public-portal/industries` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Insurance | `/public-portal/insurance` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Integrations | `/public-portal/integrations` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Landing | `/public-portal/landing` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Loans | `/public-portal/loans` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.MiniERP | `/public-portal/mini-erp` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.PartsAccessories | `/public-portal/parts-accessories` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Platform | `/public-portal/platform` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Pricing | `/public-portal/pricing` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Products | `/public-portal/products` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.RequestDemo | `/public-portal/request-demo` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Resources | `/public-portal/resources` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.RoiCalculator | `/public-portal/roi-calculator` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Security | `/public-portal/security` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Services | `/public-portal/services` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Solutions | `/public-portal/solutions` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.SpareParts | `/public-portal/spare-parts` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.SupplierPortal | `/public-portal/supplier-portal` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.SupplyChain | `/public-portal/supply-chain` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Support | `/public-portal/support` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.TechnicianPortal | `/public-portal/technician-portal` | public | **mock** | — | — | — | verified | yes |
+| D-PublicPortal.Workshop | `/public-portal/workshop` | public | **mock** | — | — | — | verified | yes |
+| D-RBACSpec | `/rbacspec` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-RegionSelection | `/region-selection` | auth | **mock** | — | — | — | verified | yes |
+| D-Register | `/register` | auth | **mock** | — | — | — | verified | yes |
+| D-ResetPassword | `/reset-password` | auth | **mock** | — | — | — | verified | yes |
+| D-RoleSelection | `/role-selection` | auth | **mock** | — | — | — | verified | yes |
 | D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
 | D-Settings | `/settings` | app | **mock** | — | — | yes | verified | yes |
+| D-SocialLogin | `/social-login` | auth | **mock** | — | — | — | verified | yes |
 | D-Splash | `/splash` | auth | **mock** | — | — | — | verified | yes |
+| D-SSOLogin | `/ssologin` | auth | **mock** | — | — | — | verified | yes |
 | D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
 | D-SuperAdmin | `/super-admin` | app | **mock** | — | — | yes | verified | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | **mock** | — | — | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
+| D-TwoFactorVerification | `/two-factor-verification` | auth | **mock** | — | — | — | verified | yes |
+| D-UI.ActivityFeed | `/ui/activity-feed` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.AdvancedFilters | `/ui/advanced-filters` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.Attachments | `/ui/attachments` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.CalendarView | `/ui/calendar-view` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.CardView | `/ui/card-view` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Charts | `/ui/charts` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Comments | `/ui/comments` | reference | **mock** | — | — | — | PARTIAL | yes |
 | D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.ExportCenter | `/ui/export-center` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.ImportCenter | `/ui/import-center` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.KanbanView | `/ui/kanban-view` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.ListView | `/ui/list-view` | reference | **mock** | — | — | — | PARTIAL | yes |
 | D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.MapView | `/ui/map-view` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.MediaGallery | `/ui/media-gallery` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Messages | `/ui/messages` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Modals.Actions | `/ui/modals/actions` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Modals.Capture | `/ui/modals/capture` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Modals.CRUD | `/ui/modals/crud` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Modals.Data | `/ui/modals/data` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Modals.Lifecycle | `/ui/modals/lifecycle` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.Modals.Status | `/ui/modals/status` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.TableView | `/ui/table-view` | reference | **mock** | — | — | — | PARTIAL | yes |
+| D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | — | — | — | PARTIAL | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
-| D-UsersTeams | `/users-teams` | app | yes | — | — | yes | verified | yes |
+| D-UsersTeams | `/users-teams` | app | yes | — | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
+| D-WorkspaceSelection | `/workspace-selection` | auth | yes | yes | yes | yes | verified | yes |
+| F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
+| F-002 | `/welcome-page` | app | yes | yes | yes | — | verified | yes |
+| F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
+| F-040 | `/oem-software-subscriptions` | app | **mock** | — | — | — | verified | yes |
+| F-065 | `/parts-marketplace` | app | **mock** | — | — | yes | verified | yes |
+| F-071 | `/parts-network-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-073 | `/parts-network-my-requests` | app | yes | yes | yes | yes | verified | yes |
+| F-074 | `/parts-network-incoming-requests` | app | yes | yes | yes | yes | verified | yes |
+| F-133 | `/kpi-dashboard` | app | **mock** | — | — | yes | verified | yes |
+| F-179 | `/chat` | app | **mock** | — | — | yes | verified | yes |
+| F-181 | `/notifications` | app | yes | yes | yes | yes | verified | yes |
+| F-190 | `/franchise-management` | app | **mock** | — | — | yes | verified | yes |
+| F-191 | `/globalization-layer` | app | **mock** | — | — | yes | verified | yes |
+| F-214 | `/sustainable-energy-monitoring` | app | **mock** | — | — | — | verified | yes |
+| F-215 | `/digital-signage` | app | **mock** | — | — | — | verified | yes |
+| F-217 | `/security-cameras` | app | **mock** | — | — | — | verified | yes |
+| F-218 | `/mobile-device-management` | app | **mock** | — | — | — | verified | yes |
+| F-219 | `/document-management` | app | **mock** | — | — | yes | verified | yes |
+| F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
+| F-221 | `/data-import-export` | app | **mock** | — | — | yes | verified | yes |
+| F-222 | `/data-backup` | app | **mock** | — | — | yes | verified | yes |
+| F-224 | `/user-profile` | app | yes | yes | yes | — | verified | yes |
+| F-225 | `/system-settings` | app | yes | yes | yes | — | verified | yes |
+| F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
+| F-228 | `/security-settings` | app | yes | yes | yes | — | verified | yes |
+| F-229 | `/role-management` | app | yes | — | yes | yes | verified | yes |
+| F-232 | `/tools` | app | **mock** | — | — | yes | verified | yes |
+| F-233 | `/dashboard-widgets` | app | yes | yes | yes | — | verified | yes |
+| F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **23 of 35 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **120 of 152 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **58 of 81 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **19 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **115 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

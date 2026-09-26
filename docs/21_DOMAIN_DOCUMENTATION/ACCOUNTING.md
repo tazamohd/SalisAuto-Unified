@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 12 screens, 60 API endpoints and 1 entities, gated by the `accounting`, `insurance` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 34 screens, 60 API endpoints and 1 entities, gated by the `accounting`, `insurance` permission modules.
 
 
 ## Actors
@@ -141,22 +141,46 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-BankReconciliation | `/bank-reconciliation` | app | yes | yes | yes | yes | verified | yes |
 | D-ChartOfAccounts | `/chart-of-accounts` | app | yes | yes | yes | yes | verified | yes |
 | D-Expenses | `/expenses` | app | yes | yes | yes | yes | verified | yes |
-| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | — | verified | yes |
-| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | — | verified | yes |
+| D-FinancialReports | `/financial-reports` | app | yes | yes | yes | yes | verified | yes |
+| D-FinancialStatements | `/financial-statements` | app | yes | yes | yes | yes | verified | yes |
 | D-JournalEntries | `/journal-entries` | app | yes | yes | yes | yes | verified | yes |
 | D-TaxManagement | `/tax-management` | app | yes | yes | yes | yes | verified | yes |
+| F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
+| F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
+| F-149 | `/balance-sheet` | app | yes | yes | yes | — | verified | yes |
+| F-150 | `/income-statement` | app | yes | yes | yes | — | verified | yes |
+| F-151 | `/cash-flow-statement` | app | **mock** | — | — | — | verified | yes |
+| F-153 | `/accounts-payable` | app | **mock** | — | — | yes | verified | yes |
+| F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
+| F-155 | `/budget-management` | app | **mock** | — | — | yes | verified | yes |
+| F-156 | `/capital-management` | app | **mock** | — | — | yes | verified | yes |
+| F-157 | `/assets-management` | app | **mock** | — | — | yes | verified | yes |
+| F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
+| F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
+| F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
+| F-161 | `/cost-centers` | app | yes | yes | yes | yes | verified | yes |
+| F-162 | `/loss-account` | app | **mock** | — | — | yes | verified | yes |
+| F-163 | `/partners-current-account` | app | **mock** | — | — | yes | verified | yes |
+| F-164 | `/expense-tracking` | app | yes | yes | yes | yes | verified | yes |
+| F-165 | `/expenses-management` | app | yes | yes | yes | yes | verified | yes |
+| F-167 | `/accounting-integration` | app | yes | yes | yes | yes | verified | yes |
+| F-168 | `/financial-settings` | app | yes | yes | yes | — | verified | yes |
 | F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |
+| F-170 | `/contract-management` | app | **mock** | — | — | yes | verified | yes |
 | F-171 | `/insurance-claims` | app | yes | yes | yes | yes | verified | yes |
 | F-183 | `/zatca-settings` | app | yes | yes | yes | — | verified | yes |
 | F-184 | `/vat-settings` | app | yes | yes | yes | yes | verified | yes |
 | F-185 | `/zakat-settings` | app | yes | yes | yes | — | verified | yes |
+| F-212 | `/smart-contracts` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
+- **10 of 34 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **43 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **4 lifecycles (`insurancePolicyStatus`, `insuranceClaimStatus`, `loanContractStatus`, `loanRepaymentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **10 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

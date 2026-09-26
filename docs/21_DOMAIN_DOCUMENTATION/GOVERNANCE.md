@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 2 screens, 6 API endpoints and 0 entities, gated by the `approvals`, `audit` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 5 screens, 6 API endpoints and 0 entities, gated by the `approvals`, `audit` permission modules.
 
 
 ## Actors
@@ -70,11 +70,16 @@ _No lifecycle in the contract belongs to this domain._
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-ApprovalInbox | `/approval-inbox` | app | yes | yes | yes | yes | verified | yes |
-| D-AuditLog | `/audit-log` | app | yes | yes | — | yes | verified | yes |
+| D-AuditLog | `/audit-log` | app | yes | yes | yes | yes | verified | yes |
+| F-182 | `/compliance-management` | app | **mock** | — | — | yes | verified | yes |
+| F-187 | `/environmental-compliance` | app | **mock** | — | — | yes | verified | yes |
+| F-188 | `/iso-quality-management` | app | **mock** | — | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
+- **3 of 5 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **4 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **3 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

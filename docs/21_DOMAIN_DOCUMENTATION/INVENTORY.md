@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 9 screens, 22 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 15 screens, 22 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -99,20 +99,28 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Inventory | `/inventory` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Incoming | `/parts-network/incoming` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Members | `/parts-network/members` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Orders | `/parts-network/orders` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Quotations | `/parts-network/quotations` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.Requests | `/parts-network/requests` | app | yes | yes | yes | yes | verified | yes |
-| D-PartsNetwork.SendRequest | `/parts-network/send-request` | app | yes | yes | yes | yes | verified | yes |
+| F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
+| F-055 | `/parts-availability` | app | **mock** | — | — | — | verified | yes |
+| F-056 | `/parts-auto-reorder` | app | **mock** | — | — | — | verified | yes |
+| F-057 | `/smart-parts-recommender` | app | **mock** | — | — | — | verified | yes |
+| F-058 | `/smart-parts-recommendations` | app | **mock** | — | — | yes | verified | yes |
+| F-059 | `/smart-inventory-forecasting` | app | **mock** | — | — | — | verified | yes |
+| F-060 | `/automated-reordering` | app | **mock** | — | — | yes | verified | yes |
+| F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-062 | `/barcode-scanner` | app | **mock** | — | — | yes | verified | yes |
 | F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
 | F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-066 | `/dynamic-pricing` | app | **mock** | — | — | yes | verified | yes |
+| F-067 | `/intelligent-price-optimizer` | app | **mock** | — | — | yes | verified | yes |
+| F-189 | `/equipment-calibration` | app | **mock** | — | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
+- **10 of 15 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **17 of 22 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`warehouseZoneStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **10 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

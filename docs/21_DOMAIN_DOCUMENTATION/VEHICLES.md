@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 5 screens, 9 API endpoints and 1 entities, gated by the `vehicles` permission module.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 19 screens, 9 API endpoints and 1 entities, gated by the `vehicles` permission module.
 
 
 ## Actors
@@ -86,14 +86,30 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-FleetManagement | `/fleet-management` | app | yes | yes | yes | yes | verified | yes |
 | D-VehicleDetail | `/vehicle-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-Vehicles | `/vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
+| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
+| F-024 | `/vehicle-health-monitoring` | app | **mock** | — | — | — | verified | yes |
+| F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
+| F-026 | `/vehicle-storage` | app | **mock** | — | — | — | verified | yes |
+| F-027 | `/vin-decoder` | app | **mock** | — | — | — | verified | yes |
+| F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
+| F-030 | `/tire-management` | app | **mock** | — | — | — | verified | yes |
+| F-031 | `/loaner-vehicles` | app | **mock** | — | — | yes | verified | yes |
+| F-032 | `/towing-assistance` | app | **mock** | — | — | yes | verified | yes |
+| F-033 | `/towing-services` | app | **mock** | — | — | yes | verified | yes |
+| F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
+| F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
 | F-109 | `/client-portal-vehicles` | app | yes | yes | yes | yes | verified | yes |
+| F-211 | `/blockchain-service-history` | app | **mock** | — | — | — | verified | yes |
 
 ## Known gaps in this domain
 
+- **12 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **6 of 9 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`vehicleStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
+- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

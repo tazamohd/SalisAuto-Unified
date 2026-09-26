@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 3 screens, 28 API endpoints and 2 entities, gated by the `procurement` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 14 screens, 28 API endpoints and 2 entities, gated by the `procurement` permission module.
 
 
 ## Actors
@@ -103,13 +103,26 @@ _No lifecycle in the contract belongs to this domain._
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-PurchaseOrder | `/purchase-order` | app | yes | yes | yes | yes | verified | yes |
+| F-068 | `/suppliers` | app | yes | yes | yes | yes | verified | yes |
+| F-069 | `/purchase-orders` | app | yes | yes | yes | yes | verified | yes |
+| F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
+| F-080 | `/purchase-agent-tasks` | app | **mock** | — | — | yes | verified | yes |
+| F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
 | F-082 | `/purchase-agent-payments` | app | yes | yes | yes | yes | verified | yes |
+| F-083 | `/purchase-agent-delivery` | app | **mock** | — | — | yes | verified | yes |
+| F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
 | F-085 | `/purchase-agent-suppliers` | app | yes | yes | yes | yes | verified | yes |
+| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
+| F-087 | `/purchase-agent-price-compare` | app | **mock** | — | — | yes | verified | yes |
+| F-088 | `/purchase-agent-tracking` | app | **mock** | — | — | yes | verified | yes |
+| F-089 | `/purchase-agent-reports` | app | **mock** | — | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
+- **5 of 14 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **21 of 28 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **5 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
