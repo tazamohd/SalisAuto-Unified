@@ -52,8 +52,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Najd Fleet Services": "نجد لخدمات الأساطيل",
 
   // ── Rendered through t() by variable (found by the runtime audit) ─────────────
-  "Staff Scheduling has no data source yet": "لا يوجد مصدر بيانات لجدولة الموظفين بعد",
-  "Staff Performance Review has no data source yet": "لا يوجد مصدر بيانات لتقييم أداء الموظفين بعد",
   "Todo": "قيد الانتظار",
   "Chatbot Assistant": "مساعد المحادثة الآلي",
   "Loading integrations...": "جارٍ تحميل التكاملات…",
@@ -913,11 +911,9 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Sent messages are not recorded by any table or endpoint this API exposes. Nothing is shown here rather than invented messages.": "الرسائل المرسلة غير مسجلة في أي جدول أو نقطة وصول تعرضها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق رسائل.",
   "Social media mentions": "الإشارات في وسائل التواصل الاجتماعي",
   "Spare parts catalog": "كتالوج قطع الغيار",
-  "Performance reviews need a reviews collection the HR backend does not serve yet. Employees live in the Staff Directory; a review record has no data source, so none is shown rather than a fabricated rating.": "تتطلب تقييمات الأداء مجموعة بيانات للتقييمات لا تقدمها واجهة الموارد البشرية بعد. الموظفون موجودون في دليل الموظفين؛ أما سجل التقييم فليس له مصدر بيانات، لذلك لا يُعرض شيء بدلاً من تقييم مختلق.",
   "Reviews, ratings and goals": "التقييمات والدرجات والأهداف",
   "Staff Performance Review": "تقييم أداء الموظفين",
   "Shift and roster planning": "تخطيط المناوبات والجداول",
-  "Staff scheduling needs a shifts/roster collection the HR backend does not serve yet. The employees it would schedule live in the Staff Directory; the schedule itself has no data source, so no roster is shown rather than an invented one.": "تتطلب جدولة الموظفين مجموعة بيانات للمناوبات/الجداول لا تقدمها واجهة الموارد البشرية بعد. الموظفون المراد جدولتهم موجودون في دليل الموظفين؛ أما الجدول نفسه فليس له مصدر بيانات، لذلك لا يُعرض جدول بدلاً من جدول مختلق.",
   "Card payments taken through the Stripe gateway": "مدفوعات البطاقات المستلمة عبر بوابة Stripe",
   "No transactions yet": "لا توجد معاملات بعد",
   "Payouts Pending": "دفعات قيد الصرف",
