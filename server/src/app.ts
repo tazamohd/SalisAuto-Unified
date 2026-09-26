@@ -57,6 +57,9 @@ import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { createLocalMediaStore } from './storage/media'
+// ── BLK-013 wave 2 · pack AC ──
+import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+import { visionScorerFor, type VisionScorer } from './integrations/vision'
 import type { Database } from './db/client'
 import type { Env } from './env'
 
@@ -168,6 +171,11 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Overrides the QC vision scorer. Only the test suite passes one; otherwise
+   *  it comes from `VISION_QC_TRANSPORT`, whose default refuses rather than
+   *  inventing a defect score (§40). */
+  visionScorer?: VisionScorer
 }
 
 declare module 'fastify' {
@@ -423,6 +431,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerDashboardWidgetRoutes(api, { db: deps.db })
       registerProductReportRoutes(api, { db: deps.db })
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AC ──
+      registerWorkshopOpsRoutes(api, {
+        db: deps.db,
+        mediaStore,
+        vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
+        config: integrationConfig,
+      })
     },
     { prefix: '/api/v1' },
   )

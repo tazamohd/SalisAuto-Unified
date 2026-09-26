@@ -11,6 +11,7 @@ import * as T from '../../app/src/data/generated/tables'
 import { TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { COLLECTIONS } from '../src/registry'
+import { WORKSHOP_OPS_COLLECTIONS } from '../src/registry-workshop-ops'
 import { startHarness, type Harness } from './harness'
 
 /** Repository key → the fixture that key serves today. */
@@ -145,6 +146,26 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Workshop operations A. No design fixture for any of these, and no seeded
+   *  rows: every one is born from a real write path — the generic router for
+   *  bays, checklist templates, tyre sets, tyres, storage slots and loaner
+   *  cars; the bespoke routes in `src/routes/workshop-ops/*` for photos,
+   *  checklists, walkarounds, measurements, stays and loans. Seeding a bay or a
+   *  loan here would be a row no workshop recorded. Exercised with real rows in
+   *  tests/workshop-ops.test.ts. */
+  serviceBays: [],
+  workshopPhotos: [],
+  checklistTemplates: [],
+  vehicleChecklists: [],
+  vehicleWalkarounds: [],
+  tyreSets: [],
+  tyres: [],
+  tyreMeasurements: [],
+  storageSlots: [],
+  storedItems: [],
+  loanerVehicles: [],
+  loanerAgreements: [],
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +256,12 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      // ── BLK-013 wave 2 · pack AC ──
+      /* The twelve workshop-ops collections start genuinely empty, for the
+       * same reason as the five bespoke-route collections above: a real write
+       * path is the only thing that fills them. Their `_id` and `_version` are
+       * exercised against rows those paths wrote in tests/workshop-ops.test.ts. */
+      if (WORKSHOP_OPS_COLLECTIONS.some((c) => c.key === def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

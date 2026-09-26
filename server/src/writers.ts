@@ -92,6 +92,7 @@ import {
   warehouseZones,
 } from './db/schema'
 import { badRequest, conflict, notFound, ruleViolated } from './http/errors'
+import { WORKSHOP_OPS_WRITERS } from './writers-workshop-ops'
 import type { Principal, Tx } from './db/tenant'
 
 export interface WriteContext {
@@ -747,6 +748,11 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
       return { ...input }
     },
   },
+
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Bays, checklist templates, tyre sets, tyres, storage slots and loaner
+   * cars — defined in `writers-workshop-ops.ts`. */
+  ...WORKSHOP_OPS_WRITERS,
 }
 
 const RESOLVED_DECLINED_JOB_STATUSES = new Set(['approved_later', 'permanently_declined', 'expired'])

@@ -239,6 +239,10 @@ export const jobCards = pgTable(
      *  (DF-007). A partial unique index makes one appointment produce at most
      *  one live job card. Null for a car that arrived at the counter. */
     appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    /** The service bay the car is in (BLK-013 wave 2 · pack AC). Set through
+     *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
+     *  from this column on a job in a live stage — see `service_bays`. */
+    bayId: varchar('bay_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
@@ -2050,3 +2054,266 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+// ── BLK-013 wave 2 · pack AC ──
+/* Workshop operations A — bays, workshop photos, checklists, walkarounds,
+ * tyres, storage and loaner cars. Migration: `drizzle/0029_workshop_ops_a.sql`,
+ * which carries the CHECK constraints, partial unique indexes and RLS policies
+ * these definitions cannot express. Money is `bigint` halalas; every timestamp
+ * is `timestamptz`. */
+
+/** A service bay. Records only what is a property of the bay — its code, what
+ *  it is for, and whether it is in service. Occupancy is derived from the live
+ *  job card whose `bay_id` names it (`job_cards_live_bay_idx` makes that at
+ *  most one), so there is no `occupied` column to drift. */
+export const serviceBays = pgTable(
+  'service_bays',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    nameAr: varchar('name_ar', { length: 120 }),
+    kind: varchar('kind', { length: 16 }).notNull().default('general'),
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    blockedReason: varchar('blocked_reason', { length: 300 }),
+    /** Written from the status transition in `writers.ts`, never accepted. */
+    blockedSince: timestamp('blocked_since', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('service_bays_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('service_bays_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Walkaround and QC photos. The bytes live in the A1 media store
+ *  (`storage/media.ts`); `storageKey` is never sent to a client, which reads
+ *  `GET /workshop-photos/:id/file` instead. */
+export const workshopPhotos = pgTable(
+  'workshop_photos',
+  {
+    ...tenant,
+    purpose: varchar('purpose', { length: 16 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    walkaroundId: varchar('walkaround_id', { length: ULID_LENGTH }),
+    caption: varchar('caption', { length: 200 }),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byJob: index('workshop_photos_job_idx').on(t.orgId, t.jobCardId),
+    byWalkaround: index('workshop_photos_walkaround_idx').on(t.orgId, t.walkaroundId),
+  }),
+)
+
+/** A reusable checklist: its points, in order. `itemCount` is stored at write
+ *  time from `items`, the way `canned_jobs.line_count` is. */
+export const checklistTemplates = pgTable(
+  'checklist_templates',
+  {
+    ...tenant,
+    name: varchar('name', { length: 160 }).notNull(),
+    nameAr: varchar('name_ar', { length: 160 }),
+    items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+    itemCount: integer('item_count').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => ({ byOrg: index('checklist_templates_org_idx').on(t.orgId, t.branchId, t.active) }),
+)
+
+/** One checklist walked on one vehicle or job card. The template's points are
+ *  copied in (`items`) so a later template edit never rewrites a checklist
+ *  already walked; the tallies are stored at write time from the answers. */
+export const vehicleChecklists = pgTable(
+  'vehicle_checklists',
+  {
+    ...tenant,
+    templateId: varchar('template_id', { length: ULID_LENGTH }).notNull(),
+    templateName: varchar('template_name', { length: 160 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+    answers: jsonb('answers').notNull().default(sql`'[]'::jsonb`),
+    status: varchar('status', { length: 16 }).notNull().default('in_progress'),
+    passCount: integer('pass_count').notNull().default(0),
+    failCount: integer('fail_count').notNull().default(0),
+    naCount: integer('na_count').notNull().default(0),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    completedBy: varchar('completed_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('vehicle_checklists_org_idx').on(t.orgId, t.branchId, t.status),
+    byJob: index('vehicle_checklists_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** A walkaround: the car's condition at handover, with damage marks and — in
+ *  `workshop_photos` — the photos that evidence them. */
+export const vehicleWalkarounds = pgTable(
+  'vehicle_walkarounds',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull().default('checkin'),
+    odometerKm: integer('odometer_km'),
+    fuelEighths: integer('fuel_eighths'),
+    damage: jsonb('damage').notNull().default(sql`'[]'::jsonb`),
+    damageCount: integer('damage_count').notNull().default(0),
+    notes: text('notes'),
+    recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('vehicle_walkarounds_org_idx').on(t.orgId, t.branchId, t.createdAt),
+    byJob: index('vehicle_walkarounds_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** A set of tyres belonging to one vehicle (summer set, winter set…). */
+export const tyreSets = pgTable(
+  'tyre_sets',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    label: varchar('label', { length: 80 }).notNull(),
+    season: varchar('season', { length: 16 }).notNull().default('all_season'),
+    status: varchar('status', { length: 16 }).notNull().default('fitted'),
+    notes: text('notes'),
+  },
+  (t) => ({ byVehicle: index('tyre_sets_vehicle_idx').on(t.orgId, t.vehicleId) }),
+)
+
+/** One tyre of a set. `latestTreadTenthsMm` / `lastMeasuredAt` are the latest
+ *  row of `tyre_measurements`, written in the same transaction that appends it
+ *  — the ledger is the fact, these are its current reading. */
+export const tyres = pgTable(
+  'tyres',
+  {
+    ...tenant,
+    tyreSetId: varchar('tyre_set_id', { length: ULID_LENGTH }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    position: varchar('position', { length: 8 }).notNull(),
+    brand: varchar('brand', { length: 60 }).notNull(),
+    size: varchar('size', { length: 24 }).notNull(),
+    dotCode: varchar('dot_code', { length: 4 }),
+    latestTreadTenthsMm: integer('latest_tread_tenths_mm'),
+    lastMeasuredAt: timestamp('last_measured_at', { withTimezone: true }),
+  },
+  (t) => ({ bySet: index('tyres_set_idx').on(t.orgId, t.tyreSetId) }),
+)
+
+/** Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the
+ *  audit log's discipline: a depth once recorded is history. */
+export const tyreMeasurements = pgTable(
+  'tyre_measurements',
+  {
+    ...tenant,
+    tyreId: varchar('tyre_id', { length: ULID_LENGTH }).notNull(),
+    tyreSetId: varchar('tyre_set_id', { length: ULID_LENGTH }).notNull(),
+    treadTenthsMm: integer('tread_tenths_mm').notNull(),
+    pressureKpa: integer('pressure_kpa'),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    note: varchar('note', { length: 300 }),
+    measuredAt: timestamp('measured_at', { withTimezone: true }).notNull().defaultNow(),
+    measuredBy: varchar('measured_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byTyre: index('tyre_measurements_tyre_idx').on(t.orgId, t.tyreId, t.measuredAt) }),
+)
+
+/** A storage place — a parking slot or a tyre rack. Occupancy is derived from
+ *  the un-released `stored_items` row naming it. */
+export const storageSlots = pgTable(
+  'storage_slots',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull().default('mixed'),
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    dailyRateHalalas: money('daily_rate_halalas').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('storage_slots_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('storage_slots_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** One stay in storage. `feeHalalas` is computed at release from the days and
+ *  the rate copied at check-in (`storageFeeHalalas`) — it is a recorded
+ *  charge, not an invoice. */
+export const storedItems = pgTable(
+  'stored_items',
+  {
+    ...tenant,
+    slotId: varchar('slot_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    tyreSetId: varchar('tyre_set_id', { length: ULID_LENGTH }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    label: varchar('label', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('stored'),
+    checkedInAt: timestamp('checked_in_at', { withTimezone: true }).notNull().defaultNow(),
+    checkedOutAt: timestamp('checked_out_at', { withTimezone: true }),
+    dailyRateHalalas: money('daily_rate_halalas').notNull().default(0),
+    feeHalalas: money('fee_halalas'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    bySlot: index('stored_items_slot_idx').on(t.orgId, t.slotId, t.status),
+  }),
+)
+
+/** A courtesy car. `status` is the car's own state; whether it is on loan is
+ *  derived from its open agreement. Mileage and fuel are what the last return
+ *  recorded. */
+export const loanerVehicles = pgTable(
+  'loaner_vehicles',
+  {
+    ...tenant,
+    plate: varchar('plate', { length: 16 }).notNull(),
+    makeModel: varchar('make_model', { length: 160 }).notNull(),
+    vin: varchar('vin', { length: 17 }),
+    status: varchar('status', { length: 16 }).notNull().default('available'),
+    mileageKm: integer('mileage_km').notNull().default(0),
+    fuelEighths: integer('fuel_eighths').notNull().default(8),
+    notes: text('notes'),
+  },
+  (t) => ({
+    platePerOrg: uniqueIndex('loaner_vehicles_org_plate_idx').on(t.orgId, t.plate),
+  }),
+)
+
+/** A loan: one car, one customer, out and back. `loaner_agreements_one_out_idx`
+ *  (partial unique, in the migration) is what makes a car impossible to hand
+ *  out twice at once, whatever two counters do concurrently. */
+export const loanerAgreements = pgTable(
+  'loaner_agreements',
+  {
+    ...tenant,
+    loanerId: varchar('loaner_id', { length: ULID_LENGTH }).notNull(),
+    loanerLabel: varchar('loaner_label', { length: 200 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 16 }).notNull().default('out'),
+    outAt: timestamp('out_at', { withTimezone: true }).notNull().defaultNow(),
+    dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+    returnedAt: timestamp('returned_at', { withTimezone: true }),
+    outMileageKm: integer('out_mileage_km').notNull(),
+    inMileageKm: integer('in_mileage_km'),
+    outFuelEighths: integer('out_fuel_eighths').notNull(),
+    inFuelEighths: integer('in_fuel_eighths'),
+    notes: text('notes'),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    returnedBy: varchar('returned_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byLoaner: index('loaner_agreements_loaner_idx').on(t.orgId, t.loanerId, t.status),
+  }),
+)
