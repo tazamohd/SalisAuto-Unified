@@ -274,6 +274,24 @@ export const ORG_SETTINGS = {
     decision: 'D-144',
     description: 'The reward a referrer receives for a converted referral, in halalas.',
   },
+  /* BLK-013 wave 2 — pack AI. The rule-based transaction review
+   * (ML-Fraud-Detection) flags records against these two thresholds. Neither
+   * is derivable: what discount or cash amount deserves a second look is the
+   * organization's own risk appetite. Unset, the check does not run and the
+   * screen names the decision. Governed by `aiadmin` (the owner); the review
+   * endpoint echoes them to the people who read the review. */
+  'fraud.discountReviewBps': {
+    schema: z.number().int().min(1).max(10_000),
+    module: 'aiadmin',
+    decision: 'D-180',
+    description: 'A discount above this share of an invoice’s subtotal, in basis points, is flagged for review.',
+  },
+  'fraud.cashPaymentReviewHalalas': {
+    schema: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    module: 'aiadmin',
+    decision: 'D-181',
+    description: 'A single cash payment above this amount, in halalas, is flagged for review.',
+  },
 } as const satisfies Record<string, OrgSettingDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */

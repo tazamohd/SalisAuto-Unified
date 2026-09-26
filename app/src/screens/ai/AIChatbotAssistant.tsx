@@ -1,34 +1,33 @@
-import { usePreferences } from '@/providers/PreferencesProvider'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { GapCard } from '@/components/ui/GapCard'
+import { useCollection } from '@/data/useCollection'
+import type { AiConversationRow, AiPromptRow } from '@/data/ai-types'
+import { useSession } from '@/providers/SessionProvider'
+import { AiPage, ChatConsole } from './ai-shared'
+import { useAiStatus } from './useAi'
 
 /** AI Chatbot Assistant.
  *
- *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09). No collection in `packages/contract` or
- *  `API_REGISTRY.json` serves this screen, so it now shows the honest gap
- *  state (`GapCard`) instead of fixture data presented as real. Wire it to
- *  `aIChatbotAssistant` once the API serves it. */
+ *  Was an honest GapCard (BLK-004 bucket C). Now the staff chatbot: its own
+ *  recorded conversations (`chatbot_assistant` channel), the published prompts
+ *  to run, and a composer that goes through the provider seam — refused with a
+ *  503, and said so, while no AI provider is configured. */
 export function AIChatbotAssistant() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const gap = <GapCard icon="Bot" collection="aIChatbotAssistant" />
-
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Bot" title={t('AI Chatbot Assistant')} subtitle={t('AI-powered assistant interface and conversations')} />
-        {gap}
-      </div>
-    )
-  }
+  const { can } = useSession()
+  const status = useAiStatus()
+  const conversations = useCollection('conversations', { filter: { channel: 'chatbot_assistant' }, sort: 'createdAt:desc', pageSize: 50 })
+  const prompts = useCollection('aiPrompts', { filter: { status: 'published' }, sort: 'title:asc', pageSize: 50 })
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Bot" title={t('AI Chatbot Assistant')} subtitle={t('AI-powered assistant interface and conversations')} />
-      {gap}
-    </div>
+    <AiPage icon="MessageSquare" title="AI Chatbot Assistant" subtitle="Staff chatbot for quick answers">
+      <ChatConsole
+        channel="chatbot_assistant"
+        conversations={(conversations.data ?? []) as readonly AiConversationRow[]}
+        loading={conversations.isLoading}
+        error={conversations.error}
+        onRetry={() => void conversations.refetch()}
+        prompts={(prompts.data ?? []) as readonly AiPromptRow[]}
+        status={status.data}
+        canSend={can('ai', 'c')}
+      />
+    </AiPage>
   )
 }

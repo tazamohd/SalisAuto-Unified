@@ -1,34 +1,35 @@
-import { usePreferences } from '@/providers/PreferencesProvider'
-import { useIsMobile } from '@/lib/useMediaQuery'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { GapCard } from '@/components/ui/GapCard'
+import { useCollection } from '@/data/useCollection'
+import type { AiConversationRow, AiPromptRow } from '@/data/ai-types'
+import { useSession } from '@/providers/SessionProvider'
+import { AiPage, ChatConsole } from './ai-shared'
+import { useAiStatus } from './useAi'
 
 /** AI Chatbot.
  *
- *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09). No collection in `packages/contract` or
- *  `API_REGISTRY.json` serves this screen, so it now shows the honest gap
- *  state (`GapCard`) instead of fixture data presented as real. Wire it to
- *  `aIChatbot` once the API serves it. */
+ *  Was an honest GapCard (BLK-004 bucket C). There is no customer-facing chat
+ *  channel anywhere in this product — the portal exposes none — so this is the
+ *  staff preview of what the customer chatbot would answer: conversations on
+ *  the `chatbot_preview` channel, run through the provider seam. With no
+ *  provider the send is refused (503) and nothing is recorded; the screen says
+ *  so. Nothing a customer typed is ever here. */
 export function AIChatbot() {
-  const { t } = usePreferences()
-  const isMobile = useIsMobile()
-  const gap = <GapCard icon="Bot" collection="aIChatbot" />
-
-  if (isMobile) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="Bot" title={t('AI Chatbot')} subtitle={t('Chatbot configuration and performance stats')} />
-        {gap}
-      </div>
-    )
-  }
+  const { can } = useSession()
+  const status = useAiStatus()
+  const conversations = useCollection('conversations', { filter: { channel: 'chatbot_preview' }, sort: 'createdAt:desc', pageSize: 50 })
+  const prompts = useCollection('aiPrompts', { filter: { status: 'published' }, sort: 'title:asc', pageSize: 50 })
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="Bot" title={t('AI Chatbot')} subtitle={t('Chatbot configuration and performance stats')} />
-      {gap}
-    </div>
+    <AiPage icon="Bot" title="AI Chatbot" subtitle="Customer chatbot preview">
+      <ChatConsole
+        channel="chatbot_preview"
+        conversations={(conversations.data ?? []) as readonly AiConversationRow[]}
+        loading={conversations.isLoading}
+        error={conversations.error}
+        onRetry={() => void conversations.refetch()}
+        prompts={(prompts.data ?? []) as readonly AiPromptRow[]}
+        status={status.data}
+        canSend={can('ai', 'c')}
+      />
+    </AiPage>
   )
 }

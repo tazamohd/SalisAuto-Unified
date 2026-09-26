@@ -22,6 +22,7 @@ import { z } from 'zod'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
 import { earnForPaidInvoice } from '../loyalty'
+import { raiseAutomationEvent } from '../automation'
 import {
   estimateLines,
   estimates,
@@ -531,6 +532,11 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         before,
         after,
         ...metaOf(request),
+      })
+      await raiseAutomationEvent(tx, principal, {
+        trigger: 'invoice.issued',
+        ref: after.code,
+        fields: { code: after.code, customerName: after.customerName, totalHalalas: after.totalHalalas },
       })
       return presentRow(INVOICES(), principal, after as Record<string, unknown>)
     })

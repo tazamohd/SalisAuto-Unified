@@ -188,6 +188,13 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  tests/admin-platform.test.ts. */
   messageTemplates: [],
   documents: [],
+  /** No design fixture — the AI platform's library, rules and run log are new
+   *  (BLK-013 wave 2, pack AI) and nothing is seeded: a prompt, an automation
+   *  rule and a run are each something a person or the engine records, and a
+   *  seeded one would be invented history. */
+  aiPrompts: [],
+  automationRules: [],
+  automationRuns: [],
 }
 
 /** The vehicle & mobility registers (pack AD): new, unseeded, and filled only
@@ -217,6 +224,8 @@ const COMPLIANCE_REGISTERS = new Set([
 /** The pack AC registers (BLK-013 wave 2): new, unseeded, filled only by
  *  people recording things. */
 const WORKSHOP_OPS_REGISTERS = new Set(['serviceBays', 'staffShifts', 'performanceReviews'])
+/** The AI platform's collections (pack AI): new, unseeded. */
+const AI_PLATFORM = new Set(['aiPrompts', 'automationRules', 'automationRuns'])
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
  *  the halalas values a screen may want, and extra keys are additive by
@@ -326,6 +335,10 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
       /* Pack AH's two collections start empty for the same reason; `_id` and
        * `_version` are exercised on real rows in tests/admin-platform.test.ts. */
       if (def.key === 'messageTemplates' || def.key === 'documents') continue
+      /* The AI platform's collections (BLK-013 wave 2, pack AI) start
+       * genuinely empty for the same reason; `_id` and `_version` are exercised
+       * on real rows in tests/ai-platform.test.ts. */
+      if (AI_PLATFORM.has(def.key)) continue
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,
