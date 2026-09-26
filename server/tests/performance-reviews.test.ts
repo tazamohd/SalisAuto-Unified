@@ -409,6 +409,41 @@ describe('an HR officer who is the subject of a draft', () => {
   })
 })
 
+describe("a draft is its reviewer's own", () => {
+  /* A second branch manager holds the same `performance:vce` and reads the
+   * draft under r_branch; without the writer's reviewer check they could
+   * rewrite it and have it submitted under the first manager's name. */
+  it("refuses another manager's edit and lets HR (performance:a) edit", async () => {
+    const secondManager = ulid()
+    await asPlatform((tx) =>
+      tx.execute(sql`
+        insert into users (id, org_id, branch_id, email, name, role)
+        values (${secondManager}, ${SEED.orgId}, ${SEED.mainBranchId}, 'manager.two@salisauto.sa', 'Second Manager', 'manager')
+      `),
+    )
+    const draft = await req('POST', '/performance-reviews', await asManager(), {
+      employeeId: ahmed,
+      periodStart: '2025-04-01',
+      periodEnd: '2025-06-30',
+      ratings: { QUALITY: 3 },
+    })
+    expect(draft.statusCode, draft.body).toBe(201)
+    const id = (draft.json() as Review)._id
+
+    const other = await req('PATCH', `/performance-reviews/${id}`, await token('manager', { sub: secondManager }), {
+      ratings: { QUALITY: 1 },
+    })
+    expect(other.statusCode, other.body).toBe(403)
+
+    const hr = await req('PATCH', `/performance-reviews/${id}`, await asHr(), { comments: 'Calibrated by HR.' })
+    expect(hr.statusCode, hr.body).toBe(200)
+    expect((hr.json() as Review).ratings).toEqual({ QUALITY: 3 })
+
+    const own = await req('PATCH', `/performance-reviews/${id}`, await asManager(), { ratings: { QUALITY: 4 } })
+    expect(own.statusCode, own.body).toBe(200)
+  })
+})
+
 describe('the ratings CHECK', () => {
   for (const [label, ratings] of [
     ['a 6', '{"QUALITY": 6}'],

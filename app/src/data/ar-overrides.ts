@@ -5982,7 +5982,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "The server refused this action": "رفض الخادم هذا الإجراء",
   "These are bills outstanding, not the accounts-payable ledger balance, which also holds goods received but not yet billed.": "هذه هي الفواتير المستحقة، وليست رصيد حساب الذمم الدائنة الذي يشمل أيضًا بضائع مستلمة لم تصل فواتيرها بعد.",
   "VAT (SAR)": "ضريبة القيمة المضافة (ريال)",
-  "Void": "ملغاة",
   "Your role cannot pay bills": "لا يسمح دورك بدفع الفواتير",
   "Your role cannot post bills": "لا يسمح دورك بترحيل الفواتير",
   "Your role cannot record bills": "لا يسمح دورك بتسجيل الفواتير",
@@ -6058,7 +6057,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Pay refund": "دفع المبلغ المسترد",
   "Refund": "استرداد",
   "Bill": "الفاتورة",
-  "Credit note": "الإشعار الدائن",
   "Net VAT payable": "صافي الضريبة المستحقة",
   "From posted supplier bills dated in the period. Expenses recorded without a supplier bill carry no VAT split.": "من فواتير الموردين المُرحَّلة المؤرخة ضمن الفترة. المصروفات المسجّلة دون فاتورة مورّد لا تتضمن تفصيلًا للضريبة.",
   // ── end pack S ──
