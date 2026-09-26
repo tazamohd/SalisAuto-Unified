@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-269 spec files containing 2728 test cases.
+273 spec files containing 2760 test cases.
 
 ## What this document claims, and what it does not
 
@@ -22,8 +22,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 
 | Kind | Suites | Cases | What it protects |
 | --- | --- | --- | --- |
-| UNIT_OR_API | 190 | 1598 | Handler behaviour, repository seam, presentation |
-| E2E | 34 | 308 | Whole journeys through the browser, including content assertions |
+| UNIT_OR_API | 193 | 1624 | Handler behaviour, repository seam, presentation |
+| E2E | 35 | 314 | Whole journeys through the browser, including content assertions |
 | INVENTORY_INTEGRITY | 14 | 199 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 13 | 229 | Permission grants, tenant isolation, segregation of duties, session handling |
 | FINANCIAL_INTEGRITY | 12 | 195 | Money arithmetic, VAT, invoice and payment consistency |
@@ -36,8 +36,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 59 | 712 |
-| app | 166 | 1637 |
-| browser | 44 | 379 |
+| app | 169 | 1663 |
+| browser | 45 | 385 |
 
 ## Suites
 
@@ -67,6 +67,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/e2e/kiosk.spec.ts` | E2E | 5 | frontdesk |
 | `app/e2e/loan-workflow.spec.ts` | E2E | 6 | customer, owner |
 | `app/e2e/mobile-customer-booking.spec.ts` | E2E | 5 | customer |
+| `app/e2e/native-capture.spec.ts` | E2E | 6 | owner |
 | `app/e2e/navigation.spec.ts` | E2E | 16 | owner, technician |
 | `app/e2e/new-customer-to-paid-invoice.spec.ts` | FINANCIAL_INTEGRITY | 10 | owner, accountant |
 | `app/e2e/offline.spec.ts` | E2E | 5 | owner |
@@ -105,7 +106,8 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/ai-analytics.test.tsx` | UNIT_OR_API | 5 | owner |
 | `app/tests/component/Badge.test.tsx` | UNIT_OR_API | 6 | — |
 | `app/tests/component/bank-account-management.test.tsx` | UNIT_OR_API | 2 | owner |
-| `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 2 | owner |
+| `app/tests/component/barcode-scanner.test.tsx` | UNIT_OR_API | 4 | owner |
+| `app/tests/component/camera-capture.test.tsx` | UNIT_OR_API | 9 | — |
 | `app/tests/component/Charts.test.tsx` | UNIT_OR_API | 10 | — |
 | `app/tests/component/Checklist.test.tsx` | UNIT_OR_API | 7 | — |
 | `app/tests/component/Chip.test.tsx` | UNIT_OR_API | 7 | — |
@@ -241,6 +243,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/derivations.test.ts` | UNIT_OR_API | 13 | owner, advisor, technician, accountant |
 | `app/tests/unit/format.test.ts` | UNIT_OR_API | 7 | — |
 | `app/tests/unit/generated-tables.test.ts` | UNIT_OR_API | 42 | owner |
+| `app/tests/unit/mobile-version.test.ts` | UNIT_OR_API | 6 | — |
 | `app/tests/unit/money.test.ts` | FINANCIAL_INTEGRITY | 19 | — |
 | `app/tests/unit/page-size-parity.test.ts` | UNIT_OR_API | 3 | — |
 | `app/tests/unit/rbac.test.ts` | SECURITY | 62 | owner, superadmin, customer, technician, hr, callcenter, accountant, advisor, test, manager, supplier, procurement, qc, frontdesk |
@@ -250,6 +253,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/unit/screen-facts.test.ts` | UNIT_OR_API | 8 | — |
 | `app/tests/unit/screen-registry.test.ts` | UNIT_OR_API | 5 | — |
 | `app/tests/unit/storage.test.ts` | UNIT_OR_API | 9 | — |
+| `app/tests/unit/vin.test.ts` | UNIT_OR_API | 9 | — |
 | `app/tests/unit/workshop-api.test.ts` | UNIT_OR_API | 7 | qc |
 | `app/tests/unit/workshop-stages.test.ts` | UNIT_OR_API | 5 | qc |
 | `app/tests/workshop-vehicle-history.test.tsx` | UNIT_OR_API | 2 | manager |

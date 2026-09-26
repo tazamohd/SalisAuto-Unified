@@ -20,13 +20,13 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 194 | 435 |
+| Data-backed (live API) | 195 | 435 |
 | Mock-only (design fixtures) | 0 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
-| Has a loading state | 222 | 435 |
-| Has an error state | 182 | 435 |
-| Has an empty state | 274 | 435 |
+| Has a loading state | 223 | 435 |
+| Has an error state | 183 | 435 |
+| Has an empty state | 273 | 435 |
 | Arabic verified | 407 | 435 |
 | RTL hazards | 0 | — |
 | Tablet verified | 435 | 435 |
@@ -41,7 +41,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 315 | 178 | 88 |
+| app | 315 | 179 | 88 |
 | call-center | 2 | 0 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -71,7 +71,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-IDENTITY | 19 | 1 | 1 | 1 | 2 | 19 |
 | CAP-WEBSITE | 39 | 0 | 0 | 0 | 0 | 39 |
 | CAP-CUSTOMERAPP | 11 | 6 | 11 | 11 | 11 | 11 |
-| CAP-DESIGNSYSTEM | 195 | 57 | 77 | 50 | 123 | 173 |
+| CAP-DESIGNSYSTEM | 195 | 58 | 78 | 51 | 122 | 173 |
 
 ## Full registry
 

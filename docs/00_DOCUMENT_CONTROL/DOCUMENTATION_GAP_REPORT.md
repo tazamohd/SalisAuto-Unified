@@ -18,7 +18,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 35 present of 35 |
 | Documents generated from source | 125 |
-| Documents authored by hand | 381 |
+| Documents authored by hand | 382 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 85 of 85 |
 | Relationships documented | 214 (79 FK-backed, 135 convention only) |
@@ -27,10 +27,10 @@ This report exists to be read before anything else in the set is relied on. It i
 | Business rules documented | 30, each naming its enforcing function |
 | Lifecycles with a declared transition table | 1 of 29 |
 | Screens registered and mapped to a capability | 435 of 435 |
-| Screens wired to the live API | 194 of 435 |
-| Test suites catalogued | 269 containing 2728 cases |
+| Screens wired to the live API | 195 of 435 |
+| Test suites catalogued | 273 containing 2760 cases |
 | Capabilities with no linked test suite | 5 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
+| Canonical registers at least 3 days behind the newest | 6 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -126,15 +126,16 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-09-25; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-26; 6 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 45 |
-| `project-control/BASELINE.json` | 2026-09-03 | 22 |
-| `project-control/RISK_REGISTER.json` | 2026-09-18 | 7 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 5 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 3 |
+| `project-control/DEPENDENCIES.json` | 2026-08-11 | 46 |
+| `project-control/BASELINE.json` | 2026-09-03 | 23 |
+| `project-control/RISK_REGISTER.json` | 2026-09-18 | 8 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 6 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 4 |
+| `project-control/RELEASE_GATES.json` | 2026-09-23 | 3 |
 
 _No cross-register contradictions detected._
 
