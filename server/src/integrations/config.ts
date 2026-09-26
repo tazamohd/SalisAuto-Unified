@@ -30,6 +30,16 @@ const schema = z.object({
   MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
   MESSAGING_PROVIDER_URL: z.string().default(''),
   MESSAGING_PROVIDER_TOKEN: z.string().default(''),
+  /** The AI provider — a language/vision model behind the assistant, the
+   *  chatbots, the service-advisor recommendation and the damage assessment
+   *  (BLK-013 wave 2, pack AI). Same idiom again: `unconfigured` (default)
+   *  refuses with a 503, `mock` is the test transport and labels every
+   *  response a mock. No `live` value: no provider adapter or SDK ships. */
+  AI_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  /** The key the model-settings API key is encrypted under (AES-256-GCM): 32
+   *  bytes, base64. Empty means secret storage is unconfigured, and setting an
+   *  API key refuses with a 503 rather than storing it in plain text. */
+  AI_SECRETS_KEY: z.string().default(''),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
@@ -38,6 +48,8 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   obdConfigured: boolean
   /** Same honest-false as `obdConfigured`, for the messaging transport. */
   messagingConfigured: boolean
+  /** Same honest-false for the AI provider: no live adapter exists. */
+  aiConfigured: boolean
 }
 
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
@@ -53,5 +65,6 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,
     messagingConfigured: false,
+    aiConfigured: false,
   }
 }

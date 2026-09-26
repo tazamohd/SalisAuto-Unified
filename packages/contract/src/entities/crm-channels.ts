@@ -114,38 +114,38 @@ export type ReferralTransition = z.infer<typeof referralTransition>
  *  interval, D-050) and a customer lapsing (no invoice for the configured
  *  number of days, D-017). A birthday trigger is not offered — no customer
  *  birth date is recorded. */
-export const automationTrigger = z.enum(['service_due', 'lapsed'])
-export type AutomationTrigger = z.infer<typeof automationTrigger>
+export const marketingAutomationTrigger = z.enum(['service_due', 'lapsed'])
+export type MarketingAutomationTrigger = z.infer<typeof marketingAutomationTrigger>
 
-export const automationChannel = z.enum(['in_app', 'sms', 'whatsapp'])
-export type AutomationChannel = z.infer<typeof automationChannel>
+export const marketingAutomationChannel = z.enum(['in_app', 'sms', 'whatsapp'])
+export type MarketingAutomationChannel = z.infer<typeof marketingAutomationChannel>
 
-export const automationRuleStatus = z.enum(['draft', 'active', 'paused', 'archived'])
-export type AutomationRuleStatus = z.infer<typeof automationRuleStatus>
+export const marketingAutomationRuleStatus = z.enum(['draft', 'active', 'paused', 'archived'])
+export type MarketingAutomationRuleStatus = z.infer<typeof marketingAutomationRuleStatus>
 
-export const AUTOMATION_RULE_TRANSITIONS: Readonly<Record<AutomationRuleStatus, readonly AutomationRuleStatus[]>> = {
+export const MARKETING_AUTOMATION_RULE_TRANSITIONS: Readonly<Record<MarketingAutomationRuleStatus, readonly MarketingAutomationRuleStatus[]>> = {
   draft: ['active', 'archived'],
   active: ['paused', 'archived'],
   paused: ['active', 'archived'],
   archived: [],
 }
 
-export function canAutomationRuleTransition(from: AutomationRuleStatus, to: AutomationRuleStatus): boolean {
-  return AUTOMATION_RULE_TRANSITIONS[from].includes(to)
+export function canMarketingAutomationRuleTransition(from: MarketingAutomationRuleStatus, to: MarketingAutomationRuleStatus): boolean {
+  return MARKETING_AUTOMATION_RULE_TRANSITIONS[from].includes(to)
 }
 
-export const automationRuleCreate = z
+export const marketingAutomationRuleCreate = z
   .object({
     name: nonEmpty.max(200),
-    trigger: automationTrigger,
-    channel: automationChannel,
+    trigger: marketingAutomationTrigger,
+    channel: marketingAutomationChannel,
     campaignId: ulid.optional(),
     message: z.string().trim().min(1).max(1000),
   })
   .strict()
-export type AutomationRuleCreate = z.infer<typeof automationRuleCreate>
+export type MarketingAutomationRuleCreate = z.infer<typeof marketingAutomationRuleCreate>
 
-export const automationRuleTransition = z.object({ to: automationRuleStatus }).strict()
+export const marketingAutomationRuleTransition = z.object({ to: marketingAutomationRuleStatus }).strict()
 
 /* ------------------------------------------------------------- call centre */
 

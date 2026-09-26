@@ -566,8 +566,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|AiStatus|AiModelSettings|AutomationSummary|FraudReview|ServiceAdvisorContext|DamageContext)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|AiStatus|AiModelSettings|AutomationSummary|FraudReview|ServiceAdvisorContext|DamageContext)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -591,6 +591,13 @@ const REPORT_HOOK_ENDPOINT = {
   BusinessHeatmap: 'bi/reports/heatmap',
   KpiReport: 'bi/reports/kpis',
   CustomerValue: 'crm/reports/customer-value',
+  /* BLK-013 wave 2 — pack AI: screens/ai/useAi.ts. */
+  AiStatus: 'ai/status',
+  AiModelSettings: 'ai/model-settings',
+  AutomationSummary: 'ai/automation/summary',
+  FraudReview: 'ai/fraud/review',
+  ServiceAdvisorContext: 'ai/service-advisor/vehicles/:id',
+  DamageContext: 'ai/damage/jobs/:id',
 }
 
 /** One endpoint label, in the shape `dataSource` already uses: no leading

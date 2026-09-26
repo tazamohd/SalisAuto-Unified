@@ -112,6 +112,11 @@ export const ENDPOINTS: Record<CollectionKey, string | null> = {
   tireRecords: '/tires/records',
   tireTreadReadings: '/tires/readings',
 
+  // ─── AI platform (BLK-013 wave 2, pack AI) ───────────────────────────────
+  aiPrompts: '/ai/prompts',
+  automationRules: '/ai/automation/rules',
+  automationRuns: '/ai/automation/runs',
+
   // ─── Not in the contract ─────────────────────────────────────────────────
   invoiceLines: null,
   invoicePayments: null,

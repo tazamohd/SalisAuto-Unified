@@ -2102,8 +2102,10 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     module: 'ai',
     entity: 'conversation',
     search: ['title', 'userName'],
-    sortable: ['title', 'conversationDate', 'messageCount'],
-    filterable: [],
+    sortable: ['title', 'conversationDate', 'messageCount', 'createdAt'],
+    /* `channel` (BLK-013 wave 2, pack AI): each assistant screen lists its own
+     * conversations. */
+    filterable: ['channel'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
     present: (row) => ({
       ...meta(row),
@@ -2112,6 +2114,98 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       msgs: count(row.messageCount),
       date: dateUS(row.conversationDate),
       tokens: row.tokensLabel ?? '',
+      channel: row.channel,
+    }),
+  }),
+
+  /* --------------------------------- AI platform (BLK-013 wave 2, pack AI) */
+  /** The prompt library, one row per version. Gated on `ai` — people who run
+   *  the assistant keep its prompts (manager `vce`, owner `vcedax`); an
+   *  advisor or accountant reads them. `code` is the prompt's family code and
+   *  is *not* unique per row, so detail routes take the ULID only. Writes go
+   *  through `ai-writers.ts`: content changes only in draft; publishing
+   *  archives the family's previously published version. */
+  define({
+    key: 'aiPrompts',
+    path: 'ai/prompts',
+    table: s.aiPrompts,
+    module: 'ai',
+    entity: 'ai_prompt',
+    search: ['code', 'title', 'body', 'description'],
+    sortable: ['code', 'title', 'versionNo', 'status', 'createdAt', 'publishedAt'],
+    filterable: ['status', 'category', 'code'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      versionNo: row.versionNo,
+      title: row.title,
+      category: row.category,
+      body: row.body,
+      description: row.description ?? null,
+      status: row.status,
+      basedOnId: row.basedOnId ?? null,
+      publishedAt: isoTimestamp(row.publishedAt),
+      publishedBy: row.publishedBy ?? null,
+      archivedAt: isoTimestamp(row.archivedAt),
+    }),
+  }),
+
+  /** Automation rules. `aiadmin` — what configures the platform to act on
+   *  its own is the owner's, never a branch manager's. The definition is
+   *  validated against the contract's trigger catalog by the writer. */
+  define({
+    key: 'automationRules',
+    path: 'ai/automation/rules',
+    table: s.automationRules,
+    module: 'aiadmin',
+    entity: 'automation_rule',
+    search: ['code', 'name', 'description'],
+    sortable: ['code', 'name', 'trigger', 'status', 'createdAt'],
+    filterable: ['status', 'trigger'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      name: row.name,
+      description: row.description ?? null,
+      trigger: row.trigger,
+      conditions: row.conditions,
+      actions: row.actions,
+      status: row.status,
+      enabledAt: isoTimestamp(row.enabledAt),
+      archivedAt: isoTimestamp(row.archivedAt),
+    }),
+  }),
+
+  /** The execution log, read-only: only the engine writes it. `aiadmin`,
+   *  like the rules; the AI Automation overview serves `ai` holders a
+   *  narrower read (`GET /ai/automation/summary`, D-182). */
+  define({
+    key: 'automationRuns',
+    path: 'ai/automation/runs',
+    table: s.automationRuns,
+    module: 'aiadmin',
+    entity: 'automation_run',
+    search: ['ruleCode', 'ruleName', 'eventRef'],
+    sortable: ['ranAt', 'status', 'ruleCode'],
+    filterable: ['status', 'ruleId', 'trigger'],
+    defaultSort: { column: 'ranAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      ruleId: row.ruleId,
+      ruleCode: row.ruleCode,
+      ruleName: row.ruleName,
+      trigger: row.trigger,
+      eventRef: row.eventRef ?? null,
+      eventFields: row.eventFields,
+      status: row.status,
+      results: row.results,
+      error: row.error ?? null,
+      ranAt: isoTimestamp(row.ranAt),
     }),
   }),
 

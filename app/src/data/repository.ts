@@ -58,6 +58,22 @@ import type {
   VehicleStorageRow,
   VinLookup,
 } from './mobility-types'
+import type {
+  AiChatResult,
+  AiConversationChannel,
+  AiModelSettings,
+  AiModelSettingsPut,
+  AiOutput,
+  AiPromptRow,
+  AiStatus,
+  AiTranscript,
+  AutomationRuleRow,
+  AutomationRunRow,
+  AutomationSummary,
+  DamageContext,
+  FraudReview,
+  ServiceAdvisorContext,
+} from './ai-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -1046,6 +1062,10 @@ export interface Repository {
   vehicleStorage: Collection<VehicleStorageRow>
   tireRecords: Collection<TireRecordRow>
   tireTreadReadings: Collection<TireTreadReadingRow>
+  /* AI platform (BLK-013 wave 2, pack AI) — `./ai-types`. */
+  aiPrompts: Collection<AiPromptRow>
+  automationRules: Collection<AutomationRuleRow>
+  automationRuns: Collection<AutomationRunRow>
 }
 
 export type CollectionKey = keyof Repository
@@ -1140,6 +1160,9 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   vehicleStorage: 'vehicle-storage/records',
   tireRecords: 'tires/records',
   tireTreadReadings: 'tires/readings',
+  aiPrompts: 'ai/prompts',
+  automationRules: 'ai/automation/rules',
+  automationRuns: 'ai/automation/runs',
 }
 
 /* ------------------------------------------------------------ mock backend */
@@ -1616,6 +1639,15 @@ export const mockRepository: Repository = {
   vehicleStorage: fixture<VehicleStorageRow>([]),
   tireRecords: fixture<TireRecordRow>([]),
   tireTreadReadings: fixture<TireTreadReadingRow>([]),
+  /* No design fixture — the AI platform's prompt library, automation rules
+   * and run log are new (BLK-013 wave 2, pack AI) and the server seeds none:
+   * each is something a person or the engine records, and a seeded one would
+   * be invented history. Empty, for the reason `notifications` is. The run
+   * log is written only by the server's engine, so a demo build never has
+   * one. */
+  aiPrompts: fixture<AiPromptRow>([]),
+  automationRules: fixture<AutomationRuleRow>([]),
+  automationRuns: fixture<AutomationRunRow>([]),
 }
 
 /* ------------------------------------------------------------ HTTP backend */
@@ -4656,6 +4688,72 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
   }
 }
 
+/* ------------------------------------------ BLK-013 wave 2 — pack AI (AI platform)
+ *
+ * The AI platform's bespoke routes. Live only, with no mock behind any of
+ * them: there is no AI provider integrated anywhere in this system, and a
+ * fixture reply, a fixture score or a fixture assessment would be exactly the
+ * fabrication these screens exist to refuse. Every route that needs a model
+ * answers 503 `external_dependency_unavailable` until a provider adapter is
+ * deployed; the screens read `status()` and say so before anyone types. */
+export interface AiPlatformApi {
+  status(): Promise<AiStatus>
+  modelSettings(): Promise<AiModelSettings>
+  saveModelSettings(body: AiModelSettingsPut): Promise<AiModelSettings>
+  transcript(conversationId: string): Promise<AiTranscript>
+  send(body: { channel: AiConversationChannel; content: string; conversationId?: string; promptId?: string }): Promise<AiChatResult>
+  automationSummary(): Promise<AutomationSummary>
+  fraudReview(): Promise<FraudReview>
+  serviceAdvisor(vehicleId: string): Promise<ServiceAdvisorContext>
+  recommend(vehicleId: string): Promise<AiOutput & { recommendation: string }>
+  damage(jobId: string): Promise<DamageContext>
+  assessDamage(jobId: string): Promise<AiOutput & { assessment: string }>
+}
+
+export function createAiPlatformApi(baseUrl: string): AiPlatformApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async status() {
+      return request<AiStatus>(`${root}/ai/status`)
+    },
+    async modelSettings() {
+      return request<AiModelSettings>(`${root}/ai/model-settings`)
+    },
+    async saveModelSettings(body) {
+      return request<AiModelSettings>(`${root}/ai/model-settings`, { method: 'PUT', body: JSON.stringify(body) })
+    },
+    async transcript(conversationId) {
+      return request<AiTranscript>(`${root}/ai/conversations/${encodeURIComponent(conversationId)}/messages`)
+    },
+    async send(body) {
+      return request<AiChatResult>(`${root}/ai/chat`, { method: 'POST', body: JSON.stringify(body) })
+    },
+    async automationSummary() {
+      return request<AutomationSummary>(`${root}/ai/automation/summary`)
+    },
+    async fraudReview() {
+      return request<FraudReview>(`${root}/ai/fraud/review`)
+    },
+    async serviceAdvisor(vehicleId) {
+      return request<ServiceAdvisorContext>(`${root}/ai/service-advisor/vehicles/${encodeURIComponent(vehicleId)}`)
+    },
+    async recommend(vehicleId) {
+      return request<AiOutput & { recommendation: string }>(
+        `${root}/ai/service-advisor/vehicles/${encodeURIComponent(vehicleId)}/recommend`,
+        { method: 'POST' },
+      )
+    },
+    async damage(jobId) {
+      return request<DamageContext>(`${root}/ai/damage/jobs/${encodeURIComponent(jobId)}`)
+    },
+    async assessDamage(jobId) {
+      return request<AiOutput & { assessment: string }>(`${root}/ai/damage/jobs/${encodeURIComponent(jobId)}/assess`, {
+        method: 'POST',
+      })
+    },
+  }
+}
+
 export const dataTransfer: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
 
 /* ------------------------------------------------------------------------
@@ -4780,32 +4878,32 @@ export interface ReferralList {
   truncated: boolean
 }
 
-export type AutomationRuleStatus = 'draft' | 'active' | 'paused' | 'archived'
-export type AutomationChannel = 'in_app' | 'sms' | 'whatsapp'
-export type AutomationTrigger = 'service_due' | 'lapsed'
+export type MarketingAutomationRuleStatus = 'draft' | 'active' | 'paused' | 'archived'
+export type MarketingAutomationChannel = 'in_app' | 'sms' | 'whatsapp'
+export type MarketingAutomationTrigger = 'service_due' | 'lapsed'
 
-export interface AutomationRuleRow {
+export interface MarketingAutomationRuleRow {
   id: string
   code: string
   name: string
-  trigger: AutomationTrigger
-  channel: AutomationChannel
+  trigger: MarketingAutomationTrigger
+  channel: MarketingAutomationChannel
   campaignId: string | null
   campaignName: string | null
   message: string
-  status: AutomationRuleStatus
+  status: MarketingAutomationRuleStatus
   lastRunAt: string | null
   version: number
   createdAt: string | null
   messages: { delivered: number; queued: number; dispatched: number; failed: number }
 }
 
-export interface AutomationRuleList {
+export interface MarketingAutomationRuleList {
   totals: { rules: number; active: number; delivered: number; queued: number; dispatched: number; failed: number }
-  triggers: Record<AutomationTrigger, SettingState<number>>
+  triggers: Record<MarketingAutomationTrigger, SettingState<number>>
   birthdayTracked: false
   transport: { name: string; configured: boolean }
-  rows: AutomationRuleRow[]
+  rows: MarketingAutomationRuleRow[]
 }
 
 export interface AutomationRunResult {
@@ -4831,7 +4929,7 @@ export interface AutomationMessageRow {
   customerName: string | null
   ruleId: string | null
   ruleName: string | null
-  channel: AutomationChannel
+  channel: MarketingAutomationChannel
   body: string
   status: 'delivered' | 'queued' | 'dispatched' | 'failed'
   dispatchedAt: string | null
@@ -4914,9 +5012,9 @@ export interface CrmChannelsApi {
   referrals(): Promise<ReferralList>
   createReferral(input: { referrerCustomerId: string; referredCustomerId?: string; referredName?: string; referredPhone?: string; notes?: string }): Promise<ReferralRow>
   transitionReferral(id: string, to: ReferralStatus, referredCustomerId?: string): Promise<ReferralRow>
-  automationRules(): Promise<AutomationRuleList>
-  createAutomationRule(input: { name: string; trigger: AutomationTrigger; channel: AutomationChannel; campaignId?: string; message: string }): Promise<AutomationRuleRow>
-  transitionAutomationRule(id: string, to: AutomationRuleStatus): Promise<AutomationRuleRow>
+  automationRules(): Promise<MarketingAutomationRuleList>
+  createAutomationRule(input: { name: string; trigger: MarketingAutomationTrigger; channel: MarketingAutomationChannel; campaignId?: string; message: string }): Promise<MarketingAutomationRuleRow>
+  transitionAutomationRule(id: string, to: MarketingAutomationRuleStatus): Promise<MarketingAutomationRuleRow>
   runAutomationRule(id: string): Promise<AutomationRunResult>
   automationMessages(ruleId?: string): Promise<{ rows: AutomationMessageRow[]; truncated: boolean }>
   chatThreads(): Promise<{ rows: ChatThread[]; truncated: boolean; awaitingReply: number }>
@@ -4962,13 +5060,13 @@ export function createCrmChannelsApi(baseUrl: string): CrmChannelsApi {
       })
     },
     async automationRules() {
-      return request<AutomationRuleList>(`${root}/crm/automation/rules`)
+      return request<MarketingAutomationRuleList>(`${root}/crm/automation/rules`)
     },
     async createAutomationRule(input) {
-      return request<AutomationRuleRow>(`${root}/crm/automation/rules`, { method: 'POST', body: JSON.stringify(input) })
+      return request<MarketingAutomationRuleRow>(`${root}/crm/automation/rules`, { method: 'POST', body: JSON.stringify(input) })
     },
     async transitionAutomationRule(id, to) {
-      return request<AutomationRuleRow>(`${root}/crm/automation/rules/${encodeURIComponent(id)}/transition`, {
+      return request<MarketingAutomationRuleRow>(`${root}/crm/automation/rules/${encodeURIComponent(id)}/transition`, {
         method: 'POST',
         body: JSON.stringify({ to }),
       })
@@ -5148,3 +5246,5 @@ export function createCustomerChannelsApi(baseUrl: string): CustomerChannelsApi 
 }
 
 export const customerChannelsApi: CustomerChannelsApi | null = API_URL ? createCustomerChannelsApi(API_URL) : null
+/** Null on the fixtures, with no mock — see the block comment above. */
+export const aiPlatform: AiPlatformApi | null = API_URL ? createAiPlatformApi(API_URL) : null

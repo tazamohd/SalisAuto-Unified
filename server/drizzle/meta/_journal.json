@@ -267,6 +267,13 @@
       "when": 1791208600000,
       "tag": "0036_crm_loyalty_channels",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1791381400000,
+      "tag": "0038_ai_platform",
+      "breakpoints": true
     }
   ]
 }

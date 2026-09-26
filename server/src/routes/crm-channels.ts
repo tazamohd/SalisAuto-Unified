@@ -46,15 +46,15 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import {
-  automationRuleCreate,
-  automationRuleTransition,
+  marketingAutomationRuleCreate,
+  marketingAutomationRuleTransition,
   callLogCreate,
-  canAutomationRuleTransition,
+  canMarketingAutomationRuleTransition,
   canReferralTransition,
   loyaltyEntryCreate,
   referralCreate,
   referralTransition,
-  type AutomationRuleStatus,
+  type MarketingAutomationRuleStatus,
   type ReferralStatus,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
@@ -855,7 +855,7 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
   app.post('/crm/automation/rules', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'c')
-    const body = parse(automationRuleCreate, request.body)
+    const body = parse(marketingAutomationRuleCreate, request.body)
     const created = await withTenant(deps.db, principal, async (tx) => {
       if (body.campaignId) {
         const [campaign] = await tx
@@ -898,12 +898,12 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
   app.post('/crm/automation/rules/:id/transition', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'e')
-    const body = parse(automationRuleTransition, request.body)
+    const body = parse(marketingAutomationRuleTransition, request.body)
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadRule(tx, id)
-      const from = before.status as AutomationRuleStatus
-      if (!canAutomationRuleTransition(from, body.to)) {
+      const from = before.status as MarketingAutomationRuleStatus
+      if (!canMarketingAutomationRuleTransition(from, body.to)) {
         throw ruleViolated(`A ${from} rule cannot move to ${body.to}.`, 'to')
       }
       const [after] = await tx

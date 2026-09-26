@@ -14,27 +14,27 @@ import { useToast } from '@/components/ui/Toast'
 import { can } from '@/data/rbac'
 import {
   crmChannelsApi,
-  type AutomationChannel,
+  type MarketingAutomationChannel,
   type AutomationMessageRow,
-  type AutomationRuleRow,
-  type AutomationRuleStatus,
+  type MarketingAutomationRuleRow,
+  type MarketingAutomationRuleStatus,
   type AutomationRunResult,
-  type AutomationTrigger,
+  type MarketingAutomationTrigger,
 } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { ApiGap, SettingLine, Stamp, Tag, errorText, useRefresh } from '@/screens/crm/channels-ui'
 
-const TRIGGER_LABEL: Record<AutomationTrigger, string> = {
+const TRIGGER_LABEL: Record<MarketingAutomationTrigger, string> = {
   service_due: 'Service due',
   lapsed: 'Customer lapsed',
 }
-const CHANNEL_LABEL: Record<AutomationChannel, string> = {
+const CHANNEL_LABEL: Record<MarketingAutomationChannel, string> = {
   in_app: 'In-app',
   sms: 'SMS',
   whatsapp: 'WhatsApp',
 }
-const STATUS_LABEL: Record<AutomationRuleStatus, string> = {
+const STATUS_LABEL: Record<MarketingAutomationRuleStatus, string> = {
   draft: 'Draft',
   active: 'Active',
   paused: 'Paused',
@@ -46,7 +46,7 @@ const MESSAGE_STATUS: Record<AutomationMessageRow['status'], string> = {
   dispatched: 'Handed to the provider',
   failed: 'Failed',
 }
-const MOVES: Record<AutomationRuleStatus, { to: AutomationRuleStatus; label: string }[]> = {
+const MOVES: Record<MarketingAutomationRuleStatus, { to: MarketingAutomationRuleStatus; label: string }[]> = {
   draft: [{ to: 'active', label: 'Activate' }, { to: 'archived', label: 'Archive' }],
   active: [{ to: 'paused', label: 'Pause' }, { to: 'archived', label: 'Archive' }],
   paused: [{ to: 'active', label: 'Resume' }, { to: 'archived', label: 'Archive' }],
@@ -127,7 +127,7 @@ export function MarketingAutomation() {
   }
   const data = rules.data
 
-  async function move(rule: AutomationRuleRow, to: AutomationRuleStatus) {
+  async function move(rule: MarketingAutomationRuleRow, to: MarketingAutomationRuleStatus) {
     setBusy(rule.id)
     try {
       await crmChannelsApi!.transitionAutomationRule(rule.id, to)
@@ -140,7 +140,7 @@ export function MarketingAutomation() {
     }
   }
 
-  async function run(rule: AutomationRuleRow) {
+  async function run(rule: MarketingAutomationRuleRow) {
     setBusy(rule.id)
     try {
       const result = await crmChannelsApi!.runAutomationRule(rule.id)
@@ -161,7 +161,7 @@ export function MarketingAutomation() {
     { label: 'Handed to Provider', value: totals.dispatched, caption: 'Delivery is not reported back' },
   ]
 
-  const columns: Column<AutomationRuleRow>[] = [
+  const columns: Column<MarketingAutomationRuleRow>[] = [
     { header: 'Rule', cell: (r) => <span className="font-medium text-heading">{r.name}</span> },
     { header: 'Trigger', cell: (r) => t(TRIGGER_LABEL[r.trigger]) },
     { header: 'Channel', cell: (r) => t(CHANNEL_LABEL[r.channel]) },
@@ -284,8 +284,8 @@ function NewRuleModal({ onClose }: { onClose: () => void }) {
   const toast = useToast()
   const refresh = useRefresh('crm-automation')
   const [name, setName] = useState('')
-  const [trigger, setTrigger] = useState<AutomationTrigger>('service_due')
-  const [channel, setChannel] = useState<AutomationChannel>('in_app')
+  const [trigger, setTrigger] = useState<MarketingAutomationTrigger>('service_due')
+  const [channel, setChannel] = useState<MarketingAutomationChannel>('in_app')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -328,14 +328,14 @@ function NewRuleModal({ onClose }: { onClose: () => void }) {
         </label>
         <label className="grid gap-1.5">
           <span className="text-[12px] font-medium text-muted">{t('Trigger')}</span>
-          <Select id="rule-trigger" value={trigger} onChange={(event) => setTrigger(event.target.value as AutomationTrigger)} aria-label={t('Trigger')}>
+          <Select id="rule-trigger" value={trigger} onChange={(event) => setTrigger(event.target.value as MarketingAutomationTrigger)} aria-label={t('Trigger')}>
             <option value="service_due">{t('Service due')}</option>
             <option value="lapsed">{t('Customer lapsed')}</option>
           </Select>
         </label>
         <label className="grid gap-1.5">
           <span className="text-[12px] font-medium text-muted">{t('Channel')}</span>
-          <Select id="rule-channel" value={channel} onChange={(event) => setChannel(event.target.value as AutomationChannel)} aria-label={t('Channel')}>
+          <Select id="rule-channel" value={channel} onChange={(event) => setChannel(event.target.value as MarketingAutomationChannel)} aria-label={t('Channel')}>
             <option value="in_app">{t('In-app')}</option>
             <option value="sms">{t('SMS')}</option>
             <option value="whatsapp">{t('WhatsApp')}</option>
