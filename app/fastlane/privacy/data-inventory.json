@@ -73,11 +73,12 @@
     },
     {
       "id": "photos-videos",
-      "what": "Inspection photos and videos a technician attaches, and the customer's delivery sign-off signature image",
+      "what": "Walkaround photos taken with the camera at check-in, inspection photos and videos a technician attaches, and the customer's delivery sign-off signature image. Barcode and VIN scanning reads the code only; no camera frame is kept",
       "evidence": [
         { "file": "server/src/db/schema.ts", "contains": "export const inspectionMedia = pgTable(" },
         { "file": "server/src/db/schema.ts", "contains": "export const deliverySignoffs = pgTable(" },
-        { "file": "app/src/screens/workshop/InspectionEvidence.tsx", "contains": "video/mp4" }
+        { "file": "app/src/screens/workshop/InspectionEvidence.tsx", "contains": "video/mp4" },
+        { "file": "app/src/lib/capture.ts", "contains": "export async function takePhoto(): Promise<File | null>" }
       ],
       "apple": "PHOTOS_OR_VIDEOS",
       "play": "Photos and videos: Photos; Videos",

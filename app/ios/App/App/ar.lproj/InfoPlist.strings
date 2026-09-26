@@ -1,0 +1,4 @@
+/* سبب طلب SALIS AUTO للكاميرا والصور. يعرضه iOS في نافذة الإذن. */
+"NSCameraUsageDescription" = "يستخدم SALIS AUTO الكاميرا لتصوير المركبة عند الاستلام والفحص، ولمسح باركود القطع وملصقات رقم الهيكل (VIN).";
+"NSPhotoLibraryUsageDescription" = "لا يفتح SALIS AUTO صورك إلا عندما تختار صورة موجودة لإرفاقها بالفحص.";
+"NSPhotoLibraryAddUsageDescription" = "لا يحفظ SALIS AUTO صورة في مكتبتك إلا عندما تطلب ذلك.";
