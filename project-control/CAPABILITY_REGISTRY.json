@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 545,
-    "endpointsTotal": 545
+    "endpointsMapped": 551,
+    "endpointsTotal": 551
   },
   "capabilities": [
     {
@@ -1152,7 +1152,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 81,
+      "endpointCount": 87,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1174,6 +1174,9 @@
         "API-GET-DASHBOARD-WIDGETS-ID-HISTORY",
         "API-PUT-DASHBOARD-WIDGETS-WIDGETKEY",
         "API-DASHBOARDWIDGETS-GETEXPORT",
+        "API-DELETE-DEVICES-PUSH-TOKEN",
+        "API-POST-DEVICES-PUSH-TOKEN",
+        "API-GET-DEVICES-PUSH-TOKENS",
         "API-INTEGRATIONS-GET-LIST",
         "API-INTEGRATIONS-GETID",
         "API-GET-INTEGRATIONS-ID-HISTORY",
@@ -1182,6 +1185,8 @@
         "API-OEMTOOLS-GETID",
         "API-GET-INTEGRATIONS-OEM-TOOLS-ID-HISTORY",
         "API-OEMTOOLS-GETEXPORT",
+        "API-GET-NOTIFICATION-PREFERENCES",
+        "API-PUT-NOTIFICATION-PREFERENCES-CATEGORY",
         "API-NOTIFICATIONS-GET-LIST",
         "API-NOTIFICATIONS-POST-LIST",
         "API-NOTIFICATIONS-DELETEID",
@@ -1190,6 +1195,7 @@
         "API-GET-NOTIFICATIONS-ID-HISTORY",
         "API-NOTIFICATIONS-POSTBULK-DELETE",
         "API-NOTIFICATIONS-POSTBULK-UPDATE",
+        "API-POST-NOTIFICATIONS-EVENTS",
         "API-NOTIFICATIONS-GETEXPORT",
         "API-GET-ORGANIZATION",
         "API-PARTSNETWORKMEMBERS-GET-LIST",

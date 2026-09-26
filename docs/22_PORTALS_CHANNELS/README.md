@@ -14,7 +14,9 @@ Customer, technician, supplier, procurement, kiosk, call centre, website, mobile
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+| Document | Kind |
+| --- | --- |
+| [`MOBILE_RELEASE.md`](MOBILE_RELEASE.md) | authored |
 
 ## Related material not yet migrated
 

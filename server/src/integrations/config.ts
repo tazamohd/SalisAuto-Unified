@@ -30,6 +30,28 @@ const schema = z.object({
   MESSAGING_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
   MESSAGING_PROVIDER_URL: z.string().default(''),
   MESSAGING_PROVIDER_TOKEN: z.string().default(''),
+  /** Push notifications (MB2). Unlike the two above there *is* a `live`
+   *  value, because this repo ships the adapters: FCM HTTP v1 for Android and
+   *  APNs (token-based, HTTP/2) for iOS, in `src/notify/push.ts`. `live` with a
+   *  platform's credentials missing leaves that platform unconfigured — it
+   *  never falls back to the mock. `unconfigured` (default) writes the inbox
+   *  row and reports every push as skipped; `mock` records what it would have
+   *  sent and flags `mock: true`. */
+  PUSH_TRANSPORT: z.enum(['unconfigured', 'mock', 'live']).default('unconfigured'),
+  /** FCM HTTP v1 — a Firebase service account: the project id, the account's
+   *  client email and its PEM private key (`\n` escapes are accepted, which is
+   *  how most secret stores hold a multi-line key). */
+  FCM_PROJECT_ID: z.string().default(''),
+  FCM_CLIENT_EMAIL: z.string().default(''),
+  FCM_PRIVATE_KEY: z.string().default(''),
+  /** APNs token-based auth — the .p8 key's id, the team id and the key PEM.
+   *  The bundle id is the APNs topic and is not a secret, so it has the
+   *  shipped app id as its default. */
+  APNS_KEY_ID: z.string().default(''),
+  APNS_TEAM_ID: z.string().default(''),
+  APNS_PRIVATE_KEY: z.string().default(''),
+  APNS_BUNDLE_ID: z.string().default('com.salisauto.app'),
+  APNS_ENVIRONMENT: z.enum(['production', 'sandbox']).default('production'),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
@@ -38,6 +60,11 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   obdConfigured: boolean
   /** Same honest-false as `obdConfigured`, for the messaging transport. */
   messagingConfigured: boolean
+  /** True when `PUSH_TRANSPORT=live` *and* that platform's credentials are
+   *  all present. A live adapter exists, so unlike the two above this can be
+   *  true. */
+  fcmConfigured: boolean
+  apnsConfigured: boolean
 }
 
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
@@ -53,5 +80,11 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,
     messagingConfigured: false,
+    fcmConfigured:
+      value.PUSH_TRANSPORT === 'live' &&
+      Boolean(value.FCM_PROJECT_ID && value.FCM_CLIENT_EMAIL && value.FCM_PRIVATE_KEY),
+    apnsConfigured:
+      value.PUSH_TRANSPORT === 'live' &&
+      Boolean(value.APNS_KEY_ID && value.APNS_TEAM_ID && value.APNS_PRIVATE_KEY && value.APNS_BUNDLE_ID),
   }
 }

@@ -14,6 +14,16 @@
 // estimate = عرض سعر. Brand names, env vars and units (SALIS AUTO, SAR,
 // VITE_API_URL, YYYY-MM, ZATCA, OBD, IFRS, API) are left verbatim.
 export const AR_OVERRIDES: Record<string, string> = {
+  // ── Push notifications opt-in (MB2, 2026-09) ───────────────────────────────
+  "Get workshop alerts on this phone": "استلم تنبيهات الورشة على هذا الجوال",
+  "We will tell you when a job, appointment, invoice or stock item needs you. The alert only says what kind of update it is — the details stay inside the app.":
+    "سننبهك عندما يحتاجك أمر عمل أو موعد أو فاتورة أو صنف في المخزون. يذكر التنبيه نوع التحديث فقط، وتبقى التفاصيل داخل التطبيق.",
+  "You can change this any time in Settings.": "يمكنك تغيير ذلك في أي وقت من الإعدادات.",
+  "Allow notifications": "السماح بالإشعارات",
+  "Not now": "ليس الآن",
+  "Alerts about jobs, appointments, invoices and stock, once you allow them. The alert names the kind of update, never its details — those open inside the app after you sign in.":
+    "تنبيهات عن أوامر العمل والمواعيد والفواتير والمخزون بعد أن تسمح بها. يذكر التنبيه نوع التحديث فقط دون تفاصيله، وتُفتح التفاصيل داخل التطبيق بعد تسجيل الدخول.",
+
   // ── Vehicle History real wiring (BLK-004 bucket G, 2026-09) ────────────────
   "More records exist than this page shows.": "توجد سجلات أخرى لا تظهر في هذه الصفحة.",
 
@@ -4501,7 +4511,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "a biometric plugin and a decision about what it may unlock": "إضافة للقياسات الحيوية وقرار بما يُسمح لها بفتحه",
   "a camera plugin and a camera permission, neither of which this build has": "إضافة كاميرا وإذن كاميرا، وكلاهما غير متوفر في هذه النسخة",
   "a local store for records and a sync layer to reconcile them": "مخزن محلي للسجلات وطبقة مزامنة توفّق بينها",
-  "a push plugin plus Firebase and Apple push credentials": "إضافة للإشعارات مع بيانات اعتماد Firebase وApple",
   "accounting, CRM, HR, procurement, and the customer, technician, supplier": "والمحاسبة، وإدارة العملاء، والموارد البشرية، والمشتريات، وبوابات العميل والفني والمورّد",
   "across branches": "عبر الفروع",
   "active": "نشط",

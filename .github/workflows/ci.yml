@@ -87,6 +87,12 @@ jobs:
       - name: Native app pages tell the truth
         run: npm run check-native
 
+      # The App Store / Google Play listing (app/fastlane/): field limits,
+      # both languages, and a privacy label derived from the code that
+      # collects each item rather than asserted beside it.
+      - name: Store listing and privacy label match the app
+        run: npm run check-store
+
       - name: Upload the gap report
         if: always()
         uses: actions/upload-artifact@v4
