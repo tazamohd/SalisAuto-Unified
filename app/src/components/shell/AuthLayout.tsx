@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 import { Icon } from '@/components/ui/Icon'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { BrandLogo } from '@/components/shell/BrandLogo'
 
 /** Centred frame shared by every unauthenticated screen.
  *
@@ -80,11 +81,7 @@ export function BrandMark({ width = 176 }: { width?: number }) {
   return (
     <div className="relative">
       <div className="absolute -inset-4 rounded-xl bg-salis-gradient opacity-20 blur-3xl" aria-hidden />
-      <img
-        src="/assets/logo-blue-orange.png"
-        alt="SALIS AUTO"
-        width={1024}
-        height={1024}
+      <BrandLogo
         style={{ width }}
         className="relative h-auto drop-shadow-[0_4px_8px_rgba(0,0,0,.15)]"
       />
