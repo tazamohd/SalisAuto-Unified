@@ -124,7 +124,9 @@ test('Referral Program records a referral and converts it', async ({ page }) => 
   await expect(convert.locator(`#referral-became option[value="${newCustomer._id}"]`)).toHaveCount(1, { timeout: 15_000 })
   await convert.locator('#referral-became').selectOption(newCustomer._id)
   await convert.getByRole('button', { name: 'Mark converted' }).click()
-  await expect(row.getByText('Converted')).toBeVisible({ timeout: 15_000 })
+  /* exact: 'Mark converted' contains the word too, and would match at once. */
+  await expect(row.getByText('Converted', { exact: true })).toBeVisible({ timeout: 15_000 })
+  await expect(row.getByRole('button', { name: 'Mark converted' })).toHaveCount(0)
 
   const after = await apiGet<{ rows: Array<{ id: string; status: string; referredCustomerId: string | null; convertedAt: string | null }> }>(page, advisor, '/crm/referrals')
   expect(after.rows.find((r) => r.id === created!.id)).toMatchObject({ status: 'converted', referredCustomerId: newCustomer._id })
@@ -236,7 +238,8 @@ test('Refund Management: requested by the accountant, approved by the owner, pai
   await ownerPage.getByRole('button', { name: `Approve: ${refund!.code}` }).click({ timeout: 15_000 })
   await expect(ownerPage.getByRole('button', { name: `Mark paid: ${refund!.code}` })).toBeVisible({ timeout: 15_000 })
   await ownerPage.getByRole('button', { name: `Mark paid: ${refund!.code}` }).click()
-  await expect(ownerPage.getByRole('row').filter({ hasText: refund!.code }).getByText('Paid')).toBeVisible({ timeout: 15_000 })
+  await expect(ownerPage.getByRole('row').filter({ hasText: refund!.code }).getByText('Paid', { exact: true })).toBeVisible({ timeout: 15_000 })
+  await expect(ownerPage.getByRole('button', { name: `Mark paid: ${refund!.code}` })).toHaveCount(0)
   await owner$.close()
 
   const paid = (await apiGet<{ rows: Array<{ id: string; status: string; approvedBy: string; journalCode: string | null }> }>(page, accountant, '/refunds')).rows.find(
