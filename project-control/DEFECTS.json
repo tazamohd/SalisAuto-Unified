@@ -124,6 +124,15 @@
       "title": "The platform operator (superadmin, scope platform) reads every tenant through ordinary tenant endpoints without a platform audit row, and its writes through them are audited under its HOME organization (writeAudit stamps actor.orgId), so the target tenant's before/after data becomes readable by the home organization's owner, manager and accountant in /audit-log",
       "evidence": "server/tests/isolation.test.ts 'documents the one role that does cross tenants, deliberately' (superadmin GET of another tenant's customer is 200); server/src/audit/audit.ts writeAudit (orgId: input.actor.orgId); BLK-013 pack Q audits only /platform/* (server/src/audit/platform.ts, org_id NULL)",
       "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log."
+    },
+    {
+      "id": "DEF-090",
+      "severity": "P2",
+      "status": "open",
+      "opened": "2026-09-26",
+      "title": "Workshop-Calendar renders a hardcoded bay schedule: useSlots() returns eight invented slots (JC-2026-0481..0484, named vehicles) in every build, live included, and the Occupied/Available Slots KPIs are computed from them",
+      "evidence": "app/src/screens/workshop/WorkshopCalendar.tsx useSlots(); found by BLK-013 pack U while adding the screen's empty state. check-no-fake does not flag it because the rows are a useMemo literal, not a marker.",
+      "closeWhen": "The bay grid and its KPIs are derived from a real source (appointments or job cards carrying a bay and a time) or the screen shows an honest gap state; a component test pins that no literal slot renders on a live build."
     }
   ]
 }
