@@ -25,6 +25,7 @@ import {
   boolean,
   date,
   doublePrecision,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -708,6 +709,13 @@ export const creditNotes = pgTable(
       .on(t.orgId, t.zatcaUuid)
       .where(sql`${t.zatcaUuid} is not null`),
     byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    byDebitNote: index('credit_notes_debit_note_idx').on(t.orgId, t.debitNoteId).where(sql`${t.debitNoteId} is not null`),
+    /* Composite, so a reversal can only name a debit note of its own org. */
+    debitNote: foreignKey({
+      name: 'credit_notes_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -736,6 +744,17 @@ export const creditNoteLines = pgTable(
     oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
       .on(t.creditNoteId, t.invoiceLineId)
       .where(sql`${t.deletedAt} is null`),
+    oncePerDebitLine: uniqueIndex('credit_note_lines_once_per_debit_line_idx')
+      .on(t.creditNoteId, t.debitNoteLineId)
+      .where(sql`${t.deletedAt} is null and ${t.debitNoteLineId} is not null`),
+    byDebitNoteLine: index('credit_note_lines_debit_line_idx')
+      .on(t.orgId, t.debitNoteLineId)
+      .where(sql`${t.debitNoteLineId} is not null`),
+    debitNoteLine: foreignKey({
+      name: 'credit_note_lines_debit_note_line_fk',
+      columns: [t.orgId, t.debitNoteLineId],
+      foreignColumns: [debitNoteLines.orgId, debitNoteLines.id],
+    }).onDelete('restrict'),
   }),
 )
 
@@ -756,7 +775,14 @@ export const creditNoteRefunds = pgTable(
     amountHalalas: money('amount_halalas').notNull(),
     note: text('note'),
   },
-  (t) => ({ byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId) }),
+  (t) => ({
+    byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId),
+    debitNote: foreignKey({
+      name: 'credit_note_refunds_debit_note_fk',
+      columns: [t.orgId, t.debitNoteId],
+      foreignColumns: [debitNotes.orgId, debitNotes.id],
+    }).onDelete('restrict'),
+  }),
 )
 
 /* ------------------------------------------------------ debit notes (0042) */
@@ -814,6 +840,8 @@ export const debitNotes = pgTable(
     zatcaUuidPerOrg: uniqueIndex('debit_notes_org_zatca_uuid_idx')
       .on(t.orgId, t.zatcaUuid)
       .where(sql`${t.zatcaUuid} is not null`),
+    /** The target of the composite (org_id, id) foreign keys (`drizzle/0044`). */
+    orgAndId: uniqueIndex('debit_notes_org_id_id_idx').on(t.orgId, t.id),
   }),
 )
 
@@ -832,7 +860,10 @@ export const debitNoteLines = pgTable(
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
   },
-  (t) => ({ byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId) }),
+  (t) => ({
+    byNote: index('debit_note_lines_note_idx').on(t.orgId, t.debitNoteId),
+    orgAndId: uniqueIndex('debit_note_lines_org_id_id_idx').on(t.orgId, t.id),
+  }),
 )
 
 export const debitNotePayments = pgTable(

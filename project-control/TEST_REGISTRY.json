@@ -12,14 +12,14 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 336,
-    "cases": 3571,
+    "cases": 3574,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 318,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2325,
+      "UNIT_OR_API": 2328,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -7840,9 +7840,11 @@
         "a paid note reverses into a refund owed, paid back from the debit note’s own money",
         "only an issued debit note is reversed",
         "needs invoices:e, and another org sees nothing — 404",
-        "the database refuses a credit note that names both an invoice and a debit note, or neither"
+        "the credit-note list finds a reversal by its debit note, and judges its standing as the issue route will",
+        "the database refuses a credit note that names both an invoice and a debit note, or neither",
+        "the database keeps a reversal inside its tenant and its debit note, and freezes it once issued"
       ],
-      "caseCount": 17,
+      "caseCount": 19,
       "touchesPaths": [
         "/invoices"
       ],
@@ -10320,7 +10322,8 @@
       "describes": [
         "GET /accounting/tax/return · the period is the tax point",
         "GET /accounting/tax/return · rate and input VAT",
-        "input VAT from posted supplier bills"
+        "input VAT from posted supplier bills",
+        "debit notes and their reversals"
       ],
       "cases": [
         "reports an invoice in the month it was issued, not the month it was created",
@@ -10330,9 +10333,10 @@
         "refuses a date that has the right shape but is not on the calendar",
         "echoes the contract rate the VAT was charged at, whatever the env says",
         "reports input VAT as recorded from supplier bills, with a net payable",
-        "sums the VAT of posted bills dated in the period, and nothing else"
+        "sums the VAT of posted bills dated in the period, and nothing else",
+        "a debit note adds output VAT in its own period, and its reversal takes it off in the reversal’s"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touchesPaths": [
         "/api/v1/invoices",
         "/procurement/suppliers",
@@ -10534,7 +10538,7 @@
         "clears synchronously, continuing the v1 chain",
         "posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point",
         "the cleared document is downloadable, and takes a payment",
-        "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted",
+        "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted, not on the VAT return",
         "a dropped connection is a retry too",
         "a row that is not due is not sent",
         "the retry clears it: now unpaid, shareable, posted",
@@ -10565,6 +10569,7 @@
         "/zatca/onboarding/production-csid",
         "/zatca/onboarding/compliance-checks",
         "/zatca/onboarding/compliance-csid",
+        "/accounting/tax/return",
         "/invoices/clearance/single",
         "/zatca/submissions/drain",
         "/zatca/chain/verify",

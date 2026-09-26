@@ -2131,6 +2131,24 @@
         "table": "debit_notes",
         "function": "zatca_chained_document_immutable",
         "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "credit_notes_reference_immutable",
+        "table": "credit_notes",
+        "function": "credit_note_reference_immutable",
+        "file": "server/drizzle/0044_debit_note_reversal.sql"
+      },
+      {
+        "name": "credit_note_lines_source_consistent",
+        "table": "credit_note_lines",
+        "function": "credit_note_source_consistent",
+        "file": "server/drizzle/0044_debit_note_reversal.sql"
+      },
+      {
+        "name": "credit_note_refunds_source_consistent",
+        "table": "credit_note_refunds",
+        "function": "credit_note_source_consistent",
+        "file": "server/drizzle/0044_debit_note_reversal.sql"
       }
     ],
     "contextFunctions": [

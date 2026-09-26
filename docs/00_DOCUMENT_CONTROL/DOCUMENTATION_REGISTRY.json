@@ -703,8 +703,8 @@
     {
       "path": "13_DATA_MODELING/DATA_DICTIONARY.md",
       "section": "13_DATA_MODELING",
-      "bytes": 161380,
-      "lines": 2928,
+      "bytes": 161700,
+      "lines": 2933,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -736,7 +736,7 @@
     {
       "path": "13_DATA_MODELING/RELATIONSHIP_CATALOG.md",
       "section": "13_DATA_MODELING",
-      "bytes": 37770,
+      "bytes": 37772,
       "lines": 333,
       "type": "GENERATED",
       "archived": false,
@@ -1176,8 +1176,8 @@
     {
       "path": "18_DATABASE/DATABASE_DESIGN.md",
       "section": "18_DATABASE",
-      "bytes": 15826,
-      "lines": 235,
+      "bytes": 16244,
+      "lines": 240,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1242,8 +1242,8 @@
     {
       "path": "19_SECURITY/TENANT_ISOLATION.md",
       "section": "19_SECURITY",
-      "bytes": 31775,
-      "lines": 302,
+      "bytes": 32211,
+      "lines": 305,
       "type": "GENERATED",
       "archived": false,
       "substantive": true,
@@ -1561,8 +1561,8 @@
     {
       "path": "26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md",
       "section": "26_LEGAL_COMPLIANCE",
-      "bytes": 34723,
-      "lines": 390,
+      "bytes": 35507,
+      "lines": 397,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,

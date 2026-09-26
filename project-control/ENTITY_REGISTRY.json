@@ -8849,6 +8849,14 @@
             "orgId",
             "invoiceId"
           ]
+        },
+        {
+          "name": "credit_notes_debit_note_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "debitNoteId"
+          ]
         }
       ],
       "primaryKey": [
@@ -9214,6 +9222,22 @@
           "columns": [
             "creditNoteId",
             "invoiceLineId"
+          ]
+        },
+        {
+          "name": "credit_note_lines_once_per_debit_line_idx",
+          "unique": true,
+          "columns": [
+            "creditNoteId",
+            "debitNoteLineId"
+          ]
+        },
+        {
+          "name": "credit_note_lines_debit_line_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "debitNoteLineId"
           ]
         }
       ],
@@ -10256,6 +10280,14 @@
             "orgId",
             "zatcaUuid"
           ]
+        },
+        {
+          "name": "debit_notes_org_id_id_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
+          ]
         }
       ],
       "primaryKey": [
@@ -10583,6 +10615,14 @@
           "columns": [
             "orgId",
             "debitNoteId"
+          ]
+        },
+        {
+          "name": "debit_note_lines_org_id_id_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "id"
           ]
         }
       ],

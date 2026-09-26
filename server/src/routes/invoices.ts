@@ -12,7 +12,7 @@
  *  issued invoice is never edited, it is credited, and the credit's VAT and
  *  ledger reversal are derived from the invoice's own figures.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
@@ -1568,7 +1568,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       if (query.q) {
         const like = `%${query.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
         conditions.push(
-          sql`(${creditNotes.code} ilike ${like} or ${creditNotes.invoiceCode} ilike ${like} or ${creditNotes.customerName} ilike ${like})`,
+          sql`(${creditNotes.code} ilike ${like} or ${creditNotes.invoiceCode} ilike ${like} or ${creditNotes.debitNoteCode} ilike ${like} or ${creditNotes.customerName} ilike ${like})`,
         )
       }
       const where = and(...conditions)
@@ -1592,22 +1592,39 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
         .offset((query.page - 1) * query.pageSize)
 
       /* The running totals each note's standing is judged against, per
-       * invoice: credited (issued notes) and refunded (across all its notes). */
-      const invoiceIds = [...new Set(notes.flatMap((note) => (note.invoiceId ? [note.invoiceId] : [])))]
+       * document it corrects — an invoice, or for a reversal the debit note:
+       * credited (issued notes, plus those still awaiting clearance, which
+       * reserve their total) and refunded (across all its notes). */
+      const pendingOf = (column: SQL) => sql`coalesce((select sum(p.total_halalas)
+                             from credit_notes p
+                            where ${column} and p.status = 'issued'
+                              and p.zatca_status = 'pending_clearance' and p.deleted_at is null), 0)::bigint`
       const running = new Map<string, { credited: number; refunded: number }>()
+      const invoiceIds = [...new Set(notes.flatMap((note) => (note.invoiceId ? [note.invoiceId] : [])))]
       if (invoiceIds.length) {
         const sums = (await tx.execute(sql`
-          select i.id as invoice_id,
-                 i.credited_halalas as credited,
+          select i.id as id,
+                 i.credited_halalas + ${pendingOf(sql`p.invoice_id = i.id`)} as credited,
                  coalesce((select sum(r.amount_halalas)
                              from credit_note_refunds r
                             where r.invoice_id = i.id and r.deleted_at is null), 0)::bigint as refunded
             from invoices i
            where i.id in (${sql.join(invoiceIds.map((invoiceId) => sql`${invoiceId}`), sql`, `)})
-        `)) as unknown as { invoice_id: string; credited: string | number; refunded: string | number }[]
-        for (const row of sums) {
-          running.set(row.invoice_id, { credited: Number(row.credited), refunded: Number(row.refunded) })
-        }
+        `)) as unknown as { id: string; credited: string | number; refunded: string | number }[]
+        for (const row of sums) running.set(`invoice:${row.id}`, { credited: Number(row.credited), refunded: Number(row.refunded) })
+      }
+      const debitNoteIds = [...new Set(notes.flatMap((note) => (note.debitNoteId ? [note.debitNoteId] : [])))]
+      if (debitNoteIds.length) {
+        const sums = (await tx.execute(sql`
+          select d.id as id,
+                 d.credited_halalas + ${pendingOf(sql`p.debit_note_id = d.id`)} as credited,
+                 coalesce((select sum(r.amount_halalas)
+                             from credit_note_refunds r
+                            where r.debit_note_id = d.id and r.deleted_at is null), 0)::bigint as refunded
+            from debit_notes d
+           where d.id in (${sql.join(debitNoteIds.map((debitNoteId) => sql`${debitNoteId}`), sql`, `)})
+        `)) as unknown as { id: string; credited: string | number; refunded: string | number }[]
+        for (const row of sums) running.set(`debit_note:${row.id}`, { credited: Number(row.credited), refunded: Number(row.refunded) })
       }
 
       const [summaryRow] = (await tx.execute(sql`
@@ -1633,9 +1650,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDe
       const mayRefund = granted('payments', 'c', role) && mayEdit
       return {
         rows: notes.map((note) => {
-          /* A debit-note reversal is judged on its own total (the debit
-           * note's running figures are on GET /debit-notes/:id/credit-notes). */
-          const totals = (note.invoiceId ? running.get(note.invoiceId) : undefined) ?? { credited: 0, refunded: 0 }
+          const totals = running.get(note.invoiceId ? `invoice:${note.invoiceId}` : `debit_note:${note.debitNoteId}`) ?? {
+            credited: 0,
+            refunded: 0,
+          }
           const balance = count(note.refundableHalalas) - count(note.refundedHalalas)
           /* The exact sums the two action routes put to requireApproval. */
           const issueWithinCeiling = canApprove(role, totals.credited + count(note.totalHalalas))

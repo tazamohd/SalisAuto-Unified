@@ -93,6 +93,11 @@ It is issued and refunded through the ordinary `POST /credit-notes/:id/issue` an
 
 The debit note's status does not move; `issued` is final and its settlement lives in its money columns. The rules of §8.3 apply unchanged: a standard reversal waits for clearance, reserves its quantities while pending, and never applies if rejected. Lock order is debit note → credit note.
 
+The database holds these references on its own, not just the routes:
+- the new foreign keys are composite on `(org_id, id)`, so a row can never name another org's debit note or line;
+- a trigger requires a credit-note line to credit a line of the document its note references, and a refund to pay back money of that document;
+- once a credit note is issued or signed, its reference (BG-3) and its lines' sources are frozen, as 0041 froze its signed content.
+
 ### 4.2 Mapping from the invoice aggregate
 
 | UBL | Source |
@@ -267,6 +272,8 @@ The issue route calls it at issue for every note that is a tax document the mome
 - **A rejected note never applies.** Its quantities are released, so the supply can be credited again by a new, compliant note.
 
 Lock order is invoice → credit note in every path, the queue included (`db/document-sequences.ts`).
+
+**The VAT return follows the same rule** (`GET /accounting/tax/return`). A standard invoice, credit note or debit note that is pending clearance or was rejected contributes nothing. Debit notes add output VAT at their own tax point, and credit notes subtract it at theirs, so a debit note and its full reversal net to zero.
 
 ## 9. The chain: ICV, PIH, and migrating it forward (Z2)
 

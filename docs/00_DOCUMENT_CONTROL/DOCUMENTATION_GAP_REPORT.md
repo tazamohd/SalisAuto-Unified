@@ -29,7 +29,7 @@ This report exists to be read before anything else in the set is relied on. It i
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 209 of 435 |
 | Product screens still to connect (no backend collection, or reading fixtures) | 100 of 435 |
-| Test suites catalogued | 336 containing 3571 cases |
+| Test suites catalogued | 336 containing 3574 cases |
 | Capabilities with no linked test suite | 4 |
 | Canonical registers at least 3 days behind the newest | 3 of 9 |
 | Direct contradictions between registers | 0 |
