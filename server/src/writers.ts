@@ -121,8 +121,12 @@ export const WRITERS: Readonly<Record<string, Writer>> = {
   customers: {
     create: customerCreate,
     update: customerUpdate,
-    async toColumns(input) {
+    async toColumns(input, _ctx, existing) {
       const { fleetId, ...rest } = input as Record<string, unknown>
+      /* On create an absent fleet is "no fleet". On an update, absent means
+       * "not being changed": writing `null` there detached a fleet customer
+       * from its fleet on every rename or bulk note. */
+      if (existing && !('fleetId' in input)) return rest
       return { ...rest, fleetId: fleetId ?? null }
     },
   },
