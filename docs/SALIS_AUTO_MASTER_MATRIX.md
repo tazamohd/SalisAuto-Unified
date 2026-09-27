@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-432 capabilities · 432 rendering · 0 placeholder · 223 data-backed.
+432 capabilities · 432 rendering · 0 placeholder · 258 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@
 | HealthCheckReport | `/customer-portal/health-check-report` | app | jobcards | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 11 roles | route | PRODUCTION_READY |
 | AuditLog | `/audit-log` | app | audit | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | AutomationRules | `/automation-rules` | app | aiadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 3 roles | route | DATA_BACKED |
-| Backup | `/backup` | app | settings | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
+| Backup | `/backup` | app | superadmin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 1 roles | route | DATA_BACKED |
 | BankReconciliation | `/bank-reconciliation` | app | accounting | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | BIDashboard | `/bidashboard` | app | execreports | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | BiometricSetup | `/biometric-setup` | auth | — | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
@@ -40,12 +40,12 @@
 | CustomerApp · Home | `/customer-app/home` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | CustomerApp · Insurance | `/customer-app/insurance` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | CustomerApp · Loans | `/customer-app/loans` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
-| CustomerApp · Marketplace | `/customer-app/marketplace` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| CustomerApp · Notifications | `/customer-app/notifications` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| CustomerApp · Orders | `/customer-app/orders` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| CustomerApp · Marketplace | `/customer-app/marketplace` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| CustomerApp · Notifications | `/customer-app/notifications` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
+| CustomerApp · Orders | `/customer-app/orders` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | CustomerApp · Profile | `/customer-app/profile` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | CustomerApp · ServiceTracking | `/customer-app/service-tracking` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| CustomerApp · Wallet | `/customer-app/wallet` | customer-app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| CustomerApp · Wallet | `/customer-app/wallet` | customer-app | portalcustomer | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | CustomerApproval | `/customer-approval` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | TESTED |
 | CustomerDetail | `/customer-detail` | app | customers | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | CustomerFeedback | `/customer-feedback` | app | customers | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
@@ -191,7 +191,7 @@
 | TechnicianPortal · JobDetail | `/technician-portal/job-detail` | portal | portaltech | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | TESTED |
 | Technicians | `/technicians` | app | technicians | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | TechnicianSchedule | `/technician-schedule` | app | technicians | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 9 roles | route | PRODUCTION_READY |
-| Templates | `/templates` | app | admin | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
+| Templates | `/templates` | app | admin | DONE | DONE | DONE | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | TermsConditions | `/terms-conditions` | auth | ungated | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | TwoFactorVerification | `/two-factor-verification` | auth | — | DONE | DONE | DONE | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | UI · ActivityFeed | `/ui/activity-feed` | reference | — | DONE | DONE | DONE | PARTIAL | VERIFIED | MISSING | — | route | REFERENCE_ONLY |
@@ -240,43 +240,43 @@
 | Welcome Page | `/welcome-page` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | Dashboard Main | `/dashboard-main` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | Customers List | `/customers-list` | app | customers | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
-| Customer Loyalty | `/customer-loyalty` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Customer Loyalty | `/customer-loyalty` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Customer Reviews Ratings | `/customer-reviews-ratings` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| Referral Program | `/referral-program` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Loyalty Program | `/loyalty-program` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Referral Program | `/referral-program` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
+| Loyalty Program | `/loyalty-program` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Customer LTV Analysis | `/customer-ltv-analysis` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Appointment Reminders | `/appointment-reminders` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Appointment Reminders | `/appointment-reminders` | app | appointments | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | Calendar | `/calendar` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | Workshop Calendar | `/workshop-calendar` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | AI Scheduling | `/ai-scheduling` | app | appointments | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
 | Smart Assignment | `/smart-assignment` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
-| Routing Optimizer | `/routing-optimizer` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Routing Optimizer | `/routing-optimizer` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Vehicles List | `/vehicles-list` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | Vehicle Inspections | `/vehicle-inspections` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
-| Vehicle Checklist | `/vehicle-checklist` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Vehicle Checklist | `/vehicle-checklist` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Vehicle History | `/vehicle-history` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
-| Vehicle Health Monitoring | `/vehicle-health-monitoring` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Vehicle Health Monitoring | `/vehicle-health-monitoring` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | Vehicle Tracking | `/vehicle-tracking` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Vehicle Storage | `/vehicle-storage` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| VIN Decoder | `/vin-decoder` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Vehicle Storage | `/vehicle-storage` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| VIN Decoder | `/vin-decoder` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | Fleet Tracking | `/fleet-tracking` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Tire Management | `/tire-management` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Loaner Vehicles | `/loaner-vehicles` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Towing Assistance | `/towing-assistance` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Towing Services | `/towing-services` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Tire Management | `/tire-management` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| Loaner Vehicles | `/loaner-vehicles` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| Towing Assistance | `/towing-assistance` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
+| Towing Services | `/towing-services` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Telematics Integration | `/telematics-integration` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Digital Vehicle Walkaround | `/digital-vehicle-walkaround` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Digital Vehicle Walkaround | `/digital-vehicle-walkaround` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | License Plate Recognition | `/license-plate-recognition` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Diagnostics OBD Hub | `/diagnostics-obd-hub` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Diagnostics OBD Hub | `/diagnostics-obd-hub` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Predictive Diagnostics | `/predictive-diagnostics` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Predictive Maintenance | `/predictive-maintenance` | app | vehicles | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
-| OEM Software Subscriptions | `/oem-software-subscriptions` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Service Templates | `/service-templates` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Service Bay Dashboard | `/service-bay-dashboard` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Live Service Tracking | `/live-service-tracking` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| OEM Software Subscriptions | `/oem-software-subscriptions` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
+| Service Templates | `/service-templates` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
+| Service Bay Dashboard | `/service-bay-dashboard` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
+| Live Service Tracking | `/live-service-tracking` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | DATA_BACKED |
 | Quality Control | `/quality-control` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Computer Vision QC | `/computer-vision-qc` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Video Estimates | `/video-estimates` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Computer Vision QC | `/computer-vision-qc` | app | jobcards | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 11 roles | route | EXTERNAL_DEPENDENCY |
+| Video Estimates | `/video-estimates` | app | estimates | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 10 roles | route | DATA_BACKED |
 | Video Consultations | `/video-consultations` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Stripe Payment Processing | `/stripe-payment-processing` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Refund Management | `/refund-management` | app | invoices | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 8 roles | route | DATA_BACKED |
@@ -388,12 +388,12 @@
 | Contract Management | `/contract-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Insurance Claims | `/insurance-claims` | app | insurance | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 5 roles | route | DATA_BACKED |
 | Marketing Hub | `/marketing-hub` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
-| Marketing Automation | `/marketing-automation` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Marketing Automation | `/marketing-automation` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Email Marketing Campaigns | `/email-marketing-campaigns` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | TESTED |
 | Social Media Integration | `/social-media-integration` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Social Media Monitoring | `/social-media-monitoring` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Google My Business | `/google-my-business` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Chat | `/chat` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Chat | `/chat` | app | callcenter | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Support Chat Dashboard | `/support-chat-dashboard` | app | callcenter | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 7 roles | route | DATA_BACKED |
 | Notifications | `/notifications` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | Compliance Management | `/compliance-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
@@ -404,8 +404,8 @@
 | Environmental Compliance | `/environmental-compliance` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | ISO Quality Management | `/iso-quality-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Equipment Calibration | `/equipment-calibration` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Franchise Management | `/franchise-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Globalization Layer | `/globalization-layer` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Franchise Management | `/franchise-management` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
+| Globalization Layer | `/globalization-layer` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
 | Multi Location Dashboard | `/multi-location-dashboard` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | Emerging Technologies | `/emerging-technologies` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | NextGen Technologies | `/next-gen-technologies` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
@@ -423,10 +423,10 @@
 | Digital Signage | `/digital-signage` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Security Cameras | `/security-cameras` | app | — | PARTIAL | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
 | Mobile Device Management | `/mobile-device-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Document Management | `/document-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Document Management | `/document-management` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | Document OCR | `/document-ocr` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | EXTERNAL_DEPENDENCY |
-| Data Import Export | `/data-import-export` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
-| Data Backup | `/data-backup` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Data Import Export | `/data-import-export` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
+| Data Backup | `/data-backup` | app | superadmin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 1 roles | route | DATA_BACKED |
 | User Profile | `/user-profile` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | System Settings | `/system-settings` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | User Settings | `/user-settings` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
@@ -434,7 +434,7 @@
 | Role Management | `/role-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | Tasks | `/tasks` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |
 | Task Management | `/task-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
-| Tools | `/tools` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Tools | `/tools` | app | inventory | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 9 roles | route | DATA_BACKED |
 | Dashboard Widgets | `/dashboard-widgets` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | DATA_BACKED |
 | SMS Integration | `/sms-integration` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | EXTERNAL_DEPENDENCY |
-| Sales Guide | `/sales-guide` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
+| Sales Guide | `/sales-guide` | app | crm | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 6 roles | route | DATA_BACKED |

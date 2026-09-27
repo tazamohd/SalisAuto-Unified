@@ -150,6 +150,12 @@ const schema = z.object({
    *  the rate it was computed under. Defaults to the contract's standard rate
    *  (1500 bps = 15%), the same constant `computeInvoiceTotals` charges at. */
   VAT_RATE_BPS: z.coerce.number().int().min(0).max(10_000).default(1500),
+
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /** Where uploaded documents (`server/src/storage/documents.ts`) are written.
+   *  Same rules as `MEDIA_STORAGE_DIR`: relative to the server package root,
+   *  gitignored under `var/`, a persistent volume in a real deployment. */
+  DOCUMENT_STORAGE_DIR: z.string().default('var/documents'),
 })
 
 /** `PUBLIC_LEAD_ORG_ID` is optional in the schema but always resolved by

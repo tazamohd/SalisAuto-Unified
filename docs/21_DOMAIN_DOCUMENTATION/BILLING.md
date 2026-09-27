@@ -125,6 +125,10 @@ stateDiagram-v2
   overdue --> credited
 ```
 
+### `paymentTokenStatus` (payment-token)
+
+**State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -141,6 +145,7 @@ stateDiagram-v2
 ## Known gaps in this domain
 
 - **21 of 33 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

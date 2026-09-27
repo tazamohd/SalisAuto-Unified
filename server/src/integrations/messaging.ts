@@ -10,17 +10,47 @@
  *  whatever they already were, exactly as `ObdBridge`'s mock never invents a
  *  DTC.  The unconfigured default *refuses* with a 503 naming the credentials
  *  that are missing, the same envelope `estimate-otp.ts` and `obd.ts` use.
+ *
+ *  Three callers share it: the campaign send (`routes/crm.ts`), and — as
+ *  single-recipient `kind: 'message'` dispatches — marketing-automation runs
+ *  and appointment reminders (`routes/marketing-automation.ts`,
+ *  `routes/appointment-reminders.ts`). Every one of them records what the
+ *  transport answered and nothing more: a mock acceptance is `sent_mock`, a
+ *  refusal is `refused_unconfigured`, and no status anywhere says delivered.
  */
 import type { IntegrationStatus } from './obd'
 import type { IntegrationConfig } from './config'
 
 export type MessagingChannel = 'sms' | 'whatsapp'
 
-export interface MessagingDispatch {
+/** A campaign send: one request asking the provider to send a whole campaign.
+ *  `kind` is optional so the original campaign call shape is unchanged. */
+export interface CampaignDispatch {
+  kind?: 'campaign'
   campaignId: string
   campaignName: string
   channel: MessagingChannel
 }
+
+// ── BLK-013 wave 2 · pack AG ──
+/** One message to one recipient — an automation-rule run or an appointment
+ *  reminder. Added beside the campaign shape rather than in place of it, so
+ *  the campaign path and its tests are untouched.
+ *
+ *  `reference` names the record the message is for (`appointment_reminder`,
+ *  `automation_run`) so a live adapter can correlate a provider callback with
+ *  it. A result is still only an acceptance: nothing in this deployment
+ *  observes a delivery, and no caller may record one. */
+export interface DirectMessageDispatch {
+  kind: 'message'
+  channel: MessagingChannel
+  /** The recipient's phone number, as stored on the customer. */
+  to: string
+  body: string
+  reference: { entity: string; id: string }
+}
+
+export type MessagingDispatch = CampaignDispatch | DirectMessageDispatch
 
 export interface MessagingResult {
   dispatchedAt: string
@@ -46,7 +76,7 @@ export class MessagingUnavailable extends Error {
     this.requires = requires
     this.detail =
       `Set ${requires.join(', ')} and deploy a provider adapter, then set MESSAGING_TRANSPORT. ` +
-      'Until then no campaign can be dispatched and this endpoint will keep refusing.'
+      'Until then nothing can be dispatched — no campaign, automation run or reminder — and this endpoint will keep refusing.'
   }
 }
 
@@ -88,7 +118,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
     state:
       transport.name === 'mock'
         ? 'mock transport: dispatch accepted deterministically, no provider is called'
-        : 'unconfigured: campaign dispatch refuses with 503 until a provider is deployed',
+        : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
     dependency: 'SMS/WhatsApp provider (e.g. Unifonic, WhatsApp Business)',
   }
 }
