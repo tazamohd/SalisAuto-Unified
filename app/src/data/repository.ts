@@ -2141,6 +2141,154 @@ export interface EstimateOtpApi {
   ): Promise<{ verified: boolean; challengeId?: string; reason?: string; attemptsLeft?: number }>
 }
 
+/* ----------------------------------------- customer-approval (Sprint 03) */
+
+/** The shape `POST /estimates/:id/issue-approval-link` returns. The plaintext
+ *  `token` is shown here **once** and is the only place it ever appears on the
+ *  client — the URL is the customer's, the database only holds its SHA-256. */
+export interface ApprovalLinkIssued {
+  id: string
+  token: string
+  url: string
+  expiresAt: string
+  estimateVersion: number
+}
+
+/** The shape `GET /public/estimates/:token` returns. Enough for the
+ *  customer-approval page to render the estimate context, line items, the
+ *  totals the server computed, and the version bound to this link. */
+export interface PublicEstimate {
+  estimate: {
+    id: string
+    code: string
+    version: number
+    status: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+    subtotalHalalas: number
+    taxHalalas: number
+    discountHalalas: number
+    totalHalalas: number
+    notes: string | null
+    validUntil: string | null
+  }
+  customer: { name: string; phone: string | null }
+  vehicle: { label: string; plate: string | null }
+  advisor: { name: string }
+  lines: Array<{
+    id: string
+    description: string
+    descriptionAr?: string | null
+    kind: 'part' | 'labour'
+    qty: number
+    unitPriceHalalas: number
+    lineTotalHalalas: number
+    urgency?: string
+    note?: string | null
+    noteAr?: string | null
+    sort: number
+  }>
+  hoursLeft: number
+  expiresAt: string
+}
+
+export interface PublicOtpRequested {
+  challengeId: string
+  expiresAt: string
+  destination: string
+}
+
+export interface PublicOtpVerified {
+  verified: true
+  challengeId: string
+}
+
+export interface PublicSignResult {
+  action: 'approve' | 'reject' | 'request_changes'
+  estimateStatus: 'draft' | 'sent' | 'approved' | 'rejected' | 'expired'
+  evidenceId: string
+}
+
+/** The body of `POST /public/estimates/:token/sign`. The customer picks the
+ *  signature surface (`drawn` or `typed`), supplies the artifact, and chooses
+ *  which line set they accept on `approve`. `challengeId` is the OTP challenge
+ *  the verify step returned — `/sign` rejects without it. */
+export interface PublicSignInput {
+  action: 'approve' | 'reject' | 'request_changes'
+  signatureShape: 'drawn' | 'typed'
+  signatureSvgPath?: string
+  fullName?: string
+  consent?: boolean
+  acceptedLineIds?: string[]
+  reason?: string
+  challengeId: string
+}
+
+/** The staff-side approval-link API. Live only — issuing or revoking a link
+ *  is a server transition under the same audit discipline the staff approve
+ *  action is. The mock cannot fake one without inventing a token hash. */
+export interface ApprovalLinksApi {
+  issue(estimateId: string): Promise<ApprovalLinkIssued>
+  revoke(estimateId: string, reason: string): Promise<{ id: string | null; revoked: boolean }>
+}
+
+export function createApprovalLinksApi(baseUrl: string): ApprovalLinksApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const est = (id: string) => `${root}/estimates/${encodeURIComponent(id)}`
+  return {
+    async issue(estimateId) {
+      return request<ApprovalLinkIssued>(`${est(estimateId)}/issue-approval-link`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async revoke(estimateId, reason) {
+      return request<{ id: string | null; revoked: boolean }>(`${est(estimateId)}/revoke-approval-link`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      })
+    },
+  }
+}
+
+/** The public, unauthenticated customer-approval API. Every method takes the
+ *  plaintext token in the URL — there is no JWT, no session, no cookie. The
+ *  token is the entire authentication surface; the server validates its hash
+ *  on every call. SMS is an external dependency: `requestOtp` refuses with a
+ *  503 (`external_dependency_unavailable`) until a provider is configured. */
+export interface PublicEstimateApi {
+  load(token: string): Promise<PublicEstimate>
+  requestOtp(token: string): Promise<PublicOtpRequested>
+  verifyOtp(token: string, code: string): Promise<PublicOtpVerified | { verified: false; reason: string; attemptsLeft?: number }>
+  sign(token: string, body: PublicSignInput): Promise<PublicSignResult>
+}
+
+export function createPublicEstimateApi(baseUrl: string): PublicEstimateApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const est = (token: string) => `${root}/public/estimates/${encodeURIComponent(token)}`
+  return {
+    async load(token) {
+      return request<PublicEstimate>(est(token))
+    },
+    async requestOtp(token) {
+      return request<PublicOtpRequested>(`${est(token)}/request-otp`, {
+        method: 'POST',
+        body: '{}',
+      })
+    },
+    async verifyOtp(token, code) {
+      return request(`${est(token)}/verify-otp`, {
+        method: 'POST',
+        body: JSON.stringify({ code }),
+      })
+    },
+    async sign(token, body) {
+      return request<PublicSignResult>(`${est(token)}/sign`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+    },
+  }
+}
+
 export function createEstimateOtpApi(baseUrl: string): EstimateOtpApi {
   const root = baseUrl.replace(/\/$/, '')
   const estimate = (id: string) => `${root}/estimates/${encodeURIComponent(id)}`
@@ -2772,6 +2920,21 @@ export const securityApi: SecurityApi | null = API_URL ? createSecurityApi(API_U
 /** The customer-approval OTP e-signature (F-029), live only. SMS is an external
  *  dependency; the request refuses with a 503 until a provider is configured. */
 export const estimateOtp: EstimateOtpApi | null = API_URL ? createEstimateOtpApi(API_URL) : null
+
+/** The staff-side approval-link API. Live only — issuing a link mints a
+ *  server-side bearer and revoking one invalidates it, and a fixture that
+ *  returned a token nothing would honour is the fake completion this seam
+ *  refuses. */
+export const approvalLinks: ApprovalLinksApi | null = API_URL
+  ? createApprovalLinksApi(API_URL)
+  : null
+
+/** The public, unauthenticated customer-approval API. Live only, for the same
+ *  reason: the token *is* the authentication, and only the server can answer
+ *  whether one is valid, expired, used or bound to a stale revision. */
+export const publicEstimateApi: PublicEstimateApi | null = API_URL
+  ? createPublicEstimateApi(API_URL)
+  : null
 
 /** The insurance-claim lifecycle actions (vertical A), live only. Null on the
  *  fixtures: a claim approval is a server transition under the ceiling and SOD
