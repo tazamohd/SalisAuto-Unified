@@ -1,357 +1,294 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { z } from 'zod'
-import { StatRow } from '@/components/shell/FeatureScreen'
+import { useMemo, useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { Field, Form, FormErrorSummary, useUnsavedChangesGuard, useZodForm } from '@/components/ui/Form'
 import { Icon } from '@/components/ui/Icon'
+import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
-import { ErrorState } from '@/components/ui/States'
-import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { workshopOps } from '@/data/repository'
-import { RepositoryError, useCollection, useCreate, useUpdate } from '@/data/useCollection'
-import {
-  SERVICE_BAY_TRANSITIONS,
-  type BayBoardBay,
-  type ServiceBayRow,
-  type ServiceBayStatus,
-} from '@/data/workshop-ops-types'
+import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useCollection, useCreate, useUpdate, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { LiveOnlyNotice, SourceNote } from '@/screens/portals/purchase/insights'
-import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
-import { Code, MoveButtons, OPS_KEY, OpsPage, Pill, StagePill, localDate, useRefreshOps, type Tone } from './shared'
+import { railLabelFor } from '@/screens/workshop/stages'
+import { AbsentNote, JobSelect, KpiGrid, Labeled, OpsPage, ServerTotalsNote, useOpsAction } from './OpsKit'
+import { liveOnly, opsApi, type BayBoardEntry, type BayOccupancy } from './ops-api'
+import { useBayBoard } from './useWorkshopOps'
 
-/** Service Bay Dashboard (BLK-013 wave 2, pack AC, feature-map 043). Was the
- *  kit's all-zero tiles.
+/** Service Bay Dashboard (BLK-013 wave 2 · pack AC). Was a zero-stat kit.
  *
- *  Every bay on the board comes from a record: the workshop's own bay register
- *  (`serviceBays`, `/workshop/bays`) and the bays today's bookings name
- *  (`appointments.bay`). A bay only bookings name is shown and marked
- *  "not registered" rather than dropped. A bay is **occupied** while a job
- *  card opened from a booking in it is on the floor (check-in to QC),
- *  **blocked** while the register says it is out of service, and **free**
- *  otherwise — all derived by `GET /workshop/bays/board`. Cars that walked in
- *  without a booking have no bay recorded, and the screen counts them rather
- *  than guessing where they are. */
+ *  Bays are real now (`service_bays`), and which car is in which bay is read
+ *  from the job cards themselves — `job_cards.bay_id` on a job still on the
+ *  floor — through `GET /workshop/bays/board`. Occupancy is never recorded on
+ *  the bay, so the board cannot call a bay free while a car is in it, and the
+ *  database refuses a second live job into the same bay.
+ *
+ *  What is honestly absent: how long a car has been in a bay (nothing records
+ *  the moment it entered), and — for a technician, who sees only their own job
+ *  cards — whether a bay with no visible job is really free. Such a bay is
+ *  shown as "Not visible to you", never as free. */
+type Bay = RowOf<'serviceBays'>
 
-const STATE: Record<BayBoardBay['state'], { label: string; tone: Tone }> = {
-  occupied: { label: 'Occupied', tone: 'blue' },
-  free: { label: 'Free', tone: 'neutral' },
-  blocked: { label: 'Out of Service', tone: 'orange' },
+const KINDS = ['general', 'lift', 'alignment', 'diagnostic', 'wash'] as const
+const KIND_LABEL: Record<string, string> = {
+  general: 'General',
+  lift: 'Lift',
+  alignment: 'Alignment',
+  diagnostic: 'Diagnostic',
+  wash: 'Wash',
 }
-const MOVE_LABEL: Partial<Record<ServiceBayStatus, string>> = {
-  out_of_service: 'Take Out of Service',
-  active: 'Return to Service',
-  retired: 'Retire',
+const OCCUPANCY_LABEL: Record<BayOccupancy, string> = {
+  free: 'Free',
+  occupied: 'Occupied',
+  blocked: 'Out of service',
+  unknown: 'Not visible to you',
 }
-const STATUS_LABEL: Record<ServiceBayStatus, string> = {
-  active: 'In Service',
-  out_of_service: 'Out of Service',
-  retired: 'Retired',
+
+function occupancyStyle(occupancy: BayOccupancy) {
+  if (occupancy === 'blocked') return { background: 'var(--tint-orange)', color: 'var(--salis-orange)' }
+  if (occupancy === 'occupied') return { background: 'var(--salis-blue)', color: 'white' }
+  return { background: 'var(--tint-blue)', color: 'var(--salis-blue)' }
+}
+
+function BayCard({
+  bay,
+  mayEdit,
+  onBlock,
+  onFree,
+}: {
+  bay: BayBoardEntry
+  mayEdit: boolean
+  onBlock: (bay: BayBoardEntry) => void
+  onFree: (bay: BayBoardEntry) => void
+}) {
+  const { t, rtl } = usePreferences()
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="m-0 truncate text-sm font-semibold text-heading">{rtl && bay.nameAr ? bay.nameAr : bay.name}</p>
+          <p className="m-0 font-mono text-xs text-muted" dir="ltr">{bay.code}</p>
+        </div>
+        <Badge {...occupancyStyle(bay.occupancy)}>{t(OCCUPANCY_LABEL[bay.occupancy])}</Badge>
+      </div>
+      {bay.job ? (
+        <div className="flex flex-col gap-1 text-[12.5px]">
+          <p className="m-0 font-medium text-heading">{bay.job.vehicle}</p>
+          <p className="m-0 text-muted">
+            <span dir="ltr" className="font-mono">{bay.job.code}</span> · {t(railLabelFor(bay.job.stage ?? undefined))}
+          </p>
+          <p className="m-0 text-muted">
+            {t('Technician')}: {bay.technician?.name ?? t('Unassigned')}
+          </p>
+        </div>
+      ) : bay.occupancy === 'blocked' ? (
+        <p className="m-0 text-[12.5px] text-muted">{bay.blockedReason ?? t('No reason recorded')}</p>
+      ) : null}
+      {mayEdit ? (
+        <div className="flex flex-wrap gap-2">
+          {bay.job ? (
+            <Button size="sm" variant="subtle" onClick={() => onFree(bay)}>
+              <Icon name="LogOut" size={13} />
+              {t('Take Car Out')}
+            </Button>
+          ) : null}
+          <Button size="sm" variant="ghost" onClick={() => onBlock(bay)}>
+            <Icon name={bay.status === 'blocked' ? 'CheckCircle' : 'Construction'} size={13} />
+            {bay.status === 'blocked' ? t('Return to Service') : t('Take Out of Service')}
+          </Button>
+        </div>
+      ) : null}
+    </Card>
+  )
 }
 
 export function ServiceBayDashboard() {
   const { t } = usePreferences()
   const { can } = useSession()
-  const date = localDate()
-  const [creating, setCreating] = useState(false)
-  const [editing, setEditing] = useState<ServiceBayRow | null>(null)
-  const board = useQuery({
-    queryKey: [OPS_KEY, 'bay-board', date],
-    queryFn: () => workshopOps!.bayBoard(date),
-    enabled: workshopOps !== null,
-  })
-  const register = useCollection('serviceBays')
-  const mayCreate = can('appointments', 'c')
-  const mayEdit = can('appointments', 'e')
+  const board = useBayBoard()
+  const bays = useCollection('serviceBays')
+  const create = useCreate('serviceBays')
+  const update = useUpdate('serviceBays')
+  const action = useOpsAction(['jobs'])
+  const mayCreate = can('jobcards', 'c')
+  const mayEdit = can('jobcards', 'e')
 
-  const action = mayCreate ? (
-    <Button size="md" onClick={() => setCreating(true)}>
-      <Icon name="Plus" size={16} />
-      {t('Register Bay')}
-    </Button>
-  ) : null
+  const [adding, setAdding] = useState(false)
+  const [draft, setDraft] = useState({ name: '', code: '', kind: 'general' })
+  const [assigning, setAssigning] = useState(false)
+  const [pick, setPick] = useState({ jobId: '', bayId: '' })
 
-  const boardColumns: Column<BayBoardBay>[] = [
-    {
-      header: 'Bay',
-      cell: (b) => (
-        <span className="flex flex-col gap-0.5">
-          <Code>{b.code}</Code>
-          {b.name ? <span className="text-[12px] text-muted">{b.name}</span> : null}
-          {!b.registered ? <span className="text-[11.5px] text-salis-orange">{t('Not registered')}</span> : null}
-        </span>
-      ),
-    },
-    {
-      header: 'Vehicle',
-      cell: (b) => (b.jobs.length ? b.jobs.map((j) => j.vehicle).join(', ') : <span className="text-muted">—</span>),
-    },
-    {
-      header: 'Job Card',
-      cell: (b) =>
-        b.jobs.length ? (
-          <span className="flex flex-wrap gap-1.5">
-            {b.jobs.map((j) => (
-              <span key={j.id} className="flex items-center gap-1.5">
-                <Code>{j.code}</Code>
-                <StagePill stage={j.stage} />
-              </span>
-            ))}
-          </span>
-        ) : (
-          <span className="text-muted">—</span>
-        ),
-    },
-    {
-      header: 'Technician',
-      cell: (b) => b.jobs.map((j) => j.technician).filter(Boolean).join(', ') || <span className="text-muted">—</span>,
-    },
-    {
-      header: 'Booked Today',
-      cell: (b) =>
-        b.bookingsOnDate ? (
-          <span>
-            <span dir="ltr">{b.bookingsOnDate}</span>
-            {b.firstBookingLabel ? (
-              <span className="text-muted">
-                {' · '}
-                {t('first at')} <span dir="ltr">{b.firstBookingLabel}</span>
-              </span>
-            ) : null}
-          </span>
-        ) : (
-          <span className="text-muted">{t('None')}</span>
-        ),
-    },
-    { header: 'Status', cell: (b) => <Pill tone={STATE[b.state].tone}>{t(STATE[b.state].label)}</Pill> },
-  ]
+  /* The board when the server can derive occupancy; otherwise the bays' own
+   * records, with occupancy stated as unknown rather than guessed. */
+  const entries: BayBoardEntry[] = useMemo(() => {
+    if (board.data) return board.data.bays
+    return ((bays.data ?? []) as readonly Bay[]).map((bay) => ({
+      id: bay._id ?? bay.code,
+      code: bay.code,
+      name: bay.name,
+      nameAr: bay.nameAr,
+      kind: bay.kind,
+      status: bay.status,
+      occupancy: bay.status === 'blocked' ? 'blocked' : 'unknown',
+      blockedReason: bay.blockedReason,
+      blockedSince: bay.blockedSince,
+      job: null,
+      technician: null,
+    }))
+  }, [board.data, bays.data])
 
-  const registerColumns: Column<ServiceBayRow>[] = [
-    { header: 'Bay', cell: (r) => r.code, code: true },
-    { header: 'Name', cell: (r) => r.name ?? <span className="text-muted">—</span> },
-    { header: 'Status', cell: (r) => <Pill tone={r.status === 'active' ? 'blue' : r.status === 'out_of_service' ? 'orange' : 'neutral'}>{t(STATUS_LABEL[r.status])}</Pill> },
-    { header: 'Notes', cell: (r) => r.notes ?? <span className="text-muted">—</span> },
-    ...(mayEdit
-      ? [
-          {
-            header: 'Actions',
-            cell: (r: ServiceBayRow) => (
-              <div className="flex flex-wrap items-center gap-2">
-                <MoveButtons
-                  collection="serviceBays"
-                  row={r}
-                  status={r.status}
-                  table={SERVICE_BAY_TRANSITIONS}
-                  labels={MOVE_LABEL}
-                  rowLabel={r.code}
-                />
-                {r.status !== 'retired' ? (
-                  <Button size="sm" variant="subtle" onClick={() => setEditing(r)} aria-label={`${t('Edit')}: ${r.code}`}>
-                    <Icon name="Pencil" size={13} />
-                    {t('Edit')}
-                  </Button>
-                ) : null}
-              </div>
-            ),
-          },
-        ]
-      : []),
-  ]
+  const freeBays = entries.filter((bay) => bay.occupancy === 'free')
 
-  const modals = (
+  const addBay = async () => {
+    await action.run(
+      () => create.mutateAsync({ input: { name: draft.name.trim(), code: draft.code.trim() || undefined, kind: draft.kind as Bay['kind'] } }),
+      'Bay added',
+    )
+    setAdding(false)
+    setDraft({ name: '', code: '', kind: 'general' })
+  }
+
+  const toggleBlock = (bay: BayBoardEntry) =>
+    void action.run(
+      () =>
+        update.mutateAsync({
+          id: bay.id,
+          patch: bay.status === 'blocked' ? { status: 'active' } : { status: 'blocked' },
+        }),
+      bay.status === 'blocked' ? 'Bay back in service' : 'Bay taken out of service',
+    )
+
+  const free = (bay: BayBoardEntry) =>
+    void action.run(async () => {
+      if (!opsApi || !bay.job) throw liveOnly()
+      return opsApi.assignBay(bay.job.id, null)
+    }, 'Car taken out of the bay')
+
+  const assign = async () => {
+    await action.run(async () => {
+      if (!opsApi) throw liveOnly()
+      return opsApi.assignBay(pick.jobId, pick.bayId)
+    }, 'Car moved into the bay')
+    setAssigning(false)
+    setPick({ jobId: '', bayId: '' })
+  }
+
+  const totals = board.data?.totals
+  const kpis = totals
+    ? [
+        { label: t('Bays'), value: String(totals.bays), icon: 'LayoutGrid' },
+        { label: t('Free'), value: String(totals.free), icon: 'CheckCircle' },
+        { label: t('Occupied'), value: String(totals.occupied), icon: 'Car' },
+        { label: t('Out of Service'), value: String(totals.blocked), icon: 'Construction', attention: totals.blocked > 0 },
+      ]
+    : []
+
+  const loading = board.isLoading || bays.isLoading
+  const failed = board.isError ? board.error : bays.isError ? bays.error : null
+
+  const actions = (
     <>
-      {creating ? <BayFormModal open onClose={() => setCreating(false)} /> : null}
-      {editing ? <BayFormModal open onClose={() => setEditing(null)} existingRecord={editing} /> : null}
+      {mayEdit ? (
+        <Button size="sm" variant="outline" onClick={() => setAssigning(true)} disabled={!opsApi}>
+          <Icon name="ArrowRightLeft" size={14} />
+          {t('Move Car Into Bay')}
+        </Button>
+      ) : null}
+      {mayCreate ? (
+        <Button size="sm" onClick={() => setAdding(true)}>
+          <Icon name="Plus" size={14} />
+          {t('Add Bay')}
+        </Button>
+      ) : null}
     </>
   )
 
-  const data = board.data
   return (
-    <OpsPage icon="LayoutGrid" title="Service Bay Dashboard" subtitle="Live status of every workshop bay" action={action}>
-      {modals}
-      {workshopOps === null ? (
-        <LiveOnlyNotice endpoint="workshop/bays/board" />
-      ) : board.isError ? (
+    <OpsPage icon="LayoutGrid" title={t('Service Bay Dashboard')} subtitle={t('Which car is in which bay, read from the live job cards')} action={actions}>
+      {opsApi === null ? <ServerTotalsNote endpoint="workshop/bays/board" /> : null}
+      <KpiGrid kpis={kpis} />
+      {board.data && !board.data.occupancyComplete ? (
+        <AbsentNote>
+          {t('You see only the job cards assigned to you, so a bay with no job of yours is shown as not visible rather than free.')}
+        </AbsentNote>
+      ) : null}
+      <AbsentNote>{t('Time in bay is not measured: nothing records the moment a car entered a bay.')}</AbsentNote>
+
+      {failed ? (
         <Card className="p-6">
-          <ErrorState description={board.error?.message} onRetry={() => void board.refetch()} />
+          <ErrorState description={failed.message} onRetry={() => void (board.refetch(), bays.refetch())} />
+        </Card>
+      ) : loading ? (
+        <Loading />
+      ) : entries.length === 0 ? (
+        <Card className="p-4">
+          <EmptyState icon="LayoutGrid" title={t('No service bays yet')} description={t('Add the bays of this workshop to see which car is in each.')} />
         </Card>
       ) : (
-        <>
-          {data ? (
-            <StatRow
-              stats={[
-                { label: 'Bays', value: data.totals.bays, caption: `${data.totals.registered} ${t('registered')}`, highlight: true },
-                { label: 'Occupied', value: data.totals.occupied, caption: 'A job card on the floor', tone: 'info' },
-                { label: 'Free', value: data.totals.free, caption: 'Available' },
-                { label: 'Blocked', value: data.totals.blocked, caption: 'Out of service', tone: 'warning' },
-              ]}
-            />
-          ) : null}
-          <SourceNote>
-            {t('Occupied means a job card opened from a booking in that bay is between check-in and quality check. Bays come from the bay register and from today’s bookings; a bay only a booking names is marked not registered.')}
-            {data && data.walkInsWithoutBay > 0 ? (
-              <>
-                {' '}
-                <span dir="ltr">{data.walkInsWithoutBay}</span> {t('walk-in jobs on the floor have no bay recorded, because they were not booked.')}
-              </>
-            ) : null}
-          </SourceNote>
-          <DataTable
-            caption="Bay status"
-            columns={boardColumns}
-            rows={data?.bays ?? []}
-            loading={board.isLoading}
-            rowKey={(b) => b.code}
-            mobileCard={(b) => (
-              <>
-                <MobileCardHeader title={b.code} trailing={<Pill tone={STATE[b.state].tone}>{t(STATE[b.state].label)}</Pill>} />
-                <MobileCardRow label={t('Job Card')} value={b.jobs.map((j) => j.code).join(', ') || '—'} />
-                <MobileCardRow label={t('Vehicle')} value={b.jobs.map((j) => j.vehicle).join(', ') || '—'} />
-                <MobileCardRow label={t('Booked Today')} value={String(b.bookingsOnDate)} />
-              </>
-            )}
-            empty={
-              <EmptyState
-                icon="LayoutGrid"
-                title={t('No bays configured')}
-                description={t('Register each bay by the label bookings use, such as Bay 1.')}
-              />
-            }
-          />
-        </>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {entries.map((bay) => (
+            <BayCard key={bay.id} bay={bay} mayEdit={mayEdit} onBlock={toggleBlock} onFree={free} />
+          ))}
+        </div>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="m-0 text-[15px] font-bold text-heading">{t('Bay Register')}</h2>
-        {register.isError ? (
-          <ErrorState description={register.error?.message} onRetry={() => void register.refetch()} />
-        ) : (
-          <DataTable
-            caption="Bay register"
-            columns={registerColumns}
-            rows={register.data ?? []}
-            loading={register.isLoading}
-            rowKey={(r, i) => rowId(r) ?? `${r.code}-${i}`}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={r.code} trailing={<Pill tone={r.status === 'active' ? 'blue' : 'orange'}>{t(STATUS_LABEL[r.status])}</Pill>} />
-                <MobileCardRow label={t('Name')} value={r.name ?? '—'} />
-              </>
-            )}
-            empty={<EmptyState icon="LayoutGrid" title={t('No bays registered yet')} />}
-          />
-        )}
-      </section>
-    </OpsPage>
-  )
-}
-
-const bayForm = z
-  .object({ code: z.string(), name: z.string(), notes: z.string() })
-  .transform((v) => ({ code: v.code.trim(), name: v.name.trim(), notes: v.notes.trim() }))
-  .pipe(
-    z.object({
-      code: z.string().min(1, 'Enter the bay label bookings use').max(32),
-      name: z.string().max(120),
-      notes: z.string().max(2000),
-    }),
-  )
-
-function BayFormModal({
-  open,
-  onClose,
-  existingRecord,
-}: {
-  open: boolean
-  onClose: () => void
-  existingRecord?: ServiceBayRow
-}) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const refresh = useRefreshOps()
-  const create = useCreate('serviceBays')
-  const update = useUpdate('serviceBays')
-  const editing = Boolean(existingRecord)
-
-  const form = useZodForm({
-    schema: bayForm,
-    initial: {
-      code: existingRecord?.code ?? '',
-      name: existingRecord?.name ?? '',
-      notes: existingRecord?.notes ?? '',
-    },
-    async onSubmit(values) {
-      try {
-        if (existingRecord) {
-          const id = rowId(existingRecord)
-          if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
-          await update.mutateAsync({ id, patch: asPatch<ServiceBayRow>({ name: values.name, notes: values.notes }) })
-        } else {
-          const body: Record<string, unknown> = { code: values.code }
-          if (values.name) body.name = values.name
-          if (values.notes) body.notes = values.notes
-          await create.mutateAsync({ input: asPatch<ServiceBayRow>({ ...body, status: 'active' }) })
+      <Modal
+        open={adding}
+        onClose={() => setAdding(false)}
+        title="Add Bay"
+        icon="LayoutGrid"
+        footer={
+          <Button onClick={() => void addBay()} disabled={action.busy || draft.name.trim() === ''}>
+            {t('Save')}
+          </Button>
         }
-      } catch (cause) {
-        const attributed = serverFieldError(cause)
-        if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
-      }
-      await refresh()
-      toast.show({ title: t(editing ? 'Bay updated' : 'Bay registered'), description: values.code })
-      onClose()
-    },
-  })
+      >
+        <div className="flex flex-col gap-3">
+          <Labeled label={t('Name')}>
+            <Input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} aria-label={t('Name')} />
+          </Labeled>
+          <Labeled label={t('Code')}>
+            <Input value={draft.code} onChange={(e) => setDraft({ ...draft, code: e.target.value })} aria-label={t('Code')} dir="ltr" />
+          </Labeled>
+          <Labeled label={t('Kind')}>
+            <Select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value })} aria-label={t('Kind')}>
+              {KINDS.map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(KIND_LABEL[kind] ?? kind)}
+                </option>
+              ))}
+            </Select>
+          </Labeled>
+        </div>
+      </Modal>
 
-  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
-  const close = async () => {
-    if (form.pending) return
-    if (!(await confirmDiscard())) return
-    onClose()
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={() => void close()}
-      variant="crud"
-      icon={editing ? 'Pencil' : 'LayoutGrid'}
-      title={t(editing ? 'Edit Bay' : 'Register Bay')}
-      dismissible={!form.pending}
-      footer={
-        <>
-          <div className="flex-1" />
-          <Button variant="subtle" size="lg" onClick={() => void close()} disabled={form.pending}>
-            {t('Cancel')}
+      <Modal
+        open={assigning}
+        onClose={() => setAssigning(false)}
+        title="Move Car Into Bay"
+        icon="ArrowRightLeft"
+        footer={
+          <Button onClick={() => void assign()} disabled={action.busy || !pick.jobId || !pick.bayId}>
+            {t('Move')}
           </Button>
-          <Button size="lg" onClick={() => form.submit()} disabled={form.pending}>
-            {form.pending ? t('Saving...') : t(editing ? 'Save Changes' : 'Register Bay')}
-          </Button>
-        </>
-      }
-    >
-      <NoWritesNotice />
-      <Form form={form}>
-        <FormErrorSummary />
-        <Field
-          name="code"
-          label="Bay Label"
-          required
-          readOnly={editing}
-          placeholder={t('Bay 1')}
-          hint={t('Exactly as bookings name it. Fixed once registered, because bookings point at it.')}
-        />
-        <Field name="name" label="Name" hint={t('What the bay is, such as Lift 2 or Alignment.')} />
-        <Field name="notes" label="Notes" kind="textarea" />
-        <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={form.pending}>
-          {t(editing ? 'Save Changes' : 'Register Bay')}
-        </button>
-      </Form>
-    </Modal>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <Labeled label={t('Job Card')}>
+            <JobSelect value={pick.jobId} onChange={(jobId) => setPick({ ...pick, jobId })} onFloorOnly />
+          </Labeled>
+          <Labeled label={t('Bay')}>
+            <Select value={pick.bayId} onChange={(e) => setPick({ ...pick, bayId: e.target.value })} aria-label={t('Bay')}>
+              <option value="">{t('Choose a free bay')}</option>
+              {freeBays.map((bay) => (
+                <option key={bay.id} value={bay.id}>
+                  {`${bay.code} · ${bay.name}`}
+                </option>
+              ))}
+            </Select>
+          </Labeled>
+        </div>
+      </Modal>
+    </OpsPage>
   )
 }

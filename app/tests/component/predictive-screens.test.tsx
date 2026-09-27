@@ -42,24 +42,6 @@ describe('fixture build: every screen names its endpoint instead of inventing fi
   })
 })
 
-describe('Routing Optimizer', () => {
-  it('stays an honest gap and says why: no location is recorded and no maps service is connected', async () => {
-    const { RoutingOptimizer } = await import('@/screens/ai/RoutingOptimizer')
-    renderWithProviders(<RoutingOptimizer />, { role: 'owner' })
-    expect(screen.getByText(/no geocoding or maps service is connected/)).toBeInTheDocument()
-    expect(screen.getByText('routes')).toBeInTheDocument()
-    expect(screen.queryByText(/Distance Saved/)).toBeNull()
-  })
-})
-
-const forecastSettings = (configured: boolean) => ({
-  method: setting('forecast.method', 'D-200', configured ? 'moving_average' : null),
-  window: setting('forecast.windowWeeks', 'D-201', configured ? 3 : null),
-  alpha: setting('forecast.smoothingAlphaPct', 'D-202'),
-  horizon: setting('forecast.horizonDays', 'D-203', configured ? 30 : null),
-  leadTime: setting('procurement.reorderLeadTimeDays', 'D-030', configured ? 14 : null),
-})
-
 const page = (total: number) => ({ page: 1, pageSize: 50, total, totalPages: 1 })
 
 const pricingReport = (overrides: Record<string, unknown> = {}) => ({

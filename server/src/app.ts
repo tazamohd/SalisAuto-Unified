@@ -19,8 +19,6 @@ import { registerAuditLogRoutes } from './routes/audit-log'
 import { registerBankRoutes } from './routes/bank'
 import { registerCollectionRoutes } from './routes/collections'
 import { registerCrmRoutes } from './routes/crm'
-import { registerCrmChannelRoutes } from './routes/crm-channels'
-import { registerPortalChannelRoutes } from './routes/portal-channels'
 import { registerEstimateRoutes } from './routes/estimates'
 import { registerExpenseRoutes } from './routes/expenses'
 import { registerEstimateOtpRoutes } from './routes/estimate-otp'
@@ -38,11 +36,8 @@ import { registerSubscriptionRoutes } from './routes/subscription'
 import { registerPortalRoutes } from './routes/portal'
 import { registerOrgDecisionsRoutes } from './routes/org-decisions'
 import { registerOrgAdminRoutes } from './routes/org-admin'
-import { registerDocumentRoutes } from './routes/documents'
-import { registerDataImportRoutes } from './routes/data-import'
 import { registerSupportReportRoutes } from './routes/support-reports'
 import { registerComplianceReportRoutes } from './routes/compliance-reports'
-import { registerMobilityReportRoutes } from './routes/mobility-reports'
 import { registerFleetRoutes } from './routes/fleets'
 import { registerHealthRoutes } from './routes/health'
 import { registerHistoryRoutes } from './routes/history'
@@ -67,7 +62,13 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
-import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+// ── BLK-013 wave 2 · pack AD ──
+import { registerVinRoutes } from './routes/vin'
+import { registerTowingRoutes } from './routes/towing'
+import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+import { registerEstimateVideoRoutes } from './routes/estimate-videos'
+import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
+import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
 /* ── BLK-013 pack P: settings ── */
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
@@ -96,8 +97,28 @@ import { loadIntegrationConfig } from './integrations/config'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { createLocalMediaStore } from './storage/media'
+// ── BLK-013 wave 2 · pack AC ──
+import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+import { visionScorerFor, type VisionScorer } from './integrations/vision'
 import type { Database } from './db/client'
 import type { Env } from './env'
+// ── BLK-013 wave 2 · pack AH1 ──
+import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
+import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerBackupDrillRoutes } from './routes/backup-drills'
+import { registerDataImportRoutes } from './routes/data-import'
+// ── BLK-013 wave 2 · pack AG ──
+import { registerLoyaltyRoutes } from './routes/loyalty'
+import { registerReferralRoutes } from './routes/referrals'
+import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
+import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerChatRoutes } from './routes/chat'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { createLocalDocumentStore } from './storage/documents'
+import { registerDocumentRoutes } from './routes/documents'
+import { registerDocumentTemplateRoutes } from './routes/document-templates'
+import { registerFranchiseRoutes } from './routes/franchise'
+import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 /* ── BLK-013 pack R: call center ── */
 import { registerCallCenterRoutes } from './routes/call-center'
 /* ── end pack R ── */
@@ -217,6 +238,16 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Overrides the payment tokeniser. Only the test suite passes one;
+   *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
+   *  refuses rather than pretending a card was saved. */
+  paymentTokeniser?: PaymentTokeniser
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Overrides the QC vision scorer. Only the test suite passes one; otherwise
+   *  it comes from `VISION_QC_TRANSPORT`, whose default refuses rather than
+   *  inventing a defect score (§40). */
+  visionScorer?: VisionScorer
   /** Overrides the model provider. Only the test suite passes one (a scripted
    *  mock); otherwise the client is built from `ANTHROPIC_API_KEY`, and with
    *  no key every model call answers 503 (docs/AI_GOVERNANCE.md §3.5). */
@@ -572,15 +603,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAiReportRoutes(api, { db: deps.db })
       registerSupportReportRoutes(api, { db: deps.db })
       registerComplianceReportRoutes(api, { db: deps.db })
-      registerMobilityReportRoutes(api, { db: deps.db })
       registerOrganizationRoutes(api, { db: deps.db, env: deps.env })
       registerSecurityRoutes(api, { db: deps.db, authConfig: auth.config })
       registerSubscriptionRoutes(api, { db: deps.db })
       registerOrgDecisionsRoutes(api, { db: deps.db })
       /* Administration (BLK-013 wave 2, pack AH). */
       registerOrgAdminRoutes(api, { db: deps.db, env: deps.env })
-      registerDocumentRoutes(api, { db: deps.db, mediaStore })
-      registerDataImportRoutes(api, { db: deps.db })
       registerPortalRoutes(api, { db: deps.db })
       registerEstimateRoutes(api, { db: deps.db })
       registerWorkshopRoutes(api, { db: deps.db })
@@ -597,11 +625,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerEstimateOtpRoutes(api, { db: deps.db })
       registerInventoryRoutes(api, { db: deps.db })
       registerCrmRoutes(api, { db: deps.db, messaging: messagingTransport })
-      /* BLK-013 wave 2, pack AG — loyalty, referrals, automation, chat
-       * threads; the customer app's wallet/notifications/
-       * marketplace. */
-      registerCrmChannelRoutes(api, { db: deps.db, messaging: messagingTransport })
-      registerPortalChannelRoutes(api, { db: deps.db })
       registerBankRoutes(api, { db: deps.db })
       registerFleetRoutes(api, { db: deps.db })
       registerInsuranceClaimRoutes(api, { db: deps.db })
@@ -614,13 +637,48 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerProcurementReportRoutes(api, { db: deps.db })
       registerPredictiveRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
-      registerWorkshopOpsRoutes(api, { db: deps.db, bridge: obdBridge, messaging: messagingTransport, config: integrationConfig })
       registerAiRoutes(api, { db: deps.db, config: aiConfig, model: modelClient, automation, root: app })
       registerProductReportRoutes(api, { db: deps.db })
       /* ── BLK-013 pack S: accounts payable & refunds ── */
       registerPayablesRoutes(api, { db: deps.db })
       /* ── end pack S ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AH1 ──
+      registerCustomerAppRoutes(api, {
+        db: deps.db,
+        tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
+        config: integrationConfig,
+      })
+      registerBackupDrillRoutes(api, { db: deps.db })
+      registerDataImportRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AG ──
+      registerLoyaltyRoutes(api, { db: deps.db })
+      registerReferralRoutes(api, { db: deps.db })
+      registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerChatRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AD ──
+      registerVinRoutes(api, { db: deps.db })
+      registerTowingRoutes(api, { db: deps.db })
+      registerVehicleHealthRoutes(api, { db: deps.db })
+      registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
+      registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
+      registerOemSubscriptionRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AH2 ──
+      registerDocumentTemplateRoutes(api)
+      registerDocumentRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerFranchiseRoutes(api, { db: deps.db })
+      registerWorkshopToolRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AC ──
+      registerWorkshopOpsRoutes(api, {
+        db: deps.db,
+        mediaStore,
+        vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
+        config: integrationConfig,
+      })
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */

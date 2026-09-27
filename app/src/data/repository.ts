@@ -27,34 +27,6 @@ import type {
   SafetySummary,
   WasteDisposalRow,
 } from './compliance-types'
-import type {
-  BayBoard,
-  Checklists,
-  DiagnosticsHub,
-  LiveTracking,
-  OemSummary,
-  QcSummary,
-  Reminders,
-  ReminderSent,
-  ServiceBayRow,
-  VideoEstimates,
-  Walkarounds,
-} from './workshop-ops-types'
-import type {
-  LoanerLoanRow,
-  LoanerStatus,
-  LoanerVehicleRow,
-  StorageSummary,
-  TireRecordRow,
-  TireStatusReport,
-  TireTreadReadingRow,
-  TowProviderRow,
-  TowRequestRow,
-  TowingSummary,
-  VehicleHealth,
-  VehicleStorageRow,
-  VinLookup,
-} from './mobility-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -324,9 +296,6 @@ export interface CannedJobRow extends EntityMeta {
   category: string | null
   description: string | null
   active: boolean
-  /** Offered in the customer app's marketplace (BLK-013 wave 2, pack AG).
-   *  Absent on fixture rows, which are never published anywhere. */
-  customerVisible?: boolean
   priceHalalas: number
   lineCount: number
 }
@@ -982,6 +951,180 @@ export type EstimateRow = WithMeta<(typeof T.ESTIMATES)[number]> & {
   approvedBy?: string | null
 }
 
+// ── BLK-013 wave 2 · pack AC ──
+/* Workshop operations A — the rows `server/src/registry-workshop-ops.ts`
+ * presents. No design fixture for any of them (the tables are new in 0029), so
+ * the shapes are declared here like `BranchRow`, and the fixture build serves
+ * each one empty rather than inventing a bay, a tyre or a loan. */
+
+/** A service bay's own record. Occupancy is NOT here: it is derived from the
+ *  live job card holding the bay and read from `GET /workshop/bays/board`. */
+export interface ServiceBayRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  nameAr: string | null
+  kind: 'general' | 'lift' | 'alignment' | 'diagnostic' | 'wash'
+  status: 'active' | 'blocked'
+  blockedReason: string | null
+  blockedSince: string | null
+  notes: string | null
+}
+
+/** A walkaround or QC photo's metadata. `url` is relative to the API root and
+ *  gated like the row; read it through `useAuthenticatedMediaUrl`. */
+export interface WorkshopPhotoRow extends EntityMeta {
+  purpose: 'walkaround' | 'qc'
+  jobCardId: string | null
+  walkaroundId: string | null
+  caption: string | null
+  mimeType: string
+  sizeBytes: number
+  url: string
+}
+
+export interface ChecklistPoint {
+  key: string
+  label: string
+  labelAr?: string
+}
+
+export interface ChecklistTemplateRow extends EntityMeta {
+  name: string
+  nameAr: string | null
+  items: ChecklistPoint[]
+  itemCount: number
+  active: boolean
+}
+
+export type ChecklistResult = 'pass' | 'fail' | 'na'
+
+export interface ChecklistAnswerRow {
+  key: string
+  result: ChecklistResult
+  note?: string
+}
+
+export interface VehicleChecklistRow extends EntityMeta {
+  templateId: string
+  templateName: string
+  jobCardId: string | null
+  vehicleId: string | null
+  vehicleLabel: string
+  items: ChecklistPoint[]
+  answers: ChecklistAnswerRow[]
+  status: 'in_progress' | 'completed'
+  passCount: number
+  failCount: number
+  naCount: number
+  completedAt: string | null
+}
+
+export interface DamageMarkRow {
+  zone: string
+  kind: string
+  note?: string
+}
+
+export interface VehicleWalkaroundRow extends EntityMeta {
+  jobCardId: string | null
+  vehicleId: string | null
+  vehicleLabel: string
+  kind: 'checkin' | 'checkout'
+  odometerKm: number | null
+  /** Eighths of a tank, 0–8. */
+  fuelEighths: number | null
+  damage: DamageMarkRow[]
+  damageCount: number
+  notes: string | null
+  recordedBy: string | null
+}
+
+export interface TyreSetRow extends EntityMeta {
+  vehicleId: string
+  vehicleLabel: string
+  label: string
+  season: 'summer' | 'winter' | 'all_season'
+  status: 'fitted' | 'stored' | 'disposed'
+  notes: string | null
+}
+
+export interface TyreRow extends EntityMeta {
+  tyreSetId: string
+  vehicleId: string
+  position: 'fl' | 'fr' | 'rl' | 'rr' | 'spare'
+  brand: string
+  size: string
+  dotCode: string | null
+  /** Tenths of a millimetre — `72` is 7.2 mm. Null until first measured. */
+  latestTreadTenthsMm: number | null
+  lastMeasuredAt: string | null
+}
+
+export interface TyreMeasurementRow extends EntityMeta {
+  tyreId: string
+  tyreSetId: string
+  treadTenthsMm: number
+  pressureKpa: number | null
+  jobCardId: string | null
+  note: string | null
+  measuredAt: string | null
+  measuredBy: string | null
+}
+
+export interface StorageSlotRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  kind: 'vehicle' | 'tyre' | 'mixed'
+  status: 'active' | 'closed'
+  dailyRateHalalas: number
+  notes: string | null
+}
+
+export interface StoredItemRow extends EntityMeta {
+  slotId: string
+  kind: 'vehicle' | 'tyre_set'
+  vehicleId: string | null
+  tyreSetId: string | null
+  customerId: string | null
+  label: string
+  status: 'stored' | 'released'
+  checkedInAt: string | null
+  checkedOutAt: string | null
+  dailyRateHalalas: number
+  /** Recorded at release in halalas; null while the item is still stored. */
+  feeHalalas: number | null
+  notes: string | null
+}
+
+export interface LoanerVehicleRow extends EntityMeta {
+  plate: string
+  makeModel: string
+  vin: string | null
+  status: 'available' | 'maintenance' | 'retired'
+  mileageKm: number
+  fuelEighths: number
+  notes: string | null
+}
+
+export interface LoanerAgreementRow extends EntityMeta {
+  loanerId: string
+  loanerLabel: string
+  customerId: string | null
+  customerName: string
+  jobCardId: string | null
+  status: 'out' | 'returned' | 'cancelled'
+  outAt: string | null
+  dueAt: string | null
+  returnedAt: string | null
+  outMileageKm: number
+  inMileageKm: number | null
+  outFuelEighths: number
+  inFuelEighths: number | null
+  notes: string | null
+}
+
 /* ── BLK-013 pack R: call center ── */
 /** A call an agent has logged, as `GET /call-logs` presents it (BLK-013 pack
  *  R). No design fixture — the design's call log was eight invented calls — so
@@ -1080,7 +1223,7 @@ export interface Repository {
   supportTickets: Collection<SupportTicketRow>
   obdReadings: Collection<ObdReadingRow>
   dtcCodes: Collection<WithMeta<(typeof T.DTC_CODES)[number]>>
-  oemTools: Collection<WithMeta<(typeof T.OEM_TOOLS)[number]>>
+  oemTools: Collection<OemToolRow>
   integrations: Collection<WithMeta<(typeof T.SYS_INTEGRATIONS)[number]>>
   kbProcedures: Collection<WithMeta<(typeof T.KB_PROCEDURES)[number]>>
   approvalLines: Collection<WithMeta<(typeof T.APPROVAL_LINES)[number]>>
@@ -1097,16 +1240,32 @@ export interface Repository {
   calibrationEquipment: Collection<CalibrationEquipmentRow>
   calibrationRecords: Collection<CalibrationRecordRow>
   contracts: Collection<ContractRow>
-  /* Workshop service operations (BLK-013 wave 2, pack AC) — `./workshop-ops-types`. */
-  serviceBays: Collection<ServiceBayRow>
-  /* Vehicle & mobility registers (BLK-013 wave 2, pack AD) — `./mobility-types`. */
-  loanerVehicles: Collection<LoanerVehicleRow>
-  loanerLoans: Collection<LoanerLoanRow>
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: Collection<VinDecodeRow>
   towProviders: Collection<TowProviderRow>
+  towTrucks: Collection<TowTruckRow>
   towRequests: Collection<TowRequestRow>
-  vehicleStorage: Collection<VehicleStorageRow>
-  tireRecords: Collection<TireRecordRow>
-  tireTreadReadings: Collection<TireTreadReadingRow>
+  estimateVideos: Collection<EstimateVideoRow>
+  // ── BLK-013 wave 2 · pack AH2 ──
+  documentTemplates: Collection<DocumentTemplateRow>
+  documents: Collection<DocumentRow>
+  franchiseUnits: Collection<FranchiseUnitRow>
+  workshopTools: Collection<WorkshopToolRow>
+  workshopToolCheckouts: Collection<WorkshopToolCheckoutRow>
+  salesPlaybookEntries: Collection<SalesPlaybookEntryRow>
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: Collection<ServiceBayRow>
+  workshopPhotos: Collection<WorkshopPhotoRow>
+  checklistTemplates: Collection<ChecklistTemplateRow>
+  vehicleChecklists: Collection<VehicleChecklistRow>
+  vehicleWalkarounds: Collection<VehicleWalkaroundRow>
+  tyreSets: Collection<TyreSetRow>
+  tyres: Collection<TyreRow>
+  tyreMeasurements: Collection<TyreMeasurementRow>
+  storageSlots: Collection<StorageSlotRow>
+  storedItems: Collection<StoredItemRow>
+  loanerVehicles: Collection<LoanerVehicleRow>
+  loanerAgreements: Collection<LoanerAgreementRow>
   /* ── BLK-013 pack R: call center ── */
   callLogs: Collection<CallLogRow>
   /* ── end pack R ── */
@@ -1205,14 +1364,32 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   calibrationEquipment: 'quality/calibration/equipment',
   calibrationRecords: 'quality/calibration/records',
   contracts: 'contracts',
-  serviceBays: 'workshop/bays',
-  loanerVehicles: 'loaners/vehicles',
-  loanerLoans: 'loaners/loans',
+  // ── BLK-013 wave 2 · pack AD ──
+  vinDecodes: 'vin/decodes',
   towProviders: 'towing/providers',
+  towTrucks: 'towing/trucks',
   towRequests: 'towing/requests',
-  vehicleStorage: 'vehicle-storage/records',
-  tireRecords: 'tires/records',
-  tireTreadReadings: 'tires/readings',
+  estimateVideos: 'estimate-videos',
+  // ── BLK-013 wave 2 · pack AH2 ──
+  documentTemplates: 'document-templates',
+  documents: 'documents',
+  franchiseUnits: 'franchise/units',
+  workshopTools: 'workshop-tools',
+  workshopToolCheckouts: 'workshop-tool-checkouts',
+  salesPlaybookEntries: 'sales-playbook',
+  // ── BLK-013 wave 2 · pack AC ──
+  serviceBays: 'service-bays',
+  workshopPhotos: 'workshop-photos',
+  checklistTemplates: 'checklist-templates',
+  vehicleChecklists: 'vehicle-checklists',
+  vehicleWalkarounds: 'vehicle-walkarounds',
+  tyreSets: 'tyre-sets',
+  tyres: 'tyres',
+  tyreMeasurements: 'tyre-measurements',
+  storageSlots: 'storage-slots',
+  storedItems: 'stored-items',
+  loanerVehicles: 'loaner-vehicles',
+  loanerAgreements: 'loaner-agreements',
   /* ── BLK-013 pack R: call center ── */
   callLogs: 'call-logs',
   /* ── end pack R ── */
@@ -1690,23 +1867,45 @@ export const mockRepository: Repository = {
   calibrationEquipment: fixture<CalibrationEquipmentRow>([]),
   calibrationRecords: fixture<CalibrationRecordRow>([]),
   contracts: fixture<ContractRow>([]),
-  /* Pack AC registers: no design fixture and no seed — a bay list is a
-   * record a person makes, and an invented one would be the
-   * fabrication the gates refuse. Empty, like the compliance registers. */
-  serviceBays: fixture<ServiceBayRow>([]),
-  /* No design fixture — the vehicle & mobility registers are new (BLK-013
-   * wave 2, pack AD) and the server seeds none of them: a loaner, a loan
-   * hand-over, a tow, a stored car and a tread reading are each a record a
-   * person makes, and a seeded one would be an invented history. Empty, for
-   * the reason the compliance registers are; the derived figures need the
-   * server, and the screens say so rather than computing them here. */
-  loanerVehicles: fixture<LoanerVehicleRow>([]),
-  loanerLoans: fixture<LoanerLoanRow>([]),
+  // ── BLK-013 wave 2 · pack AD ──
+  /* Empty rather than invented: no design fixture carries a VIN decode, a tow
+   * request, a tow operator or an estimate video, and a fabricated one would be
+   * the fixture-as-real defect this seam refuses. The live API serves the real
+   * rows; on a fixture build the screens show their empty states. */
+  vinDecodes: fixture<VinDecodeRow>([]),
   towProviders: fixture<TowProviderRow>([]),
+  towTrucks: fixture<TowTruckRow>([]),
   towRequests: fixture<TowRequestRow>([]),
-  vehicleStorage: fixture<VehicleStorageRow>([]),
-  tireRecords: fixture<TireRecordRow>([]),
-  tireTreadReadings: fixture<TireTreadReadingRow>([]),
+  estimateVideos: fixture<EstimateVideoRow>([]),
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /* Empty rather than invented: the design data has no templates, documents,
+   * franchise units, tools, checkouts or playbook entries, and a fabricated
+   * one would be the fixture-as-real defect this seam refuses. The generic
+   * writes work against these in demo mode, which is how the component tests
+   * seed them. */
+  documentTemplates: fixture<DocumentTemplateRow>([]),
+  documents: fixture<DocumentRow>([]),
+  franchiseUnits: fixture<FranchiseUnitRow>([]),
+  workshopTools: fixture<WorkshopToolRow>([]),
+  workshopToolCheckouts: fixture<WorkshopToolCheckoutRow>([]),
+  salesPlaybookEntries: fixture<SalesPlaybookEntryRow>([]),
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Empty, not invented: none of these has a design fixture, and a fabricated
+   * bay, tyre, stay or loan on the fixture build would be the fixture-as-real
+   * defect this seam refuses. The generic writes still work against them in
+   * demo mode, which is how the component tests seed real-shaped rows. */
+  serviceBays: fixture<ServiceBayRow>([]),
+  workshopPhotos: fixture<WorkshopPhotoRow>([]),
+  checklistTemplates: fixture<ChecklistTemplateRow>([]),
+  vehicleChecklists: fixture<VehicleChecklistRow>([]),
+  vehicleWalkarounds: fixture<VehicleWalkaroundRow>([]),
+  tyreSets: fixture<TyreSetRow>([]),
+  tyres: fixture<TyreRow>([]),
+  tyreMeasurements: fixture<TyreMeasurementRow>([]),
+  storageSlots: fixture<StorageSlotRow>([]),
+  storedItems: fixture<StoredItemRow>([]),
+  loanerVehicles: fixture<LoanerVehicleRow>([]),
+  loanerAgreements: fixture<LoanerAgreementRow>([]),
   /* ── BLK-013 pack R: call center ── Empty, never invented: the design's call
    * log was eight fictional calls, and a seeded one here would be the caller
    * the console used to make up. Every row is born from an agent logging a
@@ -4016,125 +4215,6 @@ export const complianceReports: ComplianceReportsApi | null = API_URL
   ? createComplianceReportsApi(API_URL)
   : null
 
-/* ------------------------------------ workshop service operations (AC) */
-
-/** A period as two instants — the caller's own local day or month — so
- *  "today" on a workshop screen is the user's day, not a guessed zone. */
-export interface PeriodParams {
-  from: string
-  to: string
-}
-
-/** The pack AC read models (BLK-013 wave 2) and the one command, sending an
- *  appointment reminder. Every figure is aggregated on the server over every
- *  record in the caller's scope (§A10); each method is one endpoint in
- *  `server/src/routes/workshop-ops.ts`. */
-export interface WorkshopOpsApi {
-  bayBoard(date: string): Promise<BayBoard>
-  liveTracking(): Promise<LiveTracking>
-  qcSummary(period: PeriodParams): Promise<QcSummary>
-  checklists(period: PeriodParams): Promise<Checklists>
-  walkarounds(period: PeriodParams): Promise<Walkarounds>
-  videoEstimates(): Promise<VideoEstimates>
-  diagnosticsHub(period: PeriodParams): Promise<DiagnosticsHub>
-  reminders(today: string, period: PeriodParams): Promise<Reminders>
-  sendReminder(appointmentId: string, channel: 'sms' | 'whatsapp'): Promise<ReminderSent>
-  oemSummary(today: string): Promise<OemSummary>
-}
-
-export function createWorkshopOpsApi(baseUrl: string): WorkshopOpsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  const span = (p: PeriodParams) => `from=${encodeURIComponent(p.from)}&to=${encodeURIComponent(p.to)}`
-  return {
-    async bayBoard(date) {
-      return request<BayBoard>(`${root}/workshop/bays/board?date=${encodeURIComponent(date)}`)
-    },
-    async liveTracking() {
-      return request<LiveTracking>(`${root}/workshop/live-tracking`)
-    },
-    async qcSummary(period) {
-      return request<QcSummary>(`${root}/workshop/qc/summary?${span(period)}`)
-    },
-    async checklists(period) {
-      return request<Checklists>(`${root}/workshop/checklists?${span(period)}`)
-    },
-    async walkarounds(period) {
-      return request<Walkarounds>(`${root}/workshop/walkarounds?${span(period)}`)
-    },
-    async videoEstimates() {
-      return request<VideoEstimates>(`${root}/workshop/video-estimates`)
-    },
-    async diagnosticsHub(period) {
-      return request<DiagnosticsHub>(`${root}/diagnostics/hub?${span(period)}`)
-    },
-    async reminders(today, period) {
-      return request<Reminders>(`${root}/appointments/reminders?today=${encodeURIComponent(today)}&${span(period)}`)
-    },
-    async sendReminder(appointmentId, channel) {
-      return request<ReminderSent>(`${root}/appointments/${encodeURIComponent(appointmentId)}/reminders`, {
-        method: 'POST',
-        body: JSON.stringify({ channel }),
-      })
-    },
-    async oemSummary(today) {
-      return request<OemSummary>(`${root}/integrations/oem-tools/summary?today=${encodeURIComponent(today)}`)
-    },
-  }
-}
-
-/* ------------------------------------------ vehicle & mobility reports (AD) */
-
-/** The vehicle & mobility read models (BLK-013 wave 2, pack AD). Each figure
- *  is derived on the server over every record in scope — a loaner's
- *  availability from its loans, days stored and the accrued fee from recorded
- *  dates and the organization's settings, a tire's tread state from its latest
- *  reading, a vehicle's recorded health signals — so a screen shows these,
- *  never a tally of the page it holds. `vinLookup` finds the organization's
- *  own vehicles carrying a VIN; the decoding itself is a pure function the
- *  screen runs. */
-export interface MobilityReportsApi {
-  loanerStatus(): Promise<LoanerStatus>
-  towingSummary(): Promise<TowingSummary>
-  storageSummary(): Promise<StorageSummary>
-  tireStatus(): Promise<TireStatusReport>
-  vehicleHealth(): Promise<VehicleHealth>
-  vinLookup(vin: string): Promise<VinLookup>
-}
-
-export function createMobilityReportsApi(baseUrl: string): MobilityReportsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async loanerStatus() {
-      return request<LoanerStatus>(`${root}/loaners/status`)
-    },
-    async towingSummary() {
-      return request<TowingSummary>(`${root}/towing/summary`)
-    },
-    async storageSummary() {
-      return request<StorageSummary>(`${root}/vehicle-storage/summary`)
-    },
-    async tireStatus() {
-      return request<TireStatusReport>(`${root}/tires/status`)
-    },
-    async vehicleHealth() {
-      return request<VehicleHealth>(`${root}/vehicle-health`)
-    },
-    async vinLookup(vin) {
-      return request<VinLookup>(`${root}/vehicle-lookup/vin?vin=${encodeURIComponent(vin)}`)
-    },
-  }
-}
-
-/** Null on the fixtures, with no mock: a bay's occupancy, a QC pass rate or a
- *  reminder queue computed from a demo build's session rows would be presented
- *  as the workshop's own, which is the fabrication this seam refuses. The
- *  screens say the figures need the server instead. */
-export const workshopOps: WorkshopOpsApi | null = API_URL ? createWorkshopOpsApi(API_URL) : null
-/** Null on the fixtures, with no mock: availability, days stored or a tread
- *  verdict computed from a demo build's session rows would be presented as the
- *  workshop's real position. The screens show the register and say the
- *  figures need the server. */
-export const mobilityReports: MobilityReportsApi | null = API_URL ? createMobilityReportsApi(API_URL) : null
 
 /** True when writes will actually persist. A screen can use it to explain why
  *  a save button is unavailable rather than letting the click fail. */
@@ -4801,611 +4881,6 @@ export function createOrganizationProfileApi(baseUrl: string): OrganizationProfi
 
 export const organizationProfile: OrganizationProfileApi | null = API_URL ? createOrganizationProfileApi(API_URL) : null
 
-/** A backup or restore drill as ops tooling recorded it. */
-export interface BackupRunRow {
-  id: string
-  kind: 'backup' | 'restore_drill'
-  outcome: 'succeeded' | 'failed'
-  startedAt: string
-  completedAt: string
-  durationSeconds: number
-  dumpIdentifier: string
-  sizeBytes: number | null
-  operator: string
-  notes: string | null
-}
-
-export interface BackupStatus {
-  automation: { inRepository: boolean; procedure: string }
-  retention: { decided: boolean; decision: string }
-  lastSuccessfulBackupAt: string | null
-  lastSuccessfulRestoreDrillAt: string | null
-  counts: { backups: number; restoreDrills: number; failed: number }
-  runs: BackupRunRow[]
-}
-
-export interface BackupsApi {
-  status(): Promise<BackupStatus>
-}
-
-export function createBackupsApi(baseUrl: string): BackupsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async status() {
-      return request<BackupStatus>(`${root}/system/backups`)
-    },
-  }
-}
-
-export const backupsApi: BackupsApi | null = API_URL ? createBackupsApi(API_URL) : null
-
-/** One branch's recorded activity; `branchId: null` is organization-level
- *  rows recorded with no branch. Money is integer halalas. */
-export interface BranchRollupRow {
-  branchId: string | null
-  name: string | null
-  nameAr: string | null
-  city: string | null
-  isMain: boolean
-  jobCards: number
-  openJobCards: number
-  issuedInvoices: number
-  invoicedHalalas: number
-  collectedHalalas: number
-  customers: number
-}
-
-export interface BranchRollup {
-  branches: BranchRollupRow[]
-  totals: Omit<BranchRollupRow, 'branchId' | 'name' | 'nameAr' | 'city' | 'isMain'> & { branches: number }
-  franchiseModelled: false
-}
-
-export interface EnterpriseReportsApi {
-  branchRollup(): Promise<BranchRollup>
-}
-
-export function createEnterpriseReportsApi(baseUrl: string): EnterpriseReportsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async branchRollup() {
-      return request<BranchRollup>(`${root}/enterprise/branch-rollup`)
-    },
-  }
-}
-
-export const enterpriseReports: EnterpriseReportsApi | null = API_URL ? createEnterpriseReportsApi(API_URL) : null
-
-/** Reads an error envelope off a non-JSON-request response (a multipart upload
- *  or a file download) the same way `request` does. */
-async function failFrom(response: Response): Promise<never> {
-  let body: ErrorBody = {}
-  try {
-    body = (await response.json()) as ErrorBody
-  } catch {
-    /* not JSON */
-  }
-  throw new RepositoryError(
-    (body.error?.code as RepositoryErrorCode) ?? 'internal',
-    body.error?.message ?? `Request failed with status ${response.status}.`,
-    { field: body.error?.field, status: response.status, requestId: body.error?.requestId },
-  )
-}
-
-async function authorisedFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  const headers = new Headers(init.headers)
-  const token = accessToken()
-  if (token) headers.set('authorization', `Bearer ${token}`)
-  try {
-    return await fetch(url, { ...init, headers, credentials: 'include' })
-  } catch {
-    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
-  }
-}
-
-/** A message template as `GET /templates` presents it. */
-export interface MessageTemplateRow {
-  _id: string
-  _version: number
-  id: string
-  code: string
-  name: string
-  channel: 'sms' | 'email' | 'print'
-  purpose: 'invoice' | 'estimate' | 'job_card' | 'appointment_reminder' | 'vehicle_ready' | 'general'
-  locale: 'en' | 'ar'
-  subject: string | null
-  body: string
-  placeholders: string[]
-  status: 'draft' | 'active' | 'archived'
-  activatedAt: string | null
-  updatedAt: string | null
-}
-
-export interface MessageTemplateInput {
-  name: string
-  channel: MessageTemplateRow['channel']
-  purpose: MessageTemplateRow['purpose']
-  locale: MessageTemplateRow['locale']
-  subject?: string
-  body: string
-}
-
-export interface TemplatesApi {
-  list(): Promise<{ rows: MessageTemplateRow[] }>
-  create(input: MessageTemplateInput): Promise<MessageTemplateRow>
-  update(
-    id: string,
-    patch: Partial<Pick<MessageTemplateRow, 'name' | 'subject' | 'body' | 'status'>>,
-    version: number,
-  ): Promise<MessageTemplateRow>
-  remove(id: string): Promise<void>
-}
-
-export function createTemplatesApi(baseUrl: string): TemplatesApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list() {
-      return request<{ rows: MessageTemplateRow[] }>(`${root}/templates?pageSize=200`)
-    },
-    async create(input) {
-      return request<MessageTemplateRow>(`${root}/templates`, { method: 'POST', body: JSON.stringify(input) })
-    },
-    async update(id, patch, version) {
-      return request<MessageTemplateRow>(`${root}/templates/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        body: JSON.stringify(patch),
-        version,
-      })
-    },
-    async remove(id) {
-      await request<void>(`${root}/templates/${encodeURIComponent(id)}`, { method: 'DELETE' })
-    },
-  }
-}
-
-export const templatesApi: TemplatesApi | null = API_URL ? createTemplatesApi(API_URL) : null
-
-/** A stored document's metadata; `url` is the gated download route. */
-export interface DocumentRow {
-  _id: string
-  _version: number
-  id: string
-  code: string
-  title: string
-  category: 'contract' | 'licence' | 'insurance' | 'policy' | 'certificate' | 'other'
-  mimeType: string
-  sizeBytes: number
-  sha256: string
-  originalName: string | null
-  expiresOn: string | null
-  expired: boolean
-  notes: string | null
-  uploadedBy: string | null
-  uploadedAt: string | null
-  url: string
-}
-
-export interface DocumentsApi {
-  list(query?: { q?: string; category?: string }): Promise<{ rows: DocumentRow[]; page: { total: number } }>
-  upload(file: File, meta: { title: string; category: DocumentRow['category']; expiresOn?: string }): Promise<DocumentRow>
-  remove(id: string): Promise<void>
-  download(row: Pick<DocumentRow, 'url'>): Promise<Blob>
-}
-
-export function createDocumentsApi(baseUrl: string): DocumentsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async list(query = {}) {
-      const url = new URL(`${root}/documents`)
-      url.searchParams.set('pageSize', '200')
-      if (query.q) url.searchParams.set('q', query.q)
-      if (query.category) url.searchParams.set('filter[category]', query.category)
-      return request<{ rows: DocumentRow[]; page: { total: number } }>(url.toString())
-    },
-    async upload(file, meta) {
-      const url = new URL(`${root}/documents/upload`)
-      url.searchParams.set('title', meta.title)
-      url.searchParams.set('category', meta.category)
-      if (meta.expiresOn) url.searchParams.set('expiresOn', meta.expiresOn)
-      const form = new FormData()
-      form.append('file', file, file.name)
-      const response = await authorisedFetch(url.toString(), { method: 'POST', body: form })
-      if (!response.ok) return failFrom(response)
-      return (await response.json()) as DocumentRow
-    },
-    async remove(id) {
-      await request<void>(`${root}/documents/${encodeURIComponent(id)}`, { method: 'DELETE' })
-    },
-    async download(row) {
-      const response = await authorisedFetch(`${root}/${row.url}`)
-      if (!response.ok) return failFrom(response)
-      return response.blob()
-    },
-  }
-}
-
-export const documentsApi: DocumentsApi | null = API_URL ? createDocumentsApi(API_URL) : null
-
-/** One line's problem in a customer import. */
-export interface ImportRowError {
-  line: number
-  field: string | null
-  message: string
-}
-
-export interface ImportReport {
-  mode: 'dry-run' | 'commit'
-  totalRows: number
-  validRows: number
-  errors: ImportRowError[]
-  unknownColumns: string[]
-  created: number
-}
-
-/** Bulk data in and out: the audited per-collection CSV export that already
- *  existed (`GET /{collection}/export`, gated on the collection's `x`), and
- *  the customer CSV import (dry run, then commit). */
-export interface DataTransferApi {
-  exportCsv(path: string): Promise<Blob>
-  importCustomers(csv: string, mode: 'dry-run' | 'commit'): Promise<ImportReport>
-}
-
-export function createDataTransferApi(baseUrl: string): DataTransferApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async exportCsv(path) {
-      const response = await authorisedFetch(`${root}/${path}/export`)
-      if (!response.ok) return failFrom(response)
-      return response.blob()
-    },
-    async importCustomers(csv, mode) {
-      return request<ImportReport>(`${root}/import/customers?mode=${mode}`, {
-        method: 'POST',
-        body: JSON.stringify({ csv }),
-      })
-    },
-  }
-}
-
-export const dataTransfer: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
-
-/* ------------------------------------------------------------------------
- * CRM, loyalty and customer channels (BLK-013 wave 2, pack AG).
- *
- * Live only, like every derived read above: a loyalty balance is a sum over an
- * append-only ledger, a call summary an aggregate over every logged call, a
- * refund's remainder a figure the server re-checks under a lock. A fixture
- * build has none of them to show, and inventing one would be the fabrication
- * this seam refuses — so the accessors are null there and each screen says so.
- * ---------------------------------------------------------------------- */
-
-export interface SettingState<T> {
-  key: string
-  decision: string
-  configured: boolean
-  value: T | null
-}
-
-export interface LoyaltyTierDef {
-  name: string
-  minPoints: number
-}
-
-export interface LoyaltyConfigState {
-  earnHalalasPerPoint: SettingState<number>
-  pointValueHalalas: SettingState<number>
-  tiers: SettingState<LoyaltyTierDef[]>
-  expiryDays: SettingState<number>
-}
-
-export interface LoyaltySummary {
-  config: LoyaltyConfigState
-  autoEarn: boolean
-  totals: {
-    members: number
-    outstandingPoints: number
-    earnedPoints: number
-    redeemedPoints: number
-    expiredPoints: number
-    adjustedPoints: number
-    redeemedValueHalalas: number
-    outstandingValueHalalas: number | null
-    expirablePoints: number | null
-    unearnedPaidInvoices: number | null
-  }
-  tiers: { name: string; minPoints: number; members: number }[] | null
-}
-
-export interface LoyaltyMember {
-  customerId: string
-  name: string
-  phone: string
-  balance: number
-  lifetimeEarned: number
-  tier: string | null
-  lastActivityAt: string | null
-}
-
-export type LoyaltyEntryKind = 'earn' | 'redeem' | 'adjust' | 'expire'
-
-export interface LoyaltyEntry {
-  id: string
-  customerId: string
-  kind: LoyaltyEntryKind
-  points: number
-  invoiceId: string | null
-  invoiceCode: string | null
-  valueHalalas: number | null
-  reason: string | null
-  actorName: string | null
-  createdAt: string | null
-}
-
-export interface LoyaltyAccount {
-  customer: { id: string; name: string; phone: string }
-  config: LoyaltyConfigState
-  standing: {
-    balance: number
-    lifetimeEarned: number
-    redeemed: number
-    expired: number
-    expirable: number | null
-    valueHalalas: number | null
-    tier: string | null
-    nextTier: { name: string; pointsToGo: number } | null
-  }
-  entries: LoyaltyEntry[]
-  truncated: boolean
-  earnableInvoices: { id: string; code: string; totalHalalas: number; points: number }[]
-}
-
-export type LoyaltyEntryInput =
-  | { kind: 'earn'; customerId: string; invoiceId: string }
-  | { kind: 'redeem'; customerId: string; points: number; reason?: string }
-  | { kind: 'adjust'; customerId: string; points: number; reason: string }
-
-export type ReferralStatus = 'invited' | 'converted' | 'rewarded' | 'cancelled'
-
-export interface ReferralRow {
-  id: string
-  code: string
-  referrerCustomerId: string
-  referrerName: string | null
-  referredCustomerId: string | null
-  referredName: string
-  referredPhone: string | null
-  status: ReferralStatus
-  convertedAt: string | null
-  rewardedAt: string | null
-  rewardHalalas: number | null
-  cancelledAt: string | null
-  notes: string | null
-  version: number
-  createdAt: string | null
-}
-
-export interface ReferralList {
-  reward: SettingState<number>
-  totals: { total: number; invited: number; converted: number; rewarded: number; cancelled: number; rewardedHalalas: number }
-  rows: ReferralRow[]
-  truncated: boolean
-}
-
-export type MarketingAutomationRuleStatus = 'draft' | 'active' | 'paused' | 'archived'
-export type MarketingAutomationChannel = 'in_app' | 'sms' | 'whatsapp'
-export type MarketingAutomationTrigger = 'service_due' | 'lapsed'
-
-export interface MarketingAutomationRuleRow {
-  id: string
-  code: string
-  name: string
-  trigger: MarketingAutomationTrigger
-  channel: MarketingAutomationChannel
-  campaignId: string | null
-  campaignName: string | null
-  message: string
-  status: MarketingAutomationRuleStatus
-  lastRunAt: string | null
-  version: number
-  createdAt: string | null
-  messages: { delivered: number; queued: number; dispatched: number; failed: number }
-}
-
-export interface MarketingAutomationRuleList {
-  totals: { rules: number; active: number; delivered: number; queued: number; dispatched: number; failed: number }
-  triggers: Record<MarketingAutomationTrigger, SettingState<number>>
-  birthdayTracked: false
-  transport: { name: string; configured: boolean }
-  rows: MarketingAutomationRuleRow[]
-}
-
-export interface AutomationRunResult {
-  ruleId: string
-  decision: string
-  matched: number
-  enqueued: number
-  alreadyMessaged: number
-  dispatched: number
-  stillQueued: number
-  transport: {
-    name: string
-    state: 'not_needed' | 'nothing_pending' | 'dispatched' | 'unconfigured'
-    mock?: boolean
-    requires?: string[]
-    detail?: string
-  }
-}
-
-export interface AutomationMessageRow {
-  id: string
-  customerId: string
-  customerName: string | null
-  ruleId: string | null
-  ruleName: string | null
-  channel: MarketingAutomationChannel
-  body: string
-  status: 'delivered' | 'queued' | 'dispatched' | 'failed'
-  dispatchedAt: string | null
-  transportMock: boolean | null
-  createdAt: string | null
-}
-
-export interface ChatThread {
-  customerId: string
-  customerName: string | null
-  messages: number
-  lastAt: string | null
-  lastAuthorKind: 'customer' | 'staff'
-  lastBody: string
-  awaitingReply: boolean
-}
-
-export type ThreadMessage = PortalMessage & { customerId: string; customerName: string | null }
-
-export interface CrmChannelsApi {
-  loyaltySummary(): Promise<LoyaltySummary>
-  loyaltyMembers(search?: string): Promise<{ rows: LoyaltyMember[]; truncated: boolean }>
-  loyaltyAccount(customerId: string): Promise<LoyaltyAccount>
-  recordLoyaltyEntry(input: LoyaltyEntryInput): Promise<LoyaltyEntry>
-  runLoyaltyExpiry(): Promise<{ expiryDays: number; customersAffected: number; pointsExpired: number }>
-  referrals(): Promise<ReferralList>
-  createReferral(input: { referrerCustomerId: string; referredCustomerId?: string; referredName?: string; referredPhone?: string; notes?: string }): Promise<ReferralRow>
-  transitionReferral(id: string, to: ReferralStatus, referredCustomerId?: string): Promise<ReferralRow>
-  automationRules(): Promise<MarketingAutomationRuleList>
-  createAutomationRule(input: { name: string; trigger: MarketingAutomationTrigger; channel: MarketingAutomationChannel; campaignId?: string; message: string }): Promise<MarketingAutomationRuleRow>
-  transitionAutomationRule(id: string, to: MarketingAutomationRuleStatus): Promise<MarketingAutomationRuleRow>
-  runAutomationRule(id: string): Promise<AutomationRunResult>
-  automationMessages(ruleId?: string): Promise<{ rows: AutomationMessageRow[]; truncated: boolean }>
-  chatThreads(): Promise<{ rows: ChatThread[]; truncated: boolean; awaitingReply: number }>
-  chatThread(customerId: string): Promise<{ messages: ThreadMessage[]; truncated: boolean }>
-  replyInThread(input: { customerId: string; body: string }): Promise<PortalMessage>
-}
-
-export function createCrmChannelsApi(baseUrl: string): CrmChannelsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async loyaltySummary() {
-      return request<LoyaltySummary>(`${root}/crm/loyalty/summary`)
-    },
-    async loyaltyMembers(search) {
-      return request<{ rows: LoyaltyMember[]; truncated: boolean }>(reportUrl(baseUrl, 'crm/loyalty/members', { search }))
-    },
-    async loyaltyAccount(customerId) {
-      return request<LoyaltyAccount>(`${root}/crm/loyalty/customers/${encodeURIComponent(customerId)}`)
-    },
-    async recordLoyaltyEntry(input) {
-      return request<LoyaltyEntry>(`${root}/crm/loyalty/entries`, { method: 'POST', body: JSON.stringify(input) })
-    },
-    async runLoyaltyExpiry() {
-      return request<{ expiryDays: number; customersAffected: number; pointsExpired: number }>(`${root}/crm/loyalty/expire`, { method: 'POST' })
-    },
-    async referrals() {
-      return request<ReferralList>(`${root}/crm/referrals`)
-    },
-    async createReferral(input) {
-      return request<ReferralRow>(`${root}/crm/referrals`, { method: 'POST', body: JSON.stringify(input) })
-    },
-    async transitionReferral(id, to, referredCustomerId) {
-      return request<ReferralRow>(`${root}/crm/referrals/${encodeURIComponent(id)}/transition`, {
-        method: 'POST',
-        body: JSON.stringify(referredCustomerId ? { to, referredCustomerId } : { to }),
-      })
-    },
-    async automationRules() {
-      return request<MarketingAutomationRuleList>(`${root}/crm/automation/rules`)
-    },
-    async createAutomationRule(input) {
-      return request<MarketingAutomationRuleRow>(`${root}/crm/automation/rules`, { method: 'POST', body: JSON.stringify(input) })
-    },
-    async transitionAutomationRule(id, to) {
-      return request<MarketingAutomationRuleRow>(`${root}/crm/automation/rules/${encodeURIComponent(id)}/transition`, {
-        method: 'POST',
-        body: JSON.stringify({ to }),
-      })
-    },
-    async runAutomationRule(id) {
-      return request<AutomationRunResult>(`${root}/crm/automation/rules/${encodeURIComponent(id)}/run`, { method: 'POST' })
-    },
-    async automationMessages(ruleId) {
-      return request<{ rows: AutomationMessageRow[]; truncated: boolean }>(reportUrl(baseUrl, 'crm/automation/messages', { ruleId }))
-    },
-    async chatThreads() {
-      return request<{ rows: ChatThread[]; truncated: boolean; awaitingReply: number }>(`${root}/crm/portal-messages/threads`)
-    },
-    async chatThread(customerId) {
-      return request<{ messages: ThreadMessage[]; truncated: boolean }>(reportUrl(baseUrl, 'crm/portal-messages', { customerId }))
-    },
-    async replyInThread(input) {
-      return request<PortalMessage>(`${root}/crm/portal-messages`, { method: 'POST', body: JSON.stringify(input) })
-    },
-  }
-}
-
-export const crmChannelsApi: CrmChannelsApi | null = API_URL ? createCrmChannelsApi(API_URL) : null
-
-export interface CustomerWallet {
-  linked: boolean
-  loyalty: {
-    balance: number
-    lifetimeEarned: number
-    redeemed: number
-    expired: number
-    valueHalalas: number | null
-    pointValueConfigured: boolean
-    earnConfigured: boolean
-    tier: string | null
-    nextTier: { name: string; pointsToGo: number } | null
-    tiersConfigured: boolean
-  } | null
-  money: {
-    invoicedHalalas: number
-    paidHalalas: number
-    outstandingHalalas: number
-    storedCreditTracked: false
-  } | null
-  entries: { id: string; kind: LoyaltyEntryKind; points: number; invoiceCode: string | null; valueHalalas: number | null; reason: string | null; createdAt: string | null }[]
-}
-
-export interface CustomerNotificationItem {
-  id: string
-  kind: 'workshop_message' | 'service_desk_reply'
-  body: string
-  from: string | null
-  jobCode: string | null
-  createdAt: string | null
-}
-
-export interface MarketplaceOffering {
-  id: string
-  name: string
-  nameAr: string | null
-  category: string | null
-  description: string | null
-  priceHalalas: number
-}
-
-/** The customer app's own-record reads (`self` scope, narrowed by RLS). */
-export interface CustomerChannelsApi {
-  wallet(): Promise<CustomerWallet>
-  notifications(): Promise<{ items: CustomerNotificationItem[]; truncated: boolean }>
-  marketplace(): Promise<{ offerings: MarketplaceOffering[]; checkout: false }>
-}
-
-export function createCustomerChannelsApi(baseUrl: string): CustomerChannelsApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async wallet() {
-      return request<CustomerWallet>(`${root}/portal/customer/wallet`)
-    },
-    async notifications() {
-      return request<{ items: CustomerNotificationItem[]; truncated: boolean }>(`${root}/portal/customer/notifications`)
-    },
-    async marketplace() {
-      return request<{ offerings: MarketplaceOffering[]; checkout: false }>(`${root}/portal/customer/marketplace`)
-    },
-  }
-}
-
 /* ---------------------------------------------- pricing read models (AJ) */
 
 /** Pricing read models (BLK-013 wave 2, pack AJ;
@@ -5498,10 +4973,1431 @@ export function createPredictiveApi(baseUrl: string): PredictiveApi {
   }
 }
 
-export const customerChannelsApi: CustomerChannelsApi | null = API_URL ? createCustomerChannelsApi(API_URL) : null
 /** Null on the fixtures, with no mock: see the interface comment above. */
 export const predictiveApi: PredictiveApi | null = API_URL ? createPredictiveApi(API_URL) : null
 
+
+// ── BLK-013 wave 2 · pack AH1 ──
+/* Customer app (wallet, inbox, marketplace), restore-drill results and bulk
+ * CSV import. Every accessor below is live only and `null` on the fixtures,
+ * with no mock, for the reason each says: a saved card, a notification, a
+ * catalogue price, a drill result or an import result invented locally would
+ * be the fabrication BLK-013 exists to remove. */
+
+/* The wire shapes, transcribed from `packages/contract/src/entities/
+ * {payment-token,customer-app,data-import}.ts` because the app deliberately
+ * does not depend on `@salis/contract` (see `useCollection.ts`'s
+ * `MAX_PAGE_SIZE`). `tests/unit/customer-app-contract-parity.test.ts` imports
+ * the contract and asserts the import columns agree, so the copy cannot drift
+ * silently. */
+
+/** A saved payment method. The provider's token reference is never served to
+ *  the device; `brand`/`last4` are as the tokeniser reported them. */
+export interface PaymentMethodView {
+  id: string
+  provider: string
+  brand: string | null
+  last4: string | null
+  label: string | null
+  status: 'active' | 'removed'
+  /** True when the reference came from the mock tokeniser. */
+  mock: boolean
+  createdAt: string
+}
+
+export interface CustomerNotificationView {
+  id: string
+  category: 'service' | 'estimate' | 'invoice' | 'appointment' | 'message'
+  title: string
+  body: string
+  link: string | null
+  read: boolean
+  readAt: string | null
+  createdAt: string
+}
+
+export interface MarketplaceItem {
+  id: string
+  kind: 'service' | 'package' | 'part'
+  name: string
+  nameAr: string | null
+  category: string | null
+  description: string | null
+  /** Null for a service: `services` carries no price. */
+  priceHalalas: number | null
+  /** Null for anything that is not a part. */
+  inStock: boolean | null
+}
+
+export interface BackupDrillView {
+  id: string
+  drilledAt: string
+  performedBy: string
+  performedByName: string | null
+  backupLabel: string
+  restoreTarget: string
+  durationSeconds: number
+  rowsVerified: number
+  outcome: 'pass' | 'fail'
+  notes: string | null
+  createdAt: string
+}
+
+export interface BackupDrillInput {
+  drilledAt: string
+  backupLabel: string
+  restoreTarget: string
+  durationSeconds: number
+  rowsVerified: number
+  outcome: 'pass' | 'fail'
+  notes?: string
+}
+
+export type ImportEntityKey = 'customers' | 'vehicles' | 'parts'
+
+/** The columns each entity's import accepts — the contract create schema's
+ *  field names, not the export's presented keys (`IMPORT_SPECS`). */
+export const IMPORT_COLUMNS: Readonly<Record<ImportEntityKey, readonly string[]>> = {
+  customers: ['name', 'phone', 'email', 'type', 'notes'],
+  vehicles: ['plate', 'makeModel', 'customerId', 'ownerName', 'vin', 'mileageKm', 'status'],
+  parts: ['name', 'sku', 'priceHalalas', 'costHalalas', 'reorderLevel', 'backorderable', 'openingStock'],
+}
+
+/** `IMPORT_MAX_ROWS` in the contract. */
+export const IMPORT_ROW_LIMIT = 1000
+
+export interface ImportRowErrorView {
+  line: number
+  column: string | null
+  message: string
+}
+
+export interface ImportResultView {
+  entity: ImportEntityKey
+  dryRun: boolean
+  rows: number
+  valid: number
+  created: number
+  errors: ImportRowErrorView[]
+}
+
+/** `GET /customer-app/wallet`. `balanceTracked` is false because no stored
+ *  value, top-up or ledger exists anywhere in this schema — a screen names the
+ *  balance as absent rather than showing a zero. */
+export interface WalletOverview {
+  methods: PaymentMethodView[]
+  tokeniser: {
+    id: string
+    configured: boolean
+    requires: string[]
+    state: string
+    dependency: string
+    transport: string
+  }
+  balanceTracked: false
+}
+
+export interface CustomerWalletApi {
+  overview(): Promise<WalletOverview>
+  /** Attach the session token a provider's hosted field returned. Never a card
+   *  number — the server refuses one by name. */
+  attach(input: { sessionToken: string; label?: string }): Promise<PaymentMethodView>
+  remove(id: string): Promise<PaymentMethodView & { providerDetached: boolean }>
+}
+
+export function createCustomerWalletApi(baseUrl: string): CustomerWalletApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<WalletOverview>(`${root}/customer-app/wallet`)
+    },
+    async attach(input) {
+      return request<PaymentMethodView>(`${root}/customer-app/wallet/tokens`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async remove(id) {
+      return request<PaymentMethodView & { providerDetached: boolean }>(
+        `${root}/customer-app/wallet/tokens/${encodeURIComponent(id)}`,
+        { method: 'DELETE' },
+      )
+    },
+  }
+}
+
+export const customerWalletApi: CustomerWalletApi | null = API_URL ? createCustomerWalletApi(API_URL) : null
+
+/** `GET /customer-app/notifications` — the customer's own inbox, with totals
+ *  counted by the server over the whole inbox (§A10). `pushDelivery` is false:
+ *  no push transport exists, so the in-app inbox is the only delivery. */
+export interface CustomerInbox {
+  notifications: CustomerNotificationView[]
+  total: number
+  unread: number
+  pushDelivery: false
+}
+
+export interface CustomerInboxApi {
+  list(): Promise<CustomerInbox>
+  markRead(id: string): Promise<CustomerNotificationView>
+  markAllRead(): Promise<{ updated: number }>
+}
+
+export function createCustomerInboxApi(baseUrl: string): CustomerInboxApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<CustomerInbox>(`${root}/customer-app/notifications`)
+    },
+    async markRead(id) {
+      return request<CustomerNotificationView>(
+        `${root}/customer-app/notifications/${encodeURIComponent(id)}/read`,
+        { method: 'POST' },
+      )
+    },
+    async markAllRead() {
+      return request<{ updated: number }>(`${root}/customer-app/notifications/read-all`, { method: 'POST' })
+    },
+  }
+}
+
+export const customerInboxApi: CustomerInboxApi | null = API_URL ? createCustomerInboxApi(API_URL) : null
+
+/** `GET /customer-app/marketplace` — real catalogue rows: the workshop's
+ *  services (no price column exists for them) and the parts and packages staff
+ *  flagged customer-visible. `checkout` is false: nothing takes an order or a
+ *  payment. */
+export interface MarketplaceCatalogue {
+  items: MarketplaceItem[]
+  checkout: false
+}
+
+export interface MarketplaceApi {
+  catalogue(): Promise<MarketplaceCatalogue>
+}
+
+export function createMarketplaceApi(baseUrl: string): MarketplaceApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async catalogue() {
+      return request<MarketplaceCatalogue>(`${root}/customer-app/marketplace`)
+    },
+  }
+}
+
+export const marketplaceApi: MarketplaceApi | null = API_URL ? createMarketplaceApi(API_URL) : null
+
+/** `GET /backup/drills` — recorded restore drills (`docs/BACKUP_RESTORE.md`
+ *  §4). `releaseBlocker` is true until a passing drill is recorded; schedule
+ *  and size are untracked because no backup subsystem exists in this system. */
+export interface BackupDrills {
+  drills: BackupDrillView[]
+  latest: BackupDrillView | null
+  lastPass: BackupDrillView | null
+  releaseBlocker: boolean
+  scheduleTracked: false
+  sizeTracked: false
+}
+
+export interface BackupDrillsApi {
+  list(): Promise<BackupDrills>
+  record(input: BackupDrillInput): Promise<BackupDrillView>
+}
+
+export function createBackupDrillsApi(baseUrl: string): BackupDrillsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<BackupDrills>(`${root}/backup/drills`)
+    },
+    async record(input) {
+      return request<BackupDrillView>(`${root}/backup/drills`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+  }
+}
+
+export const backupDrillsApi: BackupDrillsApi | null = API_URL ? createBackupDrillsApi(API_URL) : null
+
+/** The export path each importable entity already has (`GET /{path}/export`,
+ *  gated on the `x` grant and audited server-side). */
+export const IMPORT_EXPORT_PATHS: Readonly<Record<ImportEntityKey, string>> = {
+  customers: 'customers',
+  vehicles: 'vehicles',
+  parts: 'inventory',
+}
+
+export interface DataTransferApi {
+  /** `POST /data-import/:entity`. A dry run writes nothing; a real run is
+   *  all-or-nothing and refuses (422) if any row has an error. */
+  importCsv(entity: ImportEntityKey, csv: string, dryRun: boolean): Promise<ImportResultView>
+  /** The CSV text of an existing export, for the browser to save. */
+  exportCsv(entity: ImportEntityKey): Promise<string>
+}
+
+export function createDataTransferApi(baseUrl: string): DataTransferApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async importCsv(entity, csv, dryRun) {
+      return request<ImportResultView>(
+        `${root}/data-import/${encodeURIComponent(entity)}?dryRun=${dryRun ? 'true' : 'false'}`,
+        { method: 'POST', body: JSON.stringify({ csv }) },
+      )
+    },
+    async exportCsv(entity) {
+      /* Text, not JSON, so this cannot go through `request()`; the token and
+       * the error envelope are handled the same way it would. */
+      const headers = new Headers({ accept: 'text/csv' })
+      const token = accessToken()
+      if (token) headers.set('authorization', `Bearer ${token}`)
+      let response: Response
+      try {
+        response = await fetch(`${root}/${IMPORT_EXPORT_PATHS[entity]}/export`, { headers, credentials: 'include' })
+      } catch {
+        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+      }
+      const text = await response.text()
+      if (!response.ok) {
+        let message = `Export failed with status ${response.status}.`
+        try {
+          message = (JSON.parse(text) as ErrorBody).error?.message ?? message
+        } catch {
+          /* Not an envelope; keep the status line. */
+        }
+        throw new RepositoryError(response.status === 403 ? 'forbidden' : 'internal', message, {
+          status: response.status,
+        })
+      }
+      return text
+    },
+  }
+}
+
+export const dataTransferApi: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
+
+// ── BLK-013 wave 2 · pack AG ──
+/* CRM / loyalty: the loyalty ledger and its program, referrals, marketing
+ * automation, appointment reminders and chat. Every accessor below is live
+ * only and `null` on the fixtures, deliberately with no mock: a points balance,
+ * a referral count or a "message sent" invented locally is exactly the
+ * fabrication these screens used to be. Each screen explains the missing API
+ * instead. The server files are named on each block. */
+
+/** What the screens say about the SMS/WhatsApp transport. `mock` means every
+ *  dispatch is simulated; `configured` is false in every deployment today. */
+export interface MessagingState {
+  transport: string
+  configured: boolean
+  mock: boolean
+  requires: readonly string[]
+}
+
+/* ------------------------------------------- loyalty (server/src/routes/loyalty.ts) */
+
+export type LoyaltyEntryKind = 'earn' | 'redeem' | 'reversal' | 'adjust'
+
+export interface LoyaltyTierRow {
+  id: string
+  name: string
+  minLifetimePoints: number
+}
+
+export interface LoyaltySettingsView {
+  configured: boolean
+  /** Halalas of paid spend that earn one point; null until configured. */
+  earnHalalasPerPoint: number | null
+  tiers: LoyaltyTierRow[]
+  updatedAt: string | null
+}
+
+/** Whole-program totals over every entry (§A10). `expiryTracked` is false:
+ *  nothing records an expiry policy, so no "expiring soon" figure exists. */
+export interface LoyaltySummary {
+  members: number
+  entries: number
+  outstandingPoints: number
+  earnedPoints: number
+  redeemedPoints: number
+  reversals: number
+  adjustedPoints: number
+  expiryTracked: boolean
+}
+
+export interface LoyaltyMemberRow {
+  customerId: string
+  name: string
+  phone: string
+  balance: number
+  lifetime: number
+  entries: number
+  tier: string | null
+  lastEntryAt: string | null
+}
+
+export interface LoyaltyEntryRow {
+  id: string
+  kind: LoyaltyEntryKind
+  points: number
+  source: 'invoice' | 'referral' | 'staff'
+  spendHalalas: number | null
+  invoiceId: string | null
+  invoiceCode?: string | null
+  reversesEntryId: string | null
+  reversedByEntryId?: string | null
+  note: string | null
+  createdAt: string
+  createdBy: string | null
+}
+
+export interface LoyaltyTierReach {
+  tier: { name: string; minLifetimePoints: number } | null
+  nextTier: { name: string; minLifetimePoints: number; pointsToGo: number } | null
+}
+
+export interface LoyaltyEarnableInvoice {
+  id: string
+  code: string
+  status: string
+  paidHalalas: number
+  /** What the server would award right now; null with no program configured. */
+  points: number | null
+}
+
+export interface LoyaltyCustomerLedger extends LoyaltyTierReach {
+  customer: { id: string; name: string; phone: string }
+  balance: number
+  lifetime: number
+  entryCount: number
+  entries: LoyaltyEntryRow[]
+  earnableInvoices: LoyaltyEarnableInvoice[]
+}
+
+export type LoyaltyEntryInput =
+  | { kind: 'earn'; invoiceId: string; note?: string }
+  | { kind: 'redeem'; points: number; note?: string }
+  | { kind: 'adjust'; points: number; note: string }
+
+export interface LoyaltyWriteResult {
+  entry: LoyaltyEntryRow
+  balance: number
+}
+
+export interface LoyaltyApi {
+  settings(): Promise<LoyaltySettingsView>
+  saveSettings(input: { earnHalalasPerPoint: number; tiers: { name: string; minLifetimePoints: number }[] }): Promise<LoyaltySettingsView>
+  summary(): Promise<LoyaltySummary>
+  members(q?: string): Promise<{ total: number; limit: number; rows: LoyaltyMemberRow[] }>
+  customerLedger(customerId: string): Promise<LoyaltyCustomerLedger>
+  addEntry(customerId: string, input: LoyaltyEntryInput): Promise<LoyaltyWriteResult>
+  reverse(entryId: string, note?: string): Promise<LoyaltyWriteResult>
+}
+
+export function createLoyaltyApi(baseUrl: string): LoyaltyApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async settings() {
+      return request<LoyaltySettingsView>(`${root}/crm/loyalty/settings`)
+    },
+    async saveSettings(input) {
+      return request<LoyaltySettingsView>(`${root}/crm/loyalty/settings`, { method: 'PUT', body: JSON.stringify(input) })
+    },
+    async summary() {
+      return request<LoyaltySummary>(`${root}/crm/loyalty/summary`)
+    },
+    async members(q) {
+      const query = q ? `?q=${encodeURIComponent(q)}` : ''
+      return request<{ total: number; limit: number; rows: LoyaltyMemberRow[] }>(`${root}/crm/loyalty/members${query}`)
+    },
+    async customerLedger(customerId) {
+      return request<LoyaltyCustomerLedger>(`${root}/crm/loyalty/customers/${encodeURIComponent(customerId)}`)
+    },
+    async addEntry(customerId, input) {
+      return request<LoyaltyWriteResult>(`${root}/crm/loyalty/customers/${encodeURIComponent(customerId)}/entries`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async reverse(entryId, note) {
+      return request<LoyaltyWriteResult>(`${root}/crm/loyalty/entries/${encodeURIComponent(entryId)}/reverse`, {
+        method: 'POST',
+        body: JSON.stringify(note ? { note } : {}),
+      })
+    },
+  }
+}
+
+export const loyaltyApi: LoyaltyApi | null = API_URL ? createLoyaltyApi(API_URL) : null
+
+/* --------------------------------------- referrals (server/src/routes/referrals.ts) */
+
+export interface ReferralSummary {
+  codes: number
+  referrals: number
+  pending: number
+  rewarded: number
+  cancelled: number
+  rewardPoints: number
+  rewardsReversed: number
+  /** False: nothing records a conversion beyond the referral itself. */
+  conversionTracked: boolean
+}
+
+export interface ReferralCodeRow {
+  id: string
+  code: string
+  customerId: string
+  customerName: string | null
+  referrals: number
+  createdAt: string
+}
+
+export interface ReferralRow {
+  id: string
+  status: 'pending' | 'rewarded' | 'cancelled'
+  code: string
+  referrerCustomerId: string
+  referrerName: string | null
+  referredCustomerId: string
+  referredName: string | null
+  rewardEntryId: string | null
+  rewardPoints: number | null
+  rewardReversed: boolean
+  rewardedAt: string | null
+  createdAt: string
+}
+
+export interface ReferralOverview {
+  summary: ReferralSummary
+  limit: number
+  codes: ReferralCodeRow[]
+  referrals: ReferralRow[]
+}
+
+export interface ReferralsApi {
+  overview(): Promise<ReferralOverview>
+  issueCode(customerId: string): Promise<ReferralCodeRow>
+  record(input: { code: string; referredCustomerId: string }): Promise<unknown>
+  reward(referralId: string, points: number): Promise<unknown>
+  cancel(referralId: string): Promise<unknown>
+}
+
+export function createReferralsApi(baseUrl: string): ReferralsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<ReferralOverview>(`${root}/crm/referrals`)
+    },
+    async issueCode(customerId) {
+      return request<ReferralCodeRow>(`${root}/crm/referrals/codes`, { method: 'POST', body: JSON.stringify({ customerId }) })
+    },
+    async record(input) {
+      return request(`${root}/crm/referrals`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async reward(referralId, points) {
+      return request(`${root}/crm/referrals/${encodeURIComponent(referralId)}/reward`, {
+        method: 'POST',
+        body: JSON.stringify({ points }),
+      })
+    },
+    async cancel(referralId) {
+      return request(`${root}/crm/referrals/${encodeURIComponent(referralId)}/cancel`, { method: 'POST' })
+    },
+  }
+}
+
+export const referralsApi: ReferralsApi | null = API_URL ? createReferralsApi(API_URL) : null
+
+/* ------------------------ marketing automation (server/src/routes/marketing-automation.ts) */
+
+export type AutomationTriggerId = 'service_due' | 'after_visit' | 'birthday' | 'inactive_days'
+export type AutomationChannel = 'sms' | 'whatsapp'
+
+export interface AutomationRuleRow {
+  id: string
+  name: string
+  trigger: AutomationTriggerId
+  triggerDays: number | null
+  channel: AutomationChannel
+  template: string
+  enabled: boolean
+  version: number
+  createdAt: string
+  updatedAt: string
+  runs: number
+  lastRunStatus: string | null
+  lastRunAt: string | null
+}
+
+/** One run. No status is ever `delivered`: `sent_mock` is a simulation and
+ *  `accepted` means a provider took the request. */
+export interface AutomationRunRow {
+  id: string
+  ruleId: string
+  status: 'sent_mock' | 'accepted' | 'refused_unconfigured' | 'failed' | 'no_audience' | 'unsupported_trigger'
+  matched: number
+  dispatched: number
+  mock: boolean
+  detail: string | null
+  createdAt: string
+  createdBy: string | null
+}
+
+export interface AutomationOverview {
+  messaging: MessagingState
+  /** False: nothing runs a rule on a timer in this deployment. */
+  scheduler: boolean
+  rules: AutomationRuleRow[]
+}
+
+export interface AutomationRuleInput {
+  name: string
+  trigger: AutomationTriggerId
+  triggerDays: number | null
+  channel: AutomationChannel
+  template: string
+}
+
+export interface AutomationApi {
+  rules(): Promise<AutomationOverview>
+  runs(ruleId?: string): Promise<{ rows: AutomationRunRow[] }>
+  create(input: AutomationRuleInput): Promise<AutomationRuleRow>
+  setEnabled(ruleId: string, enabled: boolean): Promise<AutomationRuleRow>
+  run(ruleId: string): Promise<AutomationRunRow>
+}
+
+export function createAutomationApi(baseUrl: string): AutomationApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async rules() {
+      return request<AutomationOverview>(`${root}/crm/automation/rules`)
+    },
+    async runs(ruleId) {
+      const query = ruleId ? `?ruleId=${encodeURIComponent(ruleId)}` : ''
+      return request<{ rows: AutomationRunRow[] }>(`${root}/crm/automation/runs${query}`)
+    },
+    async create(input) {
+      return request<AutomationRuleRow>(`${root}/crm/automation/rules`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async setEnabled(ruleId, enabled) {
+      return request<AutomationRuleRow>(`${root}/crm/automation/rules/${encodeURIComponent(ruleId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ enabled }),
+      })
+    },
+    async run(ruleId) {
+      return request<AutomationRunRow>(`${root}/crm/automation/rules/${encodeURIComponent(ruleId)}/run`, { method: 'POST' })
+    },
+  }
+}
+
+export const automationApi: AutomationApi | null = API_URL ? createAutomationApi(API_URL) : null
+
+/* ---------------------- appointment reminders (server/src/routes/appointment-reminders.ts) */
+
+export type ReminderStatusId = 'queued' | 'sent_mock' | 'accepted' | 'refused_unconfigured' | 'failed'
+
+export interface ReminderRow {
+  id: string
+  appointmentId: string
+  customerId: string
+  customerName: string | null
+  channel: AutomationChannel
+  offsetMinutes: number
+  sendAt: string
+  /** Queued and past its send time. Nothing sends it on its own. */
+  due: boolean
+  status: ReminderStatusId
+  attempts: number
+  lastAttemptAt: string | null
+  mock: boolean | null
+  detail: string | null
+  createdAt: string
+  appointment: { date: string; time: string; service: string; plate: string; startsAt: string }
+}
+
+export interface ReminderSummary {
+  total: number
+  queued: number
+  due: number
+  sentMock: number
+  accepted: number
+  refusedUnconfigured: number
+  failed: number
+  /** Both false: nothing observes a delivery or records a no-show against a reminder. */
+  deliveryTracked: boolean
+  noShowTracked: boolean
+}
+
+export interface ReminderOverview {
+  messaging: MessagingState
+  scheduler: boolean
+  summary: ReminderSummary
+  limit: number
+  rows: ReminderRow[]
+}
+
+export interface RemindersApi {
+  list(): Promise<ReminderOverview>
+  schedule(appointmentId: string, input: { channel: AutomationChannel; offsetMinutes: number }): Promise<unknown>
+  send(reminderId: string): Promise<unknown>
+}
+
+export function createRemindersApi(baseUrl: string): RemindersApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async list() {
+      return request<ReminderOverview>(`${root}/appointment-reminders`)
+    },
+    async schedule(appointmentId, input) {
+      return request(`${root}/appointments/${encodeURIComponent(appointmentId)}/reminders`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async send(reminderId) {
+      return request(`${root}/appointment-reminders/${encodeURIComponent(reminderId)}/send`, { method: 'POST' })
+    },
+  }
+}
+
+export const remindersApi: RemindersApi | null = API_URL ? createRemindersApi(API_URL) : null
+
+/* ----------------------------------------------------- chat (server/src/routes/chat.ts) */
+
+export interface ChatThreadRow {
+  id: string
+  customerId: string
+  customerName: string | null
+  subject: string
+  status: 'open' | 'closed'
+  messages: number
+  lastMessageAt: string | null
+  createdAt: string
+}
+
+export interface ChatMessageRow {
+  id: string
+  threadId: string
+  authorUserId: string
+  authorName: string
+  authorRole: string
+  body: string
+  createdAt: string
+}
+
+export interface ChatThreadDetail {
+  id: string
+  customerId: string
+  customerName: string | null
+  subject: string
+  status: 'open' | 'closed'
+  lastMessageAt: string | null
+  createdAt: string
+  version: number
+  messages: ChatMessageRow[]
+}
+
+export interface ChatThreadList {
+  /** False: there is no push channel, so the screen polls. */
+  realtime: boolean
+  /** False: the customer role holds no create grant, so every message is staff-authored. */
+  customerCanPost: boolean
+  summary: { open: number; closed: number }
+  limit: number
+  rows: ChatThreadRow[]
+}
+
+export interface ChatApi {
+  threads(): Promise<ChatThreadList>
+  thread(threadId: string): Promise<ChatThreadDetail>
+  open(input: { customerId: string; subject: string; body: string }): Promise<ChatThreadDetail>
+  reply(threadId: string, body: string): Promise<ChatMessageRow>
+  setStatus(threadId: string, status: 'open' | 'closed'): Promise<ChatThreadDetail>
+}
+
+export function createChatApi(baseUrl: string): ChatApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async threads() {
+      return request<ChatThreadList>(`${root}/support/chat/threads`)
+    },
+    async thread(threadId) {
+      return request<ChatThreadDetail>(`${root}/support/chat/threads/${encodeURIComponent(threadId)}`)
+    },
+    async open(input) {
+      return request<ChatThreadDetail>(`${root}/support/chat/threads`, { method: 'POST', body: JSON.stringify(input) })
+    },
+    async reply(threadId, body) {
+      return request<ChatMessageRow>(`${root}/support/chat/threads/${encodeURIComponent(threadId)}/messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      })
+    },
+    async setStatus(threadId, status) {
+      return request<ChatThreadDetail>(`${root}/support/chat/threads/${encodeURIComponent(threadId)}/status`, {
+        method: 'POST',
+        body: JSON.stringify({ status }),
+      })
+    },
+  }
+}
+
+export const chatApi: ChatApi | null = API_URL ? createChatApi(API_URL) : null
+
+// ── BLK-013 wave 2 · pack AD ──
+/* Workshop ops B: VIN Decoder, Vehicle Health Monitoring, Diagnostics & OBD
+ * Hub, Towing (Assistance + Services), Video Estimates, OEM Software
+ * Subscriptions and Routing Optimizer. The collections above are generic; the
+ * aggregates and actions below are live-only, `null` on a fixture build, for
+ * the reason every sibling above gives: a count over the whole tenant, a
+ * decode log entry or an uploaded clip invented locally would be the
+ * fabrication this seam refuses. */
+
+/** `oemTools` plus the subscription terms `drizzle/0043` added. Null is "not
+ *  recorded", never zero; the design fixture carries none of them. */
+export type OemToolRow = WithMeta<(typeof T.OEM_TOOLS)[number]> & {
+  seats?: number | null
+  seatsInUse?: number | null
+  annualCostHalalas?: number | null
+  subscriptionStatus?: 'active' | 'trial' | 'expired' | 'cancelled' | null
+  renewsOn?: string | null
+}
+
+/** One logged VIN decode (`GET /vin/decodes`). */
+export interface VinDecodeRow extends EntityMeta {
+  vin: string
+  wmi: string
+  valid: boolean
+  matched: boolean
+  manufacturer: string | null
+  make: string | null
+  country: string | null
+  modelYear: number | null
+  checkDigit: 'valid' | 'invalid' | 'not_applicable'
+  vehicleId: string | null
+  savedAt: string | null
+  decodedAt: string
+}
+
+export interface VinDecodeSummary {
+  total: number
+  today: number
+  matched: number
+  unmatched: number
+  invalid: number
+  saved: number
+}
+
+/** What the server's offline decoder (`decodeVin` in `@salis/contract`)
+ *  returned. The VDS is raw by design — no model name is invented from it. */
+export interface VinDecodeResult {
+  vin: string
+  valid: boolean
+  problems: ('length' | 'characters')[]
+  wmi: string
+  vds: string
+  vis: string
+  region: string | null
+  country: string | null
+  manufacturer: string | null
+  make: string | null
+  matched: boolean
+  checkDigit: { required: boolean; status: 'valid' | 'invalid' | 'not_applicable'; expected: string | null; actual: string | null }
+  modelYear: number | null
+  modelYearCandidates: number[]
+  modelYearBasis: 'position_7_rule' | 'latest_plausible' | 'none'
+  plantCode: string | null
+  serial: string | null
+}
+
+export interface VinApi {
+  decode(vin: string): Promise<{ log: VinDecodeRow; decode: VinDecodeResult }>
+  summary(): Promise<VinDecodeSummary>
+  saveToVehicle(decodeId: string, vehicleId: string): Promise<{ log: VinDecodeRow }>
+}
+
+export function createVinApi(baseUrl: string): VinApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async decode(vin) {
+      return request(`${root}/vin/decode`, { method: 'POST', body: JSON.stringify({ vin }) })
+    },
+    async summary() {
+      return request<VinDecodeSummary>(`${root}/vin/decodes/summary`)
+    },
+    async saveToVehicle(decodeId, vehicleId) {
+      return request(`${root}/vin/decodes/${encodeURIComponent(decodeId)}/save-to-vehicle`, {
+        method: 'POST',
+        body: JSON.stringify({ vehicleId }),
+      })
+    },
+  }
+}
+
+export const vinApi: VinApi | null = API_URL ? createVinApi(API_URL) : null
+
+export type TowRequestStatus = 'requested' | 'dispatched' | 'en_route' | 'arrived' | 'towing' | 'delivered' | 'cancelled'
+
+export interface TowProviderRow extends EntityMeta {
+  name: string
+  phone: string
+  status: 'active' | 'inactive'
+  notes: string
+}
+
+export interface TowTruckRow extends EntityMeta {
+  providerId: string
+  plate: string
+  kind: 'flatbed' | 'wheel_lift' | 'heavy_duty'
+  status: 'available' | 'busy' | 'out_of_service'
+  driverName: string
+}
+
+/** A tow request (`GET /towing/requests`). Coordinates are integer
+ *  micro-degrees or null; the status timestamps are stamped by the server. */
+export interface TowRequestRow extends EntityMeta {
+  code: string
+  customerId: string | null
+  vehicleId: string | null
+  vehicleLabel: string
+  contactName: string
+  contactPhone: string
+  pickupLocation: string
+  pickupLatMicro: number | null
+  pickupLngMicro: number | null
+  dropLocation: string
+  dropLatMicro: number | null
+  dropLngMicro: number | null
+  status: TowRequestStatus
+  providerId: string | null
+  truckId: string | null
+  feeHalalas: number | null
+  fee: string | null
+  requestedAt: string
+  etaAt: string | null
+  dispatchedAt: string | null
+  arrivedAt: string | null
+  completedAt: string | null
+  cancelledAt: string | null
+  notes: string
+}
+
+export interface TowingSummary {
+  total: number
+  active: number
+  dispatched: number
+  delayed: number
+  completedThisMonth: number
+  completedToday: number
+  cancelled: number
+  withCoordinates: number
+  /** Request → arrival over requests that have arrived; null until one has. */
+  avgResponseMinutes: number | null
+  responseSample: number
+  feesThisMonthHalalas: number
+  byStatus: { status: string; requests: number }[]
+}
+
+export interface RoutePlanStop {
+  requestId: string
+  code: string
+  status: string
+  vehicleLabel: string
+  pickupLocation: string
+  latMicro: number
+  lngMicro: number
+  legMetres: number
+}
+
+/** `GET /towing/route-plan`. Distances are straight-line (great-circle), never
+ *  road distance — `distanceBasis` says so on the wire. */
+export interface RoutePlan {
+  distanceBasis: 'straight_line'
+  method: 'exact' | 'heuristic' | 'trivial'
+  exactLimit: number
+  totalMetres: number
+  stops: RoutePlanStop[]
+  withoutCoordinates: { requestId: string; code: string; pickupLocation: string }[]
+  truncated: boolean
+  maxStops: number
+}
+
+export interface TowingApi {
+  summary(): Promise<TowingSummary>
+  routePlan(startId?: string): Promise<RoutePlan>
+}
+
+export function createTowingApi(baseUrl: string): TowingApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<TowingSummary>(`${root}/towing/summary`)
+    },
+    async routePlan(startId) {
+      const url = new URL(`${root}/towing/route-plan`)
+      if (startId) url.searchParams.set('startId', startId)
+      return request<RoutePlan>(url.toString())
+    },
+  }
+}
+
+export const towingApi: TowingApi | null = API_URL ? createTowingApi(API_URL) : null
+
+export type VehicleHealthBand = 'critical' | 'attention' | 'watch' | 'good' | 'unknown'
+
+export interface VehicleHealthRow {
+  vehicleId: string
+  plate: string
+  makeModel: string
+  band: VehicleHealthBand
+  inspectedJobCode: string | null
+  findings: number
+  flaggedFindings: number
+  worstFinding: string | null
+  openDtcs: number
+  highDtcs: number
+  lastServiceAt: string | null
+  daysSinceService: number | null
+}
+
+/** `GET /vehicle-health`. The three `*Tracked`/telemetry flags are false:
+ *  service due-ness, continuous telemetry and a percentage score are measured
+ *  nowhere, and the screen names them rather than showing zeros. */
+export interface VehicleHealthOverview {
+  vehicles: number
+  byBand: Record<VehicleHealthBand, number>
+  rows: VehicleHealthRow[]
+  truncated: boolean
+  serviceDueTracked: boolean
+  continuousTelemetry: boolean
+  scoreTracked: boolean
+}
+
+export interface VehicleHealthApi {
+  overview(): Promise<VehicleHealthOverview>
+}
+
+export function createVehicleHealthApi(baseUrl: string): VehicleHealthApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<VehicleHealthOverview>(`${root}/vehicle-health`)
+    },
+  }
+}
+
+export const vehicleHealthApi: VehicleHealthApi | null = API_URL ? createVehicleHealthApi(API_URL) : null
+
+/** `GET /diagnostics/hub-summary`. Live and mock readings are separate counts
+ *  on purpose; `onlineTracked` is false because nothing observes a device's
+ *  connection while the bridge is not live. */
+export interface DiagnosticsHubSummary {
+  bridge: { configured: boolean; state: string; requires: string[]; transport: string }
+  devices: number
+  devicesWithCodes: number
+  devicesByStatus: { status: string; devices: number }[]
+  readings: number
+  openCodes: number
+  liveReadings: number
+  mockReadings: number
+  readingsToday: number
+  lastReadAt: string | null
+  openCodesBySeverity: { severity: string; readings: number }[]
+  onlineTracked: boolean
+}
+
+export interface DiagnosticsHubApi {
+  summary(): Promise<DiagnosticsHubSummary>
+}
+
+export function createDiagnosticsHubApi(baseUrl: string): DiagnosticsHubApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<DiagnosticsHubSummary>(`${root}/diagnostics/hub-summary`)
+    },
+  }
+}
+
+export const diagnosticsHubApi: DiagnosticsHubApi | null = API_URL ? createDiagnosticsHubApi(API_URL) : null
+
+/** One walkthrough clip (`GET /estimate-videos`). `url` is the authenticated
+ *  byte route relative to the API root; the storage key never reaches here. */
+export interface EstimateVideoRow extends EntityMeta {
+  estimateId: string
+  mimeType: string
+  sizeBytes: number
+  caption: string
+  uploadedBy: string | null
+  uploadedAt: string
+  url: string
+}
+
+export interface VideoEstimateEntry {
+  estimateId: string
+  code: string
+  customerName: string
+  vehicleLabel: string
+  status: string
+  totalHalalas: number
+  videos: number
+  lastUploadAt: string
+}
+
+/** `GET /video-estimates`. `customerViewingTracked` is false: no customer path
+ *  serves these clips, so no view is ever recorded. */
+export interface VideoEstimatesOverview {
+  videos: number
+  estimatesWithVideo: number
+  byStatus: { status: string; estimates: number }[]
+  estimates: VideoEstimateEntry[]
+  truncated: boolean
+  customerViewingTracked: boolean
+}
+
+export interface VideoEstimatesApi {
+  overview(): Promise<VideoEstimatesOverview>
+  /** Multipart — the one request shape `request()` does not send. */
+  upload(estimateId: string, file: File, caption?: string): Promise<EstimateVideoRow>
+}
+
+export function createVideoEstimatesApi(baseUrl: string): VideoEstimatesApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async overview() {
+      return request<VideoEstimatesOverview>(`${root}/video-estimates`)
+    },
+    async upload(estimateId, file, caption) {
+      const url = new URL(`${root}/estimates/${encodeURIComponent(estimateId)}/videos`)
+      if (caption) url.searchParams.set('caption', caption)
+      const form = new FormData()
+      form.append('file', file)
+      const headers = new Headers({ accept: 'application/json' })
+      const token = accessToken()
+      if (token) headers.set('authorization', `Bearer ${token}`)
+      let response: Response
+      try {
+        response = await fetch(url.toString(), {
+          method: 'POST',
+          body: form,
+          headers,
+          credentials: 'include',
+        })
+      } catch {
+        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+      }
+      const text = await response.text()
+      const body = text ? (JSON.parse(text) as unknown) : null
+      if (!response.ok) {
+        const envelope = (body ?? {}) as ErrorBody
+        throw new RepositoryError(
+          (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
+          envelope.error?.message ?? `Request failed with status ${response.status}.`,
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+        )
+      }
+      return body as EstimateVideoRow
+    },
+  }
+}
+
+export const videoEstimatesApi: VideoEstimatesApi | null = API_URL ? createVideoEstimatesApi(API_URL) : null
+
+/** `GET /integrations/oem-subscriptions/summary`. Every figure is counted
+ *  over the tools that record it, and is null when none does. */
+export interface OemSubscriptionSummary {
+  tools: number
+  withTerms: number
+  active: number
+  expiringSoon: number
+  expiringWithinDays: number
+  expired: number
+  seats: number | null
+  seatsRecorded: number
+  seatsInUse: number | null
+  seatsInUseRecorded: number
+  annualCostHalalas: number | null
+  annualCostRecorded: number
+}
+
+export interface OemSubscriptionTerms {
+  seats?: number | null
+  seatsInUse?: number | null
+  annualCostHalalas?: number | null
+  subscriptionStatus?: 'active' | 'trial' | 'expired' | 'cancelled' | null
+  renewsOn?: string | null
+}
+
+export interface OemSubscriptionsApi {
+  summary(): Promise<OemSubscriptionSummary>
+  create(input: { brand: string; tool: string; protocol?: string } & OemSubscriptionTerms): Promise<OemToolRow>
+  update(id: string, terms: OemSubscriptionTerms): Promise<OemToolRow>
+}
+
+export function createOemSubscriptionsApi(baseUrl: string): OemSubscriptionsApi {
+  const root = baseUrl.replace(/\/$/, '')
+  return {
+    async summary() {
+      return request<OemSubscriptionSummary>(`${root}/integrations/oem-subscriptions/summary`)
+    },
+    async create(input) {
+      return request<OemToolRow>(`${root}/integrations/oem-subscriptions`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    },
+    async update(id, terms) {
+      return request<OemToolRow>(`${root}/integrations/oem-subscriptions/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(terms),
+      })
+    },
+  }
+}
+
+export const oemSubscriptionsApi: OemSubscriptionsApi | null = API_URL ? createOemSubscriptionsApi(API_URL) : null
+
+// ── BLK-013 wave 2 · pack AH2 ──
+/* ------------------------------------------------------ admin remainder rows
+ * Templates, documents, franchise units, workshop tools and their checkout
+ * log, and the sales playbook. No design fixture exists for any of them, so
+ * the shapes are declared here like `BranchRow`, mirroring the presenters in
+ * `server/src/registry.ts`. */
+
+/** A document or message template. `placeholders` is computed by the server
+ *  from the stored text, never stored beside it. */
+export interface DocumentTemplateRow extends EntityMeta {
+  name: string
+  kind: 'estimate' | 'invoice' | 'job-card' | 'sms' | 'whatsapp' | 'email'
+  locale: 'ar' | 'en'
+  subject: string | null
+  body: string
+  status: 'draft' | 'active' | 'archived'
+  placeholders: string[]
+}
+
+/** An uploaded document's metadata. `url` is the gated byte route
+ *  (`documents/:id/file`); the storage key never reaches the client. */
+export interface DocumentRow extends EntityMeta {
+  title: string
+  category: string
+  entityType: string | null
+  entityId: string | null
+  fileName: string
+  mimeType: string
+  sizeBytes: number
+  sha256: string
+  uploadedBy: string | null
+  uploadedAt: string
+  url: string
+}
+
+/** A franchise unit: one of the org's branches under an agreement. The
+ *  royalty *due* is not here — it is computed server-side from the branch's
+ *  issued invoices (`GET /franchise/royalty-summary`). */
+export interface FranchiseUnitRow extends EntityMeta {
+  id: string
+  code: string
+  branchId: string
+  franchiseeName: string
+  franchiseeContact: string | null
+  agreementStart: string
+  agreementEnd: string | null
+  royaltyRateBps: number
+  feeHalalas: number
+  fee: string
+  status: 'prospect' | 'active' | 'suspended' | 'terminated'
+  notes: string | null
+}
+
+/** A tool in the workshop register. `holder*` is who has it checked out now,
+ *  written only by the checkout/return routes. */
+export interface WorkshopToolRow extends EntityMeta {
+  id: string
+  code: string
+  name: string
+  category: string
+  serialNumber: string | null
+  location: string | null
+  assignedTechnicianId: string | null
+  assignedTechnicianName: string | null
+  calibrationDue: string | null
+  warrantyId: string | null
+  status: 'available' | 'checked_out' | 'maintenance' | 'retired'
+  holderTechnicianId: string | null
+  holderTechnicianName: string | null
+  notes: string | null
+}
+
+/** One entry in the append-only checkout log. */
+export interface WorkshopToolCheckoutRow extends EntityMeta {
+  toolId: string
+  toolCode: string
+  action: 'checkout' | 'return'
+  technicianId: string | null
+  technicianName: string | null
+  note: string | null
+  recordedAt: string
+  recordedBy: string | null
+}
+
+/** A sales playbook entry. No win rate or score: nothing records which entry
+ *  an advisor followed on which sale. */
+export interface SalesPlaybookEntryRow extends EntityMeta {
+  title: string
+  category: string
+  body: string
+  locale: 'ar' | 'en'
+  position: number
+  published: boolean
+  publishedAt: string | null
+}
+
+/** `POST /document-templates/preview`. Always `preview: true`: the values are
+ *  labelled sample text, never a real record. */
+export interface TemplatePreviewResult {
+  preview: true
+  kind: DocumentTemplateRow['kind']
+  locale: DocumentTemplateRow['locale']
+  subject: string | null
+  body: string
+  used: string[]
+  unknown: string[]
+  malformed: string[]
+}
+
+export interface RoyaltyUnitSummary {
+  code: string
+  branchId: string
+  branchName: string | null
+  franchiseeName: string
+  status: FranchiseUnitRow['status']
+  royaltyRateBps: number
+  feeHalalas: number
+  /** Null when the agreement is not in force over any of the range. */
+  window: { from: string; to: string | null } | null
+  invoiceCount: number | null
+  revenueHalalas: number | null
+  royaltyDueHalalas: number | null
+}
+
+/** `GET /franchise/royalty-summary`. `royaltyPaidTracked` and
+ *  `feeCollectedTracked` are false: no franchise payment ledger exists, so an
+ *  outstanding balance cannot be shown. */
+export interface RoyaltySummary {
+  range: { from: string | null; to: string | null }
+  timezone: string
+  units: RoyaltyUnitSummary[]
+  totals: { units: number; unitsWithWindow: number; revenueHalalas: number; royaltyDueHalalas: number }
+  royaltyBase: 'issued_invoices_net_of_discount_ex_vat'
+  royaltyPaidTracked: false
+  feeCollectedTracked: false
+}
+
+/** `GET /workshop-tools/summary` — counted over every tool in scope (§A10). */
+export interface WorkshopToolSummary {
+  tools: number
+  byStatus: { available: number; checkedOut: number; maintenance: number; retired: number }
+  calibration: {
+    overdue: number
+    dueSoon: number
+    windowDays: number
+    noCalibrationDate: number
+    asOf: string | null
+    timezone: string
+  }
+}
+
+export interface DocumentUploadInput {
+  title: string
+  category: string
+  entityType?: string
+  entityId?: string
+}
+
+/** The admin-remainder actions the generic collection router cannot serve:
+ *  a template preview, a multipart document upload, the royalty and tool
+ *  aggregates, the org's locale settings, and tool checkout/return. */
+export interface AdminRemainderApi {
+  previewTemplate(input: {
+    kind: DocumentTemplateRow['kind']
+    locale: DocumentTemplateRow['locale']
+    subject?: string
+    body: string
+  }): Promise<TemplatePreviewResult>
+  uploadDocument(file: File, input: DocumentUploadInput): Promise<DocumentRow>
+  royaltySummary(range?: { from?: string; to?: string }): Promise<RoyaltySummary>
+  toolSummary(): Promise<WorkshopToolSummary>
+  checkoutTool(id: string, input: { technicianId: string; note?: string }): Promise<WorkshopToolRow>
+  returnTool(id: string, input: { note?: string }): Promise<WorkshopToolRow>
+}
+
+export function createAdminRemainderApi(baseUrl: string): AdminRemainderApi {
+  const root = baseUrl.replace(/\/$/, '')
+  const json = (body: unknown) => ({ method: 'POST', body: JSON.stringify(body) })
+  return {
+    async previewTemplate(input) {
+      return request<TemplatePreviewResult>(`${root}/document-templates/preview`, json(input))
+    },
+    async uploadDocument(file, input) {
+      const params = new URLSearchParams({ title: input.title, category: input.category })
+      if (input.entityType && input.entityId) {
+        params.set('entityType', input.entityType)
+        params.set('entityId', input.entityId)
+      }
+      const form = new FormData()
+      form.append('file', file)
+      const headers = new Headers({ accept: 'application/json' })
+      const token = accessToken()
+      if (token) headers.set('authorization', `Bearer ${token}`)
+      let response: Response
+      try {
+        response = await fetch(`${root}/documents/upload?${params.toString()}`, {
+          method: 'POST',
+          body: form,
+          headers,
+          credentials: 'include',
+        })
+      } catch {
+        throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+      }
+      const text = await response.text()
+      const body = text ? (JSON.parse(text) as unknown) : null
+      if (!response.ok) {
+        const envelope = (body ?? {}) as ErrorBody
+        throw new RepositoryError(
+          (envelope.error?.code as RepositoryErrorCode) ?? 'internal',
+          envelope.error?.message ?? `Request failed with status ${response.status}.`,
+          { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+        )
+      }
+      return body as DocumentRow
+    },
+    async royaltySummary(range = {}) {
+      const params = new URLSearchParams()
+      if (range.from) params.set('from', range.from)
+      if (range.to) params.set('to', range.to)
+      return request<RoyaltySummary>(`${root}/franchise/royalty-summary?${params.toString()}`)
+    },
+    async toolSummary() {
+      return request<WorkshopToolSummary>(`${root}/workshop-tools/summary`)
+    },
+    async checkoutTool(id, input) {
+      return request<WorkshopToolRow>(`${root}/workshop-tools/${encodeURIComponent(id)}/checkout`, json(input))
+    },
+    async returnTool(id, input) {
+      return request<WorkshopToolRow>(`${root}/workshop-tools/${encodeURIComponent(id)}/return`, json(input))
+    },
+  }
+}
+
+/** Live only. Null on the fixture build: a preview, an upload, a royalty
+ *  figure and a checkout all need the server, and the screens say so rather
+ *  than substituting a figure. */
+export const adminRemainderApi: AdminRemainderApi | null = API_URL ? createAdminRemainderApi(API_URL) : null
 
 /* ── BLK-013 pack P: settings ── */
 

@@ -62,6 +62,7 @@ erDiagram
     integer seats
     integer seats_in_use
     bigint annual_cost_halalas
+    varchar subscription_status
   }
   integrations {
     varchar id PK

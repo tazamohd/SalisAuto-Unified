@@ -43,7 +43,6 @@ import {
 import { z } from 'zod'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
 import { writeAudit } from '../audit/audit'
-import { earnForPaidInvoice } from '../loyalty'
 import {
   chartOfAccounts,
   creditNoteLines,
@@ -1650,20 +1649,6 @@ async function settleInvoice(
     })
     .where(eq(invoices.id, invoice.id))
     .returning()
-
-  /* Loyalty (BLK-013 wave 2, pack AG): a fully paid invoice earns its customer
-   * points at the organization's configured rate (D-140). Unconfigured,
-   * nothing is earned — `earnForPaidInvoice` says why and the Loyalty screens
-   * say it too. One earn per invoice, by a unique index, whichever of the
-   * payment and receipt paths settles it. */
-  if (updated?.status === 'paid') {
-    await earnForPaidInvoice(tx, principal, {
-      id: invoice.id,
-      code: invoice.code,
-      customerId: invoice.customerId ?? null,
-      totalHalalas: invoice.totalHalalas,
-    })
-  }
 
   const [receipt] = await tx
     .insert(receipts)

@@ -299,64 +299,71 @@
     {
       "idx": 42,
       "version": "7",
-      "when": 1791727000000,
-      "tag": "0042_org_decisions",
+      "when": 1791640601000,
+      "tag": "0042_workshop_ops_a",
       "breakpoints": true
     },
     {
       "idx": 43,
       "version": "7",
-      "when": 1791813400000,
-      "tag": "0043_budgets",
+      "when": 1791727000000,
+      "tag": "0043_workshop_ops_b",
       "breakpoints": true
     },
     {
       "idx": 44,
       "version": "7",
-      "when": 1791899800000,
-      "tag": "0044_reorder_rules",
+      "when": 1791813400000,
+      "tag": "0044_crm_loyalty",
       "breakpoints": true
     },
     {
       "idx": 45,
       "version": "7",
-      "when": 1791986200000,
-      "tag": "0045_portal_scopes",
+      "when": 1791899800000,
+      "tag": "0045_customer_app",
       "breakpoints": true
     },
     {
       "idx": 46,
       "version": "7",
-      "when": 1792072600000,
-      "tag": "0046_compliance_registers",
+      "when": 1791986200000,
+      "tag": "0046_admin_remainder",
       "breakpoints": true
     },
     {
       "idx": 47,
       "version": "7",
-      "when": 1792159000000,
-      "tag": "0047_workshop_operations",
+      "when": 1792072600000,
+      "tag": "0047_org_decisions",
       "breakpoints": true
     },
     {
       "idx": 48,
       "version": "7",
-      "when": 1792245400000,
-      "tag": "0048_mobility_services",
+      "when": 1792159000000,
+      "tag": "0048_budgets",
       "breakpoints": true
     },
     {
       "idx": 49,
       "version": "7",
-      "when": 1792331800000,
-      "tag": "0049_crm_loyalty_channels",
+      "when": 1792245400000,
+      "tag": "0049_reorder_rules",
       "breakpoints": true
     },
     {
       "idx": 50,
       "version": "7",
+      "when": 1792331800000,
+      "tag": "0050_portal_scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
       "when": 1792418200000,
-      "tag": "0050_admin_platform",
+      "tag": "0051_compliance_registers",
       "breakpoints": true
     }
   ]

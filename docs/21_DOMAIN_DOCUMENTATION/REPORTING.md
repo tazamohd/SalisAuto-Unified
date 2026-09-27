@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 17 screens, 5 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 16 screens, 4 API endpoints and 0 entities, gated by the `reports`, `execreports` permission modules.
 
 
 ## Actors
@@ -50,7 +50,6 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/bi/reports/kpis` | execreports:v | explicit | — | 1 |
 | GET | `/api/v1/bi/reports/overview` | execreports:v | explicit | — | 1 |
 | GET | `/api/v1/bi/reports/profit` | execreports:v | explicit | — | 1 |
-| GET | `/api/v1/enterprise/branch-rollup` | execreports:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -80,7 +79,6 @@ _No lifecycle in the contract belongs to this domain._
 | F-131 | `/business-heatmaps` | app | yes | yes | — | — | verified | yes |
 | F-132 | `/profit-analysis` | app | yes | yes | — | — | verified | yes |
 | F-133 | `/kpi-dashboard` | app | yes | yes | — | — | verified | yes |
-| F-190 | `/franchise-management` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
@@ -91,7 +89,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/bi-reports.ts`, `server/src/routes/org-admin.ts` |
+| Endpoints and guards | `server/src/routes/bi-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

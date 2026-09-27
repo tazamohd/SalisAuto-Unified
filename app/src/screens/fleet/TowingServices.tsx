@@ -1,270 +1,307 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { z } from 'zod'
-import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
-import { Field, Form, FormErrorSummary, useUnsavedChangesGuard, useZodForm } from '@/components/ui/Form'
+import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { Modal } from '@/components/ui/Modal'
-import { PageHeader } from '@/components/ui/PageHeader'
-import { ErrorState } from '@/components/ui/States'
+import { Input } from '@/components/ui/Input'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { mobilityReports } from '@/data/repository'
-import { RepositoryError, useCollection, useCreate, useUpdate } from '@/data/useCollection'
-import type { TowProviderRow } from '@/data/mobility-types'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
-import { Pill } from '../mobility/shared'
-import { TOWING_SUMMARY_KEY, TOW_REQUEST_QUERY, TowRequestModal, TowRequestsTable, TowingFigures } from './TowingShared'
+import { useCollection, useCreate, useUpdate } from '@/data/useCollection'
+import {
+  RepositoryError,
+  isLive,
+  towingApi,
+  type TowProviderRow,
+  type TowRequestRow,
+  type TowRequestStatus,
+  type TowTruckRow,
+  type TowingSummary,
+} from '@/data/repository'
+import { EndpointLabel, OpsNote, sarFromHalalas } from '../workshop/ops-notes'
+import { TowActions, TowRequestForm, TowStatusBadge, type TowRequestInput } from '../workshop/towing-shared'
 
-/** Towing Services (BLK-013 wave 2, pack AD).
+/** Towing Services (BLK-013) — recovery jobs and the partner tow operators who
+ *  run them. Showed an honest `GapCard` naming a `towingServices` collection
+ *  that did not exist; it now reads and writes `towProviders`, `towTrucks` and
+ *  `towRequests` (`drizzle/0043`), with totals from `GET /towing/summary`.
  *
- *  Was an honest `GapCard`. It is now the recovery-job register — the same
- *  `towRequests` collection Towing Assistance works from — together with the
- *  directory of partner tow operators (`towProviders`, `/towing/providers`).
- *  The directory records who to call and where they cover; it records no
- *  rate and no response time, so neither is shown. An operator is made
- *  inactive rather than deleted, so past tows keep their operator. */
+ *  The operator side of the same requests Towing Assistance dispatches: who
+ *  the partners are, which trucks they run, and what each recovery cost, in
+ *  halalas on the wire and SAR on screen. "Delayed" is an open request past
+ *  the ETA a dispatcher recorded — a request with no ETA is never counted
+ *  late. Writes need the API; a fixture build lists and explains. */
+
+const TRUCK_KIND: Record<TowTruckRow['kind'], string> = {
+  flatbed: 'Flatbed',
+  wheel_lift: 'Wheel lift',
+  heavy_duty: 'Heavy duty',
+}
+
+const TRUCK_STATUS: Record<TowTruckRow['status'], string> = {
+  available: 'Available',
+  busy: 'Busy',
+  out_of_service: 'Out of service',
+}
+
 export function TowingServices() {
   const { t } = usePreferences()
-  const { can } = useSession()
   const isMobile = useIsMobile()
-  const [creating, setCreating] = useState(false)
-  const [addingProvider, setAddingProvider] = useState(false)
-  const [editing, setEditing] = useState<TowProviderRow | null>(null)
-  const providers = useCollection('towProviders', { pageSize: 200, sort: 'name:asc' })
-  const requests = useCollection('towRequests', TOW_REQUEST_QUERY)
-  const summary = useQuery({
-    queryKey: TOWING_SUMMARY_KEY,
-    queryFn: () => mobilityReports!.towingSummary(),
-    enabled: mobilityReports !== null,
-  })
-  const update = useUpdate('towProviders')
   const toast = useToast()
-  const mayCreate = can('appointments', 'c')
-  const mayEdit = can('appointments', 'e')
+  const client = useQueryClient()
+  const { can } = useSession()
+  const canCreate = isLive && can('jobcards', 'c')
+  const canEdit = isLive && can('jobcards', 'e')
 
-  const toggle = async (row: TowProviderRow) => {
-    const id = rowId(row)
-    if (!id) return
-    try {
-      await update.mutateAsync({ id, patch: { active: !row.active } })
-      toast.show({ title: t(row.active ? 'Operator deactivated' : 'Operator reactivated'), description: row.name })
-    } catch (cause) {
-      toast.show({
-        title: t('Could not update the operator'),
-        description: cause instanceof RepositoryError ? cause.message : String(cause),
-        error: true,
-      })
-    }
+  const providers = useCollection('towProviders')
+  const trucks = useCollection('towTrucks')
+  const requests = useCollection('towRequests')
+  const createProvider = useCreate('towProviders')
+  const createTruck = useCreate('towTrucks')
+  const createRequest = useCreate('towRequests')
+  const updateRequest = useUpdate('towRequests')
+  const summary = useQuery<TowingSummary>({
+    queryKey: ['towing', 'summary'],
+    queryFn: () => towingApi!.summary(),
+    enabled: towingApi !== null,
+  })
+
+  const [providerName, setProviderName] = useState('')
+  const [providerPhone, setProviderPhone] = useState('')
+  const [truckProvider, setTruckProvider] = useState('')
+  const [truckPlate, setTruckPlate] = useState('')
+  const [truckKind, setTruckKind] = useState<TowTruckRow['kind']>('flatbed')
+
+  const fail = (title: string) => (cause: unknown) =>
+    toast.show({
+      title: t(title),
+      description: cause instanceof RepositoryError ? cause.message : String(cause),
+      error: true,
+    })
+
+  const refreshSummary = () => void client.invalidateQueries({ queryKey: ['towing'] })
+
+  const addProvider = () => {
+    if (!providerName.trim()) return
+    createProvider.mutate(
+      { input: { name: providerName.trim(), ...(providerPhone.trim() ? { phone: providerPhone.trim() } : {}) } },
+      {
+        onSuccess: () => {
+          setProviderName('')
+          setProviderPhone('')
+        },
+        onError: fail('Could not add the provider'),
+      },
+    )
   }
 
-  const columns: Column<TowProviderRow>[] = [
-    { header: 'Operator', cell: (r) => r.name },
-    {
-      header: 'Phone',
-      cell: (r) => (r.phone ? <span dir="ltr">{r.phone}</span> : <span className="text-muted">—</span>),
-    },
-    { header: 'Service Area', cell: (r) => r.serviceArea ?? <span className="text-muted">—</span> },
-    {
-      header: 'Status',
-      cell: (r) => <Pill tone={r.active ? 'blue' : 'neutral'}>{t(r.active ? 'Active' : 'Inactive')}</Pill>,
-    },
-    ...(mayEdit
-      ? [
-          {
-            header: 'Actions',
-            cell: (r: TowProviderRow) => (
-              <div className="flex flex-wrap items-center gap-2">
-                <Button size="sm" variant="subtle" onClick={() => setEditing(r)} aria-label={`${t('Edit')}: ${r.name}`}>
-                  <Icon name="Pencil" size={13} />
-                  {t('Edit')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="subtle"
-                  onClick={() => void toggle(r)}
-                  aria-label={`${t(r.active ? 'Deactivate' : 'Reactivate')}: ${r.name}`}
-                >
-                  {t(r.active ? 'Deactivate' : 'Reactivate')}
-                </Button>
-              </div>
-            ),
-          },
-        ]
-      : []),
+  const addTruck = () => {
+    if (!truckProvider || !truckPlate.trim()) return
+    createTruck.mutate(
+      { input: { providerId: truckProvider, plate: truckPlate.trim(), kind: truckKind } },
+      { onSuccess: () => setTruckPlate(''), onError: fail('Could not add the truck') },
+    )
+  }
+
+  const onCreate = async (input: TowRequestInput) => {
+    await createRequest.mutateAsync({ input: input as Partial<TowRequestRow> })
+    refreshSummary()
+  }
+
+  const onMove = (row: TowRequestRow, status: TowRequestStatus, providerId?: string) => {
+    if (!row._id) return
+    updateRequest.mutate(
+      { id: row._id, patch: { status, ...(providerId ? { providerId } : {}) } },
+      { onSuccess: refreshSummary, onError: fail('Could not update the tow request') },
+    )
+  }
+
+  const providerRows = providers.data ?? []
+  const nameOf = (id: string | null) => providerRows.find((p) => p._id === id)?.name ?? null
+
+  const kpis = summary.data
+    ? [
+        { label: t('Active Requests'), value: String(summary.data.active), icon: 'Truck' },
+        { label: t('Completed'), value: String(summary.data.completedThisMonth), icon: 'CheckCircle' },
+        { label: t('Delayed'), value: String(summary.data.delayed), icon: 'Clock' },
+        { label: t('Fees This Month'), value: sarFromHalalas(summary.data.feesThisMonthHalalas), icon: 'Wallet' },
+      ]
+    : []
+
+  const providerColumns: Column<TowProviderRow>[] = [
+    { header: 'Operator', cell: (p) => p.name },
+    { header: 'Phone', cell: (p) => p.phone || '—', code: true },
+    { header: 'Trucks', cell: (p) => String((trucks.data ?? []).filter((tr) => tr.providerId === p._id).length), className: 'text-end' },
+    { header: 'Status', cell: (p) => t(p.status === 'active' ? 'Active' : 'Inactive') },
   ]
 
-  const directory = providers.isError ? (
-    <Card className="p-6">
-      <ErrorState description={providers.error?.message} onRetry={() => void providers.refetch()} />
-    </Card>
-  ) : (
-    <DataTable
-      caption="Tow operators"
-      columns={columns}
-      rows={providers.data ?? []}
-      rowKey={(r, index) => rowId(r) ?? `${r.name}-${index}`}
-      loading={providers.isLoading}
-      mobileCard={(r) => (
-        <>
-          <MobileCardHeader title={r.name} trailing={<Pill tone={r.active ? 'blue' : 'neutral'}>{t(r.active ? 'Active' : 'Inactive')}</Pill>} />
-          <MobileCardRow label={t('Phone')} value={r.phone ?? '—'} />
-          <MobileCardRow label={t('Service Area')} value={r.serviceArea ?? '—'} />
-        </>
-      )}
-      empty={<EmptyState icon="Truck" title={t('No tow operators')} description={t('Add the operators the workshop calls, so a request can be dispatched.')} />}
-    />
-  )
+  const truckColumns: Column<TowTruckRow>[] = [
+    { header: 'Plate', cell: (tr) => tr.plate, code: true },
+    { header: 'Operator', cell: (tr) => nameOf(tr.providerId) ?? '—' },
+    { header: 'Type', cell: (tr) => t(TRUCK_KIND[tr.kind]) },
+    { header: 'Status', cell: (tr) => t(TRUCK_STATUS[tr.status]) },
+  ]
 
-  const actions = mayCreate ? (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button size="md" variant="subtle" onClick={() => setAddingProvider(true)}>
-        <Icon name="Plus" size={16} />
-        {t('Add Operator')}
-      </Button>
-      <Button size="md" onClick={() => setCreating(true)}>
-        <Icon name="Plus" size={16} />
-        {t('Request Tow')}
-      </Button>
-    </div>
-  ) : null
+  const requestColumns: Column<TowRequestRow>[] = [
+    { header: 'Reference', cell: (r) => r.code, code: true },
+    { header: 'Vehicle', cell: (r) => r.vehicleLabel || '—' },
+    { header: 'Pickup', cell: (r) => r.pickupLocation },
+    { header: 'Operator', cell: (r) => nameOf(r.providerId) ?? <span className="text-muted">{t('Unassigned')}</span> },
+    { header: 'Fee', cell: (r) => (r.feeHalalas === null ? <span className="text-muted">{t('Not recorded')}</span> : sarFromHalalas(r.feeHalalas)), code: true },
+    { header: 'Status', cell: (r) => <TowStatusBadge status={r.status} /> },
+    ...(canEdit ? [{ header: 'Actions', cell: (r: TowRequestRow) => <TowActions row={r} providers={providerRows} onMove={onMove} /> }] : []),
+  ]
 
-  const modals = (
+  const listOf = <T,>(
+    query: { isError: boolean; isLoading: boolean; error: Error | null; refetch: () => unknown; data?: readonly T[] },
+    empty: { icon: string; title: string; description: string },
+    render: (rows: readonly T[]) => JSX.Element,
+  ) =>
+    query.isError ? (
+      <Card className="p-6">
+        <ErrorState description={query.error?.message} onRetry={() => void query.refetch()} />
+      </Card>
+    ) : query.isLoading ? (
+      <Loading />
+    ) : (query.data ?? []).length === 0 ? (
+      <Card className="p-4">
+        <EmptyState icon={empty.icon} title={t(empty.title)} description={t(empty.description)} />
+      </Card>
+    ) : (
+      render(query.data ?? [])
+    )
+
+  const body = (
     <>
-      {creating ? <TowRequestModal open onClose={() => setCreating(false)} /> : null}
-      {addingProvider ? <ProviderFormModal open onClose={() => setAddingProvider(false)} /> : null}
-      {editing ? <ProviderFormModal open onClose={() => setEditing(null)} existingRecord={editing} /> : null}
+      {towingApi === null ? (
+        <OpsNote title="Towing totals are computed by the server">
+          {t('Active, completed, delayed and fee totals cover every request, which needs the API this build does not have:')}{' '}
+          <EndpointLabel path="GET /towing/summary" />{' '}
+          {t('New requests cannot be recorded without it either.')}
+        </OpsNote>
+      ) : null}
+      {summary.isError ? (
+        <Card className="p-6">
+          <ErrorState description={summary.error?.message} onRetry={() => void summary.refetch()} />
+        </Card>
+      ) : null}
+      {kpis.length > 0 ? (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          {kpis.map((k) => (
+            <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" />
+          ))}
+        </div>
+      ) : null}
+
+      <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Tow operators')}</h2>
+      {canCreate ? (
+        <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+          <Input value={providerName} onChange={(e) => setProviderName(e.target.value)} placeholder={t('Operator name')} aria-label={t('Operator name')} />
+          <Input value={providerPhone} onChange={(e) => setProviderPhone(e.target.value)} placeholder={t('Phone')} aria-label={t('Phone')} dir="ltr" />
+          <Button size="sm" disabled={!providerName.trim()} onClick={addProvider}>
+            <Icon name="Plus" size={15} />
+            {t('Add operator')}
+          </Button>
+        </Card>
+      ) : null}
+      {listOf(providers, { icon: 'Building2', title: 'No tow operators yet', description: 'Partner operators appear here once they are added.' }, (rows) => (
+        <DataTable
+          caption="Tow operators"
+          columns={providerColumns}
+          rows={rows}
+          rowKey={(p, i) => p._id ?? `${p.name}-${i}`}
+          mobileCard={(p) => (
+            <>
+              <MobileCardHeader title={p.name} />
+              <MobileCardRow label={t('Phone')} value={p.phone || '—'} />
+              <MobileCardRow label={t('Status')} value={t(p.status === 'active' ? 'Active' : 'Inactive')} />
+            </>
+          )}
+        />
+      ))}
+
+      <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Trucks')}</h2>
+      {canCreate && providerRows.length > 0 ? (
+        <Card className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+          <Select value={truckProvider} onChange={(e) => setTruckProvider(e.target.value)} aria-label={t('Operator')}>
+            <option value="">{t('Choose an operator')}</option>
+            {providerRows.map((p) => (
+              <option key={p._id ?? p.name} value={p._id ?? ''}>
+                {p.name}
+              </option>
+            ))}
+          </Select>
+          <Input value={truckPlate} onChange={(e) => setTruckPlate(e.target.value)} placeholder={t('Plate')} aria-label={t('Plate')} dir="ltr" />
+          <Select value={truckKind} onChange={(e) => setTruckKind(e.target.value as TowTruckRow['kind'])} aria-label={t('Type')}>
+            {(Object.keys(TRUCK_KIND) as TowTruckRow['kind'][]).map((kind) => (
+              <option key={kind} value={kind}>
+                {t(TRUCK_KIND[kind])}
+              </option>
+            ))}
+          </Select>
+          <Button size="sm" disabled={!truckProvider || !truckPlate.trim()} onClick={addTruck}>
+            <Icon name="Plus" size={15} />
+            {t('Add truck')}
+          </Button>
+        </Card>
+      ) : null}
+      {listOf(trucks, { icon: 'Truck', title: 'No trucks yet', description: 'Trucks appear here once an operator adds them.' }, (rows) => (
+        <DataTable
+          caption="Trucks"
+          columns={truckColumns}
+          rows={rows}
+          rowKey={(tr, i) => tr._id ?? `${tr.plate}-${i}`}
+          mobileCard={(tr) => (
+            <>
+              <MobileCardHeader title={tr.plate} code />
+              <MobileCardRow label={t('Operator')} value={nameOf(tr.providerId) ?? '—'} />
+              <MobileCardRow label={t('Status')} value={t(TRUCK_STATUS[tr.status])} />
+            </>
+          )}
+        />
+      ))}
+
+      <h2 className="m-0 text-[15px] font-semibold text-heading">{t('Tow Requests')}</h2>
+      {canCreate ? <TowRequestForm providers={providerRows} onCreate={onCreate} /> : null}
+      {listOf(requests, { icon: 'Truck', title: 'No tow requests', description: 'Tow requests appear here once they are recorded.' }, (rows) => (
+        <DataTable
+          caption="Tow requests"
+          columns={requestColumns}
+          rows={rows}
+          rowKey={(r, i) => r._id ?? `${r.code}-${i}`}
+          mobileCard={(r) => (
+            <>
+              <MobileCardHeader title={r.code} code trailing={<TowStatusBadge status={r.status} />} />
+              <MobileCardRow label={t('Pickup')} value={r.pickupLocation} />
+              <MobileCardRow label={t('Fee')} value={r.feeHalalas === null ? t('Not recorded') : sarFromHalalas(r.feeHalalas)} />
+              {canEdit ? <TowActions row={r} providers={providerRows} onMove={onMove} /> : null}
+            </>
+          )}
+        />
+      ))}
     </>
   )
-  const heading = (title: string) => <h2 className="m-0 font-display text-[16px] font-bold text-heading">{t(title)}</h2>
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="Truck" title={t('Towing Services')} subtitle={t('Recovery jobs and partner tow operators')} />
-        {actions}
-        {modals}
-        <TowingFigures variant="services" summary={summary} />
-        {heading('Tow Requests')}
-        <TowRequestsTable requests={requests} />
-        {heading('Tow Operators')}
-        {directory}
+        {body}
       </div>
     )
   }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <PageHeader icon="Truck" title={t('Towing Services')} subtitle={t('Recovery jobs and partner tow operators')} />
-        {actions}
-      </div>
-      {modals}
-      <TowingFigures variant="services" summary={summary} />
-      {heading('Tow Requests')}
-      <TowRequestsTable requests={requests} />
-      {heading('Tow Operators')}
-      {directory}
+      <PageHeader icon="Truck" title={t('Towing Services')} subtitle={t('Recovery jobs and partner tow operators')} />
+      {body}
     </div>
-  )
-}
-
-/* ------------------------------------------------------------ operator form */
-
-const providerForm = z
-  .object({ name: z.string(), phone: z.string(), serviceArea: z.string(), notes: z.string() })
-  .superRefine((v, ctx) => {
-    if (!v.name.trim()) ctx.addIssue({ code: 'custom', path: ['name'], message: 'Name the operator' })
-  })
-
-function ProviderFormModal({
-  open,
-  onClose,
-  existingRecord,
-}: {
-  open: boolean
-  onClose: () => void
-  existingRecord?: TowProviderRow
-}) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const create = useCreate('towProviders')
-  const update = useUpdate('towProviders')
-  const editing = Boolean(existingRecord)
-
-  const form = useZodForm({
-    schema: providerForm,
-    initial: {
-      name: existingRecord?.name ?? '',
-      phone: existingRecord?.phone ?? '',
-      serviceArea: existingRecord?.serviceArea ?? '',
-      notes: existingRecord?.notes ?? '',
-    },
-    async onSubmit(v) {
-      const body: Record<string, unknown> = { name: v.name.trim() }
-      for (const key of ['phone', 'serviceArea', 'notes'] as const) {
-        if (v[key].trim() || editing) body[key] = v[key].trim()
-      }
-      try {
-        if (existingRecord) {
-          const id = rowId(existingRecord)
-          if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
-          await update.mutateAsync({ id, patch: asPatch<TowProviderRow>(body) })
-        } else {
-          await create.mutateAsync({ input: asPatch<TowProviderRow>({ ...body, active: true }) })
-        }
-      } catch (cause) {
-        const attributed = serverFieldError(cause)
-        if (attributed) throw attributed
-        throw cause instanceof RepositoryError ? new Error(cause.message) : cause
-      }
-      toast.show({ title: t(editing ? 'Operator updated' : 'Operator added'), description: v.name.trim() })
-      onClose()
-    },
-  })
-  const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
-  const close = async () => {
-    if (form.pending) return
-    if (!(await confirmDiscard())) return
-    onClose()
-  }
-
-  return (
-    <Modal
-      open={open}
-      onClose={() => void close()}
-      variant="crud"
-      icon={editing ? 'Pencil' : 'Truck'}
-      title={t(editing ? 'Edit Operator' : 'Add Operator')}
-      dismissible={!form.pending}
-      footer={
-        <>
-          <div className="flex-1" />
-          <Button variant="subtle" size="lg" onClick={() => void close()} disabled={form.pending}>
-            {t('Cancel')}
-          </Button>
-          <Button size="lg" onClick={() => form.submit()} disabled={form.pending}>
-            {form.pending ? t('Saving...') : t(editing ? 'Save Changes' : 'Add Operator')}
-          </Button>
-        </>
-      }
-    >
-      <NoWritesNotice />
-      <Form form={form}>
-        <FormErrorSummary />
-        <Field name="name" label="Operator" required />
-        <Field name="phone" label="Phone" />
-        <Field name="serviceArea" label="Service Area" placeholder={t('Riyadh north, Qassim road')} />
-        <Field name="notes" label="Notes" kind="textarea" />
-        <button type="submit" className="sr-only" tabIndex={-1} aria-hidden disabled={form.pending}>
-          {t(editing ? 'Save Changes' : 'Add Operator')}
-        </button>
-      </Form>
-    </Modal>
   )
 }

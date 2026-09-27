@@ -1,286 +1,287 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from 'react-router-dom'
-import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { useEffect, useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { can } from '@/data/rbac'
-import { crmChannelsApi, type LoyaltyTierDef } from '@/data/repository'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { NumberSettingForm, useSetOrgDecision } from '@/screens/compliance/shared'
-import { ApiGap, SettingLine, errorText, sar, useRefresh } from '@/screens/crm/channels-ui'
+import { fromHalalas, toHalalas } from '@/screens/finance/money'
+import { loyaltyApi, RepositoryError, type LoyaltySettingsView, type LoyaltySummary } from '@/data/repository'
+import { ApiRequiredNotice, Note, Points } from './crm-loyalty-ui'
 
-const REFRESH = [['crm-loyalty']] as const
+const SETTINGS_KEY = ['crm-loyalty', 'settings'] as const
+const SUMMARY_KEY = ['crm-loyalty', 'summary'] as const
 
-/** Loyalty Program (BLK-013 wave 2, pack AG) — the programme's rules and its
- *  totals.
+/** Loyalty Program (BLK-013 wave 2). Showed an honest `GapCard` naming a
+ *  `loyaltyProgram` collection that did not exist; nothing in the schema held
+ *  a point.
  *
- *  Points live in `loyalty_entries`, an append-only ledger (earn · redeem ·
- *  adjust · expire). Nothing here is a stored balance: every total is the
- *  server's sum over that ledger (`GET /crm/loyalty/summary`). The rules are
- *  the organization's to set and have no defaults — the earn rate (D-140), the
- *  value of a point (D-141), the tiers (D-142) and point expiry (D-143). Until
- *  the earn rate is set, a paid invoice earns nothing and this screen says so;
- *  until a point value is set, a balance has no money value and nothing can be
- *  redeemed. Per-customer balances and history are on Customer Loyalty. */
+ *  It now reads the program the server owns (`server/src/routes/loyalty.ts`):
+ *  the org's earn rate and tiers (`GET /crm/loyalty/settings`) and whole-program
+ *  totals over the append-only points ledger (`GET /crm/loyalty/summary`,
+ *  §A10 — counted over every entry, not a page of members). Customer-by-customer
+ *  balances live on the Customer Loyalty screen.
+ *
+ *  **The rate is money, so it is integer halalas.** "Spend per point" is typed
+ *  in SAR and stored as halalas; the server computes `floor(paid / rate)` on
+ *  each paid invoice — this screen never computes a point.
+ *
+ *  **Named as absent, not zeroed:** point expiry. Nothing records an expiry
+ *  policy, so there is no "expiring soon" tile.
+ *
+ *  Editing the program is gated on `settings:e` (owner, manager, superadmin),
+ *  the module that governs org configuration; viewing on `crm:v`. */
 export function LoyaltyProgram() {
   const { t } = usePreferences()
-  const { role } = useSession()
-  const navigate = useNavigate()
-  const toast = useToast()
-  const refresh = useRefresh('crm-loyalty')
-  const [expiring, setExpiring] = useState(false)
-  const summary = useQuery({
-    queryKey: ['crm-loyalty', 'summary'],
-    queryFn: () => crmChannelsApi!.loyaltySummary(),
-    enabled: crmChannelsApi !== null,
-  })
-  const mayConfigure = can('crm', 'e', role)
-
-  const header = (
-    <FeatureHeader
-      icon="Award"
-      title="Loyalty Program"
-      subtitle="Points earned on paid invoices, their value, tiers and expiry"
-      actions={
-        <Button variant="outline" onClick={() => navigate('/customer-loyalty')}>
-          <Icon name="Users" size={15} />
-          {t('Customer balances')}
-        </Button>
-      }
-    />
+  const isMobile = useIsMobile()
+  const header = isMobile ? (
+    <MobilePageHeader icon="Award" title={t('Loyalty Program')} subtitle={t('Earn rate, tiers and program totals')} />
+  ) : (
+    <PageHeader icon="Award" title={t('Loyalty Program')} subtitle={t('Earn rate, tiers and program totals')} />
   )
+  const shell = isMobile
+    ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
+    : 'flex animate-fade-up flex-col gap-6 motion-reduce:animate-none'
 
-  if (crmChannelsApi === null) {
+  const settings = useQuery<LoyaltySettingsView>({
+    queryKey: SETTINGS_KEY,
+    queryFn: () => loyaltyApi!.settings(),
+    enabled: loyaltyApi !== null,
+  })
+  const summary = useQuery<LoyaltySummary>({
+    queryKey: SUMMARY_KEY,
+    queryFn: () => loyaltyApi!.summary(),
+    enabled: loyaltyApi !== null,
+  })
+
+  if (loyaltyApi === null) {
     return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <div className={shell}>
         {header}
-        <ApiGap
+        <ApiRequiredNotice
           icon="Award"
-          title="Loyalty Program"
-          endpoint="GET /crm/loyalty/summary"
-          detail="Loyalty points are a ledger kept by the server, and every total here is summed from it. This build has no API configured, so no figure is shown."
+          title="The loyalty program needs the live API"
+          description="Points live in a server-side ledger. This build has no API, so no rate, tier or balance is shown rather than an invented one."
+          endpoint="crm/loyalty/settings"
         />
       </div>
     )
   }
 
-  if (summary.isLoading) return <div className="flex flex-col gap-6">{header}<Loading label={t('Loading the loyalty programme...')} /></div>
-  if (summary.isError || !summary.data) {
+  if (settings.isLoading || summary.isLoading) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className={shell}>
         {header}
-        <ErrorState description={summary.error ? errorText(summary.error) : undefined} onRetry={() => void summary.refetch()} />
+        <Card className="p-6">
+          <Loading label={t('Reading the loyalty program…')} />
+        </Card>
       </div>
     )
   }
 
-  const data = summary.data
-  const { config, totals } = data
-  const stats: Stat[] = [
-    { label: 'Members', value: totals.members, caption: 'Customers with any points history', highlight: true },
-    { label: 'Points Outstanding', value: totals.outstandingPoints.toLocaleString('en-US'), caption: 'Earned and not yet spent or expired', tone: 'info' },
-    {
-      label: 'Outstanding Value',
-      value: totals.outstandingValueHalalas === null ? t('Not configured') : sar(totals.outstandingValueHalalas),
-      caption: totals.outstandingValueHalalas === null ? 'Needs a point value (D-141)' : 'At the configured point value',
-      tone: totals.outstandingValueHalalas === null ? 'warning' : undefined,
-    },
-    { label: 'Points Redeemed', value: totals.redeemedPoints.toLocaleString('en-US'), caption: `${sar(totals.redeemedValueHalalas)}` },
-  ]
-
-  async function runExpiry() {
-    setExpiring(true)
-    try {
-      const result = await crmChannelsApi!.runLoyaltyExpiry()
-      await refresh()
-      toast.show({
-        title: t('Expiry run complete'),
-        description: `${result.pointsExpired} ${t('points')} · ${result.customersAffected} ${t('customers')}`,
-      })
-    } catch (cause) {
-      toast.show({ title: t('Points were not expired'), description: errorText(cause), error: true })
-    } finally {
-      setExpiring(false)
-    }
+  if (settings.error || summary.error || !settings.data || !summary.data) {
+    const error = settings.error ?? summary.error
+    return (
+      <div className={shell}>
+        {header}
+        <Card className="p-6">
+          <ErrorState
+            title={t('Could not read the loyalty program')}
+            description={error?.message}
+            onRetry={() => {
+              void settings.refetch()
+              void summary.refetch()
+            }}
+          />
+        </Card>
+      </div>
+    )
   }
 
-  const tierColumns: Column<{ name: string; minPoints: number; members: number }>[] = [
-    { header: 'Tier', cell: (r) => (r.name ? r.name : t('Below the first tier')) },
-    { header: 'From (lifetime points)', cell: (r) => (r.name ? r.minPoints.toLocaleString('en-US') : '—'), code: true },
-    { header: 'Members', cell: (r) => r.members, className: 'text-end' },
+  const totals = summary.data
+  const kpis = [
+    { label: t('Members'), value: totals.members.toLocaleString('en-US'), icon: 'Users' },
+    { label: t('Points Outstanding'), value: totals.outstandingPoints.toLocaleString('en-US'), icon: 'Coins' },
+    { label: t('Points Earned'), value: totals.earnedPoints.toLocaleString('en-US'), icon: 'Gift' },
+    { label: t('Points Redeemed'), value: totals.redeemedPoints.toLocaleString('en-US'), icon: 'Award' },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className={shell}>
       {header}
-      {data.autoEarn ? null : (
-        <p className="m-0 rounded-lg border border-border bg-tint-orange px-4 py-3 text-[13px] text-heading" role="status">
-          {t('No points are being earned automatically: the organization has not set an earn rate yet (D-140). Paid invoices will earn points from the moment it is set.')}
-        </p>
-      )}
-      <StatRow stats={stats} />
-
-      <Card className="flex flex-col gap-3 p-5">
-        <h2 className="m-0 text-sm font-bold text-heading">{t('Programme rules')}</h2>
-        <SettingLine
-          state={config.earnHalalasPerPoint}
-          label="Earn rate"
-          value={config.earnHalalasPerPoint.value === null ? null : `${t('1 point per')} ${sar(config.earnHalalasPerPoint.value)}`}
-          unsetEffect="Paid invoices earn no points until this is set."
-        >
-          {mayConfigure ? (
-            <NumberSettingForm
-              settingKey="portal.loyaltyEarnHalalasPerPoint"
-              label="Halalas of a paid invoice per point"
-              current={config.earnHalalasPerPoint.value}
-              min={1}
-              max={100_000_000}
-              refresh={REFRESH}
-            />
-          ) : null}
-        </SettingLine>
-        <SettingLine
-          state={config.pointValueHalalas}
-          label="Point value"
-          value={config.pointValueHalalas.value === null ? null : `${sar(config.pointValueHalalas.value)} ${t('per point')}`}
-          unsetEffect="Balances have no money value and points cannot be redeemed until this is set."
-        >
-          {mayConfigure ? (
-            <NumberSettingForm
-              settingKey="portal.loyaltyPointValueHalalas"
-              label="Halalas per redeemed point"
-              current={config.pointValueHalalas.value}
-              min={1}
-              max={100_000}
-              refresh={REFRESH}
-            />
-          ) : null}
-        </SettingLine>
-        <SettingLine
-          state={config.expiryDays}
-          label="Point expiry"
-          value={config.expiryDays.value === null ? null : `${config.expiryDays.value} ${t('days after they are earned')}`}
-          unsetEffect="Points never expire until this is set."
-        >
-          {mayConfigure ? (
-            <NumberSettingForm
-              settingKey="portal.loyaltyPointsExpiryDays"
-              label="Days until unspent points expire"
-              current={config.expiryDays.value}
-              min={1}
-              max={3650}
-              refresh={REFRESH}
-            />
-          ) : null}
-          {config.expiryDays.configured ? (
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[13px] text-muted">
-                {t('Points past expiry now:')}{' '}
-                <span dir="ltr" className="font-mono font-semibold text-heading">{totals.expirablePoints ?? 0}</span>
-              </span>
-              {mayConfigure ? (
-                <Button size="sm" variant="outline" disabled={expiring || !totals.expirablePoints} onClick={() => void runExpiry()}>
-                  {expiring ? t('Expiring...') : t('Expire aged points')}
-                </Button>
-              ) : null}
-            </div>
-          ) : null}
-        </SettingLine>
-        <SettingLine
-          state={config.tiers}
-          label="Tiers"
-          value={config.tiers.value === null ? null : config.tiers.value.map((tier) => `${tier.name} ≥ ${tier.minPoints}`).join(' · ')}
-          unsetEffect="No tier is shown for any customer until tiers are set."
-        >
-          {mayConfigure ? <TierForm current={config.tiers.value} /> : null}
-        </SettingLine>
-      </Card>
-
-      {data.tiers ? (
-        <DataTable caption="Members by tier" columns={tierColumns} rows={data.tiers} rowKey={(r) => r.name || 'none'} />
-      ) : null}
-
-      {totals.unearnedPaidInvoices ? (
-        <p className="m-0 text-[13px] text-muted">
-          {totals.unearnedPaidInvoices} {t('paid invoices have earned no points — they were paid before the earn rate was set. Award them from Customer Loyalty.')}
-        </p>
-      ) : null}
-      <p className="m-0 text-[12.5px] text-muted">
-        {t('Every figure is summed by the server from the points ledger. A redemption is recorded with its value at the configured point value; applying that value as a discount on an invoice is done on the invoice itself.')}
-      </p>
+      <div className={isMobile ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4'}>
+        {kpis.map((k) => (
+          <KpiCard key={k.label} label={k.label} value={k.value} icon={k.icon} bg="var(--tint-blue)" fg="var(--salis-blue)" mono />
+        ))}
+      </div>
+      <Note title="Totals cover the whole ledger">
+        {t('Counted by the server over every entry. Point expiry is not tracked — no expiry policy is recorded — so nothing is shown as expiring.')}
+      </Note>
+      <ProgramSettings settings={settings.data} />
     </div>
   )
 }
 
-/** Tier names and the lifetime points each starts at. Lifetime earned points,
- *  not the balance, so spending points never demotes a customer. */
-function TierForm({ current }: { current: LoyaltyTierDef[] | null }) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const set = useSetOrgDecision('portal.loyaltyTiers', REFRESH)
-  const [rows, setRows] = useState<{ name: string; minPoints: string }[]>(
-    current?.map((r) => ({ name: r.name, minPoints: String(r.minPoints) })) ?? [{ name: '', minPoints: '' }],
-  )
-  const parsed = rows.map((r) => ({ name: r.name.trim(), minPoints: Number(r.minPoints) }))
-  const valid =
-    parsed.length > 0 &&
-    parsed.every((r, i) => r.name.length > 0 && /^\d+$/.test(rows[i]!.minPoints.trim())) &&
-    new Set(parsed.map((r) => r.minPoints)).size === parsed.length
+interface TierDraft {
+  name: string
+  minLifetimePoints: string
+}
 
-  async function save() {
+function ProgramSettings({ settings }: { settings: LoyaltySettingsView }) {
+  const { t } = usePreferences()
+  const { can } = useSession()
+  const toast = useToast()
+  const client = useQueryClient()
+  const canEdit = can('settings', 'e')
+
+  const [spendSar, setSpendSar] = useState('')
+  const [tiers, setTiers] = useState<TierDraft[]>([])
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    setSpendSar(settings.earnHalalasPerPoint == null ? '' : String(fromHalalas(settings.earnHalalasPerPoint)))
+    setTiers(settings.tiers.map((tier) => ({ name: tier.name, minLifetimePoints: String(tier.minLifetimePoints) })))
+  }, [settings])
+
+  const rateHalalas = toHalalas(spendSar)
+  const parsedTiers = tiers.map((tier) => ({ name: tier.name.trim(), minLifetimePoints: Number(tier.minLifetimePoints) }))
+  const tiersValid = parsedTiers.every((tier) => tier.name && Number.isInteger(tier.minLifetimePoints) && tier.minLifetimePoints >= 0)
+  const canSave = canEdit && rateHalalas !== null && rateHalalas > 0 && tiersValid && !saving
+
+  const save = async () => {
+    if (!loyaltyApi || rateHalalas === null) return
+    setSaving(true)
     try {
-      await set.mutateAsync(parsed)
-      toast.show({ title: t('Setting saved'), description: t('Tiers') })
+      await loyaltyApi.saveSettings({ earnHalalasPerPoint: rateHalalas, tiers: parsedTiers })
+      void client.invalidateQueries({ queryKey: ['crm-loyalty'] })
+      toast.show({ title: t('Loyalty program saved') })
     } catch (cause) {
-      toast.show({ title: t('Could not save the setting'), description: errorText(cause), error: true })
+      toast.show({
+        title: t('Could not save the loyalty program'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    } finally {
+      setSaving(false)
     }
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      {rows.map((row, index) => (
-        <div key={index} className="flex flex-wrap items-center gap-2">
+    <Card className="rounded-2xl p-6 shadow-sm">
+      <div className="mb-4 flex items-center gap-2">
+        <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
+          <Icon name="Settings" size={16} />
+        </span>
+        <h2 className="text-sm font-semibold text-heading">{t('Program Settings')}</h2>
+      </div>
+
+      {!settings.configured ? (
+        <p className="mb-4 text-[13px] text-muted">
+          {t('No earn rate is set yet, so no invoice can earn points until one is.')}
+        </p>
+      ) : (
+        <p className="mb-4 text-[13px] text-body">
+          {t('One point for every')}{' '}
+          <span dir="ltr" className="font-mono">SAR {fromHalalas(settings.earnHalalasPerPoint ?? 0).toFixed(2)}</span>{' '}
+          {t('of paid spend, rounded down.')}
+        </p>
+      )}
+
+      <div className="grid gap-4">
+        <label className="grid gap-1 text-[13px]">
+          <span className="font-medium text-heading">{t('Paid spend per point (SAR)')}</span>
           <Input
+            value={spendSar}
+            onChange={(event) => setSpendSar(event.target.value)}
+            inputMode="decimal"
+            disabled={!canEdit}
+            aria-label={t('Paid spend per point (SAR)')}
             inputSize="sm"
-            value={row.name}
-            aria-label={`${t('Tier name')} ${index + 1}`}
-            placeholder={t('Tier name')}
-            onChange={(event) => setRows(rows.map((r, i) => (i === index ? { ...r, name: event.target.value } : r)))}
-            className="w-40"
-          />
-          <Input
-            inputSize="sm"
+            className="max-w-[200px]"
             dir="ltr"
-            inputMode="numeric"
-            value={row.minPoints}
-            aria-label={`${t('Lifetime points to reach it')} ${index + 1}`}
-            placeholder={t('Lifetime points to reach it')}
-            onChange={(event) => setRows(rows.map((r, i) => (i === index ? { ...r, minPoints: event.target.value } : r)))}
-            className="w-40 font-mono"
           />
-          {rows.length > 1 ? (
-            <Button size="sm" variant="subtle" aria-label={`${t('Remove tier')} ${index + 1}`} onClick={() => setRows(rows.filter((_, i) => i !== index))}>
-              <Icon name="X" size={13} />
+        </label>
+
+        <div className="grid gap-2">
+          <p className="text-[13px] font-medium text-heading">{t('Tiers by lifetime points')}</p>
+          {tiers.length === 0 ? <p className="text-[13px] text-muted">{t('No tiers defined.')}</p> : null}
+          {tiers.map((tier, index) => (
+            <div key={index} className="flex flex-wrap items-center gap-2">
+              <Input
+                value={tier.name}
+                onChange={(event) =>
+                  setTiers((all) => all.map((row, i) => (i === index ? { ...row, name: event.target.value } : row)))
+                }
+                disabled={!canEdit}
+                placeholder={t('Tier name')}
+                aria-label={t('Tier name')}
+                inputSize="sm"
+                className="min-w-[140px] flex-1"
+                maxLength={64}
+              />
+              <Input
+                value={tier.minLifetimePoints}
+                onChange={(event) =>
+                  setTiers((all) =>
+                    all.map((row, i) => (i === index ? { ...row, minLifetimePoints: event.target.value } : row)),
+                  )
+                }
+                disabled={!canEdit}
+                inputMode="numeric"
+                placeholder={t('From points')}
+                aria-label={t('From points')}
+                inputSize="sm"
+                className="w-[130px]"
+                dir="ltr"
+              />
+              {canEdit ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setTiers((all) => all.filter((_, i) => i !== index))}
+                  aria-label={t('Remove tier')}
+                >
+                  <Icon name="Trash2" size={14} />
+                </Button>
+              ) : null}
+            </div>
+          ))}
+          {canEdit ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="justify-self-start"
+              onClick={() => setTiers((all) => [...all, { name: '', minLifetimePoints: '' }])}
+            >
+              <Icon name="Plus" size={14} /> {t('Add tier')}
             </Button>
           ) : null}
         </div>
-      ))}
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="outline" disabled={rows.length >= 10} onClick={() => setRows([...rows, { name: '', minPoints: '' }])}>
-          <Icon name="Plus" size={13} />
-          {t('Add tier')}
-        </Button>
-        <Button size="sm" disabled={!valid || set.isPending} onClick={() => void save()}>
-          {set.isPending ? t('Saving...') : t('Save tiers')}
-        </Button>
+
+        {canEdit ? (
+          <Button onClick={() => void save()} disabled={!canSave} className="justify-self-start">
+            {saving ? <Loading inline label={t('Saving…')} /> : t('Save Program')}
+          </Button>
+        ) : (
+          <p className="text-[12px] text-muted">{t('Changing the program needs the settings edit permission.')}</p>
+        )}
+        {settings.tiers.length ? (
+          <ul className="grid gap-1 text-[12.5px] text-muted">
+            {settings.tiers.map((tier) => (
+              <li key={tier.id}>
+                {tier.name} — <Points value={tier.minLifetimePoints} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
-    </div>
+    </Card>
   )
 }

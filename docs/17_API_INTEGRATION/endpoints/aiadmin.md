@@ -22,7 +22,7 @@
 | GET | `/api/v1/ai/automation/runs` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/outputs` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 5 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 3 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 2 | `server/src/routes/ai.ts` |
 
 ## Query contract for generated collection routes
 

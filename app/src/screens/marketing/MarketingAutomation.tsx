@@ -1,352 +1,309 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Modal } from '@/components/ui/Modal'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { can } from '@/data/rbac'
-import {
-  crmChannelsApi,
-  type MarketingAutomationChannel,
-  type AutomationMessageRow,
-  type MarketingAutomationRuleRow,
-  type MarketingAutomationRuleStatus,
-  type AutomationRunResult,
-  type MarketingAutomationTrigger,
-} from '@/data/repository'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
+import { formatDate, DATE_TIME } from '@/lib/format'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { ApiGap, SettingLine, Stamp, Tag, errorText, useRefresh } from '@/screens/crm/channels-ui'
+import {
+  automationApi,
+  RepositoryError,
+  type AutomationChannel,
+  type AutomationOverview,
+  type AutomationRuleRow,
+  type AutomationRunRow,
+  type AutomationTriggerId,
+} from '@/data/repository'
+import { ApiRequiredNotice, MessagingNotice, Note, StatusPill } from './crm-loyalty-ui'
 
-const TRIGGER_LABEL: Record<MarketingAutomationTrigger, string> = {
-  service_due: 'Service due',
-  lapsed: 'Customer lapsed',
-}
-const CHANNEL_LABEL: Record<MarketingAutomationChannel, string> = {
-  in_app: 'In-app',
-  sms: 'SMS',
-  whatsapp: 'WhatsApp',
-}
-const STATUS_LABEL: Record<MarketingAutomationRuleStatus, string> = {
-  draft: 'Draft',
-  active: 'Active',
-  paused: 'Paused',
-  archived: 'Archived',
-}
-const MESSAGE_STATUS: Record<AutomationMessageRow['status'], string> = {
-  delivered: 'In the customer’s app',
-  queued: 'Queued — not sent',
-  dispatched: 'Handed to the provider',
-  failed: 'Failed',
-}
-const MOVES: Record<MarketingAutomationRuleStatus, { to: MarketingAutomationRuleStatus; label: string }[]> = {
-  draft: [{ to: 'active', label: 'Activate' }, { to: 'archived', label: 'Archive' }],
-  active: [{ to: 'paused', label: 'Pause' }, { to: 'archived', label: 'Archive' }],
-  paused: [{ to: 'active', label: 'Resume' }, { to: 'archived', label: 'Archive' }],
-  archived: [],
+const RULES_KEY = ['crm-automation', 'rules'] as const
+const RUNS_KEY = ['crm-automation', 'runs'] as const
+
+const TRIGGER_LABEL: Record<AutomationTriggerId, string> = {
+  inactive_days: 'Inactive for N days',
+  after_visit: 'N days after a visit',
+  service_due: 'Service due (N days since last service)',
+  birthday: 'Birthday',
 }
 
-/** Marketing Automation (BLK-013 wave 2, pack AG).
+/** Marketing Automation (BLK-013 wave 2). Showed an honest `GapCard` naming a
+ *  `marketingAutomation` collection that did not exist.
  *
- *  A rule reacts to an event this system records — a vehicle's service
- *  falling due (its last recorded service plus the configured interval,
- *  D-050) or a customer lapsing (no invoice for the configured days, D-017) —
- *  and addresses its message to exactly the customers it selects, once per
- *  occurrence. A birthday trigger is not offered: no birth date is recorded.
+ *  It now reads and writes `marketing_automation_rules` and its append-only run
+ *  log (`server/src/routes/marketing-automation.ts`). A run resolves a real
+ *  audience from columns that exist — last visit, last service — and sends one
+ *  message per customer through A1 messaging:
  *
- *  Sending is honest. An in-app message is delivered by being in the
- *  customer's own feed (Customer App → Notifications). An SMS or WhatsApp
- *  message goes through the messaging integration; with no provider
- *  configured it stays queued and the run says so — nothing here is ever shown
- *  as sent when it was not. */
+ *   - **Unconfigured** (the default in every deployment today): the send is
+ *     refused with the missing settings named, and the refusal is logged.
+ *   - **Mock**: every message is simulated and the run is flagged mock.
+ *   - No status ever reads "delivered"; nothing here can observe a delivery.
+ *
+ *  **Named as absent:** a schedule — nothing runs a rule on a timer, so a rule
+ *  runs when staff run it — and a birthday audience: no customer record holds
+ *  a date of birth, so a birthday rule is logged as unsupported when run.
+ *
+ *  RBAC: `crm` — view `v`, create `c`, enable/disable and run `e`. */
 export function MarketingAutomation() {
-  const { t } = usePreferences()
-  const { role } = useSession()
+  const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
+  const { can } = useSession()
   const toast = useToast()
-  const refresh = useRefresh('crm-automation')
-  const [creating, setCreating] = useState(false)
-  const [busy, setBusy] = useState<string | null>(null)
-  const [lastRun, setLastRun] = useState<{ rule: string; result: AutomationRunResult } | null>(null)
-  const rules = useQuery({
-    queryKey: ['crm-automation', 'rules'],
-    queryFn: () => crmChannelsApi!.automationRules(),
-    enabled: crmChannelsApi !== null,
-  })
-  const messages = useQuery({
-    queryKey: ['crm-automation', 'messages'],
-    queryFn: () => crmChannelsApi!.automationMessages(),
-    enabled: crmChannelsApi !== null,
-  })
-  const mayCreate = can('crm', 'c', role)
-  const mayRun = can('crm', 'e', role)
+  const client = useQueryClient()
+  const canCreate = can('crm', 'c')
+  const canEdit = can('crm', 'e')
+  const [busy, setBusy] = useState(false)
 
-  const header = (
-    <FeatureHeader
-      icon="Zap"
-      title="Marketing Automation"
-      subtitle="Rules that message customers when a recorded event happens"
-      actions={
-        crmChannelsApi && mayCreate ? (
-          <Button onClick={() => setCreating(true)}>
-            <Icon name="Plus" size={15} />
-            {t('New Rule')}
-          </Button>
-        ) : null
-      }
-    />
+  const rules = useQuery<AutomationOverview>({
+    queryKey: RULES_KEY,
+    queryFn: () => automationApi!.rules(),
+    enabled: automationApi !== null,
+  })
+  const runs = useQuery<{ rows: AutomationRunRow[] }>({
+    queryKey: RUNS_KEY,
+    queryFn: () => automationApi!.runs(),
+    enabled: automationApi !== null,
+  })
+
+  const header = isMobile ? (
+    <MobilePageHeader icon="Zap" title={t('Automation')} subtitle={t('Rules that message customers, and what each run did')} />
+  ) : (
+    <PageHeader icon="Zap" title={t('Automation')} subtitle={t('Rules that message customers, and what each run did')} />
   )
+  const shell = isMobile
+    ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
+    : 'flex animate-fade-up flex-col gap-6 motion-reduce:animate-none'
 
-  if (crmChannelsApi === null) {
+  const act = async (work: () => Promise<unknown>, done: string) => {
+    setBusy(true)
+    try {
+      await work()
+      toast.show({ title: t(done) })
+      return true
+    } catch (cause) {
+      toast.show({
+        title: t('That did not go through'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+      return false
+    } finally {
+      /* A refused run is still logged, so the log refreshes either way. */
+      void client.invalidateQueries({ queryKey: ['crm-automation'] })
+      setBusy(false)
+    }
+  }
+
+  if (automationApi === null) {
     return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <div className={shell}>
         {header}
-        <ApiGap
+        <ApiRequiredNotice
           icon="Zap"
-          title="Marketing Automation"
-          endpoint="GET /crm/automation/rules"
-          detail="Rules, their audiences and every message they address are kept by the server. This build has no API configured, so none is shown."
+          title="Marketing automation needs the live API"
+          description="Rules, their audiences and their run log live on the server. This build has no API, so nothing is shown rather than invented runs."
+          endpoint="crm/automation/rules"
         />
       </div>
     )
   }
-  if (rules.isLoading) return <div className="flex flex-col gap-6">{header}<Loading label={t('Loading rules...')} /></div>
-  if (rules.isError || !rules.data) {
+
+  if (rules.isLoading) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className={shell}>
         {header}
-        <ErrorState description={rules.error ? errorText(rules.error) : undefined} onRetry={() => void rules.refetch()} />
+        <Card className="p-6"><Loading label={t('Reading automation rules…')} /></Card>
       </div>
     )
   }
-  const data = rules.data
-
-  async function move(rule: MarketingAutomationRuleRow, to: MarketingAutomationRuleStatus) {
-    setBusy(rule.id)
-    try {
-      await crmChannelsApi!.transitionAutomationRule(rule.id, to)
-      await refresh()
-      toast.show({ title: t('Rule updated'), description: `${rule.name} · ${t(STATUS_LABEL[to])}` })
-    } catch (cause) {
-      toast.show({ title: t('The rule was not changed'), description: errorText(cause), error: true })
-    } finally {
-      setBusy(null)
-    }
+  if (rules.error || !rules.data) {
+    return (
+      <div className={shell}>
+        {header}
+        <Card className="p-6">
+          <ErrorState title={t('Could not read automation rules')} description={rules.error?.message} onRetry={() => void rules.refetch()} />
+        </Card>
+      </div>
+    )
   }
 
-  async function run(rule: MarketingAutomationRuleRow) {
-    setBusy(rule.id)
-    try {
-      const result = await crmChannelsApi!.runAutomationRule(rule.id)
-      setLastRun({ rule: rule.name, result })
-      await refresh()
-    } catch (cause) {
-      toast.show({ title: t('The rule did not run'), description: errorText(cause), error: true })
-    } finally {
-      setBusy(null)
-    }
-  }
+  const ruleName = new Map(rules.data.rules.map((rule) => [rule.id, rule.name]))
 
-  const totals = data.totals
-  const stats: Stat[] = [
-    { label: 'Active Rules', value: totals.active, caption: `${totals.rules} ${t('rules in all')}`, highlight: true },
-    { label: 'In-app Delivered', value: totals.delivered, caption: 'In customers’ own feeds', tone: 'info' },
-    { label: 'Queued, Not Sent', value: totals.queued, caption: data.transport.configured ? 'Waiting for the provider' : 'No messaging provider configured', tone: 'warning' },
-    { label: 'Handed to Provider', value: totals.dispatched, caption: 'Delivery is not reported back' },
-  ]
-
-  const columns: Column<MarketingAutomationRuleRow>[] = [
-    { header: 'Rule', cell: (r) => <span className="font-medium text-heading">{r.name}</span> },
-    { header: 'Trigger', cell: (r) => t(TRIGGER_LABEL[r.trigger]) },
-    { header: 'Channel', cell: (r) => t(CHANNEL_LABEL[r.channel]) },
-    { header: 'Status', cell: (r) => <Tag tone={r.status === 'active' ? 'blue' : r.status === 'paused' ? 'orange' : 'neutral'}>{t(STATUS_LABEL[r.status])}</Tag> },
-    { header: 'Last run', cell: (r) => <Stamp value={r.lastRunAt} /> },
-    {
-      header: 'Messages',
-      cell: (r) => (
-        <span dir="ltr" className="font-mono text-[12px]">
-          {r.channel === 'in_app' ? r.messages.delivered : `${r.messages.dispatched} / ${r.messages.queued}`}
-        </span>
-      ),
-    },
+  const ruleColumns: Column<AutomationRuleRow>[] = [
+    { header: 'Rule', cell: (r) => r.name },
+    { header: 'Trigger', cell: (r) => `${t(TRIGGER_LABEL[r.trigger])}${r.triggerDays != null ? ` · ${r.triggerDays}` : ''}` },
+    { header: 'Channel', cell: (r) => (r.channel === 'sms' ? 'SMS' : 'WhatsApp') },
+    { header: 'Last Run', cell: (r) => (r.lastRunStatus ? <StatusPill status={r.lastRunStatus} /> : <span className="text-muted">{t('Never run')}</span>) },
     {
       header: 'Actions',
-      className: 'text-end',
       cell: (r) =>
-        mayRun ? (
-          <div className="flex flex-wrap justify-end gap-1.5">
-            {r.status === 'active' ? (
-              <Button size="sm" disabled={busy === r.id} onClick={() => void run(r)} aria-label={`${t('Run now')}: ${r.name}`}>
-                {t('Run now')}
-              </Button>
-            ) : null}
-            {MOVES[r.status].map((m) => (
-              <Button key={m.to} size="sm" variant="subtle" disabled={busy === r.id} onClick={() => void move(r, m.to)} aria-label={`${t(m.label)}: ${r.name}`}>
-                {t(m.label)}
-              </Button>
-            ))}
-          </div>
-        ) : null,
+        canEdit ? (
+          <span className="flex flex-wrap gap-1.5">
+            <Button size="sm" variant="outline" disabled={busy || !r.enabled} onClick={() => void act(() => automationApi!.run(r.id), 'Rule run logged')}>
+              <Icon name="Play" size={14} /> {t('Run Now')}
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act(() => automationApi!.setEnabled(r.id, !r.enabled), r.enabled ? 'Rule disabled' : 'Rule enabled')}>
+              {r.enabled ? t('Disable') : t('Enable')}
+            </Button>
+          </span>
+        ) : r.enabled ? (
+          t('Enabled')
+        ) : (
+          t('Disabled')
+        ),
     },
   ]
 
-  const messageColumns: Column<AutomationMessageRow>[] = [
-    { header: 'When', cell: (m) => <Stamp value={m.createdAt} /> },
-    { header: 'Customer', cell: (m) => m.customerName ?? '—' },
-    { header: 'Rule', cell: (m) => m.ruleName ?? '—' },
-    { header: 'Channel', cell: (m) => t(CHANNEL_LABEL[m.channel]) },
-    {
-      header: 'State',
-      cell: (m) => (
-        <Tag tone={m.status === 'queued' || m.status === 'failed' ? 'orange' : 'blue'}>
-          {t(MESSAGE_STATUS[m.status])}
-          {m.transportMock ? ` · ${t('mock transport')}` : ''}
-        </Tag>
-      ),
-    },
+  const runColumns: Column<AutomationRunRow>[] = [
+    { header: 'When', cell: (r) => formatDate(r.createdAt, language, DATE_TIME) },
+    { header: 'Rule', cell: (r) => ruleName.get(r.ruleId) ?? '—' },
+    { header: 'Status', cell: (r) => <StatusPill status={r.status} /> },
+    { header: 'Matched', cell: (r) => <span dir="ltr" className="font-mono">{r.matched}</span>, className: 'text-end' },
+    { header: 'Dispatched', cell: (r) => <span dir="ltr" className="font-mono">{r.dispatched}</span>, className: 'text-end' },
+    { header: 'Detail', cell: (r) => <span className="text-muted">{r.detail ?? ''}</span> },
   ]
 
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className={shell}>
       {header}
-      <StatRow stats={stats} />
-      <Card className="flex flex-col gap-3 p-5">
-        <h2 className="m-0 text-sm font-bold text-heading">{t('Triggers')}</h2>
-        <SettingLine
-          state={data.triggers.service_due}
-          label="Service due"
-          value={data.triggers.service_due.value === null ? null : `${data.triggers.service_due.value} ${t('days after the last recorded service')}`}
-          unsetEffect="A service-due rule cannot run until the service interval is set."
-        />
-        <SettingLine
-          state={data.triggers.lapsed}
-          label="Customer lapsed"
-          value={data.triggers.lapsed.value === null ? null : `${data.triggers.lapsed.value} ${t('days without an invoice')}`}
-          unsetEffect="A lapsed-customer rule cannot run until the lapse threshold is set."
-        />
-        <p className="m-0 text-[12.5px] text-muted">
-          {t('Birthday messages are not offered: no customer birth date is recorded.')}{' '}
-          {data.transport.configured
-            ? t('A messaging provider is configured for SMS and WhatsApp.')
-            : t('No SMS or WhatsApp provider is configured, so those messages stay queued; in-app messages reach customers’ own feeds.')}
-        </p>
-      </Card>
+      <MessagingNotice messaging={rules.data.messaging} />
+      <Note icon="Clock" title="Rules run when you run them">
+        {t('No scheduler runs in this deployment, so nothing fires on its own. A birthday rule cannot resolve an audience: no customer record holds a date of birth.')}
+      </Note>
 
-      {lastRun ? (
-        <Card className="p-4" role="status" aria-live="polite">
-          <p className="m-0 text-[13px] text-heading">
-            <span className="font-semibold">{lastRun.rule}:</span> {lastRun.result.matched} {t('customers matched')},{' '}
-            {lastRun.result.enqueued} {t('new messages')}, {lastRun.result.alreadyMessaged} {t('already messaged')}.{' '}
-            {lastRun.result.transport.state === 'unconfigured'
-              ? `${t('Not sent: the messaging provider is not configured.')} ${lastRun.result.stillQueued} ${t('still queued')}.`
-              : lastRun.result.transport.state === 'dispatched'
-                ? `${lastRun.result.dispatched} ${t('handed to the provider')}${lastRun.result.transport.mock ? ` (${t('mock transport — nothing delivered')})` : ''}.`
-                : lastRun.result.transport.state === 'not_needed'
-                  ? t('Delivered to the customers’ in-app feeds.')
-                  : t('Nothing was waiting to be sent.')}
-          </p>
+      {canCreate ? <NewRule busy={busy} onCreate={(input) => act(() => automationApi!.create(input), 'Rule created')} /> : null}
+
+      {rules.data.rules.length === 0 ? (
+        <Card className="p-4">
+          <EmptyState icon="Zap" title={t('No automation rules yet')} description={t('Create a rule to message customers who match it.')} />
         </Card>
-      ) : null}
-
-      <DataTable
-        caption="Automation rules"
-        columns={columns}
-        rows={data.rows}
-        rowKey={(r) => r.id}
-        empty={<p className="m-0 p-4 text-center text-[13px] text-muted">{t('No automation rule has been created yet.')}</p>}
-      />
-      <h2 className="m-0 text-sm font-bold text-heading">{t('Messages addressed')}</h2>
-      {messages.isError ? (
-        <ErrorState description={errorText(messages.error)} onRetry={() => void messages.refetch()} />
       ) : (
         <DataTable
-          caption="Messages addressed"
-          columns={messageColumns}
-          rows={messages.data?.rows ?? []}
-          loading={messages.isLoading}
-          rowKey={(m) => m.id}
-          empty={<p className="m-0 p-4 text-center text-[13px] text-muted">{t('No rule has addressed a message yet.')}</p>}
+          caption="Automation rules"
+          columns={ruleColumns}
+          rows={rules.data.rules}
+          rowKey={(r) => r.id}
+          mobileCard={(r) => (
+            <>
+              <MobileCardHeader title={r.name} trailing={r.lastRunStatus ? <StatusPill status={r.lastRunStatus} /> : undefined} />
+              <MobileCardRow label={t('Trigger')} value={t(TRIGGER_LABEL[r.trigger])} />
+              <MobileCardRow label={t('Channel')} value={r.channel === 'sms' ? 'SMS' : 'WhatsApp'} />
+              {canEdit ? (
+                <Button size="sm" variant="outline" disabled={busy || !r.enabled} onClick={() => void act(() => automationApi!.run(r.id), 'Rule run logged')}>
+                  <Icon name="Play" size={14} /> {t('Run Now')}
+                </Button>
+              ) : null}
+            </>
+          )}
         />
       )}
-      {creating ? <NewRuleModal onClose={() => setCreating(false)} /> : null}
+
+      <Card className="rounded-2xl p-5 shadow-sm">
+        <p className="mb-3 text-[13px] font-semibold text-heading">{t('Run Log')}</p>
+        {runs.isLoading ? (
+          <Loading />
+        ) : runs.error ? (
+          <ErrorState description={runs.error.message} onRetry={() => void runs.refetch()} />
+        ) : (runs.data?.rows.length ?? 0) === 0 ? (
+          <p className="text-[13px] text-muted">{t('No rule has been run yet.')}</p>
+        ) : (
+          <DataTable
+            caption="Automation runs"
+            columns={runColumns}
+            rows={runs.data!.rows}
+            rowKey={(r) => r.id}
+            mobileCard={(r) => (
+              <>
+                <MobileCardHeader title={ruleName.get(r.ruleId) ?? '—'} trailing={<StatusPill status={r.status} />} />
+                <MobileCardRow label={t('Matched')} value={String(r.matched)} />
+                <MobileCardRow label={t('Dispatched')} value={String(r.dispatched)} />
+              </>
+            )}
+          />
+        )}
+      </Card>
     </div>
   )
 }
 
-function NewRuleModal({ onClose }: { onClose: () => void }) {
+function NewRule({
+  busy,
+  onCreate,
+}: {
+  busy: boolean
+  onCreate: (input: {
+    name: string
+    trigger: AutomationTriggerId
+    triggerDays: number | null
+    channel: AutomationChannel
+    template: string
+  }) => Promise<boolean>
+}) {
   const { t } = usePreferences()
-  const toast = useToast()
-  const refresh = useRefresh('crm-automation')
   const [name, setName] = useState('')
-  const [trigger, setTrigger] = useState<MarketingAutomationTrigger>('service_due')
-  const [channel, setChannel] = useState<MarketingAutomationChannel>('in_app')
-  const [message, setMessage] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const valid = name.trim() !== '' && message.trim() !== ''
+  const [trigger, setTrigger] = useState<AutomationTriggerId>('inactive_days')
+  const [days, setDays] = useState('90')
+  const [channel, setChannel] = useState<AutomationChannel>('sms')
+  const [template, setTemplate] = useState('')
+  const needsDays = trigger !== 'birthday'
+  const dayCount = Number(days)
+  const valid =
+    name.trim() && template.trim() && (!needsDays || (Number.isInteger(dayCount) && dayCount >= 1 && dayCount <= 3650))
 
-  async function save() {
-    setSaving(true)
-    setError(null)
-    try {
-      const row = await crmChannelsApi!.createAutomationRule({ name: name.trim(), trigger, channel, message: message.trim() })
-      await refresh()
-      toast.show({ title: t('Rule created as a draft'), description: row.name })
-      onClose()
-    } catch (cause) {
-      setError(errorText(cause))
-    } finally {
-      setSaving(false)
+  const submit = async () => {
+    const ok = await onCreate({
+      name: name.trim(),
+      trigger,
+      triggerDays: needsDays ? dayCount : null,
+      channel,
+      template: template.trim(),
+    })
+    if (ok) {
+      setName('')
+      setTemplate('')
     }
   }
 
   return (
-    <Modal
-      open
-      onClose={onClose}
-      variant="crud"
-      icon="Zap"
-      title={t('New Rule')}
-      dismissible={!saving}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={saving}>{t('Cancel')}</Button>
-          <Button onClick={() => void save()} disabled={!valid || saving}>{saving ? t('Saving...') : t('Save rule')}</Button>
-        </>
-      }
-    >
-      <div className="grid gap-4">
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Rule name')}</span>
-          <Input id="rule-name" value={name} onChange={(event) => setName(event.target.value)} aria-label={t('Rule name')} />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Trigger')}</span>
-          <Select id="rule-trigger" value={trigger} onChange={(event) => setTrigger(event.target.value as MarketingAutomationTrigger)} aria-label={t('Trigger')}>
-            <option value="service_due">{t('Service due')}</option>
-            <option value="lapsed">{t('Customer lapsed')}</option>
-          </Select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Channel')}</span>
-          <Select id="rule-channel" value={channel} onChange={(event) => setChannel(event.target.value as MarketingAutomationChannel)} aria-label={t('Channel')}>
-            <option value="in_app">{t('In-app')}</option>
-            <option value="sms">{t('SMS')}</option>
-            <option value="whatsapp">{t('WhatsApp')}</option>
-          </Select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Message')}</span>
-          <Textarea id="rule-message" rows={3} maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} aria-label={t('Message')} />
-        </label>
-        {error ? <p role="alert" className="m-0 text-[13px] text-salis-orange">{error}</p> : null}
+    <Card className="grid gap-3 rounded-2xl p-5 shadow-sm">
+      <p className="text-[13px] font-semibold text-heading">{t('New Rule')}</p>
+      <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('Rule name')} aria-label={t('Rule name')} inputSize="sm" maxLength={200} />
+      <div className="flex flex-wrap gap-2">
+        <Select value={trigger} onChange={(e) => setTrigger(e.target.value as AutomationTriggerId)} aria-label={t('Trigger')}>
+          <option value="inactive_days">{t('Inactive for N days')}</option>
+          <option value="after_visit">{t('N days after a visit')}</option>
+          <option value="service_due">{t('Service due (N days since last service)')}</option>
+          <option value="birthday">{t('Birthday')}</option>
+        </Select>
+        {needsDays ? (
+          <Input value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" aria-label={t('Days')} placeholder={t('Days')} inputSize="sm" className="w-[100px]" dir="ltr" />
+        ) : null}
+        <Select value={channel} onChange={(e) => setChannel(e.target.value as AutomationChannel)} aria-label={t('Channel')}>
+          <option value="sms">SMS</option>
+          <option value="whatsapp">WhatsApp</option>
+        </Select>
       </div>
-    </Modal>
+      <Textarea
+        value={template}
+        onChange={(e) => setTemplate(e.target.value)}
+        rows={3}
+        maxLength={1000}
+        placeholder={t('Message text — {name} is replaced with the customer name')}
+        aria-label={t('Message text')}
+      />
+      <Button size="sm" className="justify-self-start" disabled={busy || !valid} onClick={() => void submit()}>
+        <Icon name="Plus" size={14} /> {t('Create Rule')}
+      </Button>
+    </Card>
   )
 }

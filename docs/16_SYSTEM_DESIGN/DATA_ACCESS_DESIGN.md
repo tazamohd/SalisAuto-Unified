@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 92 collections once. `server/src/routes/collections.ts` generates 551 endpoints from those descriptions — list, export, detail, and for the 55 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 93 collections once. `server/src/routes/collections.ts` generates 539 endpoints from those descriptions — list, export, detail, and for the 52 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 127 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 148 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -112,20 +112,13 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | calibrationEquipment | `/quality/calibration/equipment` | quality | yes | 5 | 5 | 2 |
 | calibrationRecords | `/quality/calibration/records` | quality | yes | 3 | 4 | 2 |
 | contracts | `/contracts` | accounting | yes | 3 | 8 | 3 |
-| loanerVehicles | `/loaners/vehicles` | vehicles | yes | 4 | 5 | 1 |
-| loanerLoans | `/loaners/loans` | vehicles | yes | 4 | 5 | 3 |
-| towProviders | `/towing/providers` | appointments | yes | 3 | 3 | 1 |
-| towRequests | `/towing/requests` | appointments | yes | 7 | 4 | 3 |
-| vehicleStorage | `/vehicle-storage/records` | vehicles | yes | 5 | 6 | 3 |
-| tireRecords | `/tires/records` | vehicles | yes | 4 | 6 | 3 |
-| tireTreadReadings | `/tires/readings` | vehicles | yes | 1 | 3 | 1 |
 | aiAgents | `/ai/agents` | ai | read-only | 3 | 3 | 1 |
 | conversations | `/ai/conversations` | ai | read-only | 2 | 3 | 0 |
 | supportTickets | `/support-tickets` | callcenter | read-only | 2 | 4 | 2 |
 | obdDevices | `/diagnostics/devices` | jobcards | read-only | 4 | 3 | 2 |
 | obdReadings | `/diagnostics/readings` | jobcards | read-only | 2 | 3 | 4 |
 | dtcCodes | `/kb/dtc` | jobcards | read-only | 2 | 2 | 2 |
-| oemTools | `/integrations/oem-tools` | settings | yes | 3 | 3 | 1 |
+| oemTools | `/integrations/oem-tools` | settings | read-only | 3 | 3 | 1 |
 | integrations | `/integrations` | settings | read-only | 2 | 2 | 2 |
 | kbProcedures | `/kb/procedures` | jobcards | read-only | 4 | 4 | 2 |
 | approvalLines | `/approvals/lines` | approvals | read-only | 1 | 1 | 2 |
@@ -138,9 +131,17 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | requisitions | `/procurement/requisitions` | procurement | read-only | 3 | 6 | 2 |
 | purchaseOrders | `/procurement/purchase-orders` | procurement | read-only | 2 | 6 | 3 |
 | reorderRules | `/reorder-rules` | inventory | yes | 1 | 4 | 3 |
-| serviceBays | `/workshop/bays` | appointments | yes | 2 | 3 | 1 |
-| messageTemplates | `/templates` | admin | yes | 3 | 6 | 4 |
-| documents | `/documents` | admin | yes | 4 | 6 | 2 |
+| vinDecodes | `/vin/decodes` | vehicles | read-only | 3 | 2 | 3 |
+| towProviders | `/towing/providers` | jobcards | yes | 2 | 3 | 1 |
+| towTrucks | `/towing/trucks` | jobcards | yes | 2 | 3 | 3 |
+| towRequests | `/towing/requests` | jobcards | yes | 5 | 4 | 5 |
+| estimateVideos | `/estimate-videos` | estimates | read-only | 1 | 1 | 1 |
+| documentTemplates | `/document-templates` | admin | yes | 2 | 6 | 3 |
+| documents | `/documents` | admin | yes | 2 | 4 | 4 |
+| franchiseUnits | `/franchise/units` | admin | yes | 2 | 6 | 1 |
+| workshopTools | `/workshop-tools` | inventory | yes | 4 | 6 | 4 |
+| workshopToolCheckouts | `/workshop-tool-checkouts` | inventory | read-only | 2 | 2 | 3 |
+| salesPlaybookEntries | `/sales-playbook` | crm | yes | 2 | 4 | 3 |
 | callLogs | `/call-logs` | callcenter | yes | 7 | 8 | 9 |
 | supplierBills | `/accounting/supplier-bills` | accounting | read-only | 3 | 7 | 3 |
 | timeClockEntries | `/time-clock/entries` | timeclock | read-only | 2 | 5 | 3 |

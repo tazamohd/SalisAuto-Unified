@@ -1,57 +1,66 @@
-/** Workshop service operations (BLK-013 wave 2, pack AC).
+/** BLK-013 wave 2 · pack AC — workshop operations A, on the real database.
  *
- *  The four new registers — service bays, staff shifts, performance reviews,
- *  appointment reminders — and the read models behind the fourteen pack AC
- *  screens. What is worth proving:
- *    - each lifecycle is its transition table, server-side, and the transition
- *      timestamps are the server's;
- *    - every figure is derived from something recorded, and an unconfigured
- *      organization value (D-051, D-100, D-101, D-102) yields no figure;
- *    - a reminder is recorded only when the messaging transport accepted it;
- *    - another organization's rows are 404, never 403; roles the matrix does
- *      not grant are 403; portal principals are refused the workshop views;
- *    - branch-scoped roles are narrowed to their own branch by RLS.
+ *  Bays, QC, checklists, walkarounds, service templates, tyres, storage and
+ *  loaners. Every case runs through the HTTP surface a screen uses, under RLS,
+ *  and the invariants 0029 adds are also attacked directly in SQL — a partial
+ *  unique index or an append-only trigger that only the route respects is not
+ *  an invariant.
+ *
+ *  Counts are asserted as deltas against a read taken first, so nothing here
+ *  depends on the seed holding none of these rows (it holds none today).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { FastifyInstance } from 'fastify'
 import { sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import type { RoleId } from '@salis/contract'
+import { SignJWT } from 'jose'
+import type { FastifyInstance } from 'fastify'
+import type { JobStage, RoleId } from '@salis/contract'
 import { buildApp } from '../src/app'
+import { STATUS_FOR_STAGE } from '../src/routes/workshop'
 import { createDb, type DbHandle } from '../src/db/client'
-import { withAuthPlane } from '../src/auth/context'
-import { mockMessagingTransport } from '../src/integrations/messaging'
-import { startHarness, SEED, type Harness, type TokenOverrides } from './harness'
+import type { Env } from '../src/env'
+import { mockVisionScorer } from '../src/integrations/vision'
+import { resetDatabase, SEED } from './harness'
 
-let h: Harness
-let admin: DbHandle
+let env: Env
+let handle: DbHandle
+let app: FastifyInstance
 let mockApp: FastifyInstance
 
-type Json = Record<string, unknown>
-
-const DAY = 24 * 3600 * 1000
-const isoDay = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10)
-const TODAY = isoDay(0)
-
-/** Distinct users, so the segregation-of-duties trail sees two people. */
-const MANAGER_USER = '01JWKOPSMANAGER00000000001'
-const QC_USER = '01JWKOPSQCINSPECTOR0000001'
-
-async function tok(role: RoleId, overrides: Partial<TokenOverrides> = {}) {
-  return h.token(role, overrides)
-}
-async function otherOrgOwner() {
-  return h.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
+const U = {
+  owner: '01JWOPSOWNER0000000000001',
+  manager2: '01JWOPSMANAGER00000000002',
+  advisor: '01JWOPSADVISOR00000000001',
+  frontdesk: '01JWOPSFRONTDESK000000001',
+  qc: '01JWOPSQCINSPECTOR0000001',
+  accountant: '01JWOPSACCOUNTANT00000001',
+  hr: '01JWOPSHR0000000000000001',
+  foreign: '01JWOPSFOREIGNOWNER000001',
+  customer: '01JWOPSCUSTOMER0000000001',
 }
 
-function call(
-  method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
-  url: string,
-  bearer: string,
-  body?: unknown,
-  app: FastifyInstance = h.app,
-) {
-  return app.inject({
+async function token(
+  role: RoleId,
+  sub: string,
+  options: { orgId?: string; branchId?: string } = {},
+): Promise<string> {
+  const key = new TextEncoder().encode(env.JWT_SECRET as string)
+  const orgId = options.orgId ?? SEED.orgId
+  const branchId = options.branchId ?? (orgId === SEED.orgId ? SEED.mainBranchId : SEED.otherBranchId)
+  return new SignJWT({ role, org_id: orgId, branch_id: branchId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setSubject(sub)
+    .setIssuer(env.JWT_ISSUER)
+    .setAudience(env.JWT_AUDIENCE)
+    .setIssuedAt()
+    .setExpirationTime('15m')
+    .sign(key)
+}
+
+type Json = Record<string, any>
+
+async function call(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', url: string, bearer: string, body?: unknown, on = app) {
+  const response = await on.inject({
     method,
     url: `/api/v1${url}`,
     headers: {
@@ -60,491 +69,736 @@ function call(
     },
     ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
   })
+  return { status: response.statusCode, body: (response.body ? JSON.parse(response.body) : null) as Json, raw: response }
 }
 
-async function create(path: string, bearer: string, body: Json): Promise<Json> {
-  const res = await call('POST', path, bearer, body)
-  expect(res.statusCode, res.body).toBe(201)
-  return res.json() as Json
-}
+const get = (url: string, bearer: string, on = app) => call('GET', url, bearer, undefined, on)
+const post = (url: string, bearer: string, body: unknown, on = app) => call('POST', url, bearer, body, on)
 
-async function setting(key: string, value: unknown) {
-  const res = await call('PUT', `/org-decisions/${key}`, await tok('owner'), { value })
-  expect(res.statusCode, res.body).toBe(200)
-}
-
-let plateSeq = 0
-async function appointment(bearer: string, date: string, bay: string, extra: Json = {}): Promise<Json> {
-  plateSeq += 1
-  return create('/appointments', bearer, {
-    scheduledDate: date,
-    timeLabel: '9:00 AM',
-    startMinute: 9 * 60 + plateSeq, // distinct minutes, so no two bookings overlap
-    durationMins: 5,
-    customerName: 'Pack AC Customer',
-    vehicleLabel: 'Toyota Camry 2021',
-    plate: `ACT ${String(1000 + plateSeq)}`,
-    serviceLabel: 'Oil change',
-    bay,
-    ...extra,
-  })
-}
-
-async function openJobFrom(appointmentId: unknown): Promise<Json> {
-  const res = await call('POST', `/appointments/${String(appointmentId)}/job-card`, await tok('owner'), {
-    service: 'oil_change',
-  })
-  expect(res.statusCode, res.body).toBe(201)
-  return res.json() as Json
-}
-
-async function move(jobId: unknown, to: string, bearer: string) {
-  const res = await call('POST', `/jobs/${String(jobId)}/transition`, bearer, { to })
-  expect(res.statusCode, res.body).toBe(200)
-}
-
-async function newJob(): Promise<Json> {
-  return create('/jobs', await tok('owner'), {
-    customerName: 'Pack AC Walk-in',
-    vehicleLabel: 'Nissan Patrol 2019',
-    service: 'repair',
-  })
-}
-
-const BOUNDARY = '----workshopOpsBoundary'
-function upload(findingId: unknown, bearer: string, mimeType: string, filename: string) {
-  const pre = `--${BOUNDARY}\r\nContent-Disposition: form-data; name="file"; filename="${filename}"\r\nContent-Type: ${mimeType}\r\n\r\n`
-  const post = `\r\n--${BOUNDARY}--\r\n`
-  return h.app.inject({
+const BOUNDARY = '----workshopOpsTestBoundary'
+function upload(url: string, bearer: string, bytes: Buffer, mimeType: string) {
+  const pre = `--${BOUNDARY}\r\nContent-Disposition: form-data; name="file"; filename="photo"\r\nContent-Type: ${mimeType}\r\n\r\n`
+  const payload = Buffer.concat([Buffer.from(pre), bytes, Buffer.from(`\r\n--${BOUNDARY}--\r\n`)])
+  return app.inject({
     method: 'POST',
-    url: `/api/v1/inspection-findings/${String(findingId)}/media?stage=before`,
+    url: `/api/v1${url}`,
     headers: { authorization: `Bearer ${bearer}`, 'content-type': `multipart/form-data; boundary=${BOUNDARY}` },
-    payload: Buffer.concat([Buffer.from(pre), Buffer.from('not really media, only bytes'), Buffer.from(post)]),
+    payload,
   })
+}
+
+/** Writes fixture rows with an org-scoped context — RLS is forced, so even the
+ *  test's own inserts must name a tenant. */
+async function asOrg<T>(orgId: string, fn: (tx: any) => Promise<T>): Promise<T> {
+  return handle.db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select set_config('app.org_id', ${orgId}, true), set_config('app.scope', 'all', true), set_config('app.user_id', ${SEED.systemUserId}, true)`,
+    )
+    return fn(tx)
+  })
+}
+
+/** Runs `fn` and returns the database error it raised, or null. Each attempt is
+ *  its own transaction, so a refused statement does not poison the next. */
+async function refusedBy(orgId: string, fn: (tx: any) => Promise<unknown>): Promise<string | null> {
+  try {
+    await asOrg(orgId, fn)
+    return null
+  } catch (error) {
+    const e = error as { cause?: { message?: string }; message?: string }
+    return e.cause?.message ?? e.message ?? String(error)
+  }
+}
+
+async function freshJob(stage = 'checkin', orgId: string = SEED.orgId): Promise<{ id: string; code: string }> {
+  const id = ulid()
+  const code = `WO${id.slice(-8)}`
+  const branch = orgId === SEED.orgId ? SEED.mainBranchId : SEED.otherBranchId
+  /* The board status a job at this stage carries, so the fixture is a state
+   * the lifecycle can actually reach (and leave). */
+  const status = STATUS_FOR_STAGE[stage as JobStage] ?? 'pending'
+  await asOrg(orgId, (tx) =>
+    tx.execute(sql`
+      insert into job_cards (id, org_id, branch_id, code, customer_name, vehicle_label, service, status, stage)
+      values (${id}, ${orgId}, ${branch}, ${code}, 'Ops Fixture', 'Nissan Patrol · RUH 1001', 'general', ${status}, ${stage})
+    `),
+  )
+  return { id, code }
+}
+
+async function freshVehicle(orgId: string = SEED.orgId): Promise<string> {
+  const id = ulid()
+  const branch = orgId === SEED.orgId ? SEED.mainBranchId : SEED.otherBranchId
+  await asOrg(orgId, (tx) =>
+    tx.execute(sql`
+      insert into vehicles (id, org_id, branch_id, plate, make_model, owner_name, mileage_km)
+      values (${id}, ${orgId}, ${branch}, ${`T${id.slice(-7)}`}, 'Toyota Hilux 2023', 'Ops Owner', 12000)
+    `),
+  )
+  return id
 }
 
 beforeAll(async () => {
-  h = await startHarness()
-  admin = createDb(h.env.DATABASE_ADMIN_URL ?? h.env.DATABASE_URL, 2)
-  mockApp = await buildApp({ db: h.handle.db, env: h.env, messagingTransport: mockMessagingTransport })
+  env = await resetDatabase()
+  handle = createDb(env.DATABASE_URL, 5)
+  app = await buildApp({ db: handle.db, env })
+  mockApp = await buildApp({ db: handle.db, env, visionScorer: mockVisionScorer })
+  await app.ready()
   await mockApp.ready()
 }, 120_000)
 
 afterAll(async () => {
+  await app?.close()
   await mockApp?.close()
-  await admin?.close()
-  await h?.close()
+  await handle?.close()
 })
 
-/* ================================================================ bays */
+/* ─────────────────────────────────────────────────────────── service bays */
 
-describe('service bays and the bay board', () => {
-  const PATH = '/workshop/bays'
+describe('service bays', () => {
+  async function newBay(bearer: string, name = `Bay ${ulid().slice(-4)}`) {
+    const res = await post('/service-bays', bearer, { name, code: `B${ulid().slice(-6)}`, kind: 'lift' })
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    return res.body
+  }
 
-  it('starts a bay active whatever the body says, and walks its transition table', async () => {
-    const manager = await tok('manager')
-    const bay = await create(PATH, manager, { code: 'AC Bay 1', name: 'Lift 1', status: 'retired' })
+  it('creates a bay, validates it, and refuses a role without jobcards:c', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
     expect(bay.status).toBe('active')
+    expect(bay.blockedSince).toBeNull()
 
-    const out = await call('PATCH', `${PATH}/${String(bay._id)}`, manager, { status: 'out_of_service' })
-    expect(out.statusCode, out.body).toBe(200)
-    const retired = await call('PATCH', `${PATH}/${String(bay._id)}`, manager, { status: 'retired' })
-    expect(retired.statusCode, retired.body).toBe(200)
-    const back = await call('PATCH', `${PATH}/${String(bay._id)}`, manager, { status: 'active' })
-    expect(back.statusCode).toBe(422)
-    expect((back.json() as { error: { code: string } }).error.code).toBe('rule_violated')
+    expect((await post('/service-bays', owner, { kind: 'lift' })).status).toBe(400)
+    expect((await post('/service-bays', owner, { name: 'X', kind: 'rocket' })).status).toBe(400)
+    /* technician holds `ve` on jobcards — edit, never create. */
+    expect((await post('/service-bays', await token('technician', SEED.techUserId), { name: 'Nope' })).status).toBe(403)
   })
 
-  it('refuses a second live bay with the same label in one branch', async () => {
-    const manager = await tok('manager')
-    await create(PATH, manager, { code: 'AC Bay Dup' })
-    const again = await call('POST', PATH, manager, { code: 'AC Bay Dup' })
-    expect(again.statusCode).toBe(409)
+  it('derives occupancy from the live job in the bay, and frees it when the job leaves the floor', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
+    const job = await freshJob('repair')
+
+    const put = await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: bay._id })
+    expect(put.status, JSON.stringify(put.body)).toBe(200)
+    expect(put.body.bayId).toBe(bay._id)
+
+    let board = (await get('/workshop/bays/board', owner)).body
+    let row = board.bays.find((b: Json) => b.id === bay._id)
+    expect(row.occupancy).toBe('occupied')
+    expect(row.job.code).toBe(job.code)
+    expect(board.occupancyComplete).toBe(true)
+    expect(board.bayTimeTracked).toBe(false)
+
+    /* The stage machine moves the car past the floor; nothing clears bay_id,
+     * and the bay is free anyway — occupancy is derived, not recorded. */
+    await asOrg(SEED.orgId, (tx) => tx.execute(sql`update job_cards set stage = 'delivery' where id = ${job.id}`))
+    board = (await get('/workshop/bays/board', owner)).body
+    row = board.bays.find((b: Json) => b.id === bay._id)
+    expect(row.occupancy).toBe('free')
+    expect(row.job).toBeNull()
   })
 
-  it('refuses roles without appointment grants, and portal principals', async () => {
-    expect((await call('POST', PATH, await tok('hr'), { code: 'X' })).statusCode).toBe(403)
-    expect((await call('POST', PATH, await tok('technician'), { code: 'X' })).statusCode).toBe(403)
-    expect((await call('GET', '/workshop/bays/board', await tok('hr'))).statusCode).toBe(403)
-    expect((await call('GET', '/workshop/bays/board', await tok('qc'))).statusCode).toBe(403)
-    expect((await call('GET', '/workshop/bays/board', await tok('customer'))).statusCode).toBe(403)
-  })
+  it('refuses a second car into an occupied bay, in the route and in the database', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
+    const first = await freshJob('inspection')
+    const second = await freshJob('checkin')
+    expect((await call('PUT', `/jobs/${first.id}/bay`, owner, { bayId: bay._id })).status).toBe(200)
 
-  it('shows occupied, free, blocked and unregistered bays from recorded bookings and job cards', async () => {
-    const owner = await tok('owner')
-    await create(PATH, owner, { code: 'AC Bay Free' })
-    const blocked = await create(PATH, owner, { code: 'AC Bay Down' })
-    await call('PATCH', `${PATH}/${String(blocked._id)}`, owner, { status: 'out_of_service' })
+    const clash = await call('PUT', `/jobs/${second.id}/bay`, owner, { bayId: bay._id })
+    expect(clash.status).toBe(409)
+    expect(clash.body.error.message).toContain(first.code)
 
-    const appt = await appointment(owner, TODAY, 'AC Bay Walk')
-    const job = await openJobFrom(appt._id)
-
-    const res = await call('GET', `/workshop/bays/board?date=${TODAY}`, owner)
-    expect(res.statusCode, res.body).toBe(200)
-    const board = res.json() as {
-      bays: { code: string; state: string; registered: boolean; jobs: { code: string }[] }[]
-      totals: Record<string, number>
-    }
-    const byCode = new Map(board.bays.map((b) => [b.code, b]))
-    expect(byCode.get('AC Bay Free')?.state).toBe('free')
-    expect(byCode.get('AC Bay Down')?.state).toBe('blocked')
-    const walk = byCode.get('AC Bay Walk')
-    expect(walk?.registered).toBe(false)
-    expect(walk?.state).toBe('occupied')
-    expect(walk?.jobs.map((j) => j.code)).toContain(job.id)
-    expect(board.totals.bays).toBe(board.bays.length)
-    expect(board.totals.occupied + board.totals.free + board.totals.blocked).toBe(board.bays.length)
-
-    /* Still on the floor at inspection: the bay stays occupied. */
-    await move(job._id, 'inspection', owner)
-    const after = (await call('GET', `/workshop/bays/board?date=${TODAY}`, owner)).json() as typeof board
-    expect(after.bays.find((b) => b.code === 'AC Bay Walk')?.state).toBe('occupied')
-  })
-
-  it('hides another organization’s bays: 404 on read and write, absent from its board', async () => {
-    const bay = await create(PATH, await tok('owner'), { code: 'AC Bay Secret' })
-    const other = await otherOrgOwner()
-    expect((await call('GET', `${PATH}/${String(bay._id)}`, other)).statusCode).toBe(404)
-    expect((await call('PATCH', `${PATH}/${String(bay._id)}`, other, { name: 'x' })).statusCode).toBe(404)
-    const board = (await call('GET', '/workshop/bays/board', other)).json() as { bays: { code: string }[] }
-    expect(board.bays.some((b) => b.code === 'AC Bay Secret')).toBe(false)
-  })
-
-  it("narrows a branch manager to their own branch's bays", async () => {
-    const main = await create(PATH, await tok('manager'), { code: 'AC Bay Main Only' })
-    const second = await tok('manager', { branchId: SEED.secondBranchId })
-    expect((await call('GET', `${PATH}/${String(main._id)}`, second)).statusCode).toBe(404)
-    const theirs = await create(PATH, second, { code: 'AC Bay Main Only' })
-    expect(theirs.branchId ?? SEED.secondBranchId).toBeTruthy()
-  })
-})
-
-/* ======================================================= live tracking */
-
-describe('live service tracking', () => {
-  it('lists open jobs with their stage age, and withholds "behind schedule" until D-051 is set', async () => {
-    const owner = await tok('owner')
-    const appt = await appointment(owner, isoDay(-2), 'AC Bay Late')
-    const job = await openJobFrom(appt._id)
-
-    const before = (await call('GET', '/workshop/live-tracking', owner)).json() as {
-      timeZone: { configured: boolean; decision: string }
-      totals: { open: number; behindSchedule: number | null; byStage: Record<string, number> }
-      jobs: { code: string; behindSchedule: boolean | null; booking: { bay: string } | null; minutesInStage: number }[]
-    }
-    expect(before.timeZone).toMatchObject({ configured: false, decision: 'D-051' })
-    expect(before.totals.behindSchedule).toBeNull()
-    const row = before.jobs.find((j) => j.code === job.id)
-    expect(row?.booking?.bay).toBe('AC Bay Late')
-    expect(row?.behindSchedule).toBeNull()
-    expect(before.totals.open).toBeGreaterThanOrEqual(1)
-
-    await setting('hr.timeZone', 'Asia/Riyadh')
-    const after = (await call('GET', '/workshop/live-tracking', owner)).json() as typeof before
-    expect(after.totals.behindSchedule).toBeGreaterThanOrEqual(1)
-    expect(after.jobs.find((j) => j.code === job.id)?.behindSchedule).toBe(true)
-  })
-
-  it('refuses hr (no job-card grant) and the customer portal', async () => {
-    expect((await call('GET', '/workshop/live-tracking', await tok('hr'))).statusCode).toBe(403)
-    expect((await call('GET', '/workshop/live-tracking', await tok('customer'))).statusCode).toBe(403)
-  })
-
-  it('shows another organization none of our jobs', async () => {
-    const other = (await call('GET', '/workshop/live-tracking', await otherOrgOwner())).json() as {
-      jobs: { customer: string }[]
-    }
-    expect(other.jobs.some((j) => j.customer === 'Pack AC Customer')).toBe(false)
-  })
-})
-
-/* ========================================================== QC summary */
-
-describe('quality control summary', () => {
-  it('counts QC decisions, reworks, right-first-time and repair-to-sign-off from the trail', async () => {
-    const from = new Date(Date.now() - 1000).toISOString()
-    const manager = await tok('manager', { sub: MANAGER_USER })
-    const qc = await tok('qc', { sub: QC_USER })
-
-    /* Job one: reworked once, then passed. */
-    const one = await newJob()
-    for (const to of ['inspection', 'estimate', 'repair', 'qc', 'repair', 'qc']) await move(one._id, to, manager)
-    await move(one._id, 'delivery', qc)
-    /* Job two: passed first time. */
-    const two = await newJob()
-    for (const to of ['inspection', 'estimate', 'repair', 'qc']) await move(two._id, to, manager)
-    await move(two._id, 'delivery', qc)
-
-    const to = new Date(Date.now() + 60_000).toISOString()
-    const res = await call(
-      'GET',
-      `/workshop/qc/summary?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
-      await tok('owner'),
+    /* Beneath the route: the partial unique index refuses it outright. */
+    const refused = await refusedBy(SEED.orgId, (tx) =>
+      tx.execute(sql`update job_cards set bay_id = ${bay._id} where id = ${second.id}`),
     )
-    expect(res.statusCode, res.body).toBe(200)
-    const body = res.json() as {
-      checks: number
-      passes: number
-      reworks: number
-      firstTimePassPct: number | null
-      firstTimeJobs: number
-      averageRepairToSignOffMinutes: number | null
-      recent: { jobCode: string; result: string }[]
-    }
-    expect(body.checks).toBe(3)
-    expect(body.passes).toBe(2)
-    expect(body.reworks).toBe(1)
-    expect(body.firstTimeJobs).toBe(2)
-    expect(body.firstTimePassPct).toBe(50)
-    expect(body.averageRepairToSignOffMinutes).not.toBeNull()
-    expect(body.recent.filter((r) => r.jobCode === one.id).map((r) => r.result).sort()).toEqual(['pass', 'rework'])
+    expect(refused).toMatch(/job_cards_live_bay_idx/)
   })
 
-  it('reports no rate, not 0%, over a period with no decisions', async () => {
-    const res = await call(
-      'GET',
-      `/workshop/qc/summary?from=2001-01-01T00:00:00Z&to=2001-01-02T00:00:00Z`,
-      await tok('owner'),
-    )
-    const body = res.json() as { checks: number; firstTimePassPct: number | null; averageRepairToSignOffMinutes: number | null }
-    expect(body.checks).toBe(0)
-    expect(body.firstTimePassPct).toBeNull()
-    expect(body.averageRepairToSignOffMinutes).toBeNull()
+  it('derives blockedSince from the status, and refuses a car into a blocked bay', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
+    const blocked = await call('PATCH', `/service-bays/${bay._id}`, owner, { status: 'blocked', blockedReason: 'Lift hydraulics' })
+    expect(blocked.status).toBe(200)
+    expect(typeof blocked.body.blockedSince).toBe('string')
+
+    const job = await freshJob('repair')
+    const refused = await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: bay._id })
+    expect(refused.status).toBe(422)
+    expect(refused.body.error.message).toContain('Lift hydraulics')
+
+    const board = (await get('/workshop/bays/board', owner)).body
+    expect(board.bays.find((b: Json) => b.id === bay._id).occupancy).toBe('blocked')
+
+    const back = await call('PATCH', `/service-bays/${bay._id}`, owner, { status: 'active' })
+    expect(back.body.blockedSince).toBeNull()
   })
 
-  it('refuses hr, and shows another organization none of our decisions', async () => {
-    expect((await call('GET', '/workshop/qc/summary', await tok('hr'))).statusCode).toBe(403)
-    const other = await call(
-      'GET',
-      `/workshop/qc/summary?from=2026-01-01T00:00:00Z&to=2027-01-01T00:00:00Z`,
-      await otherOrgOwner(),
-    )
-    expect((other.json() as { checks: number }).checks).toBe(0)
-  })
-})
-
-/* ============================== checklists, walkarounds, video estimates */
-
-describe('checklists, walkarounds and video estimates', () => {
-  let job: Json
-
-  beforeAll(async () => {
-    const owner = await tok('owner')
-    job = await newJob()
-    const ok = await create(`/job-cards/${String(job._id)}/inspection-findings`, owner, {
-      category: 'Fluids',
-      item: 'Engine oil level',
-    })
-    const bad = await create(`/job-cards/${String(job._id)}/inspection-findings`, owner, {
-      category: 'Body',
-      item: 'Front bumper scratch',
-      severity: 'attention',
-    })
-    expect((await upload(ok._id, owner, 'image/jpeg', 'front.jpg')).statusCode).toBe(201)
-    const video = await upload(bad._id, owner, 'video/mp4', 'walkaround.mp4')
-    expect(video.statusCode, video.body).toBe(201)
-
-    /* An estimate on the job, written directly: the estimate router's line
-     * machinery is not what is under test here. */
-    await withAuthPlane(admin.db, async (tx) => {
-      await tx.execute(sql`
-        insert into estimates (id, org_id, branch_id, code, job_card_id, customer_name, vehicle_label, status, total_halalas)
-        values (${ulid()}, ${SEED.orgId}, ${SEED.mainBranchId}, 'EST-AC-VIDEO', ${String(job._id)},
-                'Pack AC Walk-in', 'Nissan Patrol 2019', 'sent', 184000)
-      `)
-    })
+  it('will not put a job past the floor into a bay', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
+    const job = await freshJob('invoiced')
+    expect((await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: bay._id })).status).toBe(422)
+    expect((await call('PUT', `/jobs/${job.id}/bay`, owner, { bayId: 'not-a-ulid' })).status).toBe(400)
   })
 
-  it('summarises a job’s findings as one checklist, in progress while the job is at check-in', async () => {
-    const res = await call('GET', '/workshop/checklists', await tok('owner'))
-    expect(res.statusCode, res.body).toBe(200)
-    const body = res.json() as { rows: Json[]; totals: Record<string, number> }
-    const row = body.rows.find((r) => r.jobId === job._id)
-    expect(row).toMatchObject({ items: 2, ok: 1, failed: 1, state: 'in_progress', result: 'needs_work' })
-    expect(body.totals.inProgress).toBeGreaterThanOrEqual(1)
+  it('reports an own-scope reader’s empty bays as unknown, not free', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
+    const board = (await get('/workshop/bays/board', await token('technician', SEED.techUserId))).body
+    expect(board.occupancyComplete).toBe(false)
+    expect(board.bays.find((b: Json) => b.id === bay._id).occupancy).toBe('unknown')
   })
 
-  it('shows the intake photos and video as a walkaround, with the damage found', async () => {
-    const body = (await call('GET', '/workshop/walkarounds', await tok('owner'))).json() as {
-      rows: Json[]
-      sharedTracked: boolean
-    }
-    expect(body.rows.find((r) => r.jobId === job._id)).toMatchObject({ photos: 1, videos: 1, damageFindings: 1 })
-    expect(body.sharedTracked).toBe(false)
-  })
+  it('isolates tenants (404, never 403) and narrows by branch', async () => {
+    const owner = await token('owner', U.owner)
+    const bay = await newBay(owner)
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
 
-  it('lists only estimates whose job carries a video, and never claims a view', async () => {
-    const res = await call('GET', '/workshop/video-estimates', await tok('owner'))
-    expect(res.statusCode, res.body).toBe(200)
-    const body = res.json() as { rows: Json[]; totals: Record<string, number>; viewedTracked: boolean }
-    const row = body.rows.find((r) => r.estimateCode === 'EST-AC-VIDEO')
-    expect(row).toMatchObject({ status: 'sent', videos: 1, totalHalalas: 184000 })
-    expect(body.totals.awaitingResponse).toBeGreaterThanOrEqual(1)
-    expect(body.viewedTracked).toBe(false)
-  })
+    expect((await get(`/service-bays/${bay._id}`, foreign)).status).toBe(404)
+    const foreignJob = await freshJob('repair', SEED.otherOrgId)
+    expect((await call('PUT', `/jobs/${foreignJob.id}/bay`, foreign, { bayId: bay._id })).status).toBe(404)
+    expect((await get('/workshop/bays/board', foreign)).body.bays.some((b: Json) => b.id === bay._id)).toBe(false)
 
-  it('refuses hr on all three, and another organization sees none of it', async () => {
-    const hr = await tok('hr')
-    for (const path of ['/workshop/checklists', '/workshop/walkarounds', '/workshop/video-estimates']) {
-      expect((await call('GET', path, hr)).statusCode).toBe(403)
-      const other = (await call('GET', path, await otherOrgOwner())).json() as { rows: Json[] }
-      expect(other.rows.some((r) => r.jobId === job._id || r.estimateCode === 'EST-AC-VIDEO')).toBe(false)
-    }
+    /* A manager of the second branch does not see the main branch's bay. */
+    const manager2 = await token('manager', U.manager2, { branchId: SEED.secondBranchId })
+    expect((await get(`/service-bays/${bay._id}`, manager2)).status).toBe(404)
   })
 })
 
-/* ============================================================ OBD hub */
+/* ─────────────────────────────────────────────────────────────── QC */
 
-describe('diagnostics hub', () => {
-  it('reports the device register, open codes and the bridge state — never a scan', async () => {
-    const res = await call('GET', '/diagnostics/hub', await tok('owner'))
-    expect(res.statusCode, res.body).toBe(200)
-    const body = res.json() as {
-      bridge: { id: string; configured: boolean }
-      totals: { devices: number; openCodes: number }
-      devices: { openCodes: number }[]
-      sessionsTracked: boolean
-    }
-    expect(body.bridge.id).toBe('obd')
-    expect(body.bridge.configured).toBe(false)
-    expect(body.totals.devices).toBe(body.devices.length)
-    expect(body.totals.devices).toBeGreaterThan(0)
-    expect(body.sessionsTracked).toBe(false)
+describe('QC results, photos and vision scoring', () => {
+  const PNG = Buffer.from('89504e470d0a1a0a0000000d4948445200000001', 'hex')
+
+  it('reads pass and return decisions from the real QC transitions', async () => {
+    const owner = await token('owner', U.owner)
+    const before = (await get('/workshop/qc/results', owner)).body
+
+    const passing = await freshJob('qc')
+    const returning = await freshJob('qc')
+    const pass = await post(`/jobs/${passing.id}/transition`, await token('qc', U.qc), { to: 'delivery', reason: 'qc 6/6 passed' })
+    expect(pass.status, JSON.stringify(pass.body)).toBe(200)
+    const back = await post(`/jobs/${returning.id}/transition`, await token('manager', U.manager2), { to: 'repair', reason: 'torque recheck' })
+    expect(back.status, JSON.stringify(back.body)).toBe(200)
+
+    const after = (await get('/workshop/qc/results', owner)).body
+    expect(after.decisions).toBe(before.decisions + 2)
+    expect(after.passes).toBe(before.passes + 1)
+    expect(after.returns).toBe(before.returns + 1)
+    expect(after.passedFirstTime).toBe(before.passedFirstTime + 1)
+    const passed = after.recent.find((r: Json) => r.jobCode === passing.code)
+    expect(passed.outcome).toBe('passed')
+    expect(passed.reason).toBe('qc 6/6 passed')
+    expect(after.recent.find((r: Json) => r.jobCode === returning.code).outcome).toBe('returned')
+    /* No score is invented, and the missing model is stated. */
+    expect(after.defectScoreTracked).toBe(false)
+    expect(after.vision.configured).toBe(false)
+    expect(after.vision.transport).toBe('unconfigured')
   })
 
-  it('refuses hr, and another organization sees none of our devices', async () => {
-    expect((await call('GET', '/diagnostics/hub', await tok('hr'))).statusCode).toBe(403)
-    const other = (await call('GET', '/diagnostics/hub', await otherOrgOwner())).json() as { totals: { devices: number } }
-    expect(other.totals.devices).toBe(0)
-  })
-})
-
-/* ========================================================== reminders */
-
-describe('appointment reminders', () => {
-  let customerId = ''
-  let appt: Json
-
-  beforeAll(async () => {
-    const res = await call('GET', '/customers?pageSize=1', await tok('owner'))
-    customerId = String(((res.json() as { rows: Json[] }).rows[0] as Json)._id)
-    appt = await appointment(await tok('frontdesk'), isoDay(1), 'AC Bay Remind', { customerId })
-  })
-
-  it('lists upcoming bookings with no due state until the lead time (D-100) is set', async () => {
-    const res = await call('GET', `/appointments/reminders?today=${TODAY}`, await tok('frontdesk'))
-    expect(res.statusCode, res.body).toBe(200)
-    const body = res.json() as { leadDays: Json; totals: { dueUnsent: number | null }; rows: Json[] }
-    expect(body.leadDays).toMatchObject({ configured: false, decision: 'D-100' })
-    expect(body.totals.dueUnsent).toBeNull()
-    expect(body.rows.find((r) => r.appointmentId === appt._id)).toMatchObject({ due: false, dueOn: null })
-
-    await setting('appointments.reminderLeadDays', 1)
-    const after = (await call('GET', `/appointments/reminders?today=${TODAY}`, await tok('frontdesk'))).json() as typeof body
-    expect(after.rows.find((r) => r.appointmentId === appt._id)).toMatchObject({ due: true, dueOn: TODAY })
-    expect(after.totals.dueUnsent).toBeGreaterThanOrEqual(1)
-  })
-
-  it('refuses to send while the provider is unconfigured, and records nothing', async () => {
-    const res = await call('POST', `/appointments/${String(appt._id)}/reminders`, await tok('frontdesk'), { channel: 'sms' })
-    expect(res.statusCode).toBe(503)
-    expect((res.json() as { error: { code: string } }).error.code).toBe('external_dependency_unavailable')
-    const list = (await call('GET', `/appointments/reminders?today=${TODAY}`, await tok('frontdesk'))).json() as {
-      rows: Json[]
-    }
-    expect(list.rows.find((r) => r.appointmentId === appt._id)?.reminders).toBe(0)
-  })
-
-  it('records a reminder the transport accepted, flagged mock, with the number masked', async () => {
-    const res = await call(
-      'POST',
-      `/appointments/${String(appt._id)}/reminders`,
-      await tok('frontdesk'),
-      { channel: 'whatsapp' },
-      mockApp,
-    )
+  it('stores a QC photo in the A1 store, streams it back, and never serves the storage key', async () => {
+    const job = await freshJob('qc')
+    /* The QC inspector holds jobcards `va` — no `e` — and may still upload. */
+    const qc = await token('qc', U.qc)
+    const res = await upload(`/workshop/qc/${job.id}/photos?caption=Paint%20match`, qc, PNG, 'image/png')
     expect(res.statusCode, res.body).toBe(201)
-    const row = res.json() as { mock: boolean; recipientMasked: string; channel: string }
-    expect(row.mock).toBe(true)
-    expect(row.channel).toBe('whatsapp')
-    expect(row.recipientMasked).toMatch(/^•••• \d{4}$/)
+    const photo = res.json() as Json
+    expect(photo.purpose).toBe('qc')
+    expect(photo.caption).toBe('Paint match')
+    expect(res.body).not.toContain('storageKey')
 
-    const list = (await call('GET', `/appointments/reminders?today=${TODAY}`, await tok('frontdesk'))).json() as {
-      rows: Json[]
-    }
-    const listed = list.rows.find((r) => r.appointmentId === appt._id) as Json
-    expect(listed.reminders).toBe(1)
-    expect(listed.lastReminder).toMatchObject({ channel: 'whatsapp', mock: true })
+    const file = await app.inject({ method: 'GET', url: `/api/v1/${photo.url}`, headers: { authorization: `Bearer ${qc}` } })
+    expect(file.statusCode).toBe(200)
+    expect(file.headers['content-type']).toBe('image/png')
+    expect(Buffer.from(file.rawPayload).equals(PNG)).toBe(true)
+
+    const list = await get(`/workshop-photos?filter[jobCardId]=${job.id}`, qc)
+    expect(list.body.rows).toHaveLength(1)
+    expect(JSON.stringify(list.body)).not.toContain('storageKey')
+
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    const stolen = await app.inject({ method: 'GET', url: `/api/v1/${photo.url}`, headers: { authorization: `Bearer ${foreign}` } })
+    expect(stolen.statusCode).toBe(404)
   })
 
-  it('refuses an appointment with no customer phone on record', async () => {
-    const noCustomer = await appointment(await tok('owner'), isoDay(2), 'AC Bay Remind')
-    const res = await call('POST', `/appointments/${String(noCustomer._id)}/reminders`, await tok('owner'), { channel: 'sms' }, mockApp)
-    expect(res.statusCode).toBe(422)
+  it('refuses a non-photo, an empty file, and a role that may neither edit nor approve jobs', async () => {
+    const job = await freshJob('qc')
+    const owner = await token('owner', U.owner)
+    expect((await upload(`/workshop/qc/${job.id}/photos`, owner, PNG, 'video/mp4')).statusCode).toBe(400)
+    expect((await upload(`/workshop/qc/${job.id}/photos`, owner, Buffer.alloc(0), 'image/png')).statusCode).toBe(400)
+    /* accountant holds jobcards `vx`. */
+    expect((await upload(`/workshop/qc/${job.id}/photos`, await token('accountant', U.accountant), PNG, 'image/png')).statusCode).toBe(403)
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await upload(`/workshop/qc/${job.id}/photos`, foreign, PNG, 'image/png')).statusCode).toBe(404)
   })
 
-  it('is 404 across organizations and 403 without the grant', async () => {
-    const other = await call('POST', `/appointments/${String(appt._id)}/reminders`, await otherOrgOwner(), { channel: 'sms' }, mockApp)
-    expect(other.statusCode).toBe(404)
-    expect((await call('POST', `/appointments/${String(appt._id)}/reminders`, await tok('qc'), { channel: 'sms' })).statusCode).toBe(403)
-    expect((await call('GET', '/appointments/reminders', await tok('hr'))).statusCode).toBe(403)
-    expect((await call('GET', '/appointments/reminders', await tok('customer'))).statusCode).toBe(403)
-  })
-})
+  it('refuses vision scoring with 503 naming the missing settings, and the mock scores nothing', async () => {
+    const job = await freshJob('qc')
+    const owner = await token('owner', U.owner)
+    const photo = (await upload(`/workshop/qc/${job.id}/photos`, owner, PNG, 'image/png')).json() as Json
 
-/* ================================================= OEM subscriptions */
+    const refused = await post(`/workshop/qc/photos/${photo._id}/vision-score`, owner, {})
+    expect(refused.status).toBe(503)
+    expect(refused.body.error.code).toBe('external_dependency_unavailable')
+    expect(refused.body.error.message).toContain('VISION_QC_MODEL_URL')
 
-describe('OEM software subscriptions', () => {
-  it('records licence facts on the existing tools and sums them on the server', async () => {
-    const owner = await tok('owner')
-    const tools = (await call('GET', '/integrations/oem-tools?pageSize=50', owner)).json() as { rows: Json[] }
-    const first = tools.rows[0] as Json
-    expect(first.seats).toBeNull()
+    const mocked = await post(`/workshop/qc/photos/${photo._id}/vision-score`, owner, {}, mockApp)
+    expect(mocked.status).toBe(200)
+    expect(mocked.body.mock).toBe(true)
+    expect(mocked.body.score).toBeNull()
+    expect(mocked.body.defects).toEqual([])
 
-    const manager = await tok('manager')
-    const res = await call('PATCH', `/integrations/oem-tools/${String(first._id)}`, manager, {
-      seats: 3,
-      seatsInUse: 2,
-      annualCostHalalas: 1_250_000,
-      expiresOn: isoDay(20),
-    })
-    expect(res.statusCode, res.body).toBe(200)
-    expect(res.json()).toMatchObject({ seats: 3, seatsInUse: 2, annualCostHalalas: 1_250_000, expires: isoDay(20) })
-
-    const summary = (await call('GET', `/integrations/oem-tools/summary?today=${TODAY}`, owner)).json() as {
-      noticeDays: Json
-      totals: Record<string, number | null>
-      rows: { id: string; state: string }[]
-    }
-    expect(summary.noticeDays).toMatchObject({ configured: false, decision: 'D-101' })
-    expect(summary.totals.expiringSoon).toBeNull()
-    expect(summary.totals.annualCostHalalas).toBe(1_250_000)
-    expect(summary.totals.subscriptionsWithCost).toBe(1)
-    expect(summary.rows.find((r) => r.id === first._id)?.state).toBe('active')
-
-    await setting('oem.renewalNoticeDays', 30)
-    const again = (await call('GET', `/integrations/oem-tools/summary?today=${TODAY}`, owner)).json() as typeof summary
-    expect(again.rows.find((r) => r.id === first._id)?.state).toBe('expiring_soon')
-    expect(again.totals.expiringSoon).toBeGreaterThanOrEqual(1)
-  })
-
-  it('creates a new subscription as pending, owner only', async () => {
-    const created = await create('/integrations/oem-tools', await tok('owner'), {
-      brand: 'BMW',
-      tool: 'ISTA',
-      status: 'connected',
-    })
-    expect(created.status).toBe('pending')
-    expect((await call('POST', '/integrations/oem-tools', await tok('manager'), { brand: 'X', tool: 'Y' })).statusCode).toBe(403)
-    expect((await call('PATCH', `/integrations/oem-tools/${String(created._id)}`, await tok('technician'), { seats: 1 })).statusCode).toBe(403)
-    expect((await call('GET', `/integrations/oem-tools/${String(created._id)}`, await otherOrgOwner())).statusCode).toBe(404)
-  })
-
-  it('refuses a negative cost', async () => {
-    const created = await create('/integrations/oem-tools', await tok('owner'), { brand: 'Audi', tool: 'ODIS' })
-    const res = await call('PATCH', `/integrations/oem-tools/${String(created._id)}`, await tok('owner'), { annualCostHalalas: -1 })
-    expect(res.statusCode).toBe(400)
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await post(`/workshop/qc/photos/${photo._id}/vision-score`, foreign, {}, mockApp)).status).toBe(404)
   })
 })
 
-/* ============================================================ shifts */
+/* ─────────────────────────────────────────────────────────── checklists */
+
+describe('vehicle checklists', () => {
+  const ITEMS = [
+    { key: 'lights', label: 'Lights' },
+    { key: 'wipers', label: 'Wipers' },
+    { key: 'horn', label: 'Horn', labelAr: 'البوق' },
+  ]
+
+  async function template() {
+    const res = await post('/checklist-templates', await token('owner', U.owner), { name: `Intake ${ulid().slice(-4)}`, items: ITEMS })
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    return res.body
+  }
+
+  it('creates templates with a computed item count and validates their points', async () => {
+    const t = await template()
+    expect(t.itemCount).toBe(3)
+    const owner = await token('owner', U.owner)
+    expect((await post('/checklist-templates', owner, { name: 'Dup', items: [ITEMS[0], ITEMS[0]] })).status).toBe(400)
+    expect((await post('/checklist-templates', owner, { name: 'Empty', items: [] })).status).toBe(400)
+    expect((await post('/checklist-templates', owner, { name: 'Bad', items: [{ key: 'Has Space', label: 'x' }] })).status).toBe(400)
+    expect((await post('/checklist-templates', await token('technician', SEED.techUserId), { name: 'T', items: ITEMS })).status).toBe(403)
+  })
+
+  it('walks a checklist from the counter to completion, and closes it', async () => {
+    const t = await template()
+    const vehicleId = await freshVehicle()
+    const owner = await token('owner', U.owner)
+    const before = (await get('/workshop/checklists/summary', owner)).body
+
+    /* Front desk holds jobcards `vc` — it starts the checklist. */
+    const desk = await token('frontdesk', U.frontdesk)
+    const started = await post('/vehicle-checklists', desk, {
+      templateId: t._id,
+      vehicleId,
+      answers: [{ key: 'lights', result: 'pass' }],
+    })
+    expect(started.status, JSON.stringify(started.body)).toBe(201)
+    expect(started.body.status).toBe('in_progress')
+    expect(started.body.vehicleLabel).toContain('Toyota Hilux')
+    expect(started.body.passCount).toBe(1)
+
+    const id = started.body._id
+    expect((await post(`/vehicle-checklists/${id}/answers`, desk, { answers: [{ key: 'bogus', result: 'pass' }] })).status).toBe(400)
+    const early = await post(`/vehicle-checklists/${id}/answers`, desk, { answers: [{ key: 'wipers', result: 'fail' }], complete: true })
+    expect(early.status).toBe(422)
+
+    /* The technician (jobcards `ve`) finishes it in the bay. */
+    const done = await post(`/vehicle-checklists/${id}/answers`, await token('technician', SEED.techUserId), {
+      answers: [
+        { key: 'wipers', result: 'fail', note: 'Rubber split' },
+        { key: 'horn', result: 'na' },
+      ],
+      complete: true,
+    })
+    expect(done.status, JSON.stringify(done.body)).toBe(200)
+    expect(done.body.status).toBe('completed')
+    expect([done.body.passCount, done.body.failCount, done.body.naCount]).toEqual([1, 1, 1])
+    expect(typeof done.body.completedAt).toBe('string')
+
+    expect((await post(`/vehicle-checklists/${id}/answers`, desk, { answers: [{ key: 'horn', result: 'pass' }] })).status).toBe(422)
+
+    const after = (await get('/workshop/checklists/summary', owner)).body
+    expect(after.checklists).toBe(before.checklists + 1)
+    expect(after.completedWithFailures).toBe(before.completedWithFailures + 1)
+    expect(after.failedItems).toBe(before.failedItems + 1)
+  })
+
+  it('needs a subject, refuses a role without jobcards c or e, and isolates tenants', async () => {
+    const t = await template()
+    const desk = await token('frontdesk', U.frontdesk)
+    expect((await post('/vehicle-checklists', desk, { templateId: t._id })).status).toBe(400)
+    const vehicleId = await freshVehicle()
+    expect((await post('/vehicle-checklists', await token('accountant', U.accountant), { templateId: t._id, vehicleId })).status).toBe(403)
+
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await post('/vehicle-checklists', foreign, { templateId: t._id, vehicleId })).status).toBe(404)
+    const mine = (await post('/vehicle-checklists', desk, { templateId: t._id, vehicleId })).body
+    expect((await post(`/vehicle-checklists/${mine._id}/answers`, foreign, { answers: [{ key: 'horn', result: 'pass' }] })).status).toBe(404)
+  })
+
+  it('refuses in the database a completed checklist missing answers', async () => {
+    const t = await template()
+    const vehicleId = await freshVehicle()
+    const mine = (await post('/vehicle-checklists', await token('frontdesk', U.frontdesk), { templateId: t._id, vehicleId })).body
+    const refused = await refusedBy(SEED.orgId, (tx) =>
+      tx.execute(sql`update vehicle_checklists set status = 'completed', completed_at = now() where id = ${mine._id}`),
+    )
+    expect(refused).toMatch(/vehicle_checklists_completed_check/)
+  })
+})
+
+/* ─────────────────────────────────────────────────────────── walkarounds */
+
+describe('vehicle walkarounds', () => {
+  const JPEG = Buffer.from('ffd8ffe000104a464946000101', 'hex')
+
+  it('records a walkaround with damage marks, attaches a photo, and counts it', async () => {
+    const owner = await token('owner', U.owner)
+    const before = (await get('/workshop/walkarounds/summary', owner)).body
+    const vehicleId = await freshVehicle()
+    const desk = await token('frontdesk', U.frontdesk)
+
+    const created = await post('/vehicle-walkarounds', desk, {
+      vehicleId,
+      kind: 'checkin',
+      odometerKm: 12040,
+      fuelEighths: 3,
+      damage: [
+        { zone: 'front', kind: 'scratch', note: 'Bumper, driver side' },
+        { zone: 'wheels', kind: 'scuff' },
+      ],
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    expect(created.body.damageCount).toBe(2)
+    expect(created.body.fuelEighths).toBe(3)
+
+    const photo = await upload(`/vehicle-walkarounds/${created.body._id}/photos`, desk, JPEG, 'image/jpeg')
+    expect(photo.statusCode, photo.body).toBe(201)
+    const list = await get(`/workshop-photos?filter[walkaroundId]=${created.body._id}`, desk)
+    expect(list.body.rows).toHaveLength(1)
+    expect(list.body.rows[0].purpose).toBe('walkaround')
+
+    const after = (await get('/workshop/walkarounds/summary', owner)).body
+    expect(after.walkarounds).toBe(before.walkarounds + 1)
+    expect(after.withDamage).toBe(before.withDamage + 1)
+    expect(after.damageMarks).toBe(before.damageMarks + 2)
+    expect(after.photos).toBe(before.photos + 1)
+    expect(after.sharingTracked).toBe(false)
+    expect(after.reviewTracked).toBe(false)
+  })
+
+  it('validates marks, fuel and the subject, and refuses a role without jobcards c or e', async () => {
+    const desk = await token('frontdesk', U.frontdesk)
+    const vehicleId = await freshVehicle()
+    expect((await post('/vehicle-walkarounds', desk, { damage: [] })).status).toBe(400)
+    expect((await post('/vehicle-walkarounds', desk, { vehicleId, damage: [{ zone: 'moon', kind: 'dent' }] })).status).toBe(400)
+    expect((await post('/vehicle-walkarounds', desk, { vehicleId, fuelEighths: 9 })).status).toBe(400)
+    expect((await post('/vehicle-walkarounds', await token('accountant', U.accountant), { vehicleId })).status).toBe(403)
+  })
+
+  it('takes a walkaround off a job card the caller can see, and 404s across tenants', async () => {
+    const job = await freshJob('checkin')
+    const desk = await token('frontdesk', U.frontdesk)
+    const created = await post('/vehicle-walkarounds', desk, { jobCardId: job.id, kind: 'checkin' })
+    expect(created.status).toBe(201)
+    expect(created.body.vehicleLabel).toBe('Nissan Patrol · RUH 1001')
+
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await post('/vehicle-walkarounds', foreign, { jobCardId: job.id })).status).toBe(404)
+    expect((await upload(`/vehicle-walkarounds/${created.body._id}/photos`, foreign, JPEG, 'image/jpeg')).statusCode).toBe(404)
+    expect((await get(`/vehicle-walkarounds/${created.body._id}`, foreign)).status).toBe(404)
+  })
+})
+
+/* ─────────────────────────────────────────────────── service templates */
+
+describe('service templates (the canned-job catalogue)', () => {
+  it('counts the catalogue on the server and gates on estimates', async () => {
+    const owner = await token('owner', U.owner)
+    const before = (await get('/workshop/service-templates/summary', owner)).body
+    const created = await post('/canned-jobs', owner, {
+      name: `Oil service ${ulid().slice(-4)}`,
+      category: 'maintenance',
+      lines: [{ description: 'Engine oil 5W-30', kind: 'part', qty: 5, unitPriceHalalas: 3500 }],
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+
+    const after = (await get('/workshop/service-templates/summary', owner)).body
+    expect(after.templates).toBe(before.templates + 1)
+    expect(after.active).toBe(before.active + 1)
+    const group = (s: Json) => s.byCategory.find((row: Json) => row.category === 'maintenance')?.templates ?? 0
+    expect(group(after)).toBe(group(before) + 1)
+    expect(after.usageTracked).toBe(false)
+
+    /* hr holds nothing on estimates. */
+    expect((await get('/workshop/service-templates/summary', await token('hr', U.hr))).status).toBe(403)
+  })
+})
+
+/* ─────────────────────────────────────────────────────────────── tyres */
+
+describe('tyres', () => {
+  async function setWithTyre() {
+    const advisor = await token('advisor', U.advisor)
+    const vehicleId = await freshVehicle()
+    const set = await post('/tyre-sets', advisor, { vehicleId, label: 'Summer set', season: 'summer' })
+    expect(set.status, JSON.stringify(set.body)).toBe(201)
+    const tyre = await post('/tyres', advisor, { tyreSetId: set.body._id, position: 'fl', brand: 'Michelin', size: '265/65 R17', dotCode: '2523' })
+    expect(tyre.status, JSON.stringify(tyre.body)).toBe(201)
+    return { set: set.body, tyre: tyre.body, advisor }
+  }
+
+  it('copies the vehicle onto the set and the set’s vehicle onto the tyre', async () => {
+    const { set, tyre } = await setWithTyre()
+    expect(set.vehicleLabel).toContain('Toyota Hilux')
+    expect(tyre.vehicleId).toBe(set.vehicleId)
+    expect(tyre.latestTreadTenthsMm).toBeNull()
+  })
+
+  it('validates DOT codes and positions, and refuses a second tyre in one position', async () => {
+    const { set, advisor } = await setWithTyre()
+    expect((await post('/tyres', advisor, { tyreSetId: set._id, position: 'fr', brand: 'X', size: 'Y', dotCode: '5523' })).status).toBe(400)
+    expect((await post('/tyres', advisor, { tyreSetId: set._id, position: 'fr', brand: 'X', size: 'Y', dotCode: '23' })).status).toBe(400)
+    expect((await post('/tyres', advisor, { tyreSetId: set._id, position: 'top', brand: 'X', size: 'Y' })).status).toBe(400)
+    expect((await post('/tyres', advisor, { tyreSetId: set._id, position: 'fl', brand: 'X', size: 'Y' })).status).toBe(409)
+  })
+
+  it('lets the technician record tread in tenths of a mm, and keeps the tyre’s reading in step', async () => {
+    const { tyre } = await setWithTyre()
+    const owner = await token('owner', U.owner)
+    const before = (await get('/vehicles/tyres/summary', owner)).body
+
+    /* technician: vehicles `v`, jobcards `ve` — the gauge-holder may record. */
+    const tech = await token('technician', SEED.techUserId)
+    const m = await post(`/tyres/${tyre._id}/measurements`, tech, { treadTenthsMm: 12, pressureKpa: 230 })
+    expect(m.status, JSON.stringify(m.body)).toBe(201)
+    expect(m.body.treadTenthsMm).toBe(12)
+
+    const read = (await get(`/tyres/${tyre._id}`, owner)).body
+    expect(read.latestTreadTenthsMm).toBe(12)
+    expect(typeof read.lastMeasuredAt).toBe('string')
+
+    const after = (await get('/vehicles/tyres/summary', owner)).body
+    expect(after.measurements).toBe(before.measurements + 1)
+    expect(after.belowLegalMinimum).toBe(before.belowLegalMinimum + 1)
+    expect(after.legalMinimumTenthsMm).toBe(16)
+
+    expect((await post(`/tyres/${tyre._id}/measurements`, tech, { treadTenthsMm: 7.5 })).status).toBe(400)
+    expect((await post(`/tyres/${tyre._id}/measurements`, tech, { treadTenthsMm: 301 })).status).toBe(400)
+    /* qc: vehicles `v`, jobcards `va` — neither edit grant. */
+    expect((await post(`/tyres/${tyre._id}/measurements`, await token('qc', U.qc), { treadTenthsMm: 50 })).status).toBe(403)
+  })
+
+  it('keeps the tread ledger append-only, beneath the API', async () => {
+    const { tyre } = await setWithTyre()
+    const m = (await post(`/tyres/${tyre._id}/measurements`, await token('owner', U.owner), { treadTenthsMm: 80 })).body
+    expect(await refusedBy(SEED.orgId, (tx) => tx.execute(sql`update tyre_measurements set tread_tenths_mm = 99 where id = ${m._id}`))).toMatch(/append-only/)
+    expect(await refusedBy(SEED.orgId, (tx) => tx.execute(sql`delete from tyre_measurements where id = ${m._id}`))).toMatch(/append-only/)
+  })
+
+  it('refuses another tenant’s vehicle, set and tyre with 404', async () => {
+    const { set, tyre } = await setWithTyre()
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await post('/tyres', foreign, { tyreSetId: set._id, position: 'rr', brand: 'X', size: 'Y' })).status).toBe(404)
+    expect((await post(`/tyres/${tyre._id}/measurements`, foreign, { treadTenthsMm: 50 })).status).toBe(404)
+    const mine = await freshVehicle()
+    expect((await post('/tyre-sets', foreign, { vehicleId: mine, label: 'Stolen' })).status).toBe(404)
+  })
+})
+
+/* ─────────────────────────────────────────────────────────── storage */
+
+describe('vehicle and tyre storage', () => {
+  async function slot(kind = 'mixed', dailyRateHalalas = 2500) {
+    const res = await post('/storage-slots', await token('owner', U.owner), {
+      code: `S${ulid().slice(-6)}`,
+      name: 'Yard slot',
+      kind,
+      dailyRateHalalas,
+    })
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    return res.body
+  }
+
+  it('checks a vehicle in at the slot’s rate and releases it with a fee in whole halalas', async () => {
+    const owner = await token('owner', U.owner)
+    const before = (await get('/vehicle-storage/summary', owner)).body
+    const s = await slot('vehicle', 2500)
+    const vehicleId = await freshVehicle()
+    const desk = await token('frontdesk', U.frontdesk)
+
+    const stay = await post('/vehicle-storage/items', desk, { slotId: s._id, kind: 'vehicle', vehicleId })
+    expect(stay.status, JSON.stringify(stay.body)).toBe(201)
+    expect(stay.body.dailyRateHalalas).toBe(2500)
+    expect(stay.body.feeHalalas).toBeNull()
+
+    const mid = (await get('/vehicle-storage/summary', owner)).body
+    expect(mid.occupiedSlots).toBe(before.occupiedSlots + 1)
+    expect(mid.accruedHalalas).toBe(before.accruedHalalas + 2500)
+    expect(mid.invoiced).toBe(false)
+
+    const released = await post(`/vehicle-storage/items/${stay.body._id}/release`, desk, {})
+    expect(released.status).toBe(200)
+    expect(released.body.status).toBe('released')
+    /* Same minute in and out is still one started day. */
+    expect(released.body.feeHalalas).toBe(2500)
+    expect((await post(`/vehicle-storage/items/${stay.body._id}/release`, desk, {})).status).toBe(422)
+
+    const after = (await get('/vehicle-storage/summary', owner)).body
+    expect(after.recordedFeesHalalas).toBe(before.recordedFeesHalalas + 2500)
+  })
+
+  it('holds one item per slot and one slot per item, in the route and the database', async () => {
+    const a = await slot()
+    const b = await slot()
+    const desk = await token('frontdesk', U.frontdesk)
+    const car = await freshVehicle()
+    const other = await freshVehicle()
+    const first = await post('/vehicle-storage/items', desk, { slotId: a._id, kind: 'vehicle', vehicleId: car })
+    expect(first.status).toBe(201)
+    expect((await post('/vehicle-storage/items', desk, { slotId: a._id, kind: 'vehicle', vehicleId: other })).status).toBe(409)
+    expect((await post('/vehicle-storage/items', desk, { slotId: b._id, kind: 'vehicle', vehicleId: car })).status).toBe(409)
+
+    const refused = await refusedBy(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        insert into stored_items (id, org_id, slot_id, kind, vehicle_id, label, status)
+        values (${ulid()}, ${SEED.orgId}, ${a._id}, 'vehicle', ${other}, 'direct', 'stored')
+      `),
+    )
+    expect(refused).toMatch(/stored_items_one_per_slot_idx/)
+  })
+
+  it('matches the item to the slot kind and refuses bad money and roles', async () => {
+    const rack = await slot('tyre')
+    const desk = await token('frontdesk', U.frontdesk)
+    const car = await freshVehicle()
+    expect((await post('/vehicle-storage/items', desk, { slotId: rack._id, kind: 'vehicle', vehicleId: car })).status).toBe(422)
+    expect((await post('/vehicle-storage/items', desk, { slotId: rack._id, kind: 'tyre_set' })).status).toBe(400)
+    expect((await post('/storage-slots', await token('owner', U.owner), { name: 'Frac', dailyRateHalalas: 12.5 })).status).toBe(400)
+    expect((await post('/storage-slots', await token('owner', U.owner), { name: 'Neg', dailyRateHalalas: -1 })).status).toBe(400)
+    /* technician holds vehicles `v` only. */
+    expect((await post('/vehicle-storage/items', await token('technician', SEED.techUserId), { slotId: rack._id, kind: 'vehicle', vehicleId: car })).status).toBe(403)
+  })
+
+  it('stores a tyre set on a rack and isolates tenants', async () => {
+    const rack = await slot('tyre', 500)
+    const advisor = await token('advisor', U.advisor)
+    const set = (await post('/tyre-sets', advisor, { vehicleId: await freshVehicle(), label: 'Winter set', season: 'winter' })).body
+    const stay = await post('/vehicle-storage/items', advisor, { slotId: rack._id, kind: 'tyre_set', tyreSetId: set._id })
+    expect(stay.status, JSON.stringify(stay.body)).toBe(201)
+    expect(stay.body.label).toContain('Winter set')
+
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await post(`/vehicle-storage/items/${stay.body._id}/release`, foreign, {})).status).toBe(404)
+    expect((await get(`/stored-items/${stay.body._id}`, foreign)).status).toBe(404)
+  })
+})
+
+/* ─────────────────────────────────────────────────────────── loaners */
+
+describe('loaner vehicles', () => {
+  async function loaner(status?: string) {
+    const res = await post('/loaner-vehicles', await token('owner', U.owner), {
+      plate: `L${ulid().slice(-6)}`,
+      makeModel: 'Hyundai Elantra 2024',
+      mileageKm: 5000,
+      fuelEighths: 8,
+      ...(status ? { status } : {}),
+    })
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    return res.body
+  }
+  const due = () => new Date(Date.now() + 2 * 86_400_000).toISOString()
+
+  it('issues a car at its recorded mileage and returns it forward only', async () => {
+    const owner = await token('owner', U.owner)
+    const before = (await get('/loaners/summary', owner)).body
+    const car = await loaner()
+    const desk = await token('advisor', U.advisor)
+
+    const issued = await post('/loaners/agreements', desk, { loanerId: car._id, customerName: 'Fahad Al-Harbi', dueAt: due() })
+    expect(issued.status, JSON.stringify(issued.body)).toBe(201)
+    expect(issued.body.outMileageKm).toBe(5000)
+    expect(issued.body.outFuelEighths).toBe(8)
+
+    const mid = (await get('/loaners/summary', owner)).body
+    expect(mid.onLoan).toBe(before.onLoan + 1)
+    expect(mid.fleet).toBe(before.fleet + 1)
+    expect(mid.available).toBe(before.available)
+
+    expect((await post(`/loaners/agreements/${issued.body._id}/return`, desk, { inMileageKm: 4999, inFuelEighths: 6 })).status).toBe(422)
+    const back = await post(`/loaners/agreements/${issued.body._id}/return`, desk, { inMileageKm: 5320, inFuelEighths: 6 })
+    expect(back.status, JSON.stringify(back.body)).toBe(200)
+    expect(back.body.status).toBe('returned')
+    expect((await post(`/loaners/agreements/${issued.body._id}/return`, desk, { inMileageKm: 5400, inFuelEighths: 6 })).status).toBe(422)
+
+    const recorded = (await get(`/loaner-vehicles/${car._id}`, owner)).body
+    expect(recorded.mileageKm).toBe(5320)
+    expect(recorded.fuelEighths).toBe(6)
+    /* Mileage is not writable through the generic PATCH. */
+    expect((await call('PATCH', `/loaner-vehicles/${car._id}`, owner, { mileageKm: 1 })).status).toBe(400)
+  })
+
+  it('never double-books a car: sequentially, concurrently, or in the database', async () => {
+    const car = await loaner()
+    const desk = await token('advisor', U.advisor)
+    const first = await post('/loaners/agreements', desk, { loanerId: car._id, customerName: 'A', dueAt: due() })
+    expect(first.status).toBe(201)
+    const second = await post('/loaners/agreements', desk, { loanerId: car._id, customerName: 'B', dueAt: due() })
+    expect(second.status).toBe(409)
+
+    const racer = await loaner()
+    const results = await Promise.all([
+      post('/loaners/agreements', desk, { loanerId: racer._id, customerName: 'Race 1', dueAt: due() }),
+      post('/loaners/agreements', desk, { loanerId: racer._id, customerName: 'Race 2', dueAt: due() }),
+    ])
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409])
+
+    const refused = await refusedBy(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        insert into loaner_agreements (id, org_id, loaner_id, loaner_label, customer_name, status, due_at, out_mileage_km, out_fuel_eighths)
+        values (${ulid()}, ${SEED.orgId}, ${car._id}, 'direct', 'C', 'out', now() + interval '1 day', 5000, 8)
+      `),
+    )
+    expect(refused).toMatch(/loaner_agreements_one_out_idx/)
+  })
+
+  it('refuses a car in maintenance, a due date in the past, and a role without vehicles:c', async () => {
+    const desk = await token('advisor', U.advisor)
+    const shop = await loaner('maintenance')
+    expect((await post('/loaners/agreements', desk, { loanerId: shop._id, customerName: 'A', dueAt: due() })).status).toBe(422)
+    const car = await loaner()
+    expect((await post('/loaners/agreements', desk, { loanerId: car._id, customerName: 'A', dueAt: new Date(Date.now() - 60_000).toISOString() })).status).toBe(422)
+    expect((await post('/loaners/agreements', desk, { loanerId: car._id, dueAt: due() })).status).toBe(400)
+    expect((await post('/loaners/agreements', await token('technician', SEED.techUserId), { loanerId: car._id, customerName: 'A', dueAt: due() })).status).toBe(403)
+  })
+
+  it('counts an overdue loan from its due date', async () => {
+    const owner = await token('owner', U.owner)
+    const before = (await get('/loaners/summary', owner)).body
+    const car = await loaner()
+    await asOrg(SEED.orgId, (tx) =>
+      tx.execute(sql`
+        insert into loaner_agreements (id, org_id, loaner_id, loaner_label, customer_name, status, out_at, due_at, out_mileage_km, out_fuel_eighths)
+        values (${ulid()}, ${SEED.orgId}, ${car._id}, 'late', 'Late Customer', 'out', now() - interval '3 days', now() - interval '1 day', 5000, 8)
+      `),
+    )
+    const after = (await get('/loaners/summary', owner)).body
+    expect(after.overdue).toBe(before.overdue + 1)
+    expect(after.reservationsTracked).toBe(false)
+  })
+
+  it('isolates tenants with 404 and shows a customer nothing', async () => {
+    const car = await loaner()
+    const foreign = await token('owner', U.foreign, { orgId: SEED.otherOrgId })
+    expect((await get(`/loaner-vehicles/${car._id}`, foreign)).status).toBe(404)
+    expect((await post('/loaners/agreements', foreign, { loanerId: car._id, customerName: 'X', dueAt: due() })).status).toBe(404)
+
+    /* customer holds vehicles `v`, and r_self denies every row. */
+    const customer = await get('/loaner-vehicles', await token('customer', U.customer))
+    expect(customer.status).toBe(200)
+    expect(customer.body.rows).toEqual([])
+  })
+})

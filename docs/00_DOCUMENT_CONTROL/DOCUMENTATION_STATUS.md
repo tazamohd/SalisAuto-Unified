@@ -14,29 +14,29 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 539 |
-| In the numbered architecture | 177 |
+| Documents in `docs/` | 541 |
+| In the numbered architecture | 179 |
 | In the pre-existing folders (classified, not yet migrated) | 362 |
-| Machine-generated from source | 134 |
+| Machine-generated from source | 136 |
 | Authored | 392 |
-| Substantive (> 1.2 kB) | 534 |
-| Thin — placeholder or stub | 5 |
+| Substantive (> 1.2 kB) | 533 |
+| Thin — placeholder or stub | 8 |
 | Required documents present | 37 of 37 |
 
 ## What is generated, and therefore cannot go stale silently
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 137 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 364 relationships |
-| API reference | the route files | 902 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 157 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 423 relationships |
+| API reference | the route files | 914 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
 | Business rules | `packages/contract/src/rules/*.ts` | 55 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 55 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 306 policies |
-| Test catalogue | the spec files | 372 suites |
+| State machines | `packages/contract/src/entities/*.ts` | 66 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 354 policies |
+| Test catalogue | the spec files | 422 suites |
 | Screen registry view | `project-control/MASTER_REGISTRY.json` | 432 screens |
-| Capability map, requirements, traceability | all of the above | 235 requirements |
+| Capability map, requirements, traceability | all of the above | 255 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 
