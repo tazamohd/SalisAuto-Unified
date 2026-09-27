@@ -290,7 +290,9 @@ DECLARE
   -- it has been sent to them: a `draft` or merely `approved` order is still the
   -- workshop's internal paperwork. The subqueries run under the
   -- caller's own RLS, so `parts_network_members` resolves to the supplier's own
-  -- entry and `purchase_orders` to its own orders.
+  -- entry and `purchase_orders` to its own orders. A supplier's quotation takes
+  -- its `NQT-` code from the org-wide counter (0029), so that one counter row,
+  -- and no other, is theirs to advance.
   external_predicates jsonb := '{
     "users":                    "id = app_user()",
     "user_sessions":            "user_id = app_user()",
@@ -300,7 +302,8 @@ DECLARE
     "parts_network_members":    "supplier_id = app_supplier()",
     "parts_network_requests":   "member_id IN (SELECT id FROM parts_network_members) OR (direction = ''outgoing'' AND member_id IS NULL)",
     "parts_network_quotations": "member_id IN (SELECT id FROM parts_network_members)",
-    "parts_network_orders":     "member_id IN (SELECT id FROM parts_network_members)"
+    "parts_network_orders":     "member_id IN (SELECT id FROM parts_network_members)",
+    "document_sequences":       "doc_type = ''NQT''"
   }'::jsonb;
   -- The same plumbing 0014 exempted from `r_self`: the audit row and the
   -- idempotency record a supplier's own quotation writes, and the organization
