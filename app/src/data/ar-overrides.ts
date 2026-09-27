@@ -640,7 +640,7 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Analytics Overview": "نظرة عامة على التحليلات",
   "Analytics and insight across the business": "التحليلات والرؤى عبر الأعمال",
   "Analytics overview and module status": "نظرة عامة على التحليلات وحالة الوحدات",
-  "Android 7.0 (API 24)": "أندرويد 7.0 (API 24)",
+  "Android 8.0 (API 26)": "أندرويد 8.0 (API 26)",
   "Android App": "تطبيق أندرويد",
   "Android Native Shell": "واجهة Android الأصلية",
   "Annual billing": "الفوترة السنوية",
