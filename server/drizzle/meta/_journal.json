@@ -290,6 +290,34 @@
       "breakpoints": true
     },
     {
+      "idx": 41,
+      "version": "7",
+      "when": 1791640600000,
+      "tag": "0041_zatca_phase2",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1791727000000,
+      "tag": "0042_debit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1791813400000,
+      "tag": "0043_credit_note_clearance",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1791899800000,
+      "tag": "0044_debit_note_reversal",
+      "breakpoints": true
+    },
+    {
       "idx": 48,
       "version": "7",
       "when": 1792245400000,

@@ -289,7 +289,7 @@ stateDiagram-v2
 | D-CustomerApproval | `/customer-approval` | app | yes | yes | yes | yes | verified | yes |
 | D-DiagnosticReport | `/diagnostic-report` | app | yes | yes | yes | yes | verified | yes |
 | D-EstimateDetail | `/estimate-detail` | app | yes | yes | yes | yes | verified | yes |
-| D-Estimates | `/estimates` | app | yes | yes | yes | yes | verified | yes |
+| D-Estimates | `/estimates` | app | **mock** | yes | yes | yes | verified | yes |
 | D-JobCardDetail | `/job-card-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
@@ -309,6 +309,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 of 25 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **103 of 128 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
