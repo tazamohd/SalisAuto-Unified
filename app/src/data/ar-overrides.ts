@@ -7190,4 +7190,14 @@ export const AR_OVERRIDES: Record<string, string> = {
   "trained model-serving infrastructure": "بنية تشغيل نماذج مدرَّبة",
   "Scoring payments and claims for fraud needs a trained fraud-detection model served by an external provider. None is configured, so no score is shown rather than an invented one.": "يتطلب تقييم المدفوعات والمطالبات للاحتيال نموذجًا مدرَّبًا لكشف الاحتيال يقدّمه مزوّد خارجي. لا يوجد مزوّد مُهيأ، لذا لا يُعرض أي تقييم بدلًا من تقييم مختلق.",
   "Neural-network forecasts need trained models and a serving endpoint. None is configured. Statistical predictions that need no external model are on Predictive Maintenance, Predictive Diagnostics and Smart Inventory Forecasting.": "تتطلب توقعات الشبكات العصبية نماذج مدرَّبة ونقطة تشغيل. لا يوجد أي منها مُهيأ. التوقعات الإحصائية التي لا تحتاج نموذجًا خارجيًا متاحة في الصيانة التنبؤية والتشخيص التنبؤي والتنبؤ الذكي بالمخزون.",
+  /* ── a6-defects/minors ── */
+  "Settings needs the API": "تتطلب الإعدادات واجهة API",
+  "Advanced Settings needs the API": "تتطلب الإعدادات المتقدمة واجهة API",
+  "This build has no API configured, so the workshop profile, notification preferences and plan cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.":
+    "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن قراءة ملف الورشة وتفضيلات الإشعارات والباقة أو حفظها. عيّن VITE_API_URL لإدارة الإعدادات. لا يُعرض شيء هنا بدلاً من إعدادات مختلقة.",
+  "This build has no API configured, so business hours, contact details, locale defaults, invoice text and display prefixes cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.":
+    "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن قراءة ساعات العمل وبيانات الاتصال والإعدادات المحلية الافتراضية ونص الفاتورة وبادئات العرض أو حفظها. عيّن VITE_API_URL لإدارة الإعدادات. لا يُعرض شيء هنا بدلاً من إعدادات مختلقة.",
+  "Served by the API at:": "تُقدَّم عبر واجهة API على:",
+  "Attendance could not be loaded": "تعذّر تحميل سجل الحضور",
+  /* ── end ── */
 }

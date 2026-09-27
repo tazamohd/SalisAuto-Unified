@@ -11,11 +11,11 @@
 
 # Use case catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-142 behavioural use cases.
+154 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -88,6 +88,10 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-DELETE-CUSTOMER-APP-WALLET-TOKENS-ID | DELETE /customer-app/wallet/tokens/:id | — | public / auth | — | — | — | — | `server/src/routes/customer-app.ts` |
 | UC-POST-CUSTOMERS-ID-PORTAL-ACCESS | POST /customers/:id/portal-access | owner, manager, advisor, frontdesk, callcenter +1 | customers:e | — | — | — | — | `server/src/auth/routes.ts` |
 | UC-POST-DATA-IMPORT-ENTITY | POST /data-import/:entity | — | admin:c | — | — | — | yes | `server/src/routes/data-import.ts` |
+| UC-POST-DEBIT-NOTES-ID-CANCEL | POST /debit-notes/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/debit-notes.ts` |
+| UC-POST-DEBIT-NOTES-ID-CREDIT-NOTES | POST /debit-notes/:id/credit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | — | `server/src/routes/debit-notes.ts` |
+| UC-POST-DEBIT-NOTES-ID-ISSUE | POST /debit-notes/:id/issue | owner, manager, accountant, test | invoices:e | yes | — | — | — | `server/src/routes/debit-notes.ts` |
+| UC-POST-DEBIT-NOTES-ID-PAYMENTS | POST /debit-notes/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-DIAGNOSTICS-DEVICES-ID-CLEAR-CODES | POST /diagnostics/devices/:id/clear-codes | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/obd.ts` |
 | UC-POST-DIAGNOSTICS-DEVICES-ID-RESCAN | POST /diagnostics/devices/:id/rescan | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/obd.ts` |
 | UC-POST-DOCUMENT-TEMPLATES-PREVIEW | POST /document-templates/preview | — | admin:v | — | — | — | yes | `server/src/routes/document-templates.ts` |
@@ -115,6 +119,7 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-INVOICES | POST /invoices | owner, manager, advisor, accountant, frontdesk +1 | invoices:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-PATCH-INVOICES-ID | PATCH /invoices/:id | owner, manager, accountant, test | invoices:e | — | — | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-INVOICES-ID-CREDIT-NOTES | POST /invoices/:id/credit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | yes | `server/src/routes/invoices.ts` |
+| UC-POST-INVOICES-ID-DEBIT-NOTES | POST /invoices/:id/debit-notes | owner, manager, accountant, test | invoices:e | — | yes | — | — | `server/src/routes/debit-notes.ts` |
 | UC-POST-INVOICES-ID-ISSUE | POST /invoices/:id/issue | owner, manager, accountant, test | invoices:e | yes | — | — | — | `server/src/routes/invoices.ts` |
 | UC-POST-INVOICES-ID-PAYMENTS | POST /invoices/:id/payments | owner, manager, advisor, accountant, frontdesk +1 | payments:c | — | yes | — | yes | `server/src/routes/invoices.ts` |
 | UC-POST-JOB-CARDS-ID-DELIVERY-SIGNOFF | POST /job-cards/:id/delivery-signoff | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/delivery.ts` |
@@ -161,6 +166,13 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-VIN-DECODES-ID-SAVE-TO-VEHICLE | POST /vin/decodes/:id/save-to-vehicle | owner, manager, advisor, frontdesk, test | vehicles:e | — | — | — | yes | `server/src/routes/vin.ts` |
 | UC-POST-WORKSHOP-TOOLS-ID-CHECKOUT | POST /workshop-tools/:id/checkout | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |
 | UC-POST-WORKSHOP-TOOLS-ID-RETURN | POST /workshop-tools/:id/return | owner, manager, parts, procurement, test | inventory:e | — | — | — | — | `server/src/routes/workshop-tools.ts` |
+| UC-POST-ZATCA-INVOICES-ID-CANCEL | POST /zatca/invoices/:id/cancel | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS | POST /zatca/onboarding/compliance-checks | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID | POST /zatca/onboarding/compliance-csid | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-CSR | POST /zatca/onboarding/csr | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-PRODUCTION-CSID | POST /zatca/onboarding/production-csid | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-ONBOARDING-REVOKE | POST /zatca/onboarding/revoke | — | admin:e | — | — | — | — | `server/src/routes/zatca.ts` |
+| UC-POST-ZATCA-SUBMISSIONS-DRAIN | POST /zatca/submissions/drain | owner, manager, accountant, test | invoices:e | — | — | — | — | `server/src/routes/zatca.ts` |
 
 ## The generated-collection pattern
 

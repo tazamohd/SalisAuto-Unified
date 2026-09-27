@@ -14,7 +14,7 @@
 
 # Data access design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Covers: the collection registry, the generic router, query contract, presentation, soft delete, the repository seam.
 
@@ -49,13 +49,13 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 136 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 139 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
 | Collection | Path | Module | Writable | Search | Sortable | Filterable |
 | --- | --- | --- | --- | --- | --- | --- |
-| branches | `/branches` | dashboard | read-only | 2 | 3 | 1 |
+| branches | `/branches` | dashboard | read-only | 2 | 3 | 2 |
 | customers | `/customers` | customers | yes | 3 | 5 | 2 |
 | vehicles | `/vehicles` | vehicles | yes | 4 | 5 | 2 |
 | fleets | `/fleets` | customers | yes | 2 | 5 | 2 |

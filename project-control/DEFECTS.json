@@ -101,29 +101,38 @@
     {
       "id": "DEF-008",
       "severity": "P2",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "Vehicles, Estimates, Technicians and Fleets registries still search client-side over the first page, and the vehicle-owner and invoice-customer pickers cover only the newest 200 customers, so older records cannot be found by search in larger shops",
       "evidence": "Batch 3 pack DX deferred list (useSearch over page 1; createdAt:desc limit 200)",
-      "closeWhen": "Those registries search server-side (q param) with pagination, and the pickers are server-searched comboboxes; tests with more rows than one page."
+      "closeWhen": "Those registries search server-side (q param) with pagination, and the pickers are server-searched comboboxes; tests with more rows than one page.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Track A6 (a6-defects)",
+      "resolution": "Fixed in 8c5f303e. Vehicles, Estimates, Technicians and Fleets (and Customers, via the shared useRegistryPage hook in app/src/screens/registry/Registries.tsx) send q, page and pageSize 25 to the server and render a pager; the client-side useSearch over page 1 is gone, and the Vehicles status chip is a server filter[status]. The server already honoured q and paging for these collections (no server change). The vehicle-owner picker (VehicleForm, searchselect with onSearch) and the invoice Customer field (InvoiceCreate, ARIA combobox) search /customers with a debounced q via app/src/data/useServerSearch.ts; the createdAt:desc limit-200 reads are removed. Proof: server/tests/registry-search-paging.test.ts (30 rows per collection, more than the 25-row default page; q on each displayed column finds row 30, which is not on page 1; paging metadata exact) — 18/22 fail with the four collections' search columns emptied; app/tests/component/server-search-registries.test.tsx (30-row registries; 250 customers with the target the 7th oldest, outside the newest 200) — all 12 fail on the pre-fix screens, e.g. \"Unable to find an accessible element with the role \\\"combobox\\\" and name /Customer/\". Not closed here: the Vehicles Make chips still narrow the current page only (no make column server-side), and FleetContract's vehicles panel reads page 1 (DEF-002 follow-up)."
     },
     {
       "id": "DEF-009",
       "severity": "P3",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-25",
       "title": "journal_entries has no database unique index on (org_id, source, source_id); replay protection for GL postings is application-level only (row lock + status guard + existing-entry check)",
       "evidence": "Batch 3 pack M deferred list; proposed partial unique index in docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md",
-      "closeWhen": "A migration adds the partial unique index (WHERE source IS NOT NULL AND deleted_at IS NULL) after verifying existing data, with a test that a duplicate posting is refused by the database."
+      "closeWhen": "A migration adds the partial unique index (WHERE source IS NOT NULL AND deleted_at IS NULL) after verifying existing data, with a test that a duplicate posting is refused by the database.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Track A6 (a6-defects)",
+      "resolution": "Fixed in 22053baf with migration 0051_journal_source_unique (A6 reserved range). A DO block first reports any (org_id, source, source_id) posted more than once — under a locally raised platform scope, as in 0031, so FORCE RLS cannot make it pass having checked nothing — then CREATE UNIQUE INDEX journal_entries_source_uniq ON journal_entries (org_id, source, source_id) WHERE source IS NOT NULL AND deleted_at IS NULL, the same predicate alreadyPosted uses. Every writer posts at most once per (source, sourceId) (invoice, payment, goods_receipt, credit_note, credit_note_refund, payroll_run, expense_approval/payment, insurance_claim_approval/settlement), verified by review; the seeded ledger passes. Proof: server/tests/journal-source-unique.test.ts — a direct duplicate and a second postJournalEntry for one source are refused with 23505 on journal_entries_source_uniq and roll back whole; manual, soft-deleted and other-tenant rows are unaffected; the migration's report raises on a planted duplicate. Without the migration 5/6 fail, e.g. \"expected null to be 'journal_entries_source_uniq'\"."
     },
     {
       "id": "DEF-010",
       "severity": "P1",
-      "status": "open",
+      "status": "closed",
       "opened": "2026-09-26",
       "title": "The platform operator (superadmin, scope platform) reads every tenant through ordinary tenant endpoints without a platform audit row, and its writes through them are audited under its HOME organization (writeAudit stamps actor.orgId), so the target tenant's before/after data becomes readable by the home organization's owner, manager and accountant in /audit-log",
       "evidence": "server/tests/isolation.test.ts 'documents the one role that does cross tenants, deliberately' (superadmin GET of another tenant's customer is 200); server/src/audit/audit.ts writeAudit (orgId: input.actor.orgId); BLK-013 pack Q audits only /platform/* (server/src/audit/platform.ts, org_id NULL)",
-      "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log."
+      "closeWhen": "Either tenant routes confine a platform principal to orgId = principal.orgId (cross-tenant work only through /platform/*), or every platform-scope write through a tenant route is audited via writePlatformAudit (org_id NULL) and every platform-scope cross-tenant read is audited; with a test that a superadmin write to another tenant leaves no row in the home tenant's /audit-log.",
+      "closedAt": "2026-09-26",
+      "closedBy": "Track A6 (a6-defects)",
+      "resolution": "Fixed in 27151819 and 6a4aa6a1. Writes: writeAudit files a platform actor's row under the org that owns the record (server/src/audit/target.ts: orgId/branchId from the row, else a lookup of the entity by id, id first, then business code), never the home org unless the record is the home org's; tenant actors are unchanged and pay no extra query. Reads: server/src/audit/platform-reads.ts, an onSend hook for platform GET/HEAD on /api/v1 tenant paths (not /auth, /public), writes one 'read' row per org whose rows were returned, under that org, carrying only that org's ids and the query parameter names (never values); record sub-resources are attributed by lookup (a code several tenants share is filed with each, ambiguous_code); aggregates go to the actor's org with route and parameter names only. It runs before the response is sent, so an unauditable read fails. A platform CSV export writes one export row per org with its own count. createStaffUser and grantCustomerPortalAccess pin the branch/customer to the caller's org. Proof: server/tests/platform-audit.test.ts (17 tests) — on the base commit 9 of the first 13 fail, e.g. \"expected '01JAAAAAAAAAAAAAAAAAAAAAA1' to be '01JBBBBBBBBBBBBBBBBBBBBBB2'\" and a cross-tenant branch staff create answering 201; the 4 review-fix tests fail on 27151819. The remaining 4 pin unchanged tenant behaviour. Against the closeWhen above: the owner chose the target-org option (A6 instruction, confirmed by the owner on 2026-09-26 over pack Q's NULL-org alternative) (writes 'audited under the TARGET org without leaking into the home org's audit log'), so tenant-route platform acts are filed with the tenant whose data they touched rather than as NULL-org rows; the home tenant's /audit-log shows none of them (asserted through the endpoint in platform-audit.test.ts). /platform/* keeps pack Q's writePlatformAudit and is excluded from the read hook. Known limit: custom aggregate/list GETs outside the generic collection router are filed under the actor's org rather than per tenant."
     },
     {
       "id": "DEF-090",

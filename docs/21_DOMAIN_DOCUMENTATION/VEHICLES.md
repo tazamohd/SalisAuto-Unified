@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -59,8 +59,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/vehicle-health` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 10 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 10 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 11 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 11 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |

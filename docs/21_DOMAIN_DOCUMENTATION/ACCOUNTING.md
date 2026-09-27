@@ -76,7 +76,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | explicit | — | **0** |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | explicit | — | **0** |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | generated | — | **0** |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 2 |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | explicit | — | 3 |
 | GET | `/api/v1/bank-statements` | accounting:v | generated | — | 1 |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | generated | — | **0** |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | explicit | — | **0** |

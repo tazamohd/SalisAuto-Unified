@@ -12,11 +12,11 @@
 
 # Domain — Invoicing and payments
 
-**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-BILLING · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 7 screens, 33 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
+This domain serves the objective **OBJ-CASH** (Shorten the cash cycle). It comprises 7 screens, 45 API endpoints and 3 entities, gated by the `invoices`, `payments` permission modules.
 
 
 ## Actors
@@ -39,7 +39,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `invoices` | 31 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas`, `paid_halalas`, `credited_halalas`, `credit_applied_halalas` |
+| `invoices` | 41 | yes | yes | yes | yes | `subtotal_halalas`, `tax_halalas`, `discount_halalas`, `total_halalas`, `paid_halalas`, `credited_halalas`, `credit_applied_halalas` |
 | `payments` | 16 | yes | yes | yes | yes | `amount_halalas` |
 | `receipts` | 16 | yes | yes | yes | yes | `amount_halalas` |
 
@@ -71,24 +71,32 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/credit-notes/:id/cancel` | invoices:e | explicit | — | **0** |
 | POST | `/api/v1/credit-notes/:id/issue` | invoices:e | explicit | — | **0** |
 | POST | `/api/v1/credit-notes/:id/refund` | payments:c | explicit | yes | **0** |
+| GET | `/api/v1/debit-notes/:id` | invoices:v | explicit | — | **0** |
+| POST | `/api/v1/debit-notes/:id/cancel` | invoices:e | explicit | — | **0** |
+| GET | `/api/v1/debit-notes/:id/credit-notes` | invoices:v | explicit | yes | 1 |
+| POST | `/api/v1/debit-notes/:id/credit-notes` | invoices:e | explicit | yes | 1 |
+| POST | `/api/v1/debit-notes/:id/issue` | invoices:e | explicit | — | **0** |
+| POST | `/api/v1/debit-notes/:id/payments` | payments:c | explicit | yes | 2 |
 | POST | `/api/v1/estimates/:id/invoice` | invoices:c | explicit | yes | **0** |
 | GET | `/api/v1/invoice-lines` | invoices:v | generated | — | **0** |
 | GET | `/api/v1/invoice-lines/:id` | invoices:v | generated | — | **0** |
 | GET | `/api/v1/invoice-lines/:id/history` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoice-lines/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices` | invoices:v | generated | — | 20 |
-| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 20 |
+| GET | `/api/v1/invoices` | invoices:v | generated | — | 22 |
+| POST | `/api/v1/invoices` | invoices:c | explicit | yes | 22 |
 | GET | `/api/v1/invoices/:id` | invoices:v | generated | — | **0** |
 | PATCH | `/api/v1/invoices/:id` | invoices:e | explicit | — | **0** |
 | GET | `/api/v1/invoices/:id/credit-notes` | invoices:v | explicit | — | 1 |
 | POST | `/api/v1/invoices/:id/credit-notes` | invoices:e | explicit | yes | 1 |
+| GET | `/api/v1/invoices/:id/debit-notes` | invoices:v | explicit | — | **0** |
+| POST | `/api/v1/invoices/:id/debit-notes` | invoices:e | explicit | yes | **0** |
 | GET | `/api/v1/invoices/:id/history` | invoices:v | explicit | — | **0** |
 | POST | `/api/v1/invoices/:id/issue` | invoices:e | explicit | — | **0** |
 | GET | `/api/v1/invoices/:id/lines` | invoices:v | explicit | — | **0** |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | explicit | — | 2 |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | explicit | yes | 2 |
 | GET | `/api/v1/invoices/export` | invoices:x | generated | — | **0** |
-| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 2 |
+| GET | `/api/v1/invoices/summary` | invoices:v | explicit | — | 3 |
 | GET | `/api/v1/payments` | payments:v | generated | — | 3 |
 | GET | `/api/v1/payments/:id` | payments:v | generated | — | **0** |
 | GET | `/api/v1/payments/:id/history` | payments:v | explicit | — | **0** |
@@ -98,6 +106,10 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/receipts/:id` | payments:v | generated | — | **0** |
 | GET | `/api/v1/receipts/:id/history` | payments:v | explicit | — | **0** |
 | GET | `/api/v1/receipts/export` | payments:x | generated | — | **0** |
+| GET | `/api/v1/zatca/documents/:type/:id` | invoices:v | explicit | — | **0** |
+| POST | `/api/v1/zatca/invoices/:id/cancel` | invoices:e | explicit | — | **0** |
+| GET | `/api/v1/zatca/submissions` | invoices:v | explicit | — | 1 |
+| POST | `/api/v1/zatca/submissions/drain` | invoices:e | explicit | — | 1 |
 
 ## Business rules
 
@@ -107,12 +119,16 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ### `INVOICE_STATUS_TRANSITIONS` (invoice)
 
-**Declared transition table** — 7 states, 15 legal transitions, enforced for every caller.
+**Declared transition table** — 9 states, 19 legal transitions, enforced for every caller.
 
 ```mermaid
 stateDiagram-v2
   draft --> unpaid
+  draft --> pending_clearance
   draft --> cancelled
+  pending_clearance --> unpaid
+  pending_clearance --> rejected
+  rejected --> cancelled
   unpaid --> partial
   unpaid --> paid
   unpaid --> overdue
@@ -125,6 +141,19 @@ stateDiagram-v2
   overdue --> credited
 ```
 
+### `INVOICE_ZATCA_TRANSITIONS` (invoice)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  pending_clearance --> cleared
+  pending_clearance --> reported
+  pending_clearance --> rejected
+  pending_reporting --> reported
+  pending_reporting --> rejected
+```
+
 ### `paymentTokenStatus` (payment-token)
 
 **State set only** — states: `active`, `removed`. No transition table is declared; legal moves are whatever the route handlers check.
@@ -134,7 +163,7 @@ stateDiagram-v2
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-InvoiceCreate | `/invoice-create` | app | yes | yes | yes | yes | verified | yes |
+| D-InvoiceCreate | `/invoice-create` | app | yes | — | yes | yes | verified | yes |
 | D-InvoiceDetail | `/invoice-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-InvoicePreview | `/invoice-preview` | app | yes | yes | yes | yes | verified | yes |
 | D-Invoices | `/invoices` | app | yes | yes | yes | yes | verified | yes |
@@ -144,7 +173,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **21 of 33 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **28 of 45 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 lifecycle (`paymentTokenStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **8 of 11 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
@@ -154,7 +183,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
+| Endpoints and guards | `server/src/routes/payables.ts`, `server/src/routes/invoices.ts`, `server/src/routes/debit-notes.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -48,6 +48,22 @@ const schema = z.object({
   VISION_QC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
   VISION_QC_MODEL_URL: z.string().default(''),
   VISION_QC_MODEL_TOKEN: z.string().default(''),
+  /** ZATCA Phase 2 (`src/zatca`). `off` (default) refuses every onboarding
+   *  and signing action, and invoices issue exactly as before — Phase-1 QR,
+   *  no clearance. `mock` talks to the local Fatoora mock (`npm run
+   *  zatca:mock`, and the test suite); `sandbox`, `simulation` and
+   *  `production` are ZATCA's three Fatoora environments. An org still signs
+   *  nothing until an admin has onboarded its EGS unit in that environment. */
+  ZATCA_MODE: z.enum(['off', 'mock', 'sandbox', 'simulation', 'production']).default('off'),
+  /** Overrides the Fatoora base URL for the mode — required for `mock`
+   *  (where the mock listens), optional otherwise. */
+  ZATCA_API_BASE: z.string().default(''),
+  /** 32 bytes, base64: seals each org's EGS private key and CSID secrets at
+   *  rest (`src/zatca/keys.ts`). The only ZATCA secret the process reads,
+   *  and it is never logged. Empty means ZATCA is unconfigured. */
+  ZATCA_KEY_ENCRYPTION_KEY: z.string().default(''),
+  /** Per-call timeout for Fatoora requests. */
+  ZATCA_HTTP_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(15_000),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
@@ -62,6 +78,25 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   // ── BLK-013 wave 2 · pack AC ──
   /** Same honest-false as `obdConfigured`, for vision scoring. */
   visionConfigured: boolean
+  /** True when ZATCA Phase 2 can sign and submit: a mode other than `off`,
+   *  a valid key-encryption key, and a base URL. */
+  zatcaConfigured: boolean
+  /** The keys a ZATCA deployment is missing, by name, never by value. */
+  zatcaMissing: string[]
+}
+
+/** Fatoora's published base URLs. */
+export const FATOORA_BASE = {
+  sandbox: 'https://gw-fatoora.zatca.gov.sa/e-invoicing/developer-portal',
+  simulation: 'https://gw-fatoora.zatca.gov.sa/e-invoicing/simulation',
+  production: 'https://gw-fatoora.zatca.gov.sa/e-invoicing/core',
+} as const
+
+/** The Fatoora base URL in force, or '' when there is none. */
+export function zatcaBaseUrl(config: Pick<IntegrationConfig, 'ZATCA_MODE' | 'ZATCA_API_BASE'>): string {
+  if (config.ZATCA_API_BASE) return config.ZATCA_API_BASE.replace(/\/+$/, '')
+  if (config.ZATCA_MODE === 'off' || config.ZATCA_MODE === 'mock') return ''
+  return FATOORA_BASE[config.ZATCA_MODE]
 }
 
 export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): IntegrationConfig {
@@ -71,8 +106,15 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
     throw new Error(`Invalid integration environment: ${detail}`)
   }
   const value = parsed.data
+  const zatcaMissing: string[] = []
+  if (value.ZATCA_MODE !== 'off') {
+    if (!/^[A-Za-z0-9+/]{43}=$/.test(value.ZATCA_KEY_ENCRYPTION_KEY.trim())) zatcaMissing.push('ZATCA_KEY_ENCRYPTION_KEY')
+    if (!zatcaBaseUrl(value)) zatcaMissing.push('ZATCA_API_BASE')
+  }
   return {
     ...value,
+    zatcaConfigured: value.ZATCA_MODE !== 'off' && zatcaMissing.length === 0,
+    zatcaMissing,
     /* A live bridge would need the URL and token *and* a live adapter. The
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,

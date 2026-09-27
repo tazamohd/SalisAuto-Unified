@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 2 screens, 6 API endpoints and 0 entities, gated by the `approvals`, `audit` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 2 screens, 7 API endpoints and 0 entities, gated by the `approvals`, `audit` permission modules.
 
 
 ## Actors
@@ -51,6 +51,7 @@ _No entity is owned exclusively by this domain._
 | GET | `/api/v1/approvals/lines/:id/history` | approvals:v | explicit | — | **0** |
 | GET | `/api/v1/approvals/lines/export` | approvals:x | generated | — | **0** |
 | GET | `/api/v1/audit-log` | audit:v | explicit | — | 1 |
+| GET | `/api/v1/zatca/chain/verify` | audit:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -74,7 +75,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **4 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **4 of 7 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 
 ## Evidence
 

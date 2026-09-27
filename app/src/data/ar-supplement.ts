@@ -56,7 +56,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Loading integrations...": "جارٍ تحميل التكاملات…",
   "Voice Interface": "الواجهة الصوتية",
   "Outstanding receivable invoices": "فواتير المدينين المستحقة",
-  "Workshop profile, VAT rate, security preferences and integration status have no collection this API serves. Nothing is shown here rather than invented settings.": "لا توفر هذه الـ API مجموعة بيانات لملف الورشة ونسبة ضريبة القيمة المضافة وتفضيلات الأمان وحالة التكاملات. لا يُعرض هنا شيء بدلًا من إعدادات مختلقة.",
   "Across agents": "عبر جميع الوكلاء",
   "All time": "كل الأوقات",
   "Avg Success Rate": "متوسط معدل النجاح",
@@ -831,7 +830,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Defined": "مُعرّفة",
   "New Template": "قالب جديد",
   "Service Templates": "قوالب الخدمة",
-  "Workshop profile, notification preferences and billing plan have no collection this API serves. Nothing is shown here rather than invented settings.": "ملف الورشة وتفضيلات الإشعارات وخطة الفوترة ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق إعدادات.",
   "Assignments": "التكليفات",
   "Automatically": "تلقائيًا",
   "Avg Match Score": "متوسط درجة التطابق",
@@ -2372,4 +2370,13 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Calibration overdue": "معايرة متأخرة",
   "Past the due date": "تجاوزت الموعد",
   "Calibration due soon": "معايرة قريبة",
+  /* ── a6-defects/minors ── */
+  // VATSettings input VAT (recorded on supplier bills since pack S), and the
+  // Accounts Payable pay form's paid-on bounds (reach t() by variable from
+  // `paidOnProblem`).
+  "From posted supplier bills, all bill dates. Expenses recorded without a supplier bill carry no VAT split.": "من فواتير الموردين المُرحَّلة بجميع تواريخها. المصروفات المسجّلة دون فاتورة مورّد لا تتضمن تفصيلًا للضريبة.",
+  "Choose the date the payment was made.": "اختر تاريخ سداد الدفعة.",
+  "A payment cannot be dated before the bill date.": "لا يمكن أن يسبق تاريخ الدفعة تاريخ الفاتورة.",
+  "A payment cannot be dated in the future.": "لا يمكن أن يكون تاريخ الدفعة في المستقبل.",
+  /* ── end ── */
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "totals": {
     "capabilities": 432,
     "product": 373,
@@ -15,7 +15,7 @@
     "e2eCovered": 432,
     "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 285,
+    "hasLoadingState": 284,
     "hasErrorState": 259,
     "hasEmptyState": 314,
     "tabletVerified": 432,

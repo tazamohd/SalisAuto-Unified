@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 58,
-    "withDeclaredTransitions": 37,
+    "machines": 60,
+    "withDeclaredTransitions": 39,
     "stateSetOnly": 21
   },
   "machines": [
@@ -187,6 +187,42 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/crm.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-DEBITNOTE-DEBIT_NOTE_STATUS_TRANSITIONS",
+      "entity": "debitNote",
+      "name": "DEBIT_NOTE_STATUS_TRANSITIONS",
+      "statement": "The debit-note lifecycle (enforced by `checkTransition('debitNote', …)`). - draft to issued is `POST /debit-notes/:id/issue`: the approval ceiling is applied, the note is signed and chained when the org is onboarded to ZATCA Phase 2, and the receivable is posted (for a standard B2B note, at clearance instead — as for invoices). - draft to cancelled is `POST /debit-notes/:id/cancel`; a draft moved nothing, so cancelling moves nothing. - issued and cancelled are final. How much of an issued note has been paid lives in its money columns (`paidHalalas`), not in its status, so a payment is not a transition.",
+      "states": [
+        "draft",
+        "issued",
+        "cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "draft",
+          "to": "issued"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "issued",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "issued",
+        "cancelled"
+      ],
+      "evidence": "packages/contract/src/entities/debitNote.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -691,11 +727,13 @@
       "id": "SM-INVOICE-INVOICE_STATUS_TRANSITIONS",
       "entity": "invoice",
       "name": "INVOICE_STATUS_TRANSITIONS",
-      "statement": "The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported` and `rejected`. Issue will then move draft to pending_clearance, and the clearance or reporting response will move it to cleared or reported (from which payments apply) or to rejected. That ZATCA `rejected` is a submission failure to be corrected and resubmitted; it is not a customer refusal and must not inherit terminal semantics by analogy with the estimate's `rejected`. Adding those enum members makes this Record fail to compile until their edges are declared here, which is intended.",
+      "statement": "The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by `checkTransition('invoice', …)` in `rules/transitions.ts`). - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the QR and the ledger posting all happen there, so no edit may perform it. - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft by patching its status). Once issued, an invoice is never cancelled here: that is a credit note, and the issued row stays immutable. - unpaid, partial and overdue to partial or paid are the payment moves made by `settleInvoice` (payments and receipts), after `checkPayment`. - to overdue is reserved for an ageing job. No route performs it yet; seeded overdue rows exist, and payments against them must keep working. - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue` when the issued credit notes together reach the invoice total (`applyCreditToInvoice`). A partial credit moves no status; it lowers the balance through `creditAppliedHalalas`. If the credit and the payments together settle the invoice without a full credit, the move is to paid instead (the same edge a payment takes). - paid, cancelled and credited are final. A paid invoice stays paid when it is credited, partly or fully: its credit becomes refundable on the credit note, and `creditedHalalas` shows the reversal. ZATCA Phase 2 (`docs/26_LEGAL_COMPLIANCE/ZATCA_PHASE2_DESIGN.md` §8) joins the authority into this table where it gates money: - draft to pending_clearance is issue for a **standard** (B2B) document of an onboarded org: the invoice is signed and chained, but it is not a tax invoice until ZATCA clears it, so it takes no payment, carries no QR on the wire and posts nothing to the ledger yet. - pending_clearance to unpaid is the clearance response (the ledger posting happens then); pending_clearance to rejected is a clearance refusal. A transport failure is neither: the invoice stays pending and the durable queue retries it. - rejected to cancelled voids it. A rejected invoice is a submission failure, not a customer's refusal, and it is not final: it is cancelled (it never reached the ledger) and the corrected supply is invoiced anew, under the next ICV — resubmitting the identical signed document would only be refused again. - a **simplified** (B2C) document is shareable at the point of sale and reported within 24 hours, so its issue is draft to unpaid, as before; its reporting runs on `zatcaStatus`, which payments do not wait for. `cleared` and `reported` are facts about the authority, not about money, so they live on `zatcaStatus` (`INVOICE_ZATCA_TRANSITIONS`), declared here beside this table and enforced by the same `checkTransition`. A cleared invoice is `unpaid` + `zatcaStatus = cleared`: putting `cleared` in this column would have to be un-set by the first payment, and a B2C invoice paid before it is reported could never record that it was.",
       "states": [
         "draft",
         "unpaid",
+        "pending_clearance",
         "cancelled",
+        "rejected",
         "partial",
         "paid",
         "overdue",
@@ -708,6 +746,22 @@
         },
         {
           "from": "draft",
+          "to": "pending_clearance"
+        },
+        {
+          "from": "draft",
+          "to": "cancelled"
+        },
+        {
+          "from": "pending_clearance",
+          "to": "unpaid"
+        },
+        {
+          "from": "pending_clearance",
+          "to": "rejected"
+        },
+        {
+          "from": "rejected",
           "to": "cancelled"
         },
         {
@@ -767,6 +821,61 @@
         "cancelled",
         "paid",
         "credited"
+      ],
+      "evidence": "packages/contract/src/entities/invoice.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
+      "id": "SM-INVOICE-INVOICE_ZATCA_TRANSITIONS",
+      "entity": "invoice",
+      "name": "INVOICE_ZATCA_TRANSITIONS",
+      "statement": "Clearance and reporting outcomes are final: a cleared or reported document is the authority's record, and a rejected one is corrected by a new document, never by re-deciding this one. A transport failure is not a transition — the queue retries from the pending state. pending_clearance to reported is the one cross-over: when the authority switches clearance off (Fatoora answers 303), a standard document is reported instead.",
+      "states": [
+        "pending_clearance",
+        "cleared",
+        "reported",
+        "rejected",
+        "pending_reporting"
+      ],
+      "transitions": [
+        {
+          "from": "pending_clearance",
+          "to": "cleared"
+        },
+        {
+          "from": "pending_clearance",
+          "to": "reported"
+        },
+        {
+          "from": "pending_clearance",
+          "to": "rejected"
+        },
+        {
+          "from": "pending_reporting",
+          "to": "reported"
+        },
+        {
+          "from": "pending_reporting",
+          "to": "rejected"
+        },
+        {
+          "from": "cleared",
+          "to": null
+        },
+        {
+          "from": "reported",
+          "to": null
+        },
+        {
+          "from": "rejected",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cleared",
+        "reported",
+        "rejected"
       ],
       "evidence": "packages/contract/src/entities/invoice.ts"
     },

@@ -10,7 +10,7 @@
 
 # API — customers
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 20 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 20 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | token | — | — | — | `server/src/auth/routes.ts` |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | token | `customers` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/customers/bulk-update` | customers:e | token | `customers` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/customers/export` | customers:x | token | `customers` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/customers/export` | customers:x | token | `customers` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/fleets` | customers:v | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/fleets` | customers:c | token | `fleets` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/fleets/:id` | customers:d | token | `fleets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
