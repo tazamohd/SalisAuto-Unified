@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 102 tables, 1787 columns, 42 migrations.
+PostgreSQL, accessed through Drizzle ORM. 111 tables, 1932 columns, 43 migrations.
 
 ## Migrations
 
@@ -57,25 +57,26 @@ PostgreSQL, accessed through Drizzle ORM. 102 tables, 1787 columns, 42 migration
 | `server/drizzle/0038_supplier_bills.sql` | — |
 | `server/drizzle/0039_time_clock.sql` | — |
 | `server/drizzle/0040_staff_scheduling_reviews.sql` | — |
-| `server/drizzle/0041_device_tokens_push.sql` | — |
+| `server/drizzle/0041_ai_platform.sql` | — |
+| `server/drizzle/0042_device_tokens_push.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 98 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 98 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 107 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 107 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 98 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 107 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 93 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 102 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 41 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **104 of 268** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 164 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **113 of 292** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 179 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -189,6 +190,15 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
+| `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
+| `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
+| `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |
+| `ai_messages` | `ai_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `ai_outputs` | `ai_outputs_org_created_idx` | no | orgId, createdAt |
+| `ai_pending_actions` | `ai_pending_actions_thread_idx` | no | orgId, threadId |
+| `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
+| `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
 | `login_throttle` | `login_throttle_updated_idx` | no | updatedAt |
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |

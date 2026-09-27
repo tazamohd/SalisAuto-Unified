@@ -2,7 +2,7 @@
  *  event → inbox + push fan-out.
  *
  *  What is proved here:
- *    - `r_user` (`drizzle/0041`): a device token and a preference are visible
+ *    - `r_user` (`drizzle/0042`): a device token and a preference are visible
  *      to their own user and to **nobody else** — not another user, not an
  *      owner, not a platform-scoped connection.
  *    - the payload carries a category template and an opaque id, never the

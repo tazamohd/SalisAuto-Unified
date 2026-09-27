@@ -183,11 +183,11 @@ These realise the capability registry one-to-one. The registry is the source of 
 | Field | Value |
 | --- | --- |
 | Capability | CAP-AI — OBJ-THROUGHPUT |
-| Description | AI agent definitions and conversation surfaces. |
+| Description | The one assistant surface (drafts only; a person confirms every write), per-org AI settings and consent, AR/EN prompt templates, the AI output log, and the automation engine (notify / assign / create-draft behind an org kill switch). See `docs/AI_GOVERNANCE.md`. |
 | Consumers | owner, superadmin, manager, advisor, accountant |
-| Supporting components | 10 screens and 8 endpoints in this capability; entities `aiAgents`, `conversations` |
-| Dependencies | SVC-101, SVC-102, SVC-103, SVC-111; **an external model provider, which is not configured in this repository** |
-| Realisation | PARTIAL — 3 of 10 screens data-backed; no model provider credential or adapter exists |
+| Supporting components | 15 screens and 27 endpoints in this capability (`server/src/routes/ai.ts`, `server/src/ai/**`); entities `aiAgents`, `conversations`, plus the batch 8 tables in `drizzle/0029_ai_platform.sql` |
+| Dependencies | SVC-101, SVC-102, SVC-103, SVC-111; **an external model provider** — the adapter exists (`@anthropic-ai/sdk`), the credential is deployment configuration (`ANTHROPIC_API_KEY`) and is not in this repository, so model calls answer 503 until it is set; each organization is off until an administrator records PDPL consent |
+| Realisation | PARTIAL — the assistant, settings, templates and automation are wired end to end and tested with a scripted model; no live provider credential, provider agreement or measured answer-quality evaluation exists yet (`AI_GOVERNANCE.md` §4.1). Four screens (ML Fraud Detection, Neural Network Prediction, Voice Commands, Voice Command Interface) are deferred as external dependencies. |
 | Criticality | Supporting |
 | Service level | TARGET |
 
