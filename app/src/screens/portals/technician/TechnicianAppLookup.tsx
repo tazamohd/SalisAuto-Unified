@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Loading, ErrorState } from '@/components/ui/States'
+import { EmptyState, Loading, ErrorState } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { Money, parseSar } from '@/components/ui/Money'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -74,7 +74,13 @@ export function TechnicianAppLookup() {
         columns={columns}
         rows={results}
         rowKey={(p) => p.sku}
-        empty={<p className="py-8 text-center text-sm text-muted">{t('No parts match this search')}</p>}
+        empty={
+          <EmptyState
+            icon="SearchX"
+            title={t(q ? 'No parts match this search' : 'No parts on file')}
+            description={t(q ? 'Check the part number, or search by name.' : 'Parts appear here once they are added to inventory.')}
+          />
+        }
         mobileCard={(p) => (
           <>
             <MobileCardHeader title={p.name} trailing={<Badge background={statusStyle[statusOf(p)].bg} color={statusStyle[statusOf(p)].fg}>{t(statusOf(p))}</Badge>} />

@@ -56,6 +56,12 @@ const MODULE_LABELS: Record<string, string> = {
   compliance: 'Compliance',
   quality: 'Quality',
   safety: 'Safety',
+  /* ── BLK-013 pack T: time & attendance ── */
+  timeclock: 'Time Clock',
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  performance: 'Performance Reviews',
+  /* ── end pack U ── */
 }
 
 /** Every module the matrix enforces, in the curated reading order above, with

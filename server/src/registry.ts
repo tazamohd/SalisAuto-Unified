@@ -12,6 +12,9 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
+/* ── BLK-013 pack U ── */
+import { averageRating } from '@salis/contract'
+/* ── end pack U ── */
 import * as s from './db/schema'
 import {
   count,
@@ -503,7 +506,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       discountHalalas: count(row.discountHalalas),
       totalHalalas: count(row.totalHalalas),
       paidHalalas: count(row.paidHalalas),
-      balanceHalalas: count(row.totalHalalas) - count(row.paidHalalas),
+      /* Issued credit notes (`drizzle/0032`): the total credited, and the part
+       * of it that reduced the receivable. The balance is net of the latter —
+       * the rest of a credit was already paid and is refundable instead. */
+      creditedHalalas: count(row.creditedHalalas),
+      creditAppliedHalalas: count(row.creditAppliedHalalas),
+      balanceHalalas:
+        count(row.totalHalalas) - count(row.paidHalalas) - count(row.creditAppliedHalalas),
       issuedAt: row.issuedAt ? new Date(row.issuedAt).toISOString() : null,
       qrCode: row.qrCode,
       jobCardId: row.jobCardId ?? null,
@@ -1395,6 +1404,8 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       status: row.status,
       salary: sarString(row.salaryHalalas),
       salaryHalalas: count(row.salaryHalalas),
+      /* BLK-013 pack U: the linked login, if any. */
+      userId: row.userId ?? null,
     }),
   }),
 
@@ -2694,68 +2705,6 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* The rota. `hr` — the same module as employees and timesheets, so no role
-   * sees a colleague's working hours that could not already see their
-   * timesheet. The employee's name is read from the employee row. */
-  define({
-    key: 'staffShifts',
-    path: 'hr/shifts',
-    table: s.staffShifts,
-    module: 'hr',
-    entity: 'staff_shift',
-    search: ['employeeName', 'assignment'],
-    sortable: ['shiftDate', 'startMinute', 'employeeName', 'status', 'createdAt'],
-    filterable: ['status', 'employeeId', 'shiftDate'],
-    defaultSort: { column: 'shiftDate', dir: 'asc' },
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      employeeId: row.employeeId,
-      employeeName: row.employeeName,
-      shiftDate: isoDateOf(row.shiftDate) ?? '',
-      startMinute: count(row.startMinute),
-      endMinute: count(row.endMinute),
-      assignment: row.assignment ?? null,
-      notes: row.notes ?? null,
-      status: row.status,
-      publishedAt: isoTimestamp(row.publishedAt),
-    }),
-  }),
-
-  /* Performance reviews, on `hr`. Submitted/acknowledged timestamps and the
-   * reviewer are the server's; the rating carries the scale it was given on. */
-  define({
-    key: 'performanceReviews',
-    path: 'hr/performance-reviews',
-    table: s.performanceReviews,
-    module: 'hr',
-    entity: 'performance_review',
-    search: ['code', 'employeeName', 'reviewerName'],
-    sortable: ['periodEnd', 'employeeName', 'status', 'createdAt'],
-    filterable: ['status', 'employeeId'],
-    defaultSort: { column: 'createdAt', dir: 'desc' },
-    codeColumn: 'code',
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      id: row.code,
-      code: row.code,
-      employeeId: row.employeeId,
-      employeeName: row.employeeName,
-      reviewerName: row.reviewerName ?? null,
-      periodStart: isoDateOf(row.periodStart) ?? '',
-      periodEnd: isoDateOf(row.periodEnd) ?? '',
-      rating: row.rating ?? null,
-      ratingMax: row.ratingMax ?? null,
-      strengths: row.strengths ?? null,
-      improvements: row.improvements ?? null,
-      goals: row.goals ?? null,
-      employeeComment: row.employeeComment ?? null,
-      status: row.status,
-      submittedAt: isoTimestamp(row.submittedAt),
-      acknowledgedAt: isoTimestamp(row.acknowledgedAt),
-    }),
-  }),
   /* ------------------------------ administration & platform (pack AH) */
 
   /* Message templates (BLK-013 wave 2, pack AH). Gated on `admin` — the module
@@ -2833,7 +2782,284 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       }
     },
   }),
+
+  /* ── BLK-013 pack R: call center ── */
+  /** Call logs — the calls agents have handled, as they record them
+   *  (`drizzle/0037`). Written through the generic router with the
+   *  `callLogs` writer, which derives the code, the agent, the duration and
+   *  every link snapshot, and guards `status` with the `callLog` lifecycle.
+   *
+   *  Gated on `callcenter`: the callcenter role holds `vcedx`, owner and
+   *  manager `vx`, advisor and front desk `v`. No cell of the matrix moves.
+   *
+   *  `id` is the CALL code and `_id` the ULID, like every coded document.
+   *  Snapshots are `''` for an empty link; the links, the end time, the
+   *  duration and the follow-up date are `null` when unknown — a call with no
+   *  end time has no duration, and a `0` would read as a measurement. */
+  define({
+    key: 'callLogs',
+    path: 'call-logs',
+    table: s.callLogs,
+    module: 'callcenter',
+    entity: 'call_log',
+    search: ['code', 'phone', 'customerName', 'vehicleLabel', 'agentName', 'jobCode', 'notes'],
+    sortable: ['code', 'startedAt', 'durationSeconds', 'status', 'direction', 'disposition', 'followUpDue', 'createdAt'],
+    filterable: [
+      'status',
+      'direction',
+      'disposition',
+      'agentId',
+      'customerId',
+      'vehicleId',
+      'appointmentId',
+      'jobCardId',
+      'followUpDue',
+    ],
+    defaultSort: { column: 'startedAt', dir: 'desc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      direction: row.direction,
+      phone: row.phone,
+      disposition: row.disposition,
+      status: row.status,
+      customerId: row.customerId ?? null,
+      customerName: row.customerName ?? '',
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel ?? '',
+      appointmentId: row.appointmentId ?? null,
+      appointmentLabel: row.appointmentLabel ?? '',
+      jobCardId: row.jobCardId ?? null,
+      jobCode: row.jobCode ?? '',
+      agentId: row.agentId,
+      agentName: row.agentName,
+      startedAt: new Date(row.startedAt as Date).toISOString(),
+      endedAt: row.endedAt ? new Date(row.endedAt as Date).toISOString() : null,
+      durationSeconds: row.durationSeconds ?? null,
+      notes: row.notes ?? '',
+      followUpDue: row.followUpDue ?? null,
+      resolvedAt: row.resolvedAt ? new Date(row.resolvedAt as Date).toISOString() : null,
+    }),
+  }),
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  define({
+    /** Supplier bills — accounts payable (`drizzle/0038`, `routes/payables.ts`).
+     *
+     *  Gated on `accounting`: the accountant records, edits and pays; the owner
+     *  (and any role holding `accounting:a`) posts and voids under the ceiling.
+     *
+     *  **Not writable**, deliberately, and it must stay so. The generic router
+     *  would register `PATCH /accounting/supplier-bills/:id` and `DELETE …/:id`
+     *  with no posting behind them: an `accounting:d` holder could soft-delete
+     *  a POSTED bill and orphan its journal entry (and silently drop its input
+     *  VAT from the return), and a PATCH could rewrite a posted bill's money.
+     *  Every write is a bespoke action in `routes/payables.ts` — create and
+     *  draft edit through `WRITERS.supplierBills`, then post / pay / void —
+     *  exactly the expenses precedent above. */
+    key: 'supplierBills',
+    path: 'accounting/supplier-bills',
+    table: s.supplierBills,
+    module: 'accounting',
+    entity: 'supplier_bill',
+    search: ['code', 'supplierName', 'supplierBillNumber'],
+    sortable: ['code', 'billDate', 'dueDate', 'grossHalalas', 'status', 'supplierName', 'createdAt'],
+    filterable: ['status', 'supplierId', 'purchaseOrderId'],
+    defaultSort: { column: 'dueDate', dir: 'asc' },
+    codeColumn: 'code',
+    present: (row) => {
+      const gross = count(row.grossHalalas)
+      const paid = count(row.paidHalalas)
+      const iso = (value: Date | string | null) => (value ? new Date(value).toISOString() : null)
+      return {
+        ...meta(row),
+        id: row.code,
+        code: row.code,
+        supplierId: row.supplierId,
+        supplier: row.supplierName,
+        supplierBillNumber: row.supplierBillNumber,
+        supplierVatNumber: row.supplierVatNumber ?? null,
+        billDate: row.billDate,
+        dueDate: row.dueDate,
+        purchaseOrderId: row.purchaseOrderId ?? null,
+        purchaseOrderCode: row.purchaseOrderCode ?? null,
+        expenseAccountCode: row.expenseAccountCode,
+        status: row.status,
+        netHalalas: count(row.netHalalas),
+        vatHalalas: count(row.vatHalalas),
+        grossHalalas: gross,
+        paidHalalas: paid,
+        balanceHalalas: gross - paid,
+        accrualClearedHalalas: count(row.accrualClearedHalalas),
+        net: sarString(row.netHalalas),
+        vat: sarString(row.vatHalalas),
+        gross: sarString(row.grossHalalas),
+        balance: sarString(gross - paid),
+        postedAt: iso(row.postedAt),
+        voidedAt: iso(row.voidedAt),
+        voidReason: row.voidReason ?? null,
+        notes: row.notes ?? null,
+      }
+    },
+  }),
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /* The technician punch ledger (`drizzle/0039_time_clock.sql`). Read-only
+   * through the generic router — deliberately NOT `writable`: a generic POST
+   * or PATCH would accept client-supplied times. Rows are born from
+   * `POST /time-clock/clock-in` and move only through the punch, correct and
+   * void routes in `routes/time-clock.ts`, which own the server clock, the
+   * lifecycle and the audit reason. What the generic router does give, for
+   * free and under the same RLS: the scoped list (own rows for a technician,
+   * the branch for a manager, the org for hr/owner), the detail read (another
+   * person's entry is a 404), and the `x`-gated export. `user_id` — the
+   * punching principal — is the own-scope anchor and is not presented. */
+  define({
+    key: 'timeClockEntries',
+    path: 'time-clock/entries',
+    table: s.timeClockEntries,
+    module: 'timeclock',
+    entity: 'time_clock_entry',
+    search: ['technicianName', 'note'],
+    sortable: ['clockInAt', 'workDate', 'workedMinutes', 'status', 'createdAt'],
+    filterable: ['technicianId', 'status', 'workDate'],
+    defaultSort: { column: 'clockInAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      technicianId: row.technicianId,
+      technicianName: row.technicianName,
+      workDate: isoDay(row.workDate),
+      clockInAt: isoInstant(row.clockInAt),
+      clockOutAt: row.clockOutAt ? isoInstant(row.clockOutAt) : null,
+      onBreakSince: row.breakStartedAt ? isoInstant(row.breakStartedAt) : null,
+      breakMinutes: count(row.breakMinutes),
+      workedMinutes: row.workedMinutes == null ? null : Number(row.workedMinutes),
+      status: row.status,
+      note: row.note ?? '',
+      corrected: Number(row.correctionCount ?? 0) > 0,
+      correctedAt: row.correctedAt ? isoInstant(row.correctedAt) : null,
+      correctionReason: row.correctionReason ?? null,
+      originalClockInAt: row.originalClockInAt ? isoInstant(row.originalClockInAt) : null,
+      originalClockOutAt: row.originalClockOutAt ? isoInstant(row.originalClockOutAt) : null,
+    }),
+  }),
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+  /* Staff schedules — one shift per row, the roster `StaffScheduling.tsx`
+   * reads a day at a time (`?filter[workDate]=YYYY-MM-DD`). Gated on the
+   * existing `technicians` module: owner, manager and test schedule
+   * (`vcedax`), hr too (`vcedx`), and the floor roles read. A manager's
+   * `branch` scope confines them to their own branch's roster by RLS, which is
+   * "a branch manager edits their branch" with no code of its own. A
+   * technician (`own` scope) reads only *published* shifts — `r_published` in
+   * `drizzle/0040`.
+   *
+   * `startTime`/`endTime` are formatted here from the stored minutes;
+   * `overnight` says the end falls on the next day, so `22:00 – 06:00` is not
+   * read as a shift that ends before it starts. */
+  define({
+    key: 'staffSchedules',
+    path: 'staff-schedules',
+    table: s.staffSchedules,
+    module: 'technicians',
+    entity: 'staff_schedule',
+    search: ['employeeName', 'roleLabel', 'bay'],
+    sortable: ['workDate', 'startMinute', 'employeeName', 'createdAt'],
+    filterable: ['workDate', 'employeeId', 'published'],
+    defaultSort: { column: 'workDate', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      employeeId: row.employeeId,
+      employeeName: row.employeeName,
+      /* ISO, not `dateUS`: the day picker holds a `YYYY-MM-DD`, sends it as
+       * `filter[workDate]`, and compares rows against it — a display string
+       * here would be one more format to parse back. */
+      workDate: String(row.workDate),
+      startMinute: row.startMinute,
+      endMinute: row.endMinute,
+      startTime: minuteLabel(row.startMinute),
+      endTime: minuteLabel(row.endMinute),
+      overnight: row.endMinute > 1440,
+      roleLabel: row.roleLabel ?? null,
+      bay: row.bay ?? null,
+      published: row.published,
+      publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
+      notes: row.notes ?? null,
+    }),
+  }),
+
+  /* The criteria a review is rated against — organisation configuration,
+   * org-wide (the writer stores `branchId` NULL, so every branch reads the same
+   * list). Under `hr`: owner and hr write, manager, accountant and superadmin
+   * read. Nothing is provisioned for a new tenant; the demo seed adds four. */
+  define({
+    key: 'performanceCriteria',
+    path: 'performance/criteria',
+    table: s.performanceCriteria,
+    module: 'hr',
+    entity: 'performance_criterion',
+    search: ['code', 'label', 'labelAr'],
+    sortable: ['sort', 'code', 'createdAt'],
+    filterable: ['active'],
+    defaultSort: { column: 'sort', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      code: row.code,
+      label: row.label,
+      labelAr: row.labelAr ?? null,
+      description: row.description ?? null,
+      sort: row.sort,
+      active: row.active,
+    }),
+  }),
+
+  /* Performance reviews under the new `performance` module (owner, hr and test
+   * everything; manager `vce`; nobody else). The two moves — submit and
+   * acknowledge — are `routes/performance-reviews.ts`, never a PATCH. The
+   * employee reviewed reads their own through `GET /performance-reviews/mine`,
+   * which needs no module grant; this list is the management view.
+   *
+   * `averageRating` is derived here from the stored ratings and never stored,
+   * and is null — not 0 — while nothing is rated. `employeeUserId` is not
+   * presented: it is the join the policies use, not something a screen needs. */
+  define({
+    key: 'performanceReviews',
+    path: 'performance-reviews',
+    table: s.performanceReviews,
+    module: 'performance',
+    entity: 'performance_review',
+    search: ['employeeName', 'reviewerName'],
+    sortable: ['periodEnd', 'employeeName', 'status', 'createdAt'],
+    filterable: ['status', 'employeeId', 'reviewerId'],
+    defaultSort: { column: 'periodEnd', dir: 'desc' },
+    writable: true,
+    present: (row) => presentPerformanceReview(row),
+  }),
+
+  /* ── end pack U ── */
 ]
+
+/* ── BLK-013 pack T: time & attendance ── */
+/** A `timestamptz` as ISO-8601. The driver hands back a `Date` from a drizzle
+ *  select and a string from raw SQL; both are normalised here. */
+function isoInstant(value: unknown): string {
+  return new Date(value as string | Date).toISOString()
+}
+
+/** A `date` column as `YYYY-MM-DD`. Drizzle's default `date` mode is already
+ *  that string; a `Date` (raw SQL through another driver path) is cut to it. */
+function isoDay(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10)
+  return String(value).slice(0, 10)
+}
+/* ── end pack T ── */
 
 const BY_KEY = new Map(COLLECTIONS.map((c) => [c.key, c]))
 const BY_PATH = new Map(COLLECTIONS.map((c) => [c.path, c]))
@@ -2878,4 +3104,43 @@ export const REDACTIONS: Readonly<Record<string, readonly { ruleField: string; r
    * theirs to see. Row visibility and column visibility are answering
    * different questions here, same as `customers`' phone/email above. */
   inspectionFindings: [{ ruleField: 'Inspection internal notes', rowKeys: ['internalNote'] }],
+  /* ── BLK-013 pack R: call center ── A caller's number is customer contact
+   * data wherever it appears. Defence in depth: no role the rule hides it from
+   * holds `callcenter:v` today, but a grant added later must not leak it. */
+  callLogs: [{ ruleField: 'Customer contact details', rowKeys: ['phone'] }],
+  /* ── end pack R ── */
 }
+
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+/** `510` → `'08:30'`; `1800` (06:00 the next day) → `'06:00'`. The row's
+ *  `overnight` flag says which day. */
+function minuteLabel(minute: number): string {
+  const m = ((minute % 1440) + 1440) % 1440
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+}
+
+/** One performance review as the wire carries it — shared by the collection and
+ *  the bespoke `routes/performance-reviews.ts`, so `/mine` and the management
+ *  list cannot present the same row two ways. */
+export function presentPerformanceReview(row: typeof s.performanceReviews.$inferSelect) {
+  const ratings = (row.ratings ?? {}) as Record<string, number>
+  return {
+    ...meta(row),
+    employeeId: row.employeeId,
+    employeeName: row.employeeName,
+    reviewerId: row.reviewerId,
+    reviewerName: row.reviewerName,
+    periodStart: String(row.periodStart),
+    periodEnd: String(row.periodEnd),
+    ratings,
+    averageRating: averageRating(ratings),
+    comments: row.comments ?? null,
+    employeeComment: row.employeeComment ?? null,
+    status: row.status,
+    submittedAt: row.submittedAt ? new Date(row.submittedAt as string | Date).toISOString() : null,
+    acknowledgedAt: row.acknowledgedAt ? new Date(row.acknowledgedAt as string | Date).toISOString() : null,
+  }
+}
+
+/* ── end pack U ── */

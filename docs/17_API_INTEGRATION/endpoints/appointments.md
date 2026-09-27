@@ -10,12 +10,12 @@
 
 # API — appointments
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 41 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 41 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 8 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:v | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/appointments/:id` | appointments:e | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

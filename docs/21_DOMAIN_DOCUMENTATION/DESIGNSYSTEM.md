@@ -12,7 +12,7 @@
 
 # Domain — Design system and reference surfaces
 
-**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -71,14 +71,14 @@ _No lifecycle in the contract belongs to this domain._
 | D-UI.TableView | `/ui/table-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
-| F-002 | `/welcome-page` | app | yes | yes | — | — | verified | yes |
+| F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
 | F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
-| F-014 | `/calendar` | app | yes | yes | yes | — | verified | yes |
+| F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
 | F-018 | `/routing-optimizer` | app | **mock** | — | — | yes | verified | yes |
 | F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
 | F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
-| F-023 | `/vehicle-history` | app | yes | yes | — | — | verified | yes |
+| F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
 | F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
 | F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
 | F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
@@ -96,14 +96,14 @@ _No lifecycle in the contract belongs to this domain._
 | F-079 | `/purchase-agent-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-081 | `/purchase-agent-quotations` | app | yes | yes | yes | yes | verified | yes |
 | F-084 | `/purchase-agent-orders` | app | yes | yes | yes | yes | verified | yes |
-| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | — | verified | yes |
+| F-086 | `/purchase-agent-inventory` | app | yes | yes | yes | yes | verified | yes |
 | F-097 | `/technician-portal-guides` | app | yes | yes | yes | yes | verified | yes |
-| F-099 | `/technician-management` | app | yes | yes | yes | — | verified | yes |
-| F-103 | `/technician-app-home` | app | yes | yes | — | yes | verified | yes |
-| F-106 | `/technician-app-lookup` | app | yes | yes | yes | — | verified | yes |
-| F-108 | `/client-portal-dashboard` | app | yes | yes | — | yes | verified | yes |
+| F-099 | `/technician-management` | app | yes | yes | yes | yes | verified | yes |
+| F-103 | `/technician-app-home` | app | yes | yes | yes | yes | verified | yes |
+| F-106 | `/technician-app-lookup` | app | yes | yes | yes | yes | verified | yes |
+| F-108 | `/client-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-111 | `/client-portal-invoices` | app | yes | yes | yes | yes | verified | yes |
-| F-113 | `/client-portal-service-history` | app | yes | yes | yes | — | verified | yes |
+| F-113 | `/client-portal-service-history` | app | yes | yes | yes | yes | verified | yes |
 | F-114 | `/client-portal-live-tracking` | app | yes | yes | yes | yes | verified | yes |
 | F-118 | `/customer-app-booking` | app | yes | yes | yes | yes | verified | yes |
 | F-119 | `/customer-app-vehicles` | app | yes | yes | yes | yes | verified | yes |
@@ -114,8 +114,8 @@ _No lifecycle in the contract belongs to this domain._
 | F-144 | `/wearable-integration` | app | **mock** | — | — | — | verified | yes |
 | F-146 | `/general-ledger` | app | yes | yes | yes | yes | verified | yes |
 | F-148 | `/trial-balance` | app | yes | yes | yes | yes | verified | yes |
-| F-149 | `/balance-sheet` | app | yes | yes | yes | — | verified | yes |
-| F-150 | `/income-statement` | app | yes | yes | yes | — | verified | yes |
+| F-149 | `/balance-sheet` | app | yes | yes | yes | yes | verified | yes |
+| F-150 | `/income-statement` | app | yes | yes | yes | yes | verified | yes |
 | F-152 | `/accounts-receivable` | app | yes | yes | yes | yes | verified | yes |
 | F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
@@ -149,20 +149,20 @@ _No lifecycle in the contract belongs to this domain._
 | F-217 | `/security-cameras` | app | **mock** | — | — | — | verified | yes |
 | F-218 | `/mobile-device-management` | app | **mock** | — | — | — | verified | yes |
 | F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
-| F-224 | `/user-profile` | app | yes | — | — | — | verified | yes |
+| F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-225 | `/system-settings` | app | yes | yes | yes | — | verified | yes |
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | — | verified | yes |
-| F-229 | `/role-management` | app | yes | — | — | yes | verified | yes |
-| F-231 | `/task-management` | app | yes | yes | yes | — | verified | yes |
-| F-233 | `/dashboard-widgets` | app | yes | yes | — | — | verified | yes |
+| F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
+| F-231 | `/task-management` | app | yes | yes | yes | yes | verified | yes |
+| F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
 | F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
 | F-235 | `/sales-guide` | app | **mock** | — | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
 - **53 of 110 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **33 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **31 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

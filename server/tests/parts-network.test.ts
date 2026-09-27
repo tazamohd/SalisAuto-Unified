@@ -289,9 +289,20 @@ describe('parts network requests', () => {
     expect(closed.statusCode, closed.body).toBe(200)
     expect((closed.json() as { closedAt: string | null }).closedAt).not.toBeNull()
 
-    /* Reopening clears the stale date rather than leaving it behind. */
+    /* A closed request is final (`PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`):
+     * reopening it is refused, and the refusal writes nothing, so `closedAt`
+     * survives. A need that comes back is a new request. */
     const reopened = await req('PATCH', `/parts-network/requests/${id}`, bearer, { status: 'open' })
-    expect((reopened.json() as { closedAt: string | null }).closedAt).toBeNull()
+    expect(reopened.statusCode, reopened.body).toBe(422)
+    const error = (reopened.json() as { error: { code: string; field?: string; message: string } }).error
+    expect(error.code).toBe('rule_violated')
+    expect(error.field).toBe('status')
+    expect(error.message).toContain('closed is final')
+    const reread = await req('GET', `/parts-network/requests/${id}`, bearer)
+    expect(reread.statusCode, reread.body).toBe(200)
+    const row = reread.json() as { status: string; closedAt: string | null }
+    expect(row.status).toBe('closed')
+    expect(row.closedAt).not.toBeNull()
   })
 
   it('ignores a client-supplied quotationCount or closedAt', async () => {

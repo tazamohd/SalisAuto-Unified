@@ -3,10 +3,11 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 import { RepositoryError } from '@/data/repository'
 
-/** The fourteen self-service portal screens wired in BLK-013 wave 2, pack AE:
- *  the customer's Profile, Reminders, Reviews & Chat, Portal Dashboard and
- *  Communications; the Vendor Portal; and the technician's Time Clock, App
- *  Clock, Attendance, both Profiles, Parts, Documentation and Software.
+/** The self-service portal screens wired in BLK-013 wave 2, pack AE: the
+ *  customer's Profile, Reminders, Reviews & Chat, Portal Dashboard and
+ *  Communications; the Vendor Portal; and the technician's Parts,
+ *  Documentation and Software. (The technician's clock, attendance and
+ *  profiles are pack T's, tested with it.)
  *
  *  Each reads `portalApi` — the HTTP client or nothing. These pin: the fixture
  *  build names the endpoint rather than inventing a person; a 403 (staff
@@ -32,29 +33,6 @@ beforeEach(() => {
 
 const prefs = { recorded: true, phone: null, preferredLanguage: 'ar', notifySms: true, notifyEmail: false, notifyWhatsapp: false }
 
-const timesheets = (over: Record<string, unknown> = {}) => ({
-  employeeLinked: true,
-  timeZone: 'Asia/Riyadh',
-  timeZoneDecision: 'D-051',
-  today: '2026-09-26',
-  standardDailyMinutes: null,
-  standardDailyMinutesDecision: 'D-052',
-  open: null,
-  totals: { todayMinutes: 150, last7DaysMinutes: 1530, last7DaysDays: 3, overtimeMinutesLast7Days: null },
-  rows: [
-    { id: 't1', workDate: '2026-09-24', clockIn: '08:00', clockOut: '16:30', clockInAt: null, clockOutAt: null, minutes: 510, status: 'approved' },
-  ],
-  billableTracked: false,
-  ...over,
-})
-
-const techProfile = {
-  technician: { name: 'Saeed Al-Zahrani', specialty: 'General Service', rating: null },
-  employee: { employeeNumber: 'EMP-0005', title: 'Technician', department: 'Workshop Operations', hireDate: '2023-09-10', status: 'active' },
-  stats: { openJobs: 2, finishedJobs: 7, reviews: 3, averageRatingTenths: 43 },
-  prefs,
-}
-
 describe('fixture build', () => {
   it('names the endpoint each screen reads instead of showing anyone', async () => {
     const cases: Array<[string, string, string]> = [
@@ -64,11 +42,6 @@ describe('fixture build', () => {
       ['@/screens/portals/misc/PortalDashboard', 'PortalDashboard', 'portal/customer/summary'],
       ['@/screens/portals/misc/PortalCommunications', 'PortalCommunications', 'portal/customer/messages'],
       ['@/screens/portals/vendor/VendorSupplierPortal', 'VendorSupplierPortal', 'portal/supplier/overview'],
-      ['@/screens/portals/technician/TechnicianPortalTimeClock', 'TechnicianPortalTimeClock', 'portal/technician/timesheets'],
-      ['@/screens/portals/technician/TechnicianAppClock', 'TechnicianAppClock', 'portal/technician/timesheets'],
-      ['@/screens/portals/technician/TechnicianPortalAttendance', 'TechnicianPortalAttendance', 'portal/technician/timesheets'],
-      ['@/screens/portals/technician/TechnicianPortalProfile', 'TechnicianPortalProfile', 'portal/technician/profile'],
-      ['@/screens/portals/technician/TechnicianAppProfile', 'TechnicianAppProfile', 'portal/technician/profile'],
       ['@/screens/portals/technician/TechnicianPortalParts', 'TechnicianPortalParts', 'portal/technician/parts'],
       ['@/screens/portals/technician/TechnicianPortalDocumentation', 'TechnicianPortalDocumentation', 'portal/technician/documentation'],
       ['@/screens/portals/technician/TechnicianPortalSoftware', 'TechnicianPortalSoftware', 'portal/technician/software'],
@@ -252,75 +225,6 @@ describe('supplier screen', () => {
 })
 
 describe('technician screens', () => {
-  it('Time Clock: names D-051 and keeps the punch disabled until a time zone is set', async () => {
-    live.api = { technicianTimesheets: async () => timesheets({ timeZone: null, totals: null }) }
-    const { TechnicianPortalTimeClock } = await import('@/screens/portals/technician/TechnicianPortalTimeClock')
-    renderWithProviders(<TechnicianPortalTimeClock />, { role: 'technician' })
-    expect(await screen.findByText('D-051')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Clock In/ })).toBeDisabled()
-  })
-
-  it('Time Clock: clocks in, shows hours from minutes, and says overtime is unconfigured', async () => {
-    const clockIn = vi.fn(async () => ({}))
-    live.api = { technicianTimesheets: async () => timesheets(), clockIn }
-    const { TechnicianPortalTimeClock } = await import('@/screens/portals/technician/TechnicianPortalTimeClock')
-    renderWithProviders(<TechnicianPortalTimeClock />, { role: 'technician' })
-    /* 1530 minutes is 25.5 hours — never a count of rows. */
-    expect(await screen.findByText('25.5')).toBeInTheDocument()
-    expect(screen.getByText('D-052')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Clock In/ }))
-    await waitFor(() => expect(clockIn).toHaveBeenCalled())
-  })
-
-  it('App Clock: an open shift offers Clock Out', async () => {
-    const clockOut = vi.fn(async () => ({}))
-    live.api = {
-      technicianTimesheets: async () =>
-        timesheets({ open: { id: 't2', workDate: '2026-09-26', clockIn: '08:05', clockOut: null, clockInAt: null, clockOutAt: null, minutes: 0, status: 'open' } }),
-      clockOut,
-    }
-    const { TechnicianAppClock } = await import('@/screens/portals/technician/TechnicianAppClock')
-    renderWithProviders(<TechnicianAppClock />, { role: 'technician' })
-    expect(await screen.findByText('Clocked in')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Clock Out/ }))
-    await waitFor(() => expect(clockOut).toHaveBeenCalled())
-  })
-
-  it('Attendance: an unlinked login is told HR links it', async () => {
-    live.api = { technicianTimesheets: async () => timesheets({ employeeLinked: false, rows: [] }) }
-    const { TechnicianPortalAttendance } = await import('@/screens/portals/technician/TechnicianPortalAttendance')
-    renderWithProviders(<TechnicianPortalAttendance />, { role: 'technician' })
-    expect(await screen.findByText('Your login is not linked to an employee record')).toBeInTheDocument()
-  })
-
-  it('Attendance: lists the technician’s own entries with their approval', async () => {
-    live.api = { technicianTimesheets: async () => timesheets() }
-    const { TechnicianPortalAttendance } = await import('@/screens/portals/technician/TechnicianPortalAttendance')
-    renderWithProviders(<TechnicianPortalAttendance />, { role: 'technician' })
-    expect((await screen.findAllByText('2026-09-24')).length).toBeGreaterThan(0)
-    expect(screen.getAllByText('8.5').length).toBeGreaterThan(0)
-  })
-
-  it('Profiles: show the HR record without pay, the rating in tenths, and save preferences', async () => {
-    const update = vi.fn(async () => ({ prefs }))
-    live.api = { technicianProfile: async () => techProfile, updateTechnicianProfile: update }
-    for (const [path, name] of [
-      ['@/screens/portals/technician/TechnicianPortalProfile', 'TechnicianPortalProfile'],
-      ['@/screens/portals/technician/TechnicianAppProfile', 'TechnicianAppProfile'],
-    ] as const) {
-      const mod = (await import(path)) as Record<string, () => JSX.Element>
-      const Screen = mod[name]!
-      const { container, unmount } = renderWithProviders(<Screen />, { role: 'technician' })
-      expect(await screen.findByText('EMP-0005')).toBeInTheDocument()
-      expect(screen.getByText('4.3')).toBeInTheDocument()
-      expect(container.textContent).not.toMatch(/salary/i)
-      fireEvent.click(screen.getByText('Save changes'))
-      await waitFor(() => expect(update).toHaveBeenCalled())
-      update.mockClear()
-      unmount()
-    }
-  })
-
   it('Parts: lists part lines on the technician’s own jobs, and no prices', async () => {
     live.api = {
       technicianParts: async () => ({

@@ -7,7 +7,6 @@ import {
   type CashFlowReport,
   type FinancialStatements,
   type LedgerClass,
-  type PayablesReport,
   type PeriodQuery,
 } from '@/data/repository'
 
@@ -36,15 +35,6 @@ export function useCashFlow(query: PeriodQuery) {
   return useQuery<CashFlowReport>({
     queryKey: key('cash-flow', query),
     queryFn: () => financeStatements!.cashFlow(query),
-    enabled: financeStatements !== null,
-  })
-}
-
-/** `GET /accounting/reports/payables` — AP control balance by supplier. */
-export function usePayables(query: PeriodQuery) {
-  return useQuery<PayablesReport>({
-    queryKey: key('payables', query),
-    queryFn: () => financeStatements!.payables(query),
     enabled: financeStatements !== null,
   })
 }

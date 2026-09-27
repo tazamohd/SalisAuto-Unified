@@ -12,7 +12,7 @@
 
 # Domain — Procurement
 
-**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-PROCUREMENT · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -57,28 +57,28 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/procurement/deliveries` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 2 |
-| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 2 |
+| GET | `/api/v1/procurement/purchase-orders` | procurement:v | generated | — | 4 |
+| POST | `/api/v1/procurement/purchase-orders` | procurement:c | explicit | — | 4 |
 | GET | `/api/v1/procurement/purchase-orders/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/purchase-orders/:id` | procurement:e | explicit | — | **0** |
-| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 1 |
+| POST | `/api/v1/procurement/purchase-orders/:id/approve` | procurement:a | explicit | — | 2 |
 | GET | `/api/v1/procurement/purchase-orders/:id/history` | procurement:v | explicit | — | **0** |
 | GET | `/api/v1/procurement/purchase-orders/:id/lines` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/procurement/purchase-orders/:id/receive` | procurement:e | explicit | yes | **0** |
 | GET | `/api/v1/procurement/purchase-orders/export` | procurement:x | generated | — | **0** |
 | GET | `/api/v1/procurement/reports/summary` | procurement:v | explicit | — | 1 |
-| GET | `/api/v1/procurement/requisitions` | procurement:v | generated | — | 2 |
-| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 2 |
+| GET | `/api/v1/procurement/requisitions` | procurement:v | generated | — | 3 |
+| POST | `/api/v1/procurement/requisitions` | procurement:c | explicit | — | 3 |
 | GET | `/api/v1/procurement/requisitions/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/requisitions/:id` | procurement:e | explicit | — | **0** |
-| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 1 |
+| POST | `/api/v1/procurement/requisitions/:id/approve` | procurement:a | explicit | — | 2 |
 | GET | `/api/v1/procurement/requisitions/:id/history` | procurement:v | explicit | — | **0** |
 | GET | `/api/v1/procurement/requisitions/:id/lines` | procurement:v | explicit | — | **0** |
 | POST | `/api/v1/procurement/requisitions/:id/reject` | procurement:a | explicit | — | 1 |
 | POST | `/api/v1/procurement/requisitions/:id/submit` | procurement:e | explicit | — | **0** |
 | GET | `/api/v1/procurement/requisitions/export` | procurement:x | generated | — | **0** |
-| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | **0** |
-| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | **0** |
+| GET | `/api/v1/procurement/suppliers` | procurement:v | generated | — | 3 |
+| POST | `/api/v1/procurement/suppliers` | procurement:c | generated | — | 3 |
 | DELETE | `/api/v1/procurement/suppliers/:id` | procurement:d | generated | — | **0** |
 | GET | `/api/v1/procurement/suppliers/:id` | procurement:v | generated | — | **0** |
 | PATCH | `/api/v1/procurement/suppliers/:id` | procurement:e | generated | — | **0** |
@@ -99,7 +99,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-_No lifecycle in the contract belongs to this domain._
+### `SUPPLIER_BILL_STATUS_TRANSITIONS` (supplierBill)
+
+**Declared transition table** — 5 states, 8 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> posted
+  draft --> void
+  posted --> partially_paid
+  posted --> paid
+  posted --> void
+  partially_paid --> paid
+```
+
 
 ## Screens
 
@@ -117,7 +130,7 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **21 of 31 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **19 of 31 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 4 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

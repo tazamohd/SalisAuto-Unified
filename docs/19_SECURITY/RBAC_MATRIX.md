@@ -7,9 +7,9 @@
 
 # RBAC matrix
 
-**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `packages/contract/src/rbac.ts` · **Sources as of:** 2026-09-27
 
-36 modules × 15 roles = 540 cells, of which 230 carry at least one grant.
+39 modules × 15 roles = 585 cells, of which 240 carry at least one grant.
 
 ## Grant alphabet
 
@@ -66,6 +66,9 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | compliance | vcedax | v | vce | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | quality | vcedax | v | vce | · | · | vce | · | · | · | · | · | · | · | · | vcedax |
 | safety | vcedax | v | vce | · | · | · | · | · | v | · | · | · | · | · | vcedax |
+| timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | vcedax |
+| s behalf" (HR oversight). A manager    * authors and edits their own drafts (`vce`). Nobody else — superadmin    * included, since a platform operator has no business reading a tenant | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · |
+| performance | vcedax | · | vce | · | · | · | · | · | vcedax | · | · | · | · | · | vcedax |
 
 ## Roles: data scope and approval ceiling
 

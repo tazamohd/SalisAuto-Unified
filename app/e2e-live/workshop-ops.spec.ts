@@ -51,91 +51,6 @@ test('Service Bay Dashboard: register a bay, take it out of service, and the ser
   expect((await apiPatch(page, token, `/workshop/bays/${saved._id}`, { status: 'active' })).status()).toBe(422)
 })
 
-test('Staff Scheduling: add a shift, publish it, and the server refuses an overlap and published → planned', async ({ page }) => {
-  const email = 'hr@salisauto.sa'
-  const assignment = unique('Reception')
-  const date = '2031-03-10'
-  await signInLive(page, email)
-  await page.goto('/staff-scheduling')
-  await page.getByLabel('Rota date').fill(date)
-
-  await page.getByRole('button', { name: /Add Shift/ }).first().click()
-  const dialog = page.getByRole('dialog')
-  const employee = dialog.getByLabel(/^Employee/)
-  await expect(employee.locator('option')).not.toHaveCount(1)
-  await employee.selectOption({ index: 1 })
-  await dialog.getByLabel(/^Starts/).fill('08:00')
-  await dialog.getByLabel(/^Ends/).fill('16:00')
-  await dialog.getByLabel(/^Assignment/).fill(assignment)
-  await dialog.getByRole('button', { name: /Add Shift/ }).click()
-
-  const row = await tableRow(page, assignment)
-  await row.getByRole('button', { name: /Publish/ }).click()
-  await expect(row.getByText('Published')).toBeVisible()
-
-  const token = await apiToken(page, email)
-  const findShift = () =>
-    apiFind<{ _id: string; status: string; publishedAt: string | null; employeeId: string; employeeName: string }>(
-      page,
-      token,
-      '/hr/shifts',
-      'assignment',
-      assignment,
-    )
-  await expect.poll(async () => (await findShift()).status, { timeout: 10_000 }).toBe('published')
-  const saved = await findShift()
-  expect(saved.publishedAt).toBeTruthy()
-  expect(saved.employeeName).toBeTruthy()
-
-  const overlap = await apiPost(page, token, '/hr/shifts', { employeeId: saved.employeeId, shiftDate: date, startMinute: 600, endMinute: 700 })
-  expect(overlap.status()).toBe(422)
-  expect((await apiPatch(page, token, `/hr/shifts/${saved._id}`, { status: 'planned' })).status()).toBe(422)
-})
-
-test('Staff Performance Review: draft a review, submit it, and the server refuses edits once submitted', async ({ page }) => {
-  const email = 'hr@salisauto.sa'
-  const strengths = unique('Clear diagnostic notes')
-  await signInLive(page, email)
-  await page.goto('/staff-performance-review')
-
-  await page.getByRole('button', { name: /New Review/ }).first().click()
-  const dialog = page.getByRole('dialog')
-  const employee = dialog.getByLabel(/^Employee/)
-  await expect(employee.locator('option')).not.toHaveCount(1)
-  await employee.selectOption({ index: 1 })
-  await dialog.getByLabel(/^Period Start/).fill('2026-01-01')
-  await dialog.getByLabel(/^Period End/).fill('2026-06-30')
-  await dialog.getByLabel(/^Strengths/).fill(strengths)
-  await dialog.getByRole('button', { name: /Save Draft/ }).click()
-  await expect(dialog).toBeHidden()
-
-  const token = await apiToken(page, email)
-  const draft = await apiFind<{ _id: string; code: string; status: string; rating: number | null }>(
-    page,
-    token,
-    '/hr/performance-reviews',
-    'strengths',
-    strengths,
-  )
-  expect(draft.status).toBe('draft')
-  /* The rating scale (D-102) is not configured on a fresh database, so no
-   * rating is offered or stored. */
-  expect(draft.rating).toBeNull()
-
-  const row = await tableRow(page, draft.code)
-  await row.getByRole('button', { name: /^Submit/ }).click()
-  await expect(row.getByText('Submitted')).toBeVisible()
-
-  /* The badge updates optimistically; the database is what is asserted, once
-   * the PATCH has landed. */
-  const readBack = () =>
-    apiGet<{ status: string; submittedAt: string | null }>(page, token, `/hr/performance-reviews/${draft._id}`)
-  await expect.poll(async () => (await readBack()).status, { timeout: 10_000 }).toBe('submitted')
-  const submitted = await readBack()
-  expect(submitted.submittedAt).toBeTruthy()
-  expect((await apiPatch(page, token, `/hr/performance-reviews/${draft._id}`, { goals: 'Late edit' })).status()).toBe(422)
-})
-
 test('OEM Software Subscriptions: record seats and annual cost on a licence, summed by the server', async ({ page }) => {
   const email = 'owner@salisauto.sa'
   await signInLive(page, email)
@@ -223,15 +138,6 @@ test('Appointment Reminders: sending with no provider says nothing was sent and 
     '/appointments/reminders?today=2031-04-01',
   )
   expect(list.rows.find((r) => r.appointmentId === appointmentId)?.reminders).toBe(0)
-})
-
-test('Barcode Scanner: a typed job card code resolves to the recorded job', async ({ page }) => {
-  const email = 'parts@salisauto.sa'
-  await signInLive(page, email)
-  await page.goto('/barcode-scanner')
-  await page.getByLabel('Code to look up').fill('a3f8b2c1')
-  await page.getByRole('button', { name: /Look Up/ }).click()
-  await expect(page.getByRole('cell', { name: 'A3F8B2C1' })).toBeVisible()
 })
 
 test('the read-only pack AC screens render their live aggregates', async ({ page }) => {

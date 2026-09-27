@@ -1,56 +1,202 @@
-import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loading } from '@/components/ui/States'
+import { Card } from '@/components/ui/Card'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { portalApi, type TechnicianTimesheets } from '@/data/repository'
-import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
-import { ClockPanel } from './tech-portal-views'
+import { useSession } from '@/providers/SessionProvider'
+import { useCollection } from '@/data/useCollection'
+import {
+  timeClockApi,
+  type TimeClockCorrectionInput,
+  type TimeClockEntryRow,
+} from '@/data/repository'
+import {
+  ClockKpis,
+  ClockStatusCard,
+  CorrectionModal,
+  DemoClockNotice,
+  EntriesTable,
+  NotLinkedNotice,
+  TIME_CLOCK_KEYS,
+  TechnicianFilter,
+  VoidModal,
+  localDate,
+  useClockFormat,
+  useServerClock,
+  type PunchAction,
+} from './time-clock-parts'
 
-/* Technician Portal — Time Clock (BLK-013 wave 2, pack AE).
+/* Technician Portal · Time Clock (BLK-013, pack T). Was MOCK_ONLY (a
+ * hardcoded `clockedIn = true`, "6h 30m today") and then an honest gap state:
+ * there was no time-clock table to read. There is now —
+ * `time_clock_entries`, the punch ledger (`server/drizzle/0039_time_clock.sql`
+ * explains why it is not HR's `timesheets`).
  *
- * This stayed a gap on purpose: wiring it through the `timesheets` collection
- * would have meant granting technicians `hr`, and with it payroll, leave and
- * every other employee's time (the Productivity-Tracker note in
- * app/src/data/generated/rbac.ts). It now reads and writes through the
- * technician's own endpoints — `GET /portal/technician/timesheets`,
- * `POST /portal/technician/clock-in`, `POST /portal/technician/clock-out` —
- * where `r_own` on `employees`/`timesheets` lets the database return and
- * accept only this technician's own rows. Clocking out submits the shift;
- * approving it stays with HR.
+ * What this screen reads, all from the server:
+ *  - `GET /time-clock/current` — the caller's live shift, the server's own
+ *    clock (`serverNow`) and the org's attendance policy;
+ *  - `GET /time-clock/summary` for today and for the policy week — the hour
+ *    tiles are the server's aggregate, never a sum of the rows below (§A10);
+ *  - the `timeClockEntries` collection — own entries for a technician (RLS
+ *    scope `own`), the branch's for a manager.
  *
- * The instant is stamped by the server; the work date and `HH:MM` it shows
- * are that instant in the workshop's configured time zone (D-051), and the
- * clock refuses to punch until it is set. Overtime needs a configured standard
- * day (D-052). Billable time is not shown: no time entry references a job. */
+ * Punches (`timeclock:c`) carry no time: the server stamps `now()`. A manager
+ * (`timeclock:e`) additionally gets a technician filter and the Correct / Void
+ * actions, each requiring a reason; the server refuses a correction of one's
+ * own entry.
+ *
+ * Dropped from the mock and not coming back without a source: "Billable %"
+ * and the "Job Card" column. Per-job labour booking is a different capability;
+ * nothing links a punch to a job.
+ *
+ * With no API (`timeClockApi === null`) there is no clock to punch against:
+ * the screen says so, offers no punch button, and shows the fixture's empty
+ * list — not an invented shift. */
 export function TechnicianPortalTimeClock() {
   const { t } = usePreferences()
-  const client = useQueryClient()
-  const sheets = useQuery<TechnicianTimesheets>({
-    queryKey: ['portal', 'technician', 'timesheets'],
-    queryFn: () => portalApi!.technicianTimesheets(),
-    enabled: portalApi !== null,
+  const { role, can } = useSession()
+  const queryClient = useQueryClient()
+  const live = timeClockApi !== null
+  const canPunch = can('timeclock', 'c')
+  const canCorrect = can('timeclock', 'e')
+  const [technicianId, setTechnicianId] = useState('')
+  const [correcting, setCorrecting] = useState<TimeClockEntryRow | null>(null)
+  const [voiding, setVoiding] = useState<TimeClockEntryRow | null>(null)
+
+  const current = useQuery({
+    queryKey: TIME_CLOCK_KEYS.current,
+    queryFn: () => timeClockApi!.current(),
+    enabled: live,
   })
-  const refresh = () => void client.invalidateQueries({ queryKey: ['portal', 'technician', 'timesheets'] })
-  const clockIn = useMutation({ mutationFn: () => portalApi!.clockIn(), onSuccess: refresh })
-  const clockOut = useMutation({ mutationFn: () => portalApi!.clockOut(), onSuccess: refresh })
+  const today = current.data ? localDate(current.data.serverNow, current.data.policy.timeZone) : undefined
+  const todaySummary = useQuery({
+    queryKey: TIME_CLOCK_KEYS.summary({ from: today, to: today }),
+    queryFn: () => timeClockApi!.summary({ from: today, to: today }),
+    enabled: live && today !== undefined,
+  })
+  const weekSummary = useQuery({
+    queryKey: TIME_CLOCK_KEYS.summary({}),
+    queryFn: () => timeClockApi!.summary(),
+    enabled: live,
+  })
+  const entries = useCollection('timeClockEntries', {
+    sort: 'clockInAt:desc',
+    pageSize: 50,
+    ...(canCorrect && technicianId ? { filter: { technicianId } } : {}),
+  })
 
-  const frame = (body: ReactNode) => (
-    <PortalPage icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')}>
-      {body}
-    </PortalPage>
-  )
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: TIME_CLOCK_KEYS.all })
+    void queryClient.invalidateQueries({ queryKey: ['timeClockEntries'] })
+  }
+  const punch = useMutation({
+    mutationFn: (action: PunchAction) =>
+      action === 'in'
+        ? timeClockApi!.clockIn()
+        : action === 'out'
+          ? timeClockApi!.clockOut()
+          : action === 'break'
+            ? timeClockApi!.startBreak()
+            : timeClockApi!.endBreak(),
+    onSettled: refresh,
+  })
+  const correct = useMutation({
+    mutationFn: (input: TimeClockCorrectionInput) =>
+      timeClockApi!.correct(correcting!._id ?? '', input, correcting!._version),
+    onSuccess: () => {
+      setCorrecting(null)
+      refresh()
+    },
+  })
+  const voidEntry = useMutation({
+    mutationFn: (reason: string) => timeClockApi!.voidEntry(voiding!._id ?? '', reason),
+    onSuccess: () => {
+      setVoiding(null)
+      refresh()
+    },
+  })
 
-  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/timesheets" />)
-  if (sheets.isError) return frame(<PortalLoadError error={sheets.error} onRetry={() => void sheets.refetch()} />)
-  if (sheets.isLoading || !sheets.data) return frame(<Loading />)
+  const fmt = useClockFormat(current.data?.policy.timeZone)
+  const nowMs = useServerClock(current.data?.serverNow)
+  const maxShift = current.data?.policy.maxShiftMinutes ?? 960
+  const rows = entries.data ?? []
 
-  return frame(
-    <ClockPanel
-      data={sheets.data}
-      onClockIn={() => clockIn.mutate()}
-      onClockOut={() => clockOut.mutate()}
-      pending={clockIn.isPending || clockOut.isPending}
-      error={clockIn.error ?? clockOut.error}
-    />,
+  return (
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="Clock" title={t('Time Clock')} subtitle={t('Clock in/out and time tracking')} />
+
+      {!live ? <DemoClockNotice /> : null}
+
+      {live && current.isLoading ? (
+        <Card className="p-4">
+          <Loading />
+        </Card>
+      ) : null}
+      {live && current.isError ? (
+        <Card className="p-4">
+          <ErrorState onRetry={() => void current.refetch()} />
+        </Card>
+      ) : null}
+      {current.data ? (
+        <>
+          {!current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null}
+          {current.data.linked ? (
+            <ClockStatusCard
+              current={current.data}
+              canPunch={canPunch}
+              onPunch={(action) => punch.mutate(action)}
+              busy={punch.isPending}
+              error={punch.error}
+              fmt={fmt}
+              nowMs={nowMs}
+            />
+          ) : null}
+          <ClockKpis today={todaySummary} week={weekSummary} />
+        </>
+      ) : null}
+
+      <Card className="p-4 md:p-5">
+        <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <h2 className="text-sm font-semibold text-heading">{t('Time Entries')}</h2>
+          {canCorrect ? <TechnicianFilter rows={rows} value={technicianId} onChange={setTechnicianId} /> : null}
+        </div>
+        <EntriesTable
+          caption="Time Entries"
+          rows={rows}
+          loading={entries.isLoading}
+          error={entries.isError}
+          onRetry={() => void entries.refetch()}
+          fmt={fmt}
+          nowMs={nowMs}
+          maxShiftMinutes={maxShift}
+          showTechnician={canCorrect}
+          onCorrect={canCorrect && live ? setCorrecting : undefined}
+          onVoid={canCorrect && live ? setVoiding : undefined}
+        />
+      </Card>
+
+      <CorrectionModal
+        entry={correcting}
+        onClose={() => {
+          setCorrecting(null)
+          correct.reset()
+        }}
+        onSubmit={(input) => correct.mutate(input)}
+        busy={correct.isPending}
+        error={correct.error}
+        orgTimeZone={fmt.zone}
+      />
+      <VoidModal
+        entry={voiding}
+        onClose={() => {
+          setVoiding(null)
+          voidEntry.reset()
+        }}
+        onSubmit={(reason) => voidEntry.mutate(reason)}
+        busy={voidEntry.isPending}
+        error={voidEntry.error}
+      />
+    </div>
   )
 }

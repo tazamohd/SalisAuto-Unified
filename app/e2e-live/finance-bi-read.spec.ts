@@ -15,7 +15,6 @@ const SCREENS: [string, string][] = [
   ['/loss-account', 'GET /accounting/reports/statements'],
   ['/partners-current-account', 'GET /accounting/reports/account-activity?type=Equity'],
   ['/cash-flow-statement', 'GET /accounting/reports/cash-flow'],
-  ['/accounts-payable', 'GET /accounting/reports/payables'],
   ['/business-intelligence', 'GET /bi/reports/overview'],
   ['/business-intelligence-dashboard', 'GET /bi/reports/overview'],
   ['/business-heatmaps', 'GET /bi/reports/heatmap'],

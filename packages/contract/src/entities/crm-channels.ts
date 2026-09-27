@@ -2,13 +2,13 @@
  *  `drizzle/0048_crm_loyalty_channels.sql`).
  *
  *  Every lifecycle here is an explicit transition table, enforced by the
- *  server (`server/src/routes/crm-channels.ts`, `routes/refunds.ts`), not by
+ *  server (`server/src/routes/crm-channels.ts`), not by
  *  which buttons a screen happens to show. Every timestamp and actor a
  *  transition stamps is derived by the server and never accepted as input, and
- *  so is every figure a ledger can answer: a loyalty balance, a redemption's
- *  value, a refund's remainder, the customer a refund belongs to. */
+ *  so is every figure a ledger can answer: a loyalty balance and a redemption's
+ *  value. */
 import { z } from 'zod'
-import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
+import { nonEmpty, ulid } from '../primitives'
 
 /* ----------------------------------------------------------------- loyalty */
 
@@ -146,75 +146,3 @@ export const marketingAutomationRuleCreate = z
 export type MarketingAutomationRuleCreate = z.infer<typeof marketingAutomationRuleCreate>
 
 export const marketingAutomationRuleTransition = z.object({ to: marketingAutomationRuleStatus }).strict()
-
-/* ------------------------------------------------------------- call centre */
-
-export const callDirection = z.enum(['inbound', 'outbound'])
-export type CallDirection = z.infer<typeof callDirection>
-
-export const callOutcome = z.enum(['resolved', 'follow_up', 'booked', 'no_answer', 'voicemail', 'wrong_number'])
-export type CallOutcome = z.infer<typeof callOutcome>
-
-/** `POST /callcenter/calls`. Everything here is what the agent recorded:
- *  there is no telephony integration, so no field is captured automatically.
- *  The agent is the principal; `calledAt` defaults to now. A follow-up date
- *  opens a CRM task in the same transaction. */
-export const callLogCreate = z
-  .object({
-    customerId: ulid.optional(),
-    callerName: z.string().trim().min(1).max(200).optional(),
-    phone: z.string().trim().min(3).max(32).optional(),
-    direction: callDirection,
-    outcome: callOutcome,
-    subject: nonEmpty.max(200),
-    notes: z.string().trim().max(4000).optional(),
-    calledAt: isoDateTime.optional(),
-    durationSeconds: z.number().int().min(0).max(24 * 3600).optional(),
-    followUpDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD').optional(),
-    supportTicketId: ulid.optional(),
-  })
-  .strict()
-  .refine((b) => b.customerId !== undefined || b.callerName !== undefined, {
-    message: 'Name the caller, or pick them as a customer.',
-    path: ['callerName'],
-  })
-export type CallLogCreate = z.infer<typeof callLogCreate>
-
-/* ----------------------------------------------------------------- refunds */
-
-export const refundStatus = z.enum(['requested', 'approved', 'paid', 'rejected'])
-export type RefundStatus = z.infer<typeof refundStatus>
-
-/** requested → approved → paid, or → rejected from requested or approved. */
-export const REFUND_TRANSITIONS: Readonly<Record<RefundStatus, readonly RefundStatus[]>> = {
-  requested: ['approved', 'rejected'],
-  approved: ['paid', 'rejected'],
-  paid: [],
-  rejected: [],
-}
-
-export function canRefundTransition(from: RefundStatus, to: RefundStatus): boolean {
-  return REFUND_TRANSITIONS[from].includes(to)
-}
-
-export const refundMethod = z.enum(['cash', 'card', 'bank_transfer'])
-export type RefundMethod = z.infer<typeof refundMethod>
-
-export const refundCreate = z
-  .object({
-    paymentId: ulid,
-    amountHalalas: halalas.refine((v) => v > 0, 'a refund must be greater than zero'),
-    method: refundMethod,
-    reason: z.string().trim().min(1, 'a refund must say why').max(1000),
-  })
-  .strict()
-export type RefundCreate = z.infer<typeof refundCreate>
-
-export const refundTransition = z
-  .object({
-    to: refundStatus,
-    /** Required when a refund is rejected. */
-    reason: z.string().trim().min(1).max(500).optional(),
-  })
-  .strict()
-export type RefundTransition = z.infer<typeof refundTransition>

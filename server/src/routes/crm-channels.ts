@@ -14,9 +14,6 @@
  *                POST /crm/automation/rules/:id/run      crm:e
  *                GET  /crm/automation/messages           crm:v
  *   chat         GET  /crm/portal-messages/threads       crm:v
- *   call centre  GET  /callcenter/calls                  callcenter:v
- *                GET  /callcenter/calls/summary          callcenter:v
- *                POST /callcenter/calls                  callcenter:c (+ crm:c for a follow-up task)
  *
  *  **Why bespoke routes, not the generic collection.** Every read here is a
  *  derivation the generic router cannot express — a balance summed from an
@@ -26,7 +23,7 @@
  *  transition table with server-stamped columns.
  *
  *  **Rows are the database's to narrow.** No query below names the caller's
- *  branch or customer; `p_tenant`/`r_branch`/`r_self` do (drizzle/0036). A
+ *  branch or customer; `p_tenant`/`r_branch`/`r_self` do (drizzle/0048). A
  *  referenced id the caller cannot see is a 404, never a 403.
  *
  *  **Configured, never guessed.** Loyalty's earn rate, point value, tiers and
@@ -48,7 +45,6 @@ import { z } from 'zod'
 import {
   marketingAutomationRuleCreate,
   marketingAutomationRuleTransition,
-  callLogCreate,
   canMarketingAutomationRuleTransition,
   canReferralTransition,
   loyaltyEntryCreate,
@@ -62,16 +58,15 @@ import { randomCode } from '../compliance-writers'
 import type { Database } from '../db/client'
 import {
   marketingAutomationRules,
-  callLogs,
   campaigns,
-  crmTasks,
+
   customerMessages,
   customers,
   invoices,
   loyaltyEntries,
   portalMessages,
   referrals,
-  supportTickets,
+
 } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
@@ -1131,217 +1126,10 @@ function registerChatRoutes(app: FastifyInstance, deps: CrmChannelDeps): void {
   })
 }
 
-/* ============================================================ call centre */
-
-interface CallRow {
-  id: string
-  code: string
-  customer_id: string | null
-  customer_name: string | null
-  caller_name: string
-  phone: string | null
-  direction: string
-  outcome: string
-  subject: string
-  notes: string | null
-  called_at: Date | string
-  duration_seconds: number | null
-  follow_up_task_id: string | null
-  follow_up_due: string | null
-  follow_up_status: string | null
-  support_ticket_id: string | null
-  agent_name: string
-}
-
-function presentCall(row: CallRow) {
-  return {
-    id: row.id,
-    code: row.code,
-    customerId: row.customer_id,
-    customerName: row.customer_name,
-    callerName: row.caller_name,
-    phone: row.phone,
-    direction: row.direction,
-    outcome: row.outcome,
-    subject: row.subject,
-    notes: row.notes,
-    calledAt: iso(row.called_at),
-    durationSeconds: row.duration_seconds == null ? null : num(row.duration_seconds),
-    followUpTaskId: row.follow_up_task_id,
-    followUpDue: row.follow_up_due,
-    followUpStatus: row.follow_up_status,
-    supportTicketId: row.support_ticket_id,
-    agentName: row.agent_name,
-  }
-}
-
-const CALL_SELECT = (where: ReturnType<typeof sql>) => sql`
-  select l.id, l.code, l.customer_id, c.name as customer_name, l.caller_name, l.phone, l.direction, l.outcome,
-         l.subject, l.notes, l.called_at, l.duration_seconds, l.follow_up_task_id,
-         to_char(t.due_date, 'YYYY-MM-DD') as follow_up_due, t.status as follow_up_status,
-         l.support_ticket_id, l.agent_name
-    from ${callLogs} l
-    left join ${customers} c on c.id = l.customer_id
-    left join ${crmTasks} t on t.id = l.follow_up_task_id
-   where l.deleted_at is null ${where}`
-
-const callFilters = z.object({
-  direction: z.enum(['inbound', 'outbound']).optional(),
-  outcome: z.enum(['resolved', 'follow_up', 'booked', 'no_answer', 'voicemail', 'wrong_number']).optional(),
-  since: z.string().datetime({ offset: true }).optional(),
-  until: z.string().datetime({ offset: true }).optional(),
-  search: z.string().trim().max(100).optional(),
-})
-
-function filterSql(f: z.infer<typeof callFilters>) {
-  return sql`${f.direction ? sql`and l.direction = ${f.direction}` : sql``}
-             ${f.outcome ? sql`and l.outcome = ${f.outcome}` : sql``}
-             ${f.since ? sql`and l.called_at >= ${f.since}::timestamptz` : sql``}
-             ${f.until ? sql`and l.called_at < ${f.until}::timestamptz` : sql``}
-             ${f.search ? sql`and (l.caller_name ilike ${`%${f.search}%`} or l.phone ilike ${`%${f.search}%`} or l.subject ilike ${`%${f.search}%`} or l.code ilike ${`%${f.search}%`})` : sql``}`
-}
-
-function registerCallRoutes(app: FastifyInstance, deps: CrmChannelDeps): void {
-  app.get('/callcenter/calls', async (request) => {
-    const principal = principalOf(request)
-    requirePermission(principal, 'callcenter', 'v')
-    const filters = parse(callFilters, request.query)
-    return withTenant(deps.db, principal, async (tx) => {
-      const found = await rows<CallRow>(
-        tx,
-        sql`${CALL_SELECT(filterSql(filters))} order by l.called_at desc, l.id desc limit 201`,
-      )
-      return { rows: found.slice(0, 200).map(presentCall), truncated: found.length > 200 }
-    })
-  })
-
-  /* Aggregated over every matching call, not over the page the list returns.
-   * Average duration is over the calls whose duration the agent recorded —
-   * the count of those is returned beside it, and the division happens once. */
-  app.get('/callcenter/calls/summary', async (request) => {
-    const principal = principalOf(request)
-    requirePermission(principal, 'callcenter', 'v')
-    const filters = parse(callFilters, request.query)
-    return withTenant(deps.db, principal, async (tx) => {
-      const [totals] = await rows<{
-        total: number
-        inbound: number
-        outbound: number
-        timed: number
-        seconds: string | number
-        follow_ups_open: number
-      }>(
-        tx,
-        sql`select count(*)::int as total,
-                   count(*) filter (where l.direction = 'inbound')::int as inbound,
-                   count(*) filter (where l.direction = 'outbound')::int as outbound,
-                   count(l.duration_seconds)::int as timed,
-                   coalesce(sum(l.duration_seconds), 0)::bigint as seconds,
-                   count(*) filter (where t.id is not null and t.status <> 'done')::int as follow_ups_open
-              from ${callLogs} l
-              left join ${crmTasks} t on t.id = l.follow_up_task_id
-             where l.deleted_at is null ${filterSql(filters)}`,
-      )
-      const byOutcome = await rows<{ outcome: string; n: number }>(
-        tx,
-        sql`select l.outcome, count(*)::int as n from ${callLogs} l
-             where l.deleted_at is null ${filterSql(filters)} group by l.outcome order by 2 desc`,
-      )
-      const timed = num(totals?.timed)
-      const seconds = num(totals?.seconds)
-      return {
-        total: num(totals?.total),
-        inbound: num(totals?.inbound),
-        outbound: num(totals?.outbound),
-        timedCalls: timed,
-        averageDurationSeconds: timed === 0 ? null : Math.round(seconds / timed),
-        followUpsOpen: num(totals?.follow_ups_open),
-        byOutcome: byOutcome.map((o) => ({ outcome: o.outcome, calls: num(o.n) })),
-        /* Nothing here comes from a phone system: queue length, wait time,
-         * abandonment and recordings would need one. */
-        telephonyIntegrated: false,
-      }
-    })
-  })
-
-  app.post('/callcenter/calls', async (request, reply) => {
-    const principal = principalOf(request)
-    requirePermission(principal, 'callcenter', 'c')
-    const body = parse(callLogCreate, request.body)
-    /* A follow-up is a CRM task, so opening one needs that grant as well. */
-    if (body.followUpDate) requirePermission(principal, 'crm', 'c')
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const customer = body.customerId ? await loadCustomer(tx, body.customerId) : null
-      if (body.supportTicketId) {
-        const [ticket] = await tx
-          .select({ id: supportTickets.id })
-          .from(supportTickets)
-          .where(and(eq(supportTickets.id, body.supportTicketId), isNull(supportTickets.deletedAt)))
-          .limit(1)
-        if (!ticket) throw notFound('Support ticket')
-      }
-      const code = randomCode('CALL')
-      const callerName = body.callerName ?? customer?.name ?? ''
-      let followUpTaskId: string | null = null
-      if (body.followUpDate) {
-        followUpTaskId = ulid()
-        await tx.insert(crmTasks).values({
-          id: followUpTaskId,
-          orgId: principal.orgId,
-          branchId: principal.branchId,
-          title: `Call back ${callerName} (${code}): ${body.subject}`.slice(0, 300),
-          assignedTo: principal.name ?? null,
-          dueDate: body.followUpDate,
-          priority: 'medium',
-          status: 'todo',
-          type: 'call',
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-      }
-      const id = ulid()
-      await tx.insert(callLogs).values({
-        id,
-        orgId: principal.orgId,
-        branchId: principal.branchId,
-        code,
-        customerId: customer?.id ?? null,
-        callerName,
-        phone: body.phone ?? customer?.phone ?? null,
-        direction: body.direction,
-        outcome: body.outcome,
-        subject: body.subject,
-        notes: body.notes ?? null,
-        calledAt: body.calledAt ? new Date(body.calledAt) : (sql`now()` as unknown as Date),
-        durationSeconds: body.durationSeconds ?? null,
-        followUpTaskId,
-        supportTicketId: body.supportTicketId ?? null,
-        agentUserId: principal.userId,
-        agentName: principal.name ?? principal.role,
-        createdBy: principal.userId,
-        updatedBy: principal.userId,
-      })
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'call_log',
-        entityId: id,
-        after: { code, customerId: customer?.id ?? null, direction: body.direction, outcome: body.outcome, followUpTaskId },
-        ...metaOf(request),
-      })
-      const [row] = await rows<CallRow>(tx, sql`${CALL_SELECT(sql`and l.id = ${id}`)}`)
-      return presentCall(row!)
-    })
-    reply.code(201)
-    return created
-  })
-}
-
 export function registerCrmChannelRoutes(app: FastifyInstance, deps: CrmChannelDeps): void {
   registerLoyaltyRoutes(app, deps)
   registerReferralRoutes(app, deps)
   registerAutomationRoutes(app, deps)
   registerChatRoutes(app, deps)
-  registerCallRoutes(app, deps)
 }
 

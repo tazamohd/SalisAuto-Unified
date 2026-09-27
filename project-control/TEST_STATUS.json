@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "suites": {
     "unit": {
       "runner": "vitest",
       "present": true,
       "covered": 6,
       "of": 435,
-      "note": "175 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
+      "note": "202 vitest file(s) under app/tests; 6 screen(s) are exercised by a .test.ts directly. Most unit tests target modules rather than screens, so this fraction understates the suite and is not its coverage — it is only the part of it a screen registry can see."
     },
     "component": {
       "runner": "vitest+RTL",
       "present": true,
-      "covered": 97,
+      "covered": 99,
       "of": 435,
-      "note": "97 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
+      "note": "99 screen(s) are imported and rendered by a .test.tsx under app/tests. tests/route-smoke.test.tsx is deliberately excluded: it names screens in a string list and renders them through the router, asserting only that something rendered, so counting it would credit every route with the weakest possible test."
     },
     "integration": {
       "runner": "vitest+MSW",
@@ -27,7 +27,7 @@
       "present": true,
       "covered": null,
       "of": null,
-      "note": "78 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
+      "note": "112 spec file(s) under server/tests, run by the \"Server / Unit Tests\" CI job against a real PostgreSQL with row-level security in force. Coverage is per endpoint rather than per screen, so it is reported by docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md, not counted here — null rather than 0, which would read as none."
     },
     "routeSmoke": {
       "runner": "playwright",

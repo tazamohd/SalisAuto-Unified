@@ -311,7 +311,7 @@ export function registerReorderRoutes(app: FastifyInstance, deps: RouteDeps): vo
           .join(' ')
 
         const id = ulid()
-        const code = await nextCode(tx, requisitions, 'REQ')
+        const code = await nextCode(tx, 'REQ')
         const [created] = await tx
           .insert(requisitions)
           .values({

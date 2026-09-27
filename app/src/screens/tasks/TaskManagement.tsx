@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Badge } from '@/components/ui/Badge'
 import { KanbanView, type KanbanColumn } from '@/components/ui/KanbanView'
-import { ErrorState } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
@@ -113,7 +113,23 @@ export function TaskManagement() {
     </Button>
   ) : null
 
-  const board = isLoading ? null : <KanbanView columns={columns} onCardClick={handleCardClick} />
+  /* The board's own states (BLK-013 pack U): a read in flight says so rather
+   * than showing nothing, and an organisation with no tasks at all is told
+   * how to start — the empty columns stay, as the place a new task lands. */
+  const board = isLoading ? (
+    <Loading label="Loading tasks..." />
+  ) : (
+    <>
+      {tasks.length === 0 ? (
+        <EmptyState
+          icon="ListTodo"
+          title={t('No tasks yet')}
+          description={t(canCreate ? 'Create one with New Task; it lands in To Do.' : 'Tasks appear here once someone creates one.')}
+        />
+      ) : null}
+      <KanbanView columns={columns} onCardClick={handleCardClick} />
+    </>
+  )
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">

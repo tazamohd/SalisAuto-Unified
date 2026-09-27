@@ -2,16 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 
-/** The thirteen CRM, loyalty and customer-channel screens of BLK-013 wave 2,
- *  pack AG. Each reads a live-only accessor — `crmChannelsApi`, `refundsApi`
- *  or `customerChannelsApi` — that is the HTTP client or nothing. These pin:
- *  the fixture build names the endpoint rather than inventing a balance, a
- *  call or a refund; unconfigured `[D]` values say so; figures are shown as
+/** The CRM, loyalty and customer-channel screens of BLK-013 wave 2, pack AG.
+ *  Each reads a live-only accessor — `crmChannelsApi` or `customerChannelsApi`
+ *  — that is the HTTP client or nothing. (Call Center and Refund Management
+ *  are pack R's and pack S's, tested with them.) These pin: the fixture build
+ *  names the endpoint rather than inventing a balance; unconfigured `[D]` values say so; figures are shown as
  *  the server sent them; transport refusals are reported, never shown as a
  *  send; and each write sends exactly what the form holds. */
 
 type Api = Record<string, (...args: unknown[]) => Promise<unknown>>
-const live = vi.hoisted(() => ({ crm: null as Api | null, refunds: null as Api | null, customer: null as Api | null }))
+const live = vi.hoisted(() => ({ crm: null as Api | null, customer: null as Api | null }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
@@ -19,9 +19,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...mod,
     get crmChannelsApi() {
       return live.crm
-    },
-    get refundsApi() {
-      return live.refunds
     },
     get customerChannelsApi() {
       return live.customer
@@ -31,7 +28,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
 
 beforeEach(() => {
   live.crm = null
-  live.refunds = null
   live.customer = null
 })
 
@@ -54,9 +50,6 @@ describe('fixture build — every screen names its endpoint instead of inventing
       ['@/screens/crm/ReferralProgram', 'ReferralProgram', 'GET /crm/referrals'],
       ['@/screens/marketing/MarketingAutomation', 'MarketingAutomation', 'GET /crm/automation/rules'],
       ['@/screens/support/Chat', 'Chat', 'GET /crm/portal-messages/threads'],
-      ['@/screens/call-center/CallCenter', 'CallCenter', 'POST /callcenter/calls'],
-      ['@/screens/call-center/CallCenterLogs', 'CallCenterLogs', 'GET /callcenter/calls'],
-      ['@/screens/accounting/RefundManagement', 'RefundManagement', 'GET /refunds'],
     ]
     for (const [path, name, endpoint] of cases) {
       const mod = (await import(path)) as Record<string, () => JSX.Element>
@@ -207,97 +200,20 @@ describe('Live Chat', () => {
   })
 })
 
-describe('Call centre', () => {
-  const summary = { total: 2, inbound: 1, outbound: 1, timedCalls: 1, averageDurationSeconds: 185, followUpsOpen: 1, byOutcome: [{ outcome: 'resolved', calls: 1 }], telephonyIntegrated: false }
-
-  it('the console logs what the agent entered, with the duration in seconds', async () => {
-    const logCall = vi.fn(async () => ({ code: 'CALL-1' }))
-    live.crm = { callSummary: async () => summary, calls: async () => ({ rows: [], truncated: false }), logCall }
-    const { CallCenter } = await import('@/screens/call-center/CallCenter')
-    renderWithProviders(<CallCenter />, { role: 'callcenter' })
-    expect(await screen.findByText('3:05')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Caller name'), { target: { value: 'Walk-in caller' } })
-    fireEvent.change(screen.getByLabelText('Subject'), { target: { value: 'Price of brake pads' } })
-    fireEvent.change(screen.getByLabelText('Duration in minutes (if timed)'), { target: { value: '2.5' } })
-    fireEvent.click(screen.getByRole('button', { name: /Log call/ }))
-    await waitFor(() => expect(logCall).toHaveBeenCalled())
-    expect(logCall.mock.calls[0]![0]).toEqual({ callerName: 'Walk-in caller', direction: 'inbound', outcome: 'resolved', subject: 'Price of brake pads', durationSeconds: 150 })
-  })
-
-  it('a role that only reads the log is not offered the form', async () => {
-    live.crm = { callSummary: async () => summary, calls: async () => ({ rows: [], truncated: false }) }
-    const { CallCenter } = await import('@/screens/call-center/CallCenter')
-    renderWithProviders(<CallCenter />, { role: 'manager' })
-    expect(await screen.findByText('Your role reads the call log; call-centre agents record calls.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Log call/ })).not.toBeInTheDocument()
-  })
-
-  it('the log shows the server’s totals for the filter', async () => {
-    const callSummary = vi.fn(async () => summary)
-    live.crm = { callSummary, calls: async () => ({ rows: [], truncated: false }) }
-    const { CallCenterLogs } = await import('@/screens/call-center/CallCenterLogs')
-    renderWithProviders(<CallCenterLogs />, { role: 'manager' })
-    expect(await screen.findByText('3:05')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Direction'), { target: { value: 'outbound' } })
-    await waitFor(() => expect(callSummary).toHaveBeenLastCalledWith({ direction: 'outbound' }))
-  })
-})
-
-describe('Refund Management', () => {
-  const row = (over: Record<string, unknown> = {}) => ({
-    id: 'f1', code: 'RFD-1', invoiceId: 'i1', invoiceCode: 'INV-2026-0009', paymentId: 'p1', paidOn: '2026-09-20', paymentAmountHalalas: 115000,
-    customerId: 'c1', customerName: 'Ahmed Al-Rashid', amountHalalas: 60000, method: 'card', reason: 'Part not fitted', status: 'requested',
-    requestedBy: 'u1', requestedAt: '2026-09-21T00:00:00.000Z', approvedBy: null, approvedAt: null, rejectedBy: null, rejectedAt: null,
-    rejectionReason: null, paidBy: null, paidAt: null, journalEntryId: null, journalCode: null, version: 1, ...over,
-  })
-  const totals = [
-    { status: 'requested', count: 1, amountHalalas: 60000 },
-    { status: 'approved', count: 0, amountHalalas: 0 },
-    { status: 'paid', count: 0, amountHalalas: 0 },
-    { status: 'rejected', count: 0, amountHalalas: 0 },
-  ]
-
-  it('approval sends the transition; rejection demands a reason', async () => {
-    const transition = vi.fn(async () => ({}))
-    live.refunds = { list: async () => ({ rows: [row()], truncated: false, totals }), transition }
-    const { RefundManagement } = await import('@/screens/accounting/RefundManagement')
-    renderWithProviders(<RefundManagement />, { role: 'owner' })
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve: RFD-1' }))
-    await waitFor(() => expect(transition).toHaveBeenCalledWith('f1', 'approved', undefined))
-    fireEvent.click(screen.getByRole('button', { name: 'Reject: RFD-1' }))
-    const dialog = await screen.findByRole('dialog')
-    const confirm = within(dialog).getByRole('button', { name: 'Reject' })
-    expect(confirm).toBeDisabled()
-    fireEvent.change(within(dialog).getByLabelText('Why is it rejected?'), { target: { value: 'Duplicate' } })
-    fireEvent.click(confirm)
-    await waitFor(() => expect(transition).toHaveBeenCalledWith('f1', 'rejected', 'Duplicate'))
-  })
-
-  it('a role without payment authority sees no approval buttons', async () => {
-    live.refunds = { list: async () => ({ rows: [row()], truncated: false, totals }), transition: vi.fn() }
-    const { RefundManagement } = await import('@/screens/accounting/RefundManagement')
-    renderWithProviders(<RefundManagement />, { role: 'advisor' })
-    expect(await screen.findByText('RFD-1')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Approve: RFD-1' })).not.toBeInTheDocument()
-  })
-})
-
 describe('Customer app', () => {
   it('Wallet: shows the ledger balance and withholds a money value the workshop has not set', async () => {
     live.customer = {
       wallet: async () => ({
         linked: true,
         loyalty: { balance: 75, lifetimeEarned: 100, redeemed: 25, expired: 0, valueHalalas: null, pointValueConfigured: false, earnConfigured: true, tier: null, nextTier: null, tiersConfigured: false },
-        money: { invoicedHalalas: 115000, paidHalalas: 115000, outstandingHalalas: 0, refundedHalalas: 60000, refundsPendingHalalas: 0, storedCreditTracked: false },
+        money: { invoicedHalalas: 115000, paidHalalas: 115000, outstandingHalalas: 0, storedCreditTracked: false },
         entries: [{ id: 'e1', kind: 'earn', points: 100, invoiceCode: 'INV-2026-0009', valueHalalas: null, reason: null, createdAt: '2026-09-20T00:00:00.000Z' }],
-        refunds: [{ id: 'f1', code: 'RFD-1', invoiceCode: 'INV-2026-0009', amountHalalas: 60000, status: 'paid', requestedAt: null, paidAt: null }],
       }),
     }
     const { CustomerAppWallet } = await import('@/screens/customer-app/CustomerApp')
     renderWithProviders(<CustomerAppWallet />, { role: 'customer' })
     expect(await screen.findByText('75')).toBeInTheDocument()
     expect(screen.getByText('Point value not set by the workshop')).toBeInTheDocument()
-    expect(screen.getByText('RFD-1 · INV-2026-0009')).toBeInTheDocument()
     expect(screen.getByText(/There is no prepaid credit or top-up balance/)).toBeInTheDocument()
   })
 

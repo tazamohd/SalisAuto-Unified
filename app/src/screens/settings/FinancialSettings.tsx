@@ -8,7 +8,7 @@ import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/
 import { PageHeader } from '@/components/ui/PageHeader'
 import { organizationApi, type OrgTaxProfile } from '@/data/repository'
 import { HALALAS_PER_SAR } from '@/screens/finance/money'
-import { ModuleSettingsSection } from '@/screens/admin/AdvancedSettings'
+import { ModuleSettingsSection } from '@/screens/admin/OrgDecisions'
 
 const ORG_TAX_PROFILE_KEY = ['organization'] as const
 

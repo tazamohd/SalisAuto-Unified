@@ -15,7 +15,12 @@ ADRs for the decisions the code actually reflects.
 
 ## In this section
 
-_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`ADR_009_FOREIGN_KEY_POSITION.md`](ADR_009_FOREIGN_KEY_POSITION.md) | ADR-009 — Foreign-key position: which references the database must enforce | authored |
+| [`ADR_010_PLATFORM_TABLES_OUTSIDE_TENANT_RLS.md`](ADR_010_PLATFORM_TABLES_OUTSIDE_TENANT_RLS.md) | ADR-010 — The four platform tables outside tenant row-level security | authored |
+| [`ADR_011_INVOICE_WITHOUT_JOB_CARD.md`](ADR_011_INVOICE_WITHOUT_JOB_CARD.md) | ADR-011: Can an invoice exist without a job card? (DF-002) | authored |
+| [`ADR_012_PAYROLL_POSTING_APPROVAL.md`](ADR_012_PAYROLL_POSTING_APPROVAL.md) | ADR-012: Should payroll posting be an approval against a ceiling? (DF-005) | authored |
 
 ## Pre-existing material destined for this section
 

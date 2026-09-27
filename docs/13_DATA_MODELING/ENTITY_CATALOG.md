@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
-122 tables. 116 are tenant-scoped (carry `org_id`) and 118 have row-level security enabled and forced.
+133 tables. 126 are tenant-scoped (carry `org_id`) and 129 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -24,7 +24,7 @@
 
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ENT-ORGANIZATIONS | `organizations` | 12 | no | no | yes | yes | no | yes | — | 0 |
+| ENT-ORGANIZATIONS | `organizations` | 15 | no | no | yes | yes | no | yes | — | 0 |
 | ENT-BRANCHES | `branches` | 13 | yes | yes | yes | yes | yes | yes | — | 3 |
 | ENT-USERS | `users` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -42,10 +42,13 @@
 | ENT-DELIVERY-SIGNOFFS | `delivery_signoffs` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CANNED-JOBS | `canned_jobs` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-CANNED-JOB-LINES | `canned_job_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
-| ENT-INVOICES | `invoices` | 29 | yes | yes | yes | yes | yes | yes | 5 | 3 |
+| ENT-INVOICES | `invoices` | 31 | yes | yes | yes | yes | yes | yes | 7 | 3 |
 | ENT-INVOICE-LINES | `invoice_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PAYMENTS | `payments` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
 | ENT-RECEIPTS | `receipts` | 16 | yes | yes | yes | yes | yes | yes | 1 | 3 |
+| ENT-CREDIT-NOTES | `credit_notes` | 33 | yes | yes | yes | yes | yes | yes | 7 | 0 |
+| ENT-CREDIT-NOTE-LINES | `credit_note_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-CREDIT-NOTE-REFUNDS | `credit_note_refunds` | 16 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-PARTS | `parts` | 18 | yes | yes | yes | yes | yes | yes | 2 | 8 |
 | ENT-INVENTORY-MOVEMENTS | `inventory_movements` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SUPPLIERS | `suppliers` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
@@ -76,7 +79,7 @@
 | ENT-LOAN-REPAYMENTS | `loan_repayments` | 17 | yes | yes | yes | yes | yes | yes | 2 | 0 |
 | ENT-EQUIPMENT-WARRANTIES | `equipment_warranties` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-WAREHOUSE-ZONES | `warehouse_zones` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-ORG-SETTINGS | `org_settings` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ORG-DECISIONS | `org_decisions` | 11 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-NOTIFICATIONS | `notifications` | 15 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-DASHBOARD-WIDGET-PREFS | `dashboard_widget_prefs` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PARTS-NETWORK-MEMBERS | `parts_network_members` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -86,7 +89,7 @@
 | ENT-EMPLOYEES | `employees` | 18 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-PAYROLL-RUNS | `payroll_runs` | 17 | yes | yes | yes | yes | yes | yes | 4 | 0 |
 | ENT-PAYROLL-LINES | `payroll_lines` | 16 | yes | yes | yes | yes | yes | yes | 4 | 0 |
-| ENT-TIMESHEETS | `timesheets` | 18 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-TIMESHEETS | `timesheets` | 16 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-PORTAL-CONTACT-PREFS | `portal_contact_prefs` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-PORTAL-MESSAGES | `portal_messages` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-LEAVE-REQUESTS | `leave_requests` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -113,8 +116,6 @@
 | ENT-REFERRALS | `referrals` | 21 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-MARKETING-AUTOMATION-RULES | `marketing_automation_rules` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CUSTOMER-MESSAGES | `customer_messages` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-CALL-LOGS | `call_logs` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-REFUNDS | `refunds` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-OBD-DEVICES | `obd_devices` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-OBD-DTC-READINGS | `obd_dtc_readings` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-DTC-CODES | `dtc_codes` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
@@ -139,13 +140,23 @@
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
 | ENT-SUPPORT-TICKETS | `support_tickets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SYSTEM-HEALTH | `system_health` | 8 | no | no | no | no | no | **no** | — | 0 |
-| ENT-OTP-CHALLENGES | `otp_challenges` | 8 | no | no | no | no | no | **no** | — | 0 |
+| ENT-OTP-CHALLENGES | `otp_challenges` | 10 | no | no | no | no | no | **no** | — | 0 |
+| ENT-LOGIN-THROTTLE | `login_throttle` | 6 | no | no | no | no | no | yes | — | 0 |
 | ENT-AUDIT-LOG | `audit_log` | 16 | yes | yes | no | no | no | yes | — | 0 |
 | ENT-IDEMPOTENCY-KEYS | `idempotency_keys` | 8 | yes | no | no | no | no | yes | — | 0 |
+| ENT-DOCUMENT-SEQUENCES | `document_sequences` | 6 | yes | no | no | no | no | yes | — | 0 |
 | ENT-SERVICE-BAYS | `service_bays` | 13 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-STAFF-SHIFTS | `staff_shifts` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 25 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-APPOINTMENT-REMINDERS | `appointment_reminders` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-ORG-SETTINGS | `org_settings` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-CALL-LOGS | `call_logs` | 31 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-SUPPLIER-BILLS | `supplier_bills` | 31 | yes | yes | yes | yes | yes | yes | 5 | 0 |
+| ENT-SUPPLIER-BILL-PAYMENTS | `supplier_bill_payments` | 15 | yes | yes | yes | yes | yes | yes | 1 | 0 |
+| ENT-TIME-CLOCK-ENTRIES | `time_clock_entries` | 26 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TIME-CLOCK-POLICIES | `time_clock_policies` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-TECHNICIAN-PROFILES | `technician_profiles` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-STAFF-SCHEDULES | `staff_schedules` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PERFORMANCE-CRITERIA | `performance_criteria` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-PERFORMANCE-REVIEWS | `performance_reviews` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
 
 ## Tables without full universal-column coverage
 
@@ -160,5 +171,7 @@ Not a defect in every case — `dtc_codes` is a reference table and has no tenan
 | `subscription_requests` | `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `system_health` | `org_id`, `branch_id`, `created_at`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `otp_challenges` | `org_id`, `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `login_throttle` | `id`, `org_id`, `branch_id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `audit_log` | `created_at`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
 | `idempotency_keys` | `branch_id`, `updated_at`, `created_by`, `updated_by`, `deleted_at`, `version` |
+| `document_sequences` | `id`, `branch_id`, `created_at`, `created_by`, `updated_by`, `deleted_at`, `version` |

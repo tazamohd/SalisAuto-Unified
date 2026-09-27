@@ -21,12 +21,12 @@
 --   2. `r_external`, a RESTRICTIVE policy on every RLS-enabled table,
 --      **denying by default**, exactly as 0014's `r_self` does for customers.
 --      A table is visible to a supplier only if it is named in the map below.
---   3. `employees.user_id` — the link from a staff login to the HR record it
---      is — and `r_own` on `employees` and `timesheets`, so a technician's
---      time clock reads and writes only their own timesheet rows *without*
---      granting the `hr` module (the Productivity-Tracker decision recorded in
---      app/src/data/generated/rbac.ts). Payroll and leave are denied outright
---      under `own`: nothing a technician does may reach them.
+--   3. `r_own` on `employees` and `timesheets`, through pack U's
+--      `employees.user_id` (0040), so a technician reads only their own HR
+--      record and timesheet rows *without* granting the `hr` module (the
+--      Productivity-Tracker decision recorded in app/src/data/generated/rbac.ts).
+--      Payroll and leave are denied outright under `own`: nothing a technician
+--      does may reach them.
 --   4. `portal_contact_prefs` (each portal person's self-editable contact
 --      preferences) and `portal_messages` (a customer <-> workshop thread,
 --      optionally about a review or a job card), both narrowed per person.
@@ -44,32 +44,8 @@ ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "supplier_id" varchar(26);
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "users_supplier_idx" ON "users" USING btree ("org_id","supplier_id");
 --> statement-breakpoint
-ALTER TABLE "employees" ADD COLUMN IF NOT EXISTS "user_id" varchar(26);
---> statement-breakpoint
-CREATE INDEX IF NOT EXISTS "employees_user_idx" ON "employees" USING btree ("org_id","user_id");
---> statement-breakpoint
--- A person has at most one HR record per organization. Without this, `r_own`
--- on timesheets would resolve a login to two employees and the time clock
--- would have to guess which one it is clocking.
-CREATE UNIQUE INDEX IF NOT EXISTS "employees_org_user_idx" ON "employees" ("org_id","user_id")
-  WHERE "user_id" IS NOT NULL AND "deleted_at" IS NULL;
-
---> statement-breakpoint
--- The time clock records the instant, not only the `HH:MM` label: minutes are
--- derived from the two instants (so a shift over midnight is not negative),
--- and both are stamped by the server on the clock-in / clock-out transition,
--- never accepted as input.
-ALTER TABLE "timesheets" ADD COLUMN IF NOT EXISTS "clock_in_at" timestamp with time zone;
---> statement-breakpoint
-ALTER TABLE "timesheets" ADD COLUMN IF NOT EXISTS "clock_out_at" timestamp with time zone;
---> statement-breakpoint
--- `open` is the state between clock-in and clock-out. At most one per employee:
--- a second clock-in while one is open is a conflict, not a second shift.
-CREATE UNIQUE INDEX IF NOT EXISTS "timesheets_one_open_idx" ON "timesheets" ("org_id","employee_id")
-  WHERE "status" = 'open' AND "deleted_at" IS NULL;
---> statement-breakpoint
-ALTER TABLE "timesheets" ADD CONSTRAINT "timesheets_clock_order_ck"
-  CHECK ("clock_out_at" IS NULL OR "clock_in_at" IS NULL OR "clock_out_at" >= "clock_in_at");
+-- `employees.user_id` (the link from a staff login to the HR record it is)
+-- is BLK-013 pack U's column and index (drizzle/0040); `r_own` below reads it.
 
 --> statement-breakpoint
 -- The supplier a login is. Resolved from the caller's own `users` row rather

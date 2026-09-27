@@ -19,10 +19,7 @@
  *                        bridge's configured state (never a scan);
  *  - reminders        — upcoming appointments, the lead time (D-100), and the
  *                        reminders the messaging transport accepted;
- *  - OEM subscriptions — licence facts and the renewal window (D-101);
- *  - scan resolve     — a scanned code matched against parts, vehicles, job
- *                        cards and the equipment register, each only where the
- *                        caller may already read it.
+ *  - OEM subscriptions — licence facts and the renewal window (D-101).
  *
  *  What nothing records is *not* returned as a zero: each such figure is a
  *  `…Tracked: false` flag the screen turns into a sentence.
@@ -48,7 +45,7 @@ import { appointmentReminders, appointments, customers } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { hasPermission, requirePermission } from '../security/permissions'
+import { requirePermission } from '../security/permissions'
 import type { IntegrationConfig } from '../integrations/config'
 import { obdStatus, type ObdBridge } from '../integrations/obd'
 import {
@@ -938,67 +935,6 @@ export function registerWorkshopOpsRoutes(app: FastifyInstance, deps: WorkshopOp
         },
         rows: rowsOut,
       }
-    })
-  })
-
-  /* ═══════════════════════════════════════════════════════ scan resolve */
-  app.get('/scan/resolve', async (request) => {
-    const principal = principalOf(request)
-    requireStaff(principal)
-    const raw = (request.query as Record<string, unknown> | undefined)?.code
-    const code = typeof raw === 'string' ? raw.trim() : ''
-    if (!code || code.length > 64) throw badRequest('Give the scanned code (1–64 characters).', 'code')
-
-    const may = (module: ModuleId) => hasPermission(principal, module, 'v')
-    const searched = {
-      parts: may('inventory'),
-      vehicles: may('vehicles'),
-      jobCards: may('jobcards'),
-      equipment: may('quality'),
-    }
-    if (!Object.values(searched).some(Boolean)) {
-      throw forbidden('Your role cannot look up parts, vehicles, job cards or equipment.')
-    }
-    const compact = code.replace(/\s+/g, '').toLowerCase()
-
-    return withTenant(deps.db, principal, async (tx) => {
-      type Match = { kind: 'part' | 'vehicle' | 'job_card' | 'equipment'; id: string; code: string; label: string; detail: string | null; onHand?: number }
-      const matches: Match[] = []
-      if (searched.parts) {
-        const found = await rows<{ id: string; sku: string; name: string; on_hand: number }>(
-          tx,
-          sql`select id, sku, name, on_hand from parts
-              where deleted_at is null and lower(replace(sku, ' ', '')) = ${compact} limit 5`,
-        )
-        for (const p of found) matches.push({ kind: 'part', id: p.id, code: p.sku, label: p.name, detail: null, onHand: num(p.on_hand) })
-      }
-      if (searched.vehicles) {
-        const found = await rows<{ id: string; plate: string; vin: string | null; make_model: string }>(
-          tx,
-          sql`select id, plate, vin, make_model from vehicles
-              where deleted_at is null
-                and (lower(replace(plate, ' ', '')) = ${compact} or lower(replace(coalesce(vin, ''), ' ', '')) = ${compact})
-              limit 5`,
-        )
-        for (const v of found) matches.push({ kind: 'vehicle', id: v.id, code: v.plate, label: v.make_model, detail: v.vin })
-      }
-      if (searched.jobCards) {
-        const found = await rows<{ id: string; code: string; vehicle_label: string; stage: string }>(
-          tx,
-          sql`select id, code, vehicle_label, stage from job_cards
-              where deleted_at is null and lower(code) = ${compact} limit 5`,
-        )
-        for (const j of found) matches.push({ kind: 'job_card', id: j.id, code: j.code, label: j.vehicle_label, detail: j.stage })
-      }
-      if (searched.equipment) {
-        const found = await rows<{ id: string; code: string; name: string; status: string }>(
-          tx,
-          sql`select id, code, name, status from calibration_equipment
-              where deleted_at is null and lower(replace(code, ' ', '')) = ${compact} limit 5`,
-        )
-        for (const e of found) matches.push({ kind: 'equipment', id: e.id, code: e.code, label: e.name, detail: e.status })
-      }
-      return { code, searched, matches }
     })
   })
 }

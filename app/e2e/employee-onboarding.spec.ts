@@ -38,9 +38,7 @@ test.describe('Employee Onboarding (Golden Path 14)', () => {
     await gotoReady(page, '/staff-performance-review')
     const text = await bodyText(page)
     expect(text).toContain('Staff Performance Review')
-    /* Wired to the performance_reviews register (BLK-013 wave 2, pack AC):
-     * its lifecycle tiles, zero in a build with nothing recorded. */
-    expect(text).toContain('Awaiting Acknowledgement')
+    expect(text).toContain('performanceReviews')
   })
 
   test('timesheet management page loads', async ({ page }) => {

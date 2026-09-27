@@ -3,8 +3,8 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderWithProviders } from '../helpers/render'
 
 /** Pack AA finance screens (BLK-013 wave 2): Assets, Liabilities, Capital, the
- *  Profit and Loss Account, Partners' Current Account, the Cash Flow Statement,
- *  Accounts Payable and Budget Management.
+ *  Profit and Loss Account, Partners' Current Account, the Cash Flow Statement
+ *  and Budget Management.
  *
  *  Each is proven on both paths. With no API the screen names the endpoint it
  *  would read and shows no money at all. Live, it displays the server's figures
@@ -133,28 +133,6 @@ function api(overrides: Record<string, unknown> = {}) {
       },
       activityClassificationTracked: false,
     })),
-    payables: vi.fn(async () => ({
-      period: period(),
-      asOf: null,
-      carriedBalancesIncluded: true,
-      controlAccount: { code: '2000', name: 'Accounts Payable', balanceHalalas: 101_800_00 },
-      suppliers: [
-        {
-          supplierId: 's1',
-          supplierName: 'Al-Jazira Auto Parts',
-          purchaseOrders: 1,
-          billedHalalas: 3_400_00,
-          settledHalalas: 0,
-          balanceHalalas: 3_400_00,
-          firstPostedOn: '2026-08-12',
-          lastPostedOn: '2026-08-12',
-        },
-      ],
-      attributedHalalas: 3_400_00,
-      unattributedHalalas: 98_400_00,
-      totalHalalas: 101_800_00,
-      agingTracked: false,
-    })),
     accountActivity: vi.fn(async () => ({
       period: period(),
       type: 'Equity',
@@ -193,7 +171,6 @@ describe('fixture build: every screen names its endpoint and shows no money', ()
     ['CapitalManagement', '@/screens/accounting/CapitalManagement', 'GET /accounting/reports/statements'],
     ['LossAccount', '@/screens/accounting/LossAccount', 'GET /accounting/reports/statements'],
     ['PartnersCurrentAccount', '@/screens/accounting/PartnersCurrentAccount', 'GET /accounting/reports/account-activity?type=Equity'],
-    ['AccountsPayable', '@/screens/accounting/AccountsPayable', 'GET /accounting/reports/payables'],
     ['BudgetManagement', '@/screens/accounting/BudgetManagement', 'GET /budgets'],
   ]
   for (const [name, path, endpoint] of cases) {
@@ -288,17 +265,6 @@ describe('live: statements screens display the server totals', () => {
     for (const invented of ['Operating Activities', 'Investing Activities', 'Financing Activities']) {
       expect(container.textContent).not.toContain(invented)
     }
-  })
-
-  it('Accounts Payable shows the unattributed remainder and no aging buckets', async () => {
-    live.statements = api()
-    const { AccountsPayable } = await import('@/screens/accounting/AccountsPayable')
-    const { container } = renderWithProviders(<AccountsPayable />, { role: 'accountant' })
-    expect(await screen.findByText('Al-Jazira Auto Parts')).toBeInTheDocument()
-    expect(screen.getByText('SAR 101,800.00')).toBeInTheDocument()
-    expect(screen.getByText('SAR 98,400.00')).toBeInTheDocument()
-    expect(screen.getByText('Why there are no aging buckets')).toBeInTheDocument()
-    expect(container.textContent).not.toMatch(/0-30|31-60|90\+/)
   })
 })
 

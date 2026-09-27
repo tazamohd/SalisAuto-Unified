@@ -1,56 +1,118 @@
-import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loading } from '@/components/ui/States'
+import { Card } from '@/components/ui/Card'
+import { Icon } from '@/components/ui/Icon'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { portalApi, type PortalProfilePatch, type TechnicianProfile } from '@/data/repository'
-import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
-import { TechnicianProfileView } from './tech-portal-views'
+import { useSession } from '@/providers/SessionProvider'
+import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { useCollection } from '@/data/useCollection'
+import { technicianProfileApi, type TechnicianProfileInput } from '@/data/repository'
+import {
+  AttendanceStrip,
+  CertificationsNote,
+  ContactForm,
+  IdentityCard,
+  identityFields,
+} from './technician-profile-parts'
 
-/* Technician Portal — My Profile (BLK-013 wave 2, pack AE).
+const PROFILE_KEY = ['technician-profile', 'me'] as const
+
+/* Technician Portal · My Profile (BLK-013, pack T). Was MOCK_ONLY (a fake
+ * "Ahmed Al-Farsi, EMP-1042"), then the session identity beside an honest gap.
  *
- * Read from `GET /portal/technician/profile`: the technician's roster entry,
- * their own HR record (number, title, department, hire date — the salary it
- * also carries is not sent), job and review counts over their own jobs
- * (`r_own` on `job_cards`), and their own contact preferences, which they
- * change through `PATCH /portal/technician/profile`. Certifications and skill
- * ratings are still not shown: nothing records them. */
+ * Now, all real:
+ *  - `GET /technician-profile/me` (`portaltech:v`) — the technician row this
+ *    account is linked to (name, specialty, rating, active jobs) and the
+ *    technician's own contact details;
+ *  - `PATCH /technician-profile/me` — phone and emergency contact, the only
+ *    fields a technician maintains about themselves. The server refuses any
+ *    other key, and resolves the row from the session, never from the request;
+ *  - the `timeClockEntries` collection for a small recent-attendance strip,
+ *    own-scoped by RLS.
+ *
+ * Name edits stay on Profile (`PATCH /auth/me`). Employee ID, department,
+ * hire date and certifications still have no source and are said to have none.
+ * With no API, the session identity shows and the form is disabled with a
+ * notice — no invented phone number. */
 export function TechnicianPortalProfile() {
   const { t } = usePreferences()
-  const client = useQueryClient()
-  const [saved, setSaved] = useState(false)
-  const profile = useQuery<TechnicianProfile>({
-    queryKey: ['portal', 'technician', 'profile'],
-    queryFn: () => portalApi!.technicianProfile(),
-    enabled: portalApi !== null,
+  const isMobile = useIsMobile()
+  const { userName, roleLabel, user } = useSession()
+  const queryClient = useQueryClient()
+  const live = technicianProfileApi !== null
+
+  const me = useQuery({
+    queryKey: PROFILE_KEY,
+    queryFn: () => technicianProfileApi!.me(),
+    enabled: live,
   })
   const save = useMutation({
-    mutationFn: (patch: PortalProfilePatch) => portalApi!.updateTechnicianProfile(patch),
-    onSuccess: () => {
-      setSaved(true)
-      void client.invalidateQueries({ queryKey: ['portal', 'technician', 'profile'] })
-    },
+    mutationFn: (input: TechnicianProfileInput) => technicianProfileApi!.update(input),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: PROFILE_KEY }),
   })
+  const recent = useCollection('timeClockEntries', { sort: 'clockInAt:desc', pageSize: 7 })
 
-  const frame = (body: ReactNode) => (
-    <PortalPage icon="User" title={t('My Profile')} subtitle={t('Technician profile and preferences')}>
-      {body}
-    </PortalPage>
-  )
-
-  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/profile" />)
-  if (profile.isError) return frame(<PortalLoadError error={profile.error} onRetry={() => void profile.refetch()} />)
-  if (profile.isLoading || !profile.data) return frame(<Loading />)
-
-  return frame(
-    <TechnicianProfileView
-      data={profile.data}
-      onSave={(patch) => {
-        setSaved(false)
-        save.mutate(patch)
-      }}
-      saving={save.isPending}
+  const fields = identityFields({ userName, roleLabel, email: user?.email ?? null }, me.data, t)
+  const form = (
+    <ContactForm
+      me={me.data}
+      live={live}
+      onSave={(input) => save.mutate(input)}
+      busy={save.isPending}
       error={save.error}
-      saved={saved}
-    />,
+      saved={save.isSuccess}
+    />
+  )
+  const status =
+    live && me.isLoading ? (
+      <Loading />
+    ) : live && me.isError ? (
+      <Card className="p-4">
+        <ErrorState onRetry={() => void me.refetch()} />
+      </Card>
+    ) : null
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="User" title={t('My Profile')} subtitle={t('Technician details')} />
+        <Card className="rounded-xl p-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-tint-blue text-salis-blue">
+              <Icon name="User" size={24} />
+            </span>
+            <div>
+              <p className="text-[15px] font-bold text-heading">{me.data?.technician?.name ?? userName}</p>
+              <p className="text-xs text-muted">{roleLabel}</p>
+            </div>
+          </div>
+        </Card>
+        {status}
+        <MobileCard>
+          <MobileCardHeader leading={<p className="text-[13px] font-semibold text-heading">{t('Personal')}</p>} />
+          {fields.map((f) => (
+            <MobileCardRow key={f.label} label={t(f.label)} value={f.value} />
+          ))}
+        </MobileCard>
+        {form}
+        <AttendanceStrip rows={recent.data ?? []} loading={recent.isLoading} />
+        <CertificationsNote title="Work Details & Certifications" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="User" title={t('My Profile')} subtitle={t('Technician profile and certifications')} />
+      {status}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <IdentityCard title={t('Personal')} fields={fields} />
+        {form}
+        <AttendanceStrip rows={recent.data ?? []} loading={recent.isLoading} />
+        <CertificationsNote title="Work Details & Certifications" />
+      </div>
+    </div>
   )
 }

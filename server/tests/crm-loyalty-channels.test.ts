@@ -510,62 +510,6 @@ describe('staff chat threads over the customer portal messages', () => {
 
 /* ============================================================ call centre */
 
-describe('call logs — recorded by the agent, never captured', () => {
-  it('logs a call with a follow-up task in one transaction', async () => {
-    const agent = await harness.token('callcenter', { name: 'Call Centre Agent' })
-    const res = await call('POST', '/callcenter/calls', agent, {
-      customerId: ahmed.customerId,
-      direction: 'inbound',
-      outcome: 'follow_up',
-      subject: 'Asked about brake pads',
-      durationSeconds: 185,
-      followUpDate: '2031-01-05',
-    })
-    expect(res.statusCode, res.body).toBe(201)
-    const row = res.json() as { code: string; callerName: string; phone: string | null; followUpTaskId: string | null; followUpDue: string | null; agentName: string }
-    expect(row.code).toMatch(/^CALL-/)
-    expect(row.callerName).toBe('Ahmed Al-Rashid')
-    expect(row.followUpTaskId).toBeTruthy()
-    expect(row.followUpDue).toBe('2031-01-05')
-    expect(row.agentName).toBe('Call Centre Agent')
-  })
-
-  it('logs an outbound call to a non-customer with no duration', async () => {
-    const res = await call('POST', '/callcenter/calls', await harness.token('callcenter'), {
-      callerName: 'Unknown caller',
-      phone: '+966 50 999 0000',
-      direction: 'outbound',
-      outcome: 'no_answer',
-      subject: 'Returned missed call',
-    })
-    expect(res.statusCode, res.body).toBe(201)
-    expect(res.json()).toMatchObject({ customerId: null, durationSeconds: null })
-  })
-
-  it('summarises on the server, averaging only the durations that were recorded', async () => {
-    const res = await call('GET', '/callcenter/calls/summary', await harness.token('manager'))
-    expect(res.statusCode, res.body).toBe(200)
-    expect(res.json()).toMatchObject({ total: 2, inbound: 1, outbound: 1, timedCalls: 1, averageDurationSeconds: 185, followUpsOpen: 1, telephonyIntegrated: false })
-    const filtered = (await call('GET', '/callcenter/calls?direction=outbound', await harness.token('manager'))).json() as { rows: { outcome: string }[] }
-    expect(filtered.rows).toHaveLength(1)
-    expect(filtered.rows[0]!.outcome).toBe('no_answer')
-  })
-
-  it('refuses a caller with no name, roles without the grant, and foreign references', async () => {
-    const agent = await harness.token('callcenter')
-    expect((await call('POST', '/callcenter/calls', agent, { direction: 'inbound', outcome: 'resolved', subject: 'x' })).statusCode).toBe(400)
-    /* owner and manager hold callcenter `vx`: they read the log, agents write it */
-    expect((await call('POST', '/callcenter/calls', await harness.token('owner'), { callerName: 'A', direction: 'inbound', outcome: 'resolved', subject: 'x' })).statusCode).toBe(403)
-    expect((await call('GET', '/callcenter/calls', await harness.token('technician'))).statusCode).toBe(403)
-    const foreign = await call('POST', '/callcenter/calls', await neighbour('callcenter'), { customerId: ahmed.customerId, direction: 'inbound', outcome: 'resolved', subject: 'x' })
-    expect(foreign.statusCode).toBe(404)
-    const foreignList = (await call('GET', '/callcenter/calls', await neighbour('callcenter'))).json() as { rows: unknown[] }
-    expect(foreignList.rows).toHaveLength(0)
-  })
-})
-
-/* ============================================================ marketplace */
-
 describe('customer marketplace — only what the workshop published', () => {
   let packageId = ''
 

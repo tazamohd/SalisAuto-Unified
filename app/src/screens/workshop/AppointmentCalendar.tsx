@@ -5,7 +5,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -32,6 +32,17 @@ export function AppointmentCalendar() {
   const [booking, setBooking] = useState(false)
 
   const rows = (appointments.data ?? []) as readonly Appointment[]
+  /* An empty grid reads as "a quiet week"; nothing booked at all is worth
+   * saying outright, with the way to change it (BLK-013 pack U). */
+  const nothingBooked = rows.length === 0 ? (
+    <Card className="p-4">
+      <EmptyState
+        icon="CalendarX"
+        title={t('No appointments scheduled')}
+        description={t('Nothing is booked yet. New bookings appear on the grid as they are made.')}
+      />
+    </Card>
+  ) : null
 
   function shift(direction: -1 | 1) {
     setCursor((current) => {
@@ -81,7 +92,7 @@ export function AppointmentCalendar() {
         ) : appointments.isLoading ? (
           <Card className="p-6"><Loading label="Loading appointments..." /></Card>
         ) : (
-          <CalendarGrid appointments={rows} date={cursor} view={view} />
+          nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} />
         )}
         <AppointmentForm open={booking} onClose={() => setBooking(false)} />
       </div>
@@ -165,7 +176,7 @@ export function AppointmentCalendar() {
           <Loading label="Loading appointments..." />
         </Card>
       ) : (
-        <CalendarGrid appointments={rows} date={cursor} view={view} />
+        nothingBooked ?? <CalendarGrid appointments={rows} date={cursor} view={view} />
       )}
 
       <AppointmentForm open={booking} onClose={() => setBooking(false)} />

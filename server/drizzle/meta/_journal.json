@@ -206,72 +206,156 @@
       "breakpoints": true
     },
     {
-      "idx": 41,
+      "idx": 29,
       "version": "7",
       "when": 1790603800000,
+      "tag": "0029_document_sequences",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1790690200000,
+      "tag": "0030_line_quantity_numeric",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1790776600000,
+      "tag": "0031_ledger_invariants",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1790863000000,
+      "tag": "0032_credit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1790949400000,
+      "tag": "0033_login_throttle",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1791035800000,
+      "tag": "0034_org_coa_and_bound_otp",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1791122200000,
+      "tag": "0035_org_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1791208600000,
+      "tag": "0036_platform_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1791295000000,
+      "tag": "0037_call_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1791381400000,
+      "tag": "0038_supplier_bills",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1791467800000,
+      "tag": "0039_time_clock",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1791554200000,
+      "tag": "0040_staff_scheduling_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1791640600000,
       "tag": "0041_org_decisions",
       "breakpoints": true
     },
     {
       "idx": 42,
       "version": "7",
-      "when": 1790690200000,
+      "when": 1791727000000,
       "tag": "0042_budgets",
       "breakpoints": true
     },
     {
       "idx": 43,
       "version": "7",
-      "when": 1790776600000,
+      "when": 1791813400000,
       "tag": "0043_reorder_rules",
       "breakpoints": true
     },
     {
       "idx": 44,
       "version": "7",
-      "when": 1790863000000,
+      "when": 1791899800000,
       "tag": "0044_portal_scopes",
       "breakpoints": true
     },
     {
       "idx": 45,
       "version": "7",
-      "when": 1790949400000,
+      "when": 1791986200000,
       "tag": "0045_compliance_registers",
       "breakpoints": true
     },
     {
       "idx": 46,
       "version": "7",
-      "when": 1791035800000,
+      "when": 1792072600000,
       "tag": "0046_workshop_operations",
       "breakpoints": true
     },
     {
       "idx": 47,
       "version": "7",
-      "when": 1791122200000,
+      "when": 1792159000000,
       "tag": "0047_mobility_services",
       "breakpoints": true
     },
     {
       "idx": 48,
       "version": "7",
-      "when": 1791208600000,
+      "when": 1792245400000,
       "tag": "0048_crm_loyalty_channels",
       "breakpoints": true
     },
     {
       "idx": 49,
       "version": "7",
-      "when": 1791295000000,
+      "when": 1792331800000,
       "tag": "0049_admin_platform",
       "breakpoints": true
     },
     {
       "idx": 50,
       "version": "7",
-      "when": 1791381400000,
+      "when": 1792418200000,
       "tag": "0050_ai_platform",
       "breakpoints": true
     }

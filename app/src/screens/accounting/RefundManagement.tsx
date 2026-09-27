@@ -1,264 +1,391 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
+import { useState, type ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Alert } from '@/components/ui/Alert'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { DataTable, type Column } from '@/components/ui/DataTable'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { KpiCard, TONES } from '@/components/ui/KpiCard'
 import { Modal } from '@/components/ui/Modal'
+import { Money, formatSar, parseSar } from '@/components/ui/Money'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { ErrorState } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
 import { useToast } from '@/components/ui/Toast'
-import { can, canApprove } from '@/data/rbac'
-import { refundsApi, type RefundMethod, type RefundRow, type RefundStatus, type RefundablePayment } from '@/data/repository'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useSession } from '@/providers/SessionProvider'
-import { fromHalalas } from '@/screens/finance/money'
-import { sarInputToHalalas } from '@/screens/compliance/shared'
-import { ApiGap, Stamp, Tag, errorText, sar, useRefresh } from '@/screens/crm/channels-ui'
+import { queryKeys, useCollection } from '@/data/useCollection'
+import {
+  creditNotesApi,
+  isLive,
+  type CreditNoteListRow,
+  type CreditNoteReasonCode,
+  type CreditNoteStatus,
+  type CreditNotesPage,
+} from '@/data/repository'
+import { actionFailureMessage, isRefusal, newIdempotencyKey, refunds } from './refunds-api'
 
-const STATUS_LABEL: Record<RefundStatus, string> = {
-  requested: 'Requested',
-  approved: 'Approved',
-  paid: 'Paid',
-  rejected: 'Rejected',
-}
-const METHOD_LABEL: Record<RefundMethod, string> = {
-  cash: 'Cash',
-  card: 'Card',
-  bank_transfer: 'Bank transfer',
+/** Refund Management (BLK-013, Batch 4 pack S).
+ *
+ *  Was the feature kit's zero-stat page. Customer refunds in this system are
+ *  credit notes: an issued invoice is never edited, it is credited (ZATCA type
+ *  381), and the part of a credit that covers money already paid becomes a
+ *  refund owed to the customer. This screen reads `GET /credit-notes` — paged,
+ *  searched and filtered by the server, with a summary computed over the whole
+ *  scope — and drives the existing actions: raise a credit note against an
+ *  invoice, issue or cancel a draft, and pay a refund out.
+ *
+ *  Every row carries the server's `standing` for this caller: whether issuing
+ *  and refunding are within their approval ceiling, judged on the same running
+ *  totals the routes check under lock. The buttons follow it, and an action
+ *  above the ceiling says so with the ceiling the server reported. The server
+ *  re-checks everything regardless.
+ *
+ *  There is no "Rejected" figure (the kit's page had one): a credit note has
+ *  no rejected state, and a zero for a state that cannot occur would read as a
+ *  measurement. Partial line credits stay an invoice-level action; "New credit
+ *  note" here credits whatever remains on the invoice.
+ *
+ *  Demo build (no API): `creditNotesApi` is null, so the table shows its empty
+ *  state with the reason, and no row is invented. */
+
+const PAGE_SIZE = 25
+const LIST_KEY = 'credit-notes'
+
+const STATUS_LABEL: Record<CreditNoteStatus, string> = {
+  draft: 'Draft',
+  issued: 'Issued',
+  cancelled: 'Cancelled',
 }
 
-/** Refund Management (BLK-013 wave 2, pack AG).
- *
- *  A refund is money given back against a payment the workshop recorded. The
- *  server keeps what is left to refund on each payment (its amount less every
- *  refund that is not rejected) and re-checks it under a lock on every
- *  request, so two people cannot refund the same money twice.
- *
- *  The lifecycle is `REFUND_TRANSITIONS`: requested → approved → paid, or
- *  rejected (with a reason). Approval needs the `payments` approval grant, is
- *  bounded by the role's approval ceiling, and is never by the person who
- *  requested it. Marking a refund paid posts the reversing journal entry —
- *  revenue and VAT back in the invoice's own proportion, cash out — and links
- *  it; the buttons here only hide what the server would refuse. */
+const STATUS_TONE: Record<CreditNoteStatus, { bg: string; fg: string }> = {
+  draft: TONES.orange,
+  issued: TONES.blue,
+  cancelled: TONES.neutral,
+}
+
+const REASONS: readonly [CreditNoteReasonCode, string][] = [
+  ['cancellation', 'Supply cancelled'],
+  ['returned', 'Goods returned'],
+  ['amount_changed', 'Price corrected'],
+  ['supply_changed', 'Supply changed'],
+  ['other', 'Other reason'],
+]
+
+const REFUND_METHODS = ['Bank transfer', 'Cash', 'Mada', 'Visa', 'Mastercard', 'Cheque'] as const
+
+const CREDITABLE = new Set(['unpaid', 'partial', 'overdue', 'paid'])
+
+const sar = (halalas: number) => formatSar(halalas / 100)
+const idOf = (note: CreditNoteListRow) => note._id ?? note.code
+const today = () => new Date().toISOString().slice(0, 10)
+
+type Dialog =
+  | { kind: 'create' }
+  | { kind: 'issue'; note: CreditNoteListRow }
+  | { kind: 'cancel'; note: CreditNoteListRow }
+  | { kind: 'refund'; note: CreditNoteListRow }
+
 export function RefundManagement() {
   const { t } = usePreferences()
-  const { role, user } = useSession()
-  const toast = useToast()
-  const refresh = useRefresh('refunds')
-  const [status, setStatus] = useState<'' | RefundStatus>('')
-  const [creating, setCreating] = useState(false)
-  const [rejecting, setRejecting] = useState<RefundRow | null>(null)
-  const [busy, setBusy] = useState<string | null>(null)
-  const list = useQuery({
-    queryKey: ['refunds', 'list', status],
-    queryFn: () => refundsApi!.list(status || undefined),
-    enabled: refundsApi !== null,
+  const isMobile = useIsMobile()
+  const [page, setPage] = useState(1)
+  const [search, setSearch] = useState('')
+  const [status, setStatus] = useState<'' | CreditNoteStatus>('')
+  const [dialog, setDialog] = useState<Dialog | null>(null)
+
+  const query = {
+    page,
+    pageSize: PAGE_SIZE,
+    ...(search.trim() ? { q: search.trim() } : {}),
+    ...(status ? { filter: { status } } : {}),
+  }
+  const notes = useQuery<CreditNotesPage>({
+    queryKey: [LIST_KEY, query],
+    queryFn: () => creditNotesApi!.list(query),
+    enabled: isLive && Boolean(creditNotesApi),
+    retry: false,
   })
-  const mayRequest = can('payments', 'c', role)
-  const mayDecide = can('payments', 'a', role)
-  const mayPay = can('payments', 'e', role)
 
-  const header = (
-    <FeatureHeader
-      icon="RotateCcw"
-      title="Refund Management"
-      subtitle="Refunds against recorded payments, approved and booked to the ledger"
-      actions={
-        refundsApi && mayRequest ? (
-          <Button onClick={() => setCreating(true)}>
-            <Icon name="Plus" size={15} />
-            {t('Request Refund')}
-          </Button>
-        ) : null
-      }
-    />
-  )
+  const rows = notes.data?.rows ?? []
+  const summary = notes.data?.summary
+  const liveNote = t('Credit notes and refunds need the live API')
 
-  if (refundsApi === null) {
-    return (
-      <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        {header}
-        <ApiGap
-          icon="RotateCcw"
-          title="Refund Management"
-          endpoint="GET /refunds"
-          detail="Refunds are recorded, approved and posted to the ledger by the server. This build has no API configured, so none is shown and none can be requested."
-        />
-      </div>
-    )
-  }
-  if (list.isLoading) return <div className="flex flex-col gap-6">{header}<Loading label={t('Loading refunds...')} /></div>
-  if (list.isError || !list.data) {
-    return (
-      <div className="flex flex-col gap-6">
-        {header}
-        <ErrorState description={list.error ? errorText(list.error) : undefined} onRetry={() => void list.refetch()} />
-      </div>
-    )
-  }
-  const data = list.data
+  const ceilingText = (note: CreditNoteListRow) =>
+    note.standing.ceilingHalalas === null
+      ? ''
+      : `${t('Above your approval ceiling of')} ${sar(note.standing.ceilingHalalas)} — ${t('escalate')}`
 
-  async function move(row: RefundRow, to: RefundStatus, reason?: string) {
-    setBusy(row.id)
-    try {
-      await refundsApi!.transition(row.id, to, reason)
-      await refresh()
-      toast.show({ title: t('Refund updated'), description: `${row.code} · ${t(STATUS_LABEL[to])}` })
-    } catch (cause) {
-      toast.show({ title: t('The refund was not changed'), description: errorText(cause), error: true })
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  const total = (s: RefundStatus) => data.totals.find((x) => x.status === s)
-  const stats: Stat[] = [
-    { label: 'Awaiting Approval', value: total('requested')?.count ?? 0, caption: sar(total('requested')?.amountHalalas ?? 0), tone: 'warning', highlight: true },
-    { label: 'Approved, Not Paid', value: total('approved')?.count ?? 0, caption: sar(total('approved')?.amountHalalas ?? 0), tone: 'warning' },
-    { label: 'Refunded', value: sar(total('paid')?.amountHalalas ?? 0), caption: `${total('paid')?.count ?? 0} ${t('refunds paid')}`, tone: 'info' },
-    { label: 'Rejected', value: total('rejected')?.count ?? 0, caption: sar(total('rejected')?.amountHalalas ?? 0) },
-  ]
-
-  const actions = (row: RefundRow) => {
-    const pending = busy === row.id
-    const mine = Boolean(user?.id) && row.requestedBy === user?.id
-    const buttons = []
-    if (row.status === 'requested' && mayDecide) {
-      const withinCeiling = canApprove(role, fromHalalas(row.amountHalalas), 'payments')
+  function rowActions(note: CreditNoteListRow): ReactNode {
+    if (!isLive) return null
+    const s = note.standing
+    const buttons: ReactNode[] = []
+    if (note.status === 'draft') {
       buttons.push(
         <Button
-          key="approve"
+          key="issue"
           size="sm"
-          disabled={pending || mine || !withinCeiling}
-          title={mine ? t('You requested this refund, so it needs a different approver.') : !withinCeiling ? t('Above your approval ceiling') : undefined}
-          onClick={() => void move(row, 'approved')}
-          aria-label={`${t('Approve')}: ${row.code}`}
+          type="button"
+          onClick={() => setDialog({ kind: 'issue', note })}
+          disabled={!s.canIssue}
+          title={s.canIssue ? undefined : s.issueWithinCeiling ? t('Your role cannot issue credit notes') : ceilingText(note)}
+          aria-label={`${t('Issue')} ${note.code}`}
         >
-          {t('Approve')}
+          {t('Issue')}
+        </Button>,
+        <Button
+          key="cancel"
+          size="sm"
+          type="button"
+          variant="outline"
+          onClick={() => setDialog({ kind: 'cancel', note })}
+          disabled={!s.canCancel}
+          aria-label={`${t('Cancel')} ${note.code}`}
+        >
+          {t('Cancel')}
         </Button>,
       )
     }
-    if (row.status === 'approved' && mayPay) {
+    if (note.status === 'issued' && note.refundBalanceHalalas > 0) {
       buttons.push(
-        <Button key="pay" size="sm" disabled={pending} onClick={() => void move(row, 'paid')} aria-label={`${t('Mark paid')}: ${row.code}`}>
-          {t('Mark paid')}
+        <Button
+          key="refund"
+          size="sm"
+          type="button"
+          onClick={() => setDialog({ kind: 'refund', note })}
+          disabled={!s.canRefund}
+          title={s.canRefund ? undefined : s.refundWithinCeiling ? t('Your role cannot pay refunds') : ceilingText(note)}
+          aria-label={`${t('Refund')} ${note.code}`}
+        >
+          {t('Refund')}
         </Button>,
       )
     }
-    if ((row.status === 'requested' || row.status === 'approved') && mayDecide) {
-      buttons.push(
-        <Button key="reject" size="sm" variant="subtle" disabled={pending} onClick={() => setRejecting(row)} aria-label={`${t('Reject')}: ${row.code}`}>
-          {t('Reject')}
-        </Button>,
-      )
-    }
-    return buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null
+    const blocked =
+      (note.status === 'draft' && !s.issueWithinCeiling) ||
+      (note.status === 'issued' && note.refundBalanceHalalas > 0 && !s.refundWithinCeiling)
+    return (
+      <div className="flex flex-col items-end gap-1">
+        {buttons.length ? <div className="flex flex-wrap justify-end gap-1.5">{buttons}</div> : null}
+        {blocked ? <span className="text-[11px] text-salis-orange">{ceilingText(note)}</span> : null}
+      </div>
+    )
   }
 
-  const columns: Column<RefundRow>[] = [
-    { header: 'Code', cell: (r) => r.code, code: true },
-    { header: 'Invoice', cell: (r) => r.invoiceCode ?? '—', code: true },
-    { header: 'Customer', cell: (r) => <span className="font-medium text-heading">{r.customerName ?? '—'}</span> },
-    { header: 'Amount', cell: (r) => sar(r.amountHalalas), className: 'text-end' },
-    { header: 'Method', cell: (r) => t(METHOD_LABEL[r.method]) },
-    { header: 'Reason', cell: (r) => r.reason },
-    { header: 'Requested', cell: (r) => <Stamp value={r.requestedAt} /> },
-    {
-      header: 'Status',
-      cell: (r) => (
-        <Tag tone={r.status === 'paid' ? 'blue' : r.status === 'rejected' ? 'neutral' : 'orange'}>
-          {t(STATUS_LABEL[r.status])}
-        </Tag>
-      ),
-    },
-    { header: 'Journal', cell: (r) => r.journalCode ?? '—', code: true },
-    { header: 'Actions', cell: (r) => actions(r), className: 'text-end' },
+  const columns: Column<CreditNoteListRow>[] = [
+    { header: 'Credit note', cell: (n) => n.code, code: true },
+    { header: 'Invoice', cell: (n) => n.invoiceCode, code: true },
+    { header: 'Customer', cell: (n) => n.customerName },
+    { header: 'Total', cell: (n) => <Money sar={n.totalHalalas / 100} /> },
+    { header: 'Refund balance', cell: (n) => <Money sar={n.refundBalanceHalalas / 100} className="font-semibold" /> },
+    { header: 'Status', cell: (n) => <StatusPill status={n.status} /> },
+    { header: 'Issued', cell: (n) => (n.issuedAt ? <span dir="ltr">{n.issuedAt.slice(0, 10)}</span> : '—') },
+    { header: 'Actions', cell: rowActions },
   ]
 
+  const header = isMobile ? (
+    <MobilePageHeader icon="Undo2" title={t('Refund Management')} subtitle={t('Credit notes and customer refunds')} />
+  ) : (
+    <PageHeader icon="Undo2" title={t('Refund Management')} subtitle={t('Credit notes and customer refunds')} />
+  )
+
+  if (notes.isError) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        {header}
+        <ErrorState description={notes.error?.message} onRetry={() => void notes.refetch()} />
+      </div>
+    )
+  }
+
   return (
-    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
       {header}
-      <StatRow stats={stats} />
-      <label className="flex w-fit flex-col gap-1">
-        <span className="text-[11px] font-medium text-muted">{t('Status')}</span>
-        <Select id="refund-status-filter" value={status} onChange={(event) => setStatus(event.target.value as '' | RefundStatus)} aria-label={t('Status')}>
+
+      {!isLive ? (
+        <Alert variant="info" title={liveNote}>
+          {t('Credit notes are tax documents issued on the server, and a refund pays money out. This build has no API, so there are none to show.')}
+        </Alert>
+      ) : null}
+
+      {summary ? (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <KpiCard label={t('Drafts awaiting issue')} value={String(summary.draftCount)} icon="FileText" bg={TONES.orange.bg} fg={TONES.orange.fg} />
+          <KpiCard label={t('Issued')} value={String(summary.issuedCount)} icon="Receipt" bg={TONES.blue.bg} fg={TONES.blue.fg} />
+          <KpiCard label={t('Refund outstanding')} value={sar(summary.refundOutstandingHalalas)} icon="Wallet" bg={TONES.navy.bg} fg={TONES.navy.fg} mono />
+          <KpiCard label={t('Refunded')} value={sar(summary.refundedHalalas)} icon="Banknote" bg={TONES.bright.bg} fg={TONES.bright.fg} mono />
+        </div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Search
+          value={search}
+          onChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+          placeholder={t('Search credit notes')}
+          className="min-w-[220px] flex-1"
+        />
+        <Select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value as '' | CreditNoteStatus)
+            setPage(1)
+          }}
+          aria-label={t('Filter by status')}
+        >
           <option value="">{t('All statuses')}</option>
-          {(Object.keys(STATUS_LABEL) as RefundStatus[]).map((s) => (
-            <option key={s} value={s}>{t(STATUS_LABEL[s])}</option>
+          {(Object.keys(STATUS_LABEL) as CreditNoteStatus[]).map((s) => (
+            <option key={s} value={s}>
+              {t(STATUS_LABEL[s])}
+            </option>
           ))}
         </Select>
-      </label>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => setDialog({ kind: 'create' })}
+          disabled={!isLive}
+          title={isLive ? undefined : liveNote}
+        >
+          <Icon name="Plus" size={14} />
+          {t('New credit note')}
+        </Button>
+      </div>
+
       <DataTable
-        caption="Refunds"
+        caption="Credit notes and refunds"
         columns={columns}
-        rows={data.rows}
-        rowKey={(r) => r.id}
-        empty={<p className="m-0 p-4 text-center text-[13px] text-muted">{t('No refund has been requested.')}</p>}
-        mobileCard={(r) => (
+        rows={rows}
+        rowKey={(n) => idOf(n)}
+        loading={isLive && notes.isLoading}
+        empty={
+          <EmptyState
+            icon="Undo2"
+            title={t('No credit notes yet')}
+            description={
+              isLive
+                ? t('Credit an issued invoice to start a refund.')
+                : t('Credit notes live on the server; this build has none.')
+            }
+          />
+        }
+        pagination={
+          notes.data && notes.data.page.total > PAGE_SIZE
+            ? { page, pageSize: PAGE_SIZE, total: notes.data.page.total, onPageChange: setPage }
+            : undefined
+        }
+        mobileCard={(n) => (
           <>
-            <MobileCardHeader title={`${r.code} · ${r.customerName ?? ''}`} trailing={<Tag tone="orange">{t(STATUS_LABEL[r.status])}</Tag>} />
-            <MobileCardRow label={t('Invoice')} value={r.invoiceCode ?? '—'} />
-            <MobileCardRow label={t('Amount')} value={sar(r.amountHalalas)} />
-            <MobileCardRow label={t('Reason')} value={r.reason} />
-            {actions(r)}
+            <MobileCardHeader title={n.code} trailing={<StatusPill status={n.status} />} />
+            <MobileCardRow label={t('Invoice')}>
+              <span dir="ltr">{n.invoiceCode}</span>
+            </MobileCardRow>
+            <MobileCardRow label={t('Customer')}>{n.customerName}</MobileCardRow>
+            <MobileCardRow label={t('Refund balance')}>
+              <Money sar={n.refundBalanceHalalas / 100} className="font-semibold text-heading" />
+            </MobileCardRow>
+            {rowActions(n)}
           </>
         )}
       />
-      <p className="m-0 text-[12.5px] text-muted">
-        {t('Marking a refund paid posts it to the ledger: revenue and VAT are reversed in the invoice’s own proportion and cash goes out. The invoice keeps the payment it received; a ZATCA credit note is not issued by this system.')}
-      </p>
-      {creating ? <RequestModal onClose={() => setCreating(false)} /> : null}
-      {rejecting ? (
-        <RejectModal
-          row={rejecting}
-          onClose={() => setRejecting(null)}
-          onReject={async (reason) => {
-            await move(rejecting, 'rejected', reason)
-            setRejecting(null)
-          }}
-        />
+
+      {dialog?.kind === 'create' ? <NewCreditNoteDialog onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === 'issue' || dialog?.kind === 'cancel' ? (
+        <DecideDialog kind={dialog.kind} note={dialog.note} onClose={() => setDialog(null)} />
       ) : null}
+      {dialog?.kind === 'refund' ? <RefundDialog note={dialog.note} onClose={() => setDialog(null)} /> : null}
     </div>
   )
 }
 
-function RequestModal({ onClose }: { onClose: () => void }) {
+function StatusPill({ status }: { status: CreditNoteStatus }) {
+  const { t } = usePreferences()
+  const tone = STATUS_TONE[status] ?? TONES.neutral
+  return (
+    <Badge background={tone.bg} color={tone.fg}>
+      {t(STATUS_LABEL[status] ?? status)}
+    </Badge>
+  )
+}
+
+/* ─────────────────────────────────────────────────────────────── dialogs */
+
+function useActionOutcome(onClose: () => void) {
   const { t } = usePreferences()
   const toast = useToast()
-  const refresh = useRefresh('refunds')
-  const [search, setSearch] = useState('')
-  const [paymentId, setPaymentId] = useState('')
-  const [amount, setAmount] = useState('')
-  const [method, setMethod] = useState<RefundMethod>('cash')
-  const [reason, setReason] = useState('')
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const payments = useQuery({
-    queryKey: ['refunds', 'payments', search.trim()],
-    queryFn: () => refundsApi!.payments(search.trim() || undefined),
-    enabled: refundsApi !== null,
-  })
-  const picked: RefundablePayment | undefined = payments.data?.rows.find((p) => p.paymentId === paymentId)
-  const halalas = sarInputToHalalas(amount)
-  const valid = picked !== undefined && halalas !== null && halalas > 0 && halalas <= picked.remainingHalalas && reason.trim() !== ''
-
-  async function save() {
-    if (!valid || halalas === null) return
-    setSaving(true)
-    setError(null)
-    try {
-      const row = await refundsApi!.request({ paymentId, amountHalalas: halalas, method, reason: reason.trim() })
-      await refresh()
-      toast.show({ title: t('Refund requested'), description: row.code })
+  const client = useQueryClient()
+  const [refusal, setRefusal] = useState<string | null>(null)
+  return {
+    refusal,
+    succeeded(title: string, description: string) {
+      void client.invalidateQueries({ queryKey: [LIST_KEY] })
+      void client.invalidateQueries({ queryKey: queryKeys.all('invoices') })
+      toast.show({ title: t(title), description })
       onClose()
+    },
+    failed(cause: unknown, title: string) {
+      const message = actionFailureMessage(cause, t('Something went wrong. Nothing was saved.'))
+      if (isRefusal(cause)) {
+        setRefusal(message)
+        return
+      }
+      toast.show({ title: t(title), description: message, error: true })
+    },
+  }
+}
+
+function Refusal({ message }: { message: string | null }) {
+  const { t } = usePreferences()
+  if (!message) return null
+  return (
+    <Alert variant="warning" title={t('The server refused this action')}>
+      {message}
+    </Alert>
+  )
+}
+
+function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[11px] font-semibold uppercase tracking-[.04em] text-muted">
+        {label}
+      </label>
+      {children}
+    </div>
+  )
+}
+
+const SELECT_CLASS =
+  'h-11 w-full bg-inset px-3.5 font-action text-sm transition-all duration-200 focus:bg-card disabled:cursor-not-allowed disabled:opacity-60'
+
+function NewCreditNoteDialog({ onClose }: { onClose: () => void }) {
+  const { t } = usePreferences()
+  const outcome = useActionOutcome(onClose)
+  const invoices = useCollection('invoices', { pageSize: 200 })
+  const [invoiceId, setInvoiceId] = useState('')
+  const [reasonCode, setReasonCode] = useState<CreditNoteReasonCode>('cancellation')
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const creditable = (invoices.data ?? []).filter((inv) => CREDITABLE.has(String(inv.status)))
+  const valid = Boolean(invoiceId) && reason.trim().length > 0
+
+  async function submit() {
+    if (!valid) return
+    setBusy(true)
+    try {
+      const note = await refunds.create(invoiceId, { reasonCode, reason: reason.trim() })
+      outcome.succeeded('Credit note drafted', String(note.code ?? ''))
     } catch (cause) {
-      setError(errorText(cause))
+      outcome.failed(cause, 'Could not draft the credit note')
     } finally {
-      setSaving(false)
+      setBusy(false)
     }
   }
 
@@ -267,88 +394,191 @@ function RequestModal({ onClose }: { onClose: () => void }) {
       open
       onClose={onClose}
       variant="crud"
-      icon="RotateCcw"
-      title={t('Request Refund')}
-      dismissible={!saving}
+      icon="FilePlus"
+      title="Credit an invoice"
+      description={t('Credits whatever is still creditable on the invoice. Issue it to reverse the revenue; any part already paid becomes a refund.')}
+      dismissible={!busy}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={saving}>{t('Cancel')}</Button>
-          <Button onClick={() => void save()} disabled={!valid || saving}>{saving ? t('Saving...') : t('Request refund')}</Button>
+          <Button type="button" variant="subtle" size="lg" onClick={onClose} disabled={busy}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" size="lg" onClick={() => void submit()} disabled={!valid || busy}>
+            {t(busy ? 'Saving...' : 'Draft credit note')}
+          </Button>
         </>
       }
     >
-      <div className="grid gap-4">
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Find the payment (invoice or customer)')}</span>
-          <Input id="refund-search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label={t('Find the payment (invoice or customer)')} />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Payment')}</span>
-          <Select id="refund-payment" value={paymentId} onChange={(event) => setPaymentId(event.target.value)} aria-label={t('Payment')}>
-            <option value="">{payments.isLoading ? t('Loading...') : t('Choose a payment')}</option>
-            {(payments.data?.rows ?? []).map((p) => (
-              <option key={p.paymentId} value={p.paymentId} disabled={p.remainingHalalas <= 0}>
-                {`${p.invoiceCode} · ${p.customerName} · ${p.paidOn} · ${sar(p.amountHalalas)} (${t('refundable')} ${sar(p.remainingHalalas)})`}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Amount (SAR)')}</span>
-          <Input id="refund-amount" dir="ltr" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} aria-label={t('Amount (SAR)')} />
-          {picked ? <span className="text-[12px] text-muted">{t('Up to')} {sar(picked.remainingHalalas)}</span> : null}
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Refund method')}</span>
-          <Select id="refund-method" value={method} onChange={(event) => setMethod(event.target.value as RefundMethod)} aria-label={t('Refund method')}>
-            {(Object.keys(METHOD_LABEL) as RefundMethod[]).map((m) => (
-              <option key={m} value={m}>{t(METHOD_LABEL[m])}</option>
-            ))}
-          </Select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[12px] font-medium text-muted">{t('Reason')}</span>
-          <Textarea id="refund-reason" rows={2} value={reason} onChange={(event) => setReason(event.target.value)} aria-label={t('Reason')} />
-        </label>
-        {error ? <p role="alert" className="m-0 text-[13px] text-salis-orange">{error}</p> : null}
-      </div>
+      <Refusal message={outcome.refusal} />
+      <Field id="cn-invoice" label={t('Invoice')}>
+        <Select id="cn-invoice" value={invoiceId} disabled={busy} onChange={(e) => setInvoiceId(e.target.value)} className={SELECT_CLASS}>
+          <option value="">{t('Select an issued invoice')}</option>
+          {creditable.map((inv) => (
+            <option key={inv._id ?? inv.id} value={inv._id ?? inv.id}>
+              {inv.id} — {inv.cust} ({inv.amount})
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field id="cn-reason-code" label={t('Reason')}>
+        <Select
+          id="cn-reason-code"
+          value={reasonCode}
+          disabled={busy}
+          onChange={(e) => setReasonCode(e.target.value as CreditNoteReasonCode)}
+          className={SELECT_CLASS}
+        >
+          {REASONS.map(([code, label]) => (
+            <option key={code} value={code}>
+              {t(label)}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field id="cn-reason" label={t('Reason in words')}>
+        <Textarea
+          id="cn-reason"
+          rows={2}
+          value={reason}
+          disabled={busy}
+          onChange={(e) => setReason(e.target.value)}
+          placeholder={t('Required on the tax document')}
+        />
+      </Field>
     </Modal>
   )
 }
 
-function RejectModal({ row, onClose, onReject }: { row: RefundRow; onClose: () => void; onReject: (reason: string) => Promise<void> }) {
+function DecideDialog({ kind, note, onClose }: { kind: 'issue' | 'cancel'; note: CreditNoteListRow; onClose: () => void }) {
   const { t } = usePreferences()
-  const [reason, setReason] = useState('')
-  const [saving, setSaving] = useState(false)
+  const outcome = useActionOutcome(onClose)
+  const [busy, setBusy] = useState(false)
+
+  async function submit() {
+    setBusy(true)
+    try {
+      if (kind === 'issue') {
+        await refunds.issue(idOf(note))
+        outcome.succeeded('Credit note issued', note.code)
+      } else {
+        await refunds.cancel(idOf(note))
+        outcome.succeeded('Credit note cancelled', note.code)
+      }
+    } catch (cause) {
+      outcome.failed(cause, kind === 'issue' ? 'Could not issue the credit note' : 'Could not cancel the credit note')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      variant="lifecycle"
+      icon={kind === 'issue' ? 'Receipt' : 'CircleX'}
+      title={kind === 'issue' ? 'Issue this credit note' : 'Cancel this draft'}
+      meta={<span dir="ltr">{note.code}</span>}
+      destructive={kind === 'cancel'}
+      dismissible={!busy}
+      footer={
+        <>
+          <Button type="button" variant="subtle" size="lg" onClick={onClose} disabled={busy}>
+            {t('Close')}
+          </Button>
+          <Button type="button" size="lg" onClick={() => void submit()} disabled={busy}>
+            {t(busy ? 'Saving...' : kind === 'issue' ? 'Issue credit note' : 'Cancel draft')}
+          </Button>
+        </>
+      }
+    >
+      <Refusal message={outcome.refusal} />
+      <p className="text-[13px] text-body">
+        <span dir="ltr">{note.invoiceCode}</span> · {note.customerName} · <Money sar={note.totalHalalas / 100} className="font-semibold" />
+      </p>
+      <p className="text-[12px] text-muted">
+        {kind === 'issue'
+          ? t('Issuing makes it a tax document and reverses the revenue and VAT in the ledger. It is checked against your approval ceiling.')
+          : t('A draft moved nothing, so cancelling it touches neither the invoice nor the ledger.')}
+      </p>
+    </Modal>
+  )
+}
+
+function RefundDialog({ note, onClose }: { note: CreditNoteListRow; onClose: () => void }) {
+  const { t } = usePreferences()
+  const outcome = useActionOutcome(onClose)
+  /* One key per opening of the dialog, reused by every retry of it. */
+  const [key] = useState(() => newIdempotencyKey('refund'))
+  const [amount, setAmount] = useState(formatSar(note.refundBalanceHalalas / 100, { bare: true }))
+  const [method, setMethod] = useState<string>('Bank transfer')
+  const [paidOn, setPaidOn] = useState(today())
+  const [reference, setReference] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const parsed = parseSar(amount)
+  const amountHalalas = Number.isFinite(parsed) ? Math.round(parsed * 100) : Number.NaN
+  const valid = Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= note.refundBalanceHalalas
+
+  async function submit() {
+    if (!valid) return
+    setBusy(true)
+    try {
+      await refunds.refund(
+        idOf(note),
+        { amountHalalas, method, paidOn, ...(reference.trim() ? { reference: reference.trim() } : {}) },
+        key,
+      )
+      outcome.succeeded('Refund paid', `${note.code} · ${sar(amountHalalas)}`)
+    } catch (cause) {
+      outcome.failed(cause, 'Could not pay the refund')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <Modal
       open
       onClose={onClose}
       variant="crud"
-      icon="XCircle"
-      title={t('Reject refund')}
-      description={`${row.code} · ${sar(row.amountHalalas)}`}
-      dismissible={!saving}
+      icon="Banknote"
+      title="Pay a refund"
+      meta={<span dir="ltr">{note.code}</span>}
+      dismissible={!busy}
       footer={
         <>
-          <Button variant="outline" onClick={onClose} disabled={saving}>{t('Cancel')}</Button>
-          <Button
-            disabled={!reason.trim() || saving}
-            onClick={async () => {
-              setSaving(true)
-              await onReject(reason.trim())
-              setSaving(false)
-            }}
-          >
-            {t('Reject')}
+          <Button type="button" variant="subtle" size="lg" onClick={onClose} disabled={busy}>
+            {t('Cancel')}
+          </Button>
+          <Button type="button" size="lg" onClick={() => void submit()} disabled={!valid || busy}>
+            {t(busy ? 'Saving...' : 'Pay refund')}
           </Button>
         </>
       }
     >
-      <label className="grid gap-1.5">
-        <span className="text-[12px] font-medium text-muted">{t('Why is it rejected?')}</span>
-        <Textarea id="refund-reject-reason" rows={2} value={reason} onChange={(event) => setReason(event.target.value)} aria-label={t('Why is it rejected?')} />
-      </label>
+      <Refusal message={outcome.refusal} />
+      <p className="text-[12px] text-muted">
+        {t('Refund balance')}: <Money sar={note.refundBalanceHalalas / 100} className="font-semibold text-heading" />
+      </p>
+      <Field id="refund-amount" label={t('Amount (SAR)')}>
+        <Input id="refund-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!valid} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+      </Field>
+      <Field id="refund-method" label={t('Payment method')}>
+        <Select id="refund-method" value={method} disabled={busy} onChange={(e) => setMethod(e.target.value)} className={SELECT_CLASS}>
+          {REFUND_METHODS.map((m) => (
+            <option key={m} value={m}>
+              {t(m)}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field id="refund-date" label={t('Paid on')}>
+        <Input id="refund-date" type="date" inputSize="md" dir="ltr" value={paidOn} disabled={busy} onChange={(e) => setPaidOn(e.target.value)} />
+      </Field>
+      <Field id="refund-reference" label={t('Reference')}>
+        <Input id="refund-reference" inputSize="md" dir="ltr" value={reference} disabled={busy} onChange={(e) => setReference(e.target.value)} />
+      </Field>
     </Modal>
   )
 }

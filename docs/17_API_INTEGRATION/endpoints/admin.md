@@ -10,7 +10,7 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 23 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 23 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@
 | POST | `/api/v1/documents/bulk-update` | admin:e | token | `documents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/documents/export` | admin:x | token | `documents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/documents/upload` | admin:c | token | — | — | — | `server/src/routes/documents.ts` |
-| PATCH | `/api/v1/organization` | admin:e | token | — | — | 2 | `server/src/routes/org-admin.ts` |
+| PATCH | `/api/v1/organization` | admin:e | token | — | — | 4 | `server/src/routes/org-admin.ts` |
 | GET | `/api/v1/templates` | admin:v | token | `messageTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/templates` | admin:c | token | `messageTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/templates/:id` | admin:d | token | `messageTemplates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

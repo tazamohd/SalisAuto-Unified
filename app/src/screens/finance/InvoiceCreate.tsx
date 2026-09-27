@@ -16,12 +16,12 @@ import {
   useUnsavedChangesGuard,
   useZodForm,
 } from '@/components/ui/Form'
-import { PermissionDenied } from '@/components/ui/States'
+import { EmptyState, ErrorState, PermissionDenied } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import {
   createInvoice,
@@ -108,7 +108,22 @@ export function InvoiceCreate() {
   const toast = useToast()
   const navigate = useNavigate()
   const { can } = useSession()
-  const { data: customers = [], isLoading: customersLoading } = useCollection('customers')
+  /* The newest customers first, at the page-size ceiling: a bare
+   * `useCollection('customers')` is page 1 of 25 in creation order (the
+   * server's default sort is createdAt ascending), so a customer registered
+   * today was missing from the picker once the registry passed 25 (a DEF-002
+   * sibling). The newest 200 is a bound, not the whole registry — a
+   * server-searched combobox is the real follow-up. */
+  const {
+    data: customers = [],
+    isLoading: customersLoading,
+    isError: customersFailed,
+    error: customersError,
+    refetch: refetchCustomers,
+  } = useCollection('customers', {
+    pageSize: MAX_PAGE_SIZE,
+    sort: 'createdAt:desc',
+  })
   const [saved, setSaved] = useState<InvoiceResult | null>(null)
   const [issuing, setIssuing] = useState(false)
 
@@ -360,8 +375,23 @@ export function InvoiceCreate() {
                   readOnly={Boolean(saved)}
                 />
               </div>
+              {/* The picker's three honest states (BLK-013 pack U): a failed read
+                * used to look exactly like a registry with nobody in it. The
+                * field above still takes a typed name either way. */}
               {customersLoading && !saved ? (
                 <p className="mt-3 text-xs text-muted">{t('Loading customers...')}</p>
+              ) : customersFailed && !saved ? (
+                <ErrorState
+                  title={t('Customers could not be loaded')}
+                  description={customersError?.message}
+                  onRetry={() => void refetchCustomers()}
+                />
+              ) : customers.length === 0 && !saved ? (
+                <EmptyState
+                  icon="Users"
+                  title={t('No customers yet')}
+                  description={t('Type the customer name above. The invoice is billed to the name you enter.')}
+                />
               ) : customers.length > 0 && !saved ? (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {customers.slice(0, 6).map((customer) => (

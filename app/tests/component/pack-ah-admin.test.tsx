@@ -16,8 +16,6 @@ type Fn = ReturnType<typeof vi.fn>
 const live = vi.hoisted(() => ({
   orgDecisionsEditor: null as null | { list: Fn; set: Fn; clear: Fn },
   organizationProfile: null as null | { profile: Fn; saveProfile: Fn },
-  subscriptionApi: null as null | { overview: Fn; requestChange: Fn },
-  platformApi: null as null | { organizations: Fn; subscriptionRequests: Fn; review: Fn },
   backupsApi: null as null | { status: Fn },
   enterpriseReports: null as null | { branchRollup: Fn },
   templatesApi: null as null | { list: Fn; create: Fn; update: Fn; remove: Fn },
@@ -32,8 +30,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...mod,
     get orgDecisionsEditor() { return live.orgDecisionsEditor },
     get organizationProfile() { return live.organizationProfile },
-    get subscriptionApi() { return live.subscriptionApi },
-    get platformApi() { return live.platformApi },
     get backupsApi() { return live.backupsApi },
     get enterpriseReports() { return live.enterpriseReports },
     get templatesApi() { return live.templatesApi },
@@ -61,10 +57,10 @@ const setting = (over: Record<string, unknown>) => ({
   ...over,
 })
 
-describe('Advanced Settings — the [D] settings editor', () => {
+describe('Advanced Settings — the [D] decisions section', () => {
   it('fixture: says it needs the live API rather than showing invented settings', async () => {
-    const { AdvancedSettings } = await import('@/screens/admin/AdvancedSettings')
-    renderWithProviders(<AdvancedSettings />, { role: 'owner' })
+    const { OrgDecisionsSection } = await import('@/screens/admin/OrgDecisions')
+    renderWithProviders(<OrgDecisionsSection />, { role: 'owner' })
     expect(await screen.findByText('Organization settings need the live API')).toBeInTheDocument()
   })
 
@@ -81,8 +77,8 @@ describe('Advanced Settings — the [D] settings editor', () => {
       clear: vi.fn(),
     }
     const user = userEvent.setup()
-    const { AdvancedSettings } = await import('@/screens/admin/AdvancedSettings')
-    renderWithProviders(<AdvancedSettings />, { role: 'owner' })
+    const { OrgDecisionsSection } = await import('@/screens/admin/OrgDecisions')
+    renderWithProviders(<OrgDecisionsSection />, { role: 'owner' })
 
     const card = (await screen.findByText('Monthly revenue target')).closest('[data-setting]') as HTMLElement
     expect(within(card).getByText('D-010')).toBeInTheDocument()
@@ -107,8 +103,8 @@ describe('Advanced Settings — the [D] settings editor', () => {
       clear: vi.fn().mockResolvedValue({}),
     }
     const user = userEvent.setup()
-    const { AdvancedSettings } = await import('@/screens/admin/AdvancedSettings')
-    renderWithProviders(<AdvancedSettings />, { role: 'test' })
+    const { OrgDecisionsSection } = await import('@/screens/admin/OrgDecisions')
+    renderWithProviders(<OrgDecisionsSection />, { role: 'test' })
 
     const card = (await screen.findByText('Financial year start month')).closest('[data-setting]') as HTMLElement
     expect(within(card).getByText('July', { selector: 'span' })).toBeInTheDocument()
@@ -127,8 +123,8 @@ describe('Advanced Settings — the [D] settings editor', () => {
       clear: vi.fn(),
     }
     const user = userEvent.setup()
-    const { AdvancedSettings } = await import('@/screens/admin/AdvancedSettings')
-    renderWithProviders(<AdvancedSettings />, { role: 'owner' })
+    const { OrgDecisionsSection } = await import('@/screens/admin/OrgDecisions')
+    renderWithProviders(<OrgDecisionsSection />, { role: 'owner' })
     const card = (await screen.findByText('Collection rate target')).closest('[data-setting]') as HTMLElement
     await user.type(within(card).getByLabelText('Collection rate target'), '150')
     await user.click(within(card).getByRole('button', { name: 'Save' }))
@@ -140,21 +136,20 @@ describe('Advanced Settings — the [D] settings editor', () => {
 const profile = { name: 'SALIS Auto Workshop', nameAr: null, vatNumber: null, crNumber: null, vatRateBps: 1500, vatRateSource: 'deployment-configuration' }
 
 describe('Settings — the organization profile', () => {
-  it('fixture: live-only notice, no invented workshop name', async () => {
-    const { Settings } = await import('@/screens/admin/Settings')
-    renderWithProviders(<Settings />, { role: 'owner' })
-    expect(await screen.findByText('The organization profile needs the live API')).toBeInTheDocument()
+  it('fixture: renders nothing, so no invented workshop name', async () => {
+    const { OrganizationProfileSection } = await import('@/screens/admin/OrganizationProfile')
+    renderWithProviders(<OrganizationProfileSection />, { role: 'owner' })
+    expect(screen.queryByText('Organization profile')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('VAT registration number')).not.toBeInTheDocument()
   })
 
   it('live: warns that invoicing is blocked without a VAT number, and the owner records one', async () => {
     live.organizationProfile = { profile: vi.fn().mockResolvedValue(profile), saveProfile: vi.fn().mockResolvedValue({ ...profile, vatNumber: '300000000000003' }) }
-    live.subscriptionApi = { overview: vi.fn().mockResolvedValue({ plan: 'starter', requests: [] }), requestChange: vi.fn() }
     const user = userEvent.setup()
-    const { Settings } = await import('@/screens/admin/Settings')
-    renderWithProviders(<Settings />, { role: 'owner' })
+    const { OrganizationProfileSection } = await import('@/screens/admin/OrganizationProfile')
+    renderWithProviders(<OrganizationProfileSection />, { role: 'owner' })
 
     expect(await screen.findByText(/invoices cannot be issued/)).toBeInTheDocument()
-    expect(await screen.findByText('starter')).toBeInTheDocument()
     await user.type(screen.getByLabelText('VAT registration number'), '300000000000003')
     await user.click(screen.getByRole('button', { name: 'Save profile' }))
     await waitFor(() =>
@@ -164,56 +159,10 @@ describe('Settings — the organization profile', () => {
 
   it('live: a branch manager sees the profile read-only', async () => {
     live.organizationProfile = { profile: vi.fn().mockResolvedValue(profile), saveProfile: vi.fn() }
-    const { Settings } = await import('@/screens/admin/Settings')
-    renderWithProviders(<Settings />, { role: 'manager' })
+    const { OrganizationProfileSection } = await import('@/screens/admin/OrganizationProfile')
+    renderWithProviders(<OrganizationProfileSection />, { role: 'manager' })
     expect(await screen.findByText('SALIS Auto Workshop')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save profile' })).not.toBeInTheDocument()
-  })
-})
-
-const overview = {
-  organizations: [
-    { id: 'A', name: 'SALIS Auto Workshop', nameAr: null, slug: 'salis', plan: 'starter', status: 'active', vatRecorded: false, createdAt: '2026-01-01T00:00:00.000Z', counts: { branches: 2, users: 14, customers: 30, jobCards: 12, openJobCards: 5, issuedInvoices: 9, pendingRequests: 1 } },
-  ],
-  totals: { organizations: 1, pendingRequests: 1, byPlan: [{ plan: 'starter', count: 1 }], byStatus: [{ status: 'active', count: 1 }] },
-}
-
-describe('Organizations and Super Admin — the platform console', () => {
-  it('shows a tenant account why the console is closed, instead of an error', async () => {
-    const { RepositoryError } = await import('@/data/repository')
-    live.platformApi = {
-      organizations: vi.fn().mockRejectedValue(new RepositoryError('forbidden', 'nope', { status: 403 })),
-      subscriptionRequests: vi.fn().mockRejectedValue(new RepositoryError('forbidden', 'nope', { status: 403 })),
-      review: vi.fn(),
-    }
-    const { Organizations } = await import('@/screens/admin/Organizations')
-    renderWithProviders(<Organizations />, { role: 'owner' })
-    expect(await screen.findByText('Platform accounts only')).toBeInTheDocument()
-  })
-
-  it('lists organizations with the server’s counts', async () => {
-    live.platformApi = { organizations: vi.fn().mockResolvedValue(overview), subscriptionRequests: vi.fn(), review: vi.fn() }
-    const { Organizations } = await import('@/screens/admin/Organizations')
-    renderWithProviders(<Organizations />, { role: 'superadmin' })
-    const card = (await screen.findByText('SALIS Auto Workshop')).closest('[data-org]') as HTMLElement
-    expect(within(card).getByText('Open job cards').nextSibling).toHaveTextContent('5')
-    expect(within(card).getByText('No VAT number')).toBeInTheDocument()
-  })
-
-  it('approves a pending plan request through the review endpoint', async () => {
-    live.platformApi = {
-      organizations: vi.fn().mockResolvedValue(overview),
-      subscriptionRequests: vi.fn().mockResolvedValue({
-        rows: [{ id: 'R1', orgId: 'A', orgName: 'SALIS Auto Workshop', fromPlan: 'starter', toPlan: 'pro', direction: 'upgrade', reason: null, status: 'pending', reviewedAt: null, effectiveAt: null, createdAt: '2026-09-20T10:00:00.000Z' }],
-      }),
-      review: vi.fn().mockResolvedValue({}),
-    }
-    const user = userEvent.setup()
-    const { SuperAdmin } = await import('@/screens/admin/SuperAdmin')
-    renderWithProviders(<SuperAdmin />, { role: 'superadmin' })
-    const request = (await screen.findByText('starter → pro')).closest('[data-request]') as HTMLElement
-    await user.click(within(request).getByRole('button', { name: 'Approve' }))
-    await waitFor(() => expect(live.platformApi!.review).toHaveBeenCalledWith('R1', 'approved', undefined))
   })
 })
 

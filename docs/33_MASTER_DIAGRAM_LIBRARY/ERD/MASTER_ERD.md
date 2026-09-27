@@ -27,6 +27,9 @@ erDiagram
     varchar vat_number
     varchar plan
     varchar status
+    text status_reason
+    timestamptz status_changed_at
+    varchar status_changed_by
   }
   branches {
     varchar id PK

@@ -8,23 +8,24 @@
  *    GET /portal/customer/marketplace    the packages the workshop published
  *
  *  **Whose rows these are is the database's answer.** No query names the
- *  customer: `r_self` on `loyalty_entries`, `customer_messages`, `refunds`,
+ *  customer: `r_self` on `loyalty_entries`, `customer_messages`,
  *  `invoices` and `portal_messages` narrows each to `app_customer()`, and on
  *  `canned_jobs` to packages the workshop marked `customer_visible`
- *  (drizzle/0036). `tests/portal-channels.test.ts` proves a neighbour's rows
+ *  (drizzle/0048). `tests/portal-channels.test.ts` proves a neighbour's rows
  *  never appear.
  *
  *  **Derived, configured, dropped.** The wallet is a derivation, not a stored
  *  balance: points are the sum of the customer's own ledger, their money value
  *  needs the configured point value (D-141) and is null without it, a tier
  *  needs configured tiers (D-142). Invoice totals are sums over the customer's
- *  own invoices, refunds over their own refunds. There is no stored credit or
+ *  own invoices. Refunds are credit notes (drizzle/0032), which the customer
+ *  app does not read yet, so none is claimed here. There is no stored credit or
  *  top-up balance — this system records none — so none is shown.
  */
 import { sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import type { Database } from '../db/client'
-import { cannedJobs, customerMessages, invoices, loyaltyEntries, portalMessages, refunds } from '../db/schema'
+import { cannedJobs, customerMessages, invoices, loyaltyEntries, portalMessages } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { loyaltyConfig, standingOf, tierFor } from '../loyalty'
@@ -56,7 +57,7 @@ export function registerPortalChannelRoutes(app: FastifyInstance, deps: PortalCh
       const customer = await ownCustomer(tx)
       const config = await loyaltyConfig(tx, principal.orgId)
       if (!customer) {
-        return { linked: false, loyalty: null, money: null, entries: [], refunds: [] }
+        return { linked: false, loyalty: null, money: null, entries: [] }
       }
       const standing = await standingOf(tx, customer.id, config.expiryDays)
       const { tier, next } = tierFor(config.tiers, standing.lifetimeEarned)
@@ -80,33 +81,12 @@ export function registerPortalChannelRoutes(app: FastifyInstance, deps: PortalCh
         invoiced: string | number
         paid: string | number
         outstanding: string | number
-        refunded: string | number
-        refunds_pending: string | number
       }>(
         tx,
         sql`select
               (select coalesce(sum(total_halalas), 0)::bigint from ${invoices} where deleted_at is null and status not in ('draft','cancelled')) as invoiced,
               (select coalesce(sum(paid_halalas), 0)::bigint from ${invoices} where deleted_at is null and status not in ('draft','cancelled')) as paid,
-              (select coalesce(sum(total_halalas - paid_halalas), 0)::bigint from ${invoices} where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding,
-              (select coalesce(sum(amount_halalas), 0)::bigint from ${refunds} where deleted_at is null and status = 'paid') as refunded,
-              (select coalesce(sum(amount_halalas), 0)::bigint from ${refunds} where deleted_at is null and status in ('requested','approved')) as refunds_pending`,
-      )
-      const ownRefunds = await rows<{
-        id: string
-        code: string
-        invoice_code: string | null
-        amount_halalas: string | number
-        status: string
-        requested_at: Date | string
-        paid_at: Date | string | null
-      }>(
-        tx,
-        sql`select r.id, r.code, i.code as invoice_code, r.amount_halalas, r.status, r.requested_at, r.paid_at
-              from ${refunds} r
-              left join ${invoices} i on i.id = r.invoice_id
-             where r.deleted_at is null and r.status <> 'rejected'
-             order by r.requested_at desc
-             limit 20`,
+              (select coalesce(sum(total_halalas - paid_halalas), 0)::bigint from ${invoices} where deleted_at is null and status in ('unpaid','partial','overdue')) as outstanding`,
       )
       return {
         linked: true,
@@ -126,8 +106,6 @@ export function registerPortalChannelRoutes(app: FastifyInstance, deps: PortalCh
           invoicedHalalas: num(money?.invoiced),
           paidHalalas: num(money?.paid),
           outstandingHalalas: num(money?.outstanding),
-          refundedHalalas: num(money?.refunded),
-          refundsPendingHalalas: num(money?.refunds_pending),
           /* No stored credit, top-up or prepaid balance exists anywhere in
            * this system, so none is claimed. */
           storedCreditTracked: false,
@@ -140,15 +118,6 @@ export function registerPortalChannelRoutes(app: FastifyInstance, deps: PortalCh
           valueHalalas: e.value_halalas == null ? null : num(e.value_halalas),
           reason: e.reason,
           createdAt: iso(e.created_at),
-        })),
-        refunds: ownRefunds.map((r) => ({
-          id: r.id,
-          code: r.code,
-          invoiceCode: r.invoice_code,
-          amountHalalas: num(r.amount_halalas),
-          status: r.status,
-          requestedAt: iso(r.requested_at),
-          paidAt: iso(r.paid_at),
         })),
       }
     })

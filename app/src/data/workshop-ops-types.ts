@@ -1,6 +1,6 @@
 /** Row and report shapes for the pack AC workshop-operation screens
  *  (BLK-013 wave 2). The rows mirror `server/src/registry.ts`'s presenters for
- *  `serviceBays`, `staffShifts` and `performanceReviews`; the reports mirror
+ *  `serviceBays`; the reports mirror
  *  `server/src/routes/workshop-ops.ts`. The transition tables are the
  *  contract's own (`packages/contract/src/entities/workshop-ops.ts`), restated
  *  here so a screen offers exactly the moves the server's writer accepts. */
@@ -26,51 +26,6 @@ export interface ServiceBayRow extends Meta {
   name: string | null
   status: ServiceBayStatus
   notes: string | null
-}
-
-export type StaffShiftStatus = 'planned' | 'published' | 'cancelled'
-export const STAFF_SHIFT_TRANSITIONS: Readonly<Record<StaffShiftStatus, readonly StaffShiftStatus[]>> = {
-  planned: ['published', 'cancelled'],
-  published: ['cancelled'],
-  cancelled: [],
-}
-export interface StaffShiftRow extends Meta {
-  employeeId: string
-  employeeName: string
-  shiftDate: string
-  startMinute: number
-  endMinute: number
-  assignment: string | null
-  notes: string | null
-  status: StaffShiftStatus
-  publishedAt: string | null
-}
-
-export type PerformanceReviewStatus = 'draft' | 'submitted' | 'acknowledged'
-export const PERFORMANCE_REVIEW_TRANSITIONS: Readonly<
-  Record<PerformanceReviewStatus, readonly PerformanceReviewStatus[]>
-> = {
-  draft: ['submitted'],
-  submitted: ['acknowledged', 'draft'],
-  acknowledged: [],
-}
-export interface PerformanceReviewRow extends Meta {
-  id: string
-  code: string
-  employeeId: string
-  employeeName: string
-  reviewerName: string | null
-  periodStart: string
-  periodEnd: string
-  rating: number | null
-  ratingMax: number | null
-  strengths: string | null
-  improvements: string | null
-  goals: string | null
-  employeeComment: string | null
-  status: PerformanceReviewStatus
-  submittedAt: string | null
-  acknowledgedAt: string | null
 }
 
 /* -------------------------------------------------------------- reports */
@@ -331,18 +286,4 @@ export interface OemSummary {
     subscriptionsWithCost: number
   }
   rows: OemSubscriptionRow[]
-}
-
-export interface ScanMatch {
-  kind: 'part' | 'vehicle' | 'job_card' | 'equipment'
-  id: string
-  code: string
-  label: string
-  detail: string | null
-  onHand?: number
-}
-export interface ScanResolution {
-  code: string
-  searched: { parts: boolean; vehicles: boolean; jobCards: boolean; equipment: boolean }
-  matches: ScanMatch[]
 }

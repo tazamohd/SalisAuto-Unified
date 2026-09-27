@@ -2440,4 +2440,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "By Priority": "حسب الأولوية",
   "Support tickets": "تذاكر الدعم",
   "The backlog and its split by status and priority cover every ticket, so they need a server aggregate this build has no API for:": "قائمة الانتظار وتوزيعها حسب الحالة والأولوية تغطي كل تذكرة، لذا تحتاج إلى تجميع من الخادم لا تتوفر له واجهة برمجية في هذا الإصدار:",
+  "Workshop profile, VAT rate, security preferences and integration status have no collection this API serves. Nothing is shown here rather than invented settings.": "لا توفر هذه الـ API مجموعة بيانات لملف الورشة ونسبة ضريبة القيمة المضافة وتفضيلات الأمان وحالة التكاملات. لا يُعرض هنا شيء بدلًا من إعدادات مختلقة.",
+  "Workshop profile, notification preferences and billing plan have no collection this API serves. Nothing is shown here rather than invented settings.": "ملف الورشة وتفضيلات الإشعارات وخطة الفوترة ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق إعدادات.",
 }
