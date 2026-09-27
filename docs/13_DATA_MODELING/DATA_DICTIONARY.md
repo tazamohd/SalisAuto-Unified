@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-Every column of every table, 1760 in total.
+Every column of every table, 1905 in total.
 
 ## `organizations`
 
@@ -549,7 +549,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `estimate_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `due_date` | date | NOT NULL | — | — | — |
-| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `status` | varchar(20) | NOT NULL | — | 'draft' | — |
 | `subtotal_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
@@ -564,10 +564,22 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `hash_self` | varchar(64) | nullable | — | — | — |
 | `issued_at` | timestamptz | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `hash_scheme` | varchar(8) | nullable | — | — | — |
+| `icv` | bigint | nullable | — | — | — |
+| `zatca_status` | varchar(20) | nullable | — | — | — |
+| `zatca_profile` | varchar(10) | nullable | — | — | — |
+| `zatca_uuid` | varchar(36) | nullable | — | — | — |
+| `signed_xml` | text | nullable | — | — | — |
+| `cleared_xml` | text | nullable | — | — | — |
+| `zatca_messages` | jsonb | nullable | — | — | — |
+| `zatca_settled_at` | timestamptz | nullable | — | — | — |
+| `buyer_address` | jsonb | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `invoices_org_code_idx` | yes | orgId, code |
+| `invoices_org_icv_idx` | yes | orgId, icv |
+| `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices_estimate_idx` | no | orgId, estimateId |
 
@@ -663,9 +675,12 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoices | — | — |
-| `invoice_code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_issued_at` | timestamptz | NOT NULL | — | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | nullable | FK → invoices | — | — |
+| `invoice_code` | varchar(32) | nullable | — | — | — |
+| `invoice_issued_at` | timestamptz | nullable | — | — | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `debit_note_code` | varchar(32) | nullable | — | — | — |
+| `debit_note_issued_at` | timestamptz | nullable | — | — | — |
 | `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `customer_name` | varchar(200) | NOT NULL | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'draft' | — |
@@ -686,11 +701,24 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `hash_prev` | varchar(64) | nullable | — | — | — |
 | `hash_self` | varchar(64) | nullable | — | — | — |
 | `notes` | text | nullable | — | — | — |
+| `qr_code` | text | nullable | — | — | — |
+| `hash_scheme` | varchar(8) | nullable | — | — | — |
+| `icv` | bigint | nullable | — | — | — |
+| `zatca_status` | varchar(20) | nullable | — | — | — |
+| `zatca_profile` | varchar(10) | nullable | — | — | — |
+| `zatca_uuid` | varchar(36) | nullable | — | — | — |
+| `signed_xml` | text | nullable | — | — | — |
+| `cleared_xml` | text | nullable | — | — | — |
+| `zatca_messages` | jsonb | nullable | — | — | — |
+| `zatca_settled_at` | timestamptz | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes_org_icv_idx` | yes | orgId, icv |
+| `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `credit_notes_debit_note_idx` | no | orgId, debitNoteId |
 
 ## `credit_note_lines`
 
@@ -706,7 +734,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
-| `invoice_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoiceLines | — | — |
+| `invoice_line_id` | varchar(ULID_LENGTH) | nullable | FK → invoiceLines | — | — |
+| `debit_note_line_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
@@ -719,6 +748,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
 | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
+| `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
+| `credit_note_lines_debit_line_idx` | no | orgId, debitNoteLineId |
 
 ## `credit_note_refunds`
 
@@ -734,7 +765,8 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 | `paid_on` | date | NOT NULL | — | — | — |
 | `method` | varchar(40) | NOT NULL | — | — | — |
 | `reference` | varchar(64) | nullable | — | — | — |
@@ -744,6 +776,114 @@ Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced.
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `credit_note_refunds_note_idx` | no | orgId, creditNoteId |
+
+## `debit_notes`
+
+A debit note (ZATCA 383): additional charges on an issued invoice, as its own receivable. See `packages/contract/src/entities/debitNote.ts`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoices | — | — |
+| `invoice_code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_issued_at` | timestamptz | NOT NULL | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_name` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `reason_code` | varchar(32) | NOT NULL | — | — | — |
+| `reason` | text | NOT NULL | — | — | — |
+| `subtotal_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credited_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credit_applied_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `seller_vat_number` | varchar(20) | nullable | — | — | — |
+| `buyer_vat_number` | varchar(20) | nullable | — | — | — |
+| `issued_at` | timestamptz | nullable | — | — | — |
+| `issued_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+| `qr_code` | text | nullable | — | — | — |
+| `hash_prev` | varchar(64) | nullable | — | — | — |
+| `hash_self` | varchar(64) | nullable | — | — | — |
+| `hash_scheme` | varchar(8) | nullable | — | — | — |
+| `icv` | bigint | nullable | — | — | — |
+| `zatca_status` | varchar(20) | nullable | — | — | — |
+| `zatca_profile` | varchar(10) | nullable | — | — | — |
+| `zatca_uuid` | varchar(36) | nullable | — | — | — |
+| `signed_xml` | text | nullable | — | — | — |
+| `cleared_xml` | text | nullable | — | — | — |
+| `zatca_messages` | jsonb | nullable | — | — | — |
+| `zatca_settled_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `debit_notes_org_code_idx` | yes | orgId, code |
+| `debit_notes_invoice_idx` | no | orgId, invoiceId |
+| `debit_notes_org_icv_idx` | yes | orgId, icv |
+| `debit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
+| `debit_notes_org_id_id_idx` | yes | orgId, id |
+
+## `debit_note_lines`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → debitNotes | — | — |
+| `description` | varchar(300) | NOT NULL | — | — | — |
+| `description_ar` | varchar(300) | nullable | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `part_sku` | varchar(64) | nullable | — | — | — |
+| `sort` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines_org_id_id_idx` | yes | orgId, id |
+
+## `debit_note_payments`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `debit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → debitNotes | — | — |
+| `paid_on` | date | NOT NULL | — | — | — |
+| `method` | varchar(40) | NOT NULL | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `debit_note_payments_note_idx` | no | orgId, debitNoteId |
 
 ## `parts`
 
@@ -1203,6 +1343,7 @@ Customer feedback (F-027). A rating and optional comment against a job card / cu
 | --- | --- | --- |
 | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries_source_idx` | no | orgId, source, sourceId |
+| `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 
 ## `journal_lines`
 
@@ -2387,6 +2528,76 @@ Per-organization document numbering and the invoice hash-chain head (`drizzle/00
 | `last_value` | bigint | NOT NULL | — | — | — |
 | `chain_hash` | varchar(64) | nullable | — | — | — |
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+## `zatca_egs_units`
+
+An EGS unit — the solution instance ZATCA issued a CSID to. One live unit per org. The private key and the CSID secrets are stored only as sealed ciphertext (`src/zatca/keys.ts`); never select them into a response.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `status` | varchar(20) | NOT NULL | — | — | — |
+| `environment` | varchar(12) | NOT NULL | — | — | — |
+| `common_name` | varchar(200) | NOT NULL | — | — | — |
+| `egs_serial` | varchar(200) | NOT NULL | — | — | — |
+| `invoice_type` | varchar(4) | NOT NULL | — | — | — |
+| `seller_name` | varchar(200) | NOT NULL | — | — | — |
+| `vat_number` | varchar(15) | NOT NULL | — | — | — |
+| `cr_number` | varchar(20) | NOT NULL | — | — | — |
+| `street` | varchar(200) | NOT NULL | — | — | — |
+| `building_number` | varchar(4) | NOT NULL | — | — | — |
+| `district` | varchar(120) | NOT NULL | — | — | — |
+| `city` | varchar(120) | NOT NULL | — | — | — |
+| `postal_code` | varchar(5) | NOT NULL | — | — | — |
+| `additional_number` | varchar(4) | nullable | — | — | — |
+| `private_key_sealed` | text | NOT NULL | — | — | — |
+| `csr` | text | NOT NULL | — | — | — |
+| `compliance_request_id` | varchar(64) | nullable | ref (no constraint) | — | — |
+| `compliance_token` | text | nullable | — | — | — |
+| `compliance_secret_sealed` | text | nullable | — | — | — |
+| `compliance_checks` | jsonb | nullable | — | — | — |
+| `production_token` | text | nullable | — | — | — |
+| `production_secret_sealed` | text | nullable | — | — | — |
+| `certificate` | text | nullable | — | — | — |
+| `certificate_expires_at` | timestamptz | nullable | — | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `zatca_egs_units_one_live_idx` | yes | orgId |
+
+## `zatca_submissions`
+
+The durable clearance/reporting queue: one row per signed document.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `document_type` | varchar(12) | NOT NULL | — | — | — |
+| `document_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `egs_unit_id` | varchar(ULID_LENGTH) | NOT NULL | FK → zatcaEgsUnits | — | — |
+| `mode` | varchar(10) | NOT NULL | — | — | — |
+| `status` | varchar(10) | NOT NULL | — | 'pending' | — |
+| `attempts` | integer | NOT NULL | — | 0 | — |
+| `next_attempt_at` | timestamptz | NOT NULL | — | now() | — |
+| `deadline_at` | timestamptz | NOT NULL | — | — | — |
+| `last_http_status` | integer | nullable | — | — | — |
+| `last_error` | text | nullable | — | — | — |
+| `response` | jsonb | nullable | — | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |
+| `zatca_submissions_due_idx` | no | orgId, nextAttemptAt |
+| `zatca_submissions_recent_idx` | no | orgId, createdAt |
 
 ## `org_settings`
 

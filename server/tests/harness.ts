@@ -11,7 +11,7 @@ import { SignJWT } from 'jose'
 import postgres from 'postgres'
 import type { FastifyInstance } from 'fastify'
 import { ROLE_META, type RoleId } from '@salis/contract'
-import { buildApp } from '../src/app'
+import { buildApp, type AppDeps } from '../src/app'
 import { createDb, type DbHandle } from '../src/db/client'
 import { loadEnv, loadDotEnvFile, type Env } from '../src/env'
 import { runMigrations } from '../scripts/migrate'
@@ -131,10 +131,12 @@ export async function resetDatabase(): Promise<Env> {
   return env
 }
 
-export async function startHarness(): Promise<Harness> {
+/** `overrides` lets a suite swap an integration for its mock (the ZATCA
+ *  suites pass the Fatoora mock's config); every other suite passes nothing. */
+export async function startHarness(overrides: Partial<Omit<AppDeps, 'db' | 'env'>> = {}): Promise<Harness> {
   const env = await resetDatabase()
   const handle = createDb(env.DATABASE_URL, 5)
-  const app = await buildApp({ db: handle.db, env })
+  const app = await buildApp({ db: handle.db, env, ...overrides })
   await app.ready()
 
   const secret = new TextEncoder().encode(env.JWT_SECRET as string)

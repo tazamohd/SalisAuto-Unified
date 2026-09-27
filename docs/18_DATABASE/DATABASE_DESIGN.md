@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 100 tables, 1760 columns, 41 migrations.
+PostgreSQL, accessed through Drizzle ORM. 105 tables, 1905 columns, 46 migrations.
 
 ## Migrations
 
@@ -57,24 +57,29 @@ PostgreSQL, accessed through Drizzle ORM. 100 tables, 1760 columns, 41 migration
 | `server/drizzle/0038_supplier_bills.sql` | — |
 | `server/drizzle/0039_time_clock.sql` | — |
 | `server/drizzle/0040_staff_scheduling_reviews.sql` | — |
+| `server/drizzle/0041_zatca_phase2.sql` | — |
+| `server/drizzle/0042_debit_notes.sql` | — |
+| `server/drizzle/0043_credit_note_clearance.sql` | — |
+| `server/drizzle/0044_debit_note_reversal.sql` | — |
+| `server/drizzle/0048_journal_source_unique.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 96 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 96 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 101 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 101 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 96 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 101 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 91 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 41 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 94 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 44 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **100 of 262** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 162 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **109 of 278** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 169 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -112,17 +117,32 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `canned_jobs` | `canned_jobs_org_idx` | no | orgId, branchId, active |
 | `canned_job_lines` | `canned_job_lines_job_idx` | no | orgId, cannedJobId |
 | `invoices` | `invoices_org_code_idx` | yes | orgId, code |
+| `invoices` | `invoices_org_icv_idx` | yes | orgId, icv |
+| `invoices` | `invoices_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `invoices` | `invoices_org_idx` | no | orgId, branchId, status |
 | `invoices` | `invoices_estimate_idx` | no | orgId, estimateId |
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
 | `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes` | `credit_notes_org_icv_idx` | yes | orgId, icv |
+| `credit_notes` | `credit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
 | `credit_notes` | `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `credit_notes` | `credit_notes_debit_note_idx` | no | orgId, debitNoteId |
 | `credit_note_lines` | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
 | `credit_note_lines` | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
 | `credit_note_lines` | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
+| `credit_note_lines` | `credit_note_lines_once_per_debit_line_idx` | yes | creditNoteId, debitNoteLineId |
+| `credit_note_lines` | `credit_note_lines_debit_line_idx` | no | orgId, debitNoteLineId |
 | `credit_note_refunds` | `credit_note_refunds_note_idx` | no | orgId, creditNoteId |
+| `debit_notes` | `debit_notes_org_code_idx` | yes | orgId, code |
+| `debit_notes` | `debit_notes_invoice_idx` | no | orgId, invoiceId |
+| `debit_notes` | `debit_notes_org_icv_idx` | yes | orgId, icv |
+| `debit_notes` | `debit_notes_org_zatca_uuid_idx` | yes | orgId, zatcaUuid |
+| `debit_notes` | `debit_notes_org_id_id_idx` | yes | orgId, id |
+| `debit_note_lines` | `debit_note_lines_note_idx` | no | orgId, debitNoteId |
+| `debit_note_lines` | `debit_note_lines_org_id_id_idx` | yes | orgId, id |
+| `debit_note_payments` | `debit_note_payments_note_idx` | no | orgId, debitNoteId |
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
@@ -142,6 +162,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `chart_of_accounts` | `coa_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_org_code_idx` | yes | orgId, code |
 | `journal_entries` | `journal_entries_source_idx` | no | orgId, source, sourceId |
+| `journal_entries` | `journal_entries_source_uniq` | yes | orgId, source, sourceId |
 | `journal_lines` | `journal_lines_entry_idx` | no | orgId, journalEntryId |
 | `journal_lines` | `journal_lines_account_idx` | no | orgId, accountId |
 | `expenses` | `expenses_org_code_idx` | yes | orgId, code |
@@ -190,6 +211,10 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+| `zatca_egs_units` | `zatca_egs_units_one_live_idx` | yes | orgId |
+| `zatca_submissions` | `zatca_submissions_document_idx` | yes | orgId, documentType, documentId |
+| `zatca_submissions` | `zatca_submissions_due_idx` | no | orgId, nextAttemptAt |
+| `zatca_submissions` | `zatca_submissions_recent_idx` | no | orgId, createdAt |
 | `call_logs` | `call_logs_org_code_idx` | yes | orgId, code |
 | `call_logs` | `call_logs_org_idx` | no | orgId, branchId, status |
 | `call_logs` | `call_logs_follow_up_idx` | no | orgId, status, followUpDue |

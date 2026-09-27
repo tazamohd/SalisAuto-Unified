@@ -20,12 +20,12 @@
 | Reference-only | 28 | 435 |
 | Rendered | 435 | 435 |
 | Placeholder | 0 | 435 |
-| Data-backed (live API) | 209 | 435 |
-| Mock-only (design fixtures) | 0 | 435 |
+| Data-backed (live API) | 205 | 435 |
+| Mock-only (design fixtures) | 4 | 435 |
 | No backend collection yet | 100 | 435 |
 | End-to-end covered | 435 | 435 |
 | Content-asserted (not just routed) | 435 | 435 |
-| Has a loading state | 242 | 435 |
+| Has a loading state | 241 | 435 |
 | Has an error state | 214 | 435 |
 | Has an empty state | 302 | 435 |
 | Arabic verified | 407 | 435 |
@@ -35,14 +35,14 @@
 
 ## The gap this table is really showing
 
-Every screen renders and every screen has an end-to-end assertion on its content. But **100 of 435 product screens are not yet connected to the API** (100 with no backend collection, 0 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
+Every screen renders and every screen has an end-to-end assertion on its content. But **104 of 435 product screens are not yet connected to the API** (100 with no backend collection, 4 on design fixtures), and only 435 are tablet-verified. "Rendered and asserted" is a real achievement and it is not the same as "wired to production data" — conflating the two is how a project reports itself ready and then discovers the last third of the work.
 
 ## By surface
 
 | Surface | Screens | Data-backed | In navigation |
 | --- | --- | --- | --- |
 | auth | 29 | 1 | 0 |
-| app | 315 | 191 | 88 |
+| app | 315 | 187 | 88 |
 | call-center | 2 | 2 | 2 |
 | customer-app | 11 | 6 | 0 |
 | portal | 8 | 8 | 4 |
@@ -55,14 +55,14 @@ Every screen renders and every screen has an end-to-end assertion on its content
 
 | Capability | Screens | Data-backed | Loading | Error | Empty | Arabic verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | 25 | 25 | 25 | 25 | 25 | 25 |
+| CAP-WORKSHOP | 25 | 24 | 25 | 25 | 25 | 25 |
 | CAP-CUSTOMERS | 4 | 4 | 4 | 4 | 4 | 4 |
-| CAP-VEHICLES | 5 | 5 | 5 | 5 | 5 | 5 |
+| CAP-VEHICLES | 5 | 4 | 5 | 5 | 5 | 5 |
 | CAP-INVENTORY | 9 | 9 | 9 | 9 | 9 | 9 |
 | CAP-PROCUREMENT | 3 | 3 | 3 | 3 | 3 | 3 |
-| CAP-BILLING | 7 | 7 | 7 | 7 | 7 | 7 |
+| CAP-BILLING | 7 | 6 | 6 | 7 | 7 | 7 |
 | CAP-ACCOUNTING | 13 | 13 | 13 | 13 | 11 | 13 |
-| CAP-HR | 18 | 18 | 18 | 18 | 16 | 18 |
+| CAP-HR | 18 | 17 | 18 | 18 | 16 | 18 |
 | CAP-CRM | 15 | 15 | 15 | 15 | 15 | 15 |
 | CAP-REPORTING | 11 | 11 | 11 | 11 | 11 | 11 |
 | CAP-GOVERNANCE | 2 | 2 | 2 | 2 | 2 | 2 |
