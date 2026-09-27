@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**96 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 94 tenant-scoped tables, **0 lack a policy**.
+**101 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 99 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -188,6 +188,19 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 | `r_subject_draft` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user()` |
+| `p_tenant` | `zatca_egs_units` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `zatca_egs_units` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `zatca_submissions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `zatca_submissions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `debit_notes` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `debit_notes` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `debit_notes` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `debit_note_lines` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `debit_note_lines` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `debit_note_lines` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `debit_note_payments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `debit_note_payments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `debit_note_payments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -253,6 +266,19 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `performance_reviews_bump_version` | `performance_reviews` | `bump_version` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
 | `employees_user_link_to_reviews` | `employees` | `performance_reviews_follow_employee_link` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
 | `employees_no_self_link` | `employees` | `employees_no_self_link` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
+| `invoices_zatca_immutable` | `invoices` | `zatca_chained_document_immutable` | `server/drizzle/0041_zatca_phase2.sql` |
+| `credit_notes_zatca_immutable` | `credit_notes` | `zatca_chained_document_immutable` | `server/drizzle/0041_zatca_phase2.sql` |
+| `zatca_egs_units_key_immutable` | `zatca_egs_units` | `zatca_egs_units_key_immutable` | `server/drizzle/0041_zatca_phase2.sql` |
+| `zatca_egs_units_no_delete` | `zatca_egs_units` | `zatca_egs_units_no_delete` | `server/drizzle/0041_zatca_phase2.sql` |
+| `zatca_submissions_guard_update` | `zatca_submissions` | `zatca_submissions_guard` | `server/drizzle/0041_zatca_phase2.sql` |
+| `zatca_submissions_guard_delete` | `zatca_submissions` | `zatca_submissions_guard` | `server/drizzle/0041_zatca_phase2.sql` |
+| `debit_notes_bump_version` | `debit_notes` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
+| `debit_note_lines_bump_version` | `debit_note_lines` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
+| `debit_note_payments_bump_version` | `debit_note_payments` | `bump_version` | `server/drizzle/0042_debit_notes.sql` |
+| `debit_notes_zatca_immutable` | `debit_notes` | `zatca_chained_document_immutable` | `server/drizzle/0042_debit_notes.sql` |
+| `credit_notes_reference_immutable` | `credit_notes` | `credit_note_reference_immutable` | `server/drizzle/0044_debit_note_reversal.sql` |
+| `credit_note_lines_source_consistent` | `credit_note_lines` | `credit_note_source_consistent` | `server/drizzle/0044_debit_note_reversal.sql` |
+| `credit_note_refunds_source_consistent` | `credit_note_refunds` | `credit_note_source_consistent` | `server/drizzle/0044_debit_note_reversal.sql` |
 
 ## Sequence: a request that reads tenant data
 

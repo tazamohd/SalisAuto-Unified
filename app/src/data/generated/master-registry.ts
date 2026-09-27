@@ -1152,8 +1152,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
     "inNav": true,
     "designSource": "project/Estimates.dc.html",
     "designMobileSource": "project/Estimates.Mobile.dc.html",
@@ -1266,8 +1268,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "crm",
     "owner": "09",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
     "inNav": true,
     "designSource": "project/FleetManagement.dc.html",
     "designMobileSource": "project/FleetManagement.Mobile.dc.html",
@@ -1483,8 +1487,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "accounting",
     "owner": "12",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
     "inNav": false,
     "designSource": "project/InvoiceCreate.dc.html",
     "designMobileSource": "project/InvoiceCreate.Mobile.dc.html",
@@ -3755,8 +3761,10 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "workshop",
     "owner": "08",
     "mobileType": "A-designed",
-    "status": "DATA_BACKED",
-    "flags": [],
+    "status": "IMPLEMENTED",
+    "flags": [
+      "MOCK_ONLY"
+    ],
     "inNav": true,
     "designSource": "project/Technicians.dc.html",
     "designMobileSource": "project/Technicians.Mobile.dc.html",

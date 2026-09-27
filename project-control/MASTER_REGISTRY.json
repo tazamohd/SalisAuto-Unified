@@ -11,13 +11,13 @@
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 0,
+    "mockOnly": 4,
     "noBackend": 100,
-    "dataBacked": 209,
+    "dataBacked": 205,
     "e2eCovered": 435,
     "contentAsserted": 435,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 242,
+    "hasLoadingState": 241,
     "hasErrorState": 214,
     "hasEmptyState": 302,
     "tabletVerified": 435,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 43,
-    "crudRead": 183,
+    "crudRead": 177,
     "crudUpdate": 43,
     "crudDelete": 33,
     "unregisteredDesigns": 0,
@@ -3451,7 +3451,7 @@
       ],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },
@@ -4122,13 +4122,11 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "estimates"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -4149,11 +4147,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOCK_ONLY"
+      ]
     },
     {
       "screenId": "D-ExecutiveReports",
@@ -4560,13 +4560,11 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "fleets"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },
@@ -4587,11 +4585,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOCK_ONLY"
+      ]
     },
     {
       "screenId": "D-FlowSpec",
@@ -5327,18 +5327,16 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "DONE",
+      "loadingState": "MISSING",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "DONE",
-      "dataBacked": true,
-      "dataSource": [
-        "customers"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": false,
-        "read": true,
+        "read": false,
         "update": false,
         "delete": false
       },
@@ -5359,11 +5357,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOCK_ONLY"
+      ]
     },
     {
       "screenId": "D-InvoiceDetail",
@@ -12939,13 +12939,11 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": true,
-      "dataSource": [
-        "technicians"
-      ],
+      "dataBacked": false,
+      "dataSource": [],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },
@@ -12966,11 +12964,13 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": true,
-      "status": "DATA_BACKED",
+      "status": "IMPLEMENTED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": []
+      "flags": [
+        "MOCK_ONLY"
+      ]
     },
     {
       "screenId": "D-TechnicianSchedule",
@@ -15102,7 +15102,7 @@
       ],
       "crud": {
         "create": true,
-        "read": true,
+        "read": false,
         "update": true,
         "delete": true
       },

@@ -28,6 +28,9 @@
       "customer_feedback",
       "customers",
       "dashboard_widget_prefs",
+      "debit_note_lines",
+      "debit_note_payments",
+      "debit_notes",
       "declined_jobs",
       "delivery_signoffs",
       "departments",
@@ -104,7 +107,9 @@
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "zatca_egs_units",
+      "zatca_submissions"
     ],
     "forcedTables": [
       "ai_agents",
@@ -126,6 +131,9 @@
       "customer_feedback",
       "customers",
       "dashboard_widget_prefs",
+      "debit_note_lines",
+      "debit_note_payments",
+      "debit_notes",
       "declined_jobs",
       "delivery_signoffs",
       "departments",
@@ -202,7 +210,9 @@
       "user_sessions",
       "users",
       "vehicles",
-      "warehouse_zones"
+      "warehouse_zones",
+      "zatca_egs_units",
+      "zatca_submissions"
     ],
     "policies": [
       {
@@ -1581,6 +1591,123 @@
         "predicate": "app_scope() = 'platform' OR status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user()",
         "purpose": null,
         "file": "server/drizzle/0040_staff_scheduling_reviews.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "zatca_egs_units",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "zatca_egs_units",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "zatca_submissions",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "zatca_submissions",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "debit_notes",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "debit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "debit_notes",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "debit_note_lines",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "debit_note_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "debit_note_lines",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "debit_note_payments",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "debit_note_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "debit_note_payments",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self'",
+        "purpose": null,
+        "file": "server/drizzle/0042_debit_notes.sql"
       }
     ],
     "triggers": [
@@ -1944,6 +2071,84 @@
         "table": "employees",
         "function": "employees_no_self_link",
         "file": "server/drizzle/0040_staff_scheduling_reviews.sql"
+      },
+      {
+        "name": "invoices_zatca_immutable",
+        "table": "invoices",
+        "function": "zatca_chained_document_immutable",
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "credit_notes_zatca_immutable",
+        "table": "credit_notes",
+        "function": "zatca_chained_document_immutable",
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_egs_units_key_immutable",
+        "table": "zatca_egs_units",
+        "function": "zatca_egs_units_key_immutable",
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_egs_units_no_delete",
+        "table": "zatca_egs_units",
+        "function": "zatca_egs_units_no_delete",
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_submissions_guard_update",
+        "table": "zatca_submissions",
+        "function": "zatca_submissions_guard",
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "zatca_submissions_guard_delete",
+        "table": "zatca_submissions",
+        "function": "zatca_submissions_guard",
+        "file": "server/drizzle/0041_zatca_phase2.sql"
+      },
+      {
+        "name": "debit_notes_bump_version",
+        "table": "debit_notes",
+        "function": "bump_version",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "debit_note_lines_bump_version",
+        "table": "debit_note_lines",
+        "function": "bump_version",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "debit_note_payments_bump_version",
+        "table": "debit_note_payments",
+        "function": "bump_version",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "debit_notes_zatca_immutable",
+        "table": "debit_notes",
+        "function": "zatca_chained_document_immutable",
+        "file": "server/drizzle/0042_debit_notes.sql"
+      },
+      {
+        "name": "credit_notes_reference_immutable",
+        "table": "credit_notes",
+        "function": "credit_note_reference_immutable",
+        "file": "server/drizzle/0044_debit_note_reversal.sql"
+      },
+      {
+        "name": "credit_note_lines_source_consistent",
+        "table": "credit_note_lines",
+        "function": "credit_note_source_consistent",
+        "file": "server/drizzle/0044_debit_note_reversal.sql"
+      },
+      {
+        "name": "credit_note_refunds_source_consistent",
+        "table": "credit_note_refunds",
+        "function": "credit_note_source_consistent",
+        "file": "server/drizzle/0044_debit_note_reversal.sql"
       }
     ],
     "contextFunctions": [
@@ -1953,9 +2158,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 94,
-      "rlsEnabled": 96,
-      "forced": 96,
+      "tenantScopedTables": 99,
+      "rlsEnabled": 101,
+      "forced": 101,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -2000,7 +2205,12 @@
       "server/drizzle/0037_call_logs.sql",
       "server/drizzle/0038_supplier_bills.sql",
       "server/drizzle/0039_time_clock.sql",
-      "server/drizzle/0040_staff_scheduling_reviews.sql"
+      "server/drizzle/0040_staff_scheduling_reviews.sql",
+      "server/drizzle/0041_zatca_phase2.sql",
+      "server/drizzle/0042_debit_notes.sql",
+      "server/drizzle/0043_credit_note_clearance.sql",
+      "server/drizzle/0044_debit_note_reversal.sql",
+      "server/drizzle/0048_journal_source_unique.sql"
     ]
   },
   "authenticationSurface": [
