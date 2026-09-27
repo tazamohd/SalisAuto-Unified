@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 308 relationships in the model, **115 are backed by a database foreign key** and **193 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 410 relationships in the model, **151 are backed by a database foreign key** and **259 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -294,6 +294,108 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-AUDIT-LOG-BRANCH-ID | `audit_log` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-IDEMPOTENCY-KEYS-ORG-ID | `idempotency_keys` | `org_id` | `organizations` | many-to-one | mandatory | **INFERRED** | yes |
 | REL-DOCUMENT-SEQUENCES-ORG-ID | `document_sequences` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
+| REL-PAYMENT-TOKENS-ORG-ID | `payment_tokens` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-PAYMENT-TOKENS-BRANCH-ID | `payment_tokens` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-PAYMENT-TOKENS-CUSTOMER-ID | `payment_tokens` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-CUSTOMER-NOTIFICATIONS-ORG-ID | `customer_notifications` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CUSTOMER-NOTIFICATIONS-BRANCH-ID | `customer_notifications` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CUSTOMER-NOTIFICATIONS-CUSTOMER-ID | `customer_notifications` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-BACKUP-DRILL-RESULTS-ORG-ID | `backup_drill_results` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-BACKUP-DRILL-RESULTS-BRANCH-ID | `backup_drill_results` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-LOYALTY-SETTINGS-ORG-ID | `loyalty_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-LOYALTY-SETTINGS-BRANCH-ID | `loyalty_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-LOYALTY-TIERS-ORG-ID | `loyalty_tiers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-LOYALTY-TIERS-BRANCH-ID | `loyalty_tiers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-LOYALTY-ENTRIES-ORG-ID | `loyalty_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-LOYALTY-ENTRIES-BRANCH-ID | `loyalty_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-LOYALTY-ENTRIES-CUSTOMER-ID | `loyalty_entries` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-LOYALTY-ENTRIES-INVOICE-ID | `loyalty_entries` | `invoice_id` | `invoices` | many-to-one | optional | **INFERRED** | no |
+| REL-REFERRAL-CODES-ORG-ID | `referral_codes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REFERRAL-CODES-BRANCH-ID | `referral_codes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-REFERRAL-CODES-CUSTOMER-ID | `referral_codes` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | no |
+| REL-REFERRALS-ORG-ID | `referrals` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-REFERRALS-BRANCH-ID | `referrals` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-REFERRALS-REFERRAL-CODE-ID | `referrals` | `referral_code_id` | `referral_codes` | many-to-one | mandatory | **INFERRED** | no |
+| REL-MARKETING-AUTOMATION-RULES-ORG-ID | `marketing_automation_rules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-MARKETING-AUTOMATION-RULES-BRANCH-ID | `marketing_automation_rules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-MARKETING-AUTOMATION-RUNS-ORG-ID | `marketing_automation_runs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-MARKETING-AUTOMATION-RUNS-BRANCH-ID | `marketing_automation_runs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-APPOINTMENT-REMINDERS-ORG-ID | `appointment_reminders` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-APPOINTMENT-REMINDERS-BRANCH-ID | `appointment_reminders` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-APPOINTMENT-REMINDERS-APPOINTMENT-ID | `appointment_reminders` | `appointment_id` | `appointments` | many-to-one | mandatory | **INFERRED** | no |
+| REL-APPOINTMENT-REMINDERS-CUSTOMER-ID | `appointment_reminders` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | no |
+| REL-CHAT-THREADS-ORG-ID | `chat_threads` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CHAT-THREADS-BRANCH-ID | `chat_threads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-CHAT-THREADS-CUSTOMER-ID | `chat_threads` | `customer_id` | `customers` | many-to-one | mandatory | **INFERRED** | no |
+| REL-CHAT-MESSAGES-ORG-ID | `chat_messages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CHAT-MESSAGES-BRANCH-ID | `chat_messages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-VIN-DECODES-ORG-ID | `vin_decodes` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-VIN-DECODES-BRANCH-ID | `vin_decodes` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-VIN-DECODES-VEHICLE-ID | `vin_decodes` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-TOW-PROVIDERS-ORG-ID | `tow_providers` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TOW-PROVIDERS-BRANCH-ID | `tow_providers` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-TOW-TRUCKS-ORG-ID | `tow_trucks` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TOW-TRUCKS-BRANCH-ID | `tow_trucks` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-TOW-REQUESTS-ORG-ID | `tow_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TOW-REQUESTS-BRANCH-ID | `tow_requests` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-TOW-REQUESTS-CUSTOMER-ID | `tow_requests` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-TOW-REQUESTS-VEHICLE-ID | `tow_requests` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-ESTIMATE-VIDEOS-ORG-ID | `estimate_videos` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-ESTIMATE-VIDEOS-BRANCH-ID | `estimate_videos` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-ESTIMATE-VIDEOS-ESTIMATE-ID | `estimate_videos` | `estimate_id` | `estimates` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-DOCUMENT-TEMPLATES-ORG-ID | `document_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DOCUMENT-TEMPLATES-BRANCH-ID | `document_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DOCUMENTS-ORG-ID | `documents` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DOCUMENTS-BRANCH-ID | `documents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-FRANCHISE-UNITS-ORG-ID | `franchise_units` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-FRANCHISE-UNITS-BRANCH-ID | `franchise_units` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-WORKSHOP-TOOLS-ORG-ID | `workshop_tools` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WORKSHOP-TOOLS-BRANCH-ID | `workshop_tools` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-WORKSHOP-TOOL-CHECKOUTS-ORG-ID | `workshop_tool_checkouts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WORKSHOP-TOOL-CHECKOUTS-BRANCH-ID | `workshop_tool_checkouts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-WORKSHOP-TOOL-CHECKOUTS-TECHNICIAN-ID | `workshop_tool_checkouts` | `technician_id` | `technicians` | many-to-one | optional | **INFERRED** | no |
+| REL-SALES-PLAYBOOK-ENTRIES-ORG-ID | `sales_playbook_entries` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SALES-PLAYBOOK-ENTRIES-BRANCH-ID | `sales_playbook_entries` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-SERVICE-BAYS-ORG-ID | `service_bays` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-SERVICE-BAYS-BRANCH-ID | `service_bays` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-WORKSHOP-PHOTOS-ORG-ID | `workshop_photos` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-WORKSHOP-PHOTOS-BRANCH-ID | `workshop_photos` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-WORKSHOP-PHOTOS-JOB-CARD-ID | `workshop_photos` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
+| REL-CHECKLIST-TEMPLATES-ORG-ID | `checklist_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-CHECKLIST-TEMPLATES-BRANCH-ID | `checklist_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-VEHICLE-CHECKLISTS-ORG-ID | `vehicle_checklists` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-VEHICLE-CHECKLISTS-BRANCH-ID | `vehicle_checklists` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-VEHICLE-CHECKLISTS-JOB-CARD-ID | `vehicle_checklists` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
+| REL-VEHICLE-CHECKLISTS-VEHICLE-ID | `vehicle_checklists` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-VEHICLE-WALKAROUNDS-ORG-ID | `vehicle_walkarounds` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-VEHICLE-WALKAROUNDS-BRANCH-ID | `vehicle_walkarounds` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-VEHICLE-WALKAROUNDS-JOB-CARD-ID | `vehicle_walkarounds` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
+| REL-VEHICLE-WALKAROUNDS-VEHICLE-ID | `vehicle_walkarounds` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-TYRE-SETS-ORG-ID | `tyre_sets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TYRE-SETS-BRANCH-ID | `tyre_sets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-TYRE-SETS-VEHICLE-ID | `tyre_sets` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-TYRES-ORG-ID | `tyres` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TYRES-BRANCH-ID | `tyres` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-TYRES-TYRE-SET-ID | `tyres` | `tyre_set_id` | `tyre_sets` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-TYRES-VEHICLE-ID | `tyres` | `vehicle_id` | `vehicles` | many-to-one | mandatory | **INFERRED** | no |
+| REL-TYRE-MEASUREMENTS-ORG-ID | `tyre_measurements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-TYRE-MEASUREMENTS-BRANCH-ID | `tyre_measurements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-TYRE-MEASUREMENTS-TYRE-ID | `tyre_measurements` | `tyre_id` | `tyres` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-TYRE-MEASUREMENTS-TYRE-SET-ID | `tyre_measurements` | `tyre_set_id` | `tyre_sets` | many-to-one | mandatory | **INFERRED** | no |
+| REL-TYRE-MEASUREMENTS-JOB-CARD-ID | `tyre_measurements` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
+| REL-STORAGE-SLOTS-ORG-ID | `storage_slots` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-STORAGE-SLOTS-BRANCH-ID | `storage_slots` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | yes |
+| REL-STORED-ITEMS-ORG-ID | `stored_items` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-STORED-ITEMS-BRANCH-ID | `stored_items` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-STORED-ITEMS-VEHICLE-ID | `stored_items` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
+| REL-STORED-ITEMS-TYRE-SET-ID | `stored_items` | `tyre_set_id` | `tyre_sets` | many-to-one | optional | **INFERRED** | no |
+| REL-STORED-ITEMS-CUSTOMER-ID | `stored_items` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-LOANER-VEHICLES-ORG-ID | `loaner_vehicles` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-LOANER-VEHICLES-BRANCH-ID | `loaner_vehicles` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-LOANER-AGREEMENTS-ORG-ID | `loaner_agreements` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-LOANER-AGREEMENTS-BRANCH-ID | `loaner_agreements` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-LOANER-AGREEMENTS-CUSTOMER-ID | `loaner_agreements` | `customer_id` | `customers` | many-to-one | optional | **INFERRED** | no |
+| REL-LOANER-AGREEMENTS-JOB-CARD-ID | `loaner_agreements` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | no |
 | REL-ORG-SETTINGS-ORG-ID | `org_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-ORG-SETTINGS-BRANCH-ID | `org_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CALL-LOGS-ORG-ID | `call_logs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
@@ -336,6 +438,7 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | Table | Column |
 | --- | --- |
 | `user_sessions` | `family_id` |
+| `job_cards` | `bay_id` |
 | `estimates` | `customer_signature_challenge_id` |
 | `declined_jobs` | `advisor_id` |
 | `inspection_media` | `finding_id` |
@@ -366,5 +469,24 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `audit_log` | `actor_id` |
 | `audit_log` | `entity_id` |
 | `audit_log` | `request_id` |
+| `loyalty_entries` | `reverses_entry_id` |
+| `referrals` | `referrer_customer_id` |
+| `referrals` | `referred_customer_id` |
+| `referrals` | `reward_entry_id` |
+| `marketing_automation_runs` | `rule_id` |
+| `chat_messages` | `thread_id` |
+| `chat_messages` | `author_user_id` |
+| `tow_trucks` | `provider_id` |
+| `tow_requests` | `provider_id` |
+| `tow_requests` | `truck_id` |
+| `documents` | `entity_id` |
+| `workshop_tools` | `assigned_technician_id` |
+| `workshop_tools` | `warranty_id` |
+| `workshop_tools` | `holder_technician_id` |
+| `workshop_tool_checkouts` | `tool_id` |
+| `workshop_photos` | `walkaround_id` |
+| `vehicle_checklists` | `template_id` |
+| `stored_items` | `slot_id` |
+| `loaner_agreements` | `loaner_id` |
 | `performance_reviews` | `employee_user_id` |
 | `performance_reviews` | `reviewer_id` |

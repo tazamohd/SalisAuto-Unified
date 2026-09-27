@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-37 lifecycles exist in the contract. **36 declares a machine-readable transition table**; the other 1 declare a set of states with no table of legal moves.
+58 lifecycles exist in the contract. **37 declares a machine-readable transition table**; the other 21 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -898,6 +898,43 @@ stateDiagram-v2
 
 Terminal states: `voided`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## towing — `TOW_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/towing.ts` · 7 states, 11 legal transitions
+
+Which moves are allowed from each status. Forward only, one step or to `cancelled`; a terminal status allows nothing.
+
+```mermaid
+stateDiagram-v2
+  requested --> dispatched
+  requested --> cancelled
+  dispatched --> en_route
+  dispatched --> cancelled
+  en_route --> arrived
+  en_route --> cancelled
+  arrived --> towing
+  arrived --> cancelled
+  towing --> delivered
+  cancelled --> [*]
+  delivered --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `requested` | `dispatched` |
+| `requested` | `cancelled` |
+| `dispatched` | `en_route` |
+| `dispatched` | `cancelled` |
+| `en_route` | `arrived` |
+| `en_route` | `cancelled` |
+| `arrived` | `towing` |
+| `arrived` | `cancelled` |
+| `towing` | `delivered` |
+| `delivered` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `delivered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## training — `TRAINING_COURSE_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/training.ts` · 3 states, 5 legal transitions
@@ -1038,3 +1075,163 @@ Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransitio
 States: `pending` · `confirmed` · `rejected` · `failed`
 
 Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
+
+### crm-loyalty — `referralStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `pending` · `rewarded` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### crm-loyalty — `automationRunStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `sent_mock` · `accepted` · `refused_unconfigured` · `failed` · `no_audience` · `unsupported_trigger`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### crm-loyalty — `reminderStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `queued` · `sent_mock` · `accepted` · `refused_unconfigured` · `failed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### crm-loyalty — `chatThreadStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `open` · `closed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### document-template — `templateStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/document-template.ts`
+
+States: `draft` · `active` · `archived`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### franchise — `franchiseStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/franchise.ts`
+
+States: `prospect` · `active` · `suspended` · `terminated`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### oem-subscription — `oemSubscriptionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/oem-subscription.ts`
+
+States: `active` · `trial` · `expired` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### payment-token — `paymentTokenStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/payment-token.ts`
+
+States: `active` · `removed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### towing — `towProviderStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/towing.ts`
+
+States: `active` · `inactive`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### towing — `towTruckStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/towing.ts`
+
+States: `available` · `busy` · `out_of_service`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### vin — `vinCheckDigitStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/vin.ts`
+
+States: `valid` · `invalid` · `not_applicable`
+
+Guarded by: `checkReceipt` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts).
+
+### workshop-ops — `serviceBayStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `active` · `blocked`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `vehicleChecklistStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `in_progress` · `completed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `tyreSetStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `fitted` · `stored` · `disposed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `storageSlotStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `active` · `closed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `storedItemStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `stored` · `released`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `loanerStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `available` · `maintenance` · `retired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `loanerAgreementStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `out` · `returned` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-tool — `toolStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
+
+States: `available` · `checked_out` · `maintenance` · `retired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-tool — `toolWritableStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
+
+States: `available` · `maintenance` · `retired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.

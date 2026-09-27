@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | **0** |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 1 |
 | POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 1 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 2 |
 | GET | `/api/v1/fleets` | customers:v | generated | — | 2 |
 | POST | `/api/v1/fleets` | customers:c | generated | — | 2 |
 | DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |

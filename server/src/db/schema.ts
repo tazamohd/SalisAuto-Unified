@@ -263,6 +263,10 @@ export const jobCards = pgTable(
      *  (DF-007). A partial unique index makes one appointment produce at most
      *  one live job card. Null for a car that arrived at the counter. */
     appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    /** The service bay the car is in (BLK-013 wave 2 · pack AC). Set through
+     *  `PUT /jobs/:id/bay`, never the generic PATCH. A bay's occupancy is read
+     *  from this column on a job in a live stage — see `service_bays`. */
+    bayId: varchar('bay_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     codePerOrg: uniqueIndex('job_cards_org_code_idx').on(t.orgId, t.code),
@@ -491,6 +495,10 @@ export const cannedJobs = pgTable(
     active: boolean('active').notNull().default(true),
     priceHalalas: money('price_halalas').notNull().default(0),
     lineCount: integer('line_count').notNull().default(0),
+    /** Shown in the customer app's marketplace (BLK-013, `drizzle/0045`).
+     *  Defaults to hidden; `r_self` lets a customer read only visible, active
+     *  packages. */
+    customerVisible: boolean('customer_visible').notNull().default(false),
   },
   (t) => ({
     byOrg: index('canned_jobs_org_idx').on(t.orgId, t.branchId, t.active),
@@ -725,6 +733,9 @@ export const parts = pgTable(
      *  zone's item count and utilisation *derived* rather than a number
      *  someone typed onto the zone. */
     zoneCode: varchar('zone_code', { length: 16 }),
+    /** Shown in the customer app's marketplace (BLK-013, `drizzle/0045`).
+     *  Defaults to hidden; `r_self` lets a customer read only visible rows. */
+    customerVisible: boolean('customer_visible').notNull().default(false),
   },
   (t) => ({
     skuPerOrg: uniqueIndex('parts_org_sku_idx').on(t.orgId, t.sku),
@@ -1823,6 +1834,13 @@ export const oemTools = pgTable('oem_tools', {
    *  the label beside the date means "no expiry" renders as the product wrote
    *  it rather than as an empty cell. */
   expiresLabel: varchar('expires_label', { length: 32 }),
+  /* ── BLK-013 wave 2 · pack AD ── OEM Software Subscriptions: the tool's
+   * commercial terms (drizzle/0043). All nullable — null is "not recorded",
+   * never zero. `expiresOn` above doubles as the renewal date. */
+  seats: integer('seats'),
+  seatsInUse: integer('seats_in_use'),
+  annualCostHalalas: money('annual_cost_halalas'),
+  subscriptionStatus: varchar('subscription_status', { length: 16 }),
 })
 
 export const integrations = pgTable('integrations', {
@@ -2623,6 +2641,785 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+// ── BLK-013 wave 2 · pack AH1 ──
+
+/** Saved payment methods (customer app wallet) — the payment provider's opaque
+ *  token reference only. No PAN, CVV, expiry or cardholder name has a column;
+ *  `drizzle/0045_customer_app.sql` CHECKs every free-text column against a 12+
+ *  digit run. `brand`/`last4` are as the tokeniser reported them. Readable only
+ *  under the `self` scope (`r_holder_only`): staff never see a token reference. */
+export const paymentTokens = pgTable(
+  'payment_tokens',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    provider: varchar('provider', { length: 40 }).notNull(),
+    tokenRef: varchar('token_ref', { length: 200 }).notNull(),
+    brand: varchar('brand', { length: 24 }),
+    last4: varchar('last4', { length: 4 }),
+    label: varchar('label', { length: 60 }),
+    /** `active` · `removed`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    /** True when the reference came from the mock tokeniser. */
+    mock: boolean('mock').notNull().default(false),
+    removedAt: timestamp('removed_at', { withTimezone: true }),
+  },
+  (t) => ({
+    refPerOrg: uniqueIndex('payment_tokens_org_ref_idx').on(t.orgId, t.provider, t.tokenRef),
+    byCustomer: index('payment_tokens_customer_idx').on(t.orgId, t.customerId, t.status),
+  }),
+)
+
+/** The customer's in-app inbox — separate from the staff `notifications` feed
+ *  (see `drizzle/0045_customer_app.sql` for why). `r_self` narrows a customer
+ *  to their own rows. Push is not implemented; the seam is
+ *  `src/notifications/customer-inbox.ts`. */
+export const customerNotifications = pgTable(
+  'customer_notifications',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    /** `service` · `estimate` · `invoice` · `appointment` · `message`. */
+    category: varchar('category', { length: 16 }).notNull().default('message'),
+    title: varchar('title', { length: 200 }).notNull(),
+    body: text('body').notNull(),
+    link: varchar('link', { length: 300 }),
+    readAt: timestamp('read_at', { withTimezone: true }),
+  },
+  (t) => ({
+    inbox: index('customer_notifications_inbox_idx').on(t.orgId, t.customerId, t.readAt, t.createdAt),
+  }),
+)
+
+/** Restore-drill results (`docs/BACKUP_RESTORE.md` §4 step 9). Append-only:
+ *  statement-level triggers refuse UPDATE, DELETE and TRUNCATE. */
+export const backupDrillResults = pgTable(
+  'backup_drill_results',
+  {
+    ...tenant,
+    drilledAt: timestamp('drilled_at', { withTimezone: true }).notNull(),
+    performedBy: varchar('performed_by', { length: ULID_LENGTH }).notNull(),
+    performedByName: varchar('performed_by_name', { length: 200 }),
+    backupLabel: varchar('backup_label', { length: 120 }).notNull(),
+    restoreTarget: varchar('restore_target', { length: 200 }).notNull(),
+    durationSeconds: integer('duration_seconds').notNull(),
+    rowsVerified: bigint('rows_verified', { mode: 'number' }).notNull(),
+    /** `pass` · `fail`. */
+    outcome: varchar('outcome', { length: 8 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('backup_drill_results_org_idx').on(t.orgId, t.drilledAt),
+  }),
+)
+
+// ── BLK-013 wave 2 · pack AG ──
+/* CRM / loyalty (`drizzle/0044_crm_loyalty.sql`). The migration carries the
+ * CHECK constraints, the ledger guard trigger and the append-only triggers;
+ * these definitions are the typed view of the same tables. */
+
+/** One row per organization: how many halalas of paid spend earn one point.
+ *  An org with no row has no program configured, and earning refuses. */
+export const loyaltySettings = pgTable(
+  'loyalty_settings',
+  {
+    ...tenant,
+    earnHalalasPerPoint: money('earn_halalas_per_point').notNull(),
+  },
+  (t) => ({ orgUnique: uniqueIndex('loyalty_settings_org_idx').on(t.orgId) }),
+)
+
+/** Tiers by lifetime points earned; a customer holds the highest tier whose
+ *  threshold they meet. */
+export const loyaltyTiers = pgTable(
+  'loyalty_tiers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 64 }).notNull(),
+    minLifetimePoints: integer('min_lifetime_points').notNull(),
+  },
+  (t) => ({ thresholdUnique: uniqueIndex('loyalty_tiers_org_threshold_idx').on(t.orgId, t.minLifetimePoints) }),
+)
+
+/** The points ledger. **Append-only in the database** — UPDATE, DELETE and
+ *  TRUNCATE are refused by statement triggers, and the app role holds neither
+ *  grant. A balance is `SUM(points)` and is stored nowhere. `kind`:
+ *  `earn` (> 0, from a paid invoice or a referral reward), `redeem` (< 0),
+ *  `reversal` (negates exactly one earlier entry, at most once), `adjust`
+ *  (staff correction, either sign). The insert guard locks the customer and
+ *  refuses any entry that would leave the balance below zero. */
+export const loyaltyEntries = pgTable(
+  'loyalty_entries',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    points: integer('points').notNull(),
+    /** `invoice` · `referral` · `staff`. */
+    source: varchar('source', { length: 16 }).notNull(),
+    /** The paid spend an invoice earn was computed from; null otherwise. */
+    spendHalalas: money('spend_halalas'),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }),
+    reversesEntryId: varchar('reverses_entry_id', { length: ULID_LENGTH }),
+    note: text('note'),
+  },
+  (t) => ({
+    byCustomer: index('loyalty_entries_customer_idx').on(t.orgId, t.customerId, t.createdAt),
+  }),
+)
+
+export const referralCodes = pgTable(
+  'referral_codes',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    code: varchar('code', { length: 16 }).notNull(),
+  },
+  (t) => ({ codePerOrg: uniqueIndex('referral_codes_org_code_idx').on(t.orgId, t.code) }),
+)
+
+/** Who referred whom. `rewarded` ⇔ `rewardEntryId` names the loyalty ledger
+ *  entry that paid the reward. */
+export const referrals = pgTable(
+  'referrals',
+  {
+    ...tenant,
+    referralCodeId: varchar('referral_code_id', { length: ULID_LENGTH }).notNull(),
+    referrerCustomerId: varchar('referrer_customer_id', { length: ULID_LENGTH }).notNull(),
+    referredCustomerId: varchar('referred_customer_id', { length: ULID_LENGTH }).notNull(),
+    /** `pending` · `rewarded` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    rewardEntryId: varchar('reward_entry_id', { length: ULID_LENGTH }),
+    rewardedAt: timestamp('rewarded_at', { withTimezone: true }),
+  },
+  (t) => ({ byStatus: index('referrals_org_status_idx').on(t.orgId, t.status) }),
+)
+
+export const marketingAutomationRules = pgTable(
+  'marketing_automation_rules',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    /** `service_due` · `after_visit` · `birthday` · `inactive_days`. */
+    trigger: varchar('trigger', { length: 24 }).notNull(),
+    /** The trigger's one parameter; null only for `birthday`. */
+    triggerDays: integer('trigger_days'),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    template: text('template').notNull(),
+    enabled: boolean('enabled').notNull().default(true),
+  },
+  (t) => ({ byOrg: index('marketing_automation_rules_org_idx').on(t.orgId, t.enabled) }),
+)
+
+/** What one run of a rule did. Append-only. No status claims a delivery. */
+export const marketingAutomationRuns = pgTable(
+  'marketing_automation_runs',
+  {
+    ...tenant,
+    ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
+    status: varchar('status', { length: 24 }).notNull(),
+    matched: integer('matched').notNull(),
+    dispatched: integer('dispatched').notNull(),
+    mock: boolean('mock').notNull().default(false),
+    detail: text('detail'),
+  },
+  (t) => ({ byRule: index('marketing_automation_runs_rule_idx').on(t.orgId, t.ruleId, t.createdAt) }),
+)
+
+/** A reminder for one real appointment. `sendAt` is when it falls due; no
+ *  scheduler exists, so staff send it and `status` is what the transport
+ *  answered — never `delivered`. */
+export const appointmentReminders = pgTable(
+  'appointment_reminders',
+  {
+    ...tenant,
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    channel: varchar('channel', { length: 16 }).notNull(),
+    offsetMinutes: integer('offset_minutes').notNull(),
+    sendAt: timestamp('send_at', { withTimezone: true }).notNull(),
+    /** `queued` · `sent_mock` · `accepted` · `refused_unconfigured` · `failed`. */
+    status: varchar('status', { length: 24 }).notNull().default('queued'),
+    attempts: integer('attempts').notNull().default(0),
+    lastAttemptAt: timestamp('last_attempt_at', { withTimezone: true }),
+    mock: boolean('mock'),
+    detail: text('detail'),
+  },
+  (t) => ({ byStatus: index('appointment_reminders_org_status_idx').on(t.orgId, t.status, t.sendAt) }),
+)
+
+export const chatThreads = pgTable(
+  'chat_threads',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: ULID_LENGTH }).notNull(),
+    subject: varchar('subject', { length: 200 }).notNull(),
+    /** `open` · `closed`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    lastMessageAt: timestamp('last_message_at', { withTimezone: true }),
+  },
+  (t) => ({ byOrg: index('chat_threads_org_idx').on(t.orgId, t.status, t.lastMessageAt) }),
+)
+
+/** One chat message. Append-only; the author is the authenticated principal
+ *  that posted it and the timestamp is the server's. */
+export const chatMessages = pgTable(
+  'chat_messages',
+  {
+    ...tenant,
+    threadId: varchar('thread_id', { length: ULID_LENGTH }).notNull(),
+    authorUserId: varchar('author_user_id', { length: ULID_LENGTH }).notNull(),
+    authorName: varchar('author_name', { length: 200 }).notNull(),
+    authorRole: varchar('author_role', { length: 24 }).notNull(),
+    body: text('body').notNull(),
+  },
+  (t) => ({ byThread: index('chat_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt) }),
+)
+
+// ── BLK-013 wave 2 · pack AD ──
+/* Workshop ops B (drizzle/0043_workshop_ops_b.sql). Every table below is
+ * tenant-owned under FORCE'd RLS with `p_tenant`, `r_branch` and a flat
+ * `r_self` deny — no customer-portal screen reads any of them. */
+
+/** VIN Decoder — one row per decode a user ran. `vin` is the normalised input
+ *  and may be structurally invalid, which is exactly what an invalid decode
+ *  records. `vehicleId`/`savedAt` are set together when the VIN is written onto
+ *  a vehicle (`POST /vin/decodes/:id/save-to-vehicle`). */
+export const vinDecodes = pgTable(
+  'vin_decodes',
+  {
+    ...tenant,
+    vin: varchar('vin', { length: 40 }).notNull(),
+    wmi: varchar('wmi', { length: 3 }).notNull(),
+    valid: boolean('valid').notNull(),
+    matched: boolean('matched').notNull(),
+    manufacturer: varchar('manufacturer', { length: 120 }),
+    make: varchar('make', { length: 60 }),
+    country: varchar('country', { length: 80 }),
+    modelYear: integer('model_year'),
+    /** `valid` · `invalid` · `not_applicable` (CHECK). */
+    checkDigit: varchar('check_digit', { length: 16 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    savedAt: timestamp('saved_at', { withTimezone: true }),
+    decodedBy: varchar('decoded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byOrg: index('vin_decodes_org_idx').on(t.orgId, t.branchId, t.createdAt) }),
+)
+
+/** Towing — partner tow operators. */
+export const towProviders = pgTable(
+  'tow_providers',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    phone: varchar('phone', { length: 24 }),
+    /** `active` · `inactive` (CHECK). */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({ byOrg: index('tow_providers_org_idx').on(t.orgId, t.branchId, t.status) }),
+)
+
+/** Towing — a provider's trucks. Plate unique per tenant among live rows. */
+export const towTrucks = pgTable(
+  'tow_trucks',
+  {
+    ...tenant,
+    providerId: varchar('provider_id', { length: ULID_LENGTH }).notNull(),
+    plate: varchar('plate', { length: 16 }).notNull(),
+    /** `flatbed` · `wheel_lift` · `heavy_duty` (CHECK). */
+    kind: varchar('kind', { length: 16 }).notNull().default('flatbed'),
+    /** `available` · `busy` · `out_of_service` (CHECK). */
+    status: varchar('status', { length: 16 }).notNull().default('available'),
+    driverName: varchar('driver_name', { length: 200 }),
+  },
+  (t) => ({
+    byProvider: index('tow_trucks_provider_idx').on(t.orgId, t.providerId),
+    platePerOrg: uniqueIndex('tow_trucks_org_plate_idx')
+      .on(t.orgId, t.plate)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** Towing — a recovery job from a pickup to a drop location. Coordinates are
+ *  integer micro-degrees, paired or absent (CHECK). The status timestamps are
+ *  stamped by `WRITERS.towRequests` on the transition that sets them. */
+export const towRequests = pgTable(
+  'tow_requests',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }),
+    contactName: varchar('contact_name', { length: 200 }),
+    contactPhone: varchar('contact_phone', { length: 24 }),
+    pickupLocation: varchar('pickup_location', { length: 300 }).notNull(),
+    pickupLatMicro: integer('pickup_lat_micro'),
+    pickupLngMicro: integer('pickup_lng_micro'),
+    dropLocation: varchar('drop_location', { length: 300 }).notNull(),
+    dropLatMicro: integer('drop_lat_micro'),
+    dropLngMicro: integer('drop_lng_micro'),
+    /** `requested` → `dispatched` → `en_route` → `arrived` → `towing` →
+     *  `delivered`, or `cancelled` before towing starts (CHECK). */
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    providerId: varchar('provider_id', { length: ULID_LENGTH }),
+    truckId: varchar('truck_id', { length: ULID_LENGTH }),
+    feeHalalas: money('fee_halalas'),
+    requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
+    etaAt: timestamp('eta_at', { withTimezone: true }),
+    dispatchedAt: timestamp('dispatched_at', { withTimezone: true }),
+    arrivedAt: timestamp('arrived_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('tow_requests_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('tow_requests_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Video Estimates — a walkthrough clip on an estimate. The bytes live in the
+ *  A1 media store; `storageKey` is never returned to a client, which reads
+ *  `GET /estimate-videos/:id/file` instead. */
+export const estimateVideos = pgTable(
+  'estimate_videos',
+  {
+    ...tenant,
+    estimateId: varchar('estimate_id', { length: ULID_LENGTH }).notNull(),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    caption: varchar('caption', { length: 300 }),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byEstimate: index('estimate_videos_estimate_idx').on(t.orgId, t.estimateId) }),
+)
+
+// ── BLK-013 wave 2 · pack AH2 ──
+/* Admin remainder: templates, documents, franchise units, workshop tools and
+ * their checkout log, and the sales playbook. `drizzle/0046_admin_remainder.sql`
+ * carries the constraints and policies; each table is tenant-owned under the
+ * usual FORCE'd `p_tenant` / `r_branch` / `r_self`-deny set. */
+
+/** Document and message templates (Templates screen). Org-owned — written with
+ *  `branch_id` null so every branch reads the same wording. Placeholders are
+ *  checked against the per-kind allowlist in `@salis/contract` on every write. */
+export const documentTemplates = pgTable(
+  'document_templates',
+  {
+    ...tenant,
+    name: varchar('name', { length: 120 }).notNull(),
+    /** `estimate` · `invoice` · `job-card` · `sms` · `whatsapp` · `email`. */
+    kind: varchar('kind', { length: 16 }).notNull(),
+    /** `ar` · `en`. */
+    locale: varchar('locale', { length: 2 }).notNull(),
+    /** Email only. */
+    subject: varchar('subject', { length: 200 }),
+    body: text('body').notNull(),
+    /** `draft` · `active` · `archived`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+  },
+  (t) => ({
+    namePerKind: uniqueIndex('document_templates_org_kind_locale_name_idx')
+      .on(t.orgId, t.kind, t.locale, t.name)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('document_templates_org_idx').on(t.orgId, t.kind, t.status),
+  }),
+)
+
+/** Uploaded documents (Document Management). The bytes live on disk through
+ *  `storage/documents.ts`; this row is the metadata and the only way to them.
+ *  `storage_key` is never presented to a client. */
+export const documents = pgTable(
+  'documents',
+  {
+    ...tenant,
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 24 }).notNull().default('other'),
+    /** Optional link to the record the document is about. Both or neither. */
+    entityType: varchar('entity_type', { length: 16 }),
+    entityId: varchar('entity_id', { length: ULID_LENGTH }),
+    fileName: varchar('file_name', { length: 255 }).notNull(),
+    /** The type the file's own signature proved, not the upload's label. */
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    sha256: varchar('sha256', { length: 64 }).notNull(),
+    storageKey: varchar('storage_key', { length: 200 }).notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('documents_org_idx').on(t.orgId, t.branchId, t.category),
+    byEntity: index('documents_entity_idx').on(t.orgId, t.entityType, t.entityId),
+  }),
+)
+
+/** Franchise units (Franchise Management). `branch_id` is the franchised
+ *  branch itself — never null here — so `r_branch` narrows a branch manager to
+ *  their own unit, and the royalty base is that branch's own invoices. */
+export const franchiseUnits = pgTable(
+  'franchise_units',
+  {
+    ...tenant,
+    /** `FRN-0001`, assigned per tenant by `writers.ts`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    franchiseeName: varchar('franchisee_name', { length: 200 }).notNull(),
+    franchiseeContact: varchar('franchisee_contact', { length: 200 }),
+    agreementStart: date('agreement_start').notNull(),
+    agreementEnd: date('agreement_end'),
+    /** Basis points: 500 = 5.00%. */
+    royaltyRateBps: integer('royalty_rate_bps').notNull().default(0),
+    feeHalalas: money('fee_halalas').notNull().default(0),
+    /** `prospect` · `active` · `suspended` · `terminated`. */
+    status: varchar('status', { length: 16 }).notNull().default('prospect'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('franchise_units_org_code_idx').on(t.orgId, t.code),
+    oncePerBranch: uniqueIndex('franchise_units_org_branch_idx')
+      .on(t.orgId, t.branchId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** Workshop tools & equipment (Tools). Warranty cover is a link to
+ *  `equipment_warranties`, not a copy of it. `checked_out` is reached only
+ *  through the checkout route, which also appends to the log below. */
+export const workshopTools = pgTable(
+  'workshop_tools',
+  {
+    ...tenant,
+    /** `TL-0001`, assigned per tenant by `writers.ts`. */
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 16 }).notNull().default('other'),
+    serialNumber: varchar('serial_number', { length: 80 }),
+    /** Bay or cabinet, as painted on the floor. */
+    location: varchar('location', { length: 80 }),
+    /** The technician the tool is issued to permanently (their own box), if
+     *  any — distinct from who has it checked out right now. */
+    assignedTechnicianId: varchar('assigned_technician_id', { length: ULID_LENGTH }),
+    assignedTechnicianName: varchar('assigned_technician_name', { length: 200 }),
+    /** Null when the tool is not a calibrated instrument. */
+    calibrationDue: date('calibration_due'),
+    warrantyId: varchar('warranty_id', { length: ULID_LENGTH }),
+    /** `available` · `checked_out` · `maintenance` · `retired`. */
+    status: varchar('status', { length: 16 }).notNull().default('available'),
+    /** Who holds it now; set and cleared only by checkout / return. */
+    holderTechnicianId: varchar('holder_technician_id', { length: ULID_LENGTH }),
+    holderTechnicianName: varchar('holder_technician_name', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('workshop_tools_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('workshop_tools_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** The checkout log — append-only. A trigger refuses UPDATE, DELETE and
+ *  TRUNCATE, the same footing `audit_log` stands on: who had a tool when is a
+ *  history, and a history that can be edited is not one. */
+export const workshopToolCheckouts = pgTable(
+  'workshop_tool_checkouts',
+  {
+    ...tenant,
+    toolId: varchar('tool_id', { length: ULID_LENGTH }).notNull(),
+    toolCode: varchar('tool_code', { length: 16 }).notNull(),
+    /** `checkout` · `return`. */
+    action: varchar('action', { length: 16 }).notNull(),
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }),
+    technicianName: varchar('technician_name', { length: 200 }),
+    note: varchar('note', { length: 500 }),
+    recordedAt: timestamp('recorded_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    byTool: index('workshop_tool_checkouts_tool_idx').on(t.orgId, t.toolId, t.recordedAt),
+  }),
+)
+
+/** Sales playbook entries (Sales Guide). Org-owned (`branch_id` null). No win
+ *  rate or conversion column: nothing records which advice closed which sale. */
+export const salesPlaybookEntries = pgTable(
+  'sales_playbook_entries',
+  {
+    ...tenant,
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 16 }).notNull().default('other'),
+    body: text('body').notNull(),
+    locale: varchar('locale', { length: 2 }).notNull(),
+    position: integer('position').notNull().default(0),
+    published: boolean('published').notNull().default(false),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+  },
+  (t) => ({
+    byOrg: index('sales_playbook_entries_org_idx').on(t.orgId, t.locale, t.position),
+  }),
+)
+
+// ── BLK-013 wave 2 · pack AC ──
+/* Workshop operations A — bays, workshop photos, checklists, walkarounds,
+ * tyres, storage and loaner cars. Migration: `drizzle/0042_workshop_ops_a.sql`,
+ * which carries the CHECK constraints, partial unique indexes and RLS policies
+ * these definitions cannot express. Money is `bigint` halalas; every timestamp
+ * is `timestamptz`. */
+
+/** A service bay. Records only what is a property of the bay — its code, what
+ *  it is for, and whether it is in service. Occupancy is derived from the live
+ *  job card whose `bay_id` names it (`job_cards_live_bay_idx` makes that at
+ *  most one), so there is no `occupied` column to drift. */
+export const serviceBays = pgTable(
+  'service_bays',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    nameAr: varchar('name_ar', { length: 120 }),
+    kind: varchar('kind', { length: 16 }).notNull().default('general'),
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    blockedReason: varchar('blocked_reason', { length: 300 }),
+    /** Written from the status transition in `writers.ts`, never accepted. */
+    blockedSince: timestamp('blocked_since', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('service_bays_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('service_bays_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Walkaround and QC photos. The bytes live in the A1 media store
+ *  (`storage/media.ts`); `storageKey` is never sent to a client, which reads
+ *  `GET /workshop-photos/:id/file` instead. */
+export const workshopPhotos = pgTable(
+  'workshop_photos',
+  {
+    ...tenant,
+    purpose: varchar('purpose', { length: 16 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    walkaroundId: varchar('walkaround_id', { length: ULID_LENGTH }),
+    caption: varchar('caption', { length: 200 }),
+    storageKey: varchar('storage_key', { length: 255 }).notNull(),
+    mimeType: varchar('mime_type', { length: 100 }).notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    uploadedBy: varchar('uploaded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byJob: index('workshop_photos_job_idx').on(t.orgId, t.jobCardId),
+    byWalkaround: index('workshop_photos_walkaround_idx').on(t.orgId, t.walkaroundId),
+  }),
+)
+
+/** A reusable checklist: its points, in order. `itemCount` is stored at write
+ *  time from `items`, the way `canned_jobs.line_count` is. */
+export const checklistTemplates = pgTable(
+  'checklist_templates',
+  {
+    ...tenant,
+    name: varchar('name', { length: 160 }).notNull(),
+    nameAr: varchar('name_ar', { length: 160 }),
+    items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+    itemCount: integer('item_count').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => ({ byOrg: index('checklist_templates_org_idx').on(t.orgId, t.branchId, t.active) }),
+)
+
+/** One checklist walked on one vehicle or job card. The template's points are
+ *  copied in (`items`) so a later template edit never rewrites a checklist
+ *  already walked; the tallies are stored at write time from the answers. */
+export const vehicleChecklists = pgTable(
+  'vehicle_checklists',
+  {
+    ...tenant,
+    templateId: varchar('template_id', { length: ULID_LENGTH }).notNull(),
+    templateName: varchar('template_name', { length: 160 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    items: jsonb('items').notNull().default(sql`'[]'::jsonb`),
+    answers: jsonb('answers').notNull().default(sql`'[]'::jsonb`),
+    status: varchar('status', { length: 16 }).notNull().default('in_progress'),
+    passCount: integer('pass_count').notNull().default(0),
+    failCount: integer('fail_count').notNull().default(0),
+    naCount: integer('na_count').notNull().default(0),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    completedBy: varchar('completed_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('vehicle_checklists_org_idx').on(t.orgId, t.branchId, t.status),
+    byJob: index('vehicle_checklists_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** A walkaround: the car's condition at handover, with damage marks and — in
+ *  `workshop_photos` — the photos that evidence them. */
+export const vehicleWalkarounds = pgTable(
+  'vehicle_walkarounds',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull().default('checkin'),
+    odometerKm: integer('odometer_km'),
+    fuelEighths: integer('fuel_eighths'),
+    damage: jsonb('damage').notNull().default(sql`'[]'::jsonb`),
+    damageCount: integer('damage_count').notNull().default(0),
+    notes: text('notes'),
+    recordedBy: varchar('recorded_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byOrg: index('vehicle_walkarounds_org_idx').on(t.orgId, t.branchId, t.createdAt),
+    byJob: index('vehicle_walkarounds_job_idx').on(t.orgId, t.jobCardId),
+  }),
+)
+
+/** A set of tyres belonging to one vehicle (summer set, winter set…). */
+export const tyreSets = pgTable(
+  'tyre_sets',
+  {
+    ...tenant,
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    vehicleLabel: varchar('vehicle_label', { length: 160 }).notNull(),
+    label: varchar('label', { length: 80 }).notNull(),
+    season: varchar('season', { length: 16 }).notNull().default('all_season'),
+    status: varchar('status', { length: 16 }).notNull().default('fitted'),
+    notes: text('notes'),
+  },
+  (t) => ({ byVehicle: index('tyre_sets_vehicle_idx').on(t.orgId, t.vehicleId) }),
+)
+
+/** One tyre of a set. `latestTreadTenthsMm` / `lastMeasuredAt` are the latest
+ *  row of `tyre_measurements`, written in the same transaction that appends it
+ *  — the ledger is the fact, these are its current reading. */
+export const tyres = pgTable(
+  'tyres',
+  {
+    ...tenant,
+    tyreSetId: varchar('tyre_set_id', { length: ULID_LENGTH }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }).notNull(),
+    position: varchar('position', { length: 8 }).notNull(),
+    brand: varchar('brand', { length: 60 }).notNull(),
+    size: varchar('size', { length: 24 }).notNull(),
+    dotCode: varchar('dot_code', { length: 4 }),
+    latestTreadTenthsMm: integer('latest_tread_tenths_mm'),
+    lastMeasuredAt: timestamp('last_measured_at', { withTimezone: true }),
+  },
+  (t) => ({ bySet: index('tyres_set_idx').on(t.orgId, t.tyreSetId) }),
+)
+
+/** Tread measurements — append-only. A trigger refuses UPDATE and DELETE, the
+ *  audit log's discipline: a depth once recorded is history. */
+export const tyreMeasurements = pgTable(
+  'tyre_measurements',
+  {
+    ...tenant,
+    tyreId: varchar('tyre_id', { length: ULID_LENGTH }).notNull(),
+    tyreSetId: varchar('tyre_set_id', { length: ULID_LENGTH }).notNull(),
+    treadTenthsMm: integer('tread_tenths_mm').notNull(),
+    pressureKpa: integer('pressure_kpa'),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    note: varchar('note', { length: 300 }),
+    measuredAt: timestamp('measured_at', { withTimezone: true }).notNull().defaultNow(),
+    measuredBy: varchar('measured_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({ byTyre: index('tyre_measurements_tyre_idx').on(t.orgId, t.tyreId, t.measuredAt) }),
+)
+
+/** A storage place — a parking slot or a tyre rack. Occupancy is derived from
+ *  the un-released `stored_items` row naming it. */
+export const storageSlots = pgTable(
+  'storage_slots',
+  {
+    ...tenant,
+    code: varchar('code', { length: 16 }).notNull(),
+    name: varchar('name', { length: 120 }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull().default('mixed'),
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    dailyRateHalalas: money('daily_rate_halalas').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('storage_slots_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('storage_slots_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** One stay in storage. `feeHalalas` is computed at release from the days and
+ *  the rate copied at check-in (`storageFeeHalalas`) — it is a recorded
+ *  charge, not an invoice. */
+export const storedItems = pgTable(
+  'stored_items',
+  {
+    ...tenant,
+    slotId: varchar('slot_id', { length: ULID_LENGTH }).notNull(),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    tyreSetId: varchar('tyre_set_id', { length: ULID_LENGTH }),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    label: varchar('label', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('stored'),
+    checkedInAt: timestamp('checked_in_at', { withTimezone: true }).notNull().defaultNow(),
+    checkedOutAt: timestamp('checked_out_at', { withTimezone: true }),
+    dailyRateHalalas: money('daily_rate_halalas').notNull().default(0),
+    feeHalalas: money('fee_halalas'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    bySlot: index('stored_items_slot_idx').on(t.orgId, t.slotId, t.status),
+  }),
+)
+
+/** A courtesy car. `status` is the car's own state; whether it is on loan is
+ *  derived from its open agreement. Mileage and fuel are what the last return
+ *  recorded. */
+export const loanerVehicles = pgTable(
+  'loaner_vehicles',
+  {
+    ...tenant,
+    plate: varchar('plate', { length: 16 }).notNull(),
+    makeModel: varchar('make_model', { length: 160 }).notNull(),
+    vin: varchar('vin', { length: 17 }),
+    status: varchar('status', { length: 16 }).notNull().default('available'),
+    mileageKm: integer('mileage_km').notNull().default(0),
+    fuelEighths: integer('fuel_eighths').notNull().default(8),
+    notes: text('notes'),
+  },
+  (t) => ({
+    platePerOrg: uniqueIndex('loaner_vehicles_org_plate_idx').on(t.orgId, t.plate),
+  }),
+)
+
+/** A loan: one car, one customer, out and back. `loaner_agreements_one_out_idx`
+ *  (partial unique, in the migration) is what makes a car impossible to hand
+ *  out twice at once, whatever two counters do concurrently. */
+export const loanerAgreements = pgTable(
+  'loaner_agreements',
+  {
+    ...tenant,
+    loanerId: varchar('loaner_id', { length: ULID_LENGTH }).notNull(),
+    loanerLabel: varchar('loaner_label', { length: 200 }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    status: varchar('status', { length: 16 }).notNull().default('out'),
+    outAt: timestamp('out_at', { withTimezone: true }).notNull().defaultNow(),
+    dueAt: timestamp('due_at', { withTimezone: true }).notNull(),
+    returnedAt: timestamp('returned_at', { withTimezone: true }),
+    outMileageKm: integer('out_mileage_km').notNull(),
+    inMileageKm: integer('in_mileage_km'),
+    outFuelEighths: integer('out_fuel_eighths').notNull(),
+    inFuelEighths: integer('in_fuel_eighths'),
+    notes: text('notes'),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    returnedBy: varchar('returned_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    byLoaner: index('loaner_agreements_loaner_idx').on(t.orgId, t.loanerId, t.status),
+  }),
+)
 
 /* ── BLK-013 pack P: settings ── */
 /** Organization and branch settings (drizzle/0035_org_settings.sql). One
