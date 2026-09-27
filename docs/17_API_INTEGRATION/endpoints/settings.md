@@ -33,8 +33,8 @@
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | — | `server/src/routes/org-settings.ts` |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | token | — | — | — | `server/src/routes/org-settings.ts` |
 | PATCH | `/api/v1/org-settings/org` | settings:e | token | — | — | 1 | `server/src/routes/org-settings.ts` |
-| GET | `/api/v1/subscription` | settings:v | token | — | — | 2 | `server/src/routes/subscription.ts` |
-| POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 3 | `server/src/routes/subscription.ts` |
+| GET | `/api/v1/subscription` | settings:v | token | — | — | 1 | `server/src/routes/subscription.ts` |
+| POST | `/api/v1/subscription/requests` | settings:c | token | — | — | 2 | `server/src/routes/subscription.ts` |
 | GET | `/api/v1/system/backups` | settings:v | token | — | — | 1 | `server/src/routes/org-admin.ts` |
 | PUT | `/api/v1/time-clock/policy` | settings:e | token | — | — | 1 | `server/src/routes/time-clock.ts` |
 

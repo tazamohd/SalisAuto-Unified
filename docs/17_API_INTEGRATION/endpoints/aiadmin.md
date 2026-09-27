@@ -10,31 +10,22 @@
 
 # API — aiadmin
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 15 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 9 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/ai/automation/rules` | aiadmin:v | token | `automationRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/ai/automation/rules` | aiadmin:c | token | `automationRules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | token | `automationRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/rules/:id` | aiadmin:v | token | `automationRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | token | `automationRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/rules/:id/history` | aiadmin:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/ai/automation/rules/bulk-delete` | aiadmin:d | token | `automationRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/ai/automation/rules/bulk-update` | aiadmin:e | token | `automationRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/rules/export` | aiadmin:x | token | `automationRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/runs` | aiadmin:v | token | `automationRuns` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/runs/:id` | aiadmin:v | token | `automationRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/runs/:id/history` | aiadmin:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/ai/automation/runs/export` | aiadmin:x | token | `automationRuns` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/model-settings` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| PUT | `/api/v1/ai/model-settings` | aiadmin:e | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/automation/rules` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/automation/rules` | aiadmin:c | token | — | — | 1 | `server/src/routes/ai.ts` |
+| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d | token | — | — | — | `server/src/routes/ai.ts` |
+| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e | token | — | — | — | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e | token | — | — | — | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/automation/runs` | aiadmin:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/outputs` | aiadmin:v | token | — | — | 2 | `server/src/routes/ai.ts` |
+| PUT | `/api/v1/ai/settings` | aiadmin:e | token | — | — | 5 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/templates` | aiadmin:c | token | — | — | 3 | `server/src/routes/ai.ts` |
 
 ## Query contract for generated collection routes
 
-| Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
-| --- | --- | --- | --- | --- | --- | --- |
-| automationRules | `/ai/automation/rules` | `code`, `name`, `description` | `code`, `name`, `trigger`, `status`, `createdAt` | `status`, `trigger` | createdAt desc | yes |
-| automationRuns | `/ai/automation/runs` | `ruleCode`, `ruleName`, `eventRef` | `ranAt`, `status`, `ruleCode` | `status`, `ruleId`, `trigger` | ranAt desc | read-only |
+_No generated collection routes in this domain._
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

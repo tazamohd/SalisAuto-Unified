@@ -136,7 +136,7 @@ export const users = pgTable(
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     /** The `suppliers` row this account *is*, for a supplier-portal login —
      *  the `external` scope's counterpart of `customerId`.
-     *  `drizzle/0044_portal_scopes.sql`'s `app_supplier()` resolves it from the
+     *  `drizzle/0045_portal_scopes.sql`'s `app_supplier()` resolves it from the
      *  caller's own row and every `r_external` policy narrows by it. Null for
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
@@ -881,7 +881,7 @@ export const purchaseOrderLines = pgTable(
  *  turns a due rule into a **draft** row in `requisitions` — never a parallel
  *  requisition model, never submitted, approved or ordered. `pausedAt` is
  *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
- *  are written by the evaluation only. See `drizzle/0043_reorder_rules.sql`. */
+ *  are written by the evaluation only. See `drizzle/0044_reorder_rules.sql`. */
 export const reorderRules = pgTable(
   'reorder_rules',
   {
@@ -1117,7 +1117,7 @@ export const journalLines = pgTable(
 )
 
 /** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
- *  `drizzle/0042_budgets.sql`). Only the plan is stored: the actual it is
+ *  `drizzle/0043_budgets.sql`). Only the plan is stored: the actual it is
  *  compared against is derived from posted `journal_lines` on the same account
  *  and period, every time it is read.
  *
@@ -1404,7 +1404,7 @@ export const warehouseZones = pgTable(
   }),
 )
 
-/** Organization configuration (BLK-013 wave 2, `drizzle/0041_org_decisions.sql`).
+/** Organization configuration (BLK-013 wave 2, `drizzle/0042_org_decisions.sql`).
  *  One row per configured key; a key with no row is *unconfigured* and the
  *  screens that need it say so rather than applying a default. The keys, their
  *  types and the open decision each one records are declared once, in
@@ -2351,7 +2351,7 @@ export const tireTreadReadings = pgTable(
 /* ------------------------------------ administration & platform (pack AH) */
 
 /** An organization's own SMS, email and print templates (BLK-013 wave 2, pack
- *  AH, `drizzle/0049_admin_platform.sql`). Placeholders are checked against
+ *  AH, `drizzle/0050_admin_platform.sql`). Placeholders are checked against
  *  `TEMPLATE_PLACEHOLDERS` by the writer; one active template per purpose,
  *  channel and language by a partial unique index. Org-owned (`branch_id`
  *  null). Gated on `admin`. */
@@ -2433,7 +2433,7 @@ export const backupRuns = pgTable(
 )
 
 /* ------------------------------------ CRM, loyalty and customer channels */
-/* BLK-013 wave 2, pack AG — `drizzle/0048_crm_loyalty_channels.sql`. */
+/* BLK-013 wave 2, pack AG — `drizzle/0049_crm_loyalty_channels.sql`. */
 
 /** The loyalty points ledger. Append-only (a trigger refuses UPDATE, DELETE
  *  and TRUNCATE); a balance is the SUM of a customer's `points`, derived on
@@ -2718,116 +2718,140 @@ export const conversations = pgTable('conversations', {
   messageCount: integer('message_count').notNull().default(0),
   conversationDate: date('conversation_date'),
   tokensLabel: varchar('tokens_label', { length: 24 }),
-  /** Which screen the conversation belongs to (`assistant`,
-   *  `chatbot_assistant`, `chatbot_preview`) — drizzle/0038. */
-  channel: varchar('channel', { length: 24 }).notNull().default('assistant'),
-  /** Who started it. NULL on the rows that predate 0038: nobody recorded it. */
-  userId: varchar('user_id', { length: ULID_LENGTH }),
 })
 
-/* ------------------------------------------ AI platform (BLK-013 wave 2, AI) */
+/* ------------------------------------------ AI platform (batch 8, 0041) ----
+ *
+ * `drizzle/0041_ai_platform.sql` is the source of truth for the policies;
+ * these definitions only type the columns. See `docs/AI_GOVERNANCE.md`. */
 
-/** The prompt library, one row per version (drizzle/0038). A family shares
- *  `code`; `version_no` numbers it; at most one version is published. */
-export const aiPrompts = pgTable(
-  'ai_prompts',
-  {
-    ...tenant,
-    code: varchar('code', { length: 16 }).notNull(),
-    versionNo: integer('version_no').notNull(),
-    title: varchar('title', { length: 160 }).notNull(),
-    category: varchar('category', { length: 16 }).notNull().default('other'),
-    body: text('body').notNull(),
-    description: text('description'),
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
-    basedOnId: varchar('based_on_id', { length: ULID_LENGTH }),
-    publishedAt: timestamp('published_at', { withTimezone: true }),
-    publishedBy: varchar('published_by', { length: ULID_LENGTH }),
-    archivedAt: timestamp('archived_at', { withTimezone: true }),
-  },
-  (t) => ({
-    familyVersion: uniqueIndex('ai_prompts_org_code_version_idx').on(t.orgId, t.code, t.versionNo),
-  }),
-)
+/** Per-org AI switch. Default OFF; enabling requires the PDPL consent columns
+ *  (a CHECK refuses `enabled` without them). */
+export const aiOrgSettings = pgTable('ai_org_settings', {
+  ...tenant,
+  enabled: boolean('enabled').notNull().default(false),
+  pdplOptIn: boolean('pdpl_opt_in').notNull().default(false),
+  consentBy: varchar('consent_by', { length: ULID_LENGTH }),
+  consentAt: timestamp('consent_at', { withTimezone: true }),
+  subProcessor: varchar('sub_processor', { length: 120 }),
+  subProcessorRegion: varchar('sub_processor_region', { length: 64 }),
+  model: varchar('model', { length: 64 }).notNull(),
+  monthlyTokenBudget: integer('monthly_token_budget').notNull().default(200000),
+  /** The automation engine's org kill switch. Default OFF. */
+  automationEnabled: boolean('automation_enabled').notNull().default(false),
+  /** Org-wide model usage for the Riyadh month named by `tokensPeriod`
+   *  (`YYYY-MM`). Counted on this branch-less row, not summed from
+   *  branch-narrowed `ai_outputs`, so every branch sees the org's spend. */
+  tokensPeriod: varchar('tokens_period', { length: 7 }),
+  tokensUsed: bigint('tokens_used', { mode: 'number' }).notNull().default(0),
+}, (t) => ({
+  orgUnique: uniqueIndex('ai_org_settings_org_idx').on(t.orgId),
+}))
 
-/** Automation rules (drizzle/0038). `conditions` and `actions` are validated
- *  against `AUTOMATION_TRIGGERS` in the contract before they are written. */
-export const automationRules = pgTable(
-  'automation_rules',
-  {
-    ...tenant,
-    code: varchar('code', { length: 16 }).notNull(),
-    name: varchar('name', { length: 160 }).notNull(),
-    description: text('description'),
-    trigger: varchar('trigger', { length: 40 }).notNull(),
-    conditions: jsonb('conditions').notNull().default(sql`'[]'::jsonb`),
-    actions: jsonb('actions').notNull(),
-    status: varchar('status', { length: 16 }).notNull().default('draft'),
-    enabledAt: timestamp('enabled_at', { withTimezone: true }),
-    archivedAt: timestamp('archived_at', { withTimezone: true }),
-  },
-  (t) => ({
-    codePerOrg: uniqueIndex('automation_rules_org_code_idx').on(t.orgId, t.code),
-    byTrigger: index('automation_rules_trigger_idx').on(t.orgId, t.trigger, t.status),
-  }),
-)
+/** Org-authored prompt templates. Immutable: an edit is a new version row. */
+export const aiPromptTemplates = pgTable('ai_prompt_templates', {
+  ...tenant,
+  templateKey: varchar('template_key', { length: 64 }).notNull(),
+  locale: varchar('locale', { length: 2 }).notNull(),
+  templateVersion: integer('template_version').notNull(),
+  title: varchar('title', { length: 200 }).notNull(),
+  body: text('body').notNull(),
+}, (t) => ({
+  versionUnique: uniqueIndex('ai_prompt_templates_org_key_locale_version_idx').on(t.orgId, t.templateKey, t.locale, t.templateVersion),
+}))
 
-/** The automation execution log — written only by the engine. */
-export const automationRuns = pgTable(
-  'automation_runs',
-  {
-    ...tenant,
-    ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
-    ruleCode: varchar('rule_code', { length: 16 }).notNull(),
-    ruleName: varchar('rule_name', { length: 160 }).notNull(),
-    trigger: varchar('trigger', { length: 40 }).notNull(),
-    eventRef: varchar('event_ref', { length: 64 }),
-    eventFields: jsonb('event_fields').notNull().default(sql`'{}'::jsonb`),
-    status: varchar('status', { length: 16 }).notNull(),
-    results: jsonb('results').notNull().default(sql`'[]'::jsonb`),
-    error: text('error'),
-    ranAt: timestamp('ran_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (t) => ({
-    byRan: index('automation_runs_org_ran_idx').on(t.orgId, t.ranAt),
-    byRule: index('automation_runs_rule_idx').on(t.orgId, t.ruleId, t.ranAt),
-  }),
-)
+export const aiThreads = pgTable('ai_threads', {
+  ...tenant,
+  userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+  title: varchar('title', { length: 200 }).notNull(),
+  locale: varchar('locale', { length: 2 }).notNull().default('en'),
+}, (t) => ({
+  byUser: index('ai_threads_user_idx').on(t.orgId, t.userId, t.updatedAt),
+}))
 
-/** One row per organization. `api_key_ciphertext` is AES-256-GCM output and
- *  is never selected into a response (server/src/routes/ai.ts). */
-export const aiModelSettings = pgTable(
-  'ai_model_settings',
-  {
-    ...tenant,
-    providerName: varchar('provider_name', { length: 80 }),
-    modelName: varchar('model_name', { length: 120 }),
-    endpointUrl: varchar('endpoint_url', { length: 300 }),
-    temperatureHundredths: integer('temperature_hundredths'),
-    maxOutputTokens: integer('max_output_tokens'),
-    systemPrompt: text('system_prompt'),
-    apiKeyCiphertext: text('api_key_ciphertext'),
-    apiKeyUpdatedAt: timestamp('api_key_updated_at', { withTimezone: true }),
-  },
-  (t) => ({ perOrg: uniqueIndex('ai_model_settings_org_idx').on(t.orgId) }),
-)
+export const aiMessages = pgTable('ai_messages', {
+  ...tenant,
+  threadId: varchar('thread_id', { length: ULID_LENGTH }).notNull(),
+  userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+  role: varchar('role', { length: 16 }).notNull(),
+  content: text('content').notNull(),
+  outputId: varchar('output_id', { length: ULID_LENGTH }),
+}, (t) => ({
+  byThread: index('ai_messages_thread_idx').on(t.orgId, t.threadId, t.createdAt),
+}))
 
-/** A conversation's transcript. Recorded only for exchanges that went through
- *  the provider seam; `mock` marks every message the mock transport wrote. */
-export const aiMessages = pgTable(
-  'ai_messages',
-  {
-    ...tenant,
-    conversationId: varchar('conversation_id', { length: ULID_LENGTH }).notNull(),
-    role: varchar('role', { length: 16 }).notNull(),
-    content: text('content').notNull(),
-    mock: boolean('mock').notNull().default(false),
-    provider: varchar('provider', { length: 40 }),
-    model: varchar('model', { length: 120 }),
-    promptId: varchar('prompt_id', { length: ULID_LENGTH }),
-  },
-  (t) => ({ byConversation: index('ai_messages_conversation_idx').on(t.orgId, t.conversationId, t.createdAt) }),
-)
+/** Every model output. Append-only at the policy level. */
+export const aiOutputs = pgTable('ai_outputs', {
+  ...tenant,
+  userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+  surface: varchar('surface', { length: 24 }).notNull(),
+  subjectRef: varchar('subject_ref', { length: 64 }),
+  templateId: varchar('template_id', { length: 96 }).notNull(),
+  model: varchar('model', { length: 64 }).notNull(),
+  locale: varchar('locale', { length: 2 }).notNull(),
+  content: text('content').notNull(),
+  stopReason: varchar('stop_reason', { length: 24 }),
+  inputTokens: integer('input_tokens').notNull().default(0),
+  outputTokens: integer('output_tokens').notNull().default(0),
+  aiGenerated: boolean('ai_generated').notNull().default(true),
+}, (t) => ({
+  byCreated: index('ai_outputs_org_created_idx').on(t.orgId, t.createdAt),
+}))
+
+/** A write the assistant drafted and a human has not yet decided on. */
+export const aiPendingActions = pgTable('ai_pending_actions', {
+  ...tenant,
+  userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+  threadId: varchar('thread_id', { length: ULID_LENGTH }).notNull(),
+  tool: varchar('tool', { length: 64 }).notNull(),
+  method: varchar('method', { length: 8 }).notNull(),
+  path: varchar('path', { length: 300 }).notNull(),
+  body: jsonb('body').notNull(),
+  summary: text('summary').notNull(),
+  status: varchar('status', { length: 16 }).notNull().default('pending'),
+  resultStatus: integer('result_status'),
+  resultRef: varchar('result_ref', { length: 64 }),
+  decidedAt: timestamp('decided_at', { withTimezone: true }),
+}, (t) => ({
+  byThread: index('ai_pending_actions_thread_idx').on(t.orgId, t.threadId),
+}))
+
+export const automationRules = pgTable('automation_rules', {
+  ...tenant,
+  name: varchar('name', { length: 200 }).notNull(),
+  event: varchar('event', { length: 48 }).notNull(),
+  conditions: jsonb('conditions').notNull().default(sql`'[]'::jsonb`),
+  action: varchar('action', { length: 16 }).notNull(),
+  actionParams: jsonb('action_params').notNull().default(sql`'{}'::jsonb`),
+  enabled: boolean('enabled').notNull().default(false),
+}, (t) => ({
+  byEvent: index('automation_rules_event_idx').on(t.orgId, t.event, t.enabled),
+}))
+
+export const automationRuns = pgTable('automation_runs', {
+  ...tenant,
+  ruleId: varchar('rule_id', { length: ULID_LENGTH }).notNull(),
+  event: varchar('event', { length: 48 }).notNull(),
+  subjectRef: varchar('subject_ref', { length: 64 }),
+  action: varchar('action', { length: 16 }).notNull(),
+  outcome: varchar('outcome', { length: 16 }).notNull(),
+  detail: text('detail'),
+}, (t) => ({
+  byCreated: index('automation_runs_org_created_idx').on(t.orgId, t.createdAt),
+}))
+
+/** An advisory damage draft. Never an estimate; never money totals. */
+export const damageAssessments = pgTable('damage_assessments', {
+  ...tenant,
+  jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+  vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+  observations: jsonb('observations').notNull(),
+  draft: jsonb('draft').notNull(),
+  labourMinutes: integer('labour_minutes').notNull().default(0),
+  status: varchar('status', { length: 16 }).notNull().default('advisory'),
+}, (t) => ({
+  byJob: index('damage_assessments_job_idx').on(t.orgId, t.jobCardId),
+}))
 
 /* --------------------------------------------- platform control plane (new) */
 
@@ -3173,6 +3197,15 @@ export const TENANT_TABLES = [
   'supplier_bills',
   'supplier_bill_payments',
   /* ── end pack S ── */
+  'ai_org_settings',
+  'ai_prompt_templates',
+  'ai_threads',
+  'ai_messages',
+  'ai_outputs',
+  'ai_pending_actions',
+  'automation_rules',
+  'automation_runs',
+  'damage_assessments',
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`

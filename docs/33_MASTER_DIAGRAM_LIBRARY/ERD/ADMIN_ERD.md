@@ -8,7 +8,7 @@
 
 # ADMIN ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 7 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 7 tables
 
 ### ADMIN
 
@@ -31,8 +31,6 @@ erDiagram
     integer message_count
     date conversation_date
     varchar tokens_label
-    varchar channel
-    varchar user_id FK
   }
   garage_applications {
     varchar id PK

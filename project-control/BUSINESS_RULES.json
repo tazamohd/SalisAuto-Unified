@@ -8,7 +8,7 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 71,
+    "rules": 55,
     "guards": 20,
     "calculations": 2,
     "constants": 4
@@ -382,83 +382,6 @@
       "evidence": "packages/contract/src/rules/payables.ts"
     },
     {
-      "id": "BR-PREDICTIVE-associationRules",
-      "name": "associationRules",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Pairwise association rules over baskets (one basket per recorded document, duplicates within a basket counted once). A rule `A → B` is kept when at least `minSupport` baskets hold both and at least `minConfidenceBps` of the baskets holding A also hold B. Sorted by support, then confidence, then the two item keys, so the order is reproducible.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-bookedMinutesWithin",
-      "name": "bookedMinutesWithin",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Booked minutes that fall inside working hours, summed over the given bays — the numerator of a utilisation figure whose denominator is `bays × (end − start)`.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-daysOfCover",
-      "name": "daysOfCover",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Whole days the available stock lasts at the given daily demand, rounded down. `null` when there is no demand to run it down — \"never runs out\" is not a number of days. Zero or negative available stock is zero days.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-daysUntil",
-      "name": "daysUntil",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Days from `today` to `dueOn` (negative when past).",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-exponentialSmoothing",
-      "name": "exponentialSmoothing",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Simple exponential smoothing, oldest value first. The level starts at the first observation and each later one moves it by `alpha` of the error: `level = alpha·x + (1 − alpha)·level`. The final level is the one-step forecast. `alpha` is a fraction in (0, 1).",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-forecastWeeklyDemand",
-      "name": "forecastWeeklyDemand",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Next week's demand from a weekly series (oldest first) by the configured method. `alphaPct` is only read for exponential smoothing and must then be set; the caller reports \"not configured\" instead of calling this without it.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-freeBaySlots",
-      "name": "freeBaySlots",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Every gap of at least `durationMins` in each bay's day, within working hours, earliest-fit: the suggestion is the start of the gap. A candidate is re-checked with `overlaps` — the same predicate `checkBayFree` uses to refuse a double booking — so a suggestion can never be one the booking route would refuse.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
       "id": "BR-PREDICTIVE-marginBps",
       "name": "marginBps",
       "domain": "predictive",
@@ -481,110 +404,11 @@
       "evidence": "packages/contract/src/rules/predictive.ts"
     },
     {
-      "id": "BR-PREDICTIVE-movingAverage",
-      "name": "movingAverage",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "The arithmetic mean of the series, or `null` for an empty one. A week with nothing issued is a recorded zero and counts as one.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
       "id": "BR-PREDICTIVE-priceForMarginBps",
       "name": "priceForMarginBps",
       "domain": "predictive",
       "kind": "HELPER",
       "statement": "The lowest whole-halala sell price that earns at least `targetBps` gross margin on `costHalalas`. `null` for a target of 100 % or more, which no finite price reaches.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-projectedNeed",
-      "name": "projectedNeed",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Units needed over a horizon at a daily rate, rounded up (a part is not consumed in fractions).",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-projectNextService",
-      "name": "projectNextService",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "When the next service is due. A vehicle with at least `minIntervals` recorded intervals is projected on its own average interval; otherwise the organization's configured interval (`portal.serviceIntervalDays`, D-050) is used. With neither — or no recorded service at all — there is no projection, and the reason is returned instead of a date.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-rankTechnicians",
-      "name": "rankTechnicians",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "A deterministic ranking with its keys stated, in order: 1. specialty qualifies for the job's service (only when the organization has recorded which specialties qualify — D-208; otherwise not used), 2. fewest open jobs, 3. most completed jobs of the same service, 4. name, so ties are stable. No weights and no score: each key only breaks the ties of the one before.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-segmentItemFrequency",
-      "name": "segmentItemFrequency",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "How often each item appears on the baskets of a segment (a make and model, or a service type), under the same two thresholds as `associationRules`.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-serviceIntervals",
-      "name": "serviceIntervals",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "The recorded service dates (`YYYY-MM-DD`, any order, duplicates allowed) as sorted distinct days, the intervals between consecutive ones, and their mean rounded to whole days.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-shareBps",
-      "name": "shareBps",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Integer basis points of `part / whole`, rounded down; 0 for an empty whole.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-suggestedReorderPoint",
-      "name": "suggestedReorderPoint",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "The stock level at which to reorder so the lead time is covered at the forecast rate: demand over the lead time, rounded up. No safety stock is added — how much buffer to hold is a business decision nobody has recorded, so the suggestion does not invent one.",
-      "section": null,
-      "messages": [],
-      "enforcedIn": "packages/contract/src/rules/predictive.ts",
-      "evidence": "packages/contract/src/rules/predictive.ts"
-    },
-    {
-      "id": "BR-PREDICTIVE-weeklySeries",
-      "name": "weeklySeries",
-      "domain": "predictive",
-      "kind": "HELPER",
-      "statement": "Weekly totals, oldest first, from `(bucket, qty)` pairs, bucket 0 being the most recent 7 days, 1 the 7 before that. Buckets with nothing recorded are zeros.",
       "section": null,
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/predictive.ts",

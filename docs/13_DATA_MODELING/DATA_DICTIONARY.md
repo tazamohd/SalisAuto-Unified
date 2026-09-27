@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
-Every column of every table, 2385 in total.
+Every column of every table, 2438 in total.
 
 ## `organizations`
 
@@ -951,7 +951,7 @@ A request to buy, raised into a purchase order once approved (F-022). The estima
 
 ## `reorder_rules`
 
-Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the recorded point at which available stock is low enough to reorder, the quantity to ask for, and an optional preferred supplier. The evaluation turns a due rule into a **draft** row in `requisitions` — never a parallel requisition model, never submitted, approved or ordered. `pausedAt` is derived from the `active` ⇄ `paused` transition; the two `last*` columns are written by the evaluation only. See `drizzle/0043_reorder_rules.sql`.
+Auto-reorder rules (BLK-013 wave 2, pack AB). One live rule per part: the recorded point at which available stock is low enough to reorder, the quantity to ask for, and an optional preferred supplier. The evaluation turns a due rule into a **draft** row in `requisitions` — never a parallel requisition model, never submitted, approved or ordered. `pausedAt` is derived from the `active` ⇄ `paused` transition; the two `last*` columns are written by the evaluation only. See `drizzle/0044_reorder_rules.sql`.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1268,7 +1268,7 @@ The lines that make a journal entry double-entry (DF-001, DF-003). `journal_entr
 
 ## `budgets`
 
-A planned amount for one account over one period (BLK-013 wave 2, pack AA, `drizzle/0042_budgets.sql`). Only the plan is stored: the actual it is compared against is derived from posted `journal_lines` on the same account and period, every time it is read. `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted → approved → closed, with submitted → draft to return one), enforced by `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching `*By` columns are written by the transition, never accepted from a client. Organization-owned, so `branch_id` is null.
+A planned amount for one account over one period (BLK-013 wave 2, pack AA, `drizzle/0043_budgets.sql`). Only the plan is stored: the actual it is compared against is derived from posted `journal_lines` on the same account and period, every time it is read. `status` walks `BUDGET_TRANSITIONS` in `@salis/contract` (draft → submitted → approved → closed, with submitted → draft to return one), enforced by `routes/budgets.ts`. `submittedAt`/`approvedAt`/`closedAt` and the matching `*By` columns are written by the transition, never accepted from a client. Organization-owned, so `branch_id` is null.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -1568,7 +1568,7 @@ Warehouse zones (BLK-004) — the physical bays stock is put away in, and the co
 
 ## `org_decisions`
 
-Organization configuration (BLK-013 wave 2, `drizzle/0041_org_decisions.sql`). One row per configured key; a key with no row is *unconfigured* and the screens that need it say so rather than applying a default. The keys, their types and the open decision each one records are declared once, in `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on every write by `routes/org-decisions.ts`.
+Organization configuration (BLK-013 wave 2, `drizzle/0042_org_decisions.sql`). One row per configured key; a key with no row is *unconfigured* and the screens that need it say so rather than applying a default. The keys, their types and the open decision each one records are declared once, in `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on every write by `routes/org-decisions.ts`.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -2505,7 +2505,7 @@ A tread depth read off a gauge on a day, in tenths of a millimetre. The tire ref
 
 ## `message_templates`
 
-An organization's own SMS, email and print templates (BLK-013 wave 2, pack AH, `drizzle/0049_admin_platform.sql`). Placeholders are checked against `TEMPLATE_PLACEHOLDERS` by the writer; one active template per purpose, channel and language by a partial unique index. Org-owned (`branch_id` null). Gated on `admin`.
+An organization's own SMS, email and print templates (BLK-013 wave 2, pack AH, `drizzle/0050_admin_platform.sql`). Placeholders are checked against `TEMPLATE_PLACEHOLDERS` by the writer; one active template per purpose, channel and language by a partial unique index. Org-owned (`branch_id` null). Gated on `admin`.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3014,12 +3014,10 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 | `message_count` | integer | NOT NULL | — | 0 | — |
 | `conversation_date` | date | nullable | — | — | — |
 | `tokens_label` | varchar(24) | nullable | — | — | presentation string from the design bundle |
-| `channel` | varchar(24) | NOT NULL | — | 'assistant' | — |
-| `user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
-## `ai_prompts`
+## `ai_org_settings`
 
-The prompt library, one row per version (drizzle/0038). A family shares `code`; `version_no` numbers it; at most one version is published.
+Per-org AI switch. Default OFF; enabling requires the PDPL consent columns (a CHECK refuses `enabled` without them).
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3032,26 +3030,155 @@ The prompt library, one row per version (drizzle/0038). A family shares `code`; 
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `code` | varchar(16) | NOT NULL | — | — | — |
-| `version_no` | integer | NOT NULL | — | — | — |
-| `title` | varchar(160) | NOT NULL | — | — | — |
-| `category` | varchar(16) | NOT NULL | — | 'other' | — |
-| `body` | text | NOT NULL | — | — | — |
-| `description` | text | nullable | — | — | — |
-| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
-| `based_on_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
-| `published_at` | timestamptz | nullable | — | — | — |
-| `published_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `archived_at` | timestamptz | nullable | — | — | — |
+| `enabled` | boolean | NOT NULL | — | false | — |
+| `pdpl_opt_in` | boolean | NOT NULL | — | false | — |
+| `consent_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `consent_at` | timestamptz | nullable | — | — | — |
+| `sub_processor` | varchar(120) | nullable | — | — | — |
+| `sub_processor_region` | varchar(64) | nullable | — | — | — |
+| `model` | varchar(64) | NOT NULL | — | — | — |
+| `monthly_token_budget` | integer | NOT NULL | — | 200000 | — |
+| `automation_enabled` | boolean | NOT NULL | — | false | — |
+| `tokens_period` | varchar(7) | nullable | — | — | — |
+| `tokens_used` | bigint | NOT NULL | — | 0 | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `ai_prompts_org_code_version_idx` | yes | orgId, code, versionNo |
+| `ai_org_settings_org_idx` | yes | orgId |
+
+## `ai_prompt_templates`
+
+Org-authored prompt templates. Immutable: an edit is a new version row.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `template_key` | varchar(64) | NOT NULL | — | — | — |
+| `locale` | varchar(2) | NOT NULL | — | — | — |
+| `template_version` | integer | NOT NULL | — | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `body` | text | NOT NULL | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
+
+## `ai_threads`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `title` | varchar(200) | NOT NULL | — | — | — |
+| `locale` | varchar(2) | NOT NULL | — | 'en' | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `ai_threads_user_idx` | no | orgId, userId, updatedAt |
+
+## `ai_messages`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `thread_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `role` | varchar(16) | NOT NULL | — | — | — |
+| `content` | text | NOT NULL | — | — | — |
+| `output_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `ai_messages_thread_idx` | no | orgId, threadId, createdAt |
+
+## `ai_outputs`
+
+Every model output. Append-only at the policy level.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `surface` | varchar(24) | NOT NULL | — | — | — |
+| `subject_ref` | varchar(64) | nullable | — | — | — |
+| `template_id` | varchar(96) | NOT NULL | ref (no constraint) | — | — |
+| `model` | varchar(64) | NOT NULL | — | — | — |
+| `locale` | varchar(2) | NOT NULL | — | — | — |
+| `content` | text | NOT NULL | — | — | — |
+| `stop_reason` | varchar(24) | nullable | — | — | — |
+| `input_tokens` | integer | NOT NULL | — | 0 | — |
+| `output_tokens` | integer | NOT NULL | — | 0 | — |
+| `ai_generated` | boolean | NOT NULL | — | true | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `ai_outputs_org_created_idx` | no | orgId, createdAt |
+
+## `ai_pending_actions`
+
+A write the assistant drafted and a human has not yet decided on.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `thread_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `tool` | varchar(64) | NOT NULL | — | — | — |
+| `method` | varchar(8) | NOT NULL | — | — | — |
+| `path` | varchar(300) | NOT NULL | — | — | — |
+| `body` | jsonb | NOT NULL | — | — | — |
+| `summary` | text | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'pending' | — |
+| `result_status` | integer | nullable | — | — | — |
+| `result_ref` | varchar(64) | nullable | — | — | — |
+| `decided_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `ai_pending_actions_thread_idx` | no | orgId, threadId |
 
 ## `automation_rules`
 
-Automation rules (drizzle/0038). `conditions` and `actions` are validated against `AUTOMATION_TRIGGERS` in the contract before they are written.
-
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
@@ -3063,24 +3190,18 @@ Automation rules (drizzle/0038). `conditions` and `actions` are validated agains
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `code` | varchar(16) | NOT NULL | — | — | — |
-| `name` | varchar(160) | NOT NULL | — | — | — |
-| `description` | text | nullable | — | — | — |
-| `trigger` | varchar(40) | NOT NULL | — | — | — |
+| `name` | varchar(200) | NOT NULL | — | — | — |
+| `event` | varchar(48) | NOT NULL | — | — | — |
 | `conditions` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
-| `actions` | jsonb | NOT NULL | — | — | — |
-| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
-| `enabled_at` | timestamptz | nullable | — | — | — |
-| `archived_at` | timestamptz | nullable | — | — | — |
+| `action` | varchar(16) | NOT NULL | — | — | — |
+| `action_params` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
+| `enabled` | boolean | NOT NULL | — | false | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `automation_rules_org_code_idx` | yes | orgId, code |
-| `automation_rules_trigger_idx` | no | orgId, trigger, status |
+| `automation_rules_event_idx` | no | orgId, event, enabled |
 
 ## `automation_runs`
-
-The automation execution log — written only by the engine.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3094,24 +3215,19 @@ The automation execution log — written only by the engine.
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
 | `rule_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
-| `rule_code` | varchar(16) | NOT NULL | — | — | — |
-| `rule_name` | varchar(160) | NOT NULL | — | — | — |
-| `trigger` | varchar(40) | NOT NULL | — | — | — |
-| `event_ref` | varchar(64) | nullable | — | — | — |
-| `event_fields` | jsonb | NOT NULL | — | sql`'{}'::jsonb` | — |
-| `status` | varchar(16) | NOT NULL | — | — | — |
-| `results` | jsonb | NOT NULL | — | sql`'[]'::jsonb` | — |
-| `error` | text | nullable | — | — | — |
-| `ran_at` | timestamptz | NOT NULL | — | now() | — |
+| `event` | varchar(48) | NOT NULL | — | — | — |
+| `subject_ref` | varchar(64) | nullable | — | — | — |
+| `action` | varchar(16) | NOT NULL | — | — | — |
+| `outcome` | varchar(16) | NOT NULL | — | — | — |
+| `detail` | text | nullable | — | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `automation_runs_org_ran_idx` | no | orgId, ranAt |
-| `automation_runs_rule_idx` | no | orgId, ruleId, ranAt |
+| `automation_runs_org_created_idx` | no | orgId, createdAt |
 
-## `ai_model_settings`
+## `damage_assessments`
 
-One row per organization. `api_key_ciphertext` is AES-256-GCM output and is never selected into a response (server/src/routes/ai.ts).
+An advisory damage draft. Never an estimate; never money totals.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -3124,45 +3240,16 @@ One row per organization. `api_key_ciphertext` is AES-256-GCM output and is neve
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `provider_name` | varchar(80) | nullable | — | — | — |
-| `model_name` | varchar(120) | nullable | — | — | — |
-| `endpoint_url` | varchar(300) | nullable | — | — | — |
-| `temperature_hundredths` | integer | nullable | — | — | — |
-| `max_output_tokens` | integer | nullable | — | — | — |
-| `system_prompt` | text | nullable | — | — | — |
-| `api_key_ciphertext` | text | nullable | — | — | — |
-| `api_key_updated_at` | timestamptz | nullable | — | — | — |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `observations` | jsonb | NOT NULL | — | — | — |
+| `draft` | jsonb | NOT NULL | — | — | — |
+| `labour_minutes` | integer | NOT NULL | — | 0 | — |
+| `status` | varchar(16) | NOT NULL | — | 'advisory' | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `ai_model_settings_org_idx` | yes | orgId |
-
-## `ai_messages`
-
-A conversation's transcript. Recorded only for exchanges that went through the provider seam; `mock` marks every message the mock transport wrote.
-
-| Column | Type | Null | Key | Default | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
-| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
-| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
-| `created_at` | timestamptz | NOT NULL | — | now() | — |
-| `updated_at` | timestamptz | NOT NULL | — | now() | — |
-| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
-| `deleted_at` | timestamptz | nullable | — | — | — |
-| `version` | integer | NOT NULL | — | 1 | — |
-| `conversation_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
-| `role` | varchar(16) | NOT NULL | — | — | — |
-| `content` | text | NOT NULL | — | — | — |
-| `mock` | boolean | NOT NULL | — | false | — |
-| `provider` | varchar(40) | nullable | — | — | — |
-| `model` | varchar(120) | nullable | — | — | — |
-| `prompt_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
-
-| Index | Unique | Columns |
-| --- | --- | --- |
-| `ai_messages_conversation_idx` | no | orgId, conversationId, createdAt |
+| `damage_assessments_job_idx` | no | orgId, jobCardId |
 
 ## `garage_applications`
 

@@ -49,7 +49,7 @@ This is not a naming quibble. A router that checked `x` on `DELETE` under the fi
 | approvals | vax | vx | vax | va | · | · | va | vax | va | · | · | vax | · | · | vcedax |
 | kiosk | v | v | v | v | · | · | · | · | · | vcex | v | · | · | · | vcedax |
 | execreports | vx | vx | vx | · | · | · | · | vx | · | · | · | · | · | · | vcedax |
-| portaltech | v | v | v | v | vcex | vx | · | · | · | · | · | · | · | · | vcedax |
+| portaltech | v | v | v | v | vx | vx | · | · | · | · | · | · | · | · | vcedax |
 | portalcustomer | v | v | v | v | · | · | · | · | · | v | v | · | · | vcex | vcedax |
 | portalsupplier | v | v | v | · | · | · | v | · | · | · | · | v | vx | · | vcedax |
 | portalprocure | v | v | v | · | · | · | v | v | · | · | · | vx | · | · | vcedax |

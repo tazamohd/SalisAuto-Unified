@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 133 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 352 relationships |
-| API reference | the route files | 916 endpoints |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 137 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 364 relationships |
+| API reference | the route files | 902 endpoints |
 | RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 585 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 71 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 57 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 294 policies |
-| Test catalogue | the spec files | 367 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
-| Capability map, requirements, traceability | all of the above | 231 requirements |
+| Business rules | `packages/contract/src/rules/*.ts` | 55 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 55 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 306 policies |
+| Test catalogue | the spec files | 372 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 432 screens |
+| Capability map, requirements, traceability | all of the above | 235 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

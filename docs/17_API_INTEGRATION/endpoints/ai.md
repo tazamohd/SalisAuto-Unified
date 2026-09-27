@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 27 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 18 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -18,36 +18,26 @@
 | GET | `/api/v1/ai/agents/:id` | ai:v | token | `aiAgents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/ai/agents/export` | ai:x | token | `aiAgents` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/automation/summary` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/chat` | ai:c | token | — | — | 1 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/actions/:id/reject` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/threads` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/conversations` | ai:v | token | `conversations` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/conversations/:id` | ai:v | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/conversations/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/ai/conversations/:id/messages` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/conversations/export` | ai:x | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/damage/jobs/:id` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/damage/jobs/:id/assess` | ai:c | token | — | — | — | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/fraud/review` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/prompts` | ai:v | token | `aiPrompts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/ai/prompts` | ai:c | token | `aiPrompts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| DELETE | `/api/v1/ai/prompts/:id` | ai:d | token | `aiPrompts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/prompts/:id` | ai:v | token | `aiPrompts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| PATCH | `/api/v1/ai/prompts/:id` | ai:e | token | `aiPrompts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/prompts/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
-| POST | `/api/v1/ai/prompts/bulk-delete` | ai:d | token | `aiPrompts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/ai/prompts/bulk-update` | ai:e | token | `aiPrompts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/ai/prompts/export` | ai:x | token | `aiPrompts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/ai/explain` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | token | — | — | 1 | `server/src/routes/ai-reports.ts` |
-| GET | `/api/v1/ai/service-advisor/vehicles/:id` | ai:v | token | — | — | — | `server/src/routes/ai.ts` |
-| POST | `/api/v1/ai/service-advisor/vehicles/:id/recommend` | ai:c | token | — | — | — | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/status` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/settings` | ai:v | token | — | — | 5 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
 
 ## Query contract for generated collection routes
 
 | Collection | Path | Searchable (`?q=`) | Sortable (`?sort=`) | Filterable (`?filter[x]=`) | Default sort | Writable |
 | --- | --- | --- | --- | --- | --- | --- |
 | aiAgents | `/ai/agents` | `name`, `role`, `model` | `name`, `tasks`, `createdAt` | `status` | createdAt asc | read-only |
-| conversations | `/ai/conversations` | `title`, `userName` | `title`, `conversationDate`, `messageCount`, `createdAt` | `channel` | createdAt asc | read-only |
-| aiPrompts | `/ai/prompts` | `code`, `title`, `body`, `description` | `code`, `title`, `versionNo`, `status`, `createdAt`, `publishedAt` | `status`, `category`, `code` | createdAt desc | yes |
+| conversations | `/ai/conversations` | `title`, `userName` | `title`, `conversationDate`, `messageCount` | — | createdAt asc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

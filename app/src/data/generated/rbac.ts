@@ -141,7 +141,7 @@
 // ungated. One PERMS cell widens, and only on a portal module — `customer` on
 // `portalcustomer` goes from `vx` to `vcex` — because the customer portal now
 // writes the caller's own rows (contact preferences, a review, a message),
-// each narrowed by `r_self` in `drizzle/0044_portal_scopes.sql`. The
+// each narrowed by `r_self` in `drizzle/0045_portal_scopes.sql`. The
 // technician's clock and profile are pack T's (below), so `technician` keeps
 // `vx` on `portaltech`, and still has no `hr`.
 //
@@ -1000,15 +1000,19 @@ export const SCREEN_MODULE: Record<string, string> = {
   "ModelSettings": "aiadmin",
   "AIAnalytics": "ai",
   "AutomationRules": "aiadmin",
-  "AI-Automation": "ai",
-  "AI-Chatbot": "ai",
-  "AI-Chatbot-Assistant": "ai",
-  "AI-Service-Advisor": "ai",
-  "Smart-Damage-Assessment": "ai",
+  "AI-Automation": "aiadmin",
+  "Smart-Damage-Assessment": "jobcards",
   "ML-Fraud-Detection": "ai",
   "Neural-Network-Prediction": "ai",
   "Voice-Commands": "ai",
   "Voice-Command-Interface": "ai",
+  "Smart-Parts-Recommender": "estimates",
+  "Smart-Parts-Recommendations": "estimates",
+  "AI-Scheduling": "appointments",
+  "Smart-Assignment": "jobcards",
+  "Predictive-Maintenance": "vehicles",
+  "Predictive-Diagnostics": "jobcards",
+  "Smart-Inventory-Forecasting": "inventory",
   "Organizations": "superadmin",
   "Branches": "admin",
   "UsersTeams": "admin",
@@ -1042,15 +1046,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Parts-Auto-Reorder": "procurement",
   "Parts-Availability": "inventory",
   "Parts-Marketplace": "network",
-  "Smart-Inventory-Forecasting": "inventory",
-  "Smart-Parts-Recommender": "inventory",
-  "Smart-Parts-Recommendations": "inventory",
   "Dynamic-Pricing": "inventory",
   "Intelligent-Price-Optimizer": "inventory",
-  "Predictive-Maintenance": "vehicles",
-  "Predictive-Diagnostics": "jobcards",
-  "Smart-Assignment": "jobcards",
-  "AI-Scheduling": "appointments",
   "Compliance-Management": "compliance",
   "Environmental-Compliance": "compliance",
   "ISO-Quality-Management": "quality",

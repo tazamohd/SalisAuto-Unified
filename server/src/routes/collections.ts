@@ -24,7 +24,6 @@ import { findOne, listRows } from '../query'
 import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
 import { redact, requirePermission } from '../security/permissions'
 import { WRITERS, type Writer } from '../writers'
-import { eventForCreate, raiseAutomationEvent } from '../automation'
 
 export interface RouteDeps {
   db: Database
@@ -353,12 +352,6 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
         after: row,
         ...metaOf(request),
       })
-      /* BLK-013 wave 2, pack AI: a create on a collection that raises an
-       * automation trigger (jobs, customers, appointments) runs the enabled
-       * rules in this same transaction. A failing rule is recorded as a failed
-       * run and never fails this write — see `automation.ts`. */
-      const event = eventForCreate(def.key, row)
-      if (event) await raiseAutomationEvent(tx, principal, event)
       return presentRow(def, principal, row)
     })
 

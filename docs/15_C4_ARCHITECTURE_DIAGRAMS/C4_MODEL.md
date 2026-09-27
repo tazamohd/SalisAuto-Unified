@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>916 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>902 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>133 tables<br/>Row-level security on 129<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>137 tables<br/>Row-level security on 133<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>570 generated routes<br/>from registry.ts"]
-    explicit["346 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>551 generated routes<br/>from registry.ts"]
+    explicit["351 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -121,8 +121,8 @@ sequenceDiagram
 | --- | --- | --- |
 | accounting | 67 | CAP-ACCOUNTING |
 | admin | 23 | CAP-PLATFORM |
-| ai | 27 | CAP-AI |
-| aiadmin | 15 | CAP-AI |
+| ai | 18 | CAP-AI |
+| aiadmin | 9 | CAP-AI |
 | appointments | 41 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 1 | CAP-GOVERNANCE |
@@ -133,22 +133,22 @@ sequenceDiagram
 | customers | 21 | CAP-CUSTOMERS |
 | dashboard | 18 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 29 | CAP-WORKSHOP |
+| estimates | 30 | CAP-WORKSHOP |
 | execreports | 5 | CAP-REPORTING |
 | hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
-| inventory | 39 | CAP-INVENTORY |
+| inventory | 37 | CAP-INVENTORY |
 | invoices | 20 | CAP-BILLING |
-| jobcards | 91 | CAP-WORKSHOP |
+| jobcards | 95 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
 | payments | 13 | CAP-BILLING |
 | performance | 12 | CAP-HR |
-| platform | 33 | CAP-PLATFORM |
+| platform | 32 | CAP-PLATFORM |
 | portaltech | 2 | CAP-PORTALS |
 | procurement | 31 | CAP-PROCUREMENT |
 | quality | 29 | CAP-GOVERNANCE |
 | safety | 10 | CAP-GOVERNANCE |
 | settings | 23 | CAP-PLATFORM |
-| technicians | 14 | CAP-HR |
+| technicians | 13 | CAP-HR |
 | timeclock | 13 | CAP-HR |
 | vehicles | 60 | CAP-VEHICLES |

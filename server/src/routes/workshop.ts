@@ -24,7 +24,6 @@ import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { hasPermission, requirePermission } from '../security/permissions'
 import { requireSodClear } from '../security/sod'
-import { jobCreatedEvent, raiseAutomationEvent } from '../automation'
 import { presentRow, type RouteDeps } from './collections'
 
 function def() {
@@ -131,18 +130,6 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         after: { stage: after.stage, status: after.status },
         reason: parsed.data.reason ?? null,
         ...metaOf(request),
-      })
-      await raiseAutomationEvent(tx, principal, {
-        trigger: 'job.stage_changed',
-        ref: after.code,
-        fields: {
-          code: after.code,
-          from: before.stage,
-          to: after.stage,
-          priority: after.priority,
-          customerName: after.customerName,
-          vehicleLabel: after.vehicleLabel,
-        },
       })
       return presentRow(def(), principal, after as Record<string, unknown>)
     })
@@ -315,7 +302,6 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         reason: 'kept — job card opened',
         ...metaOf(request),
       })
-      await raiseAutomationEvent(tx, principal, jobCreatedEvent(job as Record<string, unknown>))
       return presentRow(def(), principal, job as Record<string, unknown>)
     })
 

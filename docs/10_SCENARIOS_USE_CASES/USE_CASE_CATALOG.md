@@ -15,7 +15,7 @@
 
 One use case per write endpoint that has behaviour of its own. The generated collection routes — create, update, delete on a described collection — are uniform and are covered by a single pattern rather than 172 near-identical entries; that pattern is stated at the end.
 
-122 behavioural use cases.
+131 behavioural use cases.
 
 | UC | Goal | Primary actor | Permission | Approval | Idempotent | Transactional | Validates | Implemented in |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -27,9 +27,18 @@ One use case per write endpoint that has behaviour of its own. The generated col
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-POST | POST /accounting/supplier-bills/:id/post | owner, accountant, test | accounting:a | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ACCOUNTING-SUPPLIER-BILLS-ID-VOID | POST /accounting/supplier-bills/:id/void | owner, superadmin, manager, accountant, test | accounting:v | yes | — | — | — | `server/src/routes/payables.ts` |
 | UC-POST-ADMIN-STAFF | POST /admin/staff | — | admin:c | — | — | — | — | `server/src/auth/routes.ts` |
-| UC-POST-AI-CHAT | POST /ai/chat | — | ai:c | — | — | — | yes | `server/src/routes/ai.ts` |
-| UC-POST-AI-DAMAGE-JOBS-ID-ASSESS | POST /ai/damage/jobs/:id/assess | — | ai:c | — | — | — | — | `server/src/routes/ai.ts` |
-| UC-POST-AI-SERVICE-ADVISOR-VEHICLES-ID-RECOMMEND | POST /ai/service-advisor/vehicles/:id/recommend | — | ai:c | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-ASSISTANT-ACTIONS-ID-CONFIRM | POST /ai/assistant/actions/:id/confirm | — | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-ASSISTANT-ACTIONS-ID-REJECT | POST /ai/assistant/actions/:id/reject | — | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-ASSISTANT-THREADS | POST /ai/assistant/threads | — | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-ASSISTANT-THREADS-ID-MESSAGES | POST /ai/assistant/threads/:id/messages | — | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-AUTOMATION-RULES | POST /ai/automation/rules | — | aiadmin:c | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-DELETE-AI-AUTOMATION-RULES-ID | DELETE /ai/automation/rules/:id | — | aiadmin:d | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-PATCH-AI-AUTOMATION-RULES-ID | PATCH /ai/automation/rules/:id | — | aiadmin:e | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-AUTOMATION-RULES-ID-TEST | POST /ai/automation/rules/:id/test | — | aiadmin:e | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-DAMAGE-ASSESSMENTS | POST /ai/damage-assessments | owner, manager, advisor, frontdesk, test | jobcards:c | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-DAMAGE-ASSESSMENTS-ID-DISCARD | POST /ai/damage-assessments/:id/discard | owner, manager, advisor, technician, test | jobcards:e | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-EXPLAIN | POST /ai/explain | — | ai:v | — | — | — | — | `server/src/routes/ai.ts` |
+| UC-POST-AI-TEMPLATES | POST /ai/templates | — | aiadmin:c | — | — | — | — | `server/src/routes/ai.ts` |
 | UC-POST-APPOINTMENTS-ID-JOB-CARD | POST /appointments/:id/job-card | owner, manager, advisor, frontdesk, test | jobcards:c | — | — | — | yes | `server/src/routes/workshop.ts` |
 | UC-POST-APPOINTMENTS-ID-REMINDERS | POST /appointments/:id/reminders | — | public / auth | — | — | — | yes | `server/src/routes/workshop-ops.ts` |
 | UC-POST-AUTH-2FA-ENROL | POST /auth/2fa/enrol | — | public / auth | — | — | — | — | `server/src/auth/routes.ts` |

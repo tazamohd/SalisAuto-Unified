@@ -439,6 +439,7 @@ export const ICONS: Record<string, LucideIcon> = {
   FileCheck,
   FileCode,
   FileDown,
+  FilePen,
   FilePlus,
   FileQuestion,
   FileSignature: FilePen,

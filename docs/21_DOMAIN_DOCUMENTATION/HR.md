@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 19 screens, 116 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 19 screens, 115 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
@@ -126,7 +126,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/performance/criteria/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/performance/criteria/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/performance/criteria/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/predictive/assignment/:jobId` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
 | GET | `/api/v1/staff-schedules` | technicians:v | generated | — | 1 |
 | POST | `/api/v1/staff-schedules` | technicians:c | generated | — | 1 |
@@ -256,7 +255,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **81 of 116 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **80 of 115 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence
