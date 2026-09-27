@@ -40,7 +40,7 @@
 | POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a | token | — | — | — | `server/src/routes/payables.ts` |
 | POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v | token | — | — | — | `server/src/routes/payables.ts` |
 | GET | `/api/v1/accounting/supplier-bills/export` | accounting:x | token | `supplierBills` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 2 | `server/src/routes/finance-reports.ts` |
+| GET | `/api/v1/accounting/tax/return` | accounting:v | token | — | — | 3 | `server/src/routes/finance-reports.ts` |
 | GET | `/api/v1/bank-statements` | accounting:v | token | `bankStatements` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id` | accounting:v | token | `bankStatements` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/bank-statements/:id/history` | accounting:v | token | — | — | — | `server/src/routes/history.ts` |

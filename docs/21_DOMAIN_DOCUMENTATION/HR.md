@@ -236,7 +236,7 @@ stateDiagram-v2
 | D-Departments | `/departments` | app | yes | yes | yes | yes | verified | yes |
 | D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | verified | yes |
-| D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
+| D-Technicians | `/technicians` | app | **mock** | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
 | F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
 | F-096 | `/technician-portal-attendance` | app | yes | yes | yes | yes | verified | yes |
@@ -254,6 +254,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
+- **1 of 18 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
 - **80 of 115 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 

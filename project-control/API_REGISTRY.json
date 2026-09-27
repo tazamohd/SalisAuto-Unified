@@ -9,13 +9,13 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 631,
+    "endpoints": 650,
     "generated": 402,
-    "explicit": 229,
+    "explicit": 248,
     "unauthenticated": 6,
-    "withPermissionGuard": 590,
-    "idempotent": 10,
-    "withTests": 199
+    "withPermissionGuard": 609,
+    "idempotent": 14,
+    "withTests": 212
   },
   "collections": [
     {
@@ -34,7 +34,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "codeColumn": null,
       "defaultSort": {
@@ -2896,7 +2897,8 @@
       "capability": "CAP-ACCOUNTING",
       "tests": [
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
-        "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS"
+        "TS-SERVER-TESTS-ORGANIZATION-READ-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
       ]
     },
     {
@@ -2934,7 +2936,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -2972,7 +2975,8 @@
       "capability": "CAP-PLATFORM",
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3226,7 +3230,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -3249,7 +3254,8 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-AUTH-TEST-TS"
+        "TS-SERVER-TESTS-AUTH-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -4910,7 +4916,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -4949,7 +4956,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -5006,7 +5014,8 @@
         "createdAt"
       ],
       "filterable": [
-        "isMain"
+        "isMain",
+        "orgId"
       ],
       "defaultSort": {
         "column": "createdAt",
@@ -8100,7 +8109,8 @@
       "audited": true,
       "capability": "CAP-CUSTOMERS",
       "tests": [
-        "TS-SERVER-TESTS-EXPORT-TEST-TS"
+        "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -8248,6 +8258,139 @@
       "audited": true,
       "capability": "CAP-PLATFORM",
       "tests": []
+    },
+    {
+      "id": "API-GET-DEBIT-NOTES-ID",
+      "method": "GET",
+      "path": "/api/v1/debit-notes/:id",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/cancel",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-GET-DEBIT-NOTES-ID-CREDIT-NOTES",
+      "method": "GET",
+      "path": "/api/v1/debit-notes/:id/credit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-CREDIT-NOTES",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/credit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-ISSUE",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/issue",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": true,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-DEBIT-NOTES-ID-PAYMENTS",
+      "method": "POST",
+      "path": "/api/v1/debit-notes/:id/payments",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "payments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "payments",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-APP-E2E-INVOICES-SPEC-TS",
+        "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS"
+      ]
     },
     {
       "id": "API-DECLINEDJOBS-GET-LIST",
@@ -13300,6 +13443,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -13309,6 +13453,7 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -13342,6 +13487,7 @@
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-NUMBERING-TEST-TS",
         "TS-SERVER-TESTS-ESTIMATE-INVOICE-STAGE-TEST-TS",
         "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -13351,6 +13497,7 @@
         "TS-SERVER-TESTS-PAYMENT-IDEMPOTENCY-TEST-TS",
         "TS-SERVER-TESTS-VAT-RETURN-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS",
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
         "TS-SERVER-TESTS-ZATCA-QR-TEST-TS"
       ]
     },
@@ -13461,6 +13608,48 @@
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-LIST-TEST-TS"
       ]
+    },
+    {
+      "id": "API-GET-INVOICES-ID-DEBIT-NOTES",
+      "method": "GET",
+      "path": "/api/v1/invoices/:id/debit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-INVOICES-ID-DEBIT-NOTES",
+      "method": "POST",
+      "path": "/api/v1/invoices/:id/debit-notes",
+      "source": "server/src/routes/debit-notes.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": true,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
     },
     {
       "id": "API-GET-INVOICES-ID-HISTORY",
@@ -13635,7 +13824,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-SERVER-TESTS-CREDIT-NOTES-TEST-TS",
-        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS"
+        "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
       ]
     },
     {
@@ -15418,7 +15608,9 @@
       "idempotent": false,
       "audited": true,
       "capability": "CAP-PLATFORM",
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-ORG-SETTINGS",
@@ -22583,6 +22775,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
@@ -22634,6 +22827,7 @@
         "TS-APP-E2E-CUSTOMERS-SPEC-TS",
         "TS-APP-E2E-LIVE-WORKSHOP-STAGE-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
@@ -23259,6 +23453,255 @@
       "audited": true,
       "capability": "CAP-INVENTORY",
       "tests": []
+    },
+    {
+      "id": "API-GET-ZATCA-CHAIN-VERIFY",
+      "method": "GET",
+      "path": "/api/v1/zatca/chain/verify",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "audit",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "audit",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-GOVERNANCE",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-DOCUMENTS-TYPE-ID",
+      "method": "GET",
+      "path": "/api/v1/zatca/documents/:type/:id",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-ZATCA-INVOICES-ID-CANCEL",
+      "method": "POST",
+      "path": "/api/v1/zatca/invoices/:id/cancel",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": []
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/compliance-checks",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/compliance-csid",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-CSR",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/csr",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-PRODUCTION-CSID",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/production-csid",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-ONBOARDING-REVOKE",
+      "method": "POST",
+      "path": "/api/v1/zatca/onboarding/revoke",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-STATUS",
+      "method": "GET",
+      "path": "/api/v1/zatca/status",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "admin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "admin",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-PLATFORM",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-ZATCA-SUBMISSIONS",
+      "method": "GET",
+      "path": "/api/v1/zatca/submissions",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-ZATCA-SUBMISSIONS-DRAIN",
+      "method": "POST",
+      "path": "/api/v1/zatca/submissions/drain",
+      "source": "server/src/routes/zatca.ts",
+      "kind": "EXPLICIT",
+      "domain": "invoices",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "invoices",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-BILLING",
+      "tests": [
+        "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS"
+      ]
     },
     {
       "id": "API-GET-HEALTH",
