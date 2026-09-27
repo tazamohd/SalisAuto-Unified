@@ -3,11 +3,59 @@
  *  `total = subtotal + tax − discount`, with VAT computed at the ZATCA rate by
  *  the server. The client may display a total; the server decides it. */
 import { z } from 'zod'
-import { halalas, isoDate, isoDateTime, nonEmpty, ulid, vatNumber } from '../primitives'
+import { halalas, isoDate, isoDateTime, lineQuantity, nonEmpty, ulid, vatNumber } from '../primitives'
 import { appRow } from './common'
 
-export const invoiceStatus = z.enum(['draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'])
+export const invoiceStatus = z.enum([
+  'draft',
+  'unpaid',
+  'partial',
+  'paid',
+  'overdue',
+  'cancelled',
+  'credited',
+])
 export type InvoiceStatus = z.infer<typeof invoiceStatus>
+
+/** The invoice lifecycle (`MASTER_BUSINESS_RULES.md` §Money; enforced by
+ *  `checkTransition('invoice', …)` in `rules/transitions.ts`).
+ *
+ *  - draft to unpaid is `POST /invoices/:id/issue`: the ZATCA hash chain, the
+ *    QR and the ledger posting all happen there, so no edit may perform it.
+ *  - draft to cancelled is a plain `PATCH` (the finance screen cancels a draft
+ *    by patching its status). Once issued, an invoice is never cancelled here:
+ *    that is a credit note, and the issued row stays immutable.
+ *  - unpaid, partial and overdue to partial or paid are the payment moves made
+ *    by `settleInvoice` (payments and receipts), after `checkPayment`.
+ *  - to overdue is reserved for an ageing job. No route performs it yet;
+ *    seeded overdue rows exist, and payments against them must keep working.
+ *  - unpaid, partial and overdue to credited is `POST /credit-notes/:id/issue`
+ *    when the issued credit notes together reach the invoice total
+ *    (`applyCreditToInvoice`). A partial credit moves no status; it lowers
+ *    the balance through `creditAppliedHalalas`. If the credit and the
+ *    payments together settle the invoice without a full credit, the move is
+ *    to paid instead (the same edge a payment takes).
+ *  - paid, cancelled and credited are final. A paid invoice stays paid when it
+ *    is credited, partly or fully: its credit becomes refundable on the credit
+ *    note, and `creditedHalalas` shows the reversal.
+ *
+ *  ZATCA Phase 2 (Batch 6) will add `pending_clearance`, `cleared`, `reported`
+ *  and `rejected`. Issue will then move draft to pending_clearance, and the
+ *  clearance or reporting response will move it to cleared or reported (from
+ *  which payments apply) or to rejected. That ZATCA `rejected` is a submission
+ *  failure to be corrected and resubmitted; it is not a customer refusal and
+ *  must not inherit terminal semantics by analogy with the estimate's
+ *  `rejected`. Adding those enum members makes this Record fail to compile
+ *  until their edges are declared here, which is intended. */
+export const INVOICE_STATUS_TRANSITIONS: Readonly<Record<InvoiceStatus, readonly InvoiceStatus[]>> = {
+  draft: ['unpaid', 'cancelled'],
+  unpaid: ['partial', 'paid', 'overdue', 'credited'],
+  partial: ['paid', 'overdue', 'credited'],
+  overdue: ['partial', 'paid', 'credited'],
+  paid: [],
+  cancelled: [],
+  credited: [],
+}
 
 export const invoiceLineKind = z.enum(['part', 'labour', 'fee'])
 
@@ -15,7 +63,8 @@ export const invoiceLineCreate = z.object({
   description: nonEmpty.max(300),
   descriptionAr: z.string().max(300).optional(),
   kind: invoiceLineKind,
-  qty: z.number().min(0.01).max(100_000),
+  /** Exact to three decimals — see `lineQuantity` and `drizzle/0030`. */
+  qty: lineQuantity,
   /** Net unit price in halalas. VAT is never sent by the client. */
   unitPriceHalalas: halalas,
   partSku: z.string().max(64).optional(),
@@ -57,6 +106,12 @@ export const invoiceRow = appRow({
   discountHalalas: z.number().int().min(0),
   totalHalalas: z.number().int().min(0),
   paidHalalas: z.number().int().min(0),
+  /** Σ issued credit-note totals against this invoice. */
+  creditedHalalas: z.number().int().min(0),
+  /** The part of `creditedHalalas` that reduced the receivable (the rest was
+   *  refundable, because it had already been paid). */
+  creditAppliedHalalas: z.number().int().min(0),
+  /** `total − paid − creditApplied`. */
   balanceHalalas: z.number().int(),
   issuedAt: isoDateTime.nullable(),
   qrCode: z.string().nullable(),

@@ -23,11 +23,15 @@ import { fromHalalas, invoiceMoney } from './money'
 
 /** Raise a receipt against an invoice.
  *
- *  Distinct from the receipt a payment raises for itself: taking money writes a
- *  cleared receipt for the amount received, in the same transaction, and this
- *  is the other kind — the document issued for a balance that has not cleared
- *  yet. The API decides the amount from the invoice's own balance and marks it
- *  pending; this screen names the invoice and the method and nothing else.
+ *  `POST /receipts` takes the invoice's whole outstanding balance as a payment
+ *  and settles it, through the same server path as Record Payment: a payment
+ *  row, the invoice moved to paid, a *cleared* receipt, and Dr cash / Cr AR in
+ *  the ledger — all in one transaction. (It used to write a pending receipt
+ *  and nothing else; there is no clearing route, so "pending until the money
+ *  clears" was a state nothing could ever leave, and the copy here said so
+ *  after the server had stopped doing it.) The API decides the amount from the
+ *  invoice's own balance after locking the row; this screen names the invoice
+ *  and the method and nothing else, and its copy says what was committed.
  *
  *  `Receipts` drew a "New Receipt" button and wired it to nothing. */
 export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -74,10 +78,19 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
           method: values.method as PaymentMethod,
         })
         setRaised(options.find((option) => option.value === values.invoiceId)?.label ?? null)
-        void client.invalidateQueries({ queryKey: queryKeys.all('receipts') })
+        /* The server wrote more than a receipt: the invoice's paid/status, a
+         * payment row and a journal entry all moved in the same transaction.
+         * Refresh every view of that money — otherwise the invoice list keeps
+         * showing a balance that is already settled, and the next Record
+         * Payment against it is refused as zero. `finance-report` is the
+         * prefix of the trial balance and the other report queries. */
+        for (const key of ['invoices', 'invoicePayments', 'receipts', 'journalEntries'] as const) {
+          void client.invalidateQueries({ queryKey: queryKeys.all(key) })
+        }
+        void client.invalidateQueries({ queryKey: ['finance-report'] })
         toast.show({
           title: t('Receipt raised'),
-          description: t('It stays pending until the money clears.'),
+          description: t('The full balance was received and the invoice is settled.'),
         })
       } catch (error) {
         const message = writeFailureMessage(error, 'The receipt could not be raised.')
@@ -101,7 +114,11 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
       title={raised ? 'Receipt raised' : 'New receipt'}
       variant="crud"
       icon={raised ? 'CircleCheck' : 'Receipt'}
-      description={raised ? undefined : 'The API takes the amount from the invoice’s balance.'}
+      description={
+        raised
+          ? undefined
+          : t('Takes the invoice’s full outstanding balance as a payment and settles it.')
+      }
       footer={
         raised ? (
           <Button size="lg" onClick={close}>
@@ -115,7 +132,7 @@ export function RaiseReceiptModal({ open, onClose }: { open: boolean; onClose: (
       ) : raised ? (
         <p className="text-[13px] text-body">
           {t('Raised against')} <span className="font-mono text-heading">{raised}</span>.{' '}
-          {t('It stays pending until the money clears.')}
+          {t('The full balance was received and the invoice is settled.')}
         </p>
       ) : (
         <Form form={form}>

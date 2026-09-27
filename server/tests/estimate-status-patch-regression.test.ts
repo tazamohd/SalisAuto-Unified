@@ -8,7 +8,7 @@
  *  invoiced it, because it checks only that the status is `approved`.
  *
  *  Approval and rejection now happen only through their own routes; an edit
- *  that names either status is a 400 and moves nothing. The non-decision
+ *  that names either status is a 422 `rule_violated` and moves nothing. The non-decision
  *  workflow states still move by edit.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -44,7 +44,7 @@ describe('PATCH /estimates/:id and the decision statuses', () => {
     expect(estimate.totalHalalas).toBe(11_500_000)
 
     const patched = await api('advisor').patch('/api/v1/estimates/:id', { id: estimate.id }, { status: 'approved' })
-    expectStatus(patched, 400)
+    expectStatus(patched, 422)
     expect(patched.body.error.field).toBe('status')
 
     const read = expectStatus(await api('advisor').get('/api/v1/estimates/:id', { id: estimate.id }), 200)
@@ -58,7 +58,7 @@ describe('PATCH /estimates/:id and the decision statuses', () => {
 
   it('refuses status rejected from an editor', async () => {
     const estimate = await bigEstimate()
-    expectStatus(await api('advisor').patch('/api/v1/estimates/:id', { id: estimate.id }, { status: 'rejected' }), 400)
+    expectStatus(await api('advisor').patch('/api/v1/estimates/:id', { id: estimate.id }, { status: 'rejected' }), 422)
     expect(expectStatus(await api('advisor').get('/api/v1/estimates/:id', { id: estimate.id }), 200).status).toBe('draft')
   })
 

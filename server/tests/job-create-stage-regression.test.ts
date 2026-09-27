@@ -9,7 +9,7 @@
  *  estimate, repair and the QC approval gate) or at `closed`.
  *
  *  A job card is now born at `checkin` / `pending`; a body asking for any other
- *  stage or status is refused with 400, so the caller learns rather than
+ *  stage or status is refused with 422 `rule_violated`, so the caller learns rather than
  *  having the field quietly dropped.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -35,10 +35,10 @@ describe('POST /jobs and the stage machine', () => {
     for (const role of ['frontdesk', 'owner'] as const) {
       for (const stage of ['delivery', 'closed', 'qc']) {
         const created = await api(role).post('/api/v1/jobs', undefined, { ...BODY, stage })
-        expect(created.status, `${role} ${stage}: ${created.text}`).toBe(400)
+        expect(created.status, `${role} ${stage}: ${created.text}`).toBe(422)
       }
       const completed = await api(role).post('/api/v1/jobs', undefined, { ...BODY, status: 'delivered' })
-      expect(completed.status, `${role}: ${completed.text}`).toBe(400)
+      expect(completed.status, `${role}: ${completed.text}`).toBe(422)
     }
     const list = expectStatus(await api('owner').get('/api/v1/jobs', undefined, { query: { q: 'Stage Regression' } }), 200)
     expect(list.rows).toHaveLength(0)

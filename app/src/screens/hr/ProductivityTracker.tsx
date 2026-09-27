@@ -2,7 +2,7 @@ import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
 import { KpiCard } from '@/components/ui/KpiCard'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
@@ -126,6 +126,13 @@ export function ProductivityTracker() {
       columns={columns}
       rows={summary.data.staff}
       rowKey={(p) => p.employeeId}
+      empty={
+        <EmptyState
+          icon="Users"
+          title={t('No active staff to report on')}
+          description={t('Every active employee appears here with their recorded time, including those with none.')}
+        />
+      }
       mobileCard={(p) => (
         <>
           <MobileCardHeader

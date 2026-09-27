@@ -10,7 +10,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { EmptyState } from '@/components/ui/States'
 import { Money, parseSar } from '@/components/ui/Money'
 import { WorkflowStepper } from '@/components/ui/WorkflowStepper'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { rowId } from '../registry/writes'
@@ -76,10 +76,11 @@ export function LeadDetail() {
   const [converting, setConverting] = useState(false)
   const ref = params.get('id') ?? params.get('name') ?? ''
 
-  const leads = useCollection('leads')
-
-  const rows = (leads.data ?? []) as readonly Lead[]
-  const lead = ref ? rows.find((row) => rowId(row) === ref || row.name === ref) : rows[0]
+  /* Fetched by id, falling back to a server search on the name (the pipeline
+   * links by `?name=`) — not found in page 1 of the lead list, where a lead
+   * past row 25 vanished on reload (DEF-002). No ref shows the first lead. */
+  const leads = useRecord('leads', ref, { naturalKey: (row) => row.name })
+  const lead = leads.data as Lead | undefined
 
   const stage = lead?.stage.toLowerCase() ?? ''
   const isLost = stage === 'lost'

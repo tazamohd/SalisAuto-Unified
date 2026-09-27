@@ -417,6 +417,14 @@ export function generateControl(model, requirements, trace) {
   const untestedEndpoints = model.api.filter((e) => !(e.tests ?? []).length)
   const noPermission = model.api.filter((e) => !e.authentication.startsWith('None') && (!e.permissionModule || String(e.permissionModule).startsWith('(')))
   const stateSetOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
+  const declaredMachines = model.stateMachines.filter((m) => m.transitionsDeclared)
+  // Every screen-wiring number in this report reads `w`, one pass over the
+  // MASTER_REGISTRY entries (see screenWiring in lib/model.mjs). Mixing the
+  // STATUS.json rollup into prose is how this report once said "connect the
+  // remaining 0 screens" under a table showing 194 of 435 wired.
+  const w = model.wiring
+  const wiringDrift =
+    model.statusTotals.dataBacked !== undefined && model.statusTotals.dataBacked !== w.wired
 
   write(
     join(dir, 'DOCUMENTATION_GAP_REPORT.md'),
@@ -442,9 +450,10 @@ export function generateControl(model, requirements, trace) {
           ['Endpoints documented', `${model.api.length} of ${model.api.length}`],
           ['Endpoints with a linked test', `${model.api.length - untestedEndpoints.length} of ${model.api.length}`],
           ['Business rules documented', `${model.rules.length}, each naming its enforcing function`],
-          ['Lifecycles with a declared transition table', `${model.stateMachines.length - stateSetOnly.length} of ${model.stateMachines.length}`],
+          ['Lifecycles with a declared transition table', `${declaredMachines.length} of ${model.stateMachines.length}`],
           ['Screens registered and mapped to a capability', `${model.screens.length} of ${model.screens.length}`],
-          ['Screens wired to the live API', `${model.statusTotals.dataBacked ?? '?'} of ${model.statusTotals.capabilities ?? model.screens.length}`],
+          ['Screens wired to the live API', `${w.wired} of ${w.total}`],
+          ['Product screens still to connect (no backend collection, or reading fixtures)', `${w.toConnect} of ${w.total}`],
           ['Test suites catalogued', `${model.tests.length} containing ${model.tests.reduce((s, t) => s + t.caseCount, 0)} cases`],
           ['Capabilities with no linked test suite', trace.untracedCapabilities],
           ['Canonical registers at least 3 days behind the newest', `${model.staleness.stale.length} of ${model.staleness.registers.length}`],
@@ -452,6 +461,12 @@ export function generateControl(model, requirements, trace) {
         ],
       ),
       '',
+      // Reported, not thrown: the generators describe the registers they are
+      // given. A mismatch means STATUS.json and MASTER_REGISTRY.json came from
+      // different runs, and the reader needs to know which number to distrust.
+      ...(wiringDrift
+        ? [`**STATUS.json reports ${model.statusTotals.dataBacked} wired but MASTER_REGISTRY.json entries give ${w.wired}; the two registers were generated at different times. Re-run \`npm run registry\`.**`, '']
+        : []),
       '## What is not verified',
       '',
       '**No document in this set is marked VERIFIED, and that is deliberate.**',
@@ -466,9 +481,11 @@ export function generateControl(model, requirements, trace) {
       '',
       `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.`,
       '',
-      '### 2. One lifecycle in eighteen declares its legal transitions',
+      `### 2. ${declaredMachines.length} of ${model.stateMachines.length} lifecycles declare their legal transitions`,
       '',
-      `\`jobCard.JOB_STAGE_TRANSITIONS\` has a transition table a single guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
+      declaredMachines.length
+        ? `${declaredMachines.map((m) => `\`${m.entity}.${m.name}\``).join(', ')} ${declaredMachines.length === 1 ? 'has a transition table' : 'have transition tables'} that a guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`
+        : `No lifecycle declares a transition table; all ${stateSetOnly.length} declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
       '',
       `### 3. ${noPermission.length} authenticated endpoints state no permission guard in the handler`,
       '',
@@ -481,9 +498,19 @@ export function generateControl(model, requirements, trace) {
       '',
       'Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.',
       '',
-      `### 5. ${model.statusTotals.mockOnly ?? '?'} screens read design fixtures rather than the API`,
+      `### 5. ${w.notWired} of ${w.total} screens are not wired to the live API`,
       '',
-      `Measured in \`project-control/STATUS.json\`, not asserted here. Every screen renders and every screen has a content assertion — and ${model.statusTotals.mockOnly ?? '?'} of ${model.statusTotals.capabilities ?? '?'} are not yet connected to live data.`,
+      [
+        `Measured per screen in \`project-control/MASTER_REGISTRY.json\` (the same run writes the \`STATUS.json\` rollup), not asserted here.`,
+        `Of those, ${w.noBackend} are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013).`,
+        `${w.mockOnly} still render design fixtures (MOCK_ONLY, BLK-004).`,
+        `The other ${w.byDesign} are unwired by design: ${w.contentOnly} content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), ${w.referenceOnly} reference-only and ${w.externalDependency} waiting on an external service.`,
+        w.placeholder ? `${w.placeholder} are placeholders that do not render yet.` : null,
+        w.unclassified ? `${w.unclassified} fit none of these buckets, which means the registry flags changed and this report needs a new bucket.` : null,
+        `${model.statusTotals.contentAsserted ?? '?'} of ${w.total} have a content assertion.`,
+      ]
+        .filter(Boolean)
+        .join(' '),
       '',
       '## Implementation findings surfaced by documenting the system',
       '',
@@ -572,7 +599,9 @@ export function generateControl(model, requirements, trace) {
         `3. **Confirm the ${noPermission.length} endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).`,
         `4. **Drive the ${untestedEndpoints.length} path-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,
         '5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application\'s job and why.',
-        `6. **Connect the remaining ${model.statusTotals.mockOnly ?? '?'} screens to the API**, which is the bulk of the product work still outstanding.`,
+        w.toConnect > 0
+          ? `6. **Connect the remaining ${w.toConnect} product screens to the API** (${w.noBackend} with no backend collection, ${w.mockOnly} still on design fixtures). This is the bulk of the product work still outstanding. The other ${w.byDesign} unwired screens read no collection by design.`
+          : `6. **Every product screen that reads data is wired to the API.** The ${w.byDesign} unwired screens read no collection by design.`,
         '7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.',
       ].join('\n'),
       '',

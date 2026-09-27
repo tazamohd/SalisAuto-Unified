@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations.
+PostgreSQL, accessed through Drizzle ORM. 109 tables, 1905 columns, 42 migrations.
 
 ## Migrations
 
@@ -45,24 +45,37 @@ PostgreSQL, accessed through Drizzle ORM. 85 tables, 1462 columns, 29 migrations
 | `server/drizzle/0026_training_lms.sql` | — |
 | `server/drizzle/0027_money_and_quantity_invariants.sql` | — |
 | `server/drizzle/0028_dashboard_widget_prefs.sql` | — |
+| `server/drizzle/0029_document_sequences.sql` | — |
+| `server/drizzle/0030_line_quantity_numeric.sql` | — |
+| `server/drizzle/0031_ledger_invariants.sql` | — |
+| `server/drizzle/0032_credit_notes.sql` | — |
+| `server/drizzle/0033_login_throttle.sql` | — |
+| `server/drizzle/0034_org_coa_and_bound_otp.sql` | — |
+| `server/drizzle/0035_org_settings.sql` | — |
+| `server/drizzle/0036_platform_admin.sql` | — |
+| `server/drizzle/0037_call_logs.sql` | — |
+| `server/drizzle/0038_supplier_bills.sql` | — |
+| `server/drizzle/0039_time_clock.sql` | — |
+| `server/drizzle/0040_staff_scheduling_reviews.sql` | — |
+| `server/drizzle/0041_ai_platform.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 81 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 81 tables |
-| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 11 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 81 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 105 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 105 tables |
+| Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 105 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 78 tables |
-| Money integrity | `bigint` halalas, never `numeric` | 36 tables carry money |
+| Soft delete | `deleted_at`, filtered by the generic router | 100 tables |
+| Money integrity | `bigint` halalas, never `numeric` | 41 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **79 of 214** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 135 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **109 of 286** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 177 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -73,6 +86,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `branches` | `branches_org_idx` | no | orgId |
 | `users` | `users_org_email_idx` | yes | orgId, email |
 | `users` | `users_customer_idx` | no | orgId, customerId |
+| `users` | `users_org_id_key` | yes | orgId, id |
 | `user_sessions` | `user_sessions_user_idx` | no | orgId, userId |
 | `fleets` | `fleets_org_idx` | no | orgId |
 | `customers` | `customers_org_idx` | no | orgId, branchId |
@@ -104,6 +118,12 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `invoice_lines` | `invoice_lines_invoice_idx` | no | orgId, invoiceId |
 | `payments` | `payments_invoice_idx` | no | orgId, invoiceId |
 | `receipts` | `receipts_org_code_idx` | yes | orgId, code |
+| `credit_notes` | `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes` | `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `credit_note_lines` | `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines` | `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
+| `credit_note_lines` | `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
+| `credit_note_refunds` | `credit_note_refunds_note_idx` | no | orgId, creditNoteId |
 | `parts` | `parts_org_sku_idx` | yes | orgId, sku |
 | `parts` | `parts_org_idx` | no | orgId, branchId |
 | `parts` | `parts_org_zone_idx` | no | orgId, zoneCode |
@@ -152,6 +172,7 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `parts_network_orders` | `parts_network_orders_org_code_idx` | yes | orgId, code |
 | `parts_network_orders` | `parts_network_orders_org_idx` | no | orgId, branchId, direction, status |
 | `employees` | `employees_org_number_idx` | yes | orgId, employeeNumber |
+| `employees` | `employees_org_user_idx` | yes | orgId, userId |
 | `employees` | `employees_org_id_key` | yes | orgId, id |
 | `employees` | `employees_org_idx` | no | orgId, branchId, status |
 | `payroll_runs` | `payroll_runs_org_period_idx` | yes | orgId, period |
@@ -165,7 +186,41 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
+| `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
+| `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
+| `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |
+| `ai_messages` | `ai_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `ai_outputs` | `ai_outputs_org_created_idx` | no | orgId, createdAt |
+| `ai_pending_actions` | `ai_pending_actions_thread_idx` | no | orgId, threadId |
+| `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
+| `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
+| `login_throttle` | `login_throttle_updated_idx` | no | updatedAt |
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |
 | `audit_log` | `audit_ts_idx` | no | orgId, ts |
 | `idempotency_keys` | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+| `call_logs` | `call_logs_org_code_idx` | yes | orgId, code |
+| `call_logs` | `call_logs_org_idx` | no | orgId, branchId, status |
+| `call_logs` | `call_logs_follow_up_idx` | no | orgId, status, followUpDue |
+| `call_logs` | `call_logs_started_idx` | no | orgId, startedAt |
+| `call_logs` | `call_logs_customer_idx` | no | orgId, customerId |
+| `call_logs` | `call_logs_agent_idx` | no | orgId, agentId |
+| `supplier_bills` | `supplier_bills_org_code_idx` | yes | orgId, code |
+| `supplier_bills` | `supplier_bills_org_idx` | no | orgId, branchId, status |
+| `supplier_bills` | `supplier_bills_open_due_idx` | no | orgId, dueDate |
+| `supplier_bills` | `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
+| `supplier_bill_payments` | `supplier_bill_payments_bill_idx` | no | orgId, supplierBillId |
+| `time_clock_entries` | `time_clock_entries_one_open_idx` | yes | orgId, technicianId |
+| `time_clock_entries` | `time_clock_entries_org_idx` | no | orgId, branchId, workDate |
+| `time_clock_entries` | `time_clock_entries_tech_idx` | no | orgId, technicianId, clockInAt |
+| `time_clock_entries` | `time_clock_entries_user_idx` | no | orgId, userId |
+| `time_clock_policies` | `time_clock_policies_org_idx` | yes | orgId |
+| `technician_profiles` | `technician_profiles_org_technician_idx` | yes | orgId, technicianId |
+| `technician_profiles` | `technician_profiles_user_idx` | no | orgId, userId |
+| `staff_schedules` | `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
+| `staff_schedules` | `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
+| `performance_criteria` | `performance_criteria_org_code_idx` | yes | orgId, code |
+| `performance_reviews` | `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
+| `performance_reviews` | `performance_reviews_org_idx` | no | orgId, branchId, status |
+| `performance_reviews` | `performance_reviews_subject_idx` | no | orgId, employeeUserId |

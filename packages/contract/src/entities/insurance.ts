@@ -17,6 +17,16 @@ export type InsurancePolicyType = z.infer<typeof insurancePolicyType>
 export const insurancePolicyStatus = z.enum(['active', 'expired', 'cancelled'])
 export type InsurancePolicyStatus = z.infer<typeof insurancePolicyStatus>
 
+/** The insurance-policy lifecycle (enforced by
+ *  `checkTransition('insurancePolicy', …)` in `rules/transitions.ts`). No write
+ *  route exists yet; any future one must call `assertTransition`. A lapsed or
+ *  cancelled policy is final, and a renewal is a new policy. */
+export const INSURANCE_POLICY_STATUS_TRANSITIONS: Readonly<Record<InsurancePolicyStatus, readonly InsurancePolicyStatus[]>> = {
+  active: ['expired', 'cancelled'],
+  expired: [],
+  cancelled: [],
+}
+
 export const insuranceClaimStatus = z.enum([
   'submitted',
   'under_review',
@@ -25,6 +35,19 @@ export const insuranceClaimStatus = z.enum([
   'paid',
 ])
 export type InsuranceClaimStatus = z.infer<typeof insuranceClaimStatus>
+
+/** The insurance-claim lifecycle (enforced by
+ *  `checkTransition('insuranceClaim', …)` in `rules/transitions.ts`), matching
+ *  `routes/insurance-claims.ts`: approve and reject act on a submitted claim or
+ *  one under review; pay settles an approved claim. Nothing writes
+ *  under_review yet (seed rows only). Rejected and paid are final. */
+export const INSURANCE_CLAIM_STATUS_TRANSITIONS: Readonly<Record<InsuranceClaimStatus, readonly InsuranceClaimStatus[]>> = {
+  submitted: ['under_review', 'approved', 'rejected'],
+  under_review: ['approved', 'rejected'],
+  approved: ['paid'],
+  rejected: [],
+  paid: [],
+}
 
 /** Submitting a claim. The claimed amount is what the customer asks for; the
  *  approved amount is decided later, by the adjuster, at approval. No total is

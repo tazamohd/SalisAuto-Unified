@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**81 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 80 tenant-scoped tables, **0 lack a policy**.
+**105 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 103 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -138,6 +138,88 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `p_tenant` | `dashboard_widget_prefs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `dashboard_widget_prefs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `document_sequences` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_self` | `document_sequences` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `credit_notes` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `credit_notes` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `credit_notes` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `credit_note_lines` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `credit_note_lines` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `credit_note_lines` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `credit_note_refunds` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `credit_note_refunds` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `credit_note_refunds` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_platform` | `login_throttle` | PERMISSIVE | ALL | `app_scope() = 'platform'` |
+| `r_self` | `login_throttle` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `org_settings` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `org_settings` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `org_settings` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_org_row_write_ins` | `org_settings` | RESTRICTIVE | INSERT | — |
+| `r_org_row_write_upd` | `org_settings` | RESTRICTIVE | UPDATE | `branch_id IS NOT NULL OR app_scope() NOT IN ('branch','own','self','assigned','external')` |
+| `r_org_row_write_del` | `org_settings` | RESTRICTIVE | DELETE | `branch_id IS NOT NULL OR app_scope() NOT IN ('branch','own','self','assigned','external')` |
+| `p_tenant` | `call_logs` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `call_logs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `call_logs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `supplier_bills` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `supplier_bills` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `supplier_bills` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `supplier_bill_payments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `supplier_bill_payments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `supplier_bill_payments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `time_clock_entries` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `time_clock_entries` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `time_clock_entries` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_own` | `time_clock_entries` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','self','assigned') OR user_id = app_user()` |
+| `p_tenant` | `time_clock_policies` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `time_clock_policies` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `time_clock_policies` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `technician_profiles` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `technician_profiles` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `technician_profiles` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_own` | `technician_profiles` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','self','assigned') OR user_id = app_user()` |
+| `p_tenant` | `staff_schedules` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `staff_schedules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `staff_schedules` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_published` | `staff_schedules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('own','assigned') OR published` |
+| `p_tenant` | `performance_criteria` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `performance_criteria` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `performance_criteria` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `performance_reviews` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_subject_draft` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user()` |
+| `p_tenant` | `ai_org_settings` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_org_settings` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_org_settings` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_prompt_templates` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_prompt_templates` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_prompt_templates` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_threads` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant` | `ai_messages` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant_read` | `ai_outputs` | PERMISSIVE | SELECT | `app_scope() = 'platform' OR org_id = app_org()` |
+| `p_tenant_insert` | `ai_outputs` | PERMISSIVE | INSERT | — |
+| `r_branch` | `ai_outputs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_outputs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_pending_actions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant` | `automation_rules` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `automation_rules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `automation_rules` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant_read` | `automation_runs` | PERMISSIVE | SELECT | `app_scope() = 'platform' OR org_id = app_org()` |
+| `p_tenant_insert` | `automation_runs` | PERMISSIVE | INSERT | — |
+| `r_branch` | `automation_runs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `automation_runs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `damage_assessments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `damage_assessments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `damage_assessments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 
 ## Triggers
 
@@ -184,6 +266,38 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `training_courses_bump_version` | `training_courses` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `training_enrolments_bump_version` | `training_enrolments` | `bump_version` | `server/drizzle/0026_training_lms.sql` |
 | `dashboard_widget_prefs_bump_version` | `dashboard_widget_prefs` | `bump_version` | `server/drizzle/0028_dashboard_widget_prefs.sql` |
+| `document_sequences_monotonic` | `document_sequences` | `document_sequences_monotonic` | `server/drizzle/0029_document_sequences.sql` |
+| `document_sequences_no_delete` | `document_sequences` | `document_sequences_no_delete` | `server/drizzle/0029_document_sequences.sql` |
+| `document_sequences_no_truncate` | `document_sequences` | `document_sequences_no_delete` | `server/drizzle/0029_document_sequences.sql` |
+| `credit_notes_bump_version` | `credit_notes` | `bump_version` | `server/drizzle/0032_credit_notes.sql` |
+| `credit_note_lines_bump_version` | `credit_note_lines` | `bump_version` | `server/drizzle/0032_credit_notes.sql` |
+| `credit_note_refunds_bump_version` | `credit_note_refunds` | `bump_version` | `server/drizzle/0032_credit_notes.sql` |
+| `org_settings_bump_version` | `org_settings` | `bump_version` | `server/drizzle/0035_org_settings.sql` |
+| `organizations_status_platform_only` | `organizations` | `organizations_status_is_platform_only` | `server/drizzle/0036_platform_admin.sql` |
+| `call_logs_bump_version` | `call_logs` | `bump_version` | `server/drizzle/0037_call_logs.sql` |
+| `supplier_bills_bump_version` | `supplier_bills` | `bump_version` | `server/drizzle/0038_supplier_bills.sql` |
+| `supplier_bill_payments_bump_version` | `supplier_bill_payments` | `bump_version` | `server/drizzle/0038_supplier_bills.sql` |
+| `time_clock_entries_bump_version` | `time_clock_entries` | `bump_version` | `server/drizzle/0039_time_clock.sql` |
+| `time_clock_policies_bump_version` | `time_clock_policies` | `bump_version` | `server/drizzle/0039_time_clock.sql` |
+| `technician_profiles_bump_version` | `technician_profiles` | `bump_version` | `server/drizzle/0039_time_clock.sql` |
+| `staff_schedules_bump_version` | `staff_schedules` | `bump_version` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
+| `performance_criteria_bump_version` | `performance_criteria` | `bump_version` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
+| `performance_reviews_bump_version` | `performance_reviews` | `bump_version` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
+| `employees_user_link_to_reviews` | `employees` | `performance_reviews_follow_employee_link` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
+| `employees_no_self_link` | `employees` | `employees_no_self_link` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
+| `ai_org_settings_bump_version` | `ai_org_settings` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_prompt_templates_bump_version` | `ai_prompt_templates` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_threads_bump_version` | `ai_threads` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_messages_bump_version` | `ai_messages` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_pending_actions_bump_version` | `ai_pending_actions` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_rules_bump_version` | `automation_rules` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `damage_assessments_bump_version` | `damage_assessments` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_outputs_no_update` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_outputs_no_delete` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_outputs_no_truncate` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_runs_no_update` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_runs_no_delete` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_runs_no_truncate` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
 
 ## Sequence: a request that reads tenant data
 

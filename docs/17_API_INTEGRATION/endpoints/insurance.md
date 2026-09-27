@@ -14,10 +14,10 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/insurance-claims` | insurance:v | token | `insuranceClaims` | — | 4 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/insurance-claims` | insurance:c | token | — | — | 4 | `server/src/routes/insurance-claims.ts` |
+| GET | `/api/v1/insurance-claims` | insurance:v | token | `insuranceClaims` | — | 6 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/insurance-claims` | insurance:c | token | — | — | 6 | `server/src/routes/insurance-claims.ts` |
 | GET | `/api/v1/insurance-claims/:id` | insurance:v | token | `insuranceClaims` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | token | — | — | 3 | `server/src/routes/insurance-claims.ts` |
+| POST | `/api/v1/insurance-claims/:id/approve` | insurance:a | token | — | — | 4 | `server/src/routes/insurance-claims.ts` |
 | GET | `/api/v1/insurance-claims/:id/history` | insurance:v | token | — | — | — | `server/src/routes/history.ts` |
 | POST | `/api/v1/insurance-claims/:id/pay` | insurance:e | token | — | — | 1 | `server/src/routes/insurance-claims.ts` |
 | POST | `/api/v1/insurance-claims/:id/reject` | insurance:a | token | — | — | 1 | `server/src/routes/insurance-claims.ts` |

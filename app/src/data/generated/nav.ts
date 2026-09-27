@@ -549,24 +549,6 @@ export const NAV: readonly NavGroup[] = [
         "route": "/ai-automation"
       },
       {
-        "label": "AI Chatbot",
-        "key": "ai-chatbot",
-        "screen": "AI-Chatbot",
-        "route": "/ai-chatbot"
-      },
-      {
-        "label": "Chatbot Assistant",
-        "key": "ai-chatbot-assistant",
-        "screen": "AI-Chatbot-Assistant",
-        "route": "/ai-chatbot-assistant"
-      },
-      {
-        "label": "AI Service Advisor",
-        "key": "ai-service-advisor",
-        "screen": "AI-Service-Advisor",
-        "route": "/ai-service-advisor"
-      },
-      {
         "label": "Damage Assessment",
         "key": "smart-damage-assessment",
         "screen": "Smart-Damage-Assessment",

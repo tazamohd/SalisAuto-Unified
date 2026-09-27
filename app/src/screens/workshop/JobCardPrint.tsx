@@ -3,7 +3,7 @@ import { PrintLayout, InfoRow, SignatureLine } from '@/components/ui/PrintLayout
 import { Money } from '@/components/ui/Money'
 import { Loading, EmptyState } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useCollection, type RowOf } from '@/data/useCollection'
+import { useCollection, useEntity, useRecord, type RowOf } from '@/data/useCollection'
 import { railLabelFor, type JobRow } from './stages'
 
 type InvoiceRow = RowOf<'invoices'> & {
@@ -24,15 +24,17 @@ export function JobCardPrint() {
   const { t, rtl } = usePreferences()
   const [params] = useSearchParams()
 
-  const jobs = useCollection('jobs')
   const jobId = params.get('id')
-  const rows = (jobs.data ?? []) as readonly JobRow[]
-  const job = jobId ? rows.find((row) => row.id === jobId) : rows[0]
+  /* Fetched by the id the link carries (the server resolves the code), not
+   * found in `useCollection('jobs')` — page 1 of 25, where a card past row 25
+   * was "not found" after a reload (DEF-002). No id shows the first card. */
+  const jobs = useRecord('jobs', jobId)
+  const job = jobs.data as JobRow | undefined
 
   const invoices = useCollection('invoices', { filter: { jobCardId: job?._id ?? '' } })
   const invoice = invoices.data?.[0] as InvoiceRow | undefined
   const lines = useCollection('invoiceLines', { filter: { invoiceId: invoice?._id ?? '' } })
-  const technicians = useCollection('technicians')
+  const technicians = useEntity('technicians', job?.assignedTechId ?? undefined)
 
   if (jobs.isLoading) return <Loading label={t('Loading job card...')} />
   if (!job) {
@@ -46,9 +48,7 @@ export function JobCardPrint() {
   }
 
   const technician = job.assignedTechId
-    ? (technicians.data as readonly TechnicianRow[] | undefined)?.find(
-        (row) => row._id === job.assignedTechId
-      )
+    ? (technicians.data as TechnicianRow | undefined)
     : undefined
 
   const parts = ((lines.data ?? []) as readonly LineRow[]).filter((line) => line.kind === 'part')

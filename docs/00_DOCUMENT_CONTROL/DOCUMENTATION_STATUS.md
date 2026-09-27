@@ -14,12 +14,12 @@
 
 | Measure | Value |
 | --- | --- |
-| Documents in `docs/` | 530 |
-| In the numbered architecture | 167 |
+| Documents in `docs/` | 544 |
+| In the numbered architecture | 181 |
 | In the pre-existing folders (classified, not yet migrated) | 363 |
-| Machine-generated from source | 126 |
-| Authored | 383 |
-| Substantive (> 1.2 kB) | 523 |
+| Machine-generated from source | 130 |
+| Authored | 393 |
+| Substantive (> 1.2 kB) | 537 |
 | Thin — placeholder or stub | 7 |
 | Required documents present | 37 of 37 |
 
@@ -27,16 +27,16 @@
 
 | Area | Derived from | Count |
 | --- | --- | --- |
-| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 85 tables |
-| Relationship catalogue | `server/src/db/schema.ts` | 214 relationships |
-| API reference | the route files | 545 endpoints |
-| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 495 cells |
-| Business rules | `packages/contract/src/rules/*.ts` | 30 rules |
-| State machines | `packages/contract/src/entities/*.ts` | 29 lifecycles |
-| Isolation and policies | `server/drizzle/*.sql` | 103 policies |
-| Test catalogue | the spec files | 290 suites |
-| Screen registry view | `project-control/MASTER_REGISTRY.json` | 435 screens |
-| Capability map, requirements, traceability | all of the above | 172 requirements |
+| Entity catalogue, data dictionary, ERDs | `server/src/db/schema.ts` | 109 tables |
+| Relationship catalogue | `server/src/db/schema.ts` | 286 relationships |
+| API reference | the route files | 658 endpoints |
+| RBAC matrix, roles, SOD, field redaction | `packages/contract/src/rbac.ts` | 540 cells |
+| Business rules | `packages/contract/src/rules/*.ts` | 52 rules |
+| State machines | `packages/contract/src/entities/*.ts` | 37 lifecycles |
+| Isolation and policies | `server/drizzle/*.sql` | 185 policies |
+| Test catalogue | the spec files | 363 suites |
+| Screen registry view | `project-control/MASTER_REGISTRY.json` | 432 screens |
+| Capability map, requirements, traceability | all of the above | 204 requirements |
 
 `node tools/docs/check.mjs` regenerates all of it and fails if the checked-in copy differs. A generated document cannot drift from the code without breaking the build.
 

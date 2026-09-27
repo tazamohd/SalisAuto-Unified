@@ -288,15 +288,26 @@ export async function recordPayment(
 /** Raises a receipt for the balance of an invoice.
  *
  *  Distinct from the receipt a payment raises automatically: this is the
- *  "issue a receipt against this invoice" action, which the API records as
- *  pending until the money clears. */
-export async function createReceipt(input: {
-  invoiceId: string
-  method: PaymentMethod
-}): Promise<unknown> {
+ *  "issue a receipt against this invoice" action. The server settles the whole
+ *  outstanding balance through the same path as a payment — payment row,
+ *  paid/status, a *cleared* receipt and the ledger posting in one
+ *  transaction — so it is money in, not a pending note.
+ *
+ *  Because it moves money the server requires an `Idempotency-Key`. The
+ *  default mints a fresh one per call, and one call is one user action; a
+ *  caller that retries the same attempt passes the attempt's key so the retry
+ *  replays instead of being refused as a second receipt. */
+export async function createReceipt(
+  input: {
+    invoiceId: string
+    method: PaymentMethod
+  },
+  idempotencyKey: string = newIdempotencyKey('receipt')
+): Promise<unknown> {
   requireLive('create receipts')
   return repository.receipts.create(
-    asRowPatch<Parameters<typeof repository.receipts.create>[0]>(input)
+    asRowPatch<Parameters<typeof repository.receipts.create>[0]>(input),
+    { idempotencyKey }
   )
 }
 

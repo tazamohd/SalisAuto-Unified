@@ -58,9 +58,9 @@ describe('an accepted quotation', () => {
         ids: [q._id],
         patch: { status },
       })
-      expect(bulk.status, `${status}: ${bulk.text}`).toBe(409)
+      expect(bulk.status, `${status}: ${bulk.text}`).toBe(422)
       const single = await api('procurement').patch('/api/v1/parts-network/quotations/:id', { id: q._id }, { status })
-      expect(single.status, `${status}: ${single.text}`).toBe(409)
+      expect(single.status, `${status}: ${single.text}`).toBe(422)
     }
     const reread = await api('procurement').get('/api/v1/parts-network/quotations/:id', { id: q._id })
     expect(expectStatus(reread, 200).status).toBe('accepted')
