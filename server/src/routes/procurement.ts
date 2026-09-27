@@ -786,7 +786,7 @@ type RequisitionRow = typeof requisitions.$inferSelect
 type PurchaseOrderRow = typeof purchaseOrders.$inferSelect
 type SupplierRow = typeof suppliers.$inferSelect
 
-async function insertRequisitionLines(
+export async function insertRequisitionLines(
   tx: Tx,
   principal: { orgId: string; branchId: string | null; userId: string },
   requisitionId: string,
@@ -923,6 +923,6 @@ async function updateRow<T extends { id: string; version: number }>(
  *  `document_sequences` counter, so two rows never collide on the unique
  *  `(org_id, code)` index — which a branch-narrowed `count(*)` under RLS, or
  *  two concurrent requests, used to make them do. */
-async function nextCode(tx: Tx, prefix: 'REQ' | 'PO'): Promise<string> {
+export async function nextCode(tx: Tx, prefix: 'REQ' | 'PO'): Promise<string> {
   return nextDocumentCode(tx, prefix, { yearly: false })
 }

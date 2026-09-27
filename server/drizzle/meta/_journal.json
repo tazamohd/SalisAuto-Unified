@@ -288,6 +288,13 @@
       "when": 1791554200000,
       "tag": "0040_staff_scheduling_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1791640600000,
+      "tag": "0041_ai_platform",
+      "breakpoints": true
     }
   ]
 }

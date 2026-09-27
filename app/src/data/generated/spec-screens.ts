@@ -2,8 +2,8 @@
 // Source: project/gms-data.js (the design bundle's source of truth).
 import type { SpecScreen } from '../types'
 
-/** The product's full feature map — 235 screens parsed from
- *  project/spec/. 33 have a matching `.dc.html` design;
+/** The product’s full feature map — 232 screens parsed from
+ *  project/spec/. 30 have a matching `.dc.html` design;
  *  the rest have only a screenshot and a templated spec. */
 export const SPEC_SCREENS: readonly SpecScreen[] = [
   {
@@ -2128,39 +2128,6 @@ export const SPEC_SCREENS: readonly SpecScreen[] = [
     "group": null,
     "designScreen": "AI-Automation",
     "screenshot": "spec-shots/193-AI-Automation.png"
-  },
-  {
-    "id": "194",
-    "name": "AI-Chatbot",
-    "title": "AI Chatbot",
-    "route": "/ai-chatbot",
-    "purpose": null,
-    "roles": null,
-    "group": null,
-    "designScreen": "AI-Chatbot",
-    "screenshot": "spec-shots/194-AI-Chatbot.png"
-  },
-  {
-    "id": "195",
-    "name": "AI-Chatbot-Assistant",
-    "title": "AI Chatbot Assistant",
-    "route": "/ai-chatbot-assistant",
-    "purpose": null,
-    "roles": null,
-    "group": null,
-    "designScreen": "AI-Chatbot-Assistant",
-    "screenshot": "spec-shots/195-AI-Chatbot-Assistant.png"
-  },
-  {
-    "id": "196",
-    "name": "AI-Service-Advisor",
-    "title": "AI Service Advisor",
-    "route": "/ai-service-advisor",
-    "purpose": null,
-    "roles": null,
-    "group": null,
-    "designScreen": "AI-Service-Advisor",
-    "screenshot": "spec-shots/196-AI-Service-Advisor.png"
   },
   {
     "id": "197",
