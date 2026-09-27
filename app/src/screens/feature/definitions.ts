@@ -3531,66 +3531,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
     ],
   },
   {
-    id: '194',
-    route: '/ai-chatbot',
-    title: 'AI Chatbot',
-    subtitle: 'Customer-facing chatbot for enquiries and booking',
-    icon: 'Bot',
-    stats: [
-      { label: 'Conversations', value: 0, caption: 'This month', highlight: true },
-      { label: 'Resolved', value: 0, caption: 'Without human', tone: 'info' },
-      { label: 'Escalated', value: 0, caption: 'To agent', tone: 'warning' },
-      { label: 'Satisfaction', value: '0%', caption: 'User rating' },
-    ],
-    sections: [
-      {
-        title: 'Recent Conversations',
-        columns: ['Customer', 'Topic', 'Messages', 'Outcome', 'Date'],
-        empty: { icon: 'Bot', title: 'No chatbot conversations yet' },
-      },
-    ],
-  },
-  {
-    id: '195',
-    route: '/ai-chatbot-assistant',
-    title: 'AI Chatbot Assistant',
-    subtitle: 'Internal AI assistant for staff queries',
-    icon: 'MessageCircle',
-    stats: [
-      { label: 'Queries', value: 0, caption: 'This month', highlight: true },
-      { label: 'Answered', value: 0, caption: 'Automatically', tone: 'info' },
-      { label: 'Accuracy', value: '0%', caption: 'Correct answers' },
-      { label: 'Avg Response', value: '0s', caption: 'Time' },
-    ],
-    sections: [
-      {
-        title: 'Recent Queries',
-        columns: ['User', 'Query', 'Answer', 'Helpful', 'Date'],
-        empty: { icon: 'MessageCircle', title: 'No queries recorded' },
-      },
-    ],
-  },
-  {
-    id: '196',
-    route: '/ai-service-advisor',
-    title: 'AI Service Advisor',
-    subtitle: 'AI-assisted service recommendations for customers',
-    icon: 'Sparkles',
-    stats: [
-      { label: 'Recommendations', value: 0, caption: 'This month', highlight: true },
-      { label: 'Accepted', value: 0, caption: 'By customer', tone: 'info' },
-      { label: 'Revenue Generated', value: 'SAR 0.00', caption: 'From recommendations' },
-      { label: 'Accuracy', value: '0%', caption: 'Relevant suggestions' },
-    ],
-    sections: [
-      {
-        title: 'AI Recommendations',
-        columns: ['Customer', 'Vehicle', 'Recommendation', 'Confidence', 'Outcome'],
-        empty: { icon: 'Sparkles', title: 'No recommendations generated yet' },
-      },
-    ],
-  },
-  {
     id: '199',
     route: '/smart-damage-assessment',
     title: 'Smart Damage Assessment',

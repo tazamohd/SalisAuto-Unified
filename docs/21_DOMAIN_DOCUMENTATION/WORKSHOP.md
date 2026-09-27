@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 37 screens, 168 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 175 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -69,6 +69,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/damage-assessments` | jobcards:v | explicit | — | 1 |
+| POST | `/api/v1/ai/damage-assessments` | jobcards:c | explicit | — | 1 |
+| POST | `/api/v1/ai/damage-assessments/:id/discard` | jobcards:e | explicit | — | **0** |
+| GET | `/api/v1/ai/predict/diagnostics` | jobcards:v | explicit | — | **0** |
+| GET | `/api/v1/ai/recommend/assignment` | jobcards:v | explicit | — | **0** |
+| GET | `/api/v1/ai/recommend/parts` | estimates:v | explicit | — | 1 |
+| GET | `/api/v1/ai/recommend/schedule` | appointments:v | explicit | — | **0** |
 | GET | `/api/v1/appointment-reminders` | appointments:v | explicit | — | 1 |
 | POST | `/api/v1/appointment-reminders/:id/send` | appointments:e | explicit | — | **0** |
 | GET | `/api/v1/appointments` | appointments:v | generated | — | 8 |
@@ -146,8 +153,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | explicit | — | **0** |
 | GET | `/api/v1/estimate-videos/export` | estimates:x | generated | — | **0** |
-| GET | `/api/v1/estimates` | estimates:v | generated | — | 14 |
-| POST | `/api/v1/estimates` | estimates:c | explicit | — | 14 |
+| GET | `/api/v1/estimates` | estimates:v | generated | — | 16 |
+| POST | `/api/v1/estimates` | estimates:c | explicit | — | 16 |
 | GET | `/api/v1/estimates/:id` | estimates:v | generated | — | **0** |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | explicit | — | **0** |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | explicit | — | 4 |
@@ -181,8 +188,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/inspection-media/export` | jobcards:x | generated | — | **0** |
 | POST | `/api/v1/job-cards/:id/delivery-signoff` | jobcards:e | explicit | — | **0** |
 | POST | `/api/v1/job-cards/:id/inspection-findings` | jobcards:e | explicit | — | 1 |
-| GET | `/api/v1/jobs` | jobcards:v | generated | — | 8 |
-| POST | `/api/v1/jobs` | jobcards:c | generated | — | 8 |
+| GET | `/api/v1/jobs` | jobcards:v | generated | — | 9 |
+| POST | `/api/v1/jobs` | jobcards:c | generated | — | 9 |
 | DELETE | `/api/v1/jobs/:id` | jobcards:d | generated | — | **0** |
 | GET | `/api/v1/jobs/:id` | jobcards:v | generated | — | **0** |
 | PATCH | `/api/v1/jobs/:id` | jobcards:e | generated | — | **0** |
@@ -334,6 +341,7 @@ stateDiagram-v2
 | D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
+| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | yes | — | yes | yes | verified | yes |
 | D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
@@ -342,17 +350,22 @@ stateDiagram-v2
 | D-WorkshopSignature | `/workshop-signature` | app | yes | yes | yes | yes | verified | yes |
 | F-013 | `/appointment-reminders` | app | yes | yes | yes | yes | verified | yes |
 | F-015 | `/workshop-calendar` | app | yes | yes | yes | yes | verified | yes |
+| F-016 | `/ai-scheduling` | app | yes | yes | yes | yes | verified | yes |
+| F-017 | `/smart-assignment` | app | yes | yes | yes | yes | verified | yes |
 | F-018 | `/routing-optimizer` | app | yes | yes | yes | yes | verified | yes |
 | F-022 | `/vehicle-checklist` | app | yes | yes | yes | yes | verified | yes |
 | F-032 | `/towing-assistance` | app | yes | yes | yes | yes | verified | yes |
 | F-033 | `/towing-services` | app | yes | yes | yes | yes | verified | yes |
 | F-035 | `/digital-vehicle-walkaround` | app | yes | yes | yes | yes | verified | yes |
 | F-037 | `/diagnostics-obd-hub` | app | yes | yes | yes | yes | verified | yes |
+| F-038 | `/predictive-diagnostics` | app | yes | yes | yes | yes | verified | yes |
 | F-042 | `/service-templates` | app | yes | yes | yes | yes | verified | yes |
 | F-043 | `/service-bay-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-044 | `/live-service-tracking` | app | yes | yes | yes | yes | verified | yes |
 | F-046 | `/computer-vision-qc` | app | yes | yes | yes | yes | verified | yes |
 | F-049 | `/video-estimates` | app | yes | yes | yes | yes | verified | yes |
+| F-057 | `/smart-parts-recommender` | app | yes | yes | yes | yes | verified | yes |
+| F-058 | `/smart-parts-recommendations` | app | yes | yes | yes | yes | verified | yes |
 | F-090 | `/technician-portal-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-091 | `/technician-portal-my-jobs` | app | yes | yes | yes | yes | verified | yes |
 | F-102 | `/technician-mobile` | app | yes | yes | yes | yes | verified | yes |
@@ -361,7 +374,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **131 of 168 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **135 of 175 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 
@@ -370,7 +383,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/appointment-reminders.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/workshop.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/appointment-reminders.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

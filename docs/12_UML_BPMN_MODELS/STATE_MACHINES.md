@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-57 lifecycles exist in the contract. **37 declares a machine-readable transition table**; the other 20 declare a set of states with no table of legal moves.
+58 lifecycles exist in the contract. **37 declares a machine-readable transition table**; the other 21 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -1067,6 +1067,14 @@ stateDiagram-v2
 Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## Lifecycles with states but no declared transition table
+
+### ai — `pendingActionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/ai.ts`
+
+States: `pending` · `confirmed` · `rejected` · `failed`
+
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
 
 ### crm-loyalty — `referralStatus`
 

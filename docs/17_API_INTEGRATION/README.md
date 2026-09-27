@@ -21,6 +21,7 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/accounting.md`](endpoints/accounting.md) | API — accounting | generated |
 | [`endpoints/admin.md`](endpoints/admin.md) | API — admin | generated |
 | [`endpoints/ai.md`](endpoints/ai.md) | API — ai | generated |
+| [`endpoints/aiadmin.md`](endpoints/aiadmin.md) | API — aiadmin | generated |
 | [`endpoints/appointments.md`](endpoints/appointments.md) | API — appointments | generated |
 | [`endpoints/approvals.md`](endpoints/approvals.md) | API — approvals | generated |
 | [`endpoints/audit.md`](endpoints/audit.md) | API — audit | generated |

@@ -2,7 +2,7 @@
  *  of every run (BLK-013 wave 2, pack AG).
  *
  *  `Marketing-Automation` showed an honest gap naming a collection that did
- *  not exist. Two tables back it now (`drizzle/0043_crm_loyalty.sql`):
+ *  not exist. Two tables back it now (`drizzle/0044_crm_loyalty.sql`):
  *  `marketing_automation_rules` (trigger, its one parameter, channel,
  *  template, enabled) and `marketing_automation_runs` (append-only: what a run
  *  matched, what the transport accepted, and what it said).
@@ -40,7 +40,7 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { automationRuleCreate, automationRuleUpdate, renderAutomationTemplate } from '@salis/contract'
+import { marketingAutomationRuleCreate, marketingAutomationRuleUpdate, renderAutomationTemplate } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { customers, marketingAutomationRules, marketingAutomationRuns, vehicles } from '../db/schema'
@@ -197,7 +197,7 @@ export function registerMarketingAutomationRoutes(app: FastifyInstance, deps: Ma
   app.post('/crm/automation/rules', async (request, reply) => {
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'c')
-    const input = parseBody(automationRuleCreate, request.body, 'Invalid automation rule.')
+    const input = parseBody(marketingAutomationRuleCreate, request.body, 'Invalid automation rule.')
     const created = await withTenant(deps.db, principal, async (tx) => {
       const [row] = await tx
         .insert(marketingAutomationRules)
@@ -232,7 +232,7 @@ export function registerMarketingAutomationRoutes(app: FastifyInstance, deps: Ma
   app.patch('/crm/automation/rules/:id', async (request) => {
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'e')
-    const input = parseBody(automationRuleUpdate, request.body, 'Invalid automation rule change.')
+    const input = parseBody(marketingAutomationRuleUpdate, request.body, 'Invalid automation rule change.')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
       const rule = await loadRule(tx, id, { forUpdate: true })

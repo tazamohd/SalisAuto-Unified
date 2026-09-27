@@ -3,7 +3,7 @@
  *
  *  `Loyalty-Program` and `Customer-Loyalty` both showed an honest gap naming a
  *  collection that did not exist. Nothing in the schema held a point.
- *  `drizzle/0043_crm_loyalty.sql` adds the three tables this serves:
+ *  `drizzle/0044_crm_loyalty.sql` adds the three tables this serves:
  *
  *    loyalty_settings   the org's earn rate (halalas of paid spend per point)
  *    loyalty_tiers      tiers by lifetime points earned

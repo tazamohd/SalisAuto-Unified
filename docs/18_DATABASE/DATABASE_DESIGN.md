@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-26
 
-PostgreSQL, accessed through Drizzle ORM. 136 tables, 2374 columns, 46 migrations.
+PostgreSQL, accessed through Drizzle ORM. 145 tables, 2519 columns, 47 migrations.
 
 ## Migrations
 
@@ -57,29 +57,30 @@ PostgreSQL, accessed through Drizzle ORM. 136 tables, 2374 columns, 46 migration
 | `server/drizzle/0038_supplier_bills.sql` | — |
 | `server/drizzle/0039_time_clock.sql` | — |
 | `server/drizzle/0040_staff_scheduling_reviews.sql` | — |
-| `server/drizzle/0041_workshop_ops_a.sql` | — |
-| `server/drizzle/0042_workshop_ops_b.sql` | — |
-| `server/drizzle/0043_crm_loyalty.sql` | — |
-| `server/drizzle/0044_customer_app.sql` | — |
-| `server/drizzle/0045_admin_remainder.sql` | — |
+| `server/drizzle/0041_ai_platform.sql` | — |
+| `server/drizzle/0042_workshop_ops_a.sql` | — |
+| `server/drizzle/0043_workshop_ops_b.sql` | — |
+| `server/drizzle/0044_crm_loyalty.sql` | — |
+| `server/drizzle/0045_customer_app.sql` | — |
+| `server/drizzle/0046_admin_remainder.sql` | — |
 
 ## Structural guarantees
 
 | Guarantee | Mechanism | Coverage |
 | --- | --- | --- |
-| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 132 tables |
-| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 132 tables |
+| Tenant isolation | RLS policy `p_tenant` on `org_id`, PERMISSIVE | 141 tables |
+| Branch narrowing | RLS policy `r_branch`, RESTRICTIVE so it is AND-ed | 141 tables |
 | Row ownership | RLS policy `r_own` for the own/self/assigned scopes | 13 tables |
-| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 132 tables |
+| Owner cannot bypass | `FORCE ROW LEVEL SECURITY` | 141 tables |
 | Optimistic concurrency | `bump_version` BEFORE UPDATE trigger | every table in the tenant array |
 | Audit immutability | Trigger raising `insufficient_privilege` on UPDATE/DELETE | `audit_log` |
 | Idempotency | Unique index on `(org_id, key, endpoint)` + stored response | `idempotency_keys` |
-| Soft delete | `deleted_at`, filtered by the generic router | 127 tables |
+| Soft delete | `deleted_at`, filtered by the generic router | 136 tables |
 | Money integrity | `bigint` halalas, never `numeric` | 47 tables carry money |
 
 ## Referential integrity — read this before drawing conclusions from an ERD
 
-Only **136 of 364** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 228 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
+Only **145 of 388** relationships are backed by a database foreign key, and those are almost entirely `org_id`. The remaining 243 are `*_id` columns with no constraint. Integrity for those is the application's job, and there is no cascade.
 
 The practical consequences: an orphaned reference is possible and will not be refused by the database; deleting a parent does not clean up children (though deletes are soft anyway); and a join that assumes a row exists needs to handle its absence.
 
@@ -190,6 +191,15 @@ The practical consequences: an orphaned reference is possible and will not be re
 | `training_enrolments` | `training_enrolments_org_idx` | no | orgId, branchId, status |
 | `training_enrolments` | `training_enrolments_employee_idx` | no | orgId, employeeId |
 | `obd_dtc_readings` | `obd_dtc_readings_device_idx` | no | orgId, deviceId |
+| `ai_org_settings` | `ai_org_settings_org_idx` | yes | orgId |
+| `ai_prompt_templates` | `ai_prompt_templates_org_key_locale_version_idx` | yes | orgId, templateKey, locale, templateVersion |
+| `ai_threads` | `ai_threads_user_idx` | no | orgId, userId, updatedAt |
+| `ai_messages` | `ai_messages_thread_idx` | no | orgId, threadId, createdAt |
+| `ai_outputs` | `ai_outputs_org_created_idx` | no | orgId, createdAt |
+| `ai_pending_actions` | `ai_pending_actions_thread_idx` | no | orgId, threadId |
+| `automation_rules` | `automation_rules_event_idx` | no | orgId, event, enabled |
+| `automation_runs` | `automation_runs_org_created_idx` | no | orgId, createdAt |
+| `damage_assessments` | `damage_assessments_job_idx` | no | orgId, jobCardId |
 | `otp_challenges` | `otp_destination_idx` | no | destination, createdAt |
 | `login_throttle` | `login_throttle_updated_idx` | no | updatedAt |
 | `audit_log` | `audit_entity_idx` | no | orgId, entity, entityId |

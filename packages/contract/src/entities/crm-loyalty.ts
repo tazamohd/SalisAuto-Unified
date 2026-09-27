@@ -159,7 +159,7 @@ export type AutomationRunStatus = z.infer<typeof automationRunStatus>
 const template = z.string().trim().min(1).max(1000)
 const triggerDays = z.number().int().min(1).max(3650)
 
-export const automationRuleCreate = z
+export const marketingAutomationRuleCreate = z
   .object({
     name: nonEmpty.max(200),
     trigger: automationTrigger,
@@ -185,12 +185,12 @@ export const automationRuleCreate = z
       })
     }
   })
-export type AutomationRuleCreate = z.infer<typeof automationRuleCreate>
+export type MarketingAutomationRuleCreate = z.infer<typeof marketingAutomationRuleCreate>
 
 /** Edits never change a rule's trigger — a rule that fired for inactive
  *  customers and now fires for birthdays is a different rule, and its run log
  *  would stop meaning what it said. */
-export const automationRuleUpdate = z
+export const marketingAutomationRuleUpdate = z
   .object({
     name: nonEmpty.max(200).optional(),
     triggerDays: triggerDays.optional(),
@@ -199,7 +199,7 @@ export const automationRuleUpdate = z
     enabled: z.boolean().optional(),
   })
   .refine((value) => Object.keys(value).length > 0, 'Nothing to change.')
-export type AutomationRuleUpdate = z.infer<typeof automationRuleUpdate>
+export type MarketingAutomationRuleUpdate = z.infer<typeof marketingAutomationRuleUpdate>
 
 /** The placeholders a template may use, and nothing else. */
 export const AUTOMATION_TEMPLATE_PLACEHOLDERS = ['name'] as const

@@ -104,6 +104,13 @@ emit(
 )
 
 // ── Screen registry (from SCREEN_MAP.md) ─────────────────────────────────────
+/** Screens retired from the product. Batch 8 (AI4) folded three chatbot
+ *  screens into the one assistant surface (`AIAssistant`); their routes now
+ *  redirect there. They were removed from SCREEN_MAP.md, gms-data.js and
+ *  project/spec/ too — this list is the guard against a refreshed design
+ *  bundle quietly bringing them back as three more doors to one feature. */
+const RETIRED_SCREENS = new Set(['AI-Chatbot', 'AI-Chatbot-Assistant', 'AI-Service-Advisor'])
+
 function parseScreenMap() {
   const md = readFileSync(resolve(designDir, 'handoff/SCREEN_MAP.md'), 'utf8')
   const rows = new Map()
@@ -112,6 +119,7 @@ function parseScreenMap() {
   let m
   while ((m = re.exec(md))) {
     const [, name, route, files, purpose] = m
+    if (RETIRED_SCREENS.has(name)) continue
     rows.set(name, {
       name,
       route,
@@ -304,7 +312,10 @@ function emitSpecScreens() {
     [...screenMap.values()].map((s) => [s.name.replace(/[^a-z0-9]/gi, '').toLowerCase(), s])
   )
 
-  const specs = readdirSync(specDir).filter((f) => f.endsWith('.README.md')).sort()
+  const specs = readdirSync(specDir)
+    .filter((f) => f.endsWith('.README.md'))
+    .filter((f) => !RETIRED_SCREENS.has(f.replace(/^\d+-|\.README\.md$/g, '')))
+    .sort()
   const rows = specs.map((file) => {
     const [, num, name] = file.match(/^(\d+)-(.+)\.README\.md$/)
     const text = readFileSync(resolve(specDir, file), 'utf8')

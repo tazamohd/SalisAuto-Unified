@@ -4,7 +4,7 @@
  *  Not a second table. `oem_tools` already holds each tool (brand, product,
  *  connection status, protocol, a licence label and an expiry date) and backs
  *  the OEM Integrations screen; a subscription is that same tool's commercial
- *  terms. `drizzle/0042` adds them to it as nullable columns — seats, seats in
+ *  terms. `drizzle/0043` adds them to it as nullable columns — seats, seats in
  *  use, annual cost in halalas, a subscription status and a renewal date. A
  *  column left null is **not recorded**, and the summary counts only what is
  *  recorded rather than treating null as zero.

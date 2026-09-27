@@ -7,7 +7,7 @@
  *
  *  **Reuse, not duplication.** `oem_tools` already backs OEM Integrations
  *  (PRODUCTION_READY) and is served read-only by the `oemTools` collection;
- *  `drizzle/0042` added the terms to it as nullable columns. `expires_on` is
+ *  `drizzle/0043` added the terms to it as nullable columns. `expires_on` is
  *  the renewal date — writing `renewsOn` sets it and clears `expires_label`
  *  (the design's em-dash placeholder), so OEM Integrations shows the same real
  *  date this screen does rather than a second answer. The generic collection

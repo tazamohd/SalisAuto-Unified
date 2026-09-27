@@ -14,7 +14,7 @@
 
 Isolation is a database policy, not a `WHERE` clause. A `WHERE` clause is something a developer has to remember; a policy is something the database applies whether they remembered or not.
 
-**132 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 130 tenant-scoped tables, **0 lack a policy**.
+**141 tables have row-level security enabled**, all of them with `FORCE` so the migration role that owns the table is subject to the same policies — without `FORCE` the owner silently bypasses isolation. Of 139 tenant-scoped tables, **0 lack a policy**.
 
 ## Request context
 
@@ -188,6 +188,38 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `r_branch` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 | `r_subject_draft` | `performance_reviews` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR status <> 'draft' OR employee_user_id IS NULL OR employee_user_id <> app_user()` |
+| `p_tenant` | `ai_org_settings` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_org_settings` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_org_settings` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_prompt_templates` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_prompt_templates` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_prompt_templates` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_threads` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_threads` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant` | `ai_messages` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_messages` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant_read` | `ai_outputs` | PERMISSIVE | SELECT | `app_scope() = 'platform' OR org_id = app_org()` |
+| `p_tenant_insert` | `ai_outputs` | PERMISSIVE | INSERT | — |
+| `r_branch` | `ai_outputs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_outputs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `ai_pending_actions` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `r_owner` | `ai_pending_actions` | RESTRICTIVE | ALL | `app_scope() = 'platform' OR user_id = app_user()` |
+| `p_tenant` | `automation_rules` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `automation_rules` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `automation_rules` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant_read` | `automation_runs` | PERMISSIVE | SELECT | `app_scope() = 'platform' OR org_id = app_org()` |
+| `p_tenant_insert` | `automation_runs` | PERMISSIVE | INSERT | — |
+| `r_branch` | `automation_runs` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `automation_runs` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
+| `p_tenant` | `damage_assessments` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
+| `r_branch` | `damage_assessments` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
+| `r_self` | `damage_assessments` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
 | `p_tenant` | `service_bays` | PERMISSIVE | ALL | `app_scope() = 'platform' OR org_id = app_org()` |
 | `r_branch` | `service_bays` | RESTRICTIVE | ALL | `app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()` |
 | `r_self` | `service_bays` | RESTRICTIVE | ALL | `app_scope() <> 'self'` |
@@ -366,50 +398,63 @@ Multiple PERMISSIVE policies are OR-ed. A "branch scope" permissive policy besid
 | `performance_reviews_bump_version` | `performance_reviews` | `bump_version` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
 | `employees_user_link_to_reviews` | `employees` | `performance_reviews_follow_employee_link` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
 | `employees_no_self_link` | `employees` | `employees_no_self_link` | `server/drizzle/0040_staff_scheduling_reviews.sql` |
-| `service_bays_bump_version` | `service_bays` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `vehicle_walkarounds_bump_version` | `vehicle_walkarounds` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `workshop_photos_bump_version` | `workshop_photos` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `checklist_templates_bump_version` | `checklist_templates` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `vehicle_checklists_bump_version` | `vehicle_checklists` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `tyre_sets_bump_version` | `tyre_sets` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `tyres_bump_version` | `tyres` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `tyre_measurements_bump_version` | `tyre_measurements` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `tyre_measurements_no_update` | `tyre_measurements` | `tyre_measurements_is_immutable` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `tyre_measurements_no_delete` | `tyre_measurements` | `tyre_measurements_is_immutable` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `storage_slots_bump_version` | `storage_slots` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `stored_items_bump_version` | `stored_items` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `loaner_vehicles_bump_version` | `loaner_vehicles` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `loaner_agreements_bump_version` | `loaner_agreements` | `bump_version` | `server/drizzle/0041_workshop_ops_a.sql` |
-| `vin_decodes_bump_version` | `vin_decodes` | `bump_version` | `server/drizzle/0042_workshop_ops_b.sql` |
-| `tow_providers_bump_version` | `tow_providers` | `bump_version` | `server/drizzle/0042_workshop_ops_b.sql` |
-| `tow_trucks_bump_version` | `tow_trucks` | `bump_version` | `server/drizzle/0042_workshop_ops_b.sql` |
-| `tow_requests_bump_version` | `tow_requests` | `bump_version` | `server/drizzle/0042_workshop_ops_b.sql` |
-| `estimate_videos_bump_version` | `estimate_videos` | `bump_version` | `server/drizzle/0042_workshop_ops_b.sql` |
-| `loyalty_entries_guard` | `loyalty_entries` | `loyalty_entries_guard` | `server/drizzle/0043_crm_loyalty.sql` |
-| `loyalty_entries_no_update` | `loyalty_entries` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `loyalty_entries_no_delete` | `loyalty_entries` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `loyalty_entries_no_truncate` | `loyalty_entries` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `marketing_automation_runs_no_update` | `marketing_automation_runs` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `marketing_automation_runs_no_delete` | `marketing_automation_runs` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `marketing_automation_runs_no_truncate` | `marketing_automation_runs` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `chat_messages_no_update` | `chat_messages` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `chat_messages_no_delete` | `chat_messages` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `chat_messages_no_truncate` | `chat_messages` | `reject_append_only_mutation` | `server/drizzle/0043_crm_loyalty.sql` |
-| `loyalty_settings_bump_version` | `loyalty_settings` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `loyalty_tiers_bump_version` | `loyalty_tiers` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `referral_codes_bump_version` | `referral_codes` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `referrals_bump_version` | `referrals` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `marketing_automation_rules_bump_version` | `marketing_automation_rules` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `appointment_reminders_bump_version` | `appointment_reminders` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `chat_threads_bump_version` | `chat_threads` | `bump_version` | `server/drizzle/0043_crm_loyalty.sql` |
-| `payment_tokens_bump_version` | `payment_tokens` | `bump_version` | `server/drizzle/0044_customer_app.sql` |
-| `customer_notifications_bump_version` | `customer_notifications` | `bump_version` | `server/drizzle/0044_customer_app.sql` |
-| `backup_drill_results_no_update` | `backup_drill_results` | `backup_drill_results_is_immutable` | `server/drizzle/0044_customer_app.sql` |
-| `backup_drill_results_no_delete` | `backup_drill_results` | `backup_drill_results_is_immutable` | `server/drizzle/0044_customer_app.sql` |
-| `backup_drill_results_no_truncate` | `backup_drill_results` | `backup_drill_results_is_immutable` | `server/drizzle/0044_customer_app.sql` |
-| `workshop_tool_checkouts_no_update` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0045_admin_remainder.sql` |
-| `workshop_tool_checkouts_no_delete` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0045_admin_remainder.sql` |
-| `workshop_tool_checkouts_no_truncate` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0045_admin_remainder.sql` |
+| `ai_org_settings_bump_version` | `ai_org_settings` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_prompt_templates_bump_version` | `ai_prompt_templates` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_threads_bump_version` | `ai_threads` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_messages_bump_version` | `ai_messages` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_pending_actions_bump_version` | `ai_pending_actions` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_rules_bump_version` | `automation_rules` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `damage_assessments_bump_version` | `damage_assessments` | `bump_version` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_outputs_no_update` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_outputs_no_delete` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `ai_outputs_no_truncate` | `ai_outputs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_runs_no_update` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_runs_no_delete` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `automation_runs_no_truncate` | `automation_runs` | `ai_log_is_immutable` | `server/drizzle/0041_ai_platform.sql` |
+| `service_bays_bump_version` | `service_bays` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `vehicle_walkarounds_bump_version` | `vehicle_walkarounds` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `workshop_photos_bump_version` | `workshop_photos` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `checklist_templates_bump_version` | `checklist_templates` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `vehicle_checklists_bump_version` | `vehicle_checklists` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `tyre_sets_bump_version` | `tyre_sets` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `tyres_bump_version` | `tyres` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `tyre_measurements_bump_version` | `tyre_measurements` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `tyre_measurements_no_update` | `tyre_measurements` | `tyre_measurements_is_immutable` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `tyre_measurements_no_delete` | `tyre_measurements` | `tyre_measurements_is_immutable` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `storage_slots_bump_version` | `storage_slots` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `stored_items_bump_version` | `stored_items` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `loaner_vehicles_bump_version` | `loaner_vehicles` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `loaner_agreements_bump_version` | `loaner_agreements` | `bump_version` | `server/drizzle/0042_workshop_ops_a.sql` |
+| `vin_decodes_bump_version` | `vin_decodes` | `bump_version` | `server/drizzle/0043_workshop_ops_b.sql` |
+| `tow_providers_bump_version` | `tow_providers` | `bump_version` | `server/drizzle/0043_workshop_ops_b.sql` |
+| `tow_trucks_bump_version` | `tow_trucks` | `bump_version` | `server/drizzle/0043_workshop_ops_b.sql` |
+| `tow_requests_bump_version` | `tow_requests` | `bump_version` | `server/drizzle/0043_workshop_ops_b.sql` |
+| `estimate_videos_bump_version` | `estimate_videos` | `bump_version` | `server/drizzle/0043_workshop_ops_b.sql` |
+| `loyalty_entries_guard` | `loyalty_entries` | `loyalty_entries_guard` | `server/drizzle/0044_crm_loyalty.sql` |
+| `loyalty_entries_no_update` | `loyalty_entries` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `loyalty_entries_no_delete` | `loyalty_entries` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `loyalty_entries_no_truncate` | `loyalty_entries` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `marketing_automation_runs_no_update` | `marketing_automation_runs` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `marketing_automation_runs_no_delete` | `marketing_automation_runs` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `marketing_automation_runs_no_truncate` | `marketing_automation_runs` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `chat_messages_no_update` | `chat_messages` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `chat_messages_no_delete` | `chat_messages` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `chat_messages_no_truncate` | `chat_messages` | `reject_append_only_mutation` | `server/drizzle/0044_crm_loyalty.sql` |
+| `loyalty_settings_bump_version` | `loyalty_settings` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `loyalty_tiers_bump_version` | `loyalty_tiers` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `referral_codes_bump_version` | `referral_codes` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `referrals_bump_version` | `referrals` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `marketing_automation_rules_bump_version` | `marketing_automation_rules` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `appointment_reminders_bump_version` | `appointment_reminders` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `chat_threads_bump_version` | `chat_threads` | `bump_version` | `server/drizzle/0044_crm_loyalty.sql` |
+| `payment_tokens_bump_version` | `payment_tokens` | `bump_version` | `server/drizzle/0045_customer_app.sql` |
+| `customer_notifications_bump_version` | `customer_notifications` | `bump_version` | `server/drizzle/0045_customer_app.sql` |
+| `backup_drill_results_no_update` | `backup_drill_results` | `backup_drill_results_is_immutable` | `server/drizzle/0045_customer_app.sql` |
+| `backup_drill_results_no_delete` | `backup_drill_results` | `backup_drill_results_is_immutable` | `server/drizzle/0045_customer_app.sql` |
+| `backup_drill_results_no_truncate` | `backup_drill_results` | `backup_drill_results_is_immutable` | `server/drizzle/0045_customer_app.sql` |
+| `workshop_tool_checkouts_no_update` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
+| `workshop_tool_checkouts_no_delete` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
+| `workshop_tool_checkouts_no_truncate` | `workshop_tool_checkouts` | `workshop_tool_checkouts_is_immutable` | `server/drizzle/0046_admin_remainder.sql` |
 
 ## Sequence: a request that reads tenant data
 
