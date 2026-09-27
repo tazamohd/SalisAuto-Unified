@@ -33,6 +33,10 @@ export interface PlatformBuild {
   devices: string
 }
 
+/* `version` and `build` are what a local build carries. CI stamps a tagged
+ * release's version and the run number over them at build time
+ * (`scripts/mobile-version.mjs`); the defaults in `android/app/build.gradle` and
+ * the Xcode project stay these, which is what check-native compares against. */
 export const ANDROID: PlatformBuild = {
   appId: 'com.salisauto.app',
   version: '1.0',
@@ -114,6 +118,20 @@ export const CAPABILITIES: readonly Capability[] = [
     plugin: '@capacitor/haptics',
   },
   {
+    title: 'Photos from the camera',
+    description:
+      'Walkaround photos at check-in and inspection evidence are taken in the app and uploaded straight to the job card, where damage can be marked on them.',
+    icon: 'Camera',
+    plugin: '@capacitor/camera',
+  },
+  {
+    title: 'Scanning part barcodes and VIN labels',
+    description:
+      'A part barcode is looked up against the part number. A scanned VIN is checked against its check digit before it is used, so a misread character is caught at the vehicle.',
+    icon: 'ScanBarcode',
+    plugin: '@capacitor/barcode-scanner',
+  },
+  {
     title: 'Fits the hardware',
     description: 'Layout clears the notch and the home indicator, in both orientations.',
     icon: 'Smartphone',
@@ -148,19 +166,15 @@ export interface Gap {
  *
  *  Listed rather than quietly dropped. Four of these were advertised as
  *  working, so somebody has been told they exist; saying what is missing and
- *  why is more use to them than a shorter page. */
+ *  why is more use to them than a shorter page. Camera capture and barcode
+ *  scanning left this list when their plugins were installed (MB3). */
 export const GAPS: readonly Gap[] = [
   {
-    title: 'Scanning a VIN or a plate with the camera',
-    needs: 'a camera plugin and a camera permission, neither of which this build has',
+    title: 'Reading a plate or a printed VIN with the camera',
+    needs:
+      'on-device text recognition. The scanner reads barcodes only, so a plate, or a VIN stamped rather than printed as a barcode, is still typed',
     icon: 'Camera',
-    plugin: '@capacitor/camera',
-  },
-  {
-    title: 'Scanning parts barcodes',
-    needs: 'a barcode-scanning plugin on top of camera access',
-    icon: 'ScanBarcode',
-    plugin: '@capacitor-mlkit/barcode-scanning',
+    plugin: '@capacitor-mlkit/text-recognition',
   },
   {
     title: 'Reading vehicle NFC tags',

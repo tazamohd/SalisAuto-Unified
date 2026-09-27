@@ -8,7 +8,8 @@
  *     `deleted_at` and an optimistic-concurrency `version`.
  *  2. **Money is an integer count of halalas.** Any column holding money is
  *     `bigint` and named `*_halalas`, so a `numeric` rounding surprise cannot
- *     reach a ledger.
+ *     reach a ledger. A quantity that multiplies money (estimate, invoice and
+ *     canned-job lines) is `numeric(12,3)` via `quantity`, never a float.
  *  3. **`org_id` on every tenant-owned table**, because row-level security
  *     anchors on it. Isolation must not depend on a `WHERE` clause someone
  *     remembers to write.
@@ -27,7 +28,10 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
+  primaryKey,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
@@ -54,6 +58,15 @@ export const organizations = pgTable('organizations', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp('deleted_at', { withTimezone: true }),
   version: integer('version').notNull().default(1),
+  /* ── BLK-013 pack Q: platform admin ── */
+  /* `status` above is `active | suspended` only (0036's CHECK) and moves by
+   * `LIFECYCLES.organization`; 0036's trigger refuses any change to it or to
+   * these three outside the platform scope, so a tenant cannot un-suspend
+   * itself through `p_self`. */
+  statusReason: text('status_reason'),
+  statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
+  statusChangedBy: varchar('status_changed_by', { length: ULID_LENGTH }),
+  /* ── end pack Q ── */
 })
 
 /** The universal columns, spread into every tenant-owned table. */
@@ -73,6 +86,14 @@ const tenant = {
 }
 
 const money = (name: string) => bigint(name, { mode: 'number' })
+
+/** A line quantity that multiplies money: exact decimal to three places,
+ *  never a binary float (`drizzle/0030`). `mode: 'number'` makes drizzle map
+ *  the driver's numeric string (`'0.700'`) back to a JS number, so the API
+ *  keeps returning a JSON number and no route changes. A raw `db.execute` read
+ *  bypasses that mapping and sees the string. The money arithmetic itself is
+ *  done on thousandths in `@salis/contract/rules` `computeInvoiceTotals`. */
+const quantity = (name: string) => numeric(name, { precision: 12, scale: 3, mode: 'number' })
 
 /* ------------------------------------------------------------------ tenancy */
 
@@ -120,6 +141,9 @@ export const users = pgTable(
   (t) => ({
     emailPerOrg: uniqueIndex('users_org_email_idx').on(t.orgId, t.email),
     byCustomer: index('users_customer_idx').on(t.orgId, t.customerId),
+    /* BLK-013 pack U: a legal composite FK target for `employees.user_id`
+     * (`drizzle/0040`); `id` is the primary key, so it adds no uniqueness. */
+    orgScopedId: uniqueIndex('users_org_id_key').on(t.orgId, t.id),
   }),
 )
 
@@ -319,7 +343,7 @@ export const estimateLines = pgTable(
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
-    qty: doublePrecision('qty').notNull(),
+    qty: quantity('qty').notNull(),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
@@ -485,7 +509,7 @@ export const cannedJobLines = pgTable(
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
-    qty: doublePrecision('qty').notNull(),
+    qty: quantity('qty').notNull(),
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
     sort: integer('sort').notNull().default(0),
@@ -517,10 +541,13 @@ export const invoices = pgTable(
     /** Sum of cleared payments — maintained by the payment route, never by a
      *  client-supplied figure. */
     paidHalalas: money('paid_halalas').notNull().default(0),
-    /** Sum of credit notes raised against this invoice (`credit_notes`). The
-     *  invoice itself stays immutable once issued; what is still owed is
-     *  `total - credited - paid`. Maintained only by the credit-note route. */
+    /** Σ issued credit-note totals (`drizzle/0032`), and the part of that
+     *  which reduced the receivable rather than becoming refundable. Both are
+     *  maintained by `POST /credit-notes/:id/issue` only. The balance is
+     *  `total − paid − creditApplied`; the database holds
+     *  `paid + creditApplied ≤ total` and `creditApplied ≤ credited ≤ total`. */
     creditedHalalas: money('credited_halalas').notNull().default(0),
+    creditAppliedHalalas: money('credit_applied_halalas').notNull().default(0),
     /* ZATCA phase-2 fields (`DATA_MODEL.md` §INVOICES). */
     sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
     buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
@@ -545,7 +572,7 @@ export const invoiceLines = pgTable(
     description: varchar('description', { length: 300 }).notNull(),
     descriptionAr: varchar('description_ar', { length: 300 }),
     kind: varchar('kind', { length: 16 }).notNull(),
-    qty: doublePrecision('qty').notNull(),
+    qty: quantity('qty').notNull(),
     /** Net unit price. VAT is computed at the invoice level, never per line. */
     unitPriceHalalas: money('unit_price_halalas').notNull(),
     partSku: varchar('part_sku', { length: 64 }),
@@ -582,6 +609,95 @@ export const receipts = pgTable(
     status: varchar('status', { length: 16 }).notNull().default('pending'),
   },
   (t) => ({ codePerOrg: uniqueIndex('receipts_org_code_idx').on(t.orgId, t.code) }),
+)
+
+/** Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is
+ *  reduced. Served by `routes/invoices.ts`, not the generic registry. The
+ *  amounts are computed by the server from the original invoice's lines and
+ *  header (`computeCreditNoteTotals`) and re-computed under the invoice lock
+ *  at issue. `appliedToReceivableHalalas + refundableHalalas = totalHalalas`
+ *  once issued. The ZATCA fields (type 381, billing reference, reason code and
+ *  text) are stored for Batch 6; `hashPrev`/`hashSelf` are reserved, NULL. */
+export const creditNotes = pgTable(
+  'credit_notes',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoices.id, { onDelete: 'restrict' }),
+    /** ZATCA BG-3: the original invoice's number and issue date. */
+    invoiceCode: varchar('invoice_code', { length: 32 }).notNull(),
+    invoiceIssuedAt: timestamp('invoice_issued_at', { withTimezone: true }).notNull(),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    /** ZATCA KSA-10, as a code and as mandatory text. */
+    reasonCode: varchar('reason_code', { length: 32 }).notNull(),
+    reason: text('reason').notNull(),
+    zatcaTypeCode: smallint('zatca_type_code').notNull().default(381),
+    subtotalHalalas: money('subtotal_halalas').notNull().default(0),
+    discountHalalas: money('discount_halalas').notNull().default(0),
+    taxHalalas: money('tax_halalas').notNull().default(0),
+    totalHalalas: money('total_halalas').notNull().default(0),
+    appliedToReceivableHalalas: money('applied_to_receivable_halalas').notNull().default(0),
+    refundableHalalas: money('refundable_halalas').notNull().default(0),
+    refundedHalalas: money('refunded_halalas').notNull().default(0),
+    sellerVatNumber: varchar('seller_vat_number', { length: 20 }),
+    buyerVatNumber: varchar('buyer_vat_number', { length: 20 }),
+    issuedAt: timestamp('issued_at', { withTimezone: true }),
+    issuedBy: varchar('issued_by', { length: ULID_LENGTH }),
+    hashPrev: varchar('hash_prev', { length: 64 }),
+    hashSelf: varchar('hash_self', { length: 64 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
+    byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+  }),
+)
+
+export const creditNoteLines = pgTable(
+  'credit_note_lines',
+  {
+    ...tenant,
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+    invoiceLineId: varchar('invoice_line_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => invoiceLines.id, { onDelete: 'restrict' }),
+    description: varchar('description', { length: 300 }).notNull(),
+    descriptionAr: varchar('description_ar', { length: 300 }),
+    kind: varchar('kind', { length: 16 }).notNull(),
+    qty: quantity('qty').notNull(),
+    unitPriceHalalas: money('unit_price_halalas').notNull(),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => ({
+    byNote: index('credit_note_lines_note_idx').on(t.orgId, t.creditNoteId),
+    byInvoiceLine: index('credit_note_lines_invoice_line_idx').on(t.orgId, t.invoiceLineId),
+    oncePerNote: uniqueIndex('credit_note_lines_once_per_note_idx')
+      .on(t.creditNoteId, t.invoiceLineId)
+      .where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+export const creditNoteRefunds = pgTable(
+  'credit_note_refunds',
+  {
+    ...tenant,
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => creditNotes.id, { onDelete: 'restrict' }),
+    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byNote: index('credit_note_refunds_note_idx').on(t.orgId, t.creditNoteId) }),
 )
 
 /* --------------------------------------------------------- parts & purchase */
@@ -1446,9 +1562,19 @@ export const employees = pgTable(
     hireDate: date('hire_date'),
     status: varchar('status', { length: 16 }).notNull().default('active'),
     salaryHalalas: money('salary_halalas').notNull().default(0),
+    /** The login this employee signs in with, if any (BLK-013 pack U,
+     *  `drizzle/0040`). What lets a performance review refuse self-review and
+     *  lets an employee read their own reviews. Nullable — most employees have
+     *  no login — unique per org when set, and a composite FK to
+     *  `users (org_id, id)` so a link is same-tenant by construction. */
+    userId: varchar('user_id', { length: ULID_LENGTH }),
   },
   (t) => ({
     numberPerOrg: uniqueIndex('employees_org_number_idx').on(t.orgId, t.employeeNumber),
+    /* BLK-013 pack U: one employee per login per org (`drizzle/0040`). */
+    oneEmployeePerUser: uniqueIndex('employees_org_user_idx')
+      .on(t.orgId, t.userId)
+      .where(sql`${t.userId} is not null and ${t.deletedAt} is null`),
     /* `id` is already the primary key, so this adds no uniqueness. It exists to
      * be a legal foreign-key *target*: `training_enrolments` references
      * `(org_id, id)` rather than `(id)` alone (BLK-004,
@@ -1901,6 +2027,12 @@ export const otpChallenges = pgTable(
     attempts: integer('attempts').notNull().default(0),
     verifiedAt: timestamp('verified_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** What a bound challenge proves, and about which record (0034, DEF-004).
+     *  Both NULL for login, reset and invite rows; both set, and only set, on
+     *  `channel = 'approval'` rows — two CHECKs hold that. Not in the
+     *  application role's column UPDATE grant, so a binding cannot be moved. */
+    purpose: varchar('purpose', { length: 32 }),
+    subjectId: varchar('subject_id', { length: ULID_LENGTH }),
   },
   (t) => ({ byDestination: index('otp_destination_idx').on(t.destination, t.createdAt) }),
 )
@@ -1948,32 +2080,33 @@ export const gatewayPayments = pgTable(
   }),
 )
 
-/** A credit note: a reduction of what an issued invoice is owed, raised
- *  because the invoice itself is immutable. When it refunds a card payment the
- *  gateway is called and `refund_status` records the outcome — `processing` until
- *  the gateway answers, so a crash between the two leaves a row that says a
- *  refund is owed rather than one that says it happened. */
-export const creditNotes = pgTable(
-  'credit_notes',
+/** A refund of a gateway card payment against an issued credit note
+ *  (`POST /credit-notes/:id/card-refund`). The row is written `processing`
+ *  *before* the gateway is called, so a crash between the two leaves a row
+ *  that says a refund may be in flight — never one that says it did or did not
+ *  happen. `refunded` once the gateway confirms; `credit_note_refund_id` once
+ *  the credit-note refund is recorded and posted. `failed` means the gateway
+ *  refused, nothing left the account, and the same key may retry. */
+export const gatewayRefunds = pgTable(
+  'gateway_refunds',
   {
     ...tenant,
-    code: varchar('code', { length: 32 }).notNull(),
-    invoiceId: varchar('invoice_id', { length: ULID_LENGTH }).notNull(),
-    /** Gross, VAT-inclusive. */
+    gatewayPaymentId: varchar('gateway_payment_id', { length: ULID_LENGTH }).notNull(),
+    creditNoteId: varchar('credit_note_id', { length: ULID_LENGTH }).notNull(),
+    /** The request's `Idempotency-Key`: one gateway refund per key. */
+    idempotencyKey: varchar('idempotency_key', { length: 128 }).notNull(),
     amountHalalas: money('amount_halalas').notNull(),
-    /** The VAT share of `amount_halalas`, in the invoice's own proportion. */
-    taxHalalas: money('tax_halalas').notNull(),
-    reason: text('reason').notNull(),
-    gatewayPaymentId: varchar('gateway_payment_id', { length: ULID_LENGTH }),
-    /** `none` · `processing` (the gateway has been or is being asked) ·
-     *  `refunded` · `failed` (the gateway refused; retryable). */
-    refundStatus: varchar('refund_status', { length: 16 }).notNull().default('none'),
-    refundRef: varchar('refund_ref', { length: 80 }),
-    refundedAt: timestamp('refunded_at', { withTimezone: true }),
+    /** `processing` · `refunded` · `failed`. */
+    status: varchar('status', { length: 16 }).notNull().default('processing'),
+    providerRefundRef: varchar('provider_refund_ref', { length: 80 }),
+    creditNoteRefundId: varchar('credit_note_refund_id', { length: ULID_LENGTH }),
+    failureReason: text('failure_reason'),
+    mock: boolean('mock').notNull().default(false),
   },
   (t) => ({
-    codePerOrg: uniqueIndex('credit_notes_org_code_idx').on(t.orgId, t.code),
-    byInvoice: index('credit_notes_invoice_idx').on(t.orgId, t.invoiceId),
+    perKey: uniqueIndex('gateway_refunds_org_key_idx').on(t.orgId, t.idempotencyKey),
+    byPayment: index('gateway_refunds_payment_idx').on(t.orgId, t.gatewayPaymentId),
+    byNote: index('gateway_refunds_note_idx').on(t.orgId, t.creditNoteId),
   }),
 )
 
@@ -2133,6 +2266,31 @@ export const userIdentities = pgTable(
   (t) => ({ bySubject: uniqueIndex('user_identities_org_subject_idx').on(t.orgId, t.issuer, t.subject) }),
 )
 
+/** Failed sign-in counters shared by every API instance (migration 0033).
+ *
+ *  Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only
+ *  policy confines every read and write to the auth plane
+ *  (`src/auth/context.ts`). `kind` is
+ *  `account` (keyed on the normalised email string, never the user id, so a
+ *  lockout does not enumerate accounts) or `ip`. `subject_hash` is
+ *  `sha256(kind:value)` — no raw address at rest. See `LoginThrottle` in
+ *  `src/auth/service.ts`. */
+export const loginThrottle = pgTable(
+  'login_throttle',
+  {
+    kind: varchar('kind', { length: 8 }).notNull(),
+    subjectHash: varchar('subject_hash', { length: 64 }).notNull(),
+    failures: integer('failures').notNull().default(0),
+    windowStartedAt: timestamp('window_started_at', { withTimezone: true }).notNull().defaultNow(),
+    lockedUntil: timestamp('locked_until', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ columns: [t.kind, t.subjectHash] }),
+    byUpdated: index('login_throttle_updated_idx').on(t.updatedAt),
+  }),
+)
+
 /* ------------------------------------------------------- audit & idempotency */
 
 /** Append-only. A trigger refuses UPDATE and DELETE, so an application user
@@ -2185,6 +2343,40 @@ export const idempotencyKeys = pgTable(
   }),
 )
 
+/** Per-organization document numbering and the invoice hash-chain head
+ *  (`drizzle/0029_document_sequences.sql`, `src/db/document-sequences.ts`).
+ *
+ *  One row per (org, document type, period): `last_value` is the last number
+ *  handed out, advanced by an upsert in the same transaction as the document
+ *  insert so the row lock serializes concurrent allocators. `period` is the
+ *  UTC year for the yearly formats (INV/RCP/JE) and 0 for the ones that never
+ *  reset. The `INV-CHAIN` row carries `chain_hash`, the org's last issued
+ *  invoice hash.
+ *
+ *  Deliberately not a universal-column tenant table — no id, no `branch_id`,
+ *  no version, no soft delete, not in `TENANT_TABLES`, not in the registry. It
+ *  is a counter, and it is org-wide on purpose: RLS here is org isolation plus
+ *  the self-scope deny, with no branch narrowing, because a branch-narrowed
+ *  count was what made two branches issue the same code. Triggers refuse a
+ *  decrement, a cleared chain head, and any delete. Not money: a plain
+ *  `bigint`, not the halala helper. */
+export const documentSequences = pgTable(
+  'document_sequences',
+  {
+    orgId: varchar('org_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'restrict' }),
+    docType: varchar('doc_type', { length: 16 }).notNull(),
+    period: integer('period').notNull(),
+    lastValue: bigint('last_value', { mode: 'number' }).notNull(),
+    chainHash: varchar('chain_hash', { length: 64 }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    pk: primaryKey({ name: 'document_sequences_pk', columns: [t.orgId, t.docType, t.period] }),
+  }),
+)
+
 /* ------------------------------------------------------------------ relations */
 
 export const organizationRelations = relations(organizations, ({ many }) => ({
@@ -2232,6 +2424,9 @@ export const TENANT_TABLES = [
   'invoice_lines',
   'payments',
   'receipts',
+  'credit_notes',
+  'credit_note_lines',
+  'credit_note_refunds',
   'parts',
   'inventory_movements',
   'suppliers',
@@ -2272,6 +2467,10 @@ export const TENANT_TABLES = [
   'ai_agents',
   'conversations',
   'support_tickets',
+  /* ── BLK-013 pack S: accounts payable & refunds ── */
+  'supplier_bills',
+  'supplier_bill_payments',
+  /* ── end pack S ── */
 ] as const
 
 /** Tables whose rows narrow further under the `own` / `assigned` / `self`
@@ -2282,3 +2481,392 @@ export const OWNED_TABLES: Readonly<Record<string, string>> = {
   crm_tasks: 'created_by',
   user_sessions: 'user_id',
 }
+
+/* ── BLK-013 pack P: settings ── */
+/** Organization and branch settings (drizzle/0035_org_settings.sql). One
+ *  org-level row (`branchId` null) and at most one live override per branch —
+ *  both enforced by partial unique indexes declared in the SQL only, because
+ *  they are partial on `deleted_at`. Every value column is nullable: null on
+ *  the org row is "not configured", null on a branch row is "inherit". The
+ *  legal-entity fields (invoice text, locale, display prefixes) are org-only,
+ *  held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment
+ *  configuration, `routes/organization.ts`) and no status column (no
+ *  lifecycle). Written only by `routes/org-settings.ts`, never the generic
+ *  router — see that file's header for why. */
+export const orgSettings = pgTable('org_settings', {
+  ...tenant,
+  contactPhone: varchar('contact_phone', { length: 24 }),
+  businessHours: jsonb('business_hours').$type<
+    { day: number; closed: boolean; opensAt: string | null; closesAt: string | null }[] | null
+  >(),
+  notifyEmail: boolean('notify_email'),
+  notifySms: boolean('notify_sms'),
+  invoiceTerms: text('invoice_terms'),
+  invoiceTermsAr: text('invoice_terms_ar'),
+  invoiceFooter: text('invoice_footer'),
+  invoiceFooterAr: text('invoice_footer_ar'),
+  defaultLanguage: varchar('default_language', { length: 2 }),
+  timezone: varchar('timezone', { length: 64 }),
+  calendar: varchar('calendar', { length: 20 }),
+  /** Display labels only — never read by `document_sequences` or any code. */
+  displayPrefixes: jsonb('display_prefixes').$type<Record<string, string> | null>(),
+})
+/* ── end pack P ── */
+/* ── BLK-013 pack R: call center ── */
+
+/** Call logs (BLK-013 pack R) — the calls a call-center agent has handled, as
+ *  the agent records them. Read and written by the Agent Console
+ *  (`CallCenter.tsx`) and listed by `CallCenterLogs.tsx`; `drizzle/0037` is the
+ *  migration, and its header is the long form of this comment.
+ *
+ *  A record an agent logs, not a telephony feed: there is no queue, no active
+ *  call, no recording and no wait/handle time here, because nothing in this
+ *  system is connected to a PBX that could measure them, and a column somebody
+ *  typed them into would be a fabricated KPI.
+ *
+ *  Server-owned, never input: `code` (CALL-YYYY-NNNN from
+ *  `nextDocumentCode`), `agentId`/`agentName` (the principal),
+ *  `durationSeconds` (ended − started), every `*Name`/`*Label`/`jobCode`
+ *  snapshot (read from the linked row), and `resolvedAt`/`resolvedBy` (from the
+ *  transition). Fixed at creation: `direction`, `phone`, `startedAt`, the agent.
+ *
+ *  `status` is the lifecycle (`logged` → `follow_up_required` → `resolved`,
+ *  guarded by `checkTransition('callLog', …)`); `disposition` is the telephony
+ *  result (answered, voicemail, …) and has no lifecycle. The link columns are
+ *  same-org by the writer's RLS-scoped lookup — see the migration for why not
+ *  by composite foreign key. Gated on `callcenter`. */
+export const callLogs = pgTable(
+  'call_logs',
+  {
+    ...tenant,
+    code: varchar('code', { length: 24 }).notNull(),
+    /** `inbound` · `outbound`. */
+    direction: varchar('direction', { length: 8 }).notNull(),
+    phone: varchar('phone', { length: 32 }).notNull(),
+    /** `answered` · `no_answer` · `voicemail` · `busy` · `wrong_number` · `other`. */
+    disposition: varchar('disposition', { length: 16 }).notNull().default('answered'),
+    /** `logged` · `follow_up_required` · `resolved`. */
+    status: varchar('status', { length: 24 }).notNull().default('logged'),
+    customerId: varchar('customer_id', { length: ULID_LENGTH }),
+    customerName: varchar('customer_name', { length: 200 }),
+    vehicleId: varchar('vehicle_id', { length: ULID_LENGTH }),
+    vehicleLabel: varchar('vehicle_label', { length: 200 }),
+    appointmentId: varchar('appointment_id', { length: ULID_LENGTH }),
+    appointmentLabel: varchar('appointment_label', { length: 64 }),
+    jobCardId: varchar('job_card_id', { length: ULID_LENGTH }),
+    jobCode: varchar('job_code', { length: 32 }),
+    agentId: varchar('agent_id', { length: ULID_LENGTH }).notNull(),
+    agentName: varchar('agent_name', { length: 200 }).notNull(),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+    /** Null when no end time was logged — an unknown duration, not zero. */
+    durationSeconds: integer('duration_seconds'),
+    notes: text('notes'),
+    /** A calendar date, not an instant: "call them back on Tuesday". */
+    followUpDue: date('follow_up_due'),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+    resolvedBy: varchar('resolved_by', { length: ULID_LENGTH }),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('call_logs_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('call_logs_org_idx').on(t.orgId, t.branchId, t.status),
+    followUps: index('call_logs_follow_up_idx')
+      .on(t.orgId, t.status, t.followUpDue)
+      .where(sql`${t.deletedAt} is null`),
+    byStarted: index('call_logs_started_idx').on(t.orgId, t.startedAt),
+    byCustomer: index('call_logs_customer_idx').on(t.orgId, t.customerId),
+    byAgent: index('call_logs_agent_idx').on(t.orgId, t.agentId),
+  }),
+)
+
+/* ── end pack R ── */
+/* ── BLK-013 pack S: accounts payable & refunds ── */
+
+/** A supplier's tax invoice, recorded as a payable (`drizzle/0038`).
+ *
+ *  Draft, then posted (the ledger hears about it), then paid in one or more
+ *  payments — or voided, with a reason, while nothing has been paid. Every
+ *  move is a named action in `routes/payables.ts`; the collection is read-only
+ *  on the generic router, because a generic PATCH or DELETE would move the
+ *  status (or remove the row) without the posting that goes with it.
+ *
+ *  `accrualClearedHalalas` is the part of the net that the linked purchase
+ *  order's goods receipts had already credited to 2000 Accounts Payable: the
+ *  posting credits payables only for VAT + (net − cleared), so a PO-linked
+ *  bill never books the same goods into payables twice. The duplicate-bill
+ *  control is the expression index in the migration (`lower(supplier_bill_
+ *  number)` per supplier among live non-void bills); drizzle cannot declare an
+ *  expression column in `.on(...)` portably, so it lives in SQL only. */
+export const supplierBills = pgTable(
+  'supplier_bills',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => suppliers.id, { onDelete: 'restrict' }),
+    supplierName: varchar('supplier_name', { length: 200 }).notNull(),
+    supplierVatNumber: varchar('supplier_vat_number', { length: 20 }),
+    supplierBillNumber: varchar('supplier_bill_number', { length: 64 }).notNull(),
+    /** The supplier tax invoice's date: the input-VAT tax point. */
+    billDate: date('bill_date').notNull(),
+    dueDate: date('due_date').notNull(),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }).references(
+      () => purchaseOrders.id,
+      { onDelete: 'restrict' },
+    ),
+    purchaseOrderCode: varchar('purchase_order_code', { length: 32 }),
+    expenseAccountCode: varchar('expense_account_code', { length: 16 }).notNull().default('6000'),
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    netHalalas: money('net_halalas').notNull().default(0),
+    vatHalalas: money('vat_halalas').notNull().default(0),
+    grossHalalas: money('gross_halalas').notNull().default(0),
+    paidHalalas: money('paid_halalas').notNull().default(0),
+    accrualClearedHalalas: money('accrual_cleared_halalas').notNull().default(0),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    postedBy: varchar('posted_by', { length: ULID_LENGTH }),
+    voidedAt: timestamp('voided_at', { withTimezone: true }),
+    voidedBy: varchar('voided_by', { length: ULID_LENGTH }),
+    voidReason: text('void_reason'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('supplier_bills_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('supplier_bills_org_idx').on(t.orgId, t.branchId, t.status),
+    openByDue: index('supplier_bills_open_due_idx')
+      .on(t.orgId, t.dueDate)
+      .where(sql`${t.status} in ('posted', 'partially_paid') and ${t.deletedAt} is null`),
+    byPurchaseOrder: index('supplier_bills_po_idx').on(t.orgId, t.purchaseOrderId),
+  }),
+)
+
+/** Money out against one supplier bill. Posted Dr 2000 / Cr 1000 with this
+ *  row's id as the journal source. */
+export const supplierBillPayments = pgTable(
+  'supplier_bill_payments',
+  {
+    ...tenant,
+    supplierBillId: varchar('supplier_bill_id', { length: ULID_LENGTH })
+      .notNull()
+      .references(() => supplierBills.id, { onDelete: 'restrict' }),
+    paidOn: date('paid_on').notNull(),
+    method: varchar('method', { length: 40 }).notNull(),
+    reference: varchar('reference', { length: 64 }),
+    amountHalalas: money('amount_halalas').notNull(),
+    note: text('note'),
+  },
+  (t) => ({ byBill: index('supplier_bill_payments_bill_idx').on(t.orgId, t.supplierBillId) }),
+)
+/* ── end pack S ── */
+/* ── BLK-013 pack T: time & attendance ── */
+
+/** The raw punch ledger behind the technician Time Clock / Attendance screens
+ *  (`drizzle/0039_time_clock.sql`, which carries the long-form reasoning).
+ *
+ *  Deliberately NOT `timesheets`: that table is HR's approved, per-day record —
+ *  `employee_id` (no link from employees to technicians or users exists),
+ *  'HH:MM' strings on a `work_date`, a PATCH-editable approval lifecycle, and
+ *  an `hr` gate with no own-scope policy. A punch needs a server timestamp, an
+ *  open state, breaks, shifts across midnight and an own-scope read.
+ *
+ *  Every time here comes from the database's `now()` (`routes/time-clock.ts`),
+ *  never from a request body; only an audited manager correction writes
+ *  another value, and it keeps the first-recorded times in `original*`.
+ *
+ *  `(org_id, technician_id)` references `technicians (org_id, id)` through the
+ *  `technicians_org_id_key` unique constraint that lives in the migration only
+ *  — the existing `technicians` pgTable above is not edited for it. `userId`
+ *  is the punching principal and the own-scope anchor (`r_own`); it carries no
+ *  foreign key because it is the verified token's subject. */
+export const timeClockEntries = pgTable(
+  'time_clock_entries',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    /** Read from the technician row at clock-in, never posted. */
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    /** The clock-in's local date in the policy time zone; a shift crossing
+     *  midnight counts on the day it started. Recomputed on correction. */
+    workDate: date('work_date').notNull(),
+    clockInAt: timestamp('clock_in_at', { withTimezone: true }).notNull(),
+    clockOutAt: timestamp('clock_out_at', { withTimezone: true }),
+    /** Non-null exactly while `status = 'on_break'` (a CHECK pins it). */
+    breakStartedAt: timestamp('break_started_at', { withTimezone: true }),
+    breakMinutes: integer('break_minutes').notNull().default(0),
+    /** Null while the shift is open; computed at clock-out and on correction. */
+    workedMinutes: integer('worked_minutes'),
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    note: text('note'),
+    correctedAt: timestamp('corrected_at', { withTimezone: true }),
+    correctedBy: varchar('corrected_by', { length: ULID_LENGTH }),
+    correctionReason: text('correction_reason'),
+    correctionCount: integer('correction_count').notNull().default(0),
+    /** Captured on the FIRST correction only, so the punch as originally
+     *  recorded survives any number of later corrections. */
+    originalClockInAt: timestamp('original_clock_in_at', { withTimezone: true }),
+    originalClockOutAt: timestamp('original_clock_out_at', { withTimezone: true }),
+  },
+  (t) => ({
+    /* The "one open shift per technician" rule, enforced by the index so two
+     * simultaneous clock-ins cannot both win. */
+    oneOpen: uniqueIndex('time_clock_entries_one_open_idx')
+      .on(t.orgId, t.technicianId)
+      .where(sql`${t.status} in ('open','on_break') and ${t.deletedAt} is null`),
+    byOrg: index('time_clock_entries_org_idx').on(t.orgId, t.branchId, t.workDate),
+    byTech: index('time_clock_entries_tech_idx').on(t.orgId, t.technicianId, t.clockInAt),
+    byUser: index('time_clock_entries_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/** The org's attendance policy: every business number the attendance summary
+ *  uses. No row means `TIME_CLOCK_POLICY_DEFAULTS` (packages/contract) apply
+ *  and the API reports `configured: false`. Lateness and overtime stay
+ *  uncomputed until `shiftStartMinute` / `standardDayMinutes` are set — no
+ *  labour-law figure is hardcoded. Org-level only (`branch_id IS NULL` CHECK). */
+export const timeClockPolicies = pgTable(
+  'time_clock_policies',
+  {
+    ...tenant,
+    timeZone: varchar('time_zone', { length: 64 }).notNull().default('Asia/Riyadh'),
+    /** 0 = Sunday … 6 = Saturday. */
+    weekStartsOn: smallint('week_starts_on').notNull().default(0),
+    shiftStartMinute: integer('shift_start_minute'),
+    lateGraceMinutes: integer('late_grace_minutes').notNull().default(0),
+    standardDayMinutes: integer('standard_day_minutes'),
+    paidBreaks: boolean('paid_breaks').notNull().default(false),
+    /** An open shift older than this is flagged "needs correction" — never
+     *  auto-closed, which would invent a clock-out time. */
+    maxShiftMinutes: integer('max_shift_minutes').notNull().default(960),
+  },
+  (t) => ({
+    perOrg: uniqueIndex('time_clock_policies_org_idx').on(t.orgId).where(sql`${t.deletedAt} is null`),
+  }),
+)
+
+/** The fields a technician maintains about themselves — a phone and an
+ *  emergency contact, nothing else. The whitelist in
+ *  `technicianProfileSelfUpdate` is the security boundary; name, specialty and
+ *  rating stay on `technicians`. Same migration-only FK to technicians. */
+export const technicianProfiles = pgTable(
+  'technician_profiles',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: ULID_LENGTH }).notNull(),
+    userId: varchar('user_id', { length: ULID_LENGTH }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    emergencyContactName: varchar('emergency_contact_name', { length: 200 }),
+    emergencyContactPhone: varchar('emergency_contact_phone', { length: 32 }),
+  },
+  (t) => ({
+    perTech: uniqueIndex('technician_profiles_org_technician_idx')
+      .on(t.orgId, t.technicianId)
+      .where(sql`${t.deletedAt} is null`),
+    byUser: index('technician_profiles_user_idx').on(t.orgId, t.userId),
+  }),
+)
+
+/* ── end pack T ── */
+/* ── BLK-013 pack U: staff scheduling & reviews ── */
+
+/** One shift on the roster (`drizzle/0040_staff_scheduling_reviews.sql`).
+ *
+ *  `workDate` plus `startMinute`/`endMinute`, minutes from that day's midnight;
+ *  an overnight shift carries `endMinute` past 1440 (at most 24 hours after its
+ *  start). Two shifts for one employee may touch but never overlap — the writer
+ *  checks it under the caller's RLS and names the clash, and the migration's
+ *  `EXCLUDE USING gist` constraint (`staff_schedules_no_overlap`) holds it across
+ *  branches the caller cannot see.
+ *
+ *  Lives only in SQL, deliberately: the exclusion constraint, the CHECKs
+ *  (`branch_required`, `start_in_day`, `end_after_start`, `published_at`), the
+ *  two generated `starts_at`/`ends_at` columns the exclusion ranges over (never
+ *  written, so never declared here — an insert through Drizzle leaves them to
+ *  the database), and the `r_published` policy that hides draft shifts from the
+ *  `own`/`assigned` scopes. `branchId` is required and set by the writer from
+ *  the employee's branch. Gated on `technicians`. */
+export const staffSchedules = pgTable(
+  'staff_schedules',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    workDate: date('work_date').notNull(),
+    startMinute: integer('start_minute').notNull(),
+    endMinute: integer('end_minute').notNull(),
+    roleLabel: varchar('role_label', { length: 80 }),
+    bay: varchar('bay', { length: 32 }),
+    published: boolean('published').notNull().default(false),
+    /** Derived from `published` by the writer; the CHECK keeps them in step. */
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    publishedBy: varchar('published_by', { length: ULID_LENGTH }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byDay: index('staff_schedules_org_day_idx').on(t.orgId, t.branchId, t.workDate),
+    byEmployee: index('staff_schedules_employee_idx').on(t.orgId, t.employeeId, t.workDate),
+  }),
+)
+
+/** What a performance review rates — organisation configuration, not a list in
+ *  the source. `code` is the jsonb key a rating is stored under
+ *  (`^[A-Z][A-Z0-9_]{0,23}$`, a CHECK in SQL). Retired with `active = false`
+ *  rather than deleted, which is why the code index is not partial. Org-wide:
+ *  the writer stores `branchId` NULL. Gated on `hr`. */
+export const performanceCriteria = pgTable(
+  'performance_criteria',
+  {
+    ...tenant,
+    code: varchar('code', { length: 24 }).notNull(),
+    label: varchar('label', { length: 120 }).notNull(),
+    labelAr: varchar('label_ar', { length: 120 }),
+    description: text('description'),
+    sort: integer('sort').notNull().default(0),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('performance_criteria_org_code_idx').on(t.orgId, t.code),
+  }),
+)
+
+/** One review of one employee for one period.
+ *
+ *  `ratings` is `{criterionCode: 1..5}`; the SQL function
+ *  `performance_ratings_valid` backs a CHECK that every value is an integer from
+ *  1 to 5. `status` is draft → submitted → acknowledged, moved only by the two
+ *  actions in `routes/performance-reviews.ts`. `employeeUserId` copies the
+ *  employee's login and is what the self-review CHECK and the
+ *  `r_subject_draft` policy (nobody reads a draft about themselves) compare;
+ *  the `employees_user_link_to_reviews` trigger (drizzle/0040) re-copies it
+ *  onto open reviews whenever `employees.user_id` changes.
+ *  Both the CHECKs and that policy live only in SQL. Gated on `performance`. */
+export const performanceReviews = pgTable(
+  'performance_reviews',
+  {
+    ...tenant,
+    employeeId: varchar('employee_id', { length: ULID_LENGTH }).notNull(),
+    employeeName: varchar('employee_name', { length: 200 }).notNull(),
+    employeeUserId: varchar('employee_user_id', { length: ULID_LENGTH }),
+    reviewerId: varchar('reviewer_id', { length: ULID_LENGTH }).notNull(),
+    reviewerName: varchar('reviewer_name', { length: 200 }).notNull(),
+    periodStart: date('period_start').notNull(),
+    periodEnd: date('period_end').notNull(),
+    ratings: jsonb('ratings').$type<Record<string, number>>().notNull().default({}),
+    comments: text('comments'),
+    employeeComment: text('employee_comment'),
+    /** `draft` · `submitted` · `acknowledged`. */
+    status: varchar('status', { length: 16 }).notNull().default('draft'),
+    submittedAt: timestamp('submitted_at', { withTimezone: true }),
+    submittedBy: varchar('submitted_by', { length: ULID_LENGTH }),
+    acknowledgedAt: timestamp('acknowledged_at', { withTimezone: true }),
+  },
+  (t) => ({
+    oncePerPeriod: uniqueIndex('performance_reviews_once_per_period_idx')
+      .on(t.orgId, t.employeeId, t.periodStart, t.periodEnd)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('performance_reviews_org_idx').on(t.orgId, t.branchId, t.status),
+    bySubject: index('performance_reviews_subject_idx').on(t.orgId, t.employeeUserId),
+  }),
+)
+
+/* ── end pack U ── */

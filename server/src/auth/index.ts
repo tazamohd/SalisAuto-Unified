@@ -38,6 +38,9 @@ export interface AuthModule {
   mfa: MfaService
   webauthn: WebAuthnService
   sso: SsoService
+  /** Carried so `registerAuth` can mark the refresh cookie `Secure` even on a
+   *  loopback host in production. */
+  production: boolean
 }
 
 export interface BuildAuthOptions {
@@ -65,17 +68,31 @@ export function buildAuth(options: BuildAuthOptions): AuthModule {
     options.transport ??
     transportFor(config, options.log ?? ((line) => process.stderr.write(`${line}\n`)), options.liveTransport)
   const providers = buildProviders()
+  const throttle = new LoginThrottle(options.db, config)
   const service = createAuthService({
     db: options.db,
     config,
     signer,
     transport,
-    throttle: new LoginThrottle(config),
+    throttle,
+    /* The test account's role switch is a development and QA instrument; a
+     * production process refuses it outright (S0-T4). */
+    allowRoleSwitch: options.env.NODE_ENV !== 'production',
   })
-  const mfa = createMfaService({ db: options.db, config, signer, service, throttle: new LoginThrottle(config) })
+  const mfa = createMfaService({ db: options.db, config, signer, service, throttle })
   const webauthn = createWebAuthnService({ db: options.db, config, service })
   const sso = createSsoService({ db: options.db, config, service })
-  return { service, config, signer, transport, providers, mfa, webauthn, sso }
+  return {
+    service,
+    config,
+    signer,
+    transport,
+    providers,
+    mfa,
+    webauthn,
+    sso,
+    production: options.env.NODE_ENV === 'production',
+  }
 }
 
 export function registerAuth(app: FastifyInstance, module: AuthModule): void {
@@ -83,6 +100,7 @@ export function registerAuth(app: FastifyInstance, module: AuthModule): void {
     service: module.service,
     config: module.config,
     providers: module.providers,
+    production: module.production,
   })
   registerFactorRoutes(app, {
     config: module.config,

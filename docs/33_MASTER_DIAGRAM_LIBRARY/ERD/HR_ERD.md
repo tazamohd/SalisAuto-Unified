@@ -24,6 +24,7 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
+    varchar user_id FK
   }
   payroll_runs {
     varchar id PK

@@ -35,11 +35,13 @@ const CHUNK_BUDGET_KB = 375
 // A name here is a decision somebody made and wrote down, not a silent pass.
 const ALLOWANCES = {
   'ar-overrides': {
-    kb: 520,
-    why: 'The hand-authored MSA supplement: 878 checked Arabic strings, one file, no code. '
-      + 'PreferencesProvider imports it dynamically, so it costs nothing until a reader '
-      + 'switches to Arabic and then costs them ~151 kB gzip once. Shrinking it means '
-      + 'sharding the dictionary by surface (agent 20), not deleting translations.',
+    kb: 760,
+    why: 'The hand-authored MSA supplement: ~7,700 checked Arabic strings, one file, no code '
+      + '(715.6 kB raw / 213 kB gzip at BLK-013 wave 2, which added ~2,200 for 110 newly wired '
+      + 'screens). PreferencesProvider imports it dynamically, so it costs nothing until a '
+      + 'reader switches to Arabic, and then once. Ceiling ~6% above the measured size, so the '
+      + 'next wave has to shard it by surface (agent 20) rather than raise this again — '
+      + 'deleting translations is not the fix.',
   },
 }
 

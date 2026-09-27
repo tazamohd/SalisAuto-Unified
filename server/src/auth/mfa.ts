@@ -215,8 +215,11 @@ export function createMfaService(deps: MfaDeps) {
       sealer()
       const ticket = await deps.signer.verifyMfaTicket(input.mfaToken)
       if (!ticket) throw new AuthFailure('session_invalid', 'That sign-in has expired. Enter your password again.')
-      const key = `mfa|${ticket.userId}`
-      deps.throttle.check(key)
+      /* Namespaced so it never shares a budget with the password counter for
+       * an email address. Reserved before the code is checked, like a
+       * password attempt, so a parallel burst cannot outrun the lock. */
+      const keys = { account: `mfa|${ticket.userId}` }
+      await deps.throttle.reserve(keys)
       const method = await withAuthPlane(db, async (tx) => {
         const [row] = await tx
           .select()
@@ -227,11 +230,8 @@ export function createMfaService(deps: MfaDeps) {
         if (!row?.totpConfirmedAt) return null
         return consume(tx, row, input.code)
       })
-      if (!method) {
-        deps.throttle.fail(key)
-        throw new AuthFailure('invalid_credentials', 'That code is not correct.')
-      }
-      deps.throttle.succeed(key)
+      if (!method) throw new AuthFailure('invalid_credentials', 'That code is not correct.')
+      await deps.throttle.succeed(keys)
       return deps.service.startVerifiedSession(ticket, facts, method)
     },
   }

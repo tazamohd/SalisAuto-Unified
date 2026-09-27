@@ -29,6 +29,11 @@ function walk(dir, out = []) {
 export function generateRelease(model, requirements, trace, controlStats) {
   const dir = join(P.docs, '30_RELEASE_CERTIFICATION')
   const t = model.statusTotals
+  // Screen wiring reads model.wiring (lib/model.mjs screenWiring), not
+  // t.mockOnly. Once NO_BACKEND and CONTENT_ONLY were split out of MOCK_ONLY,
+  // mockOnly fell to 0 and PR-04 reported "wired to the live API" as MET with
+  // 115 product screens still lacking a backend collection.
+  const w = model.wiring
   const gates = model.releaseGates
   const blockers = model.blockers
 
@@ -37,7 +42,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
     { id: 'PR-01', criterion: 'Every registered screen renders', met: t.placeholder === 0, evidence: `project-control/STATUS.json — placeholder: ${t.placeholder}` },
     { id: 'PR-02', criterion: 'Every screen has an end-to-end assertion on its content', met: t.renderedWithoutAssertion === 0, evidence: `contentAsserted: ${t.contentAsserted} of ${t.capabilities}` },
     { id: 'PR-03', criterion: 'Golden paths pass', met: t.goldenPathsFailing === 0 && t.goldenPathsUnwritten === 0, evidence: `${t.goldenPathsPassing} passing, ${t.goldenPathsFailing} failing, ${t.goldenPathsUnwritten} unwritten` },
-    { id: 'PR-04', criterion: 'Screens are wired to the live API rather than design fixtures', met: (t.mockOnly ?? 1) === 0, evidence: `mockOnly: ${t.mockOnly} of ${t.capabilities}` },
+    { id: 'PR-04', criterion: 'Screens are wired to the live API rather than design fixtures', met: w.toConnect === 0, evidence: `${w.wired} of ${w.total} wired; ${w.noBackend} no backend, ${w.mockOnly} mock-only` },
     { id: 'PR-05', criterion: 'Tenant isolation covers every tenant-scoped table', met: model.security.coverage.tenantScopedWithoutRls.length === 0, evidence: `${model.security.coverage.rlsEnabled} tables with RLS, all FORCEd; ${model.security.coverage.tenantScopedWithoutRls.length} uncovered` },
     { id: 'PR-06', criterion: 'The permission matrix is enforced server-side and the two copies are asserted identical', met: model.tests.some((s) => s.file.includes('rbac-parity')), evidence: 'server/tests/rbac-parity.test.ts' },
     { id: 'PR-07', criterion: 'Segregation of duties is enforced, not advisory', met: model.tests.some((s) => s.file.includes('authz-sod')), evidence: 'server/tests/authz-sod.test.ts' },
@@ -69,7 +74,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
       '',
       '## What the failing criteria mean together',
       '',
-      `The product is much further along than a ${met}-of-${criteria.length} score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **${t.mockOnly} of ${t.capabilities} screens still read design fixtures**, so a large share of the product has never exchanged a byte with the API under real conditions.`,
+      `The product is much further along than a ${met}-of-${criteria.length} score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **${w.toConnect} of ${w.total} product screens are not yet connected to the API** (${w.noBackend} with no backend collection, ${w.mockOnly} on design fixtures), so a large share of the product has never exchanged a byte with the API under real conditions.`,
       '',
       'That single fact is why the remaining criteria fail the way they do, and why a release decision should turn on it rather than on the overall count.',
       '',
@@ -91,7 +96,7 @@ export function generateRelease(model, requirements, trace, controlStats) {
         ['#', 'Limitation', 'Consequence', 'Evidence'],
         [
           ['L-01', `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key`, 'Orphaned references are possible; no cascade; integrity depends on application code', '`server/src/db/schema.ts`'],
-          ['L-02', `${t.mockOnly} of ${t.capabilities} screens read design fixtures, not the API`, 'Behaviour under real data, latency and error conditions is unproven for those screens', '`project-control/STATUS.json`'],
+          ['L-02', `${w.toConnect} of ${w.total} product screens are not connected to the API (${w.noBackend} no backend collection, ${w.mockOnly} design fixtures)`, 'Behaviour under real data, latency and error conditions is unproven for those screens', '`project-control/STATUS.json`'],
           ['L-03', `${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles declare states but no legal transitions`, 'An illegal status move is refused only where a handler happens to check', '`packages/contract/src/entities/*.ts`'],
           ['L-04', `Only ${t.tabletVerified} of ${t.capabilities} screens are tablet-verified`, 'Tablet is the primary device on a workshop floor; layout regressions would not be caught', '`project-control/STATUS.json`'],
           ['L-05', 'Requirements are reverse-engineered from the implementation', 'The set cannot answer whether the system does what the business asked for', '`docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md`'],

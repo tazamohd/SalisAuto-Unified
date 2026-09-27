@@ -16,7 +16,7 @@ import { ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
+import { useCollection, useDelete, usePagedCollection, type RowOf } from '@/data/useCollection'
 import {
   EstimateStatusBadge,
   FleetContractBadge,
@@ -140,14 +140,40 @@ const CUSTOMER_IMPORT_FIELDS: ImportField[] = [
   { name: 'Type', required: false, example: 'individual' },
 ]
 
+/** One page of the customer registry — the server's own default page size. */
+const CUSTOMER_PAGE_SIZE = 25
+
 export function Customers() {
   const { t } = usePreferences()
   const { can, fieldHidden } = useSession()
   const isMobile = useIsMobile()
   const navigate = useNavigate()
   const toast = useToast()
-  const { data: customers = [], isLoading, isError, error, refetch } = useCollection('customers')
-  const { query, setQuery, filtered } = useSearch(customers, (c) => [c.name, c.phone])
+  /* Searched and paged on the server (DEF-002). This list used to be page 1
+   * of `useCollection('customers')` — 25 rows — sieved in the browser, so a
+   * customer past row 25 could be neither seen nor found by searching. The
+   * server searches name, phone and email across every row and reports the
+   * real total; the table shows one page of it with a pager. `keepPrevious`
+   * keeps the current rows on screen while the next page or search result
+   * loads, instead of flashing the loading state on every keystroke. */
+  const [query, setQueryText] = useState('')
+  const [page, setPage] = useState(1)
+  const setQuery = (value: string) => {
+    setQueryText(value)
+    setPage(1)
+  }
+  const listQuery = useMemo(
+    () => ({ page, pageSize: CUSTOMER_PAGE_SIZE, ...(query.trim() ? { q: query.trim() } : {}) }),
+    [page, query],
+  )
+  const paged = usePagedCollection('customers', listQuery, { keepPrevious: true })
+  const { isLoading, isError, error, refetch } = paged
+  const filtered = (paged.data?.rows ?? []) as readonly Customer[]
+  const total = paged.data?.page.total ?? filtered.length
+  const pagination =
+    total > CUSTOMER_PAGE_SIZE
+      ? { page, pageSize: CUSTOMER_PAGE_SIZE, total, onPageChange: setPage }
+      : undefined
   const remove = useDelete('customers')
 
   /** `undefined` is closed, `null` is "create", a row is "edit that row". The
@@ -204,6 +230,7 @@ export function Customers() {
             rows={filtered}
             rowKey={(c) => rowId(c) ?? c.name}
             loading={isLoading}
+            pagination={pagination}
             onRowClick={(c) => navigate(`/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`)}
             mobileCard={(c) => (
               <>
@@ -272,7 +299,7 @@ export function Customers() {
           title="Export Customers"
           description="Export customer records to a file"
           columns={CUSTOMER_EXPORT_COLUMNS}
-          totalRows={filtered.length}
+          totalRows={total}
           onExport={async () => { /* server-side export */ }}
           className="mb-4"
         />
@@ -299,6 +326,7 @@ export function Customers() {
           rows={filtered}
           rowKey={(c) => rowId(c) ?? c.name}
           loading={isLoading}
+          pagination={pagination}
           onRowClick={(c) =>
             navigate(`/customer-detail?id=${encodeURIComponent(rowId(c) ?? c.name)}`)
           }

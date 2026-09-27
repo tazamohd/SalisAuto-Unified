@@ -22,8 +22,45 @@ const executablePath =
  *  that hit a stale preview silently tested the previous build. */
 const PORT = 4173
 
+/** The live lane (S1-T4). Every other spec runs against the fixture
+ *  repository — the build has no VITE_API_URL — so a golden path there proves
+ *  navigation, not persistence. The `live` project builds the app against a
+ *  real, locally started API (server/) and asserts that what the UI writes is
+ *  still there after a reload and in a fresh session.
+ *
+ *  Why an env flag rather than just `--project=live`:
+ *  - `webServer` is config-level, not per-project. Declaring the live server
+ *    beside the mock one would build twice on every run, and both builds write
+ *    `app/dist` — a race in which the mock preview can end up serving the live
+ *    bundle, or the reverse.
+ *  - Playwright re-evaluates this file in its worker processes, which never see
+ *    the CLI argv, so the switch has to be something every process inherits.
+ *  With `SALIS_E2E_LIVE` unset, the webServer and projects below are exactly
+ *  the mock lane they always were; with it set to 1 they are the live server
+ *  and the `live` project only (`npm run e2e:live`).
+ *
+ *  Why a same-origin proxy (e2e/live/vite.live.config.ts): preview serves the
+ *  production security headers, whose CSP is `connect-src 'self'`. A build
+ *  pointed straight at the API's own origin has every fetch blocked, and the
+ *  fixes that avoid the proxy — bypassCSP, or loosening the production policy —
+ *  would each make this lane test something other than what ships. So the app
+ *  is built with an absolute same-origin API base (repository.ts calls
+ *  `new URL()` on it, which throws on a relative one) and preview forwards
+ *  `/api/` to LIVE_API_URL.
+ *
+ *  Its own port, 4273, so a live run never reuses the mock preview on 4173 and
+ *  never collides with it. LIVE_API_URL uses 127.0.0.1 because the API listens
+ *  on IPv4 and Node may resolve `localhost` to ::1 first. */
+const LIVE = process.env.SALIS_E2E_LIVE === '1'
+const LIVE_PREVIEW_PORT = Number(process.env.LIVE_PREVIEW_PORT ?? 4273)
+const LIVE_API_URL = process.env.LIVE_API_URL ?? 'http://127.0.0.1:3101'
+
 export default defineConfig({
   testDir: './e2e',
+  // The live specs need a running API and their own build; the mock lane
+  // (desktop, mobile, and every script that shells out to them) must never
+  // pick them up. The `live` project overrides this with its own testIgnore.
+  testIgnore: '**/live/**',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -42,24 +79,69 @@ export default defineConfig({
     storageState: './e2e/default-storage-state.json',
     ...(executablePath ? { launchOptions: { executablePath } } : {}),
   },
-  webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
-  },
-  projects: [
-    {
-      name: 'desktop',
-      use: {
-        viewport: { width: 1280, height: 720 },
+  webServer: LIVE
+    ? {
+        // check-api fails fast with a runbook when no API is up, instead of a
+        // three-minute build followed by thirty login timeouts. `tsc -b` is
+        // skipped on purpose — the build job typechecks — and build-sw reads
+        // the default `dist/`, so the outDir is left alone.
+        command:
+          'node e2e/live/check-api.mjs' +
+          ' && npx vite build --config e2e/live/vite.live.config.ts' +
+          ' && node scripts/build-sw.mjs' +
+          ` && npx vite preview --config e2e/live/vite.live.config.ts --port ${LIVE_PREVIEW_PORT} --strictPort`,
+        url: `http://localhost:${LIVE_PREVIEW_PORT}`,
+        // Never reuse: a stale or foreign preview (a mock build, another
+        // checkout's server on the same port) would silently test the wrong
+        // bundle against the right database.
+        reuseExistingServer: false,
+        timeout: 180_000,
+        env: { VITE_API_URL: `http://localhost:${LIVE_PREVIEW_PORT}/api/v1`, LIVE_API_URL },
+      }
+    : {
+        command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+        url: `http://localhost:${PORT}`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 180_000,
       },
-    },
-    {
-      name: 'mobile',
-      use: {
-        viewport: { width: 390, height: 844 },
-      },
-    },
-  ],
+  projects: LIVE
+    ? [
+        {
+          name: 'live',
+          testDir: './e2e/live',
+          testIgnore: [],
+          // One database, one owner account, and specs that read back what
+          // they wrote: serial is deterministic and gentle on the limiter.
+          fullyParallel: false,
+          // Each spec logs in through the real UI more than once and waits on
+          // real round trips; the mock lane's 30s budget is for fixtures.
+          timeout: 90_000,
+          expect: { timeout: 15_000 },
+          use: {
+            baseURL: `http://localhost:${LIVE_PREVIEW_PORT}`,
+            viewport: { width: 1280, height: 720 },
+            // default-storage-state.json seeds English for origin :4173 only;
+            // the live fixture seeds it for this origin instead.
+            storageState: { cookies: [], origins: [] },
+            // The service worker would answer a reload from its cache; every
+            // persistence assertion here must be a network read.
+            serviceWorkers: 'block',
+            trace: 'retain-on-failure',
+          },
+        },
+      ]
+    : [
+        {
+          name: 'desktop',
+          use: {
+            viewport: { width: 1280, height: 720 },
+          },
+        },
+        {
+          name: 'mobile',
+          use: {
+            viewport: { width: 390, height: 844 },
+          },
+        },
+      ],
 })

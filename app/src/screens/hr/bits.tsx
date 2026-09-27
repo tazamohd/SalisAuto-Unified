@@ -41,6 +41,13 @@ const STATUS_TONE: Record<string, keyof typeof TONES> = {
   submitted: 'slate',
   approved: 'blue',
   rejected: 'orange',
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  // performance review (draft / submitted above)
+  acknowledged: 'blue',
+  // shift
+  published: 'blue',
+  unpublished: 'slate',
+  /* ── end pack U ── */
 }
 
 export function StatusPill({ value, label }: { value: string; label?: string }) {

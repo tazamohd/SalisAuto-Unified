@@ -3,7 +3,7 @@ import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/F
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -142,10 +142,23 @@ export function BalanceSheet() {
     return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
   }
 
+  /* A trial balance with no accounts in it is a real, early state for a new
+   * organisation; every total below is then a true zero, and this says why
+   * rather than letting a page of zeros read as a result (BLK-013 pack U). */
+  const noAccounts =
+    accounts.length === 0 ? (
+      <EmptyState
+        icon="FileText"
+        title={t('No posted accounts yet')}
+        description={t('The balance sheet is built from the trial balance, which has no account balances yet. Figures appear once invoices, payments or journal entries are posted.')}
+      />
+    ) : null
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="FileText" title={t('Balance Sheet')} subtitle={t('Accounting')} />
+        {noAccounts}
         <div className="grid grid-cols-2 gap-3">
           {stats.map((stat) => (
             <Card key={stat.label} className="rounded-lg p-3">
@@ -191,6 +204,7 @@ export function BalanceSheet() {
       <FeatureHeader icon="FileText" title={t('Balance Sheet')} subtitle={t('Assets, liabilities and equity with totals')} />
       <StatRow stats={stats} />
       <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
+      {noAccounts}
 
       {!balanced && (
         <div className="flex items-center gap-2 rounded-lg border border-salis-orange/30 bg-salis-orange/[.06] px-4 py-3 text-[13px] text-body">

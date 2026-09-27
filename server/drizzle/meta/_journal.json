@@ -209,7 +209,91 @@
       "idx": 29,
       "version": "7",
       "when": 1790603800000,
-      "tag": "0029_integrations_h5",
+      "tag": "0029_document_sequences",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1790690200000,
+      "tag": "0030_line_quantity_numeric",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1790776600000,
+      "tag": "0031_ledger_invariants",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1790863000000,
+      "tag": "0032_credit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1790949400000,
+      "tag": "0033_login_throttle",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1791035800000,
+      "tag": "0034_org_coa_and_bound_otp",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1791122200000,
+      "tag": "0035_org_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1791208600000,
+      "tag": "0036_platform_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1791295000000,
+      "tag": "0037_call_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1791381400000,
+      "tag": "0038_supplier_bills",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1791467800000,
+      "tag": "0039_time_clock",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1791554200000,
+      "tag": "0040_staff_scheduling_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1791640600000,
+      "tag": "0041_integrations_h5",
       "breakpoints": true
     }
   ]

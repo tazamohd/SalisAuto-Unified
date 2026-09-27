@@ -11,7 +11,7 @@ import { Comments, type Comment } from '@/components/ui/Comments'
 import { MediaGallery, type MediaItem } from '@/components/ui/MediaGallery'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
-import { useCollection, useDelete, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE, useCollection, useDelete, useRecord, type RowOf } from '@/data/useCollection'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { Consequence, DeleteRecordModal } from './DeleteRecordModal'
@@ -59,15 +59,23 @@ export function VehicleDetail() {
 
   const ref = params.get('id') ?? params.get('plate') ?? ''
 
-  const vehicles = useCollection('vehicles')
-  const jobs = useCollection('jobs')
-  const estimates = useCollection('estimates')
-  const remove = useDelete('vehicles')
-
-  const rows = (vehicles.data ?? []) as readonly Vehicle[]
-  const vehicle = ref ? rows.find((row) => rowId(row) === ref || row.plate === ref) : rows[0]
+  /* Fetched by id, falling back to a server search on the plate for
+   * `?plate=` links and fixture rows without an id — never `.find()` over
+   * page 1 of the vehicle list, where a vehicle past row 25 was "not found"
+   * after a reload (DEF-002). No ref shows the first vehicle. */
+  const vehicles = useRecord('vehicles', ref, { naturalKey: (row) => row.plate })
+  const vehicle = vehicles.data as Vehicle | undefined
   const vehicleMake = vehicle?.make ?? ''
   const vehicleOwner = vehicle?.owner ?? ''
+
+  /* Jobs and estimates name the vehicle rather than link it, so the panels
+   * search the server on the make (both search `vehicleLabel`) at the
+   * page-size ceiling and keep the exact matches below. */
+  const byVehicle = { q: vehicleMake, pageSize: MAX_PAGE_SIZE }
+  const panelOpts = { enabled: Boolean(vehicleMake) }
+  const jobs = useCollection('jobs', byVehicle, panelOpts)
+  const estimates = useCollection('estimates', byVehicle, panelOpts)
+  const remove = useDelete('vehicles')
   const worked = (jobs.data ?? []).filter((row: Job) => vehicleMake && row.veh === vehicleMake)
   const quoted = (estimates.data ?? []).filter((row) => vehicleMake && row.veh === vehicleMake)
 

@@ -37,6 +37,20 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Required by @capacitor/camera and @capacitor/barcode-scanner. These are
+	     the English fallbacks; en.lproj and ar.lproj/InfoPlist.strings carry the
+	     copy iOS actually shows, in the device's language. -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>SALIS AUTO uses the camera to photograph a vehicle at check-in and inspection, and to scan part barcodes and VIN labels.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>SALIS AUTO opens your photos only when you choose an existing picture to attach to an inspection.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>SALIS AUTO saves a photo to your library only when you ask it to.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
