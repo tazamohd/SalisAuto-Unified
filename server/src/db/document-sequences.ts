@@ -59,7 +59,7 @@
  *    refund      the same order as issue;
  *    cancel      the credit_note row only.
  *
- *  ZATCA Phase 2 (`drizzle/0041`) keeps the same order:
+ *  ZATCA Phase 2 (`drizzle/0047`) keeps the same order:
  *    invoice issue   invoice (read at the version it was loaded) → INV-CHAIN
  *                      → zatca_submissions insert → chart_of_accounts → JE;
  *    credit issue    invoice FOR UPDATE → credit_note FOR UPDATE → INV-CHAIN
@@ -168,7 +168,7 @@ export async function nextDocumentCode(
  *  hash and count this transaction wrote — which is what makes the chain
  *  linear and the ICVs gapless (a rollback returns both).
  *
- *  Phase 2 (`drizzle/0041`) chains credit notes through the same head for an
+ *  Phase 2 (`drizzle/0047`) chains credit notes through the same head for an
  *  onboarded org; the lock order stays document row(s) → INV-CHAIN →
  *  chart_of_accounts → JE sequence. */
 export async function lockChain(tx: Tx, orgId: string): Promise<{ previousHash: string | null; icv: number }> {

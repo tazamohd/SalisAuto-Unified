@@ -145,7 +145,7 @@ function presentDebitNote(
     totalHalalas: count(dn.totalHalalas),
     amount: sarString(dn.totalHalalas),
     paidHalalas: count(dn.paidHalalas),
-    /* Reversal credit notes (`drizzle/0044`): the total credited, and the
+    /* Reversal credit notes (`drizzle/0051`): the total credited, and the
      * part that reduced this receivable rather than becoming refundable. */
     creditedHalalas: count(dn.creditedHalalas),
     creditAppliedHalalas: count(dn.creditAppliedHalalas),

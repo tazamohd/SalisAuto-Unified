@@ -46,6 +46,24 @@ const schema = z.object({
   ZATCA_KEY_ENCRYPTION_KEY: z.string().default(''),
   /** Per-call timeout for Fatoora requests. */
   ZATCA_HTTP_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120_000).default(15_000),
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** The card tokeniser behind the customer app wallet. Same idiom again:
+   *  `unconfigured` (default) refuses with a 503 naming the keys below, `mock`
+   *  is the development/test transport and flags every response `mock: true`,
+   *  and there is no `live` value because no provider adapter ships here. No
+   *  card data ever passes through this server either way — only the
+   *  provider's opaque token reference is stored. */
+  PAYMENT_TOKENISER_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  PAYMENT_TOKENISER_URL: z.string().default(''),
+  PAYMENT_TOKENISER_KEY: z.string().default(''),
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Automated QC vision scoring (`integrations/vision.ts`). Same idiom as
+   *  `OBD_TRANSPORT`: `unconfigured` (default) refuses with 503, `mock` is the
+   *  development/test transport, flags every response `mock: true` and scores
+   *  nothing. No `live` value — no model adapter ships in this repo. */
+  VISION_QC_TRANSPORT: z.enum(['unconfigured', 'mock']).default('unconfigured'),
+  VISION_QC_MODEL_URL: z.string().default(''),
+  VISION_QC_MODEL_TOKEN: z.string().default(''),
 })
 
 export interface IntegrationConfig extends z.infer<typeof schema> {
@@ -59,6 +77,12 @@ export interface IntegrationConfig extends z.infer<typeof schema> {
   zatcaConfigured: boolean
   /** The keys a ZATCA deployment is missing, by name, never by value. */
   zatcaMissing: string[]
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Same honest-false, for the payment tokeniser. */
+  paymentTokeniserConfigured: boolean
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Same honest-false as `obdConfigured`, for vision scoring. */
+  visionConfigured: boolean
 }
 
 /** Fatoora's published base URLs. */
@@ -95,5 +119,9 @@ export function loadIntegrationConfig(source: NodeJS.ProcessEnv = process.env): 
      * adapter does not exist, so this is false regardless — the honest state. */
     obdConfigured: false,
     messagingConfigured: false,
+    // ── BLK-013 wave 2 · pack AH1 ──
+    paymentTokeniserConfigured: false,
+    // ── BLK-013 wave 2 · pack AC ──
+    visionConfigured: false,
   }
 }

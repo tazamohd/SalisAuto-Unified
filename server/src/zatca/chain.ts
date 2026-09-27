@@ -10,7 +10,7 @@
  *  The bridge between them is `pihOf`: a v1 head is 32 digest bytes written
  *  as hex, and ZATCA's PIH is a digest written as base64, so the first
  *  Phase-2 document's PIH is those same 32 bytes re-encoded. The chain does
- *  not restart and no issued invoice is rewritten (`drizzle/0041`).
+ *  not restart and no issued invoice is rewritten (`drizzle/0047`).
  *
  *  `verifyChain` walks every chained document of the org in ICV order and
  *  names each break it finds. It reads under the caller's RLS, so it must be

@@ -172,7 +172,7 @@ export interface DebitReversalEffects {
 
 /** Applies an issued credit note that reverses a DEBIT note — the twin of
  *  `applyCreditNoteEffects`, on the debit note's own receivable (the invoice
- *  is never touched: a debit note is a separate receivable, `drizzle/0042`).
+ *  is never touched: a debit note is a separate receivable, `drizzle/0049`).
  *
  *  The part of the credit still owed on the debit note reduces its balance
  *  (`credit_applied`); the part already paid becomes refundable on the credit

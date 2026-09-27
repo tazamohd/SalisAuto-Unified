@@ -19,7 +19,7 @@
 | POST | `/api/v1/debit-notes/:id/payments` | payments:c | token | — | yes | 2 | `server/src/routes/debit-notes.ts` |
 | GET | `/api/v1/invoices/:id/payments` | payments:v | token | — | — | 2 | `server/src/routes/invoices.ts` |
 | POST | `/api/v1/invoices/:id/payments` | payments:c | token | — | yes | 2 | `server/src/routes/invoices.ts` |
-| GET | `/api/v1/payments` | payments:v | token | `payments` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/payments` | payments:v | token | `payments` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id` | payments:v | token | `payments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/payments/:id/history` | payments:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/payments/export` | payments:x | token | `payments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

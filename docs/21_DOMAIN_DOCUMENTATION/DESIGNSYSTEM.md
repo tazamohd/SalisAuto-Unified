@@ -12,11 +12,11 @@
 
 # Domain — Design system and reference surfaces
 
-**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 186 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
+This domain serves the objective **OBJ-VISIBILITY** (Give owners operational visibility). It comprises 149 screens, 0 API endpoints and 0 entities, gated by the `ui`, `featuremap` screen domain.
 
 **This domain has no permission module of its own.** Its screens are grouped by their registry `domain` instead — the registry files them that way because they are pre-authorization, unauthenticated, or reference material rather than a gated business surface.
 
@@ -73,53 +73,25 @@ _No lifecycle in the contract belongs to this domain._
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | yes | yes | yes | yes | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |
-| F-006 | `/customer-loyalty` | app | **mock** | — | — | — | verified | yes |
 | F-007 | `/customer-reviews-ratings` | app | yes | yes | yes | yes | verified | yes |
-| F-008 | `/referral-program` | app | **mock** | — | — | — | verified | yes |
-| F-010 | `/loyalty-program` | app | **mock** | — | — | yes | verified | yes |
 | F-011 | `/customer-ltv-analysis` | app | **mock** | — | — | — | verified | yes |
-| F-013 | `/appointment-reminders` | app | **mock** | — | — | — | verified | yes |
 | F-014 | `/calendar` | app | yes | yes | yes | yes | verified | yes |
-| F-016 | `/ai-scheduling` | app | **mock** | — | — | — | verified | yes |
-| F-017 | `/smart-assignment` | app | **mock** | — | — | — | verified | yes |
-| F-018 | `/routing-optimizer` | app | **mock** | — | — | — | verified | yes |
 | F-020 | `/vehicles-list` | app | yes | yes | yes | yes | verified | yes |
 | F-021 | `/vehicle-inspections` | app | yes | yes | yes | yes | verified | yes |
-| F-022 | `/vehicle-checklist` | app | **mock** | — | — | — | verified | yes |
 | F-023 | `/vehicle-history` | app | yes | yes | yes | yes | verified | yes |
-| F-024 | `/vehicle-health-monitoring` | app | **mock** | — | — | — | verified | yes |
 | F-025 | `/vehicle-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-026 | `/vehicle-storage` | app | **mock** | — | — | — | verified | yes |
-| F-027 | `/vin-decoder` | app | **mock** | — | — | — | verified | yes |
 | F-029 | `/fleet-tracking` | app | **mock** | — | — | — | verified | yes |
-| F-030 | `/tire-management` | app | **mock** | — | — | — | verified | yes |
-| F-031 | `/loaner-vehicles` | app | **mock** | — | — | yes | verified | yes |
-| F-032 | `/towing-assistance` | app | **mock** | — | — | yes | verified | yes |
-| F-033 | `/towing-services` | app | **mock** | — | — | yes | verified | yes |
 | F-034 | `/telematics-integration` | app | **mock** | — | — | — | verified | yes |
-| F-035 | `/digital-vehicle-walkaround` | app | **mock** | — | — | — | verified | yes |
 | F-036 | `/license-plate-recognition` | app | **mock** | — | — | — | verified | yes |
-| F-037 | `/diagnostics-obd-hub` | app | **mock** | — | — | — | verified | yes |
-| F-038 | `/predictive-diagnostics` | app | **mock** | — | — | — | verified | yes |
-| F-039 | `/predictive-maintenance` | app | **mock** | — | — | — | verified | yes |
-| F-040 | `/oem-software-subscriptions` | app | **mock** | — | — | — | verified | yes |
-| F-042 | `/service-templates` | app | **mock** | — | — | — | verified | yes |
-| F-043 | `/service-bay-dashboard` | app | **mock** | — | — | — | verified | yes |
-| F-044 | `/live-service-tracking` | app | **mock** | — | — | — | verified | yes |
 | F-045 | `/quality-control` | app | **mock** | — | — | — | verified | yes |
-| F-046 | `/computer-vision-qc` | app | **mock** | — | — | — | verified | yes |
-| F-049 | `/video-estimates` | app | **mock** | — | — | — | verified | yes |
 | F-050 | `/video-consultations` | app | **mock** | — | — | — | verified | yes |
 | F-052 | `/stripe-payment-processing` | app | **mock** | — | — | — | verified | yes |
 | F-054 | `/inventory-management` | app | yes | yes | yes | yes | verified | yes |
 | F-055 | `/parts-availability` | app | **mock** | — | — | — | verified | yes |
 | F-056 | `/parts-auto-reorder` | app | **mock** | — | — | — | verified | yes |
-| F-057 | `/smart-parts-recommender` | app | **mock** | — | — | — | verified | yes |
-| F-058 | `/smart-parts-recommendations` | app | **mock** | — | — | yes | verified | yes |
-| F-059 | `/smart-inventory-forecasting` | app | **mock** | — | — | — | verified | yes |
 | F-060 | `/automated-reordering` | app | **mock** | — | — | yes | verified | yes |
 | F-061 | `/spare-parts` | app | yes | yes | yes | yes | verified | yes |
-| F-062 | `/barcode-scanner` | app | **mock** | — | — | yes | verified | yes |
+| F-062 | `/barcode-scanner` | app | yes | yes | yes | — | verified | yes |
 | F-065 | `/parts-marketplace` | app | **mock** | — | — | yes | verified | yes |
 | F-066 | `/dynamic-pricing` | app | **mock** | — | — | yes | verified | yes |
 | F-067 | `/intelligent-price-optimizer` | app | **mock** | — | — | yes | verified | yes |
@@ -176,8 +148,8 @@ _No lifecycle in the contract belongs to this domain._
 | F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
 | F-155 | `/budget-management` | app | **mock** | — | — | yes | verified | yes |
 | F-156 | `/capital-management` | app | **mock** | — | — | yes | verified | yes |
-| F-157 | `/assets-management` | app | **mock** | — | — | yes | verified | yes |
-| F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
+| F-157 | `/assets-management` | app | yes | yes | yes | yes | verified | yes |
+| F-158 | `/liabilities-management` | app | yes | yes | yes | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
 | F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
 | F-161 | `/cost-centers` | app | yes | yes | yes | yes | verified | yes |
@@ -190,19 +162,15 @@ _No lifecycle in the contract belongs to this domain._
 | F-168 | `/financial-settings` | app | yes | yes | yes | — | verified | yes |
 | F-170 | `/contract-management` | app | **mock** | — | — | yes | verified | yes |
 | F-172 | `/marketing-hub` | app | yes | yes | yes | yes | verified | yes |
-| F-173 | `/marketing-automation` | app | **mock** | — | — | yes | verified | yes |
 | F-175 | `/social-media-integration` | app | **mock** | — | — | — | verified | yes |
 | F-176 | `/social-media-monitoring` | app | **mock** | — | — | — | verified | yes |
 | F-177 | `/google-my-business` | app | **mock** | — | — | — | verified | yes |
-| F-179 | `/chat` | app | **mock** | — | — | yes | verified | yes |
 | F-181 | `/notifications` | app | yes | yes | yes | yes | verified | yes |
 | F-182 | `/compliance-management` | app | **mock** | — | — | yes | verified | yes |
 | F-186 | `/safety-incidents` | app | **mock** | — | — | yes | verified | yes |
 | F-187 | `/environmental-compliance` | app | **mock** | — | — | yes | verified | yes |
 | F-188 | `/iso-quality-management` | app | **mock** | — | — | yes | verified | yes |
 | F-189 | `/equipment-calibration` | app | **mock** | — | — | yes | verified | yes |
-| F-190 | `/franchise-management` | app | **mock** | — | — | yes | verified | yes |
-| F-191 | `/globalization-layer` | app | **mock** | — | — | yes | verified | yes |
 | F-192 | `/multi-location-dashboard` | app | yes | yes | yes | yes | verified | yes |
 | F-202 | `/emerging-technologies` | app | **mock** | — | — | yes | verified | yes |
 | F-203 | `/next-gen-technologies` | app | **mock** | — | — | yes | verified | yes |
@@ -220,25 +188,20 @@ _No lifecycle in the contract belongs to this domain._
 | F-215 | `/digital-signage` | app | **mock** | — | — | — | verified | yes |
 | F-217 | `/security-cameras` | app | **mock** | — | — | — | verified | yes |
 | F-218 | `/mobile-device-management` | app | **mock** | — | — | — | verified | yes |
-| F-219 | `/document-management` | app | **mock** | — | — | yes | verified | yes |
 | F-220 | `/document-ocr` | app | **mock** | — | — | — | verified | yes |
-| F-221 | `/data-import-export` | app | **mock** | — | — | yes | verified | yes |
-| F-222 | `/data-backup` | app | **mock** | — | — | yes | verified | yes |
 | F-224 | `/user-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-225 | `/system-settings` | app | yes | yes | yes | — | verified | yes |
 | F-226 | `/user-settings` | app | **mock** | — | — | — | verified | yes |
 | F-228 | `/security-settings` | app | yes | yes | yes | — | verified | yes |
 | F-229 | `/role-management` | app | yes | yes | yes | yes | verified | yes |
 | F-231 | `/task-management` | app | yes | yes | yes | yes | verified | yes |
-| F-232 | `/tools` | app | **mock** | — | — | yes | verified | yes |
 | F-233 | `/dashboard-widgets` | app | yes | yes | yes | yes | verified | yes |
 | F-234 | `/sms-integration` | app | yes | yes | yes | yes | verified | yes |
-| F-235 | `/sales-guide` | app | **mock** | — | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **129 of 186 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **107 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **89 of 149 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **67 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

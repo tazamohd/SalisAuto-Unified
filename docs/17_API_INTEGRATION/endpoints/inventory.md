@@ -10,10 +10,11 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 39 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 10 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/inventory` | inventory:v | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory` | inventory:c | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | token | `parts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -36,6 +37,22 @@
 | POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones/export` | inventory:x | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | token | `workshopToolCheckouts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | token | `workshopToolCheckouts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | token | — | — | — | `server/src/routes/history.ts` |
+| GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | token | `workshopToolCheckouts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tools` | inventory:v | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tools` | inventory:c | token | `workshopTools` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/workshop-tools/:id` | inventory:d | token | `workshopTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tools/:id` | inventory:v | token | `workshopTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | token | `workshopTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | token | — | — | — | `server/src/routes/workshop-tools.ts` |
+| GET | `/api/v1/workshop-tools/:id/history` | inventory:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | token | — | — | — | `server/src/routes/workshop-tools.ts` |
+| POST | `/api/v1/workshop-tools/bulk-delete` | inventory:d | token | `workshopTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/workshop-tools/bulk-update` | inventory:e | token | `workshopTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tools/export` | inventory:x | token | `workshopTools` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/workshop-tools/summary` | inventory:v | token | — | — | 1 | `server/src/routes/workshop-tools.ts` |
 
 ## Query contract for generated collection routes
 
@@ -43,5 +60,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | parts | `/inventory` | `name`, `sku` | `name`, `sku`, `onHand`, `priceHalalas`, `createdAt` | `backorderable` | createdAt asc | yes |
 | warehouseZones | `/warehouse-zones` | `code`, `name`, `nameAr` | `code`, `name`, `capacityUnits`, `status`, `createdAt` | `status`, `kind` | code asc | yes |
+| workshopTools | `/workshop-tools` | `code`, `name`, `serialNumber`, `location` | `code`, `name`, `category`, `calibrationDue`, `status`, `createdAt` | `status`, `category`, `assignedTechnicianId`, `location` | code asc | yes |
+| workshopToolCheckouts | `/workshop-tool-checkouts` | `toolCode`, `technicianName` | `recordedAt`, `createdAt` | `toolId`, `action`, `technicianId` | recordedAt desc | read-only |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

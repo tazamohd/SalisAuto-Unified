@@ -52,6 +52,13 @@ import { registerDeliveryRoutes } from './routes/delivery'
 import { registerCannedJobRoutes } from './routes/canned-jobs'
 import { registerPartsNetworkRoutes } from './routes/parts-network'
 import { registerDashboardWidgetRoutes } from './routes/dashboard-widgets'
+// ── BLK-013 wave 2 · pack AD ──
+import { registerVinRoutes } from './routes/vin'
+import { registerTowingRoutes } from './routes/towing'
+import { registerVehicleHealthRoutes } from './routes/vehicle-health'
+import { registerEstimateVideoRoutes } from './routes/estimate-videos'
+import { registerDiagnosticsHubRoutes } from './routes/diagnostics-hub'
+import { registerOemSubscriptionRoutes } from './routes/oem-subscriptions'
 /* ── BLK-013 pack P: settings ── */
 import { registerOrgSettingsRoutes } from './routes/org-settings'
 /* ── end pack P ── */
@@ -65,6 +72,11 @@ import { registerPayablesRoutes } from './routes/payables'
 import { registerTimeClockRoutes } from './routes/time-clock'
 import { registerTechnicianProfileRoutes } from './routes/technician-profile'
 /* ── end pack T ── */
+import { registerAiRoutes } from './routes/ai'
+import { AutomationEngine } from './ai/automation'
+import { loadAiConfig, type AiConfig } from './ai/config'
+import { anthropicModelClient, type ModelClient } from './ai/model-client'
+import type { AutomationEvent } from '@salis/contract'
 import { bearerToken, createVerifier } from './security/principal'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
@@ -82,8 +94,28 @@ import { debitReversalHandlers, registerDebitNoteRoutes, registerDebitReversalRo
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { createLocalMediaStore } from './storage/media'
+// ── BLK-013 wave 2 · pack AC ──
+import { registerWorkshopOpsRoutes } from './routes/workshop-ops'
+import { visionScorerFor, type VisionScorer } from './integrations/vision'
 import type { Database } from './db/client'
 import type { Env } from './env'
+// ── BLK-013 wave 2 · pack AH1 ──
+import { paymentTokeniserFor, type PaymentTokeniser } from './integrations/payments'
+import { registerCustomerAppRoutes } from './routes/customer-app'
+import { registerBackupDrillRoutes } from './routes/backup-drills'
+import { registerDataImportRoutes } from './routes/data-import'
+// ── BLK-013 wave 2 · pack AG ──
+import { registerLoyaltyRoutes } from './routes/loyalty'
+import { registerReferralRoutes } from './routes/referrals'
+import { registerMarketingAutomationRoutes } from './routes/marketing-automation'
+import { registerAppointmentReminderRoutes } from './routes/appointment-reminders'
+import { registerChatRoutes } from './routes/chat'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { createLocalDocumentStore } from './storage/documents'
+import { registerDocumentRoutes } from './routes/documents'
+import { registerDocumentTemplateRoutes } from './routes/document-templates'
+import { registerFranchiseRoutes } from './routes/franchise'
+import { registerWorkshopToolRoutes } from './routes/workshop-tools'
 /* ── BLK-013 pack R: call center ── */
 import { registerCallCenterRoutes } from './routes/call-center'
 /* ── end pack R ── */
@@ -209,7 +241,39 @@ export interface AppDeps {
   integrationConfig?: IntegrationConfig
   /** Overrides the Fatoora client. Only the test suite passes one. */
   fatooraClient?: FatooraClient
+  // ── BLK-013 wave 2 · pack AH1 ──
+  /** Overrides the payment tokeniser. Only the test suite passes one;
+   *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
+   *  refuses rather than pretending a card was saved. */
+  paymentTokeniser?: PaymentTokeniser
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Overrides the QC vision scorer. Only the test suite passes one; otherwise
+   *  it comes from `VISION_QC_TRANSPORT`, whose default refuses rather than
+   *  inventing a defect score (§40). */
+  visionScorer?: VisionScorer
+  /** Overrides the model provider. Only the test suite passes one (a scripted
+   *  mock); otherwise the client is built from `ANTHROPIC_API_KEY`, and with
+   *  no key every model call answers 503 (docs/AI_GOVERNANCE.md §3.5). */
+  modelClient?: ModelClient
+  /** Overrides the AI configuration read from the environment. */
+  aiConfig?: AiConfig
 }
+
+/** Successful writes that are automation events (AI3), and where the event's
+ *  subject id is found: the created row's `id`, or the route's `:id`. */
+const AUTOMATION_TRIGGERS: readonly {
+  method: string
+  url: string
+  event: AutomationEvent
+  subject: 'body' | 'param'
+}[] = [
+  { method: 'POST', url: '/api/v1/jobs', event: 'job.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/jobs/:id/transition', event: 'job.stage_changed', subject: 'param' },
+  { method: 'POST', url: '/api/v1/appointments', event: 'appointment.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/estimates', event: 'estimate.created', subject: 'body' },
+  { method: 'POST', url: '/api/v1/inventory/:id/movement', event: 'part.low_stock', subject: 'param' },
+  { method: 'POST', url: '/api/v1/inventory/:id/reservation', event: 'part.low_stock', subject: 'param' },
+]
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -217,6 +281,9 @@ declare module 'fastify' {
      *  test can use the same service the routes use rather than a second one
      *  built from different configuration. */
     auth: AuthModule
+    /** The automation engine, so a test or a graceful shutdown can `drain()`
+     *  the evaluations queued after responses. */
+    automation: AutomationEngine
   }
 }
 
@@ -325,8 +392,41 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     request.principal = await verifier.verify(bearerToken(request.headers.authorization))
   })
 
+  const aiConfig = deps.aiConfig ?? loadAiConfig()
+  const modelClient = deps.modelClient ?? anthropicModelClient(aiConfig.apiKey)
+  const automation = new AutomationEngine(deps.db, app.log)
+  app.decorate('automation', automation)
+  /* Evaluations queued after a response must finish before the pool closes,
+   * or they are lost without a run record and die on a closed connection. */
+  app.addHook('onClose', async () => {
+    await automation.drain()
+  })
+
   app.addHook('onSend', async (request, reply, payload) => {
     reply.header('x-request-id', request.id)
+    /* AI3: a successful write that is an automation event is queued for
+     * evaluation after this response. Never awaited, never able to fail it. */
+    if (reply.statusCode >= 200 && reply.statusCode < 300 && request.principal) {
+      const trigger = AUTOMATION_TRIGGERS.find(
+        (t) => t.method === request.method && t.url === request.routeOptions.url,
+      )
+      if (trigger) {
+        let subjectId: string | undefined
+        if (trigger.subject === 'param') {
+          subjectId = (request.params as { id?: string } | undefined)?.id
+        } else if (typeof payload === 'string') {
+          try {
+            /* Presented rows carry the ULID as `_id`; `id` is often the
+             * human code (`EST-0001`). */
+            const body = JSON.parse(payload) as { _id?: string; id?: string }
+            subjectId = body._id ?? body.id
+          } catch {
+            subjectId = undefined
+          }
+        }
+        if (subjectId) automation.emit(request.principal, trigger.event, subjectId)
+      }
+    }
     return payload
   })
 
@@ -547,11 +647,48 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerProcurementRoutes(api, { db: deps.db })
       registerPartsNetworkRoutes(api, { db: deps.db })
       registerDashboardWidgetRoutes(api, { db: deps.db })
+      registerAiRoutes(api, { db: deps.db, config: aiConfig, model: modelClient, automation, root: app })
       registerProductReportRoutes(api, { db: deps.db })
       /* ── BLK-013 pack S: accounts payable & refunds ── */
       registerPayablesRoutes(api, { db: deps.db })
       /* ── end pack S ── */
       registerPublicRoutes(api, { db: deps.db, env: deps.env })
+      // ── BLK-013 wave 2 · pack AH1 ──
+      registerCustomerAppRoutes(api, {
+        db: deps.db,
+        tokeniser: deps.paymentTokeniser ?? paymentTokeniserFor(integrationConfig),
+        config: integrationConfig,
+      })
+      registerBackupDrillRoutes(api, { db: deps.db })
+      registerDataImportRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AG ──
+      registerLoyaltyRoutes(api, { db: deps.db })
+      registerReferralRoutes(api, { db: deps.db })
+      registerMarketingAutomationRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerAppointmentReminderRoutes(api, { db: deps.db, messaging: messagingTransport, config: integrationConfig })
+      registerChatRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AD ──
+      registerVinRoutes(api, { db: deps.db })
+      registerTowingRoutes(api, { db: deps.db })
+      registerVehicleHealthRoutes(api, { db: deps.db })
+      registerEstimateVideoRoutes(api, { db: deps.db, mediaStore })
+      registerDiagnosticsHubRoutes(api, { db: deps.db, bridge: obdBridge, config: integrationConfig })
+      registerOemSubscriptionRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AH2 ──
+      registerDocumentTemplateRoutes(api)
+      registerDocumentRoutes(api, {
+        db: deps.db,
+        documentStore: createLocalDocumentStore(deps.env.DOCUMENT_STORAGE_DIR),
+      })
+      registerFranchiseRoutes(api, { db: deps.db })
+      registerWorkshopToolRoutes(api, { db: deps.db })
+      // ── BLK-013 wave 2 · pack AC ──
+      registerWorkshopOpsRoutes(api, {
+        db: deps.db,
+        mediaStore,
+        vision: deps.visionScorer ?? visionScorerFor(integrationConfig),
+        config: integrationConfig,
+      })
       /* ── BLK-013 pack P: settings ── */
       registerOrgSettingsRoutes(api, { db: deps.db })
       /* ── end pack P ── */
