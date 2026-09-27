@@ -2,33 +2,40 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { MobilePageHeader } from '@/components/shell/MobileShell'
-import { GapCard } from '@/components/ui/GapCard'
+import { ExternalDependencyCard } from './AiShared'
 
 /** ML Fraud Detection.
  *
- *  Rendered invented rows and figures from local constants until BLK-004
- *  bucket C (2026-09). No collection in `packages/contract` or
- *  `API_REGISTRY.json` serves this screen, so it now shows the honest gap
- *  state (`GapCard`) instead of fixture data presented as real. Wire it to
- *  `mLFraudDetection` once the API serves it. */
+ *  Deferred (batch 8, AI4): reclassified `EXTERNAL_DEPENDENCY` in
+ *  `app/scripts/build-registry.mjs` — it needs a trained fraud-detection model service, which this
+ *  deployment does not have. Until the batch the registry's `EXTERNAL` key
+ *  (spaced title) never matched this screen's hyphenated one, so it was
+ *  counted as unbuilt PRODUCT work instead. The screen names the dependency
+ *  rather than showing a generic gap card. */
 export function MLFraudDetection() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
-  const gap = <GapCard icon="ShieldAlert" collection="mLFraudDetection" />
+  const card = (
+    <ExternalDependencyCard
+      icon="ShieldAlert"
+      dependency="trained fraud-detection model service"
+      detail="Scoring payments and claims for fraud needs a trained fraud-detection model served by an external provider. None is configured, so no score is shown rather than an invented one."
+    />
+  )
 
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="ShieldAlert" title={t('ML Fraud Detection')} subtitle={t('Machine learning-based fraud detection dashboard')} />
-        {gap}
+        <MobilePageHeader icon="ShieldAlert" title={t('ML Fraud Detection')} subtitle={t('AI Platform')} />
+        {card}
       </div>
     )
   }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <PageHeader icon="ShieldAlert" title={t('ML Fraud Detection')} subtitle={t('Machine learning-based fraud detection dashboard')} />
-      {gap}
+      <PageHeader icon="ShieldAlert" title={t('ML Fraud Detection')} subtitle={t('AI Platform')} />
+      {card}
     </div>
   )
 }
