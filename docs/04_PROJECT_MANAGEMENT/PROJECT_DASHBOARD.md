@@ -21,17 +21,17 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 435 | `STATUS.json` |
-| Rendering | 435 of 435 | `STATUS.json` |
-| Wired to the API | 245 of 435 | `STATUS.json` |
-| Reading design fixtures | 1 of 435 | `STATUS.json` |
-| Product screens still to connect | 65 of 435 | `MASTER_REGISTRY.json` |
-| End-to-end covered | 435 of 435 | `STATUS.json` |
+| Registered capabilities | 432 | `STATUS.json` |
+| Rendering | 432 of 432 | `STATUS.json` |
+| Wired to the API | 258 of 432 | `STATUS.json` |
+| Reading design fixtures | 1 of 432 | `STATUS.json` |
+| Product screens still to connect | 45 of 432 | `MASTER_REGISTRY.json` |
+| End-to-end covered | 432 of 432 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 407 of 435 | `STATUS.json` |
-| Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 774 | the route files |
-| Test cases | 3989 | the spec files |
+| Arabic verified | 404 of 432 | `STATUS.json` |
+| Tablet verified | 432 of 432 | `STATUS.json` |
+| API endpoints | 801 | the route files |
+| Test cases | 4070 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 2 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -39,14 +39,14 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**65 of 435 product screens are still not connected to the API** (64 with no backend collection, 1 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**45 of 432 product screens are still not connected to the API** (44 with no backend collection, 1 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
 | BLK-004 | CRITICAL | 1 rendered capabilities are mock-only | They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands. | 05 |
-| BLK-013 | HIGH | 64 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 44 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 
 ## Open risks
 

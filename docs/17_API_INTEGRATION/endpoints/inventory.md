@@ -10,10 +10,11 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 38 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 39 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 10 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/inventory` | inventory:v | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory` | inventory:c | token | `parts` | — | 11 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | token | `parts` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

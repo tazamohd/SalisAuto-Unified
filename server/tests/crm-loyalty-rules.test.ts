@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   appointmentStartsAt,
-  automationRuleCreate,
+  marketingAutomationRuleCreate,
   loyaltyEntryCreate,
   loyaltySettingsUpdate,
   normalizeReferralCode,
@@ -92,8 +92,8 @@ describe('request schemas', () => {
   })
   it('requires days on every trigger but birthday', () => {
     const base = { name: 'r', channel: 'sms', template: 't' }
-    expect(automationRuleCreate.safeParse({ ...base, trigger: 'inactive_days' }).success).toBe(false)
-    expect(automationRuleCreate.safeParse({ ...base, trigger: 'inactive_days', triggerDays: 30 }).success).toBe(true)
-    expect(automationRuleCreate.safeParse({ ...base, trigger: 'birthday' }).success).toBe(true)
+    expect(marketingAutomationRuleCreate.safeParse({ ...base, trigger: 'inactive_days' }).success).toBe(false)
+    expect(marketingAutomationRuleCreate.safeParse({ ...base, trigger: 'inactive_days', triggerDays: 30 }).success).toBe(true)
+    expect(marketingAutomationRuleCreate.safeParse({ ...base, trigger: 'birthday' }).success).toBe(true)
   })
 })

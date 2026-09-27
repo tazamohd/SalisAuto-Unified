@@ -1774,7 +1774,7 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       protocol: row.protocol ?? '',
       licence: row.licence ?? '',
       expires: row.expiresLabel ?? row.expiresOn ?? '',
-      /* ── BLK-013 wave 2 · pack AD ── the subscription terms (drizzle/0042).
+      /* ── BLK-013 wave 2 · pack AD ── the subscription terms (drizzle/0043).
        * Null is "not recorded" and is served as null, never as 0. */
       seats: row.seats ?? null,
       seatsInUse: row.seatsInUse ?? null,

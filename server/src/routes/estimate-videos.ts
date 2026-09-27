@@ -20,7 +20,7 @@
  *  a 404, never a 403.
  *
  *  **Staff-only.** `estimate_videos` denies the customer `self` scope (see
- *  `drizzle/0042`): no customer-portal screen presents an estimate's
+ *  `drizzle/0043`): no customer-portal screen presents an estimate's
  *  attachments, and whether a customer viewed a clip is not recorded. The
  *  summary says so with `customerViewingTracked: false` rather than a zero.
  */

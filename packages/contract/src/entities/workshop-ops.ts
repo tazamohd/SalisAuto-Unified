@@ -2,7 +2,7 @@
  *  checklists, walkarounds, tyres, storage and loaner cars.
  *
  *  Nine feature-map screens showed a zero-stat kit or an honest GapCard. Each
- *  now reads a real, tenant-isolated table (`server/drizzle/0041_workshop_ops_a.sql`)
+ *  now reads a real, tenant-isolated table (`server/drizzle/0042_workshop_ops_a.sql`)
  *  or, where the data already lived somewhere, that place:
  *
  *   - Service templates ARE `canned_jobs` (`./cannedJob.ts`) — no second table.
@@ -167,7 +167,7 @@ export type VehicleChecklistAnswerBody = z.infer<typeof vehicleChecklistAnswerBo
 export const walkaroundKind = z.enum(['checkin', 'checkout'])
 export type WalkaroundKind = z.infer<typeof walkaroundKind>
 
-export const damageZone = z.enum([
+export const walkaroundDamageZone = z.enum([
   'front',
   'rear',
   'left',
@@ -179,13 +179,13 @@ export const damageZone = z.enum([
   'wheels',
   'interior',
 ])
-export type DamageZone = z.infer<typeof damageZone>
+export type WalkaroundDamageZone = z.infer<typeof walkaroundDamageZone>
 
 export const damageKind = z.enum(['scratch', 'dent', 'crack', 'chip', 'scuff', 'missing', 'other'])
 export type DamageKind = z.infer<typeof damageKind>
 
 export const damageMark = z.object({
-  zone: damageZone,
+  zone: walkaroundDamageZone,
   kind: damageKind,
   note: z.string().max(300).optional(),
 })

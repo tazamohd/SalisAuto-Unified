@@ -10,10 +10,11 @@
 
 # API — estimates
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 36 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 37 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/recommend/parts` | estimates:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/canned-jobs` | estimates:v | token | `cannedJobs` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/canned-jobs` | estimates:c | token | — | — | 3 | `server/src/routes/canned-jobs.ts` |
 | GET | `/api/v1/canned-jobs/:id` | estimates:v | token | `cannedJobs` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -35,8 +36,8 @@
 | GET | `/api/v1/estimate-videos/:id/file` | estimates:v | token | — | — | — | `server/src/routes/estimate-videos.ts` |
 | GET | `/api/v1/estimate-videos/:id/history` | estimates:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/estimate-videos/export` | estimates:x | token | `estimateVideos` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/estimates` | estimates:c | token | — | — | 14 | `server/src/routes/estimates.ts` |
+| GET | `/api/v1/estimates` | estimates:v | token | `estimates` | — | 16 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/estimates` | estimates:c | token | — | — | 16 | `server/src/routes/estimates.ts` |
 | GET | `/api/v1/estimates/:id` | estimates:v | token | `estimates` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/estimates/:id` | estimates:e | token | — | — | — | `server/src/routes/estimates.ts` |
 | POST | `/api/v1/estimates/:id/approve` | estimates:a | token | — | — | 4 | `server/src/routes/estimates.ts` |

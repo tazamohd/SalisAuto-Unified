@@ -8,7 +8,7 @@
  *    becomes, or stops being, `checked_out`. Each moves the tool's status and
  *    holder **and** appends a row to `workshop_tool_checkouts` in one
  *    transaction, so the register and its history cannot disagree. The log is
- *    append-only at the database (`drizzle/0045`): who had a tool when is a
+ *    append-only at the database (`drizzle/0046`): who had a tool when is a
  *    history, and a history that can be edited is not one. A checkout of a tool
  *    that is not `available` is a 409, as is a return of one nobody holds.
  *  - `GET /workshop-tools/summary` — counts over every tool in scope (§A10),
