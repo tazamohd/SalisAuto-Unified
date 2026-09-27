@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "open": 2,
   "blockers": [
     {
@@ -13,7 +13,7 @@
     {
       "id": "BLK-013",
       "severity": "HIGH",
-      "title": "44 rendered capabilities have no backend collection yet",
+      "title": "42 rendered capabilities have no backend collection yet",
       "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
       "wave": "W3"
