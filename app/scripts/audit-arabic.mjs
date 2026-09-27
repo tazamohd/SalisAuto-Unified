@@ -62,8 +62,23 @@ const ROLE = flag('--role') ?? 'owner'
 const routes = [...new Map(registry.filter((e) => !e.route.includes(':')).map((e) => [e.route, e])).values()]
   .filter((e) => !onlyText || e.route.includes(onlyText))
 
-const browser = await launchBrowser()
+let browser = await launchBrowser()
 const results = []
+
+/** A crash can take the whole browser process with it, not only a renderer:
+ *  then every context is gone and a new one cannot be opened. The six workers
+ *  share one relaunch, so a dead browser is replaced once, not six times. */
+let relaunching = null
+async function liveBrowser() {
+  if (browser.isConnected()) return browser
+  relaunching ??= (async () => {
+    await browser.close().catch(() => {})
+    browser = await launchBrowser()
+    relaunching = null
+  })()
+  await relaunching
+  return browser
+}
 
 async function audit(page, entry) {
   await page.goto(BASE + entry.route, { waitUntil: 'networkidle' }).catch(() => {})
@@ -121,37 +136,48 @@ const TRANSIENT = /Page crashed|Target crashed|Target page, context or browser h
  *  memory part-way: every route after the crash then failed against the dead
  *  page, which read as 160 routes "still showing English" and hid the one
  *  route that actually crashed. */
+async function openContext() {
+  const context = await newContext(await liveBrowser(), {
+    viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+  })
+  await context.addInitScript((role) => {
+    window.localStorage.setItem('salis-role', role)
+    window.localStorage.setItem('salis-lang', 'ar')
+    window.__salisI18nMisses = new Set()
+  }, ROLE)
+  return context
+}
+
+/** After a crash nothing in the old context is trusted: it is closed and the
+ *  retry starts from a new one — on a new browser if the old one died. */
+async function recycle(state) {
+  await state.context?.close().catch(() => {})
+  state.context = null
+}
+
 async function auditFresh(state, entry) {
   let lastError = null
   for (let attempt = 0; attempt < 2; attempt++) {
-    if (!state.context) {
-      state.context = await newContext(browser, {
-        viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-      })
-      await state.context.addInitScript((role) => {
-        window.localStorage.setItem('salis-role', role)
-        window.localStorage.setItem('salis-lang', 'ar')
-        window.__salisI18nMisses = new Set()
-      }, ROLE)
-    }
-    const page = await state.context.newPage()
+    let page = null
+    let crashed = false
     try {
+      state.context ??= await openContext()
+      page = await state.context.newPage()
+      page.on('crash', () => { crashed = true })
       const record = await audit(page, entry)
       const transientLeak = record.leaks.some((l) => TRANSIENT.test(l.text))
-      if (!transientLeak || attempt === 1) {
+      if ((!crashed && !transientLeak) || attempt === 1) {
         results.push(record)
         return
       }
       lastError = null
+      if (crashed) await recycle(state)
     } catch (err) {
       lastError = String(err.message ?? err)
-      if (!TRANSIENT.test(lastError) || attempt === 1) break
-      // The context may be the casualty too; start the retry from nothing.
-      await state.context.close().catch(() => {})
-      state.context = null
-      continue
+      if ((!crashed && !TRANSIENT.test(lastError)) || attempt === 1) break
+      await recycle(state)
     } finally {
-      await page.close().catch(() => {})
+      await page?.close().catch(() => {})
     }
   }
   if (lastError) {
