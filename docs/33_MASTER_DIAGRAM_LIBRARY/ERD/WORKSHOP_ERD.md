@@ -73,7 +73,7 @@ erDiagram
     varchar description
     varchar description_ar
     varchar kind
-    double_precision qty
+    numeric qty
     bigint unit_price_halalas
     varchar part_sku
     integer sort

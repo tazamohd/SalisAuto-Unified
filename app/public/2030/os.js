@@ -14,6 +14,7 @@
   'use strict';
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isAr = document.documentElement.lang === 'ar';
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
@@ -36,7 +37,14 @@
   }); }
 
   /* ── The site ────────────────────────────────────────────────────── */
-  var PAGES = [
+  var PAGES = isAr ? [
+    { file: 'index.html',          nav: 'الورشة',  note: 'يوم ثلاثاء في ٢٠٣٠، من الاستقبال إلى الخارج' },
+    { file: 'system.html',  nav: 'النظام',  note: 'ثلاثة عشر نظامًا فرعيًا، وماذا يعني كل واحد اليوم' },
+    { file: 'grid.html',    nav: 'الشبكة',  note: 'القطع، التوريد، البوابات وأحد عشر فرعًا' },
+    { file: 'access.html',  nav: 'التسعير', note: 'كم يكلّف وماذا يشمل' },
+    { file: 'origin.html',  nav: 'الأصل',   note: 'من يبني هذا، ماذا يؤمنون، من يحتاجون' },
+    { file: 'channel.html', nav: 'تواصل',   note: 'احجز عرضًا، اسأل سؤالًا، ناقش الصفحة' }
+  ] : [
     { file: 'index.html',   nav: 'The Floor', note: 'A Tuesday in 2030, from the counter out' },
     { file: 'system.html',  nav: 'System',    note: 'Thirteen subsystems, and what each one is today' },
     { file: 'grid.html',    nav: 'Network',   note: 'Parts, sourcing, portals and eleven branches' },
@@ -83,8 +91,9 @@
       '<div class="rhs">' +
         '<span class="opt">LATENCY <b class="live" id="hudLat">—</b></span>' +
         '<span id="hudClock" class="live mono">—</span>' +
-        '<span class="live"><i class="dot"></i>ONLINE</span>' +
-        '<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">Menu</button>' +
+        '<span class="live"><i class="dot"></i>' + (isAr ? 'متصل' : 'ONLINE') + '</span>' +
+        '<a class="lang-toggle" href="' + (isAr ? ('../' + here) : ('ar/' + here)) + '">' + (isAr ? 'EN' : 'عربي') + '</a>' +
+        '<button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuPanel">' + (isAr ? 'القائمة' : 'Menu') + '</button>' +
       '</div>';
     body.appendChild(top);
 
@@ -98,7 +107,7 @@
     btn.addEventListener('click', function () {
       var open = panel.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.textContent = open ? 'Close' : 'Menu';
+      btn.textContent = open ? (isAr ? 'إغلاق' : 'Close') : (isAr ? 'القائمة' : 'Menu');
     });
 
     /* The rail reads the page rather than being told about it. */
@@ -116,8 +125,9 @@
 
     var foot = document.createElement('div');
     foot.className = 'hud hud-foot';
-    foot.innerHTML = '<span>SCROLL TO TRAVERSE</span><span class="dimtag">·</span>' +
-                     '<span>A DESIGN STUDY — NOT A PRODUCT CLAIM</span>';
+    foot.innerHTML = isAr
+      ? '<span>مرّر للتصفح</span><span class="dimtag">·</span><span>دراسة تصميمية — ليست ادعاءً تجاريًا</span>'
+      : '<span>SCROLL TO TRAVERSE</span><span class="dimtag">·</span><span>A DESIGN STUDY — NOT A PRODUCT CLAIM</span>';
     body.appendChild(foot);
   }
 
@@ -128,7 +138,40 @@
       .map(function (p) { return '<li><a href="' + p.file + '">' + p.nav + '</a></li>'; }).join('');
 
     var f = document.createElement('footer');
-    f.innerHTML =
+    var sysRef = 'system.html';
+    var gridRef = 'grid.html';
+    var idxRef = 'index.html';
+    var originRef = 'origin.html';
+    var channelRef = 'channel.html';
+    f.innerHTML = isAr ? (
+      '<div class="site-map">' +
+        '<div><h5>هذا الموقع</h5><ul>' + links + '</ul></div>' +
+        '<div><h5>المنتج الحقيقي</h5><ul>' +
+          '<li><a href="../../public-portal/landing">الموقع العام</a></li>' +
+          '<li><a href="../../public-portal/pricing">التسعير</a></li>' +
+          '<li><a href="../../public-portal/book-demo">احجز عرضًا</a></li>' +
+          '<li><a href="../../login">تسجيل الدخول</a></li>' +
+        '</ul></div>' +
+        '<div><h5>مبني على</h5><ul>' +
+          '<li><a href="' + sysRef + '">ثلاثة عشر نظامًا فرعيًا</a></li>' +
+          '<li><a href="' + sysRef + '#roles">أربعة عشر دورًا</a></li>' +
+          '<li><a href="' + gridRef + '#portals">ثلاث بوابات</a></li>' +
+          '<li><a href="' + idxRef + '#chrono">٢٠٢٦ ← ٢٠٣٠</a></li>' +
+        '</ul></div>' +
+        '<div><h5>الموقف</h5><ul>' +
+          '<li><a href="' + originRef + '#principles">ما نؤمن به</a></li>' +
+          '<li><a href="' + originRef + '#roles">وظائف مفتوحة</a></li>' +
+          '<li><a href="' + channelRef + '">تواصل معنا</a></li>' +
+        '</ul></div>' +
+      '</div>' +
+      '<div class="big">أربع سنوات إلى الأمام</div>' +
+      '<p class="note">سلس أوتو — ٢٠٣٠ · دراسة تصميمية، ليست قائمة أسعار</p>' +
+      '<p class="disclaimer">كل ورشة ومركبة ولوحة ورقم في هذا الموقع مُختلق لغرض الدراسة. ' +
+      'ما ليس مُختلقًا هو القدرة وراء كل ادعاء: كل واحد منها هو امتداد لأربع سنوات مما ' +
+      'يُشحن في المنتج اليوم — تسجيل الدخول، الفحص، التقدير، الإصلاح، مراقبة الجودة، ' +
+      'التسليم، وسجل تدقيق لكل تغيير. حيث تذكر الصفحة رقمًا، اقرأه كتوضيح. ' +
+      'حيث تذكر قدرة، صفحة النظام تُسمّي بالتحديد ما يجب بناؤه.</p>'
+    ) : (
       '<div class="site-map">' +
         '<div><h5>This site</h5><ul>' + links + '</ul></div>' +
         '<div><h5>The real product</h5><ul>' +
@@ -156,12 +199,24 @@
       'is a four-year extension of something the product ships today — check-in, inspection, ' +
       'estimate, repair, quality control, delivery, and an audit row for every change. Where a page ' +
       'states a number, read it as illustrative. Where it states a capability, the System page names ' +
-      'exactly what would still have to be built.</p>';
+      'exactly what would still have to be built.</p>'
+    );
     document.body.appendChild(f);
   }
 
   /* ── Cold start ──────────────────────────────────────────────────── */
-  var BOOT = [
+  var BOOT = isAr ? [
+    ['سلس أوتو', 'v2030.3 — إدارة الورشة'],
+    ['فتح لوحة الأعمال', '٩ مرافق'],
+    ['تحميل جدول اليوم', '٣١ عمل محجوز'],
+    ['توصيل بوابة OBD', '١٨ مركبة مرتبطة'],
+    ['قراءة سجل الصيانة', '١١ سنة في الملف'],
+    ['بيانات هيئة الزكاة', 'تم التحقق'],
+    ['تحميل ملفات الفنيين', '٤٨ حسابًا'],
+    ['فحص القطع مقابل الحجوزات', '٦ نواقص محددة'],
+    ['تنبيه — رافعة المرفق ٠٤', 'الفحص خلال ٩ أيام'],
+    ['جاهز', 'صباح الخير']
+  ] : [
     ['SALIS AUTO', 'v2030.3 — workshop management'],
     ['opening the job board', '9 bays'],
     ['loading today\u2019s schedule', '31 jobs booked'],
@@ -204,7 +259,7 @@
         '<div class="boot-log mono" id="bootLog"></div>' +
         '<div class="boot-bar"><span id="bootBar"></span></div>' +
         '<div class="boot-cta">' +
-          '<button class="boot-skip" id="bootSkip" type="button">Skip cold start &rarr;</button>' +
+          '<button class="boot-skip" id="bootSkip" type="button">' + (isAr ? 'تخطي التشغيل ←' : 'Skip cold start &rarr;') + '</button>' +
           '<span class="tag dimtag" id="bootPct">00%</span>' +
         '</div>' +
       '</div>';
@@ -215,7 +270,7 @@
     });
 
     var logEl = $('#bootLog'), barEl = $('#bootBar'), pctEl = $('#bootPct');
-    if (reduced) { logEl.textContent = 'SALIS AUTO v2030.3 — ready.'; endBoot(); return; }
+    if (reduced) { logEl.textContent = isAr ? 'سلس أوتو v2030.3 — جاهز.' : 'SALIS AUTO v2030.3 — ready.'; endBoot(); return; }
 
     var i = 0;
     (function step() {

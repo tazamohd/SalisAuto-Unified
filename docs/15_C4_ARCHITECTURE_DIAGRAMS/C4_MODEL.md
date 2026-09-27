@@ -4,7 +4,7 @@
      Derived from:
        - server/src/app.ts
        - server/src/registry.ts
-       - app/src/data/http/*
+       - app/src/data/repository.ts
        - server/drizzle/*.sql
 -->
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>545 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>801 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>85 tables<br/>Row-level security on 81<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>145 tables<br/>Row-level security on 141<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>364 generated routes<br/>from registry.ts"]
-    explicit["181 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>475 generated routes<br/>from registry.ts"]
+    explicit["326 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -119,28 +119,34 @@ sequenceDiagram
 
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
-| accounting | 38 | CAP-ACCOUNTING |
-| admin | 2 | CAP-PLATFORM |
-| ai | 9 | CAP-AI |
-| appointments | 9 | CAP-WORKSHOP |
+| accounting | 50 | CAP-ACCOUNTING |
+| admin | 34 | CAP-PLATFORM |
+| ai | 18 | CAP-AI |
+| aiadmin | 9 | CAP-AI |
+| appointments | 13 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 1 | CAP-GOVERNANCE |
 | auth | 28 | CAP-IDENTITY |
-| callcenter | 5 | CAP-CRM |
-| crm | 52 | CAP-CRM |
+| callcenter | 20 | CAP-CRM |
+| crm | 78 | CAP-CRM |
 | customers | 20 | CAP-CUSTOMERS |
 | dashboard | 18 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 29 | CAP-WORKSHOP |
-| hr | 68 | CAP-HR |
+| estimates | 37 | CAP-WORKSHOP |
+| hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
-| inventory | 22 | CAP-INVENTORY |
-| invoices | 14 | CAP-BILLING |
-| jobcards | 90 | CAP-WORKSHOP |
+| inventory | 39 | CAP-INVENTORY |
+| invoices | 20 | CAP-BILLING |
+| jobcards | 125 | CAP-WORKSHOP |
 | network | 37 | CAP-PLATFORM |
-| payments | 11 | CAP-BILLING |
-| platform | 5 | CAP-PLATFORM |
+| payments | 13 | CAP-BILLING |
+| performance | 12 | CAP-HR |
+| platform | 17 | CAP-PLATFORM |
+| portalcustomer | 4 | CAP-PORTALS |
+| portaltech | 2 | CAP-PORTALS |
 | procurement | 28 | CAP-PROCUREMENT |
-| settings | 10 | CAP-PLATFORM |
-| technicians | 4 | CAP-HR |
-| vehicles | 9 | CAP-VEHICLES |
+| settings | 19 | CAP-PLATFORM |
+| superadmin | 2 | CAP-PLATFORM |
+| technicians | 13 | CAP-HR |
+| timeclock | 13 | CAP-HR |
+| vehicles | 18 | CAP-VEHICLES |

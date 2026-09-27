@@ -10,14 +10,26 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-09-24 · 5 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 17 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/organization` | — | token | — | — | 1 | `server/src/routes/organization.ts` |
+| GET | `/api/v1/customer-app/notifications` | — | token | — | — | 4 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/:id/read` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/read-all` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
+| GET | `/api/v1/organization` | — | token | — | — | 3 | `server/src/routes/organization.ts` |
+| GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |
+| GET | `/api/v1/platform/organizations` | — | token | — | — | 4 | `server/src/routes/platform.ts` |
+| GET | `/api/v1/platform/organizations/:id` | — | token | — | — | — | `server/src/routes/platform.ts` |
+| POST | `/api/v1/platform/organizations/:id/activate` | — | token | — | — | — | `server/src/routes/platform.ts` |
+| POST | `/api/v1/platform/organizations/:id/suspend` | — | token | — | — | — | `server/src/routes/platform.ts` |
 | POST | `/api/v1/public/leads` | — | public | — | — | 2 | `server/src/routes/public.ts` |
-| GET | `/api/v1/security/summary` | — | token | — | — | 1 | `server/src/routes/security.ts` |
-| GET | `/health` | — | public | — | — | 2 | `server/src/routes/health.ts` |
+| GET | `/api/v1/security/summary` | — | token | — | — | 2 | `server/src/routes/security.ts` |
+| GET | `/health` | — | public | — | — | 3 | `server/src/routes/health.ts` |
 | GET | `/ready` | — | public | — | — | 1 | `server/src/routes/health.ts` |
 
 ## Query contract for generated collection routes

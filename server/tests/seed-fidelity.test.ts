@@ -11,6 +11,7 @@ import * as T from '../../app/src/data/generated/tables'
 import { TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { COLLECTIONS } from '../src/registry'
+import { WORKSHOP_OPS_COLLECTIONS } from '../src/registry-workshop-ops'
 import { startHarness, type Harness } from './harness'
 
 /** Repository key → the fixture that key serves today. */
@@ -145,6 +146,82 @@ const FIXTURES: Record<string, readonly unknown[]> = {
    *  over with a seeded row that no code path could have produced. Exercised
    *  with real rows, inserted directly, in tests/support-queue-summary.test.ts. */
   supportTickets: [],
+  // ── BLK-013 wave 2 · pack AD ──
+  /** No design fixture, and none seeded. Every row is born from a real write
+   *  path: a VIN decode from `POST /vin/decode`, a tow operator/truck/request
+   *  from the generic router (the request through `WRITERS.towRequests`, which
+   *  stamps its code and clocks), a video from the multipart
+   *  `POST /estimates/:id/videos`. A seeded row would be one no code path
+   *  produced. Exercised end to end in tests/vin-decoder.test.ts,
+   *  tests/towing.test.ts and tests/video-estimates.test.ts. */
+  vinDecodes: [],
+  towProviders: [],
+  towTrucks: [],
+  towRequests: [],
+  estimateVideos: [],
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /** No design fixture and nothing seeded, for any of the six: every row is
+   *  born from a real write path — the generic create for templates, franchise
+   *  units, tools and playbook entries; the multipart `POST /documents/upload`
+   *  for documents; `POST /workshop-tools/:id/checkout|return` for the
+   *  append-only checkout log. A seeded row would be a template nobody wrote or
+   *  a checkout nobody made. Exercised with real rows in
+   *  tests/admin-remainder.test.ts. */
+  documentTemplates: [],
+  documents: [],
+  franchiseUnits: [],
+  workshopTools: [],
+  workshopToolCheckouts: [],
+  salesPlaybookEntries: [],
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Workshop operations A. No design fixture for any of these, and no seeded
+   *  rows: every one is born from a real write path — the generic router for
+   *  bays, checklist templates, tyre sets, tyres, storage slots and loaner
+   *  cars; the bespoke routes in `src/routes/workshop-ops/*` for photos,
+   *  checklists, walkarounds, measurements, stays and loans. Seeding a bay or a
+   *  loan here would be a row no workshop recorded. Exercised with real rows in
+   *  tests/workshop-ops.test.ts. */
+  serviceBays: [],
+  workshopPhotos: [],
+  checklistTemplates: [],
+  vehicleChecklists: [],
+  vehicleWalkarounds: [],
+  tyreSets: [],
+  tyres: [],
+  tyreMeasurements: [],
+  storageSlots: [],
+  storedItems: [],
+  loanerVehicles: [],
+  loanerAgreements: [],
+  /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
+   * every call log is born from an agent logging a call through the Agent
+   * Console, so the collection is empty until someone does. A seeded call would
+   * be exactly the invented caller the console used to show. Exercised with
+   * real rows, written through the API, in tests/call-logs.test.ts. */
+  callLogs: [],
+  /* ── end pack R ── */
+  /* ── BLK-013 pack S: accounts payable & refunds ──
+   *  No design fixture and no seeded row: a supplier bill is born only from
+   *  `POST /accounting/supplier-bills` (routes/payables.ts), so the collection
+   *  starts empty. Exercised end to end in tests/supplier-bills.test.ts. */
+  supplierBills: [],
+  /* ── end pack S ── */
+  /* ── BLK-013 pack T: time & attendance ── */
+  /** No design fixture, and deliberately not seeded: attendance nobody punched
+   *  would be fabrication. Every row is born from `POST /time-clock/clock-in`
+   *  (server clock only), so the collection serves an empty set until someone
+   *  clocks in. Exercised end to end in tests/time-clock.test.ts. */
+  timeClockEntries: [],
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U: staff scheduling & reviews ── */
+  /** No app fixture for any of the three — a shift and a review name
+   *  employees, and the app's `employees` fixture is empty by design; the
+   *  criteria are per-tenant configuration. Every row is a declared coherence
+   *  extra (SEED_COHERENCE_EXTRAS). */
+  staffSchedules: [],
+  performanceCriteria: [],
+  performanceReviews: [],
+  /* ── end pack U ── */
 }
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
@@ -235,6 +312,47 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * inserted rows in tests/support-queue-summary.test.ts; when a support
        * flow lands, this skip should go. */
       if (def.key === 'supportTickets') continue
+      /* ── BLK-013 wave 2 · pack AD ── Same reasoning as the bespoke-route
+       * collections above: each starts genuinely empty and is filled only by
+       * its own write path. `_id`/`_version` are exercised against real rows
+       * in tests/vin-decoder.test.ts, tests/towing.test.ts and
+       * tests/video-estimates.test.ts. */
+      if (['vinDecodes', 'towProviders', 'towTrucks', 'towRequests', 'estimateVideos'].includes(def.key)) continue
+      // ── BLK-013 wave 2 · pack AH2 ──
+      /* Same reasoning as the bespoke-route five above: each starts empty and
+       * is filled only by its own write path. `_id`/`_version` are exercised
+       * against real written rows in tests/admin-remainder.test.ts. */
+      if (
+        [
+          'documentTemplates',
+          'documents',
+          'franchiseUnits',
+          'workshopTools',
+          'workshopToolCheckouts',
+          'salesPlaybookEntries',
+        ].includes(def.key)
+      ) continue
+      // ── BLK-013 wave 2 · pack AC ──
+      /* The twelve workshop-ops collections start genuinely empty, for the
+       * same reason as the five bespoke-route collections above: a real write
+       * path is the only thing that fills them. Their `_id` and `_version` are
+       * exercised against rows those paths wrote in tests/workshop-ops.test.ts. */
+      if (WORKSHOP_OPS_COLLECTIONS.some((c) => c.key === def.key)) continue
+      /* ── BLK-013 pack R ── callLogs starts empty for the reason its FIXTURES
+       * entry gives: an agent logging a call is the only thing that fills it.
+       * `_id` and `_version` are exercised in tests/call-logs.test.ts. */
+      if (def.key === 'callLogs') continue
+      /* ── BLK-013 pack S: accounts payable & refunds ──
+       * supplierBills starts genuinely empty, and every row is born from the
+       * bespoke create route, never the seed. Exercised end to end in
+       * tests/supplier-bills.test.ts. */
+      if (def.key === 'supplierBills') continue
+      /* ── end pack S ── */
+      /* ── BLK-013 pack T: time & attendance ── */
+      /* timeClockEntries starts empty for the bespoke-route reason: every row
+       * is born from a clock-in punch. Exercised in tests/time-clock.test.ts. */
+      if (def.key === 'timeClockEntries') continue
+      /* ── end pack T ── */
       const response = await harness.app.inject({
         method: 'GET',
         url: `/api/v1/${def.path}?pageSize=1`,

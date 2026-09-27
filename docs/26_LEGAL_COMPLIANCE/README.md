@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # Legal and compliance
@@ -14,16 +15,33 @@ ZATCA, VAT, privacy, retention — system requirements, not legal advice.
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
 
-## Related material not yet migrated
+## Canonical registers
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/legal/` | Terms, privacy policy, DPA, EULA, acceptable use, cookie policy |
-| `docs/knowledge-base/library/zatca-compliance-checklist.md` | ZATCA checklist |
-| `docs/management/compliance-management-plan.md` | Compliance management plan |
+The documents here are views; these are the sources. When a number disagrees, the register wins.
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+- [`LEGAL_REVIEW_REQUIRED.md`](../../LEGAL_REVIEW_REQUIRED.md)
+- [`project-control/SECURITY_REGISTRY.json`](../../project-control/SECURITY_REGISTRY.json)
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Pre-existing material destined for this section
+
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/AI_GOVERNANCE.md`](../AI_GOVERNANCE.md) | AI Governance | `MOVE` |
+| [`docs/knowledge-base/library/zatca-compliance-checklist.md`](../knowledge-base/library/zatca-compliance-checklist.md) | SALIS AUTO -- ZATCA Compliance Checklist | `KEEP` |
+| [`docs/legal/acceptable-use-policy.md`](../legal/acceptable-use-policy.md) | SALIS AUTO -- Acceptable Use Policy | `KEEP` |
+| [`docs/legal/cookie-policy.md`](../legal/cookie-policy.md) | SALIS AUTO -- Cookie Policy | `KEEP` |
+| [`docs/legal/data-processing-agreement.md`](../legal/data-processing-agreement.md) | SALIS AUTO -- Data Processing Agreement | `KEEP` |
+| [`docs/legal/end-user-license-agreement.md`](../legal/end-user-license-agreement.md) | SALIS AUTO -- End User License Agreement | `KEEP` |
+| [`docs/legal/privacy-policy.md`](../legal/privacy-policy.md) | SALIS AUTO -- Privacy Policy | `KEEP` |
+| [`docs/legal/terms-of-service.md`](../legal/terms-of-service.md) | SALIS AUTO -- Terms of Service | `KEEP` |
+| [`docs/management/compliance-management-plan.md`](../management/compliance-management-plan.md) | SALIS AUTO -- Compliance Management Plan | `MOVE` |
+
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
+
+## Around this section
+
+- Previous: [Sales, marketing and customer success](../25_SALES_MARKETING_CUSTOMER_SUCCESS/README.md)
+- Next: [Testing and validation](../27_TESTING_VALIDATION/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)

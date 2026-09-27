@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
 import { Form, FormErrorSummary, ServerValidationError, useZodForm } from '@/components/ui/Form'
-import { ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading, ReadOnlyNotice } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection, useCreate, type RowOf } from '@/data/useCollection'
@@ -219,9 +219,11 @@ export function CustomerPortalBooking() {
               onRetry={() => void vehicles.refetch()}
             />
           ) : vehicleRows.length === 0 ? (
-            <p className="text-xs text-muted">
-              {t('No vehicles on file — the front desk can register one for you.')}
-            </p>
+            <EmptyState
+              icon="Car"
+              title={t('No vehicles on file')}
+              description={t('No vehicles on file — the front desk can register one for you.')}
+            />
           ) : (
             <div role="radiogroup" aria-label={t('Select Vehicle')} className="flex flex-col gap-2">
               {vehicleRows.map((vehicle, index) => {
@@ -247,8 +249,11 @@ export function CustomerPortalBooking() {
                       <Icon name="Car" size={14} />
                     </span>
                     <span className="min-w-0 flex-1">
+                      {/* Through t() like every other make in the app: the demo
+                          fleet has Arabic names, and a make a customer typed
+                          has no key, so it renders exactly as entered. */}
                       <span className="block truncate text-[13px] font-semibold">
-                        {vehicle.make}
+                        {t(vehicle.make)}
                       </span>
                       <span className="block font-mono text-[10px] opacity-70" dir="ltr">
                         {vehicle.plate}
@@ -272,6 +277,14 @@ export function CustomerPortalBooking() {
             <ErrorState
               description={services.error?.message}
               onRetry={() => void services.refetch()}
+            />
+          ) : serviceRows.length === 0 ? (
+            /* No bookable service: say so, rather than an empty row of
+             * choices that looks like it failed to render (BLK-013 pack U). */
+            <EmptyState
+              icon="Wrench"
+              title={t('No services to book')}
+              description={t('The workshop has not listed any bookable services yet. Call the front desk to book.')}
             />
           ) : (
             <div role="radiogroup" aria-label={t('Select Service')} className="flex flex-wrap gap-2">
@@ -421,7 +434,7 @@ function BookingConfirmed({ row, onAgain }: { row: AppointmentRow; onAgain: () =
           </p>
         </div>
         <dl className="mt-1 flex w-full max-w-[360px] flex-col gap-2 rounded-xl bg-inset p-4 text-start">
-          <ConfirmRow label={t('Vehicle')} value={row.veh} />
+          <ConfirmRow label={t('Vehicle')} value={t(row.veh)} />
           <ConfirmRow label={t('Service')} value={row.svc} />
           <ConfirmRow
             label={t('Date & Time')}

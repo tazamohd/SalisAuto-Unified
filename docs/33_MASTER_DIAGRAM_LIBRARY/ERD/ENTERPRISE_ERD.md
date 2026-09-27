@@ -23,6 +23,9 @@ erDiagram
     varchar vat_number
     varchar plan
     varchar status
+    text status_reason
+    timestamptz status_changed_at
+    varchar status_changed_by
   }
   branches {
     varchar id PK
@@ -71,6 +74,8 @@ erDiagram
     timestamptz expires_at
     integer attempts
     timestamptz verified_at
+    varchar purpose
+    varchar subject_id FK
   }
   audit_log {
     varchar id PK

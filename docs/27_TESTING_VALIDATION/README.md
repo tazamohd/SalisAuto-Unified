@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # Testing and validation
@@ -14,18 +15,33 @@ Strategy, catalogue, coverage and the requirement-to-test trace.
 
 ## In this section
 
-| Document | Kind |
-| --- | --- |
-| [`TEST_CATALOG.md`](TEST_CATALOG.md) | generated |
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`TEST_CATALOG.md`](TEST_CATALOG.md) | Test catalogue | generated |
 
-## Related material not yet migrated
+## Canonical registers
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/testing/` | Load, security, regression and UAT test plans |
-| `docs/system/testing-strategy.md` | Testing strategy |
-| `docs/MASTER_TEST_STRATEGY.md` | Master test strategy |
+The documents here are views; these are the sources. When a number disagrees, the register wins.
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+- [`project-control/TEST_REGISTRY.json`](../../project-control/TEST_REGISTRY.json)
+- [`project-control/TEST_STATUS.json`](../../project-control/TEST_STATUS.json)
+- [`project-control/GOLDEN_PATHS.json`](../../project-control/GOLDEN_PATHS.json)
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Pre-existing material destined for this section
+
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/MASTER_TEST_STRATEGY.md`](../MASTER_TEST_STRATEGY.md) | SALIS AUTO — Test Strategy | `MOVE` |
+| [`docs/system/testing-strategy.md`](../system/testing-strategy.md) | SALIS AUTO -- Testing Strategy | `MERGE` |
+| [`docs/testing/load-testing-plan.md`](../testing/load-testing-plan.md) | SALIS AUTO -- Load Testing Plan | `MOVE` |
+| [`docs/testing/regression-test-suite.md`](../testing/regression-test-suite.md) | SALIS AUTO -- Regression Test Suite | `MOVE` |
+| [`docs/testing/security-testing-plan.md`](../testing/security-testing-plan.md) | SALIS AUTO -- Security Testing Plan | `MOVE` |
+| [`docs/testing/uat-test-scripts.md`](../testing/uat-test-scripts.md) | SALIS AUTO -- UAT Test Scripts | `MOVE` |
+
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
+
+## Around this section
+
+- Previous: [Legal and compliance](../26_LEGAL_COMPLIANCE/README.md)
+- Next: [ITIL service management](../28_ITIL_SERVICE_MANAGEMENT/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)

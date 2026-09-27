@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # Portals and channels
@@ -14,14 +15,26 @@ Customer, technician, supplier, procurement, kiosk, call centre, website, mobile
 
 ## In this section
 
-_Nothing yet. Material for this section is listed below, or has not been written._
+_No document has been written in this section yet. Until one is, the material listed below is the section’s content._
 
-## Related material not yet migrated
+## Canonical registers
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/user-documentation/portals/` | Customer app, supplier portal and technician portal guides |
+The documents here are views; these are the sources. When a number disagrees, the register wins.
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+- [`project-control/MASTER_REGISTRY.json`](../../project-control/MASTER_REGISTRY.json)
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Pre-existing material destined for this section
+
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/user-documentation/portals/customer-app-guide.md`](../user-documentation/portals/customer-app-guide.md) | Customer App Guide | `KEEP` |
+| [`docs/user-documentation/portals/supplier-portal-guide.md`](../user-documentation/portals/supplier-portal-guide.md) | Supplier Portal Guide | `KEEP` |
+| [`docs/user-documentation/portals/technician-portal-guide.md`](../user-documentation/portals/technician-portal-guide.md) | Technician Portal Guide | `KEEP` |
+
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
+
+## Around this section
+
+- Previous: [Domain documentation](../21_DOMAIN_DOCUMENTATION/README.md)
+- Next: [Business operations](../23_BUSINESS_OPERATIONS/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)

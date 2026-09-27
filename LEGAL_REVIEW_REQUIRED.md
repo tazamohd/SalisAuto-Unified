@@ -52,6 +52,82 @@ question below is tracked here instead.
 7. **Formal legal sign-off.** None of the above has been reviewed by qualified counsel.
    Treat all legal-page copy as an operationally-honest draft aligned to PDPL structure,
    not as reviewed legal advice, until counsel confirms it.
+8. **AI sub-processor and PDPL basis (batch 8).** The AI platform (docs/AI_GOVERNANCE.md)
+   sends minimised workshop data to a model provider — by default Anthropic, PBC, United
+   States (`AI_SUB_PROCESSOR`, `AI_SUB_PROCESSOR_REGION`) — only after an organization's
+   administrator turns AI on and records a PDPL opt-in and a sub-processor
+   acknowledgement in Model Settings. Every organization is **off** by default. Needed
+   before any organization turns it on in production: (a) a signed data processing
+   agreement with the provider that excludes training on customer data; (b) counsel's
+   confirmation that an org-level opt-in is the right legal basis per data class, and
+   whether the cross-border transfer needs further safeguards; (c) the provider named in
+   the Privacy Policy's sub-processor clause (item 3).
+
+## Sub-processor register — the list item 3 asks for
+
+Compiled 2026-09-26 from the code, the CI and deployment workflows, the project-control
+registers and the open Batch 1–3 pull request
+([tazamohd/SalisAuto-Unified#50](https://github.com/tazamohd/SalisAuto-Unified/pull/50)).
+Every row names the evidence it came from, so counsel can check it rather than trust it.
+The status column says whether personal data reaches the party **today**, not whether
+a relationship has been discussed.
+
+Status vocabulary: **IN USE** — personal data reaches this party now; **HELD DATA** — held
+personal data in the past, and may still hold it; **PLANNED** — named in product copy,
+seed data or legal text, but no adapter exists and no data flows; **UNDECIDED** — a
+category the platform will need, with no vendor chosen.
+
+| # | Party | What it does for SALIS AUTO | Personal data involved | Evidence in this repository | Status | Region known? |
+|---|---|---|---|---|---|---|
+| SP-01 | **Vercel Inc.** | Hosts and serves the web app (`app/`) and the 2030 landing page (project `sl-cl-ne`, auto-deploys from `main`) | Visitor IP addresses, user agents and request logs; everything a signed-in user's browser sends passes through its edge | `vercel.json`, `app/vercel.json`, comment in `.github/workflows/deploy-hostinger.yml` | IN USE | No. Edge is global; no function region is pinned |
+| SP-02 | **GitHub, Inc. (Microsoft)** | Source hosting, GitHub Actions CI, and GitHub Pages (`deploy-pages.yml` publishes `app/dist`) | Pages visitor logs. The repository itself held a production-shaped dump with 370 users' password hashes, phones and addresses (`audits/slsdb.sql`, DEF-001) | `.github/workflows/*.yml`; `audits/slsdb.sql` (still present on `main`; removed from the tip only in #50) | IN USE + HELD DATA | No (US-hosted by default) |
+| SP-03 | **Hostinger** | Hosts the Salisco company site (`site/`) over FTP | Visitor IP addresses and server logs | `.github/workflows/deploy-hostinger.yml` | IN USE (the deploy currently fails on DNS; the host is still the target) | No |
+| SP-04 | **Google LLC — Google Fonts** | Serves web fonts to every `site/` page | Each visitor's IP address and user agent are sent to Google on page load, before any consent | `<link href="https://fonts.googleapis.com/…">` in `site/*/index.html` | IN USE | No (global) |
+| SP-05 | **Mailbox provider for `salisco.sa`** | Receives demo requests. The form falls back to a `mailto:` draft to `hello@salisco.sa`, because `LEAD_API_BASE` is empty | Name, company, phone and email typed into the demo form | `site/assets/demo-request.js` (`FALLBACK_EMAIL`), `site/request-demo/index.html` | IN USE — the provider is not identified anywhere | No |
+| SP-06 | **Neon (Neon Inc.)** | Postgres host of the legacy SALIS-GMS database whose dump is DEF-001 | 370 user rows: password hashes, phones, addresses, vehicles | `ROT-002` and `ROT-004` in `project-control/SECRET_ROTATION_LOG.json` on #50 (`neondb_owner`) | HELD DATA — still live unless decommissioned | No |
+| SP-07 | **Replit, Inc.** | Ran the legacy SALIS-GMS "Garage Management System" | Whatever that deployment's users entered | `ROT-001` on #50; `audits/replit.md`, `audits/replit.nix` | HELD DATA — decommission not recorded | No |
+| SP-08 | **Unifonic** | Named in product copy as "the approved SMS/WhatsApp relationship" for reminders and one-time codes | Phone numbers and message content, once connected | `app/src/data/ar-overrides.ts`; seed row "Unifonic SMS" in `app/src/data/generated/tables.ts`. `OTP_TRANSPORT` and `MESSAGING_TRANSPORT` accept only `unconfigured`/`log`/`memory`/`mock` (`server/src/auth/config.ts`, `server/src/integrations/config.ts`) | PLANNED — nothing connected | Not applicable yet |
+| SP-09 | **HyperPay (Mada acquiring)** | Named in product copy and seed data as the card/Mada gateway | Transaction amounts and payment tokens, once connected | Seed row "Mada / HyperPay" in `server/src/db/seed-data.ts`; `ar-overrides.ts` | PLANNED — no gateway adapter | Not applicable yet |
+| SP-10 | **Stripe, Inc.** | Listed as the payment sub-processor in the DPA | As SP-09 | `docs/legal/data-processing-agreement.md` §4.1 | PLANNED on paper only. **This contradicts SP-09**: the DPA says Stripe, the product says HyperPay | — |
+| SP-11 | **Production API and database host** | Will host the Fastify API and PostgreSQL with all tenant data | All tenant data | No production environment exists (item 3 above). DPA §4.1 nonetheless states "Kingdom of Saudi Arabia" | UNDECIDED. **The DPA's location claim is unsupported** | No |
+| SP-12 | **Transactional email provider** | Password reset, notifications, invoices by email | Email addresses and message content | DPA §4.1 lists "Email service provider"; no email adapter exists in `server/src` | UNDECIDED | — |
+| SP-13 | **Object storage provider** | Photos, documents and attachments | Vehicle photos, documents that may show people or plates | `server/src/storage/media.ts`: "No object-storage adapter exists anywhere in this codebase yet"; `docs/FILES_STORAGE.md` | UNDECIDED | — |
+| SP-14 | **AI model provider** | Any future model call from the AI features | Whatever a prompt carries. `docs/AI_GOVERNANCE.md` §3.2 makes sending personal data a residency decision | `docs/AI_GOVERNANCE.md`: no model provider client exists in `server/` | UNDECIDED — no calls today | — |
+
+Reviewed and **not** sub-processors, so they need no transfer clause, though counsel may
+want them named elsewhere:
+
+- **ZATCA (Fatoora).** Invoice data goes to the tax authority under a legal obligation, as
+  a recipient in its own right, not on SALIS AUTO's instructions.
+- **Bosch, Denso, Continental, Shell Lubricants.** Named as partner relationships in product
+  copy (`ar-overrides.ts`). No customer data flows to them in code. If a parts-ordering
+  integration ever sends customer or vehicle data, they become recipients and belong in
+  the table above.
+- **Microsoft Edge TTS.** Generates narration for the marketing videos
+  (`audits/video-series/renders/ep00-generator/voiceover.py`). It processes scripted
+  narration text only, with no personal data.
+- **The OBD bridge.** It is on-premises at the workshop by design (`OBD_BRIDGE_URL`), and
+  no live adapter exists.
+
+What the owner and counsel need to do with this register:
+
+1. **Confirm or remove each IN USE and HELD DATA row.** For each one kept, supply the
+   contracting entity, the processing region and the transfer safeguard (SDAIA standard
+   contractual clauses, or an adequacy basis).
+2. **Pick the vendors for SP-11 to SP-14** before any production data exists, and choose a
+   KSA region wherever the DPA is meant to keep saying "Kingdom of Saudi Arabia".
+3. **Fix the two DPA contradictions** before the DPA is sent to anyone: Stripe versus
+   HyperPay (SP-09/SP-10), and the KSA hosting claim with no host (SP-11).
+4. **Decide on Google Fonts (SP-04).** Either self-host the fonts, which removes the
+   sub-processor and the pre-consent transfer, or name Google in the Privacy Policy and
+   the Cookie Policy.
+5. **Remove the internal filename from the public Privacy Policy.** Its "International
+   data transfers" clause tells visitors to "see LEGAL_REVIEW_REQUIRED.md"
+   (`app/src/screens/public/PrivacyPolicy.tsx`). That breaks this file's own rule that
+   nothing here is surfaced publicly. It is an app-code change, tracked as an owner action.
+
+Each open row is also an entry in
+[`docs/03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md`](docs/03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md).
 
 ## Related: promotions
 

@@ -6,6 +6,9 @@ import { GoogleMyBusiness } from '../marketing/GoogleMyBusiness'
 import { SocialMediaIntegration } from '../marketing/SocialMediaIntegration'
 import { SocialMediaMonitoring } from '../marketing/SocialMediaMonitoring'
 import { EmailMarketingCampaigns } from '../marketing/EmailMarketingCampaigns'
+// ── BLK-013 wave 2 · pack AG ──
+import { CustomerLoyalty } from '../marketing/CustomerLoyalty'
+import { ReferralProgram } from '../marketing/ReferralProgram'
 
 export const SCREENS: DomainScreens = {
   'Marketing-Hub': MarketingHub,
@@ -15,4 +18,8 @@ export const SCREENS: DomainScreens = {
   'Social-Media-Integration': SocialMediaIntegration,
   'Social-Media-Monitoring': SocialMediaMonitoring,
   'Email-Marketing-Campaigns': EmailMarketingCampaigns,
+  // ── BLK-013 wave 2 · pack AG ──
+  // Graduated from declarative FeatureDefs onto the loyalty ledger and referrals.
+  'Customer-Loyalty': CustomerLoyalty,
+  'Referral-Program': ReferralProgram,
 }

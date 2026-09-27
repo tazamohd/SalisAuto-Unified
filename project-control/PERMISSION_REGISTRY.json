@@ -65,7 +65,10 @@
     "settings",
     "superadmin",
     "audit",
-    "network"
+    "network",
+    "timeclock",
+    "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+    "performance"
   ],
   "dataScopes": [
     "platform",
@@ -304,11 +307,11 @@
     }
   ],
   "totals": {
-    "modules": 33,
+    "modules": 36,
     "roles": 15,
-    "cells": 495,
-    "granted": 216,
-    "denied": 279
+    "cells": 540,
+    "granted": 226,
+    "denied": 314
   },
   "matrix": {
     "dashboard": {
@@ -784,6 +787,40 @@
       "callcenter": "",
       "procurement": "vcedax",
       "supplier": "vce",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "timeclock": {
+      "owner": "vcedax",
+      "superadmin": "v",
+      "manager": "vcex",
+      "advisor": "",
+      "technician": "vc",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "vex",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
+      "customer": "",
+      "test": "vcedax"
+    },
+    "performance": {
+      "owner": "vcedax",
+      "superadmin": "",
+      "manager": "vce",
+      "advisor": "",
+      "technician": "",
+      "qc": "",
+      "parts": "",
+      "accountant": "",
+      "hr": "vcedax",
+      "frontdesk": "",
+      "callcenter": "",
+      "procurement": "",
+      "supplier": "",
       "customer": "",
       "test": "vcedax"
     }
@@ -5126,6 +5163,374 @@
     },
     {
       "module": "network",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "superadmin",
+      "grant": "v",
+      "actions": [
+        "view"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "manager",
+      "grant": "vcex",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "technician",
+      "grant": "vc",
+      "actions": [
+        "view",
+        "create"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "hr",
+      "grant": "vex",
+      "actions": [
+        "view",
+        "edit",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "timeclock",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "timeclock",
+      "role": "test",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "owner",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "manager",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "hr",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "role": "test",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "owner",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "superadmin",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "manager",
+      "grant": "vce",
+      "actions": [
+        "view",
+        "create",
+        "edit"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "advisor",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "technician",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "qc",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "parts",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "accountant",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "hr",
+      "grant": "vcedax",
+      "actions": [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        "approve",
+        "export"
+      ],
+      "denied": false
+    },
+    {
+      "module": "performance",
+      "role": "frontdesk",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "callcenter",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "procurement",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "supplier",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
+      "role": "customer",
+      "grant": "",
+      "actions": [],
+      "denied": true
+    },
+    {
+      "module": "performance",
       "role": "test",
       "grant": "vcedax",
       "actions": [

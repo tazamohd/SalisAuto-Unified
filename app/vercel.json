@@ -20,6 +20,34 @@
       "destination": "/2030/index.html"
     },
     {
+      "source": "/2030/ar",
+      "destination": "/2030/ar/index.html"
+    },
+    {
+      "source": "/2030/ar/",
+      "destination": "/2030/ar/index.html"
+    },
+    {
+      "source": "/2030/ar/system",
+      "destination": "/2030/ar/system.html"
+    },
+    {
+      "source": "/2030/ar/grid",
+      "destination": "/2030/ar/grid.html"
+    },
+    {
+      "source": "/2030/ar/access",
+      "destination": "/2030/ar/access.html"
+    },
+    {
+      "source": "/2030/ar/origin",
+      "destination": "/2030/ar/origin.html"
+    },
+    {
+      "source": "/2030/ar/channel",
+      "destination": "/2030/ar/channel.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

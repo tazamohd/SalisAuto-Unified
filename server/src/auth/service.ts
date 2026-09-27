@@ -16,9 +16,9 @@
  *  - **A password change signs every device out.** Changing a password because
  *    it may have leaked is worthless if the sessions opened with it survive.
  */
-import { and, asc, eq, isNull, ne } from 'drizzle-orm'
+import { and, asc, eq, isNull, ne, sql } from 'drizzle-orm'
 import { ulid } from 'ulid'
-import { roleId, type RoleId } from '@salis/contract'
+import { ROLE_IDS, roleId, scopeOf, type RoleId } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { branches, customers, organizations, technicians, users } from '../db/schema'
 import type { Database } from '../db/client'
@@ -55,10 +55,17 @@ import {
   revokeSession,
   type DeviceSummary,
 } from './sessions'
-import { InvalidRefreshToken, hashSecret, type TokenSigner } from './tokens'
+import { InvalidRefreshToken, digestsMatch, hashSecret, type TokenSigner } from './tokens'
 
 export class AuthFailure extends Error {
-  readonly code: 'invalid_credentials' | 'account_disabled' | 'session_invalid' | 'reuse_detected'
+  readonly code:
+    | 'invalid_credentials'
+    | 'account_disabled'
+    | 'session_invalid'
+    | 'reuse_detected'
+    /* ── BLK-013 pack Q: platform administration ── */
+    | 'organization_suspended'
+    /* ── end pack Q ── */
   constructor(code: AuthFailure['code'], message: string) {
     super(message)
     this.name = 'AuthFailure'
@@ -95,6 +102,19 @@ export interface AuthenticatedUser {
 
 /** The only role permitted to act as another one. */
 const SWITCHABLE_BASE_ROLE: RoleId = 'test'
+
+/** Roles the test account may act as: every role in the matrix whose data
+ *  scope stays inside one tenant. Derived from `ROLE_META`, not listed by hand,
+ *  so a role later given `platform` scope drops out automatically rather than
+ *  waiting for someone to remember this list. `superadmin` is also named
+ *  explicitly, as a second and independent reason to refuse it: acting as it
+ *  used to mint a `platform`-scope token, and `app_scope() = 'platform'` is the
+ *  branch every row-level policy bypasses on — the test account became a
+ *  cross-tenant reader (S0-T4). `test` itself stays in the list (scope `all`),
+ *  because acting as `test` is how the account returns to itself. */
+export const SWITCHABLE_TARGET_ROLES: readonly RoleId[] = ROLE_IDS.filter(
+  (role) => role !== 'superadmin' && scopeOf(role) !== 'platform',
+)
 
 export class RegistrationRefused extends Error {
   readonly code: 'email_taken' | 'weak_password' | 'unknown_garage'
@@ -169,39 +189,191 @@ export interface RequestFacts {
   requestId?: string
 }
 
-/** Brute-force throttle.
+/** What a sign-in attempt is counted against. `account` is the normalised
+ *  email string; `ip` is the source address when the request has one. */
+export interface ThrottleKeys {
+  account: string
+  ip?: string
+}
+
+/** Brute-force lockout, shared by every API instance through `login_throttle`
+ *  (migration 0033). It replaced an in-process Map keyed on `email|ip`, which
+ *  granted `LOGIN_MAX_ATTEMPTS` per instance, forgot everything on restart,
+ *  and was reset for the same account simply by rotating the source IP.
  *
- *  In-process, and honestly so: with more than one API instance an attacker
- *  gets `LOGIN_MAX_ATTEMPTS` per instance rather than in total. It is a
- *  speed bump on top of the per-IP rate limiter, not a distributed lockout;
- *  moving it to the database or to Redis is a deliberate future step, recorded
- *  rather than implied. */
+ *  Two independent counters per attempt:
+ *
+ *  - **account** — the normalised email *string*, never `users.id`. If only
+ *    existing users could be locked, a 429 would tell an attacker which
+ *    addresses exist, which is exactly what the identical-failure rule in the
+ *    header comment refuses to do. An unknown address locks exactly like a
+ *    known one. The lock holds regardless of source IP.
+ *  - **ip** — a separate, larger budget (`LOGIN_IP_MAX_ATTEMPTS`) across all
+ *    emails, so spraying many accounts from one host is throttled too.
+ *
+ *  Every attempt is *reserved* against both counters before the password is
+ *  verified (`reserve`), so the lock bounds a parallel burst, not just a
+ *  sequential one. A successful sign-in then clears the *account* counter and
+ *  refunds only its own IP reservation. Clearing the IP counter outright would
+ *  let an attacker holding one valid account reset their own IP bucket
+ *  between guesses at other people's.
+ *
+ *  Trade-off, stated: anyone can lock a known address out for
+ *  `LOGIN_LOCKOUT_SECONDS` by failing against it. That denial is bounded by the
+ *  lockout length and is the price of a lock that cannot be dodged by changing
+ *  IP; the per-route rate limiter still caps how fast anyone can do it.
+ *
+ *  Every read and write happens on the auth plane: the table is FORCE RLS with
+ *  a platform-scope-only policy, so no tenant route can see or clear it. Time
+ *  comes from the database's `now()`, never the app instance's clock, so clock
+ *  skew between instances cannot shorten or stretch a lock. Keys are stored as
+ *  `sha256(kind:value)`. The reservation runs identically for known and
+ *  unknown addresses, before the user lookup, so it adds no timing signal; the
+ *  dummy-hash path in `verifyPassword` is untouched. */
 export class LoginThrottle {
-  private readonly failures = new Map<string, { count: number; until: number }>()
+  /** Failures older than this stop counting. The in-process version forgot on
+   *  restart; now that state persists, occasional typos spread over days must
+   *  not accumulate into a lockout. At least the lockout length, so a window
+   *  never closes before the lock it produced expires. */
+  private readonly windowSeconds: number
 
-  constructor(private readonly config: AuthConfig) {}
-
-  check(key: string, now = Date.now()): void {
-    const entry = this.failures.get(key)
-    if (!entry) return
-    if (entry.until > now) {
-      throw new LockedOut(Math.ceil((entry.until - now) / 1000))
-    }
-    if (entry.until !== 0 && entry.until <= now) this.failures.delete(key)
+  constructor(
+    private readonly db: Database,
+    private readonly config: AuthConfig,
+  ) {
+    this.windowSeconds = Math.max(900, config.LOGIN_LOCKOUT_SECONDS)
   }
 
-  fail(key: string, now = Date.now()): void {
-    const entry = this.failures.get(key) ?? { count: 0, until: 0 }
-    entry.count += 1
-    if (entry.count >= this.config.LOGIN_MAX_ATTEMPTS) {
-      entry.until = now + this.config.LOGIN_LOCKOUT_SECONDS * 1000
-      entry.count = 0
+  private subjects(keys: ThrottleKeys): { kind: 'account' | 'ip'; hash: string; max: number }[] {
+    const out: { kind: 'account' | 'ip'; hash: string; max: number }[] = [
+      { kind: 'account', hash: hashSecret(`account:${keys.account}`), max: this.config.LOGIN_MAX_ATTEMPTS },
+    ]
+    if (keys.ip) {
+      out.push({ kind: 'ip', hash: hashSecret(`ip:${keys.ip}`), max: this.config.LOGIN_IP_MAX_ATTEMPTS })
     }
-    this.failures.set(key, entry)
+    return out
   }
 
-  succeed(key: string): void {
-    this.failures.delete(key)
+  /** Reserves one attempt against every key *before* the password is looked
+   *  at, and throws `LockedOut` if any key is already over budget.
+   *
+   *  Why reserve rather than check-then-count: the first version read the lock
+   *  state with a plain SELECT, verified the password, and only then recorded
+   *  the failure. argon2 queues on a small libuv threadpool, so every request
+   *  already in flight when the count crossed the limit had passed the check
+   *  and still had its guess evaluated. An attacker bursting N parallel
+   *  requests across rotated IPs got N guesses per lockout cycle instead of
+   *  `LOGIN_MAX_ATTEMPTS`. Here the check and the count are one statement per
+   *  key, serialised on the row's lock, so at most `max` attempts per window
+   *  ever reach `verifyPassword` — however many arrive at once, on however
+   *  many instances.
+   *
+   *  Every attempt counts as a failure until proven otherwise; `succeed()`
+   *  settles the books for the ones that were not. Row semantics per upsert:
+   *
+   *  - currently locked: `failures` is forced to `max + 1` — the marker for
+   *    "refused" — and the lock is left alone. Refusals never extend a lock, or
+   *    hammering a locked account would keep it locked forever;
+   *  - lock expired, or window closed: start again from 1;
+   *  - otherwise `failures + 1`, capped at `max + 1`. Reaching `max` sets the
+   *    lock: the `max`-th attempt is still admitted (it is the last guess in
+   *    the budget) and everything after it is refused.
+   *
+   *  An attempt is admitted iff the returned `failures <= max` for every key.
+   *  A refusal throws inside the transaction, which rolls the whole reservation
+   *  back: a request refused on its IP does not also burn a slot of the
+   *  account's budget (or vice versa), and the `max + 1` marker never persists.
+   *
+   *  Keys are always taken in the same order (account, then ip), so two
+   *  reservations cannot deadlock on each other's rows. The statement runs
+   *  identically for known and unknown addresses, before the user lookup, so
+   *  it adds no timing signal. */
+  async reserve(keys: ThrottleKeys): Promise<void> {
+    const window = this.windowSeconds
+    const lockout = this.config.LOGIN_LOCKOUT_SECONDS
+    await withAuthPlane(this.db, async (tx) => {
+      let retryAfter = 0
+      for (const subject of this.subjects(keys)) {
+        /* postgres-js sends parameters untyped, hence the explicit casts.
+         * `locked` is tested first in every CASE, so `fresh` is only consulted
+         * for a row with no lock in force. */
+        const locked = sql`(t.locked_until is not null and t.locked_until > now())`
+        const fresh = sql`(t.locked_until is not null
+          or t.window_started_at <= now() - ${window}::int * interval '1 second')`
+        const next = sql`(case when ${fresh} then 1 else t.failures + 1 end)`
+        const rows = (await tx.execute(sql`
+          insert into login_throttle as t
+            (kind, subject_hash, failures, window_started_at, locked_until, updated_at)
+          values (
+            ${subject.kind}, ${subject.hash}, 1, now(),
+            case when 1 >= ${subject.max}::int then now() + ${lockout}::int * interval '1 second' end,
+            now())
+          on conflict (kind, subject_hash) do update set
+            failures = case
+              when ${locked} then ${subject.max}::int + 1
+              else least(${next}, ${subject.max}::int + 1) end,
+            window_started_at = case
+              when ${locked} then t.window_started_at
+              when ${fresh} then now()
+              else t.window_started_at end,
+            locked_until = case
+              when ${locked} then t.locked_until
+              when ${next} >= ${subject.max}::int then now() + ${lockout}::int * interval '1 second'
+              else null end,
+            updated_at = now()
+          returning failures,
+            ceil(extract(epoch from (locked_until - now())))::int as retry_after
+        `)) as unknown as { failures: number; retry_after: number | null }[]
+        const row = rows[0]
+        if (row && Number(row.failures) > subject.max) {
+          retryAfter = Math.max(retryAfter, Number(row.retry_after ?? 1), 1)
+        }
+      }
+      /* Thrown inside the transaction on purpose: see the rollback note above. */
+      if (retryAfter > 0) throw new LockedOut(retryAfter)
+
+      /* Opportunistic pruning, so the table does not grow without bound under
+       * a spray of one-off addresses. Probabilistic rather than on every
+       * attempt: it is housekeeping, not a correctness property. */
+      if (Math.random() < 0.01) {
+        await tx.execute(sql`
+          delete from login_throttle
+           where updated_at < now() - interval '1 day'
+             and (locked_until is null or locked_until < now())
+        `)
+      }
+    })
+  }
+
+  /** Settles a reservation that turned out to be a successful sign-in.
+   *
+   *  - account: the row is deleted — a correct password forgives the typos
+   *    before it, as the in-process version did;
+   *  - ip: exactly this attempt's reservation is refunded, never more. Net of
+   *    reserve + refund, a success leaves the IP count where it was, which is
+   *    the rule the class comment states: an attacker's own valid account must
+   *    not launder their IP between guesses at other people's. If this attempt
+   *    was the one that reached `max` (so it set the lock), the refund brings
+   *    the count back under budget and lifts that lock — nothing else could
+   *    have been admitted while it held, so no other attempt's lock is lifted.
+   *
+   *  Both in one transaction, same key order as `reserve`. */
+  async succeed(keys: ThrottleKeys): Promise<void> {
+    const account = hashSecret(`account:${keys.account}`)
+    const ip = keys.ip ? hashSecret(`ip:${keys.ip}`) : null
+    const max = this.config.LOGIN_IP_MAX_ATTEMPTS
+    await withAuthPlane(this.db, async (tx) => {
+      await tx.execute(sql`delete from login_throttle where kind = 'account' and subject_hash = ${account}`)
+      if (ip) {
+        await tx.execute(sql`
+          update login_throttle
+             set failures = greatest(failures - 1, 0),
+                 locked_until = case when failures - 1 < ${max}::int then null else locked_until end,
+                 updated_at = now()
+           where kind = 'ip' and subject_hash = ${ip}
+        `)
+      }
+    })
   }
 }
 
@@ -211,6 +383,11 @@ export interface AuthDeps {
   signer: TokenSigner
   transport: OtpTransport
   throttle: LoginThrottle
+  /** Whether `POST /auth/switch-role` is served at all. Off in production
+   *  (`buildAuth` passes `NODE_ENV !== 'production'`): the test account is a
+   *  development and QA instrument, and a deployment that happens to carry one
+   *  must not also carry the means to change what it is. */
+  allowRoleSwitch: boolean
 }
 
 type UserRow = typeof users.$inferSelect
@@ -230,10 +407,20 @@ function toUser(row: UserRow): AuthenticatedUser {
    * value is a data defect, and the safe reading of a defect is the account's
    * own role rather than a guess. A stored acting role is honoured only for the
    * one account allowed to have set it, so a value written into this column for
-   * any other user grants nothing. */
+   * any other user grants nothing. And only when it is still an allowed target:
+   * a stored acting role outside `SWITCHABLE_TARGET_ROLES` — `superadmin`
+   * written before that rule existed, or a row restored from another database —
+   * is read as the account's own role. Not honoured, and not thrown on either:
+   * the same safe reading of a defect. Without this, fixing `switchRole` alone
+   * would leave such a row minting platform-scope tokens on every login and
+   * refresh. */
   const acting = row.actingRole ? roleId.safeParse(row.actingRole) : null
   const effective =
-    acting?.success && parsed.data === SWITCHABLE_BASE_ROLE ? acting.data : parsed.data
+    acting?.success &&
+    parsed.data === SWITCHABLE_BASE_ROLE &&
+    SWITCHABLE_TARGET_ROLES.includes(acting.data)
+      ? acting.data
+      : parsed.data
   return {
     id: row.id,
     email: row.email,
@@ -257,6 +444,33 @@ function principalOf(user: AuthenticatedUser): Principal {
   })
 }
 
+
+/* ── BLK-013 pack Q: platform administration ── */
+/** Refuses a session for a tenant the platform has suspended (or that no
+ *  longer exists). Called where a token is minted — `openSession` (login,
+ *  register, role switch) and `refresh` — so suspension stops every way back
+ *  in, not only the front door. Runs under the session principal: `p_self`
+ *  admits the user's own organization row and no other, so this cannot be
+ *  pointed at somebody else's tenant.
+ *
+ *  In `login` it runs only after the password verified and the throttle was
+ *  settled: the tenant's state is disclosed only to someone who proved the
+ *  credential, and a suspended tenant's users are not also rate-locked for
+ *  the attempts they make while it is suspended. */
+async function assertOrganizationActive(tx: Tx, orgId: string): Promise<void> {
+  const [org] = await tx
+    .select({ status: organizations.status, deletedAt: organizations.deletedAt })
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+    .limit(1)
+  if (!org || org.deletedAt || org.status !== 'active') {
+    throw new AuthFailure(
+      'organization_suspended',
+      'This organization is suspended. Contact the platform administrator.',
+    )
+  }
+}
+/* ── end pack Q ── */
 
 /** A URL-safe, unique-in-the-database slug for a newly registered tenant.
  *
@@ -283,7 +497,7 @@ async function uniqueSlug(tx: Tx, orgName: string, email: string): Promise<strin
 }
 
 export function createAuthService(deps: AuthDeps) {
-  const { db, config, signer, transport, throttle } = deps
+  const { db, config, signer, transport, throttle, allowRoleSwitch } = deps
 
   /** Issues a token pair and the session row behind it. */
   async function openSession(
@@ -305,11 +519,14 @@ export function createAuthService(deps: AuthDeps) {
       branchId: user.branchId,
     })
     return withTenant(db, principal, async (tx) => {
+      /* ── BLK-013 pack Q ── */
+      await assertOrganizationActive(tx, user.orgId)
+      /* ── end pack Q ── */
       await createSession(tx, principal, {
         id: sessionId,
         familyId,
         secretHash: refresh.secretHash,
-        expiresAt: new Date(Date.now() + signer.refreshTokenTtlSeconds * 1000),
+        expiresAt: refresh.expiresAt,
         userAgent: facts.userAgent ?? null,
         ip: facts.ip ?? null,
       })
@@ -339,29 +556,44 @@ export function createAuthService(deps: AuthDeps) {
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
       const email = input.email.trim().toLowerCase()
-      const throttleKey = `${email}|${facts.ip ?? 'no-ip'}`
-      throttle.check(throttleKey)
+      /* Reserved before the user lookup and identically for every address, so
+       * the lockout adds no signal about which addresses exist. Reserving (not
+       * merely checking) is what bounds a parallel burst: see
+       * `LoginThrottle.reserve`. From here on this attempt is already counted
+       * as a failure; only `throttle.succeed` below settles it otherwise. */
+      const throttleKeys: ThrottleKeys = { account: email, ip: facts.ip }
+      await throttle.reserve(throttleKeys)
 
       /* The one query that genuinely spans tenants: an email address does not
        * say which organization it belongs to. Everything after this runs under
        * the user's own tenant context. */
-      const candidates = await withAuthPlane(db, async (tx) =>
-        tx
+      const matched = await withAuthPlane(db, async (tx) => {
+        const rows = await tx
           .select()
           .from(users)
-          .where(and(eq(users.email, email), isNull(users.deletedAt))),
-      )
-
-      const matched = input.orgSlug
-        ? candidates.filter((row) => row.orgId === input.orgSlug)
-        : candidates
+          .where(and(eq(users.email, email), isNull(users.deletedAt)))
+        if (!input.orgSlug) return rows
+        /* The hint is the organization's public slug (`organizations.slug`),
+         * never its id. It was
+         * once compared against `org_id`, so it could never match and a user
+         * whose address exists in two tenants could never sign in at all.
+         * Slugs are stored lower-case (`uniqueSlug`), so the hint is too. A
+         * slug that names nothing leaves no candidate, which falls through to
+         * the same timing-equal `invalid_credentials` as an unknown address. */
+        const slug = input.orgSlug.trim().toLowerCase()
+        const orgs = await tx
+          .select({ id: organizations.id })
+          .from(organizations)
+          .where(and(eq(organizations.slug, slug), isNull(organizations.deletedAt)))
+        const ids = new Set(orgs.map((org) => org.id))
+        return rows.filter((row) => ids.has(row.orgId))
+      })
 
       if (matched.length > 1) {
         /* The unique index is (org_id, email), so one address can legitimately
          * exist in two tenants. Guessing which one is meant would sign the user
          * into the wrong organization, which is a tenancy breach dressed as a
          * convenience. */
-        throttle.fail(throttleKey)
         throw new AuthFailure(
           'invalid_credentials',
           'That email address exists in more than one organization. Sign in from your organization’s address.',
@@ -371,16 +603,14 @@ export function createAuthService(deps: AuthDeps) {
       const row = matched[0]
       const ok = await verifyPassword(input.password, row?.passwordHash ?? null, config)
       if (!row || !ok) {
-        throttle.fail(throttleKey)
         throw new AuthFailure('invalid_credentials', 'That email or password is not correct.')
       }
       if (row.status !== 'active') {
-        throttle.fail(throttleKey)
         throw new AuthFailure('account_disabled', 'This account is not active.')
       }
 
       const user = toUser(row)
-      throttle.succeed(throttleKey)
+      await throttle.succeed(throttleKeys)
 
       /* Cost parameters can be raised without a migration: a hash made under
        * weaker settings is upgraded the moment its owner proves they know the
@@ -1108,15 +1338,32 @@ export function createAuthService(deps: AuthDeps) {
      *  The acting role is written to the user row rather than minted into a
      *  token, so every later request re-reads it: the switch survives a refresh
      *  and is revoked by one, and the audit log records who switched, from what
-     *  to what, and when. */
+     *  to what, and when.
+     *
+     *  Two further rules bound it. The target must be a tenant-scoped role
+     *  (`SWITCHABLE_TARGET_ROLES`): `superadmin`, or any role whose data scope
+     *  is `platform`, is refused, because its scope is the one every row-level
+     *  policy bypasses on. And the endpoint is off entirely in production
+     *  (`allowRoleSwitch`), refused before the request is even parsed. Both
+     *  refusals are `RoleSwitchRefused`, so both are a 403. */
     async switchRole(
       principal: Principal,
       role: string,
       facts: RequestFacts,
     ): Promise<{ tokens: TokenPair; user: AuthenticatedUser }> {
+      if (!allowRoleSwitch) {
+        throw new RoleSwitchRefused('Role switching is disabled in production.')
+      }
       const target = roleId.safeParse(role)
       if (!target.success) {
         throw new RoleSwitchRefused(`"${role}" is not a role this system defines.`)
+      }
+      if (!SWITCHABLE_TARGET_ROLES.includes(target.data)) {
+        /* Refused on the target before the account is even read: whoever is
+         * asking, no account may act as a role that reaches past its tenant. */
+        throw new RoleSwitchRefused(
+          `Acting as "${target.data}" is not permitted: its data scope reaches beyond this organization.`,
+        )
       }
 
       const [row] = await withTenant(db, { ...principal, scope: 'own' }, async (tx) =>
@@ -1196,10 +1443,69 @@ export function createAuthService(deps: AuthDeps) {
       const secretHash = hashSecret(claims.secret)
 
       const outcome = await withTenant(db, principal, async (tx) => {
+        /* ── BLK-013 pack Q: before `judge`, so a suspended tenant's refresh is
+         * the clear 401 and never read as token reuse. Nothing is written. ── */
+        await assertOrganizationActive(tx, user.orgId)
+        /* ── end pack Q ── */
         const session = await loadSession(tx, claims.sessionId)
-        const verdict = judge(session, secretHash)
+        const verdict = judge(session, secretHash, new Date(), config.REFRESH_REUSE_GRACE_SECONDS)
 
-        if (verdict.kind === 'reused') {
+        if (verdict.kind === 'rotated_recently' && verdict.session.replacedBy) {
+          /* DEF-003's idempotent rotation. A second request racing the first
+           * blocks on the first one's `FOR UPDATE` and, under READ COMMITTED,
+           * re-reads this row already retired — so it lands here rather than
+           * minting a second successor. */
+          const successor = await loadSession(tx, verdict.session.replacedBy)
+          const now = new Date()
+          /* The last condition is what makes the grace safe to grant: the
+           * successor's digest must be the one *this* token derives. A row
+           * rotated before derived secrets existed fails it and is treated as
+           * reuse, as it always was. */
+          if (
+            successor &&
+            !successor.revokedAt &&
+            !successor.replacedBy &&
+            successor.expiresAt.getTime() > now.getTime() &&
+            successor.familyId === verdict.session.familyId &&
+            digestsMatch(
+              successor.refreshTokenHash,
+              hashSecret(signer.deriveSuccessorSecret(claims.secret, successor.id)),
+            )
+          ) {
+            /* Same secret, same iat (recovered from the stored expiry), same
+             * claims: the byte-identical refresh token the first response
+             * carried. The access token is signed fresh; it is a short-lived
+             * bearer credential and any valid one is as good as another. */
+            const replayed = await signer.signRefreshToken(
+              {
+                sessionId: successor.id,
+                familyId: successor.familyId,
+                userId: user.id,
+                orgId: user.orgId,
+                branchId: user.branchId,
+              },
+              {
+                secret: signer.deriveSuccessorSecret(claims.secret, successor.id),
+                issuedAtSeconds: Math.round(successor.expiresAt.getTime() / 1000) - signer.refreshTokenTtlSeconds,
+              },
+            )
+            await writeAudit(tx, {
+              actor: principal,
+              action: 'update',
+              entity: 'session',
+              entityId: successor.id,
+              after: {
+                event: 'refresh_rotation_replayed',
+                familyId: successor.familyId,
+                replayedSessionId: verdict.session.id,
+              },
+              ...facts,
+            })
+            return { kind: 'rotated' as const, sessionId: successor.id, refreshToken: replayed.token }
+          }
+        }
+
+        if (verdict.kind === 'reused' || verdict.kind === 'rotated_recently') {
           /* The whole family goes. See the module comment in `sessions.ts`:
            * one refresh is the most a stolen token can buy, and the theft
            * becomes visible because the real user is signed out. */
@@ -1222,18 +1528,25 @@ export function createAuthService(deps: AuthDeps) {
         if (verdict.kind !== 'valid') return { kind: verdict.kind }
 
         const nextId = newSessionId()
-        const refreshed = await signer.signRefreshToken({
-          sessionId: nextId,
-          familyId: verdict.session.familyId,
-          userId: user.id,
-          orgId: user.orgId,
-          branchId: user.branchId,
-        })
+        /* The successor's secret is derived from the presented one (see
+         * `tokens.ts`), and its expiry is the signer's own, whole-second `exp`
+         * — together they let the grace path above rebuild this exact token
+         * without it ever being stored. */
+        const refreshed = await signer.signRefreshToken(
+          {
+            sessionId: nextId,
+            familyId: verdict.session.familyId,
+            userId: user.id,
+            orgId: user.orgId,
+            branchId: user.branchId,
+          },
+          { secret: signer.deriveSuccessorSecret(claims.secret, nextId) },
+        )
         await createSession(tx, principal, {
           id: nextId,
           familyId: verdict.session.familyId,
           secretHash: refreshed.secretHash,
-          expiresAt: new Date(Date.now() + signer.refreshTokenTtlSeconds * 1000),
+          expiresAt: refreshed.expiresAt,
           userAgent: facts.userAgent ?? verdict.session.userAgent,
           ip: facts.ip ?? verdict.session.ip,
         })
@@ -1473,7 +1786,10 @@ export function createAuthService(deps: AuthDeps) {
 
     /** `POST /auth/request-otp` — the issuing half of `verify-otp`. */
     async requestOtp(input: {
-      channel: Exclude<OtpChannel, 'reset'>
+      /* Login channels only. The route's zod already says so; the type now
+       * does too, so no caller can mint an unbound 'approval' (or 'invite')
+       * row through the public request path. */
+      channel: Extract<OtpChannel, 'email' | 'sms'>
       destination: string
     }): Promise<{ cooldownSeconds: number; transport: string }> {
       const challenge = await withAuthPlane(db, async (tx) =>

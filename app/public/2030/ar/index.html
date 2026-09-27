@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>سلس أوتو — الورشة في ٢٠٣٠</title>
+<meta name="description" content="سلس أوتو في ٢٠٣٠ — ورشة توقفت عن التخمين. تشخيص تنبؤي، لوحة تجدول نفسها، وفاتورة لا يعيد أحد كتابتها." />
+<meta name="theme-color" content="#05070E" />
+<link rel="icon" href="../../assets/logo-blue-orange.png" />
+<link rel="stylesheet" href="../os.css" />
+</head>
+<body data-boot>
+
+<main>
+
+<!-- ── البطل ──────────────────────────────────────────────────────── -->
+<section id="hero" data-label="ورشة العمل">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="hero-grid">
+    <div>
+      <div class="hero-kicker rise"><span>&#9672; الرياض &middot; فرع الملز &middot; الثلاثاء، ١٢ مارس ٢٠٣٠</span></div>
+      <h1 class="title rise">
+        <span class="thin">سلس أوتو</span>
+        <span class="glow">٢٠٣٠</span>
+      </h1>
+      <p class="hero-lede rise">
+        أربع سنوات إلى الأمام. لا فيزياء جديدة، لا سيارات طائرة، لا شيء في هذه الصفحة
+        يحتاج اختراعًا &mdash; فقط ورشة توقفت عن التخمين. اللوحة تُجدول نفسها والإنسان
+        يوافق. السيارة تُخبرك بما سيتعطل قبل أن يتعطل. الفاتورة تُكتب مرة واحدة.
+        <b>كل رقم هنا مُختلق</b>؛ كل قدرة وراءه تبعد أربع سنوات عن الشحن.
+      </p>
+      <div class="hero-actions rise">
+        <button class="btn" id="ctaEnter" type="button">&#9672; ادخل الورشة</button>
+        <a class="btn ghost" href="#chrono">كيف نصل إلى هناك</a>
+        <a class="btn ember" href="/dashboard">لوحة التحكم &#8592;</a>
+      </div>
+    </div>
+
+    <div class="hero-stage rise" aria-hidden="true">
+      <p class="cap">مركبة العميل <b>RUH 4821</b> &middot; مرسومة مباشرة من أربعين سطر
+        هندسي &mdash; بدون ملف نموذجي، بدون صورة</p>
+    </div>
+  </div>
+
+  <div class="panel hero-rail rise">
+    <div>
+      <span class="tag">الفرع، الآن</span>
+      <div class="kpis">
+        <div><div class="k">مرافق قيد الاستخدام</div><div class="v" id="mBays">7<em>/9</em></div></div>
+        <div><div class="k">أعمال اليوم</div><div class="v" id="mFlow">31</div></div>
+        <div><div class="k">التقدير وُقّع في</div><div class="v" id="mTime">34<em>د</em></div></div>
+        <div><div class="k">إصلاح من أول مرة</div><div class="v" id="mTrust">91<em>%</em></div></div>
+      </div>
+    </div>
+    <div>
+      <span class="tag">مباشرة من الورشة</span>
+      <div class="readout" id="substrate">
+        <div class="row"><span>استخدام المرافق</span><span id="rv1">0%</span></div>
+        <div class="meter"><i id="rb1" style="width:0%"></i></div>
+        <div class="row"><span>قطع غيار متوفرة لليوم</span><span id="rv2">0%</span></div>
+        <div class="meter"><i id="rb2" style="width:0%"></i></div>
+        <div class="row"><span>تقديرات موقّعة في الوقت</span><span id="rv3">0%</span></div>
+        <div class="meter"><i id="rb3" style="width:0%"></i></div>
+        <div class="row"><span>أعمال تنتظر قطعة</span><span id="rv4">0%</span></div>
+        <div class="meter warn"><i id="rb4" style="width:0%"></i></div>
+      </div>
+    </div>
+    <div>
+      <span class="tag">الحجوزات، بالساعة</span>
+      <div class="spectrum" id="spectrum" aria-hidden="true"></div>
+      <p class="mono" style="font-size:10px;color:var(--dim);margin-top:14px;letter-spacing:.06em;line-height:1.8">
+        أرقام توضيحية<br/>مُولّدة في هذه الصفحة<br/>بدون بيانات مركبات، بدون شبكة
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── لوحة التحكم ────────────────────────────────────────────────── -->
+<section id="lattice" data-label="لوحة التحكم">
+  <div class="sec-head rise">
+    <span class="tag">٠١ — لا أحد يحفظ الخطة في رأسه</span>
+    <h2>لوحة التحكم</h2>
+    <p>
+      تسعة مرافق على شاشة واحدة. الجدول يقترح: يعرف أي فني مؤهل للعمل، وأي قطع غيار
+      وصلت هذا الصباح، وما قيل للعميل عن وقت الاستلام. الإنسان لا يزال يوافق على كل
+      حركة &mdash; وكل حركة تُسجّل سطرًا في سجل التدقيق، فعند الخامسة مساءً
+      يمكنك أن تسأل لماذا ذهبت السيارة إلى المرفق ٦ وتحصل على إجابة بدلًا من هزّة كتف.
+    </p>
+    <div style="margin-top:18px"><a class="btn ghost" href="/workshop-check-in">&#8592; افتح الورشة</a></div>
+  </div>
+  <div class="bays" id="bays"></div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── التشخيص التنبؤي ────────────────────────────────────────────── -->
+<section id="core" data-label="ماذا يتعطل بعد ذلك">
+  <div class="sec-head rise">
+    <span class="tag">٠٢ — السيارة تتحدث أولاً</span>
+    <h2>ماذا يتعطل بعد ذلك</h2>
+    <p>
+      أكواد الأعطال تُخبرك بما تعطّل فعلًا. بحلول ٢٠٣٠ السؤال المثير هو السؤال الآخر.
+      منفذ التشخيص الخاص بالسيارة، مع أحد عشر عامًا من الأعطال على نفس الطراز في نفس
+      الحرارة، يُنتج قائمة مرتبة بما سيتعطل تاليًا ومتى تقريبًا &mdash; كل بند يحمل
+      نسبة الثقة التي اكتسبها، فيمكن للمستشار أن يقول &ldquo;ليس بعد&rdquo; بصوت عالٍ ويعنيها.
+    </p>
+    <div style="margin-top:18px"><a class="btn ghost" href="/obd-diagnostics">&#8592; عرض التشخيص</a></div>
+  </div>
+
+  <div class="core-grid">
+    <div class="orb rise">
+      <svg viewBox="0 0 400 400" role="img" aria-label="حلقات تشخيصية دوّارة حول رقم ثقة النموذج">
+        <defs>
+          <linearGradient id="ringA" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0BB3FF" stop-opacity=".95"/>
+            <stop offset="100%" stop-color="#0A5ED7" stop-opacity=".08"/>
+          </linearGradient>
+          <linearGradient id="ringB" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F97316" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="188" fill="none" stroke="rgba(11,179,255,.12)"/>
+        <g class="spin-a">
+          <circle cx="200" cy="200" r="188" fill="none" stroke="url(#ringA)" stroke-width="1.5"
+                  stroke-dasharray="6 10 40 14 90 30"/>
+          <circle cx="200" cy="12" r="4" fill="#0BB3FF"/>
+        </g>
+        <g class="spin-b">
+          <circle cx="200" cy="200" r="146" fill="none" stroke="url(#ringB)" stroke-width="2"
+                  stroke-dasharray="30 16 8 12"/>
+          <circle cx="346" cy="200" r="3.5" fill="#F97316"/>
+        </g>
+        <g class="spin-c">
+          <circle cx="200" cy="200" r="108" fill="none" stroke="rgba(11,179,255,.35)" stroke-width="1" stroke-dasharray="2 8"/>
+          <circle cx="200" cy="200" r="76" fill="none" stroke="rgba(10,94,215,.55)" stroke-width="1"/>
+        </g>
+        <g class="breathe">
+          <circle cx="200" cy="200" r="58" fill="rgba(11,179,255,.06)" stroke="rgba(11,179,255,.5)"/>
+        </g>
+        <g stroke="rgba(11,179,255,.30)" stroke-width="1">
+          <line x1="200" y1="24" x2="200" y2="70"/><line x1="200" y1="330" x2="200" y2="376"/>
+          <line x1="24" y1="200" x2="70" y2="200"/><line x1="330" y1="200" x2="376" y2="200"/>
+        </g>
+      </svg>
+      <div class="orb-centre">
+        <div class="n" id="coreN">98.6%</div>
+        <div class="l">ثقة النموذج</div>
+      </div>
+    </div>
+
+    <div class="rise">
+      <div class="dlist" id="diagList"></div>
+      <p class="mono" style="font-size:11px;color:var(--dim);margin-top:18px;line-height:1.9">
+        ما يوجد اليوم: تكامل OBD يقرأ المنفذ، فحص متعدد النقاط مع درجة خطورة لكل بند،
+        وسجل الصيانة الكامل وراء كليهما. ما يُضيفه ٢٠٣٠ هو النموذج فوق ذلك — والنموذج
+        مشكلة بيانات وسنة من السجلات، لا اختراع.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── شبكة الأسطول ───────────────────────────────────────────────── -->
+<section id="fleet" data-label="الشبكة">
+  <div class="sec-head rise">
+    <span class="tag">٠٣ — بعض الأعمال لا تحتاج ورشة</span>
+    <h2>الشبكة</h2>
+    <p>
+      أحد عشر فرعًا وتسع شاحنات خدمة في أنحاء المملكة، على جدول واحد. فحص بطارية، تيل
+      فرامل، قراءة تشخيصية &mdash; الشاحنة تؤديها في موقف سيارات بينما العميل في العمل،
+      وتُسجّل العمل على نفس سجل المركبة الذي كان الفرع سيستخدمه. أي عمل يحتاج رافعة
+      لا يزال يأتي للورشة. هذا ليس قيدًا؛ إنه تقسيم صادق للعمل.
+    </p>
+    <div style="margin-top:18px"><a class="btn ghost" href="/fleet-management">&#8592; إدارة الأسطول</a></div>
+  </div>
+
+  <div class="fleet-wrap">
+    <div class="panel map rise">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <canvas id="fleetCanvas" role="img" aria-label="خريطة متحركة للفروع في المملكة مع شاحنات الخدمة المتنقلة بينها"></canvas>
+      <div class="map-legend">
+        <span><b>◆</b> فرع</span><span><b>—</b> شاحنة في الطريق</span><span><b class="e">◆</b> الأكثر ازدحامًا</span>
+      </div>
+    </div>
+    <div class="panel log rise">
+      <i class="corner tl"></i><i class="corner br"></i>
+      <h4>اليوم، كما يحدث</h4>
+      <ul id="logList"></ul>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── خط الزمن ───────────────────────────────────────────────────── -->
+<section id="chrono" data-label="٢٠٢٦ ← ٢٠٣٠">
+  <div class="sec-head rise">
+    <span class="tag">٠٤ — أربع سنوات، أربع خطوات</span>
+    <h2>٢٠٢٦ ← ٢٠٣٠</h2>
+    <p>
+      لا قفزات. كل خطوة أدناه هي الشيء الواضح التالي بمجرد اكتمال الخطوة قبلها، والبند
+      الأول ليس تنبؤًا على الإطلاق &mdash; إنه سجل التغييرات الحالي.
+    </p>
+  </div>
+  <div class="chrono" id="chronoRail"></div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── الفاتورة ───────────────────────────────────────────────────── -->
+<section id="ledger" data-label="الفاتورة">
+  <div class="sec-head rise">
+    <span class="tag">٠٥ — تُكتب مرة واحدة</span>
+    <h2>الفاتورة</h2>
+    <p>
+      تحمل بالفعل رمز QR وتوقيع المرحلة الثانية من الفوترة الإلكترونية. ما يُضيفه ٢٠٣٠
+      هو أن لا أحد يكتبها مرتين: القيد المحاسبي يأتي من الفاتورة، والفاتورة تأتي من
+      بطاقة العمل، وبطاقة العمل تأتي من العمل. العميل يحتفظ بنسخة تبقى بعد بيع السيارة.
+      أمِلها.
+    </p>
+    <div style="margin-top:18px"><a class="btn ghost" href="/invoices">&#8592; عرض الفواتير</a></div>
+  </div>
+
+  <div class="ledger-grid">
+    <div class="holo-stage rise">
+      <article class="holo" id="holo">
+        <div class="hh">
+          <b>سلس أوتو</b>
+          <span>المرحلة الثانية - هيئة الزكاة<br/>صادرة ٢٠٣٠-٠٣-١٢</span>
+        </div>
+        <div class="amt"><em>ر.س</em><span id="holoAmt">٤٬١٨٢٫٠٠</span></div>
+        <div class="lines">
+          <div><span>قراءة تشخيصية وفحص</span><b>١٨٠٫٠٠</b></div>
+          <div><span>عمالة — مرفق ٠٧، ٢٫٤ ساعة</span><b>٧٢٠٫٠٠</b></div>
+          <div><span>أقراص وتيل فرامل أمامية، مركّبة</span><b>١٬٤٣٠٫٠٠</b></div>
+          <div><span>خدمة سائل التبريد — مُحدد، موافق عليه</span><b>٣١٠٫٠٠</b></div>
+          <div><span>ضريبة القيمة المضافة ١٥%</span><b>٦٣٥٫٠٠</b></div>
+        </div>
+        <div class="seal">
+          <div class="qr" aria-hidden="true"></div>
+          <p>توقيع هيئة الزكاة<br/><span id="holoHash">7F2A·C41E·9B03</span><br/>قابل للتحقق · العميل يحتفظ به</p>
+        </div>
+      </article>
+    </div>
+    <div class="rise">
+      <div class="dlist">
+        <div><div><div class="t">يُوقّع من الهاتف</div><div class="d">التقدير يُوافق عليه قبل أن يصل العميل إلى الاستقبال.</div></div><div class="v">٣٤ د</div></div>
+        <div><div><div class="t">بدون إعادة إدخال</div><div class="d">القيد المحاسبي هو الفاتورة، تُكتب مرة واحدة.</div></div><div class="v">٠ خطوات</div></div>
+        <div><div><div class="t">يحتفظ بها العميل</div><div class="d">سجل يبقى بعد بيع السيارة.</div></div><div class="v">مدى الحياة</div></div>
+        <div><div><div class="t">كل رقم قابل للتتبع</div><div class="d">يعود إلى سطر بطاقة العمل الذي أنتجه.</div></div><div class="v warn">دائمًا</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rule"></div>
+
+<!-- ── وحدة التحكم ────────────────────────────────────────────────── -->
+<section id="deck" data-label="وحدة التحكم">
+  <div class="sec-head rise">
+    <span class="tag">٠٦ — اسأل شيئًا</span>
+    <h2>وحدة التحكم</h2>
+    <p>
+      لا يوجد خادم وراء هذا — يجيب من الصفحة أمامك. اكتب
+      <span class="mono" style="color:var(--cyan)">help</span> لترى ما يعرفه.
+    </p>
+  </div>
+
+  <div class="panel deck rise">
+    <div class="deck-bar"><i></i> سلس أوتو · الملز — واجهة محلية، بدون شبكة</div>
+    <pre id="deckOut"></pre>
+    <form class="deck-in" id="deckForm" autocomplete="off">
+      <span aria-hidden="true">&#9666;</span>
+      <label class="sr" for="deckInput">أمر</label>
+      <input id="deckInput" name="c" placeholder="اكتب أمرًا، أو help" spellcheck="false" />
+    </form>
+  </div>
+  <div class="chips" id="chips"></div>
+</section>
+
+</main>
+
+<script src="../os.js"></script>
+<script src="p-index.js"></script>
+</body>
+</html>

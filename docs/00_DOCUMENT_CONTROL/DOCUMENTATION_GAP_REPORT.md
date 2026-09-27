@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-24
+**Sources as of:** 2026-09-26
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -16,22 +16,23 @@ This report exists to be read before anything else in the set is relied on. It i
 
 | Measure | Value |
 | --- | --- |
-| Required documents | 35 present of 35 |
-| Documents generated from source | 125 |
-| Documents authored by hand | 381 |
+| Required documents | 37 present of 37 |
+| Documents generated from source | 132 |
+| Documents authored by hand | 392 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 85 of 85 |
-| Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 545 of 545 |
-| Endpoints with a linked test | 153 of 545 |
-| Business rules documented | 30, each naming its enforcing function |
-| Lifecycles with a declared transition table | 1 of 29 |
-| Screens registered and mapped to a capability | 435 of 435 |
-| Screens wired to the live API | 194 of 435 |
-| Test suites catalogued | 269 containing 2728 cases |
-| Capabilities with no linked test suite | 5 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
-| Direct contradictions between registers | 0 |
+| Entities documented | 145 of 145 |
+| Relationships documented | 388 (145 FK-backed, 243 convention only) |
+| Endpoints documented | 801 of 801 |
+| Endpoints with a linked test | 270 of 801 |
+| Business rules documented | 52, each naming its enforcing function |
+| Lifecycles with a declared transition table | 37 of 58 |
+| Screens registered and mapped to a capability | 432 of 432 |
+| Screens wired to the live API | 260 of 432 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 43 of 432 |
+| Test suites catalogued | 400 containing 4070 cases |
+| Capabilities with no linked test suite | 4 |
+| Canonical registers at least 3 days behind the newest | 2 of 9 |
+| Direct contradictions between registers | 2 |
 
 ## What is not verified
 
@@ -45,13 +46,13 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-135 of 214 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+243 of 388 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
-### 2. One lifecycle in eighteen declares its legal transitions
+### 2. 37 of 58 lifecycles declare their legal transitions
 
-`jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 28 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
+`appointment.APPOINTMENT_STATUS_TRANSITIONS`, `call-log.CALL_LOG_STATUS_TRANSITIONS`, `creditNote.CREDIT_NOTE_STATUS_TRANSITIONS`, `crm.CRM_TASK_STATUS_TRANSITIONS`, `declined-job.DECLINED_JOB_STATUS_TRANSITIONS`, `estimate.ESTIMATE_STATUS_TRANSITIONS`, `fleet.FLEET_CONTRACT_STATUS_TRANSITIONS`, `hr.EMPLOYMENT_STATUS_TRANSITIONS`, `hr.PAYROLL_RUN_STATUS_TRANSITIONS`, `hr.TIMESHEET_STATUS_TRANSITIONS`, `hr.LEAVE_STATUS_TRANSITIONS`, `inspection.INSPECTION_MEDIA_STAGE_TRANSITIONS`, `insurance.INSURANCE_POLICY_STATUS_TRANSITIONS`, `insurance.INSURANCE_CLAIM_STATUS_TRANSITIONS`, `invoice.INVOICE_STATUS_TRANSITIONS`, `jobCard.JOB_STATUS_TRANSITIONS`, `jobCard.JOB_STAGE_TRANSITIONS`, `loan.LOAN_CONTRACT_STATUS_TRANSITIONS`, `loan.LOAN_REPAYMENT_STATUS_TRANSITIONS`, `organization.ORGANIZATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_MEMBER_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS`, `parts-network.PARTS_NETWORK_ORDER_STATUS_TRANSITIONS`, `procurement.SUPPLIER_STATUS_TRANSITIONS`, `procurement.REQUISITION_STATUS_TRANSITIONS`, `procurement.PURCHASE_ORDER_STATUS_TRANSITIONS`, `staff.PERFORMANCE_REVIEW_STATUS_TRANSITIONS`, `subscription.SUBSCRIPTION_REQUEST_STATUS_TRANSITIONS`, `supplierBill.SUPPLIER_BILL_STATUS_TRANSITIONS`, `time-clock.TIME_CLOCK_STATUS_TRANSITIONS`, `towing.TOW_TRANSITIONS`, `training.TRAINING_COURSE_STATUS_TRANSITIONS`, `training.TRAINING_ENROLMENT_STATUS_TRANSITIONS`, `vehicle.VEHICLE_STATUS_TRANSITIONS`, `warehouse.WAREHOUSE_ZONE_STATUS_TRANSITIONS`, `warranty.WARRANTY_STATUS_TRANSITIONS` have transition tables that a guard enforces. The other 21 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
 
-### 3. 27 authenticated endpoints state no permission guard in the handler
+### 3. 41 authenticated endpoints state no permission guard in the handler
 
 | Method | Path | Declared in |
 | --- | --- | --- |
@@ -80,18 +81,31 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 | POST | `/api/v1/auth/sso/start` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/verify-otp` | `server/src/auth/routes.ts` |
+| GET | `/api/v1/customer-app/notifications` | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/:id/read` | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/read-all` | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/wallet` | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/wallet/tokens` | `server/src/routes/customer-app.ts` |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/org-settings/effective` | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | `server/src/routes/organization.ts` |
-| GET | `/api/v1/security/summary` | `server/src/routes/security.ts` |
+| POST | `/api/v1/performance-reviews/:id/acknowledge` | `server/src/routes/performance-reviews.ts` |
+| GET | `/api/v1/performance-reviews/mine` | `server/src/routes/performance-reviews.ts` |
+| GET | `/api/v1/platform/audit` | `server/src/routes/platform.ts` |
+| GET | `/api/v1/platform/organizations` | `server/src/routes/platform.ts` |
+| GET | `/api/v1/platform/organizations/:id` | `server/src/routes/platform.ts` |
+| POST | `/api/v1/platform/organizations/:id/activate` | `server/src/routes/platform.ts` |
+| POST | `/api/v1/platform/organizations/:id/suspend` | `server/src/routes/platform.ts` |
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 392 endpoints have no test matched to them by path
+### 4. 531 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
-### 5. 0 screens read design fixtures rather than the API
+### 5. 172 of 432 screens are not wired to the live API
 
-Measured in `project-control/STATUS.json`, not asserted here. Every screen renders and every screen has a content assertion — and 0 of 435 are not yet connected to live data.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 42 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 1 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 432 of 432 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -126,17 +140,21 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-09-25; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-27; 2 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 45 |
-| `project-control/BASELINE.json` | 2026-09-03 | 22 |
-| `project-control/RISK_REGISTER.json` | 2026-09-18 | 7 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 5 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 3 |
+| `project-control/BASELINE.json` | 2026-09-03 | 24 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 5 |
 
-_No cross-register contradictions detected._
+Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
+
+| Claim | Current reality |
+| --- | --- |
+| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 2 |
+| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 2 |
+
+A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
 ## Gaps in the documentation itself
 
@@ -152,45 +170,19 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 33 documents are thin
+### 7 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
 | Document | Bytes |
 | --- | --- |
-| `docs/01_EXECUTIVE_STRATEGY/README.md` | 979 |
-| `docs/02_MARKET_BUSINESS_RESEARCH/README.md` | 1040 |
-| `docs/03_PRINCE2_GOVERNANCE/README.md` | 945 |
-| `docs/04_PROJECT_MANAGEMENT/README.md` | 1071 |
-| `docs/05_PLANNING/README.md` | 962 |
-| `docs/06_AGILE_DELIVERY/README.md` | 901 |
-| `docs/07_BUSINESS_ANALYSIS/README.md` | 564 |
-| `docs/08_PRODUCT/README.md` | 913 |
-| `docs/10_SCENARIOS_USE_CASES/README.md` | 669 |
-| `docs/11_PROCESS_FLOW_MODELS/README.md` | 705 |
-| `docs/12_UML_BPMN_MODELS/README.md` | 537 |
-| `docs/13_DATA_MODELING/README.md` | 672 |
-| `docs/14_SOLUTION_ARCHITECTURE/README.md` | 567 |
-| `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 531 |
-| `docs/16_SYSTEM_DESIGN/README.md` | 1157 |
-| `docs/17_API_INTEGRATION/endpoints/admin.md` | 886 |
+| `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 796 |
-| `docs/17_API_INTEGRATION/endpoints/platform.md` | 1138 |
-| `docs/18_DATABASE/README.md` | 522 |
-| `docs/19_SECURITY/README.md` | 1032 |
-| `docs/20_UI_UX_EXPERIENCE/README.md` | 932 |
-| `docs/22_PORTALS_CHANNELS/README.md` | 917 |
-| `docs/23_BUSINESS_OPERATIONS/README.md` | 1003 |
-| `docs/24_COMMERCIAL_FINANCIAL/README.md` | 966 |
-| `docs/25_SALES_MARKETING_CUSTOMER_SUCCESS/README.md` | 984 |
-| `docs/26_LEGAL_COMPLIANCE/README.md` | 1054 |
-| `docs/27_TESTING_VALIDATION/README.md` | 989 |
-| `docs/28_ITIL_SERVICE_MANAGEMENT/README.md` | 1066 |
-| `docs/29_OPERATIONS_DEVOPS/README.md` | 1088 |
-| `docs/30_RELEASE_CERTIFICATION/README.md` | 774 |
-| `docs/31_ARCHITECTURE_DECISIONS/README.md` | 876 |
-| `docs/32_METRICS_KPI_REPORTING/README.md` | 545 |
-| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 911 |
+| `docs/17_API_INTEGRATION/endpoints/portalcustomer.md` | 1161 |
+| `docs/17_API_INTEGRATION/endpoints/portaltech.md` | 950 |
+| `docs/17_API_INTEGRATION/endpoints/superadmin.md` | 923 |
+| `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
+| `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 940 |
 
 
 ## Missing required documents
@@ -200,9 +192,9 @@ _None — every required document is present._
 ## Recommended next actions, in order
 
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
-2. **Declare transition tables for the remaining 28 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
-3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 392 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+2. **Declare transition tables for the remaining 21 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
+3. **Confirm the 41 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
+4. **Drive the 531 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
-6. **Connect the remaining 0 screens to the API**, which is the bulk of the product work still outstanding.
+6. **Connect the remaining 43 product screens to the API** (42 with no backend collection, 1 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

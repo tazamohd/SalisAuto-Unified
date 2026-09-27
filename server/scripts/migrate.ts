@@ -29,6 +29,12 @@ function appRoleFrom(url: string): { role: string; password: string | null } {
 
 export async function runMigrations(options: { reset?: boolean } = {}): Promise<void> {
   const config = loadEnv()
+  /* `--reset` drops the public schema — every tenant's data. `npm run db:reset`
+   * runs it before seed.ts, so the seed's own production guard would only fire
+   * after the damage; the refusal has to live here, before any connection. */
+  if (options.reset && config.NODE_ENV === 'production') {
+    throw new Error('migrate --reset refuses to run with NODE_ENV=production: it drops the public schema.')
+  }
   const adminUrl = config.DATABASE_ADMIN_URL ?? config.DATABASE_URL
   const client = postgres(adminUrl, { max: 1, onnotice: () => {} })
   const db = drizzle(client)
@@ -71,6 +77,10 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       /* The audit log is append-only even for the application role. The trigger
        * enforces it too; this makes the intent visible in the grant table. */
       await db.execute(sql.raw(`revoke update, delete on audit_log from "${role}"`))
+      /* The AI output log and the automation run log are append-only for the
+       * same reason (drizzle/0041): the record of what a model said, or what an
+       * automation did, is not something the application may rewrite. */
+      await db.execute(sql.raw(`revoke update, delete on ai_outputs, automation_runs from "${role}"`))
 
       /* `otp_challenges` holds live authentication material, so the blanket
        * grant above is too wide for it. The narrowing below is derived from
@@ -102,6 +112,17 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       await db.execute(
         sql.raw(`grant update (attempts, verified_at) on otp_challenges to "${role}"`),
       )
+
+      // ── BLK-013 wave 2 · pack AG ──
+      /* The loyalty points ledger, chat messages and the automation run log are
+       * append-only, on the same footing as the audit log: statement-level
+       * triggers in `drizzle/0043_crm_loyalty.sql` refuse UPDATE, DELETE and
+       * TRUNCATE for everyone, and this makes the intent visible in the grant
+       * table too. No code path updates or deletes any of the three — a
+       * correction to the ledger is a new `reversal` or `adjust` entry. */
+      for (const table of ['loyalty_entries', 'chat_messages', 'marketing_automation_runs']) {
+        await db.execute(sql.raw(`revoke update, delete on ${table} from "${role}"`))
+      }
     }
   } finally {
     await client.end({ timeout: 5 })

@@ -7,13 +7,17 @@
          shells then pad themselves back off those edges with the --safe-*
          tokens; without this attribute those insets are always 0. -->
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" href="/assets/logo-blue-orange.png" />
+    <!-- Favicon: the original full-colour logo cropped to its own bounds. The
+         SVG switches the wordmark to white under a dark browser theme; the PNG
+         is the fallback for browsers without SVG favicons. -->
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.json" />
     <!-- iOS composites an apple-touch-icon onto an opaque background and shows
          it at 180px, where the logo's near-white wordmark on transparency
          disappears. This is the same artwork on the brand plate. The favicon
-         above keeps the transparent original: it renders at 16px against
-         browser chrome, where the plate would read as a navy square. -->
+         above stays transparent: at 16px against browser chrome the plate
+         would read as a navy square. -->
     <link rel="apple-touch-icon" href="/assets/icon-192.png" />
     <meta name="theme-color" content="#0A5ED7" />
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -22,7 +26,13 @@
     <meta property="og:title" content="SALIS AUTO" />
     <meta property="og:description" content="Integrated automotive workshop management system — scheduling, invoicing, parts, CRM, and more." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/assets/logo-blue-orange.png" />
+    <!-- Crawlers (WhatsApp, X, LinkedIn, Facebook) need an absolute URL and a
+         raster at 1200x630; a relative path gives shared links no preview. -->
+    <meta property="og:image" content="https://www.salisauto.app/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SALIS AUTO" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>SALIS AUTO</title>
   </head>
   <body>

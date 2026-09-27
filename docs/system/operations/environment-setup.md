@@ -46,7 +46,7 @@ In development, PGlite provides a local PostgreSQL-compatible database. Set `DAT
 | `JWT_ISSUER`   | string | `salis-auto`     | No          | JWT `iss` claim value            |
 | `JWT_AUDIENCE`  | string | `salis-auto-api` | No          | JWT `aud` claim value            |
 
-`JWT_SECRET` is optional in development and test modes but **required in production**. A missing secret in production stops the process at boot with a clear error message. There is no default literal for any secret -- a value an attacker can read in the repository must never be used.
+`JWT_SECRET` is optional in development and test modes but **required in production**. A missing secret in production, or one shorter than 32 bytes, stops the process at boot with a clear error message. There is no default literal for any secret -- a value an attacker can read in the repository must never be used.
 
 ### 2.4 CORS and Rate Limiting
 
@@ -76,8 +76,10 @@ Credentials are enabled (`credentials: true`), and the following headers are exp
 
 | Variable               | Type    | Default                      | Required | Purpose                          |
 |------------------------|---------|------------------------------|----------|----------------------------------|
-| `PUBLIC_LEAD_ORG_ID`   | string  | `01JAAAAAAAAAAAAAAAAAAAAAA1`  | No       | Organization for public leads    |
+| `PUBLIC_LEAD_ORG_ID`   | string  | demo org (development/test only) | **Yes in production** — boot refuses a missing value or the demo org id | Organization for public leads    |
 | `PUBLIC_LEAD_RATE_LIMIT`| integer| `5`                          | No       | Per-IP rate limit for public leads|
+
+`TRUST_PROXY` (default: trust no proxy) names which upstream hops may set `X-Forwarded-For`: `true`, or a comma-separated list of IPs/CIDRs or the presets `loopback`, `linklocal`, `uniquelocal`. Set it to the load balancer's addresses in any proxied deployment, or every client shares one IP and one rate-limit bucket. Numeric hop counts are refused at boot.
 
 The public lead endpoint (`POST /api/v1/public/leads`) is unauthenticated. Every submission lands in the configured organization. The caller never chooses tenancy, so a public POST cannot escalate into another tenant.
 

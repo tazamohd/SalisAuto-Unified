@@ -4,6 +4,7 @@
  *  one: a missing `JWT_SECRET` stops the process here rather than letting the
  *  API run on a value an attacker can read in the repository. */
 import { readFileSync } from 'node:fs'
+import { isIP } from 'node:net'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
@@ -28,6 +29,30 @@ export function loadDotEnvFile(file = resolve(ROOT, '.env')): void {
   }
 }
 
+/** The seed's primary demo organization (`scripts/seed.ts` `SEED.orgId`),
+ *  named here rather than imported — `src/` never depends on the seed script.
+ *  Development and test fall back to it for `PUBLIC_LEAD_ORG_ID`; production is
+ *  refused if it is still set to it. */
+const DEV_PUBLIC_LEAD_ORG_ID = '01JAAAAAAAAAAAAAAAAAAAAAA1'
+
+/** The `proxy-addr` presets Fastify's `trustProxy` accepts by name. */
+const PROXY_PRESETS = new Set(['loopback', 'linklocal', 'uniquelocal'])
+
+/** An IPv4/IPv6 address, optionally with a `/prefix` in range for its family,
+ *  or one of the named presets. Anything else would be handed to `proxy-addr`,
+ *  which throws on it at boot with a less useful message — or, worse, a typo
+ *  that parsed as something unintended would trust the wrong peer. */
+function isTrustedProxyEntry(entry: string): boolean {
+  if (PROXY_PRESETS.has(entry)) return true
+  const [address, prefix, ...rest] = entry.split('/')
+  if (rest.length > 0 || !address) return false
+  const family = isIP(address)
+  if (family === 0) return false
+  if (prefix === undefined) return true
+  if (!/^\d{1,3}$/.test(prefix)) return false
+  return Number(prefix) <= (family === 4 ? 32 : 128)
+}
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
@@ -44,14 +69,70 @@ const schema = z.object({
 
   CORS_ORIGINS: z.string().default(''),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(300),
+  /** Which peers may tell this process the client's address (S0-T10).
+   *  `request.ip` keys the rate limiter, and is the IP written into the audit
+   *  log, the session row and the request log. Trusting `X-Forwarded-For` from
+   *  anyone — the old unconditional `trustProxy: true` — let every client name
+   *  its own address: a fresh rate-limit bucket per request, and a forged IP in
+   *  the audit trail. So the default is **false** in every environment:
+   *  `request.ip` is the socket peer. A deployment behind a reverse proxy sets
+   *  this to the proxy's address(es)/CIDR(s); `true` trusts every hop and is
+   *  safe only when the API is unreachable except through the proxy.
+   *
+   *  **A hop count is refused, not accepted.** Fastify 5.12 deliberately fails
+   *  closed on a numeric `trustProxy` — a hop count cannot validate the
+   *  immediate peer, so a direct client could spoof by sending enough hops —
+   *  and trusts nothing at all. Accepting `TRUST_PROXY=1` here would boot
+   *  cleanly and then silently ignore it, so every client would share the
+   *  proxy's IP. Better to fail boot and say what to write instead. (`0` is
+   *  read as `false`, which is what it would mean.) Parsed to the
+   *  `boolean | string[]` Fastify's `trustProxy` option takes. */
+  TRUST_PROXY: z
+    .string()
+    .optional()
+    .transform((raw, ctx): boolean | string[] => {
+      const value = (raw ?? '').trim()
+      if (value === '' || value.toLowerCase() === 'false' || value === '0') return false
+      if (value.toLowerCase() === 'true') return true
+      if (/^\d+$/.test(value)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            'a hop count is not supported (Fastify ignores it and trusts nothing); ' +
+            'set the proxy addresses/CIDRs, e.g. TRUST_PROXY=10.0.0.0/8, or true',
+        })
+        return z.NEVER
+      }
+      const entries = value
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+      const rejected = entries.filter((entry) => !isTrustedProxyEntry(entry))
+      if (entries.length === 0 || rejected.length > 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message:
+            'must be true, false, or a comma-separated list of IPs/CIDRs' +
+            ` (rejected: ${rejected.join(', ')})`,
+        })
+        return z.NEVER
+      }
+      return entries
+    }),
 
   /** The organization a public, unauthenticated marketing lead lands in
    *  (F-025). The caller never chooses an org; every public lead is written to
    *  exactly this one, so a public POST can never escalate into another
-   *  tenant. Defaults to the primary demo org so the endpoint works out of the
-   *  box in development and test; a real deployment sets this to its marketing
-   *  organization's id. */
-  PUBLIC_LEAD_ORG_ID: z.string().default('01JAAAAAAAAAAAAAAAAAAAAAA1'),
+   *  tenant. Development and test fall back to the primary demo org so the
+   *  endpoint works out of the box. **Production must name its own org, or the
+   *  process refuses to start** (S0-T11, `loadEnv`): a public POST written to
+   *  the demo id in production is either a foreign-key failure or a lead in the
+   *  wrong tenant, and failing boot is louder than a route that quietly 404s.
+   *  An empty value (`PUBLIC_LEAD_ORG_ID=` in `.env`) counts as unset. */
+  PUBLIC_LEAD_ORG_ID: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+    z.string().trim().length(26, 'must be a 26-character organization id').optional(),
+  ),
   /** Tight per-IP ceiling for the public lead form, independent of the
    *  authenticated API's budget. A contact form does not get 300 requests a
    *  minute from one address without being abuse. */
@@ -69,9 +150,20 @@ const schema = z.object({
    *  the rate it was computed under. Defaults to the contract's standard rate
    *  (1500 bps = 15%), the same constant `computeInvoiceTotals` charges at. */
   VAT_RATE_BPS: z.coerce.number().int().min(0).max(10_000).default(1500),
+
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /** Where uploaded documents (`server/src/storage/documents.ts`) are written.
+   *  Same rules as `MEDIA_STORAGE_DIR`: relative to the server package root,
+   *  gitignored under `var/`, a persistent volume in a real deployment. */
+  DOCUMENT_STORAGE_DIR: z.string().default('var/documents'),
 })
 
-export type Env = z.infer<typeof schema> & { corsOrigins: string[] }
+/** `PUBLIC_LEAD_ORG_ID` is optional in the schema but always resolved by
+ *  `loadEnv`, so consumers see a string. */
+export type Env = Omit<z.infer<typeof schema>, 'PUBLIC_LEAD_ORG_ID'> & {
+  PUBLIC_LEAD_ORG_ID: string
+  corsOrigins: string[]
+}
 
 let cached: Env | null = null
 
@@ -86,8 +178,32 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (value.NODE_ENV === 'production' && !value.JWT_SECRET) {
     throw new Error('JWT_SECRET is required outside development')
   }
+  /* HS256 with a short key is brute-forceable offline from any one token, and a
+   * forged token is every role in every tenant. Bytes, not characters, because
+   * the key is the UTF-8 encoding. Non-production is left alone so CI's
+   * `ci-test-secret` keeps working. */
+  if (value.NODE_ENV === 'production' && Buffer.byteLength(value.JWT_SECRET ?? '', 'utf8') < 32) {
+    throw new Error(
+      'JWT_SECRET must be at least 32 bytes in production (HS256 key strength); ' +
+        'generate one with `openssl rand -base64 48`',
+    )
+  }
+  if (value.NODE_ENV === 'production') {
+    if (!value.PUBLIC_LEAD_ORG_ID) {
+      throw new Error(
+        'PUBLIC_LEAD_ORG_ID is required in production: name the organization public ' +
+          'marketing leads are written to. Outside production it defaults to the demo org.',
+      )
+    }
+    if (value.PUBLIC_LEAD_ORG_ID === DEV_PUBLIC_LEAD_ORG_ID) {
+      throw new Error(
+        'PUBLIC_LEAD_ORG_ID is still the demo organization; production must name its own.',
+      )
+    }
+  }
   return {
     ...value,
+    PUBLIC_LEAD_ORG_ID: value.PUBLIC_LEAD_ORG_ID ?? DEV_PUBLIC_LEAD_ORG_ID,
     corsOrigins: value.CORS_ORIGINS.split(',')
       .map((o) => o.trim())
       .filter(Boolean),

@@ -4,6 +4,7 @@
      Derived from:
        - the docs/ tree
        - tools/docs/lib/structure.mjs
+       - tools/docs/lib/migration.mjs
 -->
 
 # Project management
@@ -14,18 +15,42 @@ The live control centre: dashboard, plan, risks, blockers, decisions.
 
 ## In this section
 
-| Document | Kind |
-| --- | --- |
-| [`PROJECT_DASHBOARD.md`](PROJECT_DASHBOARD.md) | generated |
+| Document | Title | Kind |
+| --- | --- | --- |
+| [`PROJECT_DASHBOARD.md`](PROJECT_DASHBOARD.md) | Project dashboard | generated |
 
-## Related material not yet migrated
+## Canonical registers
 
-| Where it is now | What it covers |
-| --- | --- |
-| `docs/project-management/pmp/` | Charter, scope, schedule, stakeholders, communication, risk register |
-| `docs/project-management/governance-framework.md` | Governance framework |
-| `docs/project-management/change-management.md` | Change management |
+The documents here are views; these are the sources. When a number disagrees, the register wins.
 
-These are classified in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md) and move one section at a time so each change stays reviewable.
+- [`project-control/STATUS.json`](../../project-control/STATUS.json)
+- [`project-control/BLOCKERS.json`](../../project-control/BLOCKERS.json)
+- [`project-control/RISK_REGISTER.json`](../../project-control/RISK_REGISTER.json)
+- [`project-control/OWNERSHIP.json`](../../project-control/OWNERSHIP.json)
+- [`project-control/AGENTS_LIVE.json`](../../project-control/AGENTS_LIVE.json)
 
-[← Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md)
+## Pre-existing material destined for this section
+
+| Document | Title | Disposition |
+| --- | --- | --- |
+| [`docs/management/risk-management-plan.md`](../management/risk-management-plan.md) | SALIS AUTO -- Risk Management Plan | `MOVE` |
+| [`docs/MASTER_AGENT_OWNERSHIP.md`](../MASTER_AGENT_OWNERSHIP.md) | SALIS AUTO — Agent Ownership | `MOVE` |
+| [`docs/MASTER_SCOPE_REGISTRY.md`](../MASTER_SCOPE_REGISTRY.md) | SALIS AUTO — Scope Registry | `MOVE` |
+| [`docs/project-management/change-management.md`](../project-management/change-management.md) | SALIS AUTO -- Change Management Plan | `MOVE` |
+| [`docs/project-management/governance-framework.md`](../project-management/governance-framework.md) | SALIS AUTO -- Governance Framework | `MOVE` |
+| [`docs/project-management/pmp/communication-plan.md`](../project-management/pmp/communication-plan.md) | SALIS AUTO -- Communication Plan | `MOVE` |
+| [`docs/project-management/pmp/project-charter.md`](../project-management/pmp/project-charter.md) | SALIS AUTO -- Project Charter | `MOVE` |
+| [`docs/project-management/pmp/risk-register.md`](../project-management/pmp/risk-register.md) | SALIS AUTO -- Risk Register | `MOVE` |
+| [`docs/project-management/pmp/schedule-management.md`](../project-management/pmp/schedule-management.md) | SALIS AUTO -- Schedule Management Plan | `MOVE` |
+| [`docs/project-management/pmp/scope-statement.md`](../project-management/pmp/scope-statement.md) | SALIS AUTO -- Scope Statement | `MOVE` |
+| [`docs/project-management/pmp/stakeholder-register.md`](../project-management/pmp/stakeholder-register.md) | SALIS AUTO -- Stakeholder Register | `MOVE` |
+| [`docs/project-management/procurement-management.md`](../project-management/procurement-management.md) | SALIS AUTO -- Procurement Management Plan | `MOVE` |
+| [`docs/project-management/resource-management.md`](../project-management/resource-management.md) | SALIS AUTO -- Resource Management Plan | `MOVE` |
+
+Dispositions come from the [migration ledger](../00_DOCUMENT_CONTROL/MIGRATION_LEDGER.md); the reasoning is in the [migration manifest](../00_DOCUMENT_CONTROL/DOCUMENTATION_MIGRATION_MANIFEST.md). Material moves one section per change so each move stays reviewable.
+
+## Around this section
+
+- Previous: [PRINCE2 governance](../03_PRINCE2_GOVERNANCE/README.md)
+- Next: [Planning](../05_PLANNING/README.md)
+- [Documentation index](../00_DOCUMENT_CONTROL/DOCS_INDEX.md) · [Gap report](../00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md) · [Owner actions](../03_PRINCE2_GOVERNANCE/OWNER_ACTIONS.md)

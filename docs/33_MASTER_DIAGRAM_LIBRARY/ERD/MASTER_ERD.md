@@ -27,6 +27,9 @@ erDiagram
     varchar vat_number
     varchar plan
     varchar status
+    text status_reason
+    timestamptz status_changed_at
+    varchar status_changed_by
   }
   branches {
     varchar id PK
@@ -141,6 +144,7 @@ erDiagram
     integer reorder_level
     boolean backorderable
     varchar zone_code
+    boolean customer_visible
   }
   purchase_orders {
     varchar id PK
@@ -168,6 +172,7 @@ erDiagram
     date hire_date
     varchar status
     bigint salary_halalas
+    varchar user_id FK
   }
   organizations ||--o{ branches : "org_id"
   organizations ||--o{ users : "org_id"
@@ -202,4 +207,5 @@ erDiagram
   branches |o--o{ purchase_orders : "branch_id"
   organizations ||--o{ employees : "org_id"
   branches |o--o{ employees : "branch_id"
+  users |o--o{ employees : "user_id"
 ```
