@@ -28,6 +28,12 @@ export default defineConfig({
         // shared react runtime stays in react-vendor.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
+          // Imported lazily by src/lib/capture.ts and only ever run on a
+          // device. Left to Rollup so they get their own async chunks — the
+          // catch-all `vendor` below is on every first paint, and the
+          // scanner's html5-qrcode alone would add ~50 kB to it.
+          if (/[\\/]node_modules[\\/](@capacitor[\\/](camera|barcode-scanner)|html5-qrcode)[\\/]/.test(id))
+            return undefined
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id))
             return 'react-vendor'
           if (/[\\/]node_modules[\\/](react-router|react-router-dom|@remix-run[\\/]router)[\\/]/.test(id))

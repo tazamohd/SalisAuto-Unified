@@ -136,8 +136,8 @@ function domainOf(name: string): string {
   if (CRM.has(name)) return 'CRM'
 
   const AI = new Set([
-    'AIAnalytics', 'AIAssistant', 'AIAutomation', 'AIChatbot', 'AIChatbotAssistant',
-    'AIServiceAdvisor', 'AutomationRules', 'KnowledgeBase', 'ModelSettings',
+    'AIAnalytics', 'AIAssistant',
+    'AutomationRules', 'KnowledgeBase', 'ModelSettings',
     'PromptLibrary', 'WorkflowBuilder', 'SmartDamageAssessment', 'MLFraudDetection',
     'NeuralNetworkPrediction', 'VoiceCommands', 'VoiceCommandInterface',
   ])

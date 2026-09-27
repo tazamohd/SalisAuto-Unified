@@ -9,13 +9,13 @@
  *  first, and an unresolvable one is a 404 that leaves the line unmatched.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { sql } from 'drizzle-orm'
+import { withAuthPlane } from '../src/auth/context'
 import { SEED, startHarness, type Harness } from './harness'
 import { client, expectStatus } from './route-client'
 
 let harness: Harness
 let api: ReturnType<typeof client>
-
-const OTHER = { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId }
 
 beforeAll(async () => {
   harness = await startHarness()
@@ -53,15 +53,20 @@ describe('POST /bank-statements/:id/match with a receipt reference', () => {
   })
 
   it("refuses another tenant's receipt (404, not a silent cross-tenant link)", async () => {
-    /* The neighbour raises a receipt against its seeded invoice. */
-    const neighbour = api('accountant', OTHER)
-    const raised = await neighbour.post('/api/v1/receipts', undefined, { invoiceId: 'INV-NEIGHBOUR-0001', method: 'Cash' })
-    expectStatus(raised, 201)
-    const [theirReceipt] = expectStatus(await neighbour.get('/api/v1/receipts'), 200).rows as { _id: string }[]
-    expect(theirReceipt).toBeTruthy()
+    /* The neighbour's receipt is written directly: its seeded books carry no
+     * chart of accounts, so raising one through the API (which posts to the
+     * ledger) is refused there. The route under test only needs the row. */
+    const theirId = '01JBBBBBBBBBBBBBBBBBBRCPT1'
+    await withAuthPlane(harness.handle.db, (tx) =>
+      tx.execute(sql`
+        insert into receipts (id, org_id, branch_id, code, receipt_date, customer_name, method, amount_halalas, status)
+        values (${theirId}, ${SEED.otherOrgId}, ${SEED.otherBranchId}, 'RCPT-NEIGHBOUR-1', '2026-09-01',
+                'Neighbour customer', 'Cash', 1000, 'confirmed')`),
+    )
+    const theirReceipt = { _id: theirId }
 
     const id = await unmatchedLineId()
-    const reply = await api('accountant').post('/api/v1/bank-statements/:id/match', { id }, { receiptId: theirReceipt!._id })
+    const reply = await api('accountant').post('/api/v1/bank-statements/:id/match', { id }, { receiptId: theirReceipt._id })
     expectStatus(reply, 404)
     expect(await matched(id)).toBe(false)
   })

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
+  asProcurementFormError,
   ProcurementRequisitions,
   type NewPurchaseOrderInput,
   type NewRequisitionInput,
@@ -19,6 +20,7 @@ import { PARTS } from '@/data/generated/tables'
 import { parseSar } from '@/components/ui/Money'
 import { setViewportWidth } from '@/test-setup'
 import { renderWithProviders } from './helpers/render'
+import { ServerValidationError } from '@/components/ui/Form'
 
 /** The two procurement screens, wired to the live transport (F-022).
  *
@@ -554,5 +556,27 @@ describe('PurchaseOrder — receiving against the order by line id', () => {
 
     expect(await screen.findByText(/Over-receipt was not approved/)).toBeInTheDocument()
     expect(api.receivePurchaseOrder).not.toHaveBeenCalled()
+  })
+})
+
+describe('asProcurementFormError — how a refused write reaches the form', () => {
+  it('keeps a named field on its control', () => {
+    const mapped = asProcurementFormError(
+      new RepositoryError('rule_violated', 'A purchase order can only be raised from an approved requisition.', {
+        field: 'requisitionId',
+      }),
+    )
+    expect(mapped).toBeInstanceOf(ServerValidationError)
+    expect((mapped as ServerValidationError).fields).toEqual({
+      requisitionId: 'A purchase order can only be raised from an approved requisition.',
+    })
+  })
+
+  it("shows a lifecycle refusal (field 'status') as the form-level line in the server's words", () => {
+    const message = 'A purchase order at received cannot move to receiving.'
+    const mapped = asProcurementFormError(new RepositoryError('rule_violated', message, { field: 'status' }))
+    expect(mapped).toBeInstanceOf(ServerValidationError)
+    expect((mapped as ServerValidationError).fields).toEqual({})
+    expect(mapped.message).toBe(message)
   })
 })

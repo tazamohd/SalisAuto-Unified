@@ -1,7 +1,33 @@
+# Deploy the SPA to GitHub Pages — only a commit CI has passed.
+#
+# This used to run on `push` to main, beside CI rather than after it, so a
+# commit that failed typecheck, tests or any gate was published anyway. It now
+# starts when the CI workflow completes, and the build job runs only when that
+# run succeeded on a push to main of this repository:
+#
+#   - `branches: [main]` matches the run's head branch, and CI also runs on
+#     pull_request — a fork PR from a branch that happens to be called "main"
+#     would pass that filter. `event == 'push'` and the head-repository check
+#     are what restrict it to this repository's main.
+#   - The checkout is `workflow_run.head_sha`, the exact commit CI tested, not
+#     whatever main points at by the time this starts.
+#
+# Two consequences worth knowing. GitHub fires workflow_run only for workflow
+# files on the default branch, so this trigger cannot be exercised before the
+# change is merged. And a CI run cancelled by ci.yml's cancel-in-progress does
+# not deploy; the next green run on main will.
+#
+# Manual dispatch is kept and builds the dispatched ref (github.sha) — an
+# operator's deliberate choice, not an automatic one.
+#
+# Scope: this gates the Pages mirror only. Vercel production still deploys on
+# every push to main from its own Git integration, outside Actions.
 name: Deploy to GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,9 +42,16 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-node@v4
         with:

@@ -69,7 +69,7 @@ describe('estimate edits', () => {
     const estimate = await draftEstimate(5_000_000)
     for (const status of ['approved', 'rejected']) {
       const patched = await api('advisor').patch('/api/v1/estimates/:id', { id: estimate.id }, { status })
-      expect(patched.status, `${status}: ${patched.text}`).toBe(400)
+      expect(patched.status, `${status}: ${patched.text}`).toBe(422)
     }
     const read = expectStatus(await api('advisor').get('/api/v1/estimates/:id', { id: estimate.id }), 200)
     expect(read).toMatchObject({ status: 'draft', approvedBy: null })

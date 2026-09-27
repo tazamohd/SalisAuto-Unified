@@ -10,10 +10,11 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 22 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 23 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/inventory` | inventory:v | token | — | — | 10 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/inventory` | inventory:v | token | `parts` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory` | inventory:c | token | `parts` | — | 14 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/inventory/:id` | inventory:d | token | `parts` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -27,8 +28,8 @@
 | POST | `/api/v1/inventory/bulk-delete` | inventory:d | token | `parts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/inventory/bulk-update` | inventory:e | token | `parts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/inventory/export` | inventory:x | token | `parts` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/warehouse-zones` | inventory:v | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/warehouse-zones` | inventory:c | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/warehouse-zones` | inventory:v | token | `warehouseZones` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/warehouse-zones` | inventory:c | token | `warehouseZones` | — | 3 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:v | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

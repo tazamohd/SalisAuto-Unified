@@ -214,7 +214,7 @@ describe('insurance claims and loans', () => {
       201,
     )
     /* Paying before approval is refused; the claim is untouched. */
-    expectStatus(await api('accountant').post('/api/v1/insurance-claims/:id/pay', { id: claim._id }), 409)
+    expectStatus(await api('accountant').post('/api/v1/insurance-claims/:id/pay', { id: claim._id }), 422)
 
     expectStatus(
       await api('owner').post('/api/v1/insurance-claims/:id/approve', { id: claim._id }, { approvedAmountHalalas: 450_000 }),

@@ -13,6 +13,8 @@ import { useAuthenticatedMediaUrl } from '@/data/useAuthenticatedMedia'
 import { transitionFailureMessage } from './api'
 import { uploadInspectionMedia } from './inspection-api'
 import { ANNOTATION_COLOR } from './annotation-colors'
+import { PhotoCaptureButton } from '@/components/ui/CameraCapture'
+import { nativeCaptureAvailable } from '@/lib/capture'
 
 type MediaRow = RowOf<'inspectionMedia'>
 
@@ -38,9 +40,7 @@ export function InspectionEvidence({
   const [uploading, setUploading] = useState(false)
   const [openMediaId, setOpenMediaId] = useState<string | null>(null)
 
-  async function handleFiles(files: FileList | null) {
-    const file = files?.[0]
-    if (!file) return
+  async function upload(file: File) {
     setUploading(true)
     try {
       await uploadInspectionMedia(findingId, file)
@@ -57,6 +57,7 @@ export function InspectionEvidence({
   }
 
   const openMedia = media.find((m) => m._id === openMediaId)
+  const native = nativeCaptureAvailable()
 
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1.5">
@@ -71,8 +72,9 @@ export function InspectionEvidence({
         accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
         className="sr-only"
         onChange={(e) => {
-          void handleFiles(e.target.files)
+          const file = e.target.files?.[0]
           e.target.value = ''
+          if (file) void upload(file)
         }}
       />
       <button
@@ -83,8 +85,21 @@ export function InspectionEvidence({
         aria-label={t('Add evidence photo or video')}
         title={isLive ? t('Add evidence photo or video') : t('Set VITE_API_URL to run against the API')}
       >
-        {uploading ? <Loading inline /> : <Icon name="Camera" size={18} />}
+        {uploading ? <Loading inline /> : <Icon name={native ? 'Paperclip' : 'Camera'} size={18} />}
       </button>
+
+      {/* On a device the camera gets its own button, so a photo is one tap
+          rather than a trip through the system file chooser. In a browser the
+          file input above already offers the camera on a phone. */}
+      {native ? (
+        <PhotoCaptureButton
+          label="Take a photo"
+          busy={uploading}
+          disabled={disabled || !isLive}
+          onFile={upload}
+          className="w-11 px-0"
+        />
+      ) : null}
 
       {openMedia ? (
         <EvidenceAnnotator media={openMedia} onClose={() => setOpenMediaId(null)} />

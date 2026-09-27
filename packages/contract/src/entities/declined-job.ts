@@ -40,6 +40,25 @@ export const declinedJobStatus = z.enum([
 ])
 export type DeclinedJobStatus = z.infer<typeof declinedJobStatus>
 
+/** The declined-job follow-up lifecycle (enforced by
+ *  `checkTransition('declinedJob', …)` in `rules/transitions.ts`).
+ *
+ *  `declined` is the birth state — only the estimate decline action enters it,
+ *  so nothing moves back into it. The active follow-up states
+ *  (`follow_up_scheduled`, `contacted`, `reconsidering`) move freely among
+ *  themselves and on to a resolution. `approved_later` may fall back to
+ *  `reconsidering` (a customer who changes their mind again).
+ *  `permanently_declined` and `expired` are final. */
+export const DECLINED_JOB_STATUS_TRANSITIONS: Readonly<Record<DeclinedJobStatus, readonly DeclinedJobStatus[]>> = {
+  declined: ['follow_up_scheduled', 'contacted', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
+  follow_up_scheduled: ['contacted', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
+  contacted: ['follow_up_scheduled', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
+  reconsidering: ['follow_up_scheduled', 'contacted', 'approved_later', 'permanently_declined', 'expired'],
+  approved_later: ['reconsidering'],
+  permanently_declined: [],
+  expired: [],
+}
+
 /** Body of `POST /estimates/:id/lines/:lineId/decline` and
  *  `POST /estimates/:id/reject`'s per-line fan-out. Not a collection-create
  *  schema — the route derives `estimateId`, the customer/vehicle snapshot and

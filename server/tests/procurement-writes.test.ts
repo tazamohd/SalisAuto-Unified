@@ -142,10 +142,10 @@ describe('POST /procurement/requisitions/:id/reject', () => {
     const audit = await auditFor(api('owner'), draft._id, 'reject')
     expect(audit[0]).toMatchObject({ action: 'reject', entity: 'requisition', reason: 'Stock on hand covers it' })
 
-    expectStatus(await api('owner').post('/api/v1/procurement/requisitions/:id/approve', { id: draft.code }), 409)
+    expectStatus(await api('owner').post('/api/v1/procurement/requisitions/:id/approve', { id: draft.code }), 422)
   })
 
-  it('cannot reject an approved requisition (409)', async () => {
+  it('cannot reject an approved requisition (422)', async () => {
     const draft = await draftRequisition([{ description: 'Belts', qty: 1, estUnitPriceHalalas: 5_000 }])
     expectStatus(await api('procurement').post('/api/v1/procurement/requisitions/:id/submit', { id: draft.code }), 200)
     expectStatus(await api('owner').post('/api/v1/procurement/requisitions/:id/approve', { id: draft.code }), 200)
@@ -153,7 +153,7 @@ describe('POST /procurement/requisitions/:id/reject', () => {
     const reject = await api('owner').post('/api/v1/procurement/requisitions/:id/reject', { id: draft.code }, {
       reason: 'Changed my mind',
     })
-    expectStatus(reject, 409)
+    expectStatus(reject, 422)
     const reread = await api('owner').get('/api/v1/procurement/requisitions/:id', { id: draft.code })
     expect(expectStatus(reread, 200).status).toBe('approved')
   })

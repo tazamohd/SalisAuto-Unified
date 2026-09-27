@@ -6,6 +6,19 @@
  *  reconciliation replayed after a dropped response does not toggle a line back
  *  off or double-audit it. Gated on `accounting:e` — the edit grant on the
  *  module BankReconciliation declares — which the accountant holds.
+ *
+ *  **Matching posts nothing to the general ledger, on purpose.** A match is a
+ *  reconciliation fact — "this bank line is that book entry" — not a new
+ *  economic event. The chart has one cash account, 1000 "Cash & Bank", and the
+ *  receipt's payment already debited it when it was taken (`routes/invoices.ts`
+ *  posts Dr 1000 / Cr 1100 whatever the method). Posting on the match would
+ *  count the same money into cash twice. The treatment a reconciliation *can*
+ *  post — reclassifying cash-on-hand into bank — needs those to be two
+ *  accounts, and here they are one. A line matched with no `receiptId` (a bank
+ *  fee, a direct debit) has no book entry to move at all. The rule, and what
+ *  changes if the chart ever splits 1000, is in
+ *  `docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md`; the no-op is
+ *  pinned by `tests/gl-coverage.test.ts`.
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
@@ -65,6 +78,8 @@ export function registerBankRoutes(app: FastifyInstance, deps: RouteDeps): void 
         if (!receipt) throw notFound('Receipt')
       }
 
+      /* A reconciliation flag only — no journal entry (see the header and
+       * docs/21_DOMAIN_DOCUMENTATION/CHART_OF_ACCOUNTS_MAPPING.md). */
       const [updated] = await tx
         .update(bankStatements)
         .set({

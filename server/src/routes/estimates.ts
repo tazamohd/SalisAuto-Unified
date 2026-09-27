@@ -9,13 +9,15 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
-import { checkEstimateFresh, computeInvoiceTotals } from '@salis/contract/rules'
+import { checkEstimateFresh, computeInvoiceTotals, lineAmountHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
+import { nextDocumentCode } from '../db/document-sequences'
 import { declinedJobs, estimateLines, estimates } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
+import { assertTransition } from '../writers'
 import {
   requireApproval,
   requireDifferentApprover,
@@ -122,6 +124,16 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadEstimate(tx, id)
+      /* A status move by edit is checked first, against the lifecycle and its
+       * edit whitelist: PATCH may move only among draft, sent and expired.
+       * Writing `approved` here used to bypass the ceiling, segregation of
+       * duties and freshness checks of `/approve`; writing `rejected` skipped
+       * the reason and the declined-job capture; and a rejected estimate could
+       * be edited back to life. All three are 422 now. An edit that moves no
+       * status on an approved estimate is still the 409 below. */
+      if (parsed.data.status && parsed.data.status !== before.status) {
+        assertTransition('estimate', before.status, parsed.data.status, { via: 'edit' })
+      }
       if (before.status === 'approved') {
         throw conflict('An approved estimate cannot be edited. Raise a revision instead.')
       }
@@ -130,22 +142,7 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (parsed.data.customerName) patch.customerName = parsed.data.customerName
       if (parsed.data.vehicleLabel) patch.vehicleLabel = parsed.data.vehicleLabel
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
-      if (parsed.data.status) {
-        /* Approval and rejection are decisions, and they have routes that make
-         * them one: `/approve` checks the approver's ceiling and segregation of
-         * duties and records who approved; `/reject` needs a reason and tracks
-         * the declined lines. An edit needs only `estimates:e`, so accepting
-         * either status here let any editor approve an estimate of any size —
-         * unrecorded, and invoiceable. The workflow states that are not
-         * decisions (draft, sent, expired) still move by edit. */
-        if (parsed.data.status === 'approved' || parsed.data.status === 'rejected') {
-          throw badRequest(
-            `An estimate is ${parsed.data.status} through POST /estimates/:id/${parsed.data.status === 'approved' ? 'approve' : 'reject'}, not by an edit.`,
-            'status',
-          )
-        }
-        patch.status = parsed.data.status
-      }
+      if (parsed.data.status) patch.status = parsed.data.status
 
       if (parsed.data.lines) {
         const totals = computeInvoiceTotals(
@@ -216,8 +213,12 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadEstimate(tx, id, { forUpdate: true })
+      /* Approving twice is a 409 (it already happened; reload). Any other
+       * state the lifecycle does not let reach `approved` — rejected, and an
+       * estimate already marked expired whatever its validUntil says — is a
+       * 422 from the table. */
       if (before.status === 'approved') throw conflict('This estimate is already approved.')
-      if (before.status === 'rejected') throw conflict('This estimate was rejected.')
+      assertTransition('estimate', before.status, 'approved', { allowSame: false })
 
       const stale = checkEstimateFresh({
         validUntil: before.validUntil ? before.validUntil.toISOString() : null,
@@ -264,8 +265,14 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     if (!reason) throw badRequest('A rejection must say why.', 'reason')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const before = await loadEstimate(tx, id)
-      if (before.status === 'approved') throw conflict('An approved estimate cannot be rejected.')
+      /* Locked like `/approve`, so an approve and a reject racing on the same
+       * estimate serialise instead of both reading the old status. Rejecting
+       * twice is a 409 (it used to write a second reject audit row and re-run
+       * the declined-job capture); rejecting an approved estimate is a 422
+       * from the lifecycle table. */
+      const before = await loadEstimate(tx, id, { forUpdate: true })
+      if (before.status === 'rejected') throw conflict('This estimate is already rejected.')
+      assertTransition('estimate', before.status, 'rejected', { allowSame: false })
       const [after] = await tx
         .update(estimates)
         .set({ status: 'rejected', updatedBy: principal.userId })
@@ -413,7 +420,7 @@ async function insertDeclinedJob(
       reasonCategory: input.reasonCategory,
       reasonNotes: input.reasonNotes,
       safetySeverity: input.safetySeverity,
-      valueHalalas: Math.round(line.qty * line.unitPriceHalalas),
+      valueHalalas: lineAmountHalalas({ qty: line.qty, unitPriceHalalas: line.unitPriceHalalas }),
       status: 'declined',
       followUpDate: input.followUpDate,
       createdBy: principal.userId,
@@ -454,7 +461,9 @@ async function loadEstimate(
   return row
 }
 
+/** The next `EST-NNNN` in the organization, from the org-wide
+ *  `document_sequences` counter (never resets: the format carries no year).
+ *  A branch-narrowed `count(*)` used to reissue another branch's code. */
 async function nextEstimateCode(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(estimates)
-  return `EST-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
+  return nextDocumentCode(tx, 'EST', { yearly: false })
 }

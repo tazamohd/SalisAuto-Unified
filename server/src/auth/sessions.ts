@@ -18,6 +18,21 @@
  *  therefore buys at most one refresh before the theft becomes visible to the
  *  real user, who is forced to sign in again.
  *
+ *  **The grace window (DEF-003).** One exception, deliberately narrow. Every
+ *  full page load spends the refresh token on mount, so two loads racing
+ *  (double F5, React StrictMode's double effect, a reload that lands before
+ *  the first response did) present the same token twice within moments — and
+ *  the strict rule signed a real user out for pressing F5. So: the
+ *  *immediately previous* token of a family, presented again within
+ *  `REFRESH_REUSE_GRACE_SECONDS` (default 10) of its rotation, while its
+ *  successor is still live and unrotated, gets the *same* successor back
+ *  (idempotent rotation — `service.ts` re-derives the byte-identical token,
+ *  see `tokens.ts`). Nothing new is minted, so a thief racing the real client
+ *  gains a copy of the pair the real client also holds, which is exactly what
+ *  winning that race without the window already gave them. Outside the window,
+ *  two hops back, or for a row revoked by logout or revocation (those have no
+ *  `replaced_by`), reuse revokes the family exactly as before.
+ *
  *  All of this runs under the ordinary tenant context with `scope: 'own'`, so
  *  `user_sessions`' row-level policy (`user_id = app_user()`) is the floor
  *  underneath every query here — a handler that asked for someone else's
@@ -84,10 +99,32 @@ export type SessionVerdict =
   | { kind: 'expired'; session: SessionRow }
   /** The signal that a token was stolen, or that a client is replaying one. */
   | { kind: 'reused'; session: SessionRow }
+  /** Rotated out within the grace window. Only a *candidate* for idempotent
+   *  rotation: the caller must still prove the successor is live and was
+   *  derived from this very token, and treat it as `reused` otherwise. */
+  | { kind: 'rotated_recently'; session: SessionRow }
 
 /** Decides what a presented refresh token means, without changing anything. */
-export function judge(session: SessionRow | undefined, secretHash: string, now = new Date()): SessionVerdict {
+export function judge(
+  session: SessionRow | undefined,
+  secretHash: string,
+  now = new Date(),
+  graceSeconds = 0,
+): SessionVerdict {
   if (!session) return { kind: 'unknown' }
+  /* Checked first. `replacedBy` distinguishes a rotation from a revocation:
+   * logout, revoke-one and revokeFamily never set it, and revokeFamily only
+   * touches rows whose `revoked_at` is still null, so it never refreshes a
+   * rotation timestamp into a new window. */
+  if (
+    graceSeconds > 0 &&
+    session.replacedBy &&
+    session.revokedAt &&
+    digestsMatch(session.refreshTokenHash, secretHash) &&
+    now.getTime() - session.revokedAt.getTime() < graceSeconds * 1000
+  ) {
+    return { kind: 'rotated_recently', session }
+  }
   /* A retired or revoked row being presented again is the reuse signal, and it
    * is checked before the digest: a rotated-out token has the *right* digest
    * for the row it names until the row is overwritten, and an attacker
