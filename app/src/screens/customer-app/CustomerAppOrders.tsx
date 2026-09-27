@@ -1,0 +1,168 @@
+import { useNavigate } from 'react-router-dom'
+import { AppListRow, AppSection } from '@/components/shell/CustomerAppShell'
+import { Money } from '@/components/ui/Money'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { usePreferences } from '@/providers/PreferencesProvider'
+import { usePagedCollection } from '@/data/useCollection'
+import { EstimateStatusBadge, InvoiceStatusBadge } from '@/screens/registry/badges'
+import { fromHalalas, invoiceMoney } from '@/screens/finance/money'
+import type { JobRow } from '@/screens/workshop/stages'
+import { AppNotice } from './bits'
+
+/** Customer app · My Orders (BLK-013).
+ *
+ *  Was an honest empty state describing a parts e-commerce order that does not
+ *  exist. What a workshop customer actually orders is **work on their car**,
+ *  and every step of that is already a real, self-scoped record: the job card
+ *  opened for it, the estimate they were asked to approve, and the invoice
+ *  raised when it was done. All three are read through the existing
+ *  collections (`jobs`, `estimates`, `invoices`), narrowed to this customer by
+ *  `drizzle/0014`'s `r_self` — the server's scope, never a filter drawn in the
+ *  browser. No new table: the data already lives in these three.
+ *
+ *  **What is absent, and named.** A parts or product purchase: there is no
+ *  cart, checkout or shop order anywhere in this system, so none is listed.
+ *  The counts shown are the server's `page.total`, not a count of the page. */
+
+type Job = JobRow & { _id?: string }
+type Estimate = { _id?: string; id: string; veh?: string; status: string; amount?: string; totalHalalas?: number }
+type Invoice = {
+  _id?: string
+  id: string
+  status: string
+  due?: string
+  amount?: string
+  totalHalalas?: number
+  paidHalalas?: number
+  balanceHalalas?: number
+}
+
+function Section({ title, total }: { title: string; total: number | undefined }) {
+  const { t } = usePreferences()
+  return (
+    <AppSection
+      title={t(title)}
+      action={
+        total === undefined ? null : (
+          <span className="font-mono text-xs text-muted" dir="ltr">
+            {total}
+          </span>
+        )
+      }
+    />
+  )
+}
+
+export function CustomerAppOrders() {
+  const { t } = usePreferences()
+  const navigate = useNavigate()
+  const jobs = usePagedCollection('jobs')
+  const estimates = usePagedCollection('estimates')
+  const invoices = usePagedCollection('invoices')
+
+  if (jobs.isLoading || estimates.isLoading || invoices.isLoading) return <Loading label="Loading..." />
+  const failed = [jobs, estimates, invoices].find((q) => q.isError)
+  if (failed) {
+    return (
+      <ErrorState
+        description={failed.error?.message}
+        onRetry={() => {
+          void jobs.refetch()
+          void estimates.refetch()
+          void invoices.refetch()
+        }}
+      />
+    )
+  }
+
+  const jobRows = (jobs.data?.rows ?? []) as readonly Job[]
+  const estimateRows = (estimates.data?.rows ?? []) as unknown as readonly Estimate[]
+  const invoiceRows = (invoices.data?.rows ?? []) as unknown as readonly Invoice[]
+
+  if (jobRows.length === 0 && estimateRows.length === 0 && invoiceRows.length === 0) {
+    return (
+      <>
+        <AppSection title={t('My Orders')} />
+        <EmptyState
+          icon="Package"
+          title="No orders yet"
+          description="Work booked on your vehicles, its estimates and its invoices appear here."
+        />
+        <AppNotice>{t('Parts are not sold through this app, so there are no shop orders to list.')}</AppNotice>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <AppSection title={t('My Orders')} />
+
+      <Section title="Service jobs" total={jobs.data?.page.total} />
+      {jobRows.length === 0 ? (
+        <p className="m-0 text-[12.5px] text-muted">{t('No service jobs yet')}</p>
+      ) : (
+        jobRows.map((job, index) => (
+          <AppListRow
+            key={job._id ?? `${job.id}-${index}`}
+            icon="Wrench"
+            title={t(job.veh)}
+            subtitle={<span dir="ltr">{job.id}</span>}
+            onClick={() => navigate('/customer-app/service-tracking')}
+            trailing={<span className="text-[11px] text-muted">{t(job.stage ?? job.st)}</span>}
+          />
+        ))
+      )}
+
+      <Section title="Estimates" total={estimates.data?.page.total} />
+      {estimateRows.length === 0 ? (
+        <p className="m-0 text-[12.5px] text-muted">{t('No estimates yet')}</p>
+      ) : (
+        estimateRows.map((estimate, index) => (
+          <AppListRow
+            key={estimate._id ?? `${estimate.id}-${index}`}
+            icon="FileText"
+            title={<span dir="ltr">{estimate.id}</span>}
+            subtitle={
+              typeof estimate.totalHalalas === 'number' ? (
+                <Money sar={fromHalalas(estimate.totalHalalas)} />
+              ) : (
+                estimate.amount
+              )
+            }
+            trailing={<EstimateStatusBadge value={estimate.status} />}
+          />
+        ))
+      )}
+
+      <Section title="Invoices" total={invoices.data?.page.total} />
+      {invoiceRows.length === 0 ? (
+        <p className="m-0 text-[12.5px] text-muted">{t('No invoices yet')}</p>
+      ) : (
+        invoiceRows.map((invoice, index) => {
+          const money = invoiceMoney(invoice)
+          return (
+            <AppListRow
+              key={invoice._id ?? `${invoice.id}-${index}`}
+              icon="Receipt"
+              title={<span dir="ltr">{invoice.id}</span>}
+              subtitle={
+                <>
+                  <Money sar={fromHalalas(money.totalHalalas)} />
+                  {money.fromServer && money.balanceHalalas > 0 ? (
+                    <>
+                      {' · '}
+                      {t('Balance')} <Money sar={fromHalalas(money.balanceHalalas)} />
+                    </>
+                  ) : null}
+                </>
+              }
+              trailing={<InvoiceStatusBadge value={invoice.status} />}
+            />
+          )
+        })
+      )}
+
+      <AppNotice>{t('Parts are not sold through this app, so there are no shop orders to list.')}</AppNotice>
+    </>
+  )
+}

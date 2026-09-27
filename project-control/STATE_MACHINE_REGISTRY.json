@@ -8,9 +8,9 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 37,
-    "withDeclaredTransitions": 36,
-    "stateSetOnly": 1
+    "machines": 58,
+    "withDeclaredTransitions": 37,
+    "stateSetOnly": 21
   },
   "machines": [
     {
@@ -1478,6 +1478,74 @@
     {
       "kind": "DECLARED_TRANSITION_TABLE",
       "transitionsDeclared": true,
+      "id": "SM-TOWING-TOW_TRANSITIONS",
+      "entity": "towing",
+      "name": "TOW_TRANSITIONS",
+      "statement": "Which moves are allowed from each status. Forward only, one step or to `cancelled`; a terminal status allows nothing.",
+      "states": [
+        "requested",
+        "dispatched",
+        "cancelled",
+        "en_route",
+        "arrived",
+        "towing",
+        "delivered"
+      ],
+      "transitions": [
+        {
+          "from": "requested",
+          "to": "dispatched"
+        },
+        {
+          "from": "requested",
+          "to": "cancelled"
+        },
+        {
+          "from": "dispatched",
+          "to": "en_route"
+        },
+        {
+          "from": "dispatched",
+          "to": "cancelled"
+        },
+        {
+          "from": "en_route",
+          "to": "arrived"
+        },
+        {
+          "from": "en_route",
+          "to": "cancelled"
+        },
+        {
+          "from": "arrived",
+          "to": "towing"
+        },
+        {
+          "from": "arrived",
+          "to": "cancelled"
+        },
+        {
+          "from": "towing",
+          "to": "delivered"
+        },
+        {
+          "from": "delivered",
+          "to": null
+        },
+        {
+          "from": "cancelled",
+          "to": null
+        }
+      ],
+      "terminal": [
+        "cancelled",
+        "delivered"
+      ],
+      "evidence": "packages/contract/src/entities/towing.ts"
+    },
+    {
+      "kind": "DECLARED_TRANSITION_TABLE",
+      "transitionsDeclared": true,
       "id": "SM-TRAINING-TRAINING_COURSE_STATUS_TRANSITIONS",
       "entity": "training",
       "name": "TRAINING_COURSE_STATUS_TRANSITIONS",
@@ -1696,6 +1764,347 @@
       "terminal": [],
       "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
       "evidence": "packages/contract/src/entities/ai.ts"
+    },
+    {
+      "id": "SM-CRM-LOYALTY-referralStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "crm-loyalty",
+      "name": "referralStatus",
+      "statement": null,
+      "states": [
+        "pending",
+        "rewarded",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/crm-loyalty.ts"
+    },
+    {
+      "id": "SM-CRM-LOYALTY-automationRunStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "crm-loyalty",
+      "name": "automationRunStatus",
+      "statement": null,
+      "states": [
+        "sent_mock",
+        "accepted",
+        "refused_unconfigured",
+        "failed",
+        "no_audience",
+        "unsupported_trigger"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/crm-loyalty.ts"
+    },
+    {
+      "id": "SM-CRM-LOYALTY-reminderStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "crm-loyalty",
+      "name": "reminderStatus",
+      "statement": null,
+      "states": [
+        "queued",
+        "sent_mock",
+        "accepted",
+        "refused_unconfigured",
+        "failed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/crm-loyalty.ts"
+    },
+    {
+      "id": "SM-CRM-LOYALTY-chatThreadStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "crm-loyalty",
+      "name": "chatThreadStatus",
+      "statement": null,
+      "states": [
+        "open",
+        "closed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/crm-loyalty.ts"
+    },
+    {
+      "id": "SM-DOCUMENT-TEMPLATE-templateStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "document-template",
+      "name": "templateStatus",
+      "statement": null,
+      "states": [
+        "draft",
+        "active",
+        "archived"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/document-template.ts"
+    },
+    {
+      "id": "SM-FRANCHISE-franchiseStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "franchise",
+      "name": "franchiseStatus",
+      "statement": null,
+      "states": [
+        "prospect",
+        "active",
+        "suspended",
+        "terminated"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/franchise.ts"
+    },
+    {
+      "id": "SM-OEM-SUBSCRIPTION-oemSubscriptionStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "oem-subscription",
+      "name": "oemSubscriptionStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "trial",
+        "expired",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/oem-subscription.ts"
+    },
+    {
+      "id": "SM-PAYMENT-TOKEN-paymentTokenStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "payment-token",
+      "name": "paymentTokenStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "removed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/payment-token.ts"
+    },
+    {
+      "id": "SM-TOWING-towProviderStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "towing",
+      "name": "towProviderStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "inactive"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/towing.ts"
+    },
+    {
+      "id": "SM-TOWING-towTruckStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "towing",
+      "name": "towTruckStatus",
+      "statement": null,
+      "states": [
+        "available",
+        "busy",
+        "out_of_service"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/towing.ts"
+    },
+    {
+      "id": "SM-VIN-vinCheckDigitStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "vin",
+      "name": "vinCheckDigitStatus",
+      "statement": null,
+      "states": [
+        "valid",
+        "invalid",
+        "not_applicable"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/vin.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-serviceBayStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "serviceBayStatus",
+      "statement": "The bay's own state. Deliberately no `occupied`: occupancy is derived from the live job card holding the bay, and a recorded flag would be a second, drifting answer to a question `job_cards` already answers.",
+      "states": [
+        "active",
+        "blocked"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-vehicleChecklistStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "vehicleChecklistStatus",
+      "statement": null,
+      "states": [
+        "in_progress",
+        "completed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-tyreSetStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "tyreSetStatus",
+      "statement": "Where the set is. `stored` is a label the workshop sets; the storage ledger (`stored_items`) is what says *which slot* it is in.",
+      "states": [
+        "fitted",
+        "stored",
+        "disposed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-storageSlotStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "storageSlotStatus",
+      "statement": null,
+      "states": [
+        "active",
+        "closed"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-storedItemStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "storedItemStatus",
+      "statement": null,
+      "states": [
+        "stored",
+        "released"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-loanerStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "loanerStatus",
+      "statement": "The car's own state. Deliberately no `on_loan`: that is derived from the open agreement, so it cannot say \"available\" while a customer drives it.",
+      "states": [
+        "available",
+        "maintenance",
+        "retired"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-OPS-loanerAgreementStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-ops",
+      "name": "loanerAgreementStatus",
+      "statement": null,
+      "states": [
+        "out",
+        "returned",
+        "cancelled"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-ops.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-TOOL-toolStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-tool",
+      "name": "toolStatus",
+      "statement": null,
+      "states": [
+        "available",
+        "checked_out",
+        "maintenance",
+        "retired"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-tool.ts"
+    },
+    {
+      "id": "SM-WORKSHOP-TOOL-toolWritableStatus",
+      "kind": "STATE_SET_ONLY",
+      "entity": "workshop-tool",
+      "name": "toolWritableStatus",
+      "statement": "The statuses a generic write may set. `checked_out` is reachable only through the checkout route, which also writes the log row.",
+      "states": [
+        "available",
+        "maintenance",
+        "retired"
+      ],
+      "transitions": [],
+      "transitionsDeclared": false,
+      "terminal": [],
+      "note": "No transition table is declared for this lifecycle. Legal moves are enforced, where they are enforced, by a guard in packages/contract/src/rules or a status check in the route handler.",
+      "evidence": "packages/contract/src/entities/workshop-tool.ts"
     }
   ]
 }
