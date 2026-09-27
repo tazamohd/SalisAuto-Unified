@@ -47,7 +47,7 @@ async function get(path: string, token: string) {
 async function put(key: string, value: unknown, token: string) {
   const res = await h.app.inject({
     method: 'PUT',
-    url: `/api/v1/org-settings/${key}`,
+    url: `/api/v1/org-decisions/${key}`,
     headers: auth(token),
     payload: { value } as Record<string, unknown>,
   })

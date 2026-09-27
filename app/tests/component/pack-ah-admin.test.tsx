@@ -14,7 +14,7 @@ import { renderWithProviders } from '../helpers/render'
 
 type Fn = ReturnType<typeof vi.fn>
 const live = vi.hoisted(() => ({
-  orgSettingsEditor: null as null | { list: Fn; set: Fn; clear: Fn },
+  orgDecisionsEditor: null as null | { list: Fn; set: Fn; clear: Fn },
   organizationProfile: null as null | { profile: Fn; saveProfile: Fn },
   subscriptionApi: null as null | { overview: Fn; requestChange: Fn },
   platformApi: null as null | { organizations: Fn; subscriptionRequests: Fn; review: Fn },
@@ -30,7 +30,7 @@ vi.mock('@/data/repository', async (importOriginal) => {
   const mod = await importOriginal<typeof import('@/data/repository')>()
   return {
     ...mod,
-    get orgSettingsEditor() { return live.orgSettingsEditor },
+    get orgDecisionsEditor() { return live.orgDecisionsEditor },
     get organizationProfile() { return live.organizationProfile },
     get subscriptionApi() { return live.subscriptionApi },
     get platformApi() { return live.platformApi },
@@ -70,7 +70,7 @@ describe('Advanced Settings — the [D] settings editor', () => {
 
   it('live: shows each key with its decision id and "Not configured", and saves SAR as halalas', async () => {
     const saved = setting({ configured: true, value: 1_250_050, version: 1, updatedAt: '2026-09-26T10:00:00.000Z' })
-    live.orgSettingsEditor = {
+    live.orgDecisionsEditor = {
       list: vi.fn().mockResolvedValue({
         rows: [
           setting({}),
@@ -90,7 +90,7 @@ describe('Advanced Settings — the [D] settings editor', () => {
 
     await user.type(within(card).getByLabelText('Monthly revenue target'), '12500.50')
     await user.click(within(card).getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(live.orgSettingsEditor!.set).toHaveBeenCalledWith('kpi.monthlyRevenueTargetHalalas', 1_250_050))
+    await waitFor(() => expect(live.orgDecisionsEditor!.set).toHaveBeenCalledWith('kpi.monthlyRevenueTargetHalalas', 1_250_050))
 
     /* A key governed by a module the role cannot edit is view-only. */
     const fiscal = screen.getByText('Financial year start month').closest('[data-setting]') as HTMLElement
@@ -99,7 +99,7 @@ describe('Advanced Settings — the [D] settings editor', () => {
   })
 
   it('live: a month key is a month picker that stores the month number, and a configured key can be cleared', async () => {
-    live.orgSettingsEditor = {
+    live.orgDecisionsEditor = {
       list: vi.fn().mockResolvedValue({
         rows: [setting({ key: 'finance.fiscalYearStartMonth', module: 'accounting', decision: 'D-001', configured: true, value: 7, version: 2, input: { kind: 'integer', min: 1, max: 12, unit: 'month' } })],
       }),
@@ -114,14 +114,14 @@ describe('Advanced Settings — the [D] settings editor', () => {
     expect(within(card).getByText('July', { selector: 'span' })).toBeInTheDocument()
     await user.selectOptions(within(card).getByLabelText('Financial year start month'), '4')
     await user.click(within(card).getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(live.orgSettingsEditor!.set).toHaveBeenCalledWith('finance.fiscalYearStartMonth', 4))
+    await waitFor(() => expect(live.orgDecisionsEditor!.set).toHaveBeenCalledWith('finance.fiscalYearStartMonth', 4))
 
     await user.click(within(card).getByRole('button', { name: /Clear to not configured/ }))
-    await waitFor(() => expect(live.orgSettingsEditor!.clear).toHaveBeenCalledWith('finance.fiscalYearStartMonth'))
+    await waitFor(() => expect(live.orgDecisionsEditor!.clear).toHaveBeenCalledWith('finance.fiscalYearStartMonth'))
   })
 
   it('live: refuses an out-of-range value before sending it', async () => {
-    live.orgSettingsEditor = {
+    live.orgDecisionsEditor = {
       list: vi.fn().mockResolvedValue({ rows: [setting({ key: 'kpi.collectionRateTargetBps', decision: 'D-013', input: { kind: 'integer', min: 0, max: 10000, unit: 'bps' } })] }),
       set: vi.fn(),
       clear: vi.fn(),
@@ -133,7 +133,7 @@ describe('Advanced Settings — the [D] settings editor', () => {
     await user.type(within(card).getByLabelText('Collection rate target'), '150')
     await user.click(within(card).getByRole('button', { name: 'Save' }))
     expect(await within(card).findByText('Outside the allowed range.')).toBeInTheDocument()
-    expect(live.orgSettingsEditor!.set).not.toHaveBeenCalled()
+    expect(live.orgDecisionsEditor!.set).not.toHaveBeenCalled()
   })
 })
 
@@ -389,7 +389,7 @@ describe('Franchise Management and Globalization Layer', () => {
   })
 
   it('shows the build-time translation coverage and an unset time zone as not configured', async () => {
-    live.orgSettingsEditor = {
+    live.orgDecisionsEditor = {
       list: vi.fn().mockResolvedValue({ rows: [setting({ key: 'bi.reportingTimeZone', decision: 'D-016', input: { kind: 'text', format: 'timeZone', maxLength: 64 } })] }),
       set: vi.fn(),
       clear: vi.fn(),

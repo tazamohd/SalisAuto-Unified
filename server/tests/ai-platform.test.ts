@@ -633,8 +633,8 @@ describe('rule-based transaction review', () => {
 
   it('runs the thresholded checks once configured', async () => {
     const owner = await tok('owner')
-    await ok(await call('PUT', '/org-settings/fraud.discountReviewBps', owner, { value: 2500 }))
-    await ok(await call('PUT', '/org-settings/fraud.cashPaymentReviewHalalas', owner, { value: 50_000 }))
+    await ok(await call('PUT', '/org-decisions/fraud.discountReviewBps', owner, { value: 2500 }))
+    await ok(await call('PUT', '/org-decisions/fraud.cashPaymentReviewHalalas', owner, { value: 50_000 }))
     const body = await ok(await call('GET', '/ai/fraud/review', owner))
     const checks = Object.fromEntries((body.checks as Json[]).map((c) => [c.id, c]))
     const discount = (checks.discount_above_threshold!.flags as Json[]).find((f) => f.invoiceCode === 'INV-AI-0001')
@@ -646,7 +646,7 @@ describe('rule-based transaction review', () => {
 
   it('is refused to a role without invoice and payment view, and a Branch Manager cannot set the thresholds', async () => {
     expect((await call('GET', '/ai/fraud/review', await tok('technician'))).statusCode).toBe(403)
-    const set = await call('PUT', '/org-settings/fraud.discountReviewBps', await tok('manager'), { value: 1000 })
+    const set = await call('PUT', '/org-decisions/fraud.discountReviewBps', await tok('manager'), { value: 1000 })
     expect(set.statusCode).toBe(403)
   })
 

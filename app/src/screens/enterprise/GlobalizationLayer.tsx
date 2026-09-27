@@ -5,7 +5,7 @@ import { Icon } from '@/components/ui/Icon'
 import { ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { orgSettingsEditor, organizationProfile, type OrgSettingEditorRow } from '@/data/repository'
+import { orgDecisionsEditor, organizationProfile, type OrgDecisionEditorRow } from '@/data/repository'
 import { I18N_COVERAGE } from '@/data/generated/i18n-coverage'
 import { Pill } from '../compliance/shared'
 import { AdminPage, LiveOnlyNotice, errorMessage } from '../admin/admin-shared'
@@ -37,9 +37,9 @@ export function GlobalizationLayer() {
   const isMobile = useIsMobile()
   const { t, language } = usePreferences()
   const settings = useQuery({
-    queryKey: ['org-settings', 'editor'],
-    queryFn: () => orgSettingsEditor!.list(),
-    enabled: orgSettingsEditor !== null,
+    queryKey: ['org-decisions', 'editor'],
+    queryFn: () => orgDecisionsEditor!.list(),
+    enabled: orgDecisionsEditor !== null,
   })
   const org = useQuery({
     queryKey: ['organization'],
@@ -111,8 +111,8 @@ export function GlobalizationLayer() {
           <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-heading">
             <Icon name="Clock" size={16} className="text-salis-blue" /> {t('Time zones')}
           </h2>
-          {orgSettingsEditor === null ? (
-            <LiveOnlyNotice icon="Clock" title={t('Time zone settings need the live API')} source="GET /org-settings" />
+          {orgDecisionsEditor === null ? (
+            <LiveOnlyNotice icon="Clock" title={t('Time zone settings need the live API')} source="GET /org-decisions" />
           ) : settings.isLoading ? (
             <Loading inline label={t('Reading settings…')} />
           ) : settings.error || !settings.data ? (
@@ -130,7 +130,7 @@ export function GlobalizationLayer() {
   )
 }
 
-function ZoneRows({ rows }: { rows: OrgSettingEditorRow[] }) {
+function ZoneRows({ rows }: { rows: OrgDecisionEditorRow[] }) {
   const { t } = usePreferences()
   if (rows.length === 0) return <p className="m-0 text-[12.5px] text-muted">{t('Your role cannot view the time zone settings.')}</p>
   return (

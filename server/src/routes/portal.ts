@@ -9,7 +9,7 @@
  *  below selects from the table with no predicate naming the caller: which
  *  customer, employee, job card or supplier is "mine" is the `r_self` /
  *  `r_own` / `r_external` policy's answer (`drizzle/0014`, `0002`,
- *  `0032_portal_scopes.sql`). `tests/portal-*.test.ts` prove it twice — at the
+ *  `0044_portal_scopes.sql`). `tests/portal-*.test.ts` prove it twice — at the
  *  HTTP boundary, and with bare `select`s under each principal that no route
  *  wrote. Writes add the caller's own id as a second, redundant predicate: a
  *  write is where a policy mistake would do damage, so it gets both.
@@ -57,7 +57,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission, type GrantAction } from '../security/permissions'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 
 export interface PortalDeps {
   db: Database
@@ -296,7 +296,7 @@ function registerCustomerRoutes(app: FastifyInstance, deps: PortalDeps): void {
     const principal = principalOf(request)
     requirePersona(principal, CUSTOMER, 'v')
     return withTenant(deps.db, principal, async (tx) => {
-      const intervalDays = await readOrgSetting(tx, principal.orgId, 'portal.serviceIntervalDays')
+      const intervalDays = await readOrgDecision(tx, principal.orgId, 'portal.serviceIntervalDays')
 
       const appointments = await rows<{
         id: string
@@ -789,7 +789,7 @@ async function ownEmployee(tx: Tx): Promise<OwnEmployee | null> {
 
 /** The organization's time zone and the current instant rendered in it. */
 async function localNow(tx: Tx, orgId: string) {
-  const zone = await readOrgSetting(tx, orgId, 'hr.timeZone')
+  const zone = await readOrgDecision(tx, orgId, 'hr.timeZone')
   if (zone === null) return null
   const [row] = await rows<{ today: string; hhmm: string }>(
     tx,
@@ -962,7 +962,7 @@ function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void 
     return withTenant(deps.db, principal, async (tx) => {
       const employee = await ownEmployee(tx)
       const now = await localNow(tx, principal.orgId)
-      const standard = await readOrgSetting(tx, principal.orgId, 'hr.standardDailyMinutes')
+      const standard = await readOrgDecision(tx, principal.orgId, 'hr.standardDailyMinutes')
 
       /* No predicate names the employee: `r_own` returns this technician's
        * rows and no one else's. */

@@ -5,7 +5,7 @@
  *  `app/src/data/generated/rbac.ts`: a technician is **not** granted `hr`. The
  *  time clock instead reads and writes only the technician's own timesheet
  *  rows, and it is `r_own` on `employees` / `timesheets`
- *  (`drizzle/0032_portal_scopes.sql`) that makes them the only ones — proven
+ *  (`drizzle/0044_portal_scopes.sql`) that makes them the only ones — proven
  *  below with bare `select`s under the technician's principal, next to a second
  *  technician of the same workshop who must see none of them. Payroll and leave
  *  are denied to `own` outright; the test reads them and finds nothing.
@@ -210,8 +210,8 @@ describe('the time clock', () => {
 
   it('clocks in once, as the technician’s own open row', async () => {
     const hr = await harness.token('hr')
-    expect((await call('PUT', '/org-settings/hr.timeZone', hr, { value: 'Asia/Riyadh' })).statusCode).toBe(200)
-    expect((await call('PUT', '/org-settings/hr.timeZone', hr, { value: 'Mars/Olympus' })).statusCode).toBe(400)
+    expect((await call('PUT', '/org-decisions/hr.timeZone', hr, { value: 'Asia/Riyadh' })).statusCode).toBe(200)
+    expect((await call('PUT', '/org-decisions/hr.timeZone', hr, { value: 'Mars/Olympus' })).statusCode).toBe(400)
 
     const response = await call('POST', '/portal/technician/clock-in', await asSaeed())
     expect(response.statusCode, response.body).toBe(201)
@@ -275,7 +275,7 @@ describe('the time clock', () => {
     }
     expect(before.totals.overtimeMinutesLast7Days).toBeNull()
     const hr = await harness.token('hr')
-    expect((await call('PUT', '/org-settings/hr.standardDailyMinutes', hr, { value: 480 })).statusCode).toBe(200)
+    expect((await call('PUT', '/org-decisions/hr.standardDailyMinutes', hr, { value: 480 })).statusCode).toBe(200)
     const after = (await call('GET', '/portal/technician/timesheets', await asSaeed())).json() as {
       totals: { overtimeMinutesLast7Days: number | null }
       billableTracked: boolean

@@ -50,7 +50,7 @@ import { requirePermission } from '../security/permissions'
 import { AiProviderUnavailable, aiStatus, type AiMessageIn, type AiProvider } from '../integrations/ai'
 import { SecretStorageUnavailable, sealSecret } from '../integrations/ai-secrets'
 import type { IntegrationConfig } from '../integrations/config'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 import { presentRow, type RouteDeps } from './collections'
 
 export interface AiRouteDeps extends RouteDeps {
@@ -217,7 +217,7 @@ async function serviceAdvisorContext(tx: Tx, principal: Principal, vehicleRef: s
   /* Service due is derived, never guessed: the vehicle's own last recorded
    * service plus the organization's configured interval (D-050, the key the
    * customer portal's reminders already read). Either missing, no due date. */
-  const intervalDays = await readOrgSetting(tx, principal.orgId, 'portal.serviceIntervalDays')
+  const intervalDays = await readOrgDecision(tx, principal.orgId, 'portal.serviceIntervalDays')
   const lastServiceAt = vehicle.lastServiceAt ? new Date(vehicle.lastServiceAt as string | Date) : null
   let dueDate: string | null = null
   if (lastServiceAt && typeof intervalDays === 'number') {
@@ -617,7 +617,7 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
   /* Rule-based, not machine learning: there is no trained model in this
    * system. Each check is a named rule over recorded invoices and payments,
    * and the response carries the rule text so the screen can show it. The two
-   * thresholded checks run only when their ORG_SETTINGS key is set (D-180,
+   * thresholded checks run only when their ORG_DECISIONS key is set (D-180,
    * D-181); unset, the check reports `configured: false` and flags nothing. */
   app.get('/ai/fraud/review', async (request) => {
     const principal = principalOf(request)
@@ -625,8 +625,8 @@ export function registerAiRoutes(app: FastifyInstance, deps: AiRouteDeps): void 
     requirePermission(principal, 'invoices', 'v')
     requirePermission(principal, 'payments', 'v')
     return withTenant(deps.db, principal, async (tx) => {
-      const discountBps = await readOrgSetting(tx, principal.orgId, 'fraud.discountReviewBps')
-      const cashHalalas = await readOrgSetting(tx, principal.orgId, 'fraud.cashPaymentReviewHalalas')
+      const discountBps = await readOrgDecision(tx, principal.orgId, 'fraud.discountReviewBps')
+      const cashHalalas = await readOrgDecision(tx, principal.orgId, 'fraud.cashPaymentReviewHalalas')
 
       const duplicates = await rows<{ reference: string; payments: number; amount: string | number; invoices: string[] | null }>(
         tx,

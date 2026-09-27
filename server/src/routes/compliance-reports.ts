@@ -34,13 +34,13 @@
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
-import { ORG_SETTINGS, RECYCLING_METHODS, type CalibrationState, type WasteMonthlyLimit } from '@salis/contract'
+import { ORG_DECISIONS, RECYCLING_METHODS, type CalibrationState, type WasteMonthlyLimit } from '@salis/contract'
 import { calibrationStateOf, todayIso } from '../compliance-derive'
 import { withTenant, type Tx } from '../db/tenant'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -87,7 +87,7 @@ export async function calibrationStatus(
   rows: CalibrationStatusRow[]
   counts: CalibrationCounts
 }> {
-  const dueSoonDays = await readOrgSetting(tx, orgId, 'quality.calibrationDueSoonDays')
+  const dueSoonDays = await readOrgDecision(tx, orgId, 'quality.calibrationDueSoonDays')
   const found = await rows<{
     id: string
     code: string
@@ -161,7 +161,7 @@ export async function calibrationStatus(
     dueSoon: {
       configured: dueSoonDays !== null,
       days: dueSoonDays,
-      decision: ORG_SETTINGS['quality.calibrationDueSoonDays'].decision,
+      decision: ORG_DECISIONS['quality.calibrationDueSoonDays'].decision,
     },
     rows: out,
     counts,
@@ -232,7 +232,7 @@ export function registerComplianceReportRoutes(app: FastifyInstance, deps: Route
         `,
       )
 
-      const limits = await readOrgSetting(tx, principal.orgId, 'environment.monthlyWasteLimits')
+      const limits = await readOrgDecision(tx, principal.orgId, 'environment.monthlyWasteLimits')
       const limitOf = (type: string, unit: string): WasteMonthlyLimit | undefined =>
         limits?.find((l) => l.wasteType === type && l.unit === unit)
 
@@ -269,7 +269,7 @@ export function registerComplianceReportRoutes(app: FastifyInstance, deps: Route
           thisMonth,
           limits: {
             configured: limits !== null,
-            decision: ORG_SETTINGS['environment.monthlyWasteLimits'].decision,
+            decision: ORG_DECISIONS['environment.monthlyWasteLimits'].decision,
           },
         },
       }

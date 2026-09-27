@@ -295,7 +295,7 @@ describe('periods', () => {
     const token = await h.token('accountant')
     const put = await h.app.inject({
       method: 'PUT',
-      url: '/api/v1/org-settings/finance.fiscalYearStartMonth',
+      url: '/api/v1/org-decisions/finance.fiscalYearStartMonth',
       headers: auth(token),
       payload: { value: 4 },
     })

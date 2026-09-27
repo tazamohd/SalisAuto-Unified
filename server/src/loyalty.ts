@@ -13,7 +13,7 @@
  *                       Never more than the balance, because the older credits
  *                       are a subset of all credits.
  *
- *  The configured values come from ORG_SETTINGS (D-140..D-143) and have no
+ *  The configured values come from ORG_DECISIONS (D-140..D-143) and have no
  *  defaults: with the earn rate unset nothing is earned automatically, with
  *  the point value unset a balance has no money value and nothing can be
  *  redeemed for money, with no tiers there is no tier, with no expiry nothing
@@ -24,7 +24,7 @@ import { ulid } from 'ulid'
 import type { LoyaltyTier } from '@salis/contract'
 import { loyaltyEntries } from './db/schema'
 import type { Principal, Tx } from './db/tenant'
-import { readOrgSetting } from './routes/org-settings'
+import { readOrgDecision } from './routes/org-decisions'
 
 async function rows<T>(tx: Tx, query: ReturnType<typeof sql>): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -44,10 +44,10 @@ export interface LoyaltyConfig {
 
 export async function loyaltyConfig(tx: Tx, orgId: string): Promise<LoyaltyConfig> {
   const [earnHalalasPerPoint, pointValueHalalas, tiers, expiryDays] = await Promise.all([
-    readOrgSetting(tx, orgId, 'portal.loyaltyEarnHalalasPerPoint'),
-    readOrgSetting(tx, orgId, 'portal.loyaltyPointValueHalalas'),
-    readOrgSetting(tx, orgId, 'portal.loyaltyTiers'),
-    readOrgSetting(tx, orgId, 'portal.loyaltyPointsExpiryDays'),
+    readOrgDecision(tx, orgId, 'portal.loyaltyEarnHalalasPerPoint'),
+    readOrgDecision(tx, orgId, 'portal.loyaltyPointValueHalalas'),
+    readOrgDecision(tx, orgId, 'portal.loyaltyTiers'),
+    readOrgDecision(tx, orgId, 'portal.loyaltyPointsExpiryDays'),
   ])
   return {
     earnHalalasPerPoint: earnHalalasPerPoint as number | null,
@@ -141,7 +141,7 @@ export async function earnForPaidInvoice(
   invoice: { id: string; code: string; customerId: string | null; totalHalalas: number },
 ): Promise<{ points: number } | { skipped: 'no_customer' | 'not_configured' | 'zero_points' | 'already_earned' }> {
   if (!invoice.customerId) return { skipped: 'no_customer' }
-  const rate = await readOrgSetting(tx, principal.orgId, 'portal.loyaltyEarnHalalasPerPoint')
+  const rate = await readOrgDecision(tx, principal.orgId, 'portal.loyaltyEarnHalalasPerPoint')
   if (rate === null) return { skipped: 'not_configured' }
   const points = pointsFor(invoice.totalHalalas, rate as number)
   if (points <= 0) return { skipped: 'zero_points' }

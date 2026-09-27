@@ -470,7 +470,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
        * is the moment this invoice becomes a tax document, so it is the
        * moment the seller's registered VAT number is captured onto the row:
        * an issued invoice is immutable, and the org's own VAT number is not,
-       * so freezing it here is what makes a later org-settings change not
+       * so freezing it here is what makes a later org-decisions change not
        * silently reach back into an invoice already issued. */
       const [orgRow] = await tx
         .select({ name: organizations.name, vatNumber: organizations.vatNumber })

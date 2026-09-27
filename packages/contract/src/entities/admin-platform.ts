@@ -15,9 +15,9 @@ import type { SubscriptionRequestStatus } from './subscription'
 
 /** How the settings editor should render a key's input. Derived from the key's
  *  own Zod schema (and, for the unit, from the key-name suffix every catalog
- *  key already follows), so a key added to `ORG_SETTINGS` by any pack gets a
+ *  key already follows), so a key added to `ORG_DECISIONS` by any pack gets a
  *  typed input with no second declaration to keep in step. */
-export type OrgSettingInput =
+export type OrgDecisionInput =
   | {
       kind: 'integer'
       min: number | null
@@ -36,7 +36,7 @@ interface ZodDefLike {
   innerType?: { _def: ZodDefLike }
 }
 
-function unitOf(key: string): Extract<OrgSettingInput, { kind: 'integer' }>['unit'] {
+function unitOf(key: string): Extract<OrgDecisionInput, { kind: 'integer' }>['unit'] {
   if (/Halalas$/.test(key)) return 'halalas'
   if (/Bps$/.test(key)) return 'bps'
   if (/Tenths$/.test(key)) return 'tenths'
@@ -48,8 +48,8 @@ function unitOf(key: string): Extract<OrgSettingInput, { kind: 'integer' }>['uni
 
 /** The editor input for `key`, read off its schema. Anything that is not a
  *  plain integer or string — an array of limits, an object — is edited as JSON
- *  and still validated against the full schema by `PUT /org-settings/:key`. */
-export function describeOrgSettingInput(key: string, schema: z.ZodTypeAny): OrgSettingInput {
+ *  and still validated against the full schema by `PUT /org-decisions/:key`. */
+export function describeOrgDecisionInput(key: string, schema: z.ZodTypeAny): OrgDecisionInput {
   let def = schema._def as ZodDefLike
   /* `.refine()` wraps the base type in ZodEffects; unwrap to read its checks. */
   while ((def.typeName === 'ZodEffects' && def.schema) || (def.typeName === 'ZodOptional' && def.innerType)) {

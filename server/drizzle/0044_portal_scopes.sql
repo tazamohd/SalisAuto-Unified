@@ -30,7 +30,7 @@
 --   4. `portal_contact_prefs` (each portal person's self-editable contact
 --      preferences) and `portal_messages` (a customer <-> workshop thread,
 --      optionally about a review or a job card), both narrowed per person.
---   5. `org_settings`: portal principals may read keys in the `portal.`
+--   5. `org_decisions`: portal principals may read keys in the `portal.`
 --      namespace (the service-reminder interval a customer's reminders are
 --      derived from) and still nothing else; they may write none.
 --
@@ -277,7 +277,7 @@ CREATE POLICY r_own ON "leave_requests" AS RESTRICTIVE FOR ALL
   WITH CHECK (app_scope() NOT IN ('own','assigned'));
 
 --> statement-breakpoint
--- org_settings. 0029 denied both portal scopes outright under the name
+-- org_decisions. 0029 denied both portal scopes outright under the name
 -- `r_external`, and carried no `r_self` — which `customer-self-scope.test.ts`
 -- (every RLS table carries `r_self`) has flagged since. Restated here as two
 -- policies with one change: a portal principal may *read* a key in the
@@ -285,21 +285,21 @@ CREATE POLICY r_own ON "leave_requests" AS RESTRICTIVE FOR ALL
 -- one. Writes stay denied to both: `WITH CHECK` is unchanged, and a separate
 -- restrictive DELETE policy keeps a `portal.` row from being deleted through
 -- the `USING` leg. `IF EXISTS` because another pack may restate `r_self` here.
-DROP POLICY IF EXISTS r_external ON "org_settings";
+DROP POLICY IF EXISTS r_external ON "org_decisions";
 --> statement-breakpoint
-DROP POLICY IF EXISTS r_self ON "org_settings";
+DROP POLICY IF EXISTS r_self ON "org_decisions";
 --> statement-breakpoint
-DROP POLICY IF EXISTS r_portal_delete ON "org_settings";
+DROP POLICY IF EXISTS r_portal_delete ON "org_decisions";
 --> statement-breakpoint
-CREATE POLICY r_self ON "org_settings" AS RESTRICTIVE FOR ALL
+CREATE POLICY r_self ON "org_decisions" AS RESTRICTIVE FOR ALL
   USING (app_scope() <> 'self' OR key LIKE 'portal.%')
   WITH CHECK (app_scope() <> 'self');
 --> statement-breakpoint
-CREATE POLICY r_external ON "org_settings" AS RESTRICTIVE FOR ALL
+CREATE POLICY r_external ON "org_decisions" AS RESTRICTIVE FOR ALL
   USING (app_scope() <> 'external' OR key LIKE 'portal.%')
   WITH CHECK (app_scope() <> 'external');
 --> statement-breakpoint
-CREATE POLICY r_portal_delete ON "org_settings" AS RESTRICTIVE FOR DELETE
+CREATE POLICY r_portal_delete ON "org_decisions" AS RESTRICTIVE FOR DELETE
   USING (app_scope() NOT IN ('self','external'));
 
 --> statement-breakpoint

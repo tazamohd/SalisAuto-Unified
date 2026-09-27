@@ -27,7 +27,7 @@
 -- that have aged past expiry, a refund's refundable remainder (the payment
 -- less every live refund against it).
 --
--- Configured, never guessed (ORG_SETTINGS, no defaults — D-140..D-144): the
+-- Configured, never guessed (ORG_DECISIONS, no defaults — D-140..D-144): the
 -- earn rate, the value of a point, tier thresholds, point expiry, the
 -- referral reward. Unset, no points are earned automatically, nothing
 -- expires, no tier is shown and no referral can be marked rewarded.

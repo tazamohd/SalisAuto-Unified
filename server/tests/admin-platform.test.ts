@@ -52,7 +52,7 @@ const other = () => h.token('owner', { orgId: SEED.otherOrgId, branchId: SEED.ot
 
 describe('org settings editor support', () => {
   it('describes each key’s input from its schema and says whether the caller may edit it', async () => {
-    const res = await call('GET', '/org-settings', await h.token('owner'))
+    const res = await call('GET', '/org-decisions', await h.token('owner'))
     expect(res.statusCode).toBe(200)
     const rows = (res.json() as { rows: Json[] }).rows
     const fiscal = rows.find((r) => r.key === 'finance.fiscalYearStartMonth')
@@ -68,12 +68,12 @@ describe('org settings editor support', () => {
 
   it('returns a key to "not configured" on DELETE, audited, and only with the module’s edit grant', async () => {
     const accountant = await h.token('accountant')
-    expect((await call('PUT', '/org-settings/finance.fiscalYearStartMonth', accountant, { value: 4 })).statusCode).toBe(200)
+    expect((await call('PUT', '/org-decisions/finance.fiscalYearStartMonth', accountant, { value: 4 })).statusCode).toBe(200)
 
-    const refused = await call('DELETE', '/org-settings/finance.fiscalYearStartMonth', await h.token('owner'))
+    const refused = await call('DELETE', '/org-decisions/finance.fiscalYearStartMonth', await h.token('owner'))
     expect(refused.statusCode).toBe(403)
 
-    const cleared = await call('DELETE', '/org-settings/finance.fiscalYearStartMonth', accountant)
+    const cleared = await call('DELETE', '/org-decisions/finance.fiscalYearStartMonth', accountant)
     expect(cleared.statusCode).toBe(200)
     expect(cleared.json()).toMatchObject({ configured: false, value: null })
 
@@ -85,10 +85,10 @@ describe('org settings editor support', () => {
 
   it('cannot clear another organization’s value', async () => {
     const accountant = await h.token('accountant')
-    await call('PUT', '/org-settings/finance.fiscalYearStartMonth', accountant, { value: 7 })
+    await call('PUT', '/org-decisions/finance.fiscalYearStartMonth', accountant, { value: 7 })
     const otherAccountant = await h.token('accountant', { orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
-    await call('DELETE', '/org-settings/finance.fiscalYearStartMonth', otherAccountant)
-    const mine = ((await call('GET', '/org-settings', accountant)).json() as { rows: Json[] }).rows
+    await call('DELETE', '/org-decisions/finance.fiscalYearStartMonth', otherAccountant)
+    const mine = ((await call('GET', '/org-decisions', accountant)).json() as { rows: Json[] }).rows
     expect(mine.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: true, value: 7 })
   })
 })

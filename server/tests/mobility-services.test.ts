@@ -507,7 +507,7 @@ describe('vehicle storage', () => {
     const put = (key: string, value: unknown) =>
       h.app.inject({
         method: 'PUT',
-        url: `/api/v1/org-settings/${key}`,
+        url: `/api/v1/org-decisions/${key}`,
         payload: { value } as object,
         headers: { authorization: `Bearer ${owner}` },
       })
@@ -650,7 +650,7 @@ describe('tires and tread readings', () => {
     const put = (key: string, value: unknown) =>
       h.app.inject({
         method: 'PUT',
-        url: `/api/v1/org-settings/${key}`,
+        url: `/api/v1/org-decisions/${key}`,
         payload: { value } as object,
         headers: { authorization: `Bearer ${owner}` },
       })

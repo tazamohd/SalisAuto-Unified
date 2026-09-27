@@ -24,7 +24,7 @@ export {
   halalasToSarInput,
   sarInputToHalalas,
   todayIso,
-  useSetOrgSetting,
+  useSetOrgDecision,
   type Tone,
 } from '../compliance/shared'
 

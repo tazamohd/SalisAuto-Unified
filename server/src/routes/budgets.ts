@@ -1,5 +1,5 @@
 /** Budgets — plan per account per period, compared with the posted ledger
- *  (BLK-013 wave 2, pack AA — Budget-Management, `drizzle/0030_budgets.sql`).
+ *  (BLK-013 wave 2, pack AA — Budget-Management, `drizzle/0042_budgets.sql`).
  *
  *   - GET   /budgets                     every budget, each with its actual
  *   - POST  /budgets                     record a draft            accounting:c

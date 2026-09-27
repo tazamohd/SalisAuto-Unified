@@ -331,7 +331,7 @@ describe('reminders', () => {
       tx.update(vehicles).set({ lastServiceAt: new Date('2026-03-01T09:00:00Z') }).where(eq(vehicles.id, ahmed.vehicleId)),
     )
     const owner = await harness.token('owner')
-    expect((await call('PUT', '/org-settings/portal.serviceIntervalDays', owner, { value: 90 })).statusCode).toBe(200)
+    expect((await call('PUT', '/org-decisions/portal.serviceIntervalDays', owner, { value: 90 })).statusCode).toBe(200)
 
     const body = (await call('GET', '/portal/customer/reminders', await asAhmed())).json() as {
       intervalDays: number

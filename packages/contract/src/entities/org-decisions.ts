@@ -19,7 +19,7 @@ import { wasteMonthlyLimit } from './compliance'
 import { loyaltyTiers } from './crm-channels'
 import { jobService } from './jobCard'
 
-export interface OrgSettingDef {
+export interface OrgDecisionDef {
   /** What a valid value is. Checked on every write. */
   schema: z.ZodTypeAny
   /** Viewing needs `<module>:v`; changing needs `<module>:e`. */
@@ -30,7 +30,7 @@ export interface OrgSettingDef {
   description: string
 }
 
-export const ORG_SETTINGS = {
+export const ORG_DECISIONS = {
   /** Which calendar month the financial year opens in. Period filters on the
    *  finance and BI screens ("this fiscal year", "YTD") are computed from it;
    *  unset, those screens offer calendar periods only and say why. */
@@ -303,7 +303,7 @@ export const ORG_SETTINGS = {
    * echoes them to its own audience. Not `inventory` / `vehicles` /
    * `appointments`, whose view grant reaches technicians and customers —
    * neither should read the organization's pricing or planning policy
-   * through GET /org-settings. */
+   * through GET /org-decisions. */
   'forecast.method': {
     schema: z.enum(['moving_average', 'exponential_smoothing']),
     module: 'settings',
@@ -388,7 +388,7 @@ export const ORG_SETTINGS = {
     decision: 'D-213',
     description: 'The highest gross margin on a part’s sell price the organization targets, in basis points.',
   },
-} as const satisfies Record<string, OrgSettingDef>
+} as const satisfies Record<string, OrgDecisionDef>
 
 /** Whether the runtime recognises `value` as an IANA time zone. */
 function isTimeZone(value: string): boolean {
@@ -400,22 +400,22 @@ function isTimeZone(value: string): boolean {
   }
 }
 
-export type OrgSettingKey = keyof typeof ORG_SETTINGS
-export type OrgSettingValue<K extends OrgSettingKey> = z.infer<(typeof ORG_SETTINGS)[K]['schema']>
+export type OrgDecisionKey = keyof typeof ORG_DECISIONS
+export type OrgDecisionValue<K extends OrgDecisionKey> = z.infer<(typeof ORG_DECISIONS)[K]['schema']>
 
-export const orgSettingKey = z.enum(
-  Object.keys(ORG_SETTINGS) as [OrgSettingKey, ...OrgSettingKey[]],
+export const orgDecisionKey = z.enum(
+  Object.keys(ORG_DECISIONS) as [OrgDecisionKey, ...OrgDecisionKey[]],
 )
 
-export function isOrgSettingKey(value: string): value is OrgSettingKey {
-  return Object.prototype.hasOwnProperty.call(ORG_SETTINGS, value)
+export function isOrgDecisionKey(value: string): value is OrgDecisionKey {
+  return Object.prototype.hasOwnProperty.call(ORG_DECISIONS, value)
 }
 
-/** `PUT /org-settings/:key` body. The value is checked against the key's own
+/** `PUT /org-decisions/:key` body. The value is checked against the key's own
  *  schema by the route, since its type depends on the key. */
-export const orgSettingPut = z.object({ value: z.unknown() })
+export const orgDecisionPut = z.object({ value: z.unknown() })
 
-export const orgSettingRow = z.object({
+export const orgDecisionRow = z.object({
   key: z.string(),
   module: z.string(),
   decision: z.string(),
@@ -425,4 +425,4 @@ export const orgSettingRow = z.object({
   updatedAt: z.string().nullable(),
   version: z.number().int().nullable(),
 })
-export type OrgSettingRow = z.infer<typeof orgSettingRow>
+export type OrgDecisionRow = z.infer<typeof orgDecisionRow>

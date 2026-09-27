@@ -269,7 +269,7 @@ test('Tire Management: add a tire, record a reading, judge it only once D-122 is
   expect(readings.rows[0]?.depthTenthsMm).toBe(14)
   expect(readings.rows[0]?.measuredByName).toBeTruthy()
 
-  const set = await page.request.put(`${LIVE_API}/org-settings/tires.legalMinTreadTenthsMm`, {
+  const set = await page.request.put(`${LIVE_API}/org-decisions/tires.legalMinTreadTenthsMm`, {
     headers: { authorization: `Bearer ${owner}`, accept: 'application/json' },
     data: { value: 16 },
   })

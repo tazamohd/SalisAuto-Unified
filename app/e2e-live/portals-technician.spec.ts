@@ -39,7 +39,7 @@ async function send(page: Page, method: 'POST' | 'PUT' | 'PATCH', token: string,
 test('the time clock punches in on the portal and out on the app, and HR approves', async ({ page }) => {
   /* The workshop's time zone is an open decision (D-051) until HR sets it. */
   const hr = await apiToken(page, 'hr@salisauto.sa')
-  await send(page, 'PUT', hr, '/org-settings/hr.timeZone', { value: 'Asia/Riyadh' })
+  await send(page, 'PUT', hr, '/org-decisions/hr.timeZone', { value: 'Asia/Riyadh' })
 
   await signInLive(page, TECH)
   await page.goto('/technician-portal-time-clock')

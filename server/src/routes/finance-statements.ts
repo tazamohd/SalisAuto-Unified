@@ -46,7 +46,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 
 export interface FinanceStatementDeps {
   db: Database
@@ -126,7 +126,7 @@ export async function resolvePeriod(
   const to = read('to', ISO_DATE, 'a YYYY-MM-DD date')
   const yearRaw = read('year', YEAR, 'a four-digit year')
 
-  const startMonth = await readOrgSetting(tx, principal.orgId, 'finance.fiscalYearStartMonth')
+  const startMonth = await readOrgDecision(tx, principal.orgId, 'finance.fiscalYearStartMonth')
   const today = new Date()
   const thisYear = today.getUTCFullYear()
   const currentYear =

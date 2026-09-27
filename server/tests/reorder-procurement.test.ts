@@ -271,7 +271,7 @@ describe('the evaluation drafts requisitions — and only drafts', () => {
     const owner = await harness.token('owner')
     const parts = await harness.token('parts')
     const procurement = await harness.token('procurement')
-    const set = await call('PUT', '/org-settings/procurement.reorderLeadTimeDays', owner, { value: 7 })
+    const set = await call('PUT', '/org-decisions/procurement.reorderLeadTimeDays', owner, { value: 7 })
     expect(set.statusCode, set.body).toBe(200)
 
     const part = await call('POST', '/inventory', parts, {

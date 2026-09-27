@@ -64,7 +64,7 @@ function selfPrincipal(customerId: string, userId: string): Principal {
 }
 
 async function setSetting(key: string, value: unknown) {
-  const res = await call('PUT', `/org-settings/${key}`, await harness.token('owner'), { value })
+  const res = await call('PUT', `/org-decisions/${key}`, await harness.token('owner'), { value })
   expect(res.statusCode, res.body).toBe(200)
 }
 

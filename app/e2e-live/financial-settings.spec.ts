@@ -28,11 +28,11 @@ test('the accountant sets and clears the fiscal-year start month on Financial Se
   await expect(card.getByText('Configured', { exact: true })).toBeVisible()
 
   const token = await apiToken(page, 'finance@salisauto.sa')
-  const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-settings')).rows
+  const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
   expect(rows.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: true, value: 7 })
 
   await card.getByRole('button', { name: /Clear to not configured/ }).click()
   await expect(card.getByText('Not configured').first()).toBeVisible()
-  const after = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-settings')).rows
+  const after = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
   expect(after.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: false, value: null })
 })

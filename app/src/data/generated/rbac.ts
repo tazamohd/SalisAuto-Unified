@@ -142,7 +142,7 @@
 // on `portaltech` and `customer` on `portalcustomer` go from `vx` to `vcex` —
 // because the portals now write the caller's own rows (clock in/out, contact
 // preferences, a review, a message), each narrowed by `r_own` / `r_self` in
-// `drizzle/0032_portal_scopes.sql`. Still no `hr` for technicians: the time
+// `drizzle/0044_portal_scopes.sql`. Still no `hr` for technicians: the time
 // clock reads and writes only the technician's own timesheet rows through
 // `r_own`, never payroll, leave or another employee.
 //

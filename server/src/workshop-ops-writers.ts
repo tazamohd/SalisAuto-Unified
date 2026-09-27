@@ -39,7 +39,7 @@ import {
 import { randomCode } from './compliance-writers'
 import { employees, staffShifts, users } from './db/schema'
 import { badRequest, ruleViolated } from './http/errors'
-import { readOrgSetting } from './routes/org-settings'
+import { readOrgDecision } from './routes/org-decisions'
 import type { Tx } from './db/tenant'
 import type { Writer } from './writers'
 
@@ -243,7 +243,7 @@ async function applyRating(tx: Tx, orgId: string, value: Record<string, unknown>
     value.ratingMax = null
     return
   }
-  const max = await readOrgSetting(tx, orgId, 'hr.performanceRatingMax')
+  const max = await readOrgDecision(tx, orgId, 'hr.performanceRatingMax')
   if (max === null) {
     throw ruleViolated(
       'The rating scale has not been configured (D-102), so a review cannot carry a rating yet.',
