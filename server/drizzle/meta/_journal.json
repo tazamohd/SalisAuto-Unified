@@ -299,8 +299,43 @@
     {
       "idx": 42,
       "version": "7",
-      "when": 1791640700000,
-      "tag": "0042_device_tokens_push",
+      "when": 1791640601000,
+      "tag": "0042_workshop_ops_a",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1791727000000,
+      "tag": "0043_workshop_ops_b",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1791813400000,
+      "tag": "0044_crm_loyalty",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1791899800000,
+      "tag": "0045_customer_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1791986200000,
+      "tag": "0046_admin_remainder",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1791986300000,
+      "tag": "0047_device_tokens_push",
       "breakpoints": true
     }
   ]

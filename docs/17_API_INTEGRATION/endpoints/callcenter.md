@@ -10,7 +10,7 @@
 
 # API — callcenter
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 15 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 20 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -28,6 +28,11 @@
 | GET | `/api/v1/support-tickets/:id` | callcenter:v | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support-tickets/:id/history` | callcenter:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/support-tickets/export` | callcenter:x | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/support/chat/threads` | callcenter:v | token | — | — | 1 | `server/src/routes/chat.ts` |
+| POST | `/api/v1/support/chat/threads` | callcenter:c | token | — | — | 1 | `server/src/routes/chat.ts` |
+| GET | `/api/v1/support/chat/threads/:id` | callcenter:v | token | — | — | — | `server/src/routes/chat.ts` |
+| POST | `/api/v1/support/chat/threads/:id/messages` | callcenter:c | token | — | — | — | `server/src/routes/chat.ts` |
+| POST | `/api/v1/support/chat/threads/:id/status` | callcenter:e | token | — | — | — | `server/src/routes/chat.ts` |
 | GET | `/api/v1/support/reports/queue-summary` | callcenter:v | token | — | — | 1 | `server/src/routes/support-reports.ts` |
 
 ## Query contract for generated collection routes

@@ -10,10 +10,16 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 16 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 22 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/notifications` | — | token | — | — | 4 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/:id/read` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/read-all` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
 | DELETE | `/api/v1/devices/push-token` | — | token | — | — | 2 | `server/src/routes/push.ts` |
 | POST | `/api/v1/devices/push-token` | — | token | — | — | 2 | `server/src/routes/push.ts` |
 | GET | `/api/v1/devices/push-tokens` | — | token | — | — | 1 | `server/src/routes/push.ts` |

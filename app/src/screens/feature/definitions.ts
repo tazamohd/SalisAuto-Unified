@@ -15,32 +15,6 @@ import type { FeatureDef } from './types'
 export const FEATURE_DEFS: readonly FeatureDef[] = [
   // ── Vehicle management ────────────────────────────────────────────────────
   {
-    id: '027',
-    route: '/vin-decoder',
-    title: 'VIN Decoder',
-    subtitle: 'Decode a vehicle identification number into make, model and specification',
-    icon: 'ScanLine',
-    action: { label: 'Decode VIN', icon: 'Search' },
-    stats: [
-      { label: 'Decoded Today', value: 0, caption: 'Lookups', highlight: true },
-      { label: 'Matched', value: 0, caption: 'Known vehicles', tone: 'info' },
-      { label: 'Unmatched', value: 0, caption: 'Needs review', tone: 'warning' },
-      { label: 'Saved to Garage', value: 0, caption: 'Added vehicles' },
-    ],
-    sections: [
-      {
-        title: 'Recent Decodes',
-        subtitle: 'VIN lookups performed in this branch',
-        columns: ['VIN', 'Make & Model', 'Year', 'Decoded'],
-        empty: {
-          icon: 'ScanLine',
-          title: 'No VINs decoded yet',
-          description: 'Decoded vehicles will appear here automatically.',
-        },
-      },
-    ],
-  },
-  {
     id: '025',
     route: '/vehicle-tracking',
     title: 'Vehicle Tracking',
@@ -64,59 +38,8 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '031',
-    route: '/loaner-vehicles',
-    title: 'Loaner Vehicles',
-    subtitle: 'Courtesy cars issued while a customer vehicle is in the workshop',
-    icon: 'Car',
-    action: { label: 'Issue Loaner', icon: 'Plus' },
-    stats: [
-      { label: 'Fleet Size', value: 0, caption: 'Loaner vehicles', highlight: true },
-      { label: 'On Loan', value: 0, caption: 'Currently issued', tone: 'info' },
-      { label: 'Available', value: 0, caption: 'Ready to issue' },
-      { label: 'Overdue', value: 0, caption: 'Past return date', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Loaner Register',
-        searchable: true,
-        columns: ['Vehicle', 'Plate', 'Issued To', 'Due Back', 'Status'],
-        empty: {
-          icon: 'Car',
-          title: 'No loaner vehicles',
-          description: 'Add a courtesy car to start issuing loaners.',
-        },
-      },
-    ],
-  },
 
   // ── Inspection & check-in ─────────────────────────────────────────────────
-  {
-    id: '035',
-    route: '/digital-vehicle-walkaround',
-    title: 'Digital Vehicle Walkaround',
-    subtitle: 'Photo and video record of vehicle condition at handover',
-    icon: 'Camera',
-    action: { label: 'Start Walkaround', icon: 'Video' },
-    stats: [
-      { label: 'Walkarounds Today', value: 0, caption: 'Recorded', highlight: true },
-      { label: 'Damage Noted', value: 0, caption: 'Findings', tone: 'warning' },
-      { label: 'Shared', value: 0, caption: 'Sent to customer', tone: 'info' },
-      { label: 'Awaiting Review', value: 0, caption: 'Unconfirmed' },
-    ],
-    sections: [
-      {
-        title: 'Recent Walkarounds',
-        columns: ['Job Card', 'Vehicle', 'Recorded By', 'Findings', 'When'],
-        empty: {
-          icon: 'Camera',
-          title: 'No walkarounds recorded yet',
-          description: 'Walkarounds appear here as vehicles are received.',
-        },
-      },
-    ],
-  },
   {
     id: '036',
     route: '/license-plate-recognition',
@@ -144,26 +67,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
         title: 'Vehicle Entry Log',
         columns: ['Plate', 'Direction', 'Gate', 'Time'],
         empty: { icon: 'LogIn', title: 'No entry logs recorded yet' },
-      },
-    ],
-  },
-  {
-    id: '022',
-    route: '/vehicle-checklist',
-    title: 'Vehicle Checklist',
-    subtitle: 'Standard condition checks recorded at intake',
-    icon: 'ClipboardCheck',
-    stats: [
-      { label: 'Checklists Today', value: 0, caption: 'Completed', highlight: true },
-      { label: 'Passed', value: 0, caption: 'No findings', tone: 'info' },
-      { label: 'Failed Items', value: 0, caption: 'Need work', tone: 'warning' },
-      { label: 'In Progress', value: 0, caption: 'Part-complete' },
-    ],
-    sections: [
-      {
-        title: 'Completed Checklists',
-        columns: ['Job Card', 'Vehicle', 'Checked By', 'Result', 'When'],
-        empty: { icon: 'ClipboardCheck', title: 'No checklists completed yet' },
       },
     ],
   },
@@ -214,70 +117,8 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '024',
-    route: '/vehicle-health-monitoring',
-    title: 'Vehicle Health Monitoring',
-    subtitle: 'Continuous health scoring from connected vehicle data',
-    icon: 'HeartPulse',
-    stats: [
-      { label: 'Monitored', value: 0, caption: 'Connected vehicles', highlight: true },
-      { label: 'Healthy', value: 0, caption: 'No alerts', tone: 'info' },
-      { label: 'Warnings', value: 0, caption: 'Attention needed', tone: 'warning' },
-      { label: 'Avg Health Score', value: '0%', caption: 'Fleet-wide' },
-    ],
-    sections: [
-      {
-        title: 'Health Alerts',
-        columns: ['Vehicle', 'System', 'Severity', 'Detected'],
-        empty: { icon: 'HeartPulse', title: 'No health alerts' },
-      },
-    ],
-  },
 
   // ── Customer experience ───────────────────────────────────────────────────
-  {
-    id: '006',
-    route: '/customer-loyalty',
-    title: 'Customer Loyalty',
-    subtitle: 'Points, tiers and rewards across the customer base',
-    icon: 'Award',
-    action: { label: 'New Reward', icon: 'Plus' },
-    stats: [
-      { label: 'Enrolled Members', value: 0, caption: 'Active accounts', highlight: true },
-      { label: 'Points Issued', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Points Redeemed', value: 0, caption: 'This month' },
-      { label: 'Expiring Soon', value: 0, caption: 'Within 30 days', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Members',
-        searchable: true,
-        columns: ['Customer', 'Tier', 'Points', 'Joined'],
-        empty: { icon: 'Award', title: 'No loyalty members yet' },
-      },
-    ],
-  },
-  {
-    id: '008',
-    route: '/referral-program',
-    title: 'Referral Program',
-    subtitle: 'Track customer referrals and reward payouts',
-    icon: 'Share2',
-    stats: [
-      { label: 'Referrals', value: 0, caption: 'All time', highlight: true },
-      { label: 'Converted', value: 0, caption: 'Became customers', tone: 'info' },
-      { label: 'Pending Reward', value: 0, caption: 'Awaiting payout', tone: 'warning' },
-      { label: 'Rewards Paid', value: 'SAR 0.00', caption: 'All time' },
-    ],
-    sections: [
-      {
-        title: 'Referrals',
-        columns: ['Referrer', 'Referred', 'Status', 'Reward', 'Date'],
-        empty: { icon: 'Share2', title: 'No referrals yet' },
-      },
-    ],
-  },
   {
     id: '007',
     route: '/customer-reviews-ratings',
@@ -322,27 +163,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
 
   // ── Scheduling ────────────────────────────────────────────────────────────
   {
-    id: '013',
-    route: '/appointment-reminders',
-    title: 'Appointment Reminders',
-    subtitle: 'Automated SMS and WhatsApp reminders before a booking',
-    icon: 'BellRing',
-    action: { label: 'New Reminder Rule', icon: 'Plus' },
-    stats: [
-      { label: 'Scheduled', value: 0, caption: 'Queued to send', highlight: true },
-      { label: 'Sent Today', value: 0, caption: 'Delivered', tone: 'info' },
-      { label: 'Failed', value: 0, caption: 'Delivery errors', tone: 'warning' },
-      { label: 'No-Show Rate', value: '0%', caption: 'After reminder' },
-    ],
-    sections: [
-      {
-        title: 'Reminder Queue',
-        columns: ['Customer', 'Appointment', 'Channel', 'Send At', 'Status'],
-        empty: { icon: 'BellRing', title: 'No reminders queued' },
-      },
-    ],
-  },
-  {
     id: '016',
     route: '/ai-scheduling',
     title: 'AI Scheduling',
@@ -379,26 +199,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
         title: 'Assignments',
         columns: ['Job Card', 'Service', 'Technician', 'Match Score', 'Status'],
         empty: { icon: 'Users', title: 'No assignments made yet' },
-      },
-    ],
-  },
-  {
-    id: '043',
-    route: '/service-bay-dashboard',
-    title: 'Service Bay Dashboard',
-    subtitle: 'Live status of every workshop bay',
-    icon: 'LayoutGrid',
-    stats: [
-      { label: 'Bays', value: 0, caption: 'Total', highlight: true },
-      { label: 'Occupied', value: 0, caption: 'In use', tone: 'info' },
-      { label: 'Free', value: 0, caption: 'Available' },
-      { label: 'Blocked', value: 0, caption: 'Out of service', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Bay Status',
-        columns: ['Bay', 'Vehicle', 'Job Card', 'Technician', 'Status'],
-        empty: { icon: 'LayoutGrid', title: 'No bays configured' },
       },
     ],
   },
@@ -496,26 +296,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
   },
 
   // ── Emerging tech ─────────────────────────────────────────────────────────
-  {
-    id: '046',
-    route: '/computer-vision-qc',
-    title: 'Computer Vision QC',
-    subtitle: 'Automated visual checks on completed work',
-    icon: 'ScanEye',
-    stats: [
-      { label: 'Inspections', value: 0, caption: 'Processed', highlight: true },
-      { label: 'Passed', value: 0, caption: 'No defects found', tone: 'info' },
-      { label: 'Flagged', value: 0, caption: 'Needs human review', tone: 'warning' },
-      { label: 'Avg Confidence', value: '0%', caption: 'Model certainty' },
-    ],
-    sections: [
-      {
-        title: 'Recent Inspections',
-        columns: ['Job Card', 'Vehicle', 'Check', 'Result', 'Confidence'],
-        empty: { icon: 'ScanEye', title: 'No vision inspections yet' },
-      },
-    ],
-  },
   {
     id: '144',
     route: '/wearable-integration',
@@ -873,26 +653,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '018',
-    route: '/routing-optimizer',
-    title: 'Routing Optimizer',
-    subtitle: 'Efficient routes for mobile service and vehicle collection',
-    icon: 'Route',
-    stats: [
-      { label: 'Routes Planned', value: 0, caption: 'Today', highlight: true },
-      { label: 'Stops', value: 0, caption: 'Scheduled', tone: 'info' },
-      { label: 'Distance Saved', value: '0 km', caption: 'Versus manual' },
-      { label: 'Late Risk', value: 0, caption: 'Stops at risk', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Planned Routes',
-        columns: ['Route', 'Driver', 'Stops', 'Distance', 'Window'],
-        empty: { icon: 'Route', title: 'No routes planned' },
-      },
-    ],
-  },
 
   // ── Enterprise / quality ──────────────────────────────────────────────────
   {
@@ -915,70 +675,8 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
       },
     ],
   },
-  {
-    id: '042',
-    route: '/service-templates',
-    title: 'Service Templates',
-    subtitle: 'Reusable job definitions with standard parts and labour times',
-    icon: 'ClipboardList',
-    action: { label: 'New Template', icon: 'Plus' },
-    stats: [
-      { label: 'Templates', value: 0, caption: 'Defined', highlight: true },
-      { label: 'Used This Month', value: 0, caption: 'Applied to jobs', tone: 'info' },
-      { label: 'Needs Review', value: 0, caption: 'Stale pricing', tone: 'warning' },
-      { label: 'Avg Labour Hours', value: '0.0', caption: 'Across templates' },
-    ],
-    sections: [
-      {
-        title: 'Templates',
-        searchable: true,
-        columns: ['Template', 'Category', 'Parts', 'Labour Hours', 'Price'],
-        empty: { icon: 'ClipboardList', title: 'No service templates yet' },
-      },
-    ],
-  },
-  {
-    id: '044',
-    route: '/live-service-tracking',
-    title: 'Live Service Tracking',
-    subtitle: 'Real-time job progress shared with the customer',
-    icon: 'Radio',
-    stats: [
-      { label: 'Tracked Jobs', value: 0, caption: 'In progress', highlight: true },
-      { label: 'Customers Watching', value: 0, caption: 'Live viewers', tone: 'info' },
-      { label: 'Behind Schedule', value: 0, caption: 'Past estimate', tone: 'warning' },
-      { label: 'Updates Sent', value: 0, caption: 'Today' },
-    ],
-    sections: [
-      {
-        title: 'Live Jobs',
-        columns: ['Job Card', 'Vehicle', 'Stage', 'Elapsed', 'Estimate'],
-        empty: { icon: 'Radio', title: 'No jobs currently in progress' },
-      },
-    ],
-  },
 
   // ── Video / consultation ──────────────────────────────────────────────────
-  {
-    id: '049',
-    route: '/video-estimates',
-    title: 'Video Estimates',
-    subtitle: 'Estimates supported by a technician video walkthrough',
-    icon: 'Video',
-    stats: [
-      { label: 'Video Estimates', value: 0, caption: 'Sent', highlight: true },
-      { label: 'Viewed', value: 0, caption: 'By customer', tone: 'info' },
-      { label: 'Approved', value: 0, caption: 'After viewing' },
-      { label: 'Awaiting Response', value: 0, caption: 'No reply yet', tone: 'warning' },
-    ],
-    sections: [
-      {
-        title: 'Sent Estimates',
-        columns: ['Estimate', 'Customer', 'Vehicle', 'Sent', 'Status'],
-        empty: { icon: 'Video', title: 'No video estimates sent yet' },
-      },
-    ],
-  },
   {
     id: '050',
     route: '/video-consultations',
@@ -1001,112 +699,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
     ],
   },
 
-  // ── Vehicle storage / towing ──────────────────────────────────────────────
-  {
-    id: '026',
-    route: '/vehicle-storage',
-    title: 'Vehicle Storage',
-    subtitle: 'Vehicles held on site beyond their service window',
-    icon: 'Warehouse',
-    stats: [
-      { label: 'In Storage', value: 0, caption: 'Vehicles', highlight: true },
-      { label: 'Chargeable', value: 0, caption: 'Past free period', tone: 'info' },
-      { label: 'Over 30 Days', value: 0, caption: 'Needs escalation', tone: 'warning' },
-      { label: 'Storage Revenue', value: 'SAR 0.00', caption: 'This month' },
-    ],
-    sections: [
-      {
-        title: 'Stored Vehicles',
-        searchable: true,
-        columns: ['Vehicle', 'Plate', 'Owner', 'Since', 'Days'],
-        empty: { icon: 'Warehouse', title: 'No vehicles in storage' },
-      },
-    ],
-  },
-  {
-    id: '033',
-    route: '/towing-services',
-    title: 'Towing Services',
-    subtitle: 'Recovery jobs and partner tow operators',
-    icon: 'Truck',
-    action: { label: 'Request Tow', icon: 'Plus' },
-    stats: [
-      { label: 'Active Requests', value: 0, caption: 'In progress', highlight: true },
-      { label: 'Completed', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Delayed', value: 0, caption: 'Past ETA', tone: 'warning' },
-      { label: 'Avg Response', value: '0m', caption: 'Request to arrival' },
-    ],
-    sections: [
-      {
-        title: 'Tow Requests',
-        columns: ['Reference', 'Vehicle', 'Pickup', 'Operator', 'Status'],
-        empty: { icon: 'Truck', title: 'No tow requests' },
-      },
-    ],
-  },
-  {
-    id: '030',
-    route: '/tire-management',
-    title: 'Tire Management',
-    subtitle: 'Tread depth, rotation schedules and seasonal storage',
-    icon: 'CircleDot',
-    stats: [
-      { label: 'Tire Sets Tracked', value: 0, caption: 'Registered', highlight: true },
-      { label: 'Due for Rotation', value: 0, caption: 'This month', tone: 'info' },
-      { label: 'Below Legal Tread', value: 0, caption: 'Replace now', tone: 'warning' },
-      { label: 'In Storage', value: 0, caption: 'Seasonal sets' },
-    ],
-    sections: [
-      {
-        title: 'Tire Sets',
-        searchable: true,
-        columns: ['Vehicle', 'Plate', 'Position', 'Tread', 'Status'],
-        empty: { icon: 'CircleDot', title: 'No tire sets tracked yet' },
-      },
-    ],
-  },
-
-  // ── Diagnostics hub ───────────────────────────────────────────────────────
-  {
-    id: '037',
-    route: '/diagnostics-obd-hub',
-    title: 'Diagnostics & OBD Hub',
-    subtitle: 'Connected diagnostic tools and live fault codes',
-    icon: 'Cpu',
-    stats: [
-      { label: 'Devices Online', value: 0, caption: 'Connected', highlight: true },
-      { label: 'Active Sessions', value: 0, caption: 'Reading now', tone: 'info' },
-      { label: 'Open Fault Codes', value: 0, caption: 'Unresolved', tone: 'warning' },
-      { label: 'Scans Today', value: 0, caption: 'Completed' },
-    ],
-    sections: [
-      {
-        title: 'Connected Devices',
-        columns: ['Device', 'Bay', 'Vehicle', 'Status', 'Fault Codes'],
-        empty: { icon: 'Cpu', title: 'No diagnostic devices connected' },
-      },
-    ],
-  },
-  {
-    id: '040',
-    route: '/oem-software-subscriptions',
-    title: 'OEM Software Subscriptions',
-    subtitle: 'Manufacturer diagnostic licences and renewal dates',
-    icon: 'KeyRound',
-    stats: [
-      { label: 'Subscriptions', value: 0, caption: 'Active licences', highlight: true },
-      { label: 'Expiring Soon', value: 0, caption: 'Within 30 days', tone: 'warning' },
-      { label: 'Seats In Use', value: 0, caption: 'Of allocated', tone: 'info' },
-      { label: 'Annual Cost', value: 'SAR 0.00', caption: 'Committed' },
-    ],
-    sections: [
-      {
-        title: 'Licences',
-        columns: ['Manufacturer', 'Product', 'Seats', 'Renews', 'Status'],
-        empty: { icon: 'KeyRound', title: 'No OEM subscriptions recorded' },
-      },
-    ],
-  },
   {
     id: '001',
     route: '/dashboard-home',
@@ -1346,27 +938,6 @@ export const FEATURE_DEFS: readonly FeatureDef[] = [
         searchable: true,
         columns: ['Vehicle', 'Driver', 'Location', 'Speed', 'Last Updated'],
         empty: { icon: 'Navigation', title: 'No fleet vehicles tracked' },
-      },
-    ],
-  },
-  {
-    id: '032',
-    route: '/towing-assistance',
-    title: 'Towing Assistance',
-    subtitle: 'Roadside recovery requests and dispatch',
-    icon: 'Truck',
-    action: { label: 'New Request', icon: 'Plus' },
-    stats: [
-      { label: 'Active Requests', value: 0, caption: 'In progress', highlight: true },
-      { label: 'Dispatched', value: 0, caption: 'En route', tone: 'info' },
-      { label: 'Completed Today', value: 0, caption: 'Delivered' },
-      { label: 'Avg Response', value: '0m', caption: 'This month' },
-    ],
-    sections: [
-      {
-        title: 'Tow Requests',
-        columns: ['Reference', 'Customer', 'Pickup Location', 'Operator', 'ETA', 'Status'],
-        empty: { icon: 'Truck', title: 'No towing requests' },
       },
     ],
   },

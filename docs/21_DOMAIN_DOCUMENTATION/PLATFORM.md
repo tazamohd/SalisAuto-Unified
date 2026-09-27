@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 36 screens, 98 API endpoints and 4 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 142 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -48,6 +48,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `departments` | 15 | yes | yes | yes | yes | — |
 | `notifications` | 15 | yes | yes | yes | yes | — |
 | `integrations` | 16 | yes | yes | yes | yes | — |
+| `documents` | 19 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -61,6 +62,8 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | `notifications` | `branch_id` | `branches` | optional | **convention only** |
 | `integrations` | `org_id` | `organizations` | mandatory | FK |
 | `integrations` | `branch_id` | `branches` | optional | **convention only** |
+| `documents` | `org_id` | `organizations` | mandatory | FK |
+| `documents` | `branch_id` | `branches` | optional | **convention only** |
 
 Relationships marked *convention only* have no database constraint: an orphaned reference is possible and nothing cascades.
 
@@ -79,23 +82,67 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/admin/departments/export` | departments:x | generated | — | **0** |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 1 |
 | POST | `/api/v1/admin/staff` | admin:c | explicit | — | 1 |
+| GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
+| POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 2 |
 | GET | `/api/v1/branches/:id` | dashboard:v | generated | — | **0** |
 | GET | `/api/v1/branches/:id/history` | dashboard:v | explicit | — | **0** |
 | GET | `/api/v1/branches/export` | dashboard:x | generated | — | **0** |
+| PUT | `/api/v1/crm/loyalty/settings` | settings:e | explicit | — | 3 |
+| GET | `/api/v1/customer-app/notifications` | — | explicit | — | 4 |
+| POST | `/api/v1/customer-app/notifications/:id/read` | — | explicit | — | **0** |
+| POST | `/api/v1/customer-app/notifications/read-all` | — | explicit | — | 1 |
+| GET | `/api/v1/customer-app/wallet` | — | explicit | — | 2 |
+| POST | `/api/v1/customer-app/wallet/tokens` | — | explicit | — | 1 |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | explicit | — | **0** |
 | GET | `/api/v1/dashboard-widgets` | dashboard:v | generated | — | 1 |
 | GET | `/api/v1/dashboard-widgets/:id` | dashboard:v | generated | — | **0** |
 | GET | `/api/v1/dashboard-widgets/:id/history` | dashboard:v | explicit | — | **0** |
 | PUT | `/api/v1/dashboard-widgets/:widgetKey` | dashboard:e | explicit | — | **0** |
 | GET | `/api/v1/dashboard-widgets/export` | dashboard:x | generated | — | **0** |
+| POST | `/api/v1/data-import/:entity` | admin:c | explicit | — | **0** |
 | DELETE | `/api/v1/devices/push-token` | — | explicit | — | 2 |
 | POST | `/api/v1/devices/push-token` | — | explicit | — | 2 |
 | GET | `/api/v1/devices/push-tokens` | — | explicit | — | 1 |
+| GET | `/api/v1/document-templates` | admin:v | generated | — | 1 |
+| POST | `/api/v1/document-templates` | admin:c | generated | — | 1 |
+| DELETE | `/api/v1/document-templates/:id` | admin:d | generated | — | **0** |
+| GET | `/api/v1/document-templates/:id` | admin:v | generated | — | **0** |
+| PATCH | `/api/v1/document-templates/:id` | admin:e | generated | — | **0** |
+| GET | `/api/v1/document-templates/:id/history` | admin:v | explicit | — | **0** |
+| POST | `/api/v1/document-templates/bulk-delete` | admin:d | generated | — | **0** |
+| POST | `/api/v1/document-templates/bulk-update` | admin:e | generated | — | **0** |
+| GET | `/api/v1/document-templates/export` | admin:x | generated | — | **0** |
+| POST | `/api/v1/document-templates/preview` | admin:v | explicit | — | 1 |
+| GET | `/api/v1/documents` | admin:v | generated | — | 1 |
+| POST | `/api/v1/documents` | admin:c | generated | — | 1 |
+| DELETE | `/api/v1/documents/:id` | admin:d | generated | — | **0** |
+| GET | `/api/v1/documents/:id` | admin:v | generated | — | **0** |
+| PATCH | `/api/v1/documents/:id` | admin:e | generated | — | **0** |
+| GET | `/api/v1/documents/:id/file` | admin:v | explicit | — | **0** |
+| GET | `/api/v1/documents/:id/history` | admin:v | explicit | — | **0** |
+| POST | `/api/v1/documents/bulk-delete` | admin:d | generated | — | **0** |
+| POST | `/api/v1/documents/bulk-update` | admin:e | generated | — | **0** |
+| GET | `/api/v1/documents/export` | admin:x | generated | — | **0** |
+| POST | `/api/v1/documents/upload` | admin:c | explicit | — | 1 |
+| GET | `/api/v1/franchise/royalty-summary` | admin:v | explicit | — | 1 |
+| GET | `/api/v1/franchise/units` | admin:v | generated | — | 1 |
+| POST | `/api/v1/franchise/units` | admin:c | generated | — | 1 |
+| DELETE | `/api/v1/franchise/units/:id` | admin:d | generated | — | **0** |
+| GET | `/api/v1/franchise/units/:id` | admin:v | generated | — | **0** |
+| PATCH | `/api/v1/franchise/units/:id` | admin:e | generated | — | **0** |
+| GET | `/api/v1/franchise/units/:id/history` | admin:v | explicit | — | **0** |
+| POST | `/api/v1/franchise/units/bulk-delete` | admin:d | generated | — | **0** |
+| POST | `/api/v1/franchise/units/bulk-update` | admin:e | generated | — | **0** |
+| GET | `/api/v1/franchise/units/export` | admin:x | generated | — | **0** |
 | GET | `/api/v1/integrations` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/:id/history` | settings:v | explicit | — | **0** |
 | GET | `/api/v1/integrations/export` | settings:x | generated | — | **0** |
-| GET | `/api/v1/integrations/oem-tools` | settings:v | generated | — | **0** |
+| POST | `/api/v1/integrations/oem-subscriptions` | settings:c | explicit | — | 1 |
+| PATCH | `/api/v1/integrations/oem-subscriptions/:id` | settings:e | explicit | — | **0** |
+| GET | `/api/v1/integrations/oem-subscriptions/summary` | settings:v | explicit | — | 1 |
+| GET | `/api/v1/integrations/oem-tools` | settings:v | generated | — | 1 |
 | GET | `/api/v1/integrations/oem-tools/:id` | settings:v | generated | — | **0** |
 | GET | `/api/v1/integrations/oem-tools/:id/history` | settings:v | explicit | — | **0** |
 | GET | `/api/v1/integrations/oem-tools/export` | settings:x | generated | — | **0** |
@@ -115,7 +162,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | DELETE | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
 | PATCH | `/api/v1/org-settings/branches/:branchId` | settings:e | explicit | — | **0** |
 | GET | `/api/v1/org-settings/effective` | — | explicit | — | 1 |
-| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 1 |
+| PATCH | `/api/v1/org-settings/org` | settings:e | explicit | — | 2 |
 | GET | `/api/v1/organization` | — | explicit | — | 3 |
 | GET | `/api/v1/parts-network/members` | network:v | generated | — | 2 |
 | POST | `/api/v1/parts-network/members` | network:c | generated | — | 2 |
@@ -173,7 +220,14 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-_No lifecycle in the contract belongs to this domain._
+### `templateStatus` (document-template)
+
+**State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `franchiseStatus` (franchise)
+
+**State set only** — states: `prospect`, `active`, `suspended`, `terminated`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -181,7 +235,7 @@ _No lifecycle in the contract belongs to this domain._
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
 | D-AdvancedSettings | `/advanced-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Backup | `/backup` | app | **mock** | — | — | yes | verified | yes |
+| D-Backup | `/backup` | app | yes | yes | yes | — | verified | yes |
 | D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
@@ -206,7 +260,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-Subscription | `/subscription` | app | yes | yes | yes | yes | verified | yes |
 | D-SuperAdmin | `/super-admin` | app | yes | yes | yes | yes | verified | yes |
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
-| D-Templates | `/templates` | app | **mock** | — | — | yes | verified | yes |
+| D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
 | D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
 | D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | PARTIAL | yes |
@@ -214,22 +268,29 @@ _No lifecycle in the contract belongs to this domain._
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
+| F-040 | `/oem-software-subscriptions` | app | yes | yes | yes | yes | verified | yes |
 | F-138 | `/staff-performance-review` | app | yes | yes | yes | yes | verified | yes |
+| F-190 | `/franchise-management` | app | yes | yes | yes | yes | verified | yes |
+| F-191 | `/globalization-layer` | app | **mock** | yes | yes | — | verified | yes |
+| F-219 | `/document-management` | app | yes | yes | yes | yes | verified | yes |
+| F-221 | `/data-import-export` | app | yes | — | — | — | verified | yes |
+| F-222 | `/data-backup` | app | yes | yes | yes | — | verified | yes |
 
 ## Known gaps in this domain
 
-- **19 of 36 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **64 of 98 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **4 of 8 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
+- **18 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **89 of 142 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **13 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/dashboard-widgets.ts` |
+| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/auth/routes.ts`, `server/src/routes/backup-drills.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

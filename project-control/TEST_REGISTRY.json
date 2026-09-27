@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,16 +11,16 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 347,
-    "cases": 3657,
+    "suites": 405,
+    "cases": 4127,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
-      "SECURITY": 253,
-      "UNIT_OR_API": 2405,
-      "CONTRACT": 216,
+      "SECURITY": 262,
+      "UNIT_OR_API": 2835,
+      "CONTRACT": 247,
       "DATA_FIDELITY": 15
     }
   },
@@ -320,7 +320,7 @@
         "customer app garage loads and says who registers a vehicle",
         "customer app appointments loads",
         "customer app service tracking loads",
-        "customer app wallet has no data source yet",
+        "customer app wallet names the missing balance instead of inventing one",
         "customer app orders has no data source yet",
         "customer app notifications has no data source yet",
         "customer app profile loads",
@@ -1759,8 +1759,8 @@
         "DataImportExport"
       ],
       "cases": [
-        "shows an honest gap rather than a fabricated backup history",
-        "shows an honest gap rather than a fabricated operations log"
+        "names its live source rather than showing a fabricated backup history",
+        "names its live source rather than showing a fabricated operations log"
       ],
       "caseCount": 2,
       "touchesPaths": [],
@@ -1814,7 +1814,7 @@
         "Tools"
       ],
       "cases": [
-        "shows an honest gap rather than fabricated tool status"
+        "shows the real register, never the fabricated tool status"
       ],
       "caseCount": 1,
       "touchesPaths": [],
@@ -2036,6 +2036,46 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-APPOINTMENT-REMINDERS-TEST-TSX",
+      "file": "app/tests/component/appointment-reminders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AppointmentReminders"
+      ],
+      "cases": [
+        "fixture: names the missing API instead of inventing reminders",
+        "live: shows the server’s counts and never a delivery or no-show figure",
+        "live: Send Now calls the send endpoint for that reminder",
+        "live: no reminders is an empty state",
+        "live: a failed read is an error state"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-BACKUP-TEST-TSX",
+      "file": "app/tests/component/backup.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [],
+      "cases": [
+        "fixture build: names the endpoint and states that schedules and sizes are not shown",
+        "no drill recorded: shows the release blocker",
+        "a passing drill clears the blocker and lists what was recorded",
+        "records a drill without a performer field — the server stamps the caller",
+        "a non-owner is told the results are the owner\\'s"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-BADGE-TEST-TSX",
       "file": "app/tests/component/Badge.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2198,6 +2238,28 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CHAT-TEST-TSX",
+      "file": "app/tests/component/chat.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Chat"
+      ],
+      "cases": [
+        "fixture: names the missing API instead of inventing a conversation",
+        "live: lists threads, opens one, and shows each message with its real author",
+        "live: a reply goes to the reply endpoint",
+        "live: an owner reads but is told replying needs the call-centre grant",
+        "live: no threads is an empty state, and a failed read is an error state"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "callcenter",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CHECKLIST-TEST-TSX",
       "file": "app/tests/component/Checklist.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2266,6 +2328,26 @@
       "caseCount": 12,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-COMPUTER-VISION-QC-TEST-TSX",
+      "file": "app/tests/component/computer-vision-qc.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ComputerVisionQC"
+      ],
+      "cases": [
+        "fixture build: says vision scoring is not configured and the totals need the server",
+        "live build: shows the recorded decisions and the server totals",
+        "never shows a defect score",
+        "shows the loading and error states of the results read"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "qc"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-COST-CENTERS-TEST-TSX",
@@ -2539,6 +2621,91 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-MARKETPLACE-TEST-TSX",
+      "file": "app/tests/component/customer-app-marketplace.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppMarketplace"
+      ],
+      "cases": [
+        "fixture build: names the endpoint and lists no invented product",
+        "empty catalogue",
+        "lists real items: a package price, an unpriced service, stock as a yes/no",
+        "filters by kind",
+        "error state"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-NOTIFICATIONS-TEST-TSX",
+      "file": "app/tests/component/customer-app-notifications.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppNotifications"
+      ],
+      "cases": [
+        "fixture build: names the endpoint and invents no notification",
+        "empty inbox",
+        "shows the server\\'s counts, not a count of the rows on screen, and marks one read",
+        "marks all read",
+        "error state"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-ORDERS-TEST-TSX",
+      "file": "app/tests/component/customer-app-orders.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppOrders"
+      ],
+      "cases": [
+        "lists real job cards, estimates and invoices from the collections",
+        "shows the server total beside each section, not a count of the rows shown",
+        "empty: says what will appear, and invents no order",
+        "error state with a retry"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-WALLET-TEST-TSX",
+      "file": "app/tests/component/customer-app-wallet.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerAppWallet"
+      ],
+      "cases": [
+        "fixture build: names the endpoint it needs and shows no balance",
+        "loading, then the empty state with the unconfigured tokeniser named",
+        "lists a saved method with the brand and last four the tokeniser reported",
+        "says the details were not reported rather than inventing a card",
+        "mock transport: saves a test method with a digit-free session token",
+        "removes a method",
+        "error state: a staff session is told the wallet is the customer\\'s own"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "customer"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-APPROVAL-DEMO-TEST-TSX",
       "file": "app/tests/component/customer-approval-demo.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2573,6 +2740,28 @@
       ],
       "touchesRoles": [
         "customer"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-CUSTOMER-LOYALTY-TEST-TSX",
+      "file": "app/tests/component/customer-loyalty.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "CustomerLoyalty"
+      ],
+      "cases": [
+        "fixture: names the missing API instead of inventing members",
+        "live: an empty ledger is an empty state, not a zero row",
+        "live: a failed read is an error state",
+        "live: lists members, opens a ledger, and shows the server’s balance and entries",
+        "live: earning sends only the invoice id — the points are the server’s",
+        "live: reversing an entry calls the reversal endpoint, never an edit"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
       ]
     },
     {
@@ -2652,6 +2841,29 @@
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DATA-IMPORT-EXPORT-TEST-TSX",
+      "file": "app/tests/component/data-import-export.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DataImportExport"
+      ],
+      "cases": [
+        "fixture build: names the endpoint, disables every action, and shows no tally",
+        "shows the accepted columns for the chosen entity",
+        "dry run with problems: lists each row error and keeps Import disabled",
+        "a clean dry run enables Import, which commits the same file",
+        "exports through the existing export route",
+        "shows a server refusal of the file"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "parts"
       ]
     },
     {
@@ -2757,6 +2969,68 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-DIAGNOSTICS-OBD-HUB-TEST-TSX",
+      "file": "app/tests/component/diagnostics-obd-hub.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DiagnosticsObdHub"
+      ],
+      "cases": [
+        "lists the registered devices from the real collection",
+        "states that the bridge is not configured and names what it needs",
+        "counts live and mock readings apart, from the server, and never claims a device is online",
+        "flags a mock reading as mock",
+        "shows an error with a retry when the summary fails"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DIGITAL-VEHICLE-WALKAROUND-TEST-TSX",
+      "file": "app/tests/component/digital-vehicle-walkaround.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DigitalVehicleWalkaround"
+      ],
+      "cases": [
+        "fixture build: empty state and an honest note about the absent figures",
+        "lists a recorded walkaround with its damage count and fuel",
+        "live build: the tiles are the server’s counts",
+        "shows the error state when walkarounds cannot be read"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-DOCUMENT-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/document-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DocumentManagement"
+      ],
+      "cases": [
+        "shows the empty state, and on a fixture build says upload needs the API",
+        "lists a real document with its size and link, and never a storage path",
+        "offers download when the API is live, and no upload to a view-only role",
+        "renders the error state when the collection fails"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-DRAWER-TEST-TSX",
       "file": "app/tests/component/Drawer.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2817,6 +3091,49 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-FRANCHISE-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/franchise-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "FranchiseManagement"
+      ],
+      "cases": [
+        "shows the empty state and names the missing royalty aggregate on a fixture build",
+        "lists a recorded unit with its rate in basis points shown as a percentage",
+        "live: shows the server’s royalty, and \"Not in force\" rather than SAR 0 for a prospect",
+        "live: renders the royalty error state when the aggregate fails"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-GLOBALIZATION-LAYER-TEST-TSX",
+      "file": "app/tests/component/globalization-layer.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "GlobalizationLayer"
+      ],
+      "cases": [
+        "fixture build: names the missing settings read, and still measures coverage",
+        "live: shows the recorded settings read-only, with currency fixed and a link to edit them",
+        "live: an unset setting reads as not set, and names the zone dates fall back to",
+        "live: renders the error state when the settings read fails"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [
+        "/advanced-settings"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-INTERNAL-WAREHOUSE-TEST-TSX",
       "file": "app/tests/component/internal-warehouse.test.tsx",
       "kind": "UNIT_OR_API",
@@ -2855,6 +3172,91 @@
       "touchesPaths": [],
       "touchesRoles": [
         "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-LIVE-SERVICE-TRACKING-TEST-TSX",
+      "file": "app/tests/component/live-service-tracking.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "LiveServiceTracking"
+      ],
+      "cases": [
+        "fixture build: lays the real jobs out by stage and names what is not tracked",
+        "live build: the tiles are the server’s stage counts",
+        "shows the error state when jobs cannot be read"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "qc",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-LOANER-VEHICLES-TEST-TSX",
+      "file": "app/tests/component/loaner-vehicles.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "LoanerVehicles"
+      ],
+      "cases": [
+        "fixture build: the Loaner Register with an honest empty state, no GapCard",
+        "shows a car with an open agreement as on loan, from the agreement",
+        "live build: the tiles are the server’s counts",
+        "shows the error state when the fleet cannot be read"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-LOYALTY-PROGRAM-TEST-TSX",
+      "file": "app/tests/component/loyalty-program.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "LoyaltyProgram"
+      ],
+      "cases": [
+        "fixture: names the missing API instead of inventing a program",
+        "live: shows a loading state, then the server’s totals — not a count of anything local",
+        "live: names expiry as untracked rather than showing an \"expiring soon\" zero",
+        "live: saves the rate as integer halalas through the real endpoint",
+        "live: an advisor sees the program but cannot change it (settings:e)",
+        "live: an unconfigured program says so",
+        "live: a failed read is an error state"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-MARKETING-AUTOMATION-TEST-TSX",
+      "file": "app/tests/component/marketing-automation.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "MarketingAutomation"
+      ],
+      "cases": [
+        "fixture: names the missing API instead of inventing runs",
+        "live: states that messaging is unconfigured, naming the settings, and shows the logged refusal",
+        "live: the mock transport is named as mock",
+        "live: Run Now calls the run endpoint for that rule",
+        "live: a failed read is an error state"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "manager"
       ]
     },
     {
@@ -2944,6 +3346,28 @@
       "touchesRoles": [
         "advisor",
         "supplier"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-OEM-SOFTWARE-SUBSCRIPTIONS-TEST-TSX",
+      "file": "app/tests/component/oem-software-subscriptions.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "OemSoftwareSubscriptions"
+      ],
+      "cases": [
+        "lists the real OEM tools and shows unrecorded terms as not recorded, never as zero",
+        "live build: shows the server totals over the tools that record them",
+        "reads \"Not recorded\" in the KPIs when no tool records a figure",
+        "offers no add control to a manager (settings: view and edit only)",
+        "shows an error with a retry when the summary fails"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
       ]
     },
     {
@@ -3109,6 +3533,27 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-REFERRAL-PROGRAM-TEST-TSX",
+      "file": "app/tests/component/referral-program.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ReferralProgram"
+      ],
+      "cases": [
+        "fixture: names the missing API instead of inventing referrals",
+        "live: shows the server’s counts and names conversion as unmeasured",
+        "live: rewarding a pending referral sends the typed points to the reward endpoint",
+        "live: no referrals is an empty state",
+        "live: a failed read is an error state"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-REFUND-MANAGEMENT-TEST-TSX",
       "file": "app/tests/component/refund-management.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3153,6 +3598,46 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-ROUTING-OPTIMIZER-TEST-TSX",
+      "file": "app/tests/component/routing-optimizer.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "RoutingOptimizer"
+      ],
+      "cases": [
+        "fixture build: explains that routes are planned by the server",
+        "renders the server order with a straight-line total, and names unrouted requests",
+        "shows an empty state with nothing to route",
+        "shows an error with a retry when the plan fails"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SALES-GUIDE-TEST-TSX",
+      "file": "app/tests/component/sales-guide.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "SalesGuide"
+      ],
+      "cases": [
+        "shows the empty state",
+        "shows a reader published entries only, and an editor drafts too",
+        "renders the error state when the collection fails"
+      ],
+      "caseCount": 3,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor",
+        "superadmin"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SELECT-TEST-TSX",
       "file": "app/tests/component/Select.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3174,6 +3659,48 @@
       "caseCount": 9,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SERVICE-BAY-DASHBOARD-TEST-TSX",
+      "file": "app/tests/component/service-bay-dashboard.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ServiceBayDashboard"
+      ],
+      "cases": [
+        "fixture build: shows an honest empty state and says the totals need the server",
+        "fixture build: lists a real bay without guessing that it is free",
+        "live build: shows the server totals and who is in which bay",
+        "names time-in-bay as unmeasured and a partial view as such",
+        "shows the loading state while the board is read, and the error state when it fails"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "manager",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-SERVICE-TEMPLATES-TEST-TSX",
+      "file": "app/tests/component/service-templates.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "ServiceTemplates"
+      ],
+      "cases": [
+        "fixture build: empty catalogue, the canned-job explanation, and no invented usage",
+        "lists a real canned job with its server-computed price",
+        "live build: the tiles are the server’s counts",
+        "shows the error state when the catalogue cannot be read"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-SETTINGS-TEST-TSX",
@@ -3589,6 +4116,70 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-TEMPLATES-TEST-TSX",
+      "file": "app/tests/component/templates.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Templates"
+      ],
+      "cases": [
+        "shows the empty state and says nothing prints from a template yet",
+        "lists a real template with the placeholders it uses",
+        "offers no create button to a role that may only view",
+        "renders the error state when the collection fails"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "manager"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TIRE-MANAGEMENT-TEST-TSX",
+      "file": "app/tests/component/tire-management.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TireManagement"
+      ],
+      "cases": [
+        "fixture build: the Tire Sets section with an honest empty state, and no rotation figure",
+        "lists a real tyre set",
+        "live build: the tiles are the server’s counts, including the below-limit tyres",
+        "reads a typed depth as integer tenths, never as a float",
+        "shows the error state when the sets cannot be read"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TOOLS-TEST-TSX",
+      "file": "app/tests/component/tools.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "Tools"
+      ],
+      "cases": [
+        "shows the empty state and names the missing aggregate on a fixture build",
+        "lists a real tool, with who holds it when it is checked out",
+        "live: shows the server totals, not ones counted from the visible rows",
+        "gives a view-only role no checkout or add controls",
+        "renders the error state when the register fails"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-TOOLTIP-TEST-TSX",
       "file": "app/tests/component/Tooltip.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3608,6 +4199,47 @@
       "caseCount": 7,
       "touchesPaths": [],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TOWING-ASSISTANCE-TEST-TSX",
+      "file": "app/tests/component/towing-assistance.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TowingAssistance"
+      ],
+      "cases": [
+        "shows an empty state, the missing-aggregate notice, and no request form on a fixture build",
+        "lists a real request from the collection",
+        "live build: shows server totals and names an unmeasured response time instead of 0",
+        "shows the measured response once the server has one",
+        "shows an error with a retry when the summary fails"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-TOWING-SERVICES-TEST-TSX",
+      "file": "app/tests/component/towing-services.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "TowingServices"
+      ],
+      "cases": [
+        "shows empty states for operators, trucks and requests on a clean fixture build",
+        "lists a real operator, its truck, and a request with no fee as not recorded",
+        "live build: shows the server fee total and offers the operator form",
+        "shows an error with a retry when the summary fails"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
     },
     {
       "id": "TS-APP-TESTS-COMPONENT-TRAINING-LMS-TEST-TSX",
@@ -3706,6 +4338,48 @@
       ]
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-CHECKLIST-TEST-TSX",
+      "file": "app/tests/component/vehicle-checklist.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VehicleChecklist"
+      ],
+      "cases": [
+        "fixture build: empty states for both lists, and no invented totals",
+        "lists a real template and a walked checklist with its tallies",
+        "live build: the tiles are the server’s counts",
+        "shows the error state when the checklists cannot be read"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-HEALTH-MONITORING-TEST-TSX",
+      "file": "app/tests/component/vehicle-health-monitoring.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VehicleHealthMonitoring"
+      ],
+      "cases": [
+        "fixture build: explains the server computation rather than inventing health",
+        "shows a loading state while the overview is in flight",
+        "shows the server band counts and labels an unmeasured vehicle as such",
+        "names what it does not measure",
+        "shows an empty state with no vehicles",
+        "shows an error with a retry when the overview fails"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-VEHICLE-INSPECTIONS-TEST-TSX",
       "file": "app/tests/component/vehicle-inspections.test.tsx",
       "kind": "UNIT_OR_API",
@@ -3720,6 +4394,71 @@
       "caseCount": 2,
       "touchesPaths": [],
       "touchesRoles": [
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VEHICLE-STORAGE-TEST-TSX",
+      "file": "app/tests/component/vehicle-storage.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VehicleStorage"
+      ],
+      "cases": [
+        "fixture build: empty states and the server-totals note",
+        "shows a stay still in storage with its fee pending release, not a made-up amount",
+        "live build: the server’s totals, in SAR, and stated as not invoiced",
+        "shows the error state when stays cannot be read"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "frontdesk"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VIDEO-ESTIMATES-TEST-TSX",
+      "file": "app/tests/component/video-estimates.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VideoEstimates"
+      ],
+      "cases": [
+        "fixture build: explains that clips need the API",
+        "shows the server counts and the real estimate, and names customer viewing as untracked",
+        "offers no upload to a role without estimates:e",
+        "shows an empty state with no clips yet",
+        "shows an error with a retry when the overview fails"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor",
+        "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-VIN-DECODER-TEST-TSX",
+      "file": "app/tests/component/vin-decoder.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "VinDecoder"
+      ],
+      "cases": [
+        "fixture build: names the missing decoder rather than decoding anything locally",
+        "shows an empty log honestly",
+        "live build: shows the server totals, not a count of the rows on the page",
+        "decodes through the server and shows the VDS raw, never a model name",
+        "shows an error with a retry when the summary fails",
+        "offers no decode control to a role without vehicles:c"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "advisor",
         "technician"
       ]
     },
@@ -6047,8 +6786,8 @@
         "is one of the demo identities, with its own credentials and persona",
         "holds every action on every module — that is what \"do everything\" means",
         "covers the garage roles, the customer portal and the supplier portal alike",
-        "can open every screen the app maps to a module",
-        "sees the whole sidebar — no group is filtered away",
+        "can open every screen the app maps to a module, except the owner-only ones",
+        "sees the whole sidebar but the owner-only items — no group is filtered away",
         "approves without a ceiling, and is not redacted anywhere",
         "stays inside its own organization: scope is `all`, never `platform`",
         "lands on the dashboard after signing in",
@@ -6378,6 +7117,22 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-CUSTOMER-APP-CONTRACT-PARITY-TEST-TS",
+      "file": "app/tests/unit/customer-app-contract-parity.test.ts",
+      "kind": "CONTRACT",
+      "surface": "app",
+      "describes": [
+        "import contract parity"
+      ],
+      "cases": [
+        "offers exactly the entities and columns the contract accepts",
+        "states the same row limit"
+      ],
+      "caseCount": 2,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-DASHBOARD-METRICS-TEST-TS",
       "file": "app/tests/unit/dashboard-metrics.test.ts",
       "kind": "UNIT_OR_API",
@@ -6661,6 +7416,9 @@
         "fieldRuleIsLive()",
         "canApprove edge cases",
         "navFor unknown and edge roles",
+        "customer app, backup and import/export screen gates (BLK-013 pack AH1)",
+        "workshop ops B screens (BLK-013)",
+        "admin-remainder screens (BLK-013 pack AH2)",
         "canScreen() · Accounts Payable and Refund Management (BLK-013 pack S)"
       ],
       "cases": [
@@ -6675,6 +7433,8 @@
         "confines a self-scoped role to its portal, whatever the matrix grants it",
         "gates Productivity on hr, and keeps it shut to the roles without that grant",
         "gates Support Chat Dashboard on callcenter, and on nothing wider",
+        "gates the CRM / loyalty screens on exactly the modules their routes enforce",
+        "gates the workshop-operations screens on exactly the module their reads enforce",
         "gates the three clock screens on timeclock, and the two profiles on portaltech",
         "gives technician punch rights on timeclock and still no hr at all",
         "gates Staff Scheduling on technicians, and Staff Performance Review on dashboard",
@@ -6729,10 +7489,17 @@
         "gives an unknown role no sidebar items at all",
         "preserves group ordering from the source nav",
         "never duplicates a nav item within a role",
+        "gates the four customer-app screens on portalcustomer, and on nothing wider",
+        "gates both backup screens to the tenant's own owner only",
+        "gates Data Import / Export on admin",
+        "maps each screen to the module its endpoints enforce, and gates every role on exactly that grant",
+        "keeps the customer portal login out of every one of them",
+        "lets the roles that do the work in, and keeps the ones without the module out",
+        "gates ${screen} on ${module}, and on nothing wider",
         "gates Accounts Payable on accounting, and on nothing wider",
         "gates Refund Management on invoices, and keeps the customer in its portal"
       ],
-      "caseCount": 67,
+      "caseCount": 76,
       "touchesPaths": [
         "/super-admin",
         "/roles-permissions",
@@ -6748,14 +7515,14 @@
         "hr",
         "callcenter",
         "advisor",
-        "manager",
-        "accountant",
         "supplier",
-        "test",
-        "procurement",
         "qc",
         "frontdesk",
-        "parts"
+        "parts",
+        "manager",
+        "accountant",
+        "test",
+        "procurement"
       ]
     },
     {
@@ -6919,6 +7686,26 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-UNIT-TRANSLATION-COVERAGE-TEST-TS",
+      "file": "app/tests/unit/translation-coverage.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "measureDictionaries",
+        "measureScreens",
+        "exampleDate"
+      ],
+      "cases": [
+        "counts the merged map, what the hand-kept maps add or correct, and Latin kept on purpose",
+        "counts rendered screens and those without the Arabic flag, ignoring unbuilt ones",
+        "formats in the recorded zone and calendar, with Western digits",
+        "uses the server’s own defaults for what is not set"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-APP-TESTS-UNIT-VIN-TEST-TS",
       "file": "app/tests/unit/vin.test.ts",
       "kind": "UNIT_OR_API",
@@ -7036,6 +7823,100 @@
         "advisor",
         "manager",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ADMIN-REMAINDER-RULES-TEST-TS",
+      "file": "server/tests/admin-remainder-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "template placeholders",
+        "document signatures",
+        "royalty arithmetic"
+      ],
+      "cases": [
+        "sorts names into used, unknown and malformed against the kind allowlist",
+        "reports brace pairs that are not names, and unmatched braces",
+        "names the first problem as a sentence, or null for a clean text",
+        "has a labelled sample value, in both languages, for every allowlisted name",
+        "renders known names and leaves a name with no value as written",
+        "refuses at the contract what the server refuses",
+        "recognises the four accepted types by their magic bytes",
+        "refuses everything else, including a ZIP and a truncated header",
+        "is integer halalas, floored, and zero for no revenue or no rate"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ADMIN-REMAINDER-TEST-TS",
+      "file": "server/tests/admin-remainder.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "Templates (document_templates)",
+        "Document Management (documents via storage/documents.ts)",
+        "Franchise Management (franchise_units + royalty from real invoices)",
+        "Tools (workshop_tools + append-only checkout log)",
+        "Sales Guide (sales_playbook_entries)"
+      ],
+      "cases": [
+        "creates a template whose placeholders are all in the kind allowlist, org-owned",
+        "refuses an unknown placeholder, a malformed one, and a subject on a non-email kind",
+        "re-checks the stored body when only the kind changes",
+        "previews with sample values only, labelled as a preview, and reports unknown names",
+        "is gated on admin: an advisor is refused, a manager may read but not write",
+        "answers another tenant 404, never 403",
+        "refuses an unknown kind at the database, not only at the contract",
+        "stores a real PDF, never exposes its storage key, and serves the same bytes back",
+        "decides the type from the bytes: a PNG labelled PDF, a ZIP, and garbage are refused",
+        "enforces the size limit",
+        "validates the metadata, and resolves a link only to a record the caller can see",
+        "never creates a document through the generic POST",
+        "edits the filing, soft-deletes, and then serves neither row nor bytes",
+        "is gated on admin, and answers another tenant 404 for the row and the bytes",
+        "narrows a branch manager to their own branch documents",
+        "records a unit over one of the tenant’s own branches, once",
+        "refuses another tenant’s branch as 404, and bad terms as 400",
+        "computes royalty from the branch’s issued invoices inside the agreement, ex-VAT, floored",
+        "dates an invoice in the organization’s time zone, not UTC",
+        "takes the time zone from the org_settings org row, and Asia/Riyadh when it is unset",
+        "names a prospect’s royalty as absent rather than zero",
+        "narrows a branch manager to their own unit, refuses an advisor, and hides it from another tenant",
+        "refuses a bad range and an agreement ending before it starts on update",
+        "holds the rate bounds at the database",
+        "registers a tool with its permanent assignee resolved from the roster",
+        "refuses checked_out through a generic write, and an unknown or foreign technician or warranty",
+        "checks out and returns, writing the log in the same transaction",
+        "keeps the checkout log append-only at the database",
+        "counts the whole register server-side, calibration included",
+        "lets a technician view but not check out, and answers another tenant 404",
+        "lets an advisor author an org-wide entry, with the publish date derived",
+        "validates, refuses a role without crm, and answers another tenant 404"
+      ],
+      "caseCount": 32,
+      "touchesPaths": [
+        "/document-templates",
+        "/document-templates/preview",
+        "/documents/upload",
+        "/documents",
+        "/franchise/units",
+        "/org-settings/org",
+        "/api/v1/org-settings/org",
+        "/franchise/royalty-summary",
+        "/workshop-tools",
+        "/workshop-tools/summary",
+        "/sales-playbook"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "parts",
+        "technician",
+        "frontdesk"
       ]
     },
     {
@@ -7357,6 +8238,41 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-APPOINTMENT-REMINDERS-TEST-TS",
+      "file": "server/tests/appointment-reminders.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "scheduling a reminder",
+        "sending a reminder",
+        "boundaries"
+      ],
+      "cases": [
+        "queues a reminder the offset before the appointment starts",
+        "refuses an appointment with no customer, one already past, and a cancelled one",
+        "validates the offset and channel",
+        "unconfigured: answers 503 naming the settings, and records refused_unconfigured",
+        "mock: records sent_mock, flags mock, and will not send the same reminder twice",
+        "lets a refused reminder be sent again once a transport accepts it",
+        "counts every reminder server-side and names delivery and no-shows as untracked",
+        "refuses a customer login outright, though it holds appointments: v",
+        "refuses a role without appointments, and needs appointments:e to send",
+        "answers 404 across tenants, and keeps a branch-scoped role to its branch",
+        "shows a technician only the reminders of their own appointments"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [
+        "/appointment-reminders"
+      ],
+      "touchesRoles": [
+        "frontdesk",
+        "customer",
+        "accountant",
+        "technician",
+        "owner"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
       "file": "server/tests/approvals-queue.test.ts",
       "kind": "UNIT_OR_API",
@@ -7656,6 +8572,42 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-BACKUP-DRILLS-TEST-TS",
+      "file": "server/tests/backup-drills.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "restore-drill results"
+      ],
+      "cases": [
+        "reports no drill as a release blocker, and names schedule and size as untracked",
+        "a failed drill is recorded but does not clear the blocker",
+        "a passing drill clears it, stamped with the caller as performer rather than a typed name",
+        "refuses a performer supplied in the body, a bad outcome, negative figures and a future date",
+        "is readable and recordable by the tenant's own owner only",
+        "refuses the platform scope at the database, not only at the route",
+        "never shows another tenant its drills",
+        "is append-only: UPDATE, DELETE and TRUNCATE are refused by the database",
+        "writes an audit entry for each recorded drill"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [
+        "/backup/drills"
+      ],
+      "touchesRoles": [
+        "owner",
+        "superadmin",
+        "test",
+        "manager",
+        "accountant",
+        "advisor",
+        "hr",
+        "technician",
+        "frontdesk",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-BACKUP-RESTORE-DRILL-TEST-TS",
       "file": "server/tests/backup-restore-drill.test.ts",
       "kind": "UNIT_OR_API",
@@ -7794,6 +8746,40 @@
       "touchesRoles": [
         "advisor",
         "manager",
+        "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-CHAT-TEST-TS",
+      "file": "server/tests/chat.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "threads and messages",
+        "boundaries",
+        "a customer reads their own threads"
+      ],
+      "cases": [
+        "opens a thread with a first message authored by the signed-in principal",
+        "appends replies in order, and ignores any author or timestamp the client sends",
+        "rejects an empty message with 400, and a reply to a closed thread with 409",
+        "counts open and closed threads server-side and says there is no real-time channel",
+        "keeps messages append-only in the database",
+        "lets an owner read but not post — callcenter grants the owner vx only",
+        "answers 404 across tenants, for a thread and for a customer",
+        "sees their own thread and its messages, and not another customer’s",
+        "cannot post: the customer role holds no create grant here",
+        "refuses staff on the portal endpoints"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [
+        "/support/chat/threads",
+        "/portal/chat/threads"
+      ],
+      "touchesRoles": [
+        "callcenter",
+        "owner",
         "technician",
         "customer"
       ]
@@ -8101,6 +9087,127 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-CRM-LOYALTY-RULES-TEST-TS",
+      "file": "server/tests/crm-loyalty-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "pointsForSpend",
+        "tierFor",
+        "renderAutomationTemplate",
+        "normalizeReferralCode",
+        "reminder send time",
+        "request schemas"
+      ],
+      "cases": [
+        "floors to whole points and never rounds up",
+        "refuses non-integer money and a non-positive rate rather than guessing",
+        "picks the highest threshold met, whatever order the tiers come in",
+        "is null with no tiers, or none met",
+        "fills known placeholders and leaves unknown ones visible",
+        "ignores case, spaces and dashes",
+        "reads an appointment on the workshop’s UTC+3 clock",
+        "refuses a malformed date",
+        "takes no points from the client on an earn, and refuses a zero adjustment",
+        "refuses duplicate tier thresholds",
+        "requires days on every trigger but birthday"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CSV-TEST-TS",
+      "file": "server/tests/csv.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "parseCsv",
+        "import row validation",
+        "card-data guards"
+      ],
+      "cases": [
+        "reads a plain document",
+        "handles CRLF, lone CR, and a missing final terminator",
+        "strips a UTF-8 byte-order mark so the first header matches",
+        "keeps commas, escaped quotes and line breaks inside a quoted field",
+        "reads an empty quoted field and trailing empty fields",
+        "ignores a trailing blank line",
+        "names the line of the problem",
+        "enforces the row and size limits",
+        "coerces strictly: whole numbers only, and money in halalas",
+        "refuses an unknown column rather than dropping it",
+        "validates against the same contract schema a single create uses",
+        "refuses a negative price and a decimal one",
+        "names card-data keys whatever their casing or separators"
+      ],
+      "caseCount": 13,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-CUSTOMER-APP-TEST-TS",
+      "file": "server/tests/customer-app.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "wallet: the tokeniser integration",
+        "wallet: a customer saves, lists and removes their own tokens",
+        "wallet: card data is never accepted or stored",
+        "wallet: staff never reach a token reference",
+        "customer inbox",
+        "marketplace"
+      ],
+      "cases": [
+        "unconfigured by default: refuses to save a method with a 503 naming the missing settings",
+        "reports the tokeniser as unconfigured and the balance as untracked, not zero",
+        "the unconfigured tokeniser refuses outright, and the mock flags every response",
+        "saves the tokeniser reference with the brand and last four it reported, and serves no reference back",
+        "never writes the token reference into the audit log staff read",
+        "a mock save is flagged mock on the row and on the wire, and is idempotent per session",
+        "another customer of the same shop cannot see or remove it — 404, not 403",
+        "the owner removes their own token; it leaves the list and is marked removed, not deleted",
+        "refuses a card number in the label",
+        "refuses a tokeniser answer that looks like card data, and stores nothing",
+        "the database itself refuses a PAN-like digit run in any free-text column",
+        "no stored row anywhere carries a PAN-like digit run",
+        "a role with no customer-portal grant is refused too",
+        "and even a staff-scoped database session reads no row (r_holder_only)",
+        "an unlinked customer account can save nothing",
+        "staff with crm:c file a notification into one customer inbox",
+        "refuses a role without crm:c, an unknown or foreign customer, and a bad body",
+        "a customer reads only their own inbox, counted by the server",
+        "marks one read (idempotently), refuses another customer\\'s with 404, then marks all read",
+        "staff cannot read the inbox route (it would span every customer)",
+        "the staff notification feed never shows a customer notification",
+        "shows the real service list and hides every part and package until staff switch it on",
+        "a part and a package become visible once flagged, without cost or stock counts",
+        "RLS alone hides an unflagged part from a customer session",
+        "the visibility switch is gated on the item\\'s own module, and a foreign id is 404",
+        "is refused to a role without the customer-portal grant"
+      ],
+      "caseCount": 26,
+      "touchesPaths": [
+        "/customer-app/wallet/tokens",
+        "/customer-app/wallet",
+        "/customer-app/notifications",
+        "/customer-app/notifications/read-all",
+        "/customer-app/marketplace"
+      ],
+      "touchesRoles": [
+        "test",
+        "customer",
+        "owner",
+        "manager",
+        "advisor",
+        "frontdesk",
+        "callcenter",
+        "superadmin",
+        "technician",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-CUSTOMER-REGISTRATION-TEST-TS",
       "file": "server/tests/customer-registration.test.ts",
       "kind": "UNIT_OR_API",
@@ -8215,6 +9322,45 @@
         "advisor",
         "owner",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-DATA-IMPORT-TEST-TS",
+      "file": "server/tests/data-import.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "dry run",
+        "the file as a whole",
+        "real run",
+        "who may import",
+        "export meets import"
+      ],
+      "cases": [
+        "reports what would be created and writes nothing",
+        "returns every row\\'s errors with the line and column",
+        "reports duplicates within the file and against existing records as row errors",
+        "refuses a file over the row limit",
+        "refuses an entity that is not importable, and a body that is not { csv }",
+        "writes every row in one transaction and audit-logs each as an import",
+        "is all-or-nothing: one bad row and nothing is written (422)",
+        "imports vehicles and parts through their own writers",
+        "lands in the caller\\'s own tenant only",
+        "a dry run needs the entity module\\'s create grant",
+        "a real run also needs admin:c — a manager may check a file but not commit it",
+        "the existing export route serves the entity, and its presented columns are refused on import"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/api/v1/customers/export"
+      ],
+      "touchesRoles": [
+        "owner",
+        "parts",
+        "customer",
+        "technician",
+        "advisor",
+        "manager"
       ]
     },
     {
@@ -9307,6 +10453,94 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-LOYALTY-TEST-TS",
+      "file": "server/tests/loyalty.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "program settings",
+        "earning",
+        "redeeming, and the non-negative balance",
+        "reversal",
+        "the balance is the sum of the ledger",
+        "append-only, in the database",
+        "boundaries",
+        "a customer reads their own ledger"
+      ],
+      "cases": [
+        "reports an unconfigured program as unconfigured, and refuses to earn against it",
+        "is written on settings:e, which an advisor does not hold",
+        "rejects a non-integer rate and duplicate tier thresholds with 400",
+        "stores the rate and replaces the tier list whole",
+        "derives points from the invoice’s paid amount, never from the client",
+        "earns once per invoice",
+        "refuses another customer’s invoice, and a draft one",
+        "redeems within the balance and refuses past it",
+        "lets exactly one of five concurrent redemptions of the same points through",
+        "refuses a negative adjustment past the balance, and needs a reason for any adjustment",
+        "appends the exact negation, restores the balance, and happens at most once",
+        "refuses to reverse an earn whose points were already spent",
+        "does not reduce lifetime points for a reversed redemption, but does for a reversed earn",
+        "serves a balance equal to SUM(points) over the entries it lists",
+        "counts the whole program server-side, not a page of it",
+        "refuses UPDATE and DELETE from the application role, even inside its own tenant",
+        "refuses them from the table owner too, and refuses TRUNCATE",
+        "refuses, at the database, a direct insert that would overdraw or a reversal that does not mirror",
+        "refuses a role without crm, and the customer role, with 403",
+        "answers 404, not 403, for another tenant’s customer — read or write",
+        "keeps a branch-scoped manager to customers of their own branch",
+        "sees exactly their own entries through self scope, and nobody else’s",
+        "gives a portal login with no customer link nothing, and staff a 403"
+      ],
+      "caseCount": 23,
+      "touchesPaths": [
+        "/crm/loyalty/settings",
+        "/crm/loyalty/summary",
+        "/crm/loyalty/members",
+        "/portal/loyalty"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor",
+        "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-MARKETING-AUTOMATION-TEST-TS",
+      "file": "server/tests/marketing-automation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "rules",
+        "running a rule"
+      ],
+      "cases": [
+        "creates a rule and validates the trigger parameter",
+        "edits a rule but never its trigger",
+        "refuses a role without crm, and hides one tenant’s rules from another",
+        "unconfigured: refuses with 503 naming the settings, and still logs the refusal",
+        "mock: dispatches one message per matched customer and flags the run mock",
+        "resolves after_visit to the exact day, and service_due through vehicles",
+        "logs a birthday rule as unsupported and answers 422 — no date of birth is recorded",
+        "logs an empty audience as such, and refuses to run a disabled rule",
+        "needs crm:e to run — an advisor may, a front-desk role holding no crm may not",
+        "keeps the run log append-only in the database"
+      ],
+      "caseCount": 10,
+      "touchesPaths": [
+        "/crm/automation/rules"
+      ],
+      "touchesRoles": [
+        "manager",
+        "owner",
+        "technician",
+        "frontdesk",
+        "advisor"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-METRICS-TEST-TS",
       "file": "server/tests/metrics.test.ts",
       "kind": "UNIT_OR_API",
@@ -9510,6 +10744,35 @@
       "touchesRoles": [
         "manager",
         "parts"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-OEM-SUBSCRIPTIONS-TEST-TS",
+      "file": "server/tests/oem-subscriptions.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "OEM subscription terms"
+      ],
+      "cases": [
+        "serves the seeded tools with every term null — not recorded, not zero",
+        "adds a tool with terms, and counts only the recorded figures",
+        "sets a seeded tool\\'s terms, writing the renewal onto the date OEM Integrations reads",
+        "counts a subscription past its renewal date as expired",
+        "refuses invalid terms: negative cost or seats (400), more seats in use than licensed (400 / 422)",
+        "is gated on settings: manager may edit but not add, advisor may do neither",
+        "never reads, counts or edits another tenant\\'s tool: 404"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [
+        "/integrations/oem-subscriptions/summary",
+        "/integrations/oem-tools",
+        "/integrations/oem-subscriptions"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "advisor"
       ]
     },
     {
@@ -9981,6 +11244,36 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-REFERRALS-TEST-TS",
+      "file": "server/tests/referrals.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "referral codes",
+        "referrals"
+      ],
+      "cases": [
+        "issues one code per customer from the unambiguous alphabet",
+        "answers 404 for another tenant’s customer and 400 for a malformed id",
+        "records a referral, rewards it into the referrer’s ledger, and refuses to pay twice",
+        "refuses a self-referral and a second live referral of the same customer",
+        "cancels a pending referral and then allows the customer to be referred again",
+        "rejects a non-integer or zero reward with 400",
+        "reports a reversed reward as reversed, and counts the program server-side",
+        "refuses a role without crm with 403 and hides another tenant’s referrals"
+      ],
+      "caseCount": 8,
+      "touchesPaths": [
+        "/crm/referrals/codes",
+        "/crm/referrals"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-REFRESH-COOKIE-TEST-TS",
       "file": "server/tests/refresh-cookie.test.ts",
       "kind": "UNIT_OR_API",
@@ -10103,6 +11396,32 @@
         "owner",
         "technician"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ROUTE-OPTIMISER-TEST-TS",
+      "file": "server/tests/route-optimiser.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "haversineMetres",
+        "optimiseRoute"
+      ],
+      "cases": [
+        "measures known city-to-city great-circle distances",
+        "is symmetric, zero on the diagonal, and whole metres",
+        "measures one micro-degree of latitude as about 0.11 m",
+        "handles zero, one and two stops",
+        "visits collinear stops end to end rather than zig-zagging",
+        "is optimal against an independent brute force for every n up to 7",
+        "is optimal with a pinned start, and starts there",
+        "gives the same route whatever order the stops arrive in",
+        "breaks exact ties by stop id",
+        "uses the heuristic above the exact limit, never worse than nearest-neighbour from any start",
+        "refuses duplicate ids and out-of-range or fractional coordinates"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-RULES-TEST-TS",
@@ -10686,6 +12005,51 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-TOWING-TEST-TS",
+      "file": "server/tests/towing.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "tow providers and trucks",
+        "tow requests",
+        "GET /towing/summary",
+        "GET /towing/route-plan"
+      ],
+      "cases": [
+        "creates a provider and a truck that points at it",
+        "refuses a truck on a provider the caller cannot see (another tenant\\'s): 404",
+        "validates status and kind against their enums",
+        "creates a request with a server-assigned code, status and no typed timestamps",
+        "refuses bad input with 400: missing locations, a half coordinate, a negative or fractional fee",
+        "walks the lifecycle, stamping each timestamp from the server clock",
+        "refuses a skipped or backward step (422)",
+        "refuses a truck that belongs to a different provider than the one named (422)",
+        "refuses a PATCH that leaves half a coordinate pair (422)",
+        "is gated on jobcards: technician may not create, hr may not read",
+        "never reads or writes another tenant\\'s request: 404",
+        "narrows a branch-scoped manager to their own branch, and denies a customer login",
+        "counts over every request, measures response only once a request has arrived, and flags past-ETA as delayed",
+        "orders the open pickups by straight-line distance and names the ones without coordinates"
+      ],
+      "caseCount": 14,
+      "touchesPaths": [
+        "/towing/summary",
+        "/towing/providers",
+        "/towing/requests",
+        "/towing/trucks",
+        "/towing/route-plan"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician",
+        "parts",
+        "hr",
+        "owner",
+        "manager",
+        "customer"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-TRAINING-LMS-TEST-TS",
       "file": "server/tests/training-lms.test.ts",
       "kind": "UNIT_OR_API",
@@ -10814,6 +12178,138 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-VEHICLE-HEALTH-TEST-TS",
+      "file": "server/tests/vehicle-health.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "GET /vehicle-health",
+        "GET /diagnostics/hub-summary"
+      ],
+      "cases": [
+        "bands each vehicle by the worst recorded signal, and counts unmeasured vehicles as unknown, not good",
+        "counts only the most recent inspection: an older urgent finding does not outlive a clean re-inspection",
+        "reads uncleared DTCs from a device whose plate matches, ignoring spacing, case and cleared codes",
+        "names what it does not measure rather than zeroing it",
+        "never counts another tenant\\'s vehicle, and narrows a branch manager to their branch",
+        "refuses a role without vehicles (403)",
+        "reports the bridge as unconfigured by default, naming what it needs",
+        "counts devices and readings over the whole tenant, keeping mock readings apart from live ones",
+        "never counts another tenant\\'s devices or readings, and refuses a role without jobcards"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [
+        "/vehicle-health",
+        "/diagnostics/hub-summary"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "parts",
+        "hr",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VIDEO-ESTIMATES-TEST-TS",
+      "file": "server/tests/video-estimates.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "uploading and streaming a walkthrough",
+        "GET /video-estimates"
+      ],
+      "cases": [
+        "stores the clip through the media store and streams the same bytes back, never the storage key",
+        "refuses a photo, an empty file and an overlong caption with 400",
+        "is gated on estimates: edit to upload (technician holds only view), view to stream",
+        "never uploads to, lists or streams another tenant\\'s estimate or clip: 404",
+        "is staff-only: a customer portal login sees no clips",
+        "lists estimates that carry a clip with their real status, and names customer viewing as untracked"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/video-estimates",
+        "/estimate-videos"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician",
+        "hr",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-VIN-DECODE-TEST-TS",
+      "file": "server/tests/vin-decode.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "decodeVin — published VINs",
+        "decodeVin — rules",
+        "the bundled WMI table"
+      ],
+      "cases": [
+        "validates the 49 CFR 565 worked example, whose check digit is X",
+        "decodes a 2003 Honda Accord built in the United States",
+        "reports the check digit as not applicable outside North America and China, even when it matches",
+        "fails a North-American VIN whose check digit is wrong",
+        "does not fail a European VIN whose position 9 is not a check digit",
+        "requires the check digit for China (GB 16735)",
+        "refuses the wrong length and the letters I, O and Q",
+        "normalises case, spaces and hyphens before decoding",
+        "computes a remainder of 10 as X",
+        "never offers a model year in the future",
+        "uses a letter at position 7 to place a North-American model year from 2010",
+        "reports an unknown WMI as unmatched with its region, not a guessed maker",
+        "matches the makes common in the Saudi market",
+        "is deterministic for a fixed date",
+        "holds only three-character codes a VIN can actually start with"
+      ],
+      "caseCount": 15,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-VIN-DECODER-TEST-TS",
+      "file": "server/tests/vin-decoder.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "POST /vin/decode",
+        "the decode log",
+        "POST /vin/decodes/:id/save-to-vehicle"
+      ],
+      "cases": [
+        "decodes offline, logs the decode, and returns both",
+        "logs an unmatched or invalid VIN as such rather than refusing it",
+        "refuses an empty or oversized body with 400",
+        "refuses a role without vehicles:c (technician holds only v)",
+        "never shows another tenant\\'s decode: 404, not 403",
+        "narrows a branch-scoped manager to their own branch",
+        "is invisible to a customer portal login",
+        "is read-only through the generic router",
+        "writes the VIN onto the real vehicle and marks the decode saved",
+        "refuses a VIN another vehicle already carries, and a vehicle that carries a different one",
+        "refuses to save an invalid VIN (422), a malformed body (400), and a role without vehicles:e (403)"
+      ],
+      "caseCount": 11,
+      "touchesPaths": [
+        "/vin/decodes/summary",
+        "/vin/decode",
+        "/vin/decodes"
+      ],
+      "touchesRoles": [
+        "advisor",
+        "technician",
+        "parts",
+        "owner",
+        "manager",
+        "customer",
+        "callcenter"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS",
       "file": "server/tests/warehouse-zones.test.ts",
       "kind": "UNIT_OR_API",
@@ -10851,6 +12347,115 @@
       "touchesRoles": [
         "parts",
         "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-OPS-RULES-TEST-TS",
+      "file": "server/tests/workshop-ops-rules.test.ts",
+      "kind": "CONTRACT",
+      "surface": "server",
+      "describes": [
+        "DOT date codes",
+        "storage days and fees",
+        "checklist tallies"
+      ],
+      "cases": [
+        "decodes week then two-digit year",
+        "rejects what is not a four-digit code with a real week",
+        "ages a tyre in whole months from its ISO manufacture week",
+        "counts every started day, and a same-minute release as one",
+        "refuses an out before an in",
+        "charges days × rate in integer halalas and refuses a fractional rate",
+        "tallies results against the template and counts what is unanswered",
+        "never counts an answer to a point the template does not have",
+        "merges later answers over earlier ones, in template order"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-WORKSHOP-OPS-TEST-TS",
+      "file": "server/tests/workshop-ops.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "service bays",
+        "QC results, photos and vision scoring",
+        "vehicle checklists",
+        "vehicle walkarounds",
+        "service templates (the canned-job catalogue)",
+        "tyres",
+        "vehicle and tyre storage",
+        "loaner vehicles"
+      ],
+      "cases": [
+        "creates a bay, validates it, and refuses a role without jobcards:c",
+        "derives occupancy from the live job in the bay, and frees it when the job leaves the floor",
+        "refuses a second car into an occupied bay, in the route and in the database",
+        "derives blockedSince from the status, and refuses a car into a blocked bay",
+        "will not put a job past the floor into a bay",
+        "reports an own-scope reader’s empty bays as unknown, not free",
+        "isolates tenants (404, never 403) and narrows by branch",
+        "reads pass and return decisions from the real QC transitions",
+        "stores a QC photo in the A1 store, streams it back, and never serves the storage key",
+        "refuses a non-photo, an empty file, and a role that may neither edit nor approve jobs",
+        "refuses vision scoring with 503 naming the missing settings, and the mock scores nothing",
+        "creates templates with a computed item count and validates their points",
+        "walks a checklist from the counter to completion, and closes it",
+        "needs a subject, refuses a role without jobcards c or e, and isolates tenants",
+        "refuses in the database a completed checklist missing answers",
+        "records a walkaround with damage marks, attaches a photo, and counts it",
+        "validates marks, fuel and the subject, and refuses a role without jobcards c or e",
+        "takes a walkaround off a job card the caller can see, and 404s across tenants",
+        "counts the catalogue on the server and gates on estimates",
+        "copies the vehicle onto the set and the set’s vehicle onto the tyre",
+        "validates DOT codes and positions, and refuses a second tyre in one position",
+        "lets the technician record tread in tenths of a mm, and keeps the tyre’s reading in step",
+        "keeps the tread ledger append-only, beneath the API",
+        "refuses another tenant’s vehicle, set and tyre with 404",
+        "checks a vehicle in at the slot’s rate and releases it with a fee in whole halalas",
+        "holds one item per slot and one slot per item, in the route and the database",
+        "matches the item to the slot kind and refuses bad money and roles",
+        "stores a tyre set on a rack and isolates tenants",
+        "issues a car at its recorded mileage and returns it forward only",
+        "never double-books a car: sequentially, concurrently, or in the database",
+        "refuses a car in maintenance, a due date in the past, and a role without vehicles:c",
+        "counts an overdue loan from its due date",
+        "isolates tenants with 404 and shows a customer nothing"
+      ],
+      "caseCount": 33,
+      "touchesPaths": [
+        "/service-bays",
+        "/workshop/bays/board",
+        "/workshop/qc/results",
+        "/checklist-templates",
+        "/workshop/checklists/summary",
+        "/vehicle-checklists",
+        "/workshop/walkarounds/summary",
+        "/vehicle-walkarounds",
+        "/workshop/service-templates/summary",
+        "/canned-jobs",
+        "/tyre-sets",
+        "/tyres",
+        "/vehicles/tyres/summary",
+        "/storage-slots",
+        "/vehicle-storage/summary",
+        "/vehicle-storage/items",
+        "/loaner-vehicles",
+        "/loaners/summary",
+        "/loaners/agreements"
+      ],
+      "touchesRoles": [
+        "owner",
+        "technician",
+        "manager",
+        "qc",
+        "accountant",
+        "frontdesk",
+        "hr",
+        "advisor",
         "customer"
       ]
     },

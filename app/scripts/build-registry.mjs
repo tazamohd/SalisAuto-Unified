@@ -566,8 +566,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -579,6 +579,15 @@ const REPORT_HOOK_ENDPOINT = {
   TimesheetSummary: 'hr/reports/timesheet-summary',
   AiUsageSummary: 'ai/reports/usage-summary',
   SupportQueueSummary: 'support/reports/queue-summary',
+  // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
+  BayBoard: 'workshop/bays/board',
+  QcResults: 'workshop/qc/results',
+  ChecklistSummary: 'workshop/checklists/summary',
+  WalkaroundSummary: 'workshop/walkarounds/summary',
+  ServiceTemplateSummary: 'workshop/service-templates/summary',
+  TyreSummary: 'vehicles/tyres/summary',
+  StorageSummary: 'vehicle-storage/summary',
+  LoanerSummary: 'loaners/summary',
 }
 
 /** One endpoint label, in the shape `dataSource` already uses: no leading
@@ -1486,6 +1495,9 @@ const externalFor = (title) => EXTERNAL[title] ?? EXTERNAL[String(title).replace
  *  raw grant would name roles that cannot open the screen. */
 const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure']
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
+/** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
+ *  of a module's holders may open. */
+const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'] }
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
@@ -1499,6 +1511,7 @@ const permissionsFor = (screen) => {
     module: mod,
     permissions: Object.entries(grants)
       .filter(([role, actions]) => actions && !(confined && SELF_SCOPED.has(role)))
+      .filter(([role]) => !SCREEN_ROLES[screen] || SCREEN_ROLES[screen].includes(role))
       .map(([role, actions]) => `${role}:${actions}`),
   }
 }
