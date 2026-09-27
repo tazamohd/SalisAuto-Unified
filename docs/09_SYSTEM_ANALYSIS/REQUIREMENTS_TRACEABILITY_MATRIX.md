@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ## The chain
 
@@ -26,24 +26,24 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 18 | 129 | 12 | 25 | 0 | 34 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 18 | 136 | 12 | 31 | 0 | 38 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 20 | 9 | 4 | 0 | 20 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 1 | 9 | 11 | 5 | 0 | 11 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 2 | 22 | 9 | 9 | 5 | 13 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 1 | 10 | 11 | 6 | 0 | 12 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 2 | 23 | 9 | 10 | 5 | 15 |
 | OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 28 | 8 | 3 | 4 | 8 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 40 | 9 | 7 | 0 | 26 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 40 | 9 | 7 | 0 | 27 |
 | OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 11 | 72 | 5 | 13 | 0 | 23 |
 | OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 115 | 10 | 18 | 3 | 19 |
 | OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 8 | 68 | 7 | 15 | 0 | 13 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 0 | 10 | 11 | 0 | **0** |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 1 | 6 | 9 | 2 | 4 | 2 |
 | OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 2 | 14 | 13 | 0 | 1 |
-| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 2 | 9 | 0 | 19 | 0 | 2 |
+| OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 2 | 27 | 0 | 15 | 0 | 8 |
 | OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 10 | 94 | 14 | 36 | 0 | 28 |
 | OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 22 | 0 | 19 | 0 | 29 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 39 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 11 | 0 | **0** |
-| OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 186 | 0 | **0** |
+| OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 179 | 0 | **0** |
 
 ## Reverse: from an artefact back to why it exists
 
@@ -69,11 +69,11 @@ The honest part of a traceability matrix is the list of links that do not exist.
 | CAP-REPORTING | 0 | 11 |
 | CAP-WEBSITE | 0 | 39 |
 | CAP-CUSTOMERAPP | 0 | 11 |
-| CAP-DESIGNSYSTEM | 0 | 186 |
+| CAP-DESIGNSYSTEM | 0 | 179 |
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (439 of 636)
+### Endpoints with no linked test (449 of 663)
 
 Linkage here is by path match between a spec file and a route. A test that exercises an endpoint indirectly — through a helper, or through a golden path — will not match, so this over-reports. It is still the right number to drive down.
 
@@ -105,9 +105,19 @@ Linkage here is by path match between a spec file and a route. A test that exerc
 | GET | `/api/v1/ai/agents/:id` | ai:v |
 | GET | `/api/v1/ai/agents/:id/history` | ai:v |
 | GET | `/api/v1/ai/agents/export` | ai:x |
+| POST | `/api/v1/ai/assistant/actions/:id/confirm` | ai:v |
+| GET | `/api/v1/ai/assistant/threads/:id` | ai:v |
+| POST | `/api/v1/ai/assistant/threads/:id/messages` | ai:v |
+| DELETE | `/api/v1/ai/automation/rules/:id` | aiadmin:d |
+| PATCH | `/api/v1/ai/automation/rules/:id` | aiadmin:e |
+| POST | `/api/v1/ai/automation/rules/:id/test` | aiadmin:e |
 | GET | `/api/v1/ai/conversations/:id` | ai:v |
 | GET | `/api/v1/ai/conversations/:id/history` | ai:v |
 | GET | `/api/v1/ai/conversations/export` | ai:x |
+| POST | `/api/v1/ai/damage-assessments/:id/discard` | jobcards:e |
+| GET | `/api/v1/ai/predict/diagnostics` | jobcards:v |
+| GET | `/api/v1/ai/recommend/assignment` | jobcards:v |
+| GET | `/api/v1/ai/recommend/schedule` | appointments:v |
 | DELETE | `/api/v1/appointments/:id` | appointments:d |
 | GET | `/api/v1/appointments/:id` | appointments:v |
 | PATCH | `/api/v1/appointments/:id` | appointments:e |
@@ -129,18 +139,8 @@ Linkage here is by path match between a spec file and a route. A test that exerc
 | POST | `/api/v1/bank-statements/:id/match` | accounting:e |
 | GET | `/api/v1/bank-statements/export` | accounting:x |
 | GET | `/api/v1/branches/:id` | dashboard:v |
-| GET | `/api/v1/branches/:id/history` | dashboard:v |
-| GET | `/api/v1/branches/export` | dashboard:x |
-| DELETE | `/api/v1/call-logs/:id` | callcenter:d |
-| GET | `/api/v1/call-logs/:id` | callcenter:v |
-| PATCH | `/api/v1/call-logs/:id` | callcenter:e |
-| GET | `/api/v1/call-logs/:id/history` | callcenter:v |
-| POST | `/api/v1/call-logs/bulk-delete` | callcenter:d |
-| GET | `/api/v1/canned-jobs/:id` | estimates:v |
-| PATCH | `/api/v1/canned-jobs/:id` | estimates:e |
-| GET | `/api/v1/canned-jobs/:id/history` | estimates:v |
 
-_…and 379 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 389 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
 ### Rule guards with no test naming them (3 of 22)
 

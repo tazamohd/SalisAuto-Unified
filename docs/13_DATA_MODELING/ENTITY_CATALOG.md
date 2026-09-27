@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
-109 tables. 100 are tenant-scoped (carry `org_id`) and 102 have row-level security enabled and forced.
+118 tables. 109 are tenant-scoped (carry `org_id`) and 111 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -104,6 +104,15 @@
 | ENT-DIAG-COPIES | `diag_copies` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AI-AGENTS | `ai_agents` | 16 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-CONVERSATIONS | `conversations` | 14 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-AI-ORG-SETTINGS | `ai_org_settings` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-PROMPT-TEMPLATES | `ai_prompt_templates` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-THREADS | `ai_threads` | 12 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-MESSAGES | `ai_messages` | 14 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-OUTPUTS | `ai_outputs` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AI-PENDING-ACTIONS | `ai_pending_actions` | 20 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AUTOMATION-RULES | `automation_rules` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-AUTOMATION-RUNS | `automation_runs` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-DAMAGE-ASSESSMENTS | `damage_assessments` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-GARAGE-APPLICATIONS | `garage_applications` | 15 | no | no | no | no | no | **no** | — | 0 |
 | ENT-SUPPLIER-APPLICATIONS | `supplier_applications` | 13 | no | no | no | no | no | **no** | — | 0 |
 | ENT-SUBSCRIPTION-REQUESTS | `subscription_requests` | 12 | yes | no | no | no | no | yes | — | 0 |
