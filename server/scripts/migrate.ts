@@ -112,6 +112,17 @@ export async function runMigrations(options: { reset?: boolean } = {}): Promise<
       await db.execute(
         sql.raw(`grant update (attempts, verified_at) on otp_challenges to "${role}"`),
       )
+
+      // ── BLK-013 wave 2 · pack AG ──
+      /* The loyalty points ledger, chat messages and the automation run log are
+       * append-only, on the same footing as the audit log: statement-level
+       * triggers in `drizzle/0043_crm_loyalty.sql` refuse UPDATE, DELETE and
+       * TRUNCATE for everyone, and this makes the intent visible in the grant
+       * table too. No code path updates or deletes any of the three — a
+       * correction to the ledger is a new `reversal` or `adjust` entry. */
+      for (const table of ['loyalty_entries', 'chat_messages', 'marketing_automation_runs']) {
+        await db.execute(sql.raw(`revoke update, delete on ${table} from "${role}"`))
+      }
     }
   } finally {
     await client.end({ timeout: 5 })

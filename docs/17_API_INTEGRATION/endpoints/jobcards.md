@@ -10,7 +10,7 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 95 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 125 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,6 +45,7 @@
 | GET | `/api/v1/diagnostics/findings/:id` | jobcards:v | token | `diagFindings` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/findings/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/diagnostics/findings/export` | jobcards:x | token | `diagFindings` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/diagnostics/hub-summary` | jobcards:v | token | — | — | 1 | `server/src/routes/diagnostics-hub.ts` |
 | GET | `/api/v1/diagnostics/integrations` | jobcards:v | token | — | — | 2 | `server/src/routes/obd.ts` |
 | GET | `/api/v1/diagnostics/labour` | jobcards:v | token | `diagLabour` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/diagnostics/labour/:id` | jobcards:v | token | `diagLabour` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -109,6 +110,35 @@
 | GET | `/api/v1/services/:id` | jobcards:v | token | `services` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/services/export` | jobcards:x | token | `services` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/providers` | jobcards:v | token | `towProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/towing/providers` | jobcards:c | token | `towProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/towing/providers/:id` | jobcards:d | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/providers/:id` | jobcards:v | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/towing/providers/:id` | jobcards:e | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/providers/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/towing/providers/bulk-delete` | jobcards:d | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/towing/providers/bulk-update` | jobcards:e | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/providers/export` | jobcards:x | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/requests` | jobcards:v | token | `towRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/towing/requests` | jobcards:c | token | `towRequests` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/towing/requests/:id` | jobcards:d | token | `towRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/requests/:id` | jobcards:v | token | `towRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/towing/requests/:id` | jobcards:e | token | `towRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/requests/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/towing/requests/bulk-delete` | jobcards:d | token | `towRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/towing/requests/bulk-update` | jobcards:e | token | `towRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/requests/export` | jobcards:x | token | `towRequests` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/route-plan` | jobcards:v | token | — | — | 1 | `server/src/routes/towing.ts` |
+| GET | `/api/v1/towing/summary` | jobcards:v | token | — | — | 1 | `server/src/routes/towing.ts` |
+| GET | `/api/v1/towing/trucks` | jobcards:v | token | `towTrucks` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/towing/trucks` | jobcards:c | token | `towTrucks` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/towing/trucks/:id` | jobcards:d | token | `towTrucks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/trucks/:id` | jobcards:v | token | `towTrucks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/towing/trucks/:id` | jobcards:e | token | `towTrucks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/trucks/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/towing/trucks/bulk-delete` | jobcards:d | token | `towTrucks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/towing/trucks/bulk-update` | jobcards:e | token | `towTrucks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/towing/trucks/export` | jobcards:x | token | `towTrucks` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 
 ## Query contract for generated collection routes
 
@@ -128,5 +158,8 @@
 | diagParts | `/diagnostics/parts` | `partSku`, `description` | `createdAt` | `stock` | createdAt asc | read-only |
 | diagLabour | `/diagnostics/labour` | `task` | `createdAt` | — | createdAt asc | read-only |
 | diagCopies | `/diagnostics/copies` | `recipient` | `createdAt` | `state` | createdAt asc | read-only |
+| towProviders | `/towing/providers` | `name`, `phone` | `name`, `status`, `createdAt` | `status` | name asc | yes |
+| towTrucks | `/towing/trucks` | `plate`, `driverName` | `plate`, `status`, `createdAt` | `providerId`, `status`, `kind` | plate asc | yes |
+| towRequests | `/towing/requests` | `code`, `vehicleLabel`, `pickupLocation`, `dropLocation`, `contactName` | `code`, `status`, `requestedAt`, `createdAt` | `status`, `providerId`, `truckId`, `vehicleId`, `customerId` | requestedAt desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

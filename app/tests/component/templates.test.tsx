@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { repository, type CollectionKey } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
+
+/** Templates (BLK-013). Was a gap naming a collection that did not exist; it
+ *  now reads `documentTemplates`. These pin the four states, that the screen
+ *  says plainly nothing prints from a template yet, that a role without
+ *  `admin:c` gets no create button, and that none of the old fixture gallery
+ *  ("Tax Invoice", invented last-edit dates) comes back. */
+
+const live = vi.hoisted(() => ({ api: null as unknown }))
+vi.mock('@/data/repository', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/data/repository')>()
+  return {
+    ...mod,
+    get adminRemainderApi() {
+      return live.api
+    },
+  }
+})
+
+type Writable = Record<CollectionKey, { create: (input: unknown) => Promise<unknown>; list: (...args: unknown[]) => Promise<unknown> }>
+const seed = (patch: Record<string, unknown>) => (repository as unknown as Writable).documentTemplates.create(patch)
+
+beforeEach(() => {
+  live.api = null
+})
+
+describe('Templates', () => {
+  it('shows the empty state and says nothing prints from a template yet', async () => {
+    const { Templates } = await import('@/screens/admin/Templates')
+    const { container } = renderWithProviders(<Templates />, { role: 'owner' })
+    expect(await screen.findByText('No templates yet')).toBeInTheDocument()
+    expect(screen.getByText(/Nothing in this build prints an invoice, estimate or job card/)).toBeInTheDocument()
+    for (const gone of ['Tax Invoice', 'Service Estimate', 'Job Card Print', 'Last edited']) {
+      expect(container.textContent).not.toContain(gone)
+    }
+  })
+
+  it('lists a real template with the placeholders it uses', async () => {
+    await seed({
+      name: 'Ready for pickup',
+      kind: 'sms',
+      locale: 'en',
+      body: 'Hi {{customer.name}}, {{vehicle.plate}} is ready',
+      status: 'active',
+      placeholders: ['customer.name', 'vehicle.plate'],
+    })
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    expect(await screen.findByText('Ready for pickup')).toBeInTheDocument()
+    expect(screen.getByText('customer.name, vehicle.plate')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /New template/ })).toBeInTheDocument()
+  })
+
+  it('offers no create button to a role that may only view', async () => {
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'manager' })
+    await screen.findByText('Templates on record:')
+    expect(screen.queryByRole('button', { name: /New template/ })).not.toBeInTheDocument()
+  })
+
+  it('renders the error state when the collection fails', async () => {
+    const spy = vi
+      .spyOn((repository as unknown as Writable).documentTemplates, 'list')
+      .mockRejectedValue(new Error('templates unavailable'))
+    const { Templates } = await import('@/screens/admin/Templates')
+    renderWithProviders(<Templates />, { role: 'owner' })
+    expect(await screen.findByText('templates unavailable')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+})

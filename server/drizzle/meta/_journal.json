@@ -295,6 +295,41 @@
       "when": 1791640600000,
       "tag": "0041_ai_platform",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1791640601000,
+      "tag": "0042_workshop_ops_a",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1791727000000,
+      "tag": "0043_workshop_ops_b",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1791813400000,
+      "tag": "0044_crm_loyalty",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1791899800000,
+      "tag": "0045_customer_app",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1791986200000,
+      "tag": "0046_admin_remainder",
+      "breakpoints": true
     }
   ]
 }

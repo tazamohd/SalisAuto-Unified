@@ -1,58 +1,200 @@
+import { useMemo, useState } from 'react'
+import { MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { EmptyState } from '@/components/ui/States'
-import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { Input } from '@/components/ui/Input'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { ErrorState } from '@/components/ui/States'
+import { usePagedCollection, type RowOf } from '@/data/useCollection'
+import { MAX_PAGE_SIZE } from '@/data/useCollection'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
+import { rowId } from '../registry/writes'
+import { TEMPLATE_KIND_OPTIONS, TemplateFormModal } from './TemplateFormModal'
 
-/* This screen was MOCK_ONLY (BLK-004): every template card ("Tax
- * Invoice", "Service Estimate", "Job Card Print", ...) was a hardcoded
- * fixture with an invented last-edit date, and "Copy" fired a toast
- * without copying anything real.
+/** Templates (BLK-013). Was an honest gap naming a `documentTemplates`
+ *  collection that did not exist; it now reads and writes `documentTemplates`
+ *  (`/document-templates`, gated on `admin`).
  *
- * There is no document-template collection in Repository
- * (app/src/data/repository.ts) or API_REGISTRY.json. Rather than invent a
- * template gallery, this is an honest GAP state, following
- * CallCenterLogs.tsx's pattern. */
+ *  Each template is an org's own wording for an estimate, invoice, job card or
+ *  an SMS / WhatsApp / email message, in Arabic or English. The placeholders a
+ *  kind may use are declared once in `@salis/contract` and enforced on the
+ *  form and on the server alike, so a `{{name}}` that would print as literal
+ *  braces in front of a customer cannot be saved.
+ *
+ *  **What this does not do, said on the screen:** nothing in this build renders
+ *  a real invoice, estimate, job card or message from a stored template yet —
+ *  printing and sending still use their fixed layouts. The preview renders the
+ *  draft with labelled sample values only. */
+type Template = RowOf<'documentTemplates'>
+
+const KIND_LABEL: Record<string, string> = Object.fromEntries(TEMPLATE_KIND_OPTIONS.map((o) => [o.value, o.label]))
+
+const STATUS_PALETTE: Record<string, readonly [string, string]> = {
+  draft: ['var(--tint-neutral)', 'var(--text-muted)'],
+  active: ['var(--tint-blue)', 'var(--salis-blue)'],
+  archived: ['var(--tint-orange)', 'var(--salis-orange)'],
+}
+const STATUS_LABEL: Record<string, string> = { draft: 'Draft', active: 'Active', archived: 'Archived' }
+
 export function Templates() {
   const { t } = usePreferences()
   const isMobile = useIsMobile()
+  const { can } = useSession()
+  const mayWrite = can('admin', 'c')
+  const mayEdit = can('admin', 'e')
+  const { data, isLoading, isError, error, refetch } = usePagedCollection('documentTemplates', { pageSize: MAX_PAGE_SIZE })
+  const rows = data?.rows ?? []
+  const [query, setQuery] = useState('')
+  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<Template | null>(null)
 
-  const gap = (
-    <Card className="p-4">
-      <EmptyState
-        icon="FileCode"
-        title={t('Templates has no data source yet')}
-        description={t(
-          'Document templates (invoices, estimates, job cards, emails) have no collection this API serves. Nothing is shown here rather than invented templates.',
-        )}
-      />
-      <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
-        <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
-        {t('Connect the API — no data source yet:')}{' '}
-        <span dir="ltr" translate="no" className="font-mono text-body">documentTemplates</span>
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return rows
+    return rows.filter((r) => r.name.toLowerCase().includes(needle) || r.body.toLowerCase().includes(needle))
+  }, [rows, query])
+
+  const statusBadge = (r: Template) => {
+    const [bg, fg] = STATUS_PALETTE[r.status] ?? STATUS_PALETTE.draft
+    return <Badge background={bg} color={fg}>{t(STATUS_LABEL[r.status] ?? r.status)}</Badge>
+  }
+
+  const columns: Column<Template>[] = [
+    { header: 'Name', cell: (r) => r.name },
+    { header: 'Kind', cell: (r) => t(KIND_LABEL[r.kind] ?? r.kind) },
+    { header: 'Language', cell: (r) => (r.locale === 'ar' ? t('Arabic') : t('English')) },
+    { header: 'Status', cell: statusBadge },
+    {
+      header: 'Placeholders',
+      cell: (r) => (
+        <span dir="ltr" translate="no" className="font-mono text-[11px] text-muted">
+          {r.placeholders.length > 0 ? r.placeholders.join(', ') : '—'}
+        </span>
+      ),
+    },
+    ...(mayEdit
+      ? [
+          {
+            header: 'Actions',
+            cell: (r: Template) => (
+              <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
+                <Icon name="Pencil" size={13} />
+                {t('Edit')}
+              </Button>
+            ),
+          },
+        ]
+      : []),
+  ]
+
+  const notice = (
+    <Card className="flex items-start gap-3 p-4">
+      <span className="flex flex-shrink-0 rounded-lg bg-tint-blue p-2 text-salis-blue">
+        <Icon name="Info" size={16} />
+      </span>
+      <p className="m-0 text-[13px] text-body">
+        {t('Templates are stored and checked here. Nothing in this build prints an invoice, estimate or job card, or sends a message, from them yet — those still use their fixed layouts.')}
       </p>
     </Card>
   )
 
+  const newButton = mayWrite ? (
+    <Button size="md" onClick={() => setCreating(true)}>
+      <Icon name="Plus" size={16} />
+      {t('New template')}
+    </Button>
+  ) : null
+
+  const search = (
+    <Input
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={t('Search templates')}
+      aria-label={t('Search templates')}
+      inputSize="sm"
+    />
+  )
+
+  const body = isError ? (
+    <Card className="p-6">
+      <ErrorState description={error?.message} onRetry={() => void refetch()} />
+    </Card>
+  ) : (
+    <DataTable
+      caption="Templates"
+      columns={columns}
+      rows={filtered}
+      rowKey={(r, i) => rowId(r) ?? `${r.name}-${i}`}
+      loading={isLoading}
+      mobileCard={(r) => (
+        <>
+          <MobileCardHeader title={r.name} trailing={statusBadge(r)} />
+          <MobileCardRow label={t('Kind')} value={t(KIND_LABEL[r.kind] ?? r.kind)} />
+          <MobileCardRow label={t('Language')} value={(r.locale === 'ar' ? t('Arabic') : t('English'))} />
+          {mayEdit ? (
+            <Button size="sm" variant="subtle" onClick={() => setEditing(r)}>
+              <Icon name="Pencil" size={13} />
+              {t('Edit')}
+            </Button>
+          ) : null}
+        </>
+      )}
+      empty={
+        <EmptyState
+          icon="FileCode"
+          title={(rows.length === 0 ? t('No templates yet') : t('No templates match the search'))}
+          description={rows.length === 0 ? t('Create the first one to store your own wording.') : undefined}
+        />
+      }
+    />
+  )
+
+  const modals = (
+    <>
+      <TemplateFormModal open={creating} onClose={() => setCreating(false)} />
+      <TemplateFormModal open={Boolean(editing)} onClose={() => setEditing(null)} existingRecord={editing ?? undefined} />
+    </>
+  )
+
+  const total = data ? (
+    <p className="m-0 text-[12.5px] text-muted">
+      {t('Templates on record:')} <span className="font-mono" dir="ltr">{data.page.total}</span>
+    </p>
+  ) : null
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
-        <MobilePageHeader icon="FileCode" title={t('Templates')} />
-        {gap}
+        <MobilePageHeader icon="FileCode" title={t('Templates')} subtitle={t('Document and message wording')} />
+        {newButton}
+        {modals}
+        {notice}
+        {total}
+        {search}
+        {body}
       </div>
     )
   }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      <div className="flex items-center gap-3">
-        <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
-          <Icon name="FileCode" size={28} />
-        </span>
-        <h1 className="font-display text-[30px] font-black text-heading">{t('Templates')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageHeader icon="FileCode" title={t('Templates')} subtitle={t('Document and message wording')} />
+        {newButton}
       </div>
-      {gap}
+      {modals}
+      {notice}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full max-w-sm">{search}</div>
+        {total}
+      </div>
+      {body}
     </div>
   )
 }

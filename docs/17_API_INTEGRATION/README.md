@@ -41,9 +41,11 @@ The API surface, per domain, generated from the routers.
 | [`endpoints/payments.md`](endpoints/payments.md) | API — payments | generated |
 | [`endpoints/performance.md`](endpoints/performance.md) | API — performance | generated |
 | [`endpoints/platform.md`](endpoints/platform.md) | API — platform | generated |
+| [`endpoints/portalcustomer.md`](endpoints/portalcustomer.md) | API — portalcustomer | generated |
 | [`endpoints/portaltech.md`](endpoints/portaltech.md) | API — portaltech | generated |
 | [`endpoints/procurement.md`](endpoints/procurement.md) | API — procurement | generated |
 | [`endpoints/settings.md`](endpoints/settings.md) | API — settings | generated |
+| [`endpoints/superadmin.md`](endpoints/superadmin.md) | API — superadmin | generated |
 | [`endpoints/technicians.md`](endpoints/technicians.md) | API — technicians | generated |
 | [`endpoints/timeclock.md`](endpoints/timeclock.md) | API — timeclock | generated |
 | [`endpoints/vehicles.md`](endpoints/vehicles.md) | API — vehicles | generated |

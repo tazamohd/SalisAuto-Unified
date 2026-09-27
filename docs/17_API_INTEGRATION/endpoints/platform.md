@@ -10,10 +10,16 @@
 
 # API — platform
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 11 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-26 · 17 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/notifications` | — | token | — | — | 4 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/:id/read` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/notifications/read-all` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| GET | `/api/v1/customer-app/wallet` | — | token | — | — | 2 | `server/src/routes/customer-app.ts` |
+| POST | `/api/v1/customer-app/wallet/tokens` | — | token | — | — | 1 | `server/src/routes/customer-app.ts` |
+| DELETE | `/api/v1/customer-app/wallet/tokens/:id` | — | token | — | — | — | `server/src/routes/customer-app.ts` |
 | GET | `/api/v1/org-settings/effective` | — | token | — | — | 1 | `server/src/routes/org-settings.ts` |
 | GET | `/api/v1/organization` | — | token | — | — | 3 | `server/src/routes/organization.ts` |
 | GET | `/api/v1/platform/audit` | — | token | — | — | 1 | `server/src/routes/platform.ts` |

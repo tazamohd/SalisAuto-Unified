@@ -19,10 +19,15 @@ const FABRICATED = [
 ]
 
 describe('Tools', () => {
-  it('shows an honest gap rather than fabricated tool status', async () => {
+  /* BLK-013 (pack AH2) replaced the gap with the workshop tool register its
+   * spec shot describes (`workshopTools`, see tests/component/tools.test.tsx).
+   * What this test guards is unchanged — none of the nine fabricated "system
+   * tools" comes back — and on a fixture build the register's totals are named
+   * as needing the API rather than invented, which is the honest state now. */
+  it('shows the real register, never the fabricated tool status', async () => {
     const { Tools } = await import('@/screens/admin/Tools')
     renderScreen(Tools, { role: 'owner' })
-    expect(screen.getByText('No data source connected yet')).toBeInTheDocument()
+    expect(await screen.findByText('workshop-tools/summary')).toBeInTheDocument()
     for (const fake of FABRICATED) expect(screen.queryByText(fake)).not.toBeInTheDocument()
   })
 })
