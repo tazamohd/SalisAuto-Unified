@@ -15,7 +15,7 @@
 
 A capability is a grouping of **permission modules** and **screen domains** — the two taxonomies the implementation already agrees on. Inventing a third taxonomy for the documentation would give a map that looks tidy and drifts from the product within a release.
 
-All 435 registered screens and all 650 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
+All 432 registered screens and all 820 endpoints map to exactly one capability. That is a property this generator checks, not a claim: an unmapped screen or endpoint is a failure in `docs:check`.
 
 ## Objectives to capabilities
 
@@ -28,13 +28,13 @@ flowchart LR
   OBJ_CAPACITY["Use technician capacity well"]
   OBJ_VISIBILITY["Give owners operational visibility"]
   OBJ_CONTROL["Keep financial control auditable"]
-  CAP_WORKSHOP["Workshop operations<br/>25 screens · 128 endpoints"]
+  CAP_WORKSHOP["Workshop operations<br/>43 screens · 175 endpoints"]
   OBJ_THROUGHPUT --> CAP_WORKSHOP
   CAP_CUSTOMERS["Customer management<br/>4 screens · 20 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERS
-  CAP_VEHICLES["Vehicle management<br/>5 screens · 9 endpoints"]
+  CAP_VEHICLES["Vehicle management<br/>11 screens · 18 endpoints"]
   OBJ_THROUGHPUT --> CAP_VEHICLES
-  CAP_INVENTORY["Parts and inventory<br/>9 screens · 22 endpoints"]
+  CAP_INVENTORY["Parts and inventory<br/>11 screens · 39 endpoints"]
   OBJ_MARGIN --> CAP_INVENTORY
   CAP_PROCUREMENT["Procurement<br/>3 screens · 28 endpoints"]
   OBJ_MARGIN --> CAP_PROCUREMENT
@@ -44,25 +44,25 @@ flowchart LR
   OBJ_CASH --> CAP_ACCOUNTING
   CAP_HR["HR and payroll<br/>18 screens · 115 endpoints"]
   OBJ_CAPACITY --> CAP_HR
-  CAP_CRM["CRM and sales<br/>15 screens · 67 endpoints"]
+  CAP_CRM["CRM and sales<br/>21 screens · 98 endpoints"]
   OBJ_RETENTION --> CAP_CRM
   CAP_REPORTING["Reporting and analytics<br/>11 screens · 0 endpoints"]
   OBJ_VISIBILITY --> CAP_REPORTING
   CAP_GOVERNANCE["Approvals and governance<br/>2 screens · 7 endpoints"]
   OBJ_CONTROL --> CAP_GOVERNANCE
-  CAP_PORTALS["Portals and channels<br/>13 screens · 2 endpoints"]
+  CAP_PORTALS["Portals and channels<br/>17 screens · 6 endpoints"]
   OBJ_RETENTION --> CAP_PORTALS
-  CAP_AI["AI and automation<br/>19 screens · 9 endpoints"]
+  CAP_AI["AI and automation<br/>15 screens · 27 endpoints"]
   OBJ_THROUGHPUT --> CAP_AI
-  CAP_PLATFORM["Administration and platform<br/>36 screens · 98 endpoints"]
+  CAP_PLATFORM["Administration and platform<br/>42 screens · 142 endpoints"]
   OBJ_CONTROL --> CAP_PLATFORM
   CAP_IDENTITY["Identity and access<br/>19 screens · 28 endpoints"]
   OBJ_CONTROL --> CAP_IDENTITY
   CAP_WEBSITE["Public website and acquisition<br/>39 screens · 0 endpoints"]
   OBJ_RETENTION --> CAP_WEBSITE
-  CAP_CUSTOMERAPP["Customer mobile application<br/>11 screens · 0 endpoints"]
+  CAP_CUSTOMERAPP["Customer mobile application<br/>7 screens · 0 endpoints"]
   OBJ_RETENTION --> CAP_CUSTOMERAPP
-  CAP_DESIGNSYSTEM["Design system and reference surfaces<br/>186 screens · 0 endpoints"]
+  CAP_DESIGNSYSTEM["Design system and reference surfaces<br/>149 screens · 0 endpoints"]
   OBJ_VISIBILITY --> CAP_DESIGNSYSTEM
 ```
 
@@ -70,24 +70,24 @@ flowchart LR
 
 | Capability | Name | Objective | Permission modules | Screens | Data-backed | Endpoints | Entities | Roles with access |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CAP-WORKSHOP | Workshop operations | OBJ-THROUGHPUT | `jobcards`, `appointments`, `estimates` | 25 | 24 | 128 | 18 | 12 |
+| CAP-WORKSHOP | Workshop operations | OBJ-THROUGHPUT | `jobcards`, `appointments`, `estimates` | 43 | 43 | 175 | 22 | 12 |
 | CAP-CUSTOMERS | Customer management | OBJ-RETENTION | `customers` | 4 | 4 | 20 | 2 | 9 |
-| CAP-VEHICLES | Vehicle management | OBJ-THROUGHPUT | `vehicles` | 5 | 4 | 9 | 1 | 11 |
-| CAP-INVENTORY | Parts and inventory | OBJ-MARGIN | `inventory` | 9 | 9 | 22 | 2 | 9 |
+| CAP-VEHICLES | Vehicle management | OBJ-THROUGHPUT | `vehicles` | 11 | 11 | 18 | 2 | 11 |
+| CAP-INVENTORY | Parts and inventory | OBJ-MARGIN | `inventory` | 11 | 11 | 39 | 4 | 9 |
 | CAP-PROCUREMENT | Procurement | OBJ-MARGIN | `procurement` | 3 | 3 | 28 | 3 | 8 |
-| CAP-BILLING | Invoicing and payments | OBJ-CASH | `invoices`, `payments` | 7 | 6 | 45 | 4 | 9 |
+| CAP-BILLING | Invoicing and payments | OBJ-CASH | `invoices`, `payments` | 7 | 7 | 45 | 4 | 9 |
 | CAP-ACCOUNTING | Accounting and finance | OBJ-CASH | `accounting`, `insurance` | 13 | 13 | 72 | 11 | 5 |
-| CAP-HR | HR and payroll | OBJ-CAPACITY | `hr`, `technicians`, `performance`, `timeclock` | 18 | 17 | 115 | 12 | 10 |
-| CAP-CRM | CRM and sales | OBJ-RETENTION | `crm`, `callcenter` | 15 | 15 | 67 | 8 | 7 |
+| CAP-HR | HR and payroll | OBJ-CAPACITY | `hr`, `technicians`, `performance`, `timeclock` | 18 | 18 | 115 | 12 | 10 |
+| CAP-CRM | CRM and sales | OBJ-RETENTION | `crm`, `callcenter` | 21 | 21 | 98 | 9 | 7 |
 | CAP-REPORTING | Reporting and analytics | OBJ-VISIBILITY | `reports`, `execreports` | 11 | 11 | 0 | 0 | 10 |
 | CAP-GOVERNANCE | Approvals and governance | OBJ-CONTROL | `approvals`, `audit` | 2 | 2 | 7 | 1 | 9 |
-| CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 13 | 11 | 2 | 0 | 14 |
-| CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 19 | 5 | 9 | 2 | 0 |
-| CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 36 | 17 | 98 | 10 | 14 |
+| CAP-PORTALS | Portals and channels | OBJ-RETENTION | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` | 17 | 15 | 6 | 0 | 14 |
+| CAP-AI | AI and automation | OBJ-THROUGHPUT | `ai`, `aiadmin` | 15 | 10 | 27 | 2 | 0 |
+| CAP-PLATFORM | Administration and platform | OBJ-CONTROL | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` | 42 | 25 | 142 | 13 | 14 |
 | CAP-IDENTITY | Identity and access | OBJ-CONTROL | `auth` | 19 | 1 | 28 | 0 | 0 |
 | CAP-WEBSITE | Public website and acquisition | OBJ-RETENTION | _(screen domain: website)_ | 39 | 0 | 0 | 0 | 0 |
-| CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 11 | 6 | 0 | 0 | 0 |
-| CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 186 | 57 | 0 | 0 | 0 |
+| CAP-CUSTOMERAPP | Customer mobile application | OBJ-RETENTION | _(screen domain: customerapp)_ | 7 | 6 | 0 | 0 | 0 |
+| CAP-DESIGNSYSTEM | Design system and reference surfaces | OBJ-VISIBILITY | _(screen domain: ui, featuremap)_ | 149 | 60 | 0 | 0 | 0 |
 
 ## Objectives and the benefit each is for
 
@@ -103,7 +103,7 @@ flowchart LR
 
 ## Reading the "data-backed" column
 
-205 of 435 screens are wired to the live API. Of the rest, 100 have no backend collection yet, 4 read design fixtures, and 126 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
+261 of 432 screens are wired to the live API. Of the rest, 42 have no backend collection yet, 0 read design fixtures, and 129 read no collection by design (content-only, reference-only or waiting on an external service). That is the single largest fact about the product's current state, and it is measured per screen in `project-control/MASTER_REGISTRY.json` rather than asserted here.
 
 ## Per-capability detail
 
@@ -115,9 +115,9 @@ flowchart LR
 | --- | --- |
 | Permission modules | `jobcards`, `appointments`, `estimates` |
 | Screen domains | `workshop` |
-| Screens | 25 (24 data-backed) |
-| Endpoints | 128 |
-| Entities | `appointments`, `cannedJobs`, `declinedJobs`, `deliverySignoffs`, `diagCopies`, `obdDevices`, `diagFindings`, `diagLabour`, `diagParts`, `obdDtcReadings`, `diagStages`, `estimates`, `inspectionFindings`, `inspectionMedia`, `jobCards`, `dtcCodes`, `kbProcedures`, `services` |
+| Screens | 43 (43 data-backed) |
+| Endpoints | 175 |
+| Entities | `appointments`, `cannedJobs`, `declinedJobs`, `deliverySignoffs`, `diagCopies`, `obdDevices`, `diagFindings`, `diagLabour`, `diagParts`, `obdDtcReadings`, `diagStages`, `estimateVideos`, `estimates`, `inspectionFindings`, `inspectionMedia`, `jobCards`, `dtcCodes`, `kbProcedures`, `services`, `towProviders`, `towRequests`, `towTrucks` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, parts, accountant, frontdesk, callcenter, customer, test |
 | Rule guards | — |
 
@@ -143,9 +143,9 @@ flowchart LR
 | --- | --- |
 | Permission modules | `vehicles` |
 | Screen domains | — |
-| Screens | 5 (4 data-backed) |
-| Endpoints | 9 |
-| Entities | `vehicles` |
+| Screens | 11 (11 data-backed) |
+| Endpoints | 18 |
+| Entities | `vehicles`, `vinDecodes` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, accountant, frontdesk, callcenter, customer, test |
 | Rule guards | — |
 
@@ -157,9 +157,9 @@ flowchart LR
 | --- | --- |
 | Permission modules | `inventory` |
 | Screen domains | `parts` |
-| Screens | 9 (9 data-backed) |
-| Endpoints | 22 |
-| Entities | `parts`, `warehouseZones` |
+| Screens | 11 (11 data-backed) |
+| Endpoints | 39 |
+| Entities | `parts`, `warehouseZones`, `workshopToolCheckouts`, `workshopTools` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, parts, accountant, procurement, test |
 | Rule guards | BR-INVENTORY-checkMovement, BR-INVENTORY-checkReceipt, BR-INVENTORY-checkReservation, BR-INVENTORY-checkReservationRelease, BR-INVENTORY-movementDelta |
 
@@ -185,7 +185,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | `invoices`, `payments` |
 | Screen domains | — |
-| Screens | 7 (6 data-backed) |
+| Screens | 7 (7 data-backed) |
 | Endpoints | 45 |
 | Entities | `invoiceLines`, `invoices`, `payments`, `receipts` |
 | Roles with any grant | owner, superadmin, manager, advisor, accountant, frontdesk, callcenter, customer, test |
@@ -213,7 +213,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | `hr`, `technicians`, `performance`, `timeclock` |
 | Screen domains | — |
-| Screens | 18 (17 data-backed) |
+| Screens | 18 (18 data-backed) |
 | Endpoints | 115 |
 | Entities | `employees`, `leaveRequests`, `payrollLines`, `payrollRuns`, `performanceReviews`, `performanceCriteria`, `staffSchedules`, `technicians`, `timeClockEntries`, `timesheets`, `trainingCourses`, `trainingEnrolments` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, accountant, hr, frontdesk, test |
@@ -227,9 +227,9 @@ flowchart LR
 | --- | --- |
 | Permission modules | `crm`, `callcenter` |
 | Screen domains | — |
-| Screens | 15 (15 data-backed) |
-| Endpoints | 67 |
-| Entities | `callLogs`, `campaigns`, `leads`, `opportunities`, `segments`, `crmTasks`, `customerFeedback`, `supportTickets` |
+| Screens | 21 (21 data-backed) |
+| Endpoints | 98 |
+| Entities | `callLogs`, `campaigns`, `leads`, `opportunities`, `segments`, `crmTasks`, `customerFeedback`, `salesPlaybookEntries`, `supportTickets` |
 | Roles with any grant | owner, superadmin, manager, advisor, frontdesk, callcenter, test |
 | Rule guards | — |
 
@@ -269,8 +269,8 @@ flowchart LR
 | --- | --- |
 | Permission modules | `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` |
 | Screen domains | `portals` |
-| Screens | 13 (11 data-backed) |
-| Endpoints | 2 |
+| Screens | 17 (15 data-backed) |
+| Endpoints | 6 |
 | Entities | — |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, parts, accountant, frontdesk, callcenter, procurement, supplier, customer, test |
 | Rule guards | — |
@@ -283,8 +283,8 @@ flowchart LR
 | --- | --- |
 | Permission modules | `ai`, `aiadmin` |
 | Screen domains | — |
-| Screens | 19 (5 data-backed) |
-| Endpoints | 9 |
+| Screens | 15 (10 data-backed) |
+| Endpoints | 27 |
 | Entities | `aiAgents`, `conversations` |
 | Roles with any grant | — |
 | Rule guards | — |
@@ -297,9 +297,9 @@ flowchart LR
 | --- | --- |
 | Permission modules | `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` |
 | Screen domains | `admin` |
-| Screens | 36 (17 data-backed) |
-| Endpoints | 98 |
-| Entities | `departments`, `branches`, `dashboardWidgetPrefs`, `integrations`, `oemTools`, `notifications`, `partsNetworkMembers`, `partsNetworkOrders`, `partsNetworkQuotations`, `partsNetworkRequests` |
+| Screens | 42 (25 data-backed) |
+| Endpoints | 142 |
+| Entities | `departments`, `branches`, `dashboardWidgetPrefs`, `documentTemplates`, `documents`, `franchiseUnits`, `integrations`, `oemTools`, `notifications`, `partsNetworkMembers`, `partsNetworkOrders`, `partsNetworkQuotations`, `partsNetworkRequests` |
 | Roles with any grant | owner, superadmin, manager, advisor, technician, qc, parts, accountant, hr, frontdesk, callcenter, procurement, supplier, test |
 | Rule guards | — |
 
@@ -339,7 +339,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | — |
 | Screen domains | `customerapp` |
-| Screens | 11 (6 data-backed) |
+| Screens | 7 (6 data-backed) |
 | Endpoints | 0 |
 | Entities | — |
 | Roles with any grant | — |
@@ -353,7 +353,7 @@ flowchart LR
 | --- | --- |
 | Permission modules | — |
 | Screen domains | `ui`, `featuremap` |
-| Screens | 186 (57 data-backed) |
+| Screens | 149 (60 data-backed) |
 | Endpoints | 0 |
 | Entities | — |
 | Roles with any grant | — |

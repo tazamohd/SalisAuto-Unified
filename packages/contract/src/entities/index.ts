@@ -31,6 +31,28 @@ export * from './warehouse'
 export * from './training'
 export * from './dashboard-widget'
 export * from './subscription'
+// ── BLK-013 wave 2 · pack AH1 ──
+export * from './csv'
+export * from './data-import'
+export * from './payment-token'
+export * from './customer-app'
+// ── BLK-013 wave 2 · pack AG ──
+export * from './crm-loyalty'
+// ── BLK-013 wave 2 · pack AD ──
+export * from './vin'
+export * from './routing'
+export * from './towing'
+export * from './vehicle-health'
+export * from './estimate-video'
+export * from './oem-subscription'
+// ── BLK-013 wave 2 · pack AH2 ──
+export * from './document-template'
+export * from './document'
+export * from './franchise'
+export * from './workshop-tool'
+export * from './sales-playbook'
+// ── BLK-013 wave 2 · pack AC ──
+export * from './workshop-ops'
 /* ── BLK-013 pack P: settings ── */
 export * from './org-settings'
 /* ── end pack P ── */
@@ -49,3 +71,4 @@ export * from './time-clock'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 export * from './staff'
 /* ── end pack U ── */
+export * from './ai'

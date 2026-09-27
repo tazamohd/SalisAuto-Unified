@@ -1,9 +1,9 @@
-/** `drizzle/0041` migrates the existing invoice chain forward without
+/** `drizzle/0047` migrates the existing invoice chain forward without
  *  rewriting it.
  *
- *  A scratch database is built to 0040 — the schema production runs today —
+ *  A scratch database is built to 0046 — the schema production runs today —
  *  and given a real v1 chain (three issued invoices, each hash_self the v1
- *  recipe over its parent) plus a draft. Then 0041 is applied on top, exactly
+ *  recipe over its parent) plus a draft. Then 0047 is applied on top, exactly
  *  as a deploy would, and the chain must: keep every hash byte-for-byte, gain
  *  ICVs 1..3 in chain order and `hash_scheme = 'v1'`, leave the draft alone,
  *  not bump any row's version, and verify end to end with `verifyChain`. */
@@ -67,7 +67,7 @@ beforeAll(async () => {
   adminUrl = swap(base, DB)
   client = postgres(adminUrl, { max: 1, onnotice: () => {} })
   const db = drizzle(client)
-  await migrate(db, { migrationsFolder: migrationsUpTo(40) })
+  await migrate(db, { migrationsFolder: migrationsUpTo(46) })
 
   await db.transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.scope', 'platform', true)`)
@@ -90,7 +90,7 @@ beforeAll(async () => {
     await tx.execute(sql`select document_sequences_resync()`)
   })
 
-  /* The deploy: every migration, so 0041 applies on top of the data. */
+  /* The deploy: every migration, so 0047 applies on top of the data. */
   await migrate(db, { migrationsFolder: migrations })
 }, 120_000)
 
@@ -106,7 +106,7 @@ async function platform<T>(fn: (tx: Tx) => Promise<T>): Promise<T> {
   })
 }
 
-describe('0041 migrates the v1 chain forward', () => {
+describe('0047 migrates the v1 chain forward', () => {
   it('assigns ICVs in chain (linkage) order — not clock order — and marks the recipe, keeping every hash and version', async () => {
     const rows = (await platform((tx) =>
       tx.execute(sql`select id, code, icv, hash_scheme, hash_prev, hash_self, version from invoices where org_id = ${ORG} order by code`),

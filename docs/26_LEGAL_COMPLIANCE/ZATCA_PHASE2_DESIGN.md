@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Track | H.6 (a2-zatca), delivered in the order Z1 → Z2 → Z3 → Z4 |
-| Code | `server/src/zatca/`, `server/src/routes/zatca.ts`, `server/src/routes/invoices.ts` (issue paths), `server/drizzle/0041_zatca_phase2.sql` |
+| Code | `server/src/zatca/`, `server/src/routes/zatca.ts`, `server/src/routes/invoices.ts` (issue paths), `server/drizzle/0047_zatca_phase2.sql` |
 | Contract | `packages/contract/src/entities/invoice.ts` (`INVOICE_STATUS_TRANSITIONS`, `INVOICE_ZATCA_TRANSITIONS`, `buyerAddress`) |
 | Builds on | Batch 2's per-org `document_sequences` (0029) and org-wide invoice chain; Batch 3's transition tables and credit notes (0032) |
 | Switch | `ZATCA_MODE` (default `off`). An organization signs nothing until an admin has onboarded its EGS unit. |
@@ -76,7 +76,7 @@ The `src/zatca` modules are pure: no database and no clock, except where a calle
 | Buyer | name, VAT number and national address, all required (422 if missing) | optional; an empty `AccountingCustomerParty` when none, because the UBL schema requires the element |
 | QR | tags 1–8 (ZATCA stamps its own QR on the cleared copy) | tags 1–9 |
 
-All three kinds use the UBL `Invoice` root, as ZATCA prescribes. The kind is carried only by `cbc:InvoiceTypeCode`, so one schema validates everything. Debit notes (383) are issued by `server/src/routes/debit-notes.ts` (migration `0042_debit_notes`), for additional charges on an issued invoice. A debit note is **its own receivable**, with its own total, `paid_halalas` and payments (`POST /debit-notes/:id/payments`, with an `Idempotency-Key` required). It is not folded into the invoice's balance, because an invoice's `paid`, `cancelled` and `credited` states are final, and a charge added to a paid invoice would have to reopen it. The invoice row is never touched.
+All three kinds use the UBL `Invoice` root, as ZATCA prescribes. The kind is carried only by `cbc:InvoiceTypeCode`, so one schema validates everything. Debit notes (383) are issued by `server/src/routes/debit-notes.ts` (migration `0049_debit_notes`), for additional charges on an issued invoice. A debit note is **its own receivable**, with its own total, `paid_halalas` and payments (`POST /debit-notes/:id/payments`, with an `Idempotency-Key` required). It is not folded into the invoice's balance, because an invoice's `paid`, `cancelled` and `credited` states are final, and a charge added to a paid invoice would have to reopen it. The invoice row is never touched.
 
 Otherwise a debit note behaves like a credit note:
 - it takes its invoice's profile and joins the org's ICV/PIH chain;
@@ -84,7 +84,7 @@ Otherwise a debit note behaves like a credit note:
 - a simplified note is posted at issue and reported in the background;
 - the approval ceiling applies to the invoice's running debit total.
 
-**An issued debit note is reduced only by a credit note that references it** (migration `0044_debit_note_reversal`). `POST /debit-notes/:id/credit-notes` drafts a 381 whose BillingReference (BG-3) is the debit note's code and issue date, not the invoice's. Its lines point at the debit note's lines (`credit_note_lines.debit_note_line_id`), and it is priced from the debit note's own figures by the same cumulative differencing as an invoice credit, so partial reversals can never add up to more than the debit note. A CHECK (`credit_notes_one_reference`) makes every credit note name exactly one of an invoice or a debit note.
+**An issued debit note is reduced only by a credit note that references it** (migration `0051_debit_note_reversal`). `POST /debit-notes/:id/credit-notes` drafts a 381 whose BillingReference (BG-3) is the debit note's code and issue date, not the invoice's. Its lines point at the debit note's lines (`credit_note_lines.debit_note_line_id`), and it is priced from the debit note's own figures by the same cumulative differencing as an invoice credit, so partial reversals can never add up to more than the debit note. A CHECK (`credit_notes_one_reference`) makes every credit note name exactly one of an invoice or a debit note.
 
 It is issued and refunded through the ordinary `POST /credit-notes/:id/issue` and `/refund`, which dispatch to the reversal handlers in `routes/debit-notes.ts`. Its effects (`applyDebitReversalEffects` in `accounting/credit-effects.ts`) land on the **debit note's** receivable and never touch the invoice:
 - the part still owed reduces the debit note's balance (`debit_notes.credit_applied_halalas`);
@@ -265,7 +265,7 @@ An onboarded org's credit note is a signed 381 in the same ICV/PIH chain (§9). 
 
 The issue route calls it at issue for every note that is a tax document the moment it is issued: all notes of an org that isn't onboarded, and every simplified note. For a standard note of an onboarded org, the ZATCA queue calls it when ZATCA clears the note, or reports it if clearance is switched off.
 
-- **While the note is pending clearance**, it is signed and chained but moves no money. Its applied/refundable split is 0/0 (migration `0043_credit_note_clearance` admits that only while the note is pending or rejected).
+- **While the note is pending clearance**, it is signed and chained but moves no money. Its applied/refundable split is 0/0 (migration `0050_credit_note_clearance` admits that only while the note is pending or rejected).
 - **Its quantities are reserved.** `creditedByLine` counts it, so a competing note cannot over-credit.
 - **Its total counts towards the approval ceiling's running total**, so notes waiting on clearance cannot be used to get round the ceiling.
 - **The split is decided at clearance**, against the invoice's payments at that moment. A payment made while the note waited is correctly treated as paid, so that part becomes refundable.

@@ -10,6 +10,7 @@ import {
   FormErrorSummary,
   useUnsavedChangesGuard,
   useZodForm,
+  VIN_CHECK_DIGIT_MESSAGE,
   type FieldOption,
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
@@ -22,6 +23,7 @@ import {
 } from '@/data/useCollection'
 import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
 
 /** Add / Edit Vehicle.
@@ -67,7 +69,13 @@ const KILOMETRES = /^\d{1,3}(,\d{3})*$|^\d+$/
 /** Built over the owner picker's resolver so one choice becomes the two
  *  columns the vehicle stores. A factory rather than a constant for that reason
  *  alone. */
-function vehicleForm(ownerOf: (ref: string) => Owner | undefined) {
+function vehicleForm(
+  ownerOf: (ref: string) => Owner | undefined,
+  /** The VIN already on the record. It is not re-checked on an unrelated edit —
+   *  the check digit is enforced on a VIN being entered or changed, which is
+   *  when a misread or a typo can still be caught at the source. */
+  savedVin = '',
+) {
   return z
     .object({
       plate: z.string(),
@@ -76,13 +84,17 @@ function vehicleForm(ownerOf: (ref: string) => Owner | undefined) {
       mileage: z.string().refine((v) => v.trim() === '' || KILOMETRES.test(v.trim()), {
         message: 'not a whole number of kilometres',
       }),
-      vin: z.string(),
+      vin: z
+        .string()
+        .refine((v) => normalizeVin(v) === normalizeVin(savedVin) || vinAcceptable(v), {
+          message: VIN_CHECK_DIGIT_MESSAGE,
+        }),
       status: z.string(),
     })
     .transform((values) => {
       const owner = values.ownerRef ? ownerOf(values.ownerRef) : undefined
       const mileage = values.mileage.replace(/,/g, '').trim()
-      const vin = values.vin.trim()
+      const vin = normalizeVin(values.vin)
       return {
         plate: values.plate.trim(),
         makeModel: values.makeModel.trim(),
@@ -146,7 +158,7 @@ export function VehicleFormModal({
   }
   for (const owner of results) known.current.set(owner.value, owner)
 
-  const schema = useMemo(() => vehicleForm((ref) => known.current.get(ref)), [])
+  const schema = useMemo(() => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? ''), [vehicle?.vin])
 
   // Read from the record, not from the list — the list is asynchronous and the
   // form's initial values are captured once, at mount.
