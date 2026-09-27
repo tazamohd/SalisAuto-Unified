@@ -23,9 +23,9 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | --- | --- | --- |
 | Registered capabilities | 432 | `STATUS.json` |
 | Rendering | 432 of 432 | `STATUS.json` |
-| Wired to the API | 258 of 432 | `STATUS.json` |
+| Wired to the API | 260 of 432 | `STATUS.json` |
 | Reading design fixtures | 1 of 432 | `STATUS.json` |
-| Product screens still to connect | 45 of 432 | `MASTER_REGISTRY.json` |
+| Product screens still to connect | 43 of 432 | `MASTER_REGISTRY.json` |
 | End-to-end covered | 432 of 432 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
 | Arabic verified | 404 of 432 | `STATUS.json` |
@@ -39,14 +39,14 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**45 of 432 product screens are still not connected to the API** (44 with no backend collection, 1 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**43 of 432 product screens are still not connected to the API** (42 with no backend collection, 1 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 
 | ID | Severity | Title | What to do | Owner |
 | --- | --- | --- | --- | --- |
 | BLK-004 | CRITICAL | 1 rendered capabilities are mock-only | They render, but read fixtures rather than an API. Auth and public pages read no collection by design, and honest gap states (NO_BACKEND) are counted under BLK-013, not here. Cleared per capability as G4+ lands. | 05 |
-| BLK-013 | HIGH | 44 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
+| BLK-013 | HIGH | 42 rendered capabilities have no backend collection yet | They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it. | 05 |
 
 ## Open risks
 
