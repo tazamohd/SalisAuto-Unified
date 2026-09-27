@@ -7215,4 +7215,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "trained model-serving infrastructure": "بنية تشغيل نماذج مدرَّبة",
   "Scoring payments and claims for fraud needs a trained fraud-detection model served by an external provider. None is configured, so no score is shown rather than an invented one.": "يتطلب تقييم المدفوعات والمطالبات للاحتيال نموذجًا مدرَّبًا لكشف الاحتيال يقدّمه مزوّد خارجي. لا يوجد مزوّد مُهيأ، لذا لا يُعرض أي تقييم بدلًا من تقييم مختلق.",
   "Neural-network forecasts need trained models and a serving endpoint. None is configured. Statistical predictions that need no external model are on Predictive Maintenance, Predictive Diagnostics and Smart Inventory Forecasting.": "تتطلب توقعات الشبكات العصبية نماذج مدرَّبة ونقطة تشغيل. لا يوجد أي منها مُهيأ. التوقعات الإحصائية التي لا تحتاج نموذجًا خارجيًا متاحة في الصيانة التنبؤية والتشخيص التنبؤي والتنبؤ الذكي بالمخزون.",
+  // ── BLK-013: Assets/Liabilities Management wired to the real chart of accounts (2026-09) ──
+  "Asset accounts and their balances": "حسابات الأصول وأرصدتها",
+  "Asset accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع حسابات الأصول على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
+  "Loading asset accounts…": "جارٍ تحميل حسابات الأصول…",
+  "No asset accounts found": "لم يتم العثور على حسابات أصول",
+  "Liability accounts and their balances": "حسابات الالتزامات وأرصدتها",
+  "Liability accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع حسابات الالتزامات على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
+  "Loading liability accounts…": "جارٍ تحميل حسابات الالتزامات…",
+  "No liability accounts found": "لم يتم العثور على حسابات التزامات",
 }
