@@ -180,7 +180,7 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * phone and preferences (`e`). Every such write goes through
    * `server/src/routes/portal.ts`, which also requires the portal persona's own
    * scope (`own` / `self`), and lands only on the caller's own row because
-   * `r_own` / `r_self` (`drizzle/0032_portal_scopes.sql`) refuse any other. No
+   * `r_own` / `r_self` (`drizzle/0044_portal_scopes.sql`) refuse any other. No
    * other role moves, and neither role gains a letter on any operational
    * module — in particular no `hr` for technicians. */
   'portaltech': { 'owner': 'v', 'superadmin': 'v', 'manager': 'v', 'advisor': 'v', 'technician': 'vcex', 'qc': 'vx', 'parts': '', 'accountant': '', 'hr': '', 'frontdesk': '', 'callcenter': '', 'procurement': '', 'supplier': '', 'customer': '', 'test': 'vcedax' },

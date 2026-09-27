@@ -15,7 +15,7 @@ import type { PerformanceReviewRow, PerformanceReviewStatus } from '@/data/works
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { SourceNote } from '@/screens/portals/purchase/insights'
-import { DecisionNote, NumberSettingForm, useOrgSetting } from '../compliance/shared'
+import { DecisionNote, NumberSettingForm, useOrgDecision } from '../compliance/shared'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from '../registry/writes'
 import { Code, OpsPage, Pill, When, useRefreshOps, type Tone } from './shared'
 
@@ -48,7 +48,7 @@ export function StaffPerformanceReview() {
   const drafts = usePagedCollection('performanceReviews', { filter: { status: 'draft' }, pageSize: 1 })
   const submitted = usePagedCollection('performanceReviews', { filter: { status: 'submitted' }, pageSize: 1 })
   const acknowledged = usePagedCollection('performanceReviews', { filter: { status: 'acknowledged' }, pageSize: 1 })
-  const scale = useOrgSetting('hr.performanceRatingMax')
+  const scale = useOrgDecision('hr.performanceRatingMax')
   const ratingMax = scale.row?.configured && typeof scale.row.value === 'number' ? scale.row.value : null
   const mayCreate = can('hr', 'c')
   const mayEdit = can('hr', 'e')
@@ -128,7 +128,7 @@ export function StaffPerformanceReview() {
               current={ratingMax}
               min={2}
               max={100}
-              refresh={[['org-settings']]}
+              refresh={[['org-decisions']]}
             />
           ) : null}
           <SourceNote>

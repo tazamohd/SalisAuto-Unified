@@ -35,7 +35,7 @@ test('a fiscal-year decision set in Advanced Settings changes the finance screen
 
   /* What the database now holds. */
   const token = await apiToken(page, 'test@salisauto.sa')
-  const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-settings')).rows
+  const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
   expect(rows.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: true, value: 4 })
 
   /* The finance screen now reads a fiscal year starting in April. */
@@ -49,7 +49,7 @@ test('a fiscal-year decision set in Advanced Settings changes the finance screen
   await page.goto('/advanced-settings')
   await page.locator('[data-setting="finance.fiscalYearStartMonth"]').getByRole('button', { name: /Clear to not configured/ }).click()
   await expect(page.locator('[data-setting="finance.fiscalYearStartMonth"]').getByText('Not configured').first()).toBeVisible()
-  const after = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-settings')).rows
+  const after = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
   expect(after.find((r) => r.key === 'finance.fiscalYearStartMonth')).toMatchObject({ configured: false, value: null })
 
   await page.goto('/cash-flow-statement')
@@ -65,7 +65,7 @@ test('the owner sets a KPI target in SAR and it is stored in halalas', async ({ 
   await expect(card.getByText('SAR 125,000.5')).toBeVisible()
 
   const token = await apiToken(page, 'owner@salisauto.sa')
-  const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-settings')).rows
+  const rows = (await apiGet<{ rows: SettingRow[] }>(page, token, '/org-decisions')).rows
   expect(rows.find((r) => r.key === 'kpi.monthlyRevenueTargetHalalas')).toMatchObject({ configured: true, value: 12_500_050 })
 
   /* Owner holds accounting `vax`, not `e`: the fiscal-year key is view-only. */

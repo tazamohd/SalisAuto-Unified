@@ -69,7 +69,7 @@ async function create(path: string, bearer: string, body: Json): Promise<Json> {
 }
 
 async function setting(key: string, value: unknown) {
-  const res = await call('PUT', `/org-settings/${key}`, await tok('owner'), { value })
+  const res = await call('PUT', `/org-decisions/${key}`, await tok('owner'), { value })
   expect(res.statusCode, res.body).toBe(200)
 }
 

@@ -115,7 +115,7 @@ export const users = pgTable(
     customerId: varchar('customer_id', { length: ULID_LENGTH }),
     /** The `suppliers` row this account *is*, for a supplier-portal login —
      *  the `external` scope's counterpart of `customerId`.
-     *  `drizzle/0032_portal_scopes.sql`'s `app_supplier()` resolves it from the
+     *  `drizzle/0044_portal_scopes.sql`'s `app_supplier()` resolves it from the
      *  caller's own row and every `r_external` policy narrows by it. Null for
      *  everyone else, and null for an unlinked supplier, who then sees nothing. */
     supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
@@ -761,7 +761,7 @@ export const purchaseOrderLines = pgTable(
  *  turns a due rule into a **draft** row in `requisitions` — never a parallel
  *  requisition model, never submitted, approved or ordered. `pausedAt` is
  *  derived from the `active` ⇄ `paused` transition; the two `last*` columns
- *  are written by the evaluation only. See `drizzle/0031_reorder_rules.sql`. */
+ *  are written by the evaluation only. See `drizzle/0043_reorder_rules.sql`. */
 export const reorderRules = pgTable(
   'reorder_rules',
   {
@@ -997,7 +997,7 @@ export const journalLines = pgTable(
 )
 
 /** A planned amount for one account over one period (BLK-013 wave 2, pack AA,
- *  `drizzle/0030_budgets.sql`). Only the plan is stored: the actual it is
+ *  `drizzle/0042_budgets.sql`). Only the plan is stored: the actual it is
  *  compared against is derived from posted `journal_lines` on the same account
  *  and period, every time it is read.
  *
@@ -1284,21 +1284,21 @@ export const warehouseZones = pgTable(
   }),
 )
 
-/** Organization configuration (BLK-013 wave 2, `drizzle/0029_org_settings.sql`).
+/** Organization configuration (BLK-013 wave 2, `drizzle/0041_org_decisions.sql`).
  *  One row per configured key; a key with no row is *unconfigured* and the
  *  screens that need it say so rather than applying a default. The keys, their
  *  types and the open decision each one records are declared once, in
- *  `@salis/contract`'s `ORG_SETTINGS`; `value` is validated against that on
- *  every write by `routes/org-settings.ts`. */
-export const orgSettings = pgTable(
-  'org_settings',
+ *  `@salis/contract`'s `ORG_DECISIONS`; `value` is validated against that on
+ *  every write by `routes/org-decisions.ts`. */
+export const orgDecisions = pgTable(
+  'org_decisions',
   {
     ...tenant,
     key: varchar('key', { length: 64 }).notNull(),
     value: jsonb('value').notNull(),
   },
   (t) => ({
-    keyPerOrg: uniqueIndex('org_settings_org_key_idx').on(t.orgId, t.key),
+    keyPerOrg: uniqueIndex('org_decisions_org_key_idx').on(t.orgId, t.key),
   }),
 )
 
@@ -2234,7 +2234,7 @@ export const tireTreadReadings = pgTable(
 /* ------------------------------------ administration & platform (pack AH) */
 
 /** An organization's own SMS, email and print templates (BLK-013 wave 2, pack
- *  AH, `drizzle/0037_admin_platform.sql`). Placeholders are checked against
+ *  AH, `drizzle/0049_admin_platform.sql`). Placeholders are checked against
  *  `TEMPLATE_PLACEHOLDERS` by the writer; one active template per purpose,
  *  channel and language by a partial unique index. Org-owned (`branch_id`
  *  null). Gated on `admin`. */
@@ -2316,7 +2316,7 @@ export const backupRuns = pgTable(
 )
 
 /* ------------------------------------ CRM, loyalty and customer channels */
-/* BLK-013 wave 2, pack AG — `drizzle/0036_crm_loyalty_channels.sql`. */
+/* BLK-013 wave 2, pack AG — `drizzle/0048_crm_loyalty_channels.sql`. */
 
 /** The loyalty points ledger. Append-only (a trigger refuses UPDATE, DELETE
  *  and TRUNCATE); a balance is the SUM of a customer's `points`, derived on

@@ -1,4 +1,4 @@
-/** `GET /org-settings` · `PUT /org-settings/:key` (BLK-013 wave 2).
+/** `GET /org-decisions` · `PUT /org-decisions/:key` (BLK-013 wave 2).
  *
  *  The catalog in `@salis/contract` declares each key's type, governing module
  *  and open decision; these prove the route never invents a value for an unset
@@ -13,7 +13,7 @@ const KEY = 'finance.fiscalYearStartMonth'
 function get(bearer: string) {
   return h.app.inject({
     method: 'GET',
-    url: '/api/v1/org-settings',
+    url: '/api/v1/org-decisions',
     headers: { authorization: `Bearer ${bearer}` },
   })
 }
@@ -21,7 +21,7 @@ function get(bearer: string) {
 function put(key: string, value: unknown, bearer: string) {
   return h.app.inject({
     method: 'PUT',
-    url: `/api/v1/org-settings/${key}`,
+    url: `/api/v1/org-decisions/${key}`,
     payload: { value } as object,
     headers: { authorization: `Bearer ${bearer}` },
   })

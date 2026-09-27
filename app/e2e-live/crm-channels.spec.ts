@@ -135,7 +135,7 @@ test('Referral Program records a referral and converts it', async ({ page }) => 
 
 test('Marketing Automation creates, activates and runs an in-app rule', async ({ page }) => {
   const owner = await apiToken(page, 'owner@salisauto.sa')
-  await send(page, 'PUT', owner, '/org-settings/portal.serviceIntervalDays', { value: 180 })
+  await send(page, 'PUT', owner, '/org-decisions/portal.serviceIntervalDays', { value: 180 })
   const ruleName = `Service reminder ${Date.now()}`
 
   await signInLive(page, 'manager@salisauto.sa')

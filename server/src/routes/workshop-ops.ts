@@ -57,7 +57,7 @@ import {
   messagingStatus,
   type MessagingTransport,
 } from '../integrations/messaging'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 
 export interface WorkshopOpsDeps {
   db: Database
@@ -264,7 +264,7 @@ export function registerWorkshopOpsRoutes(app: FastifyInstance, deps: WorkshopOp
     requireAll(principal, [['jobcards', 'v']])
 
     return withTenant(deps.db, principal, async (tx) => {
-      const tz = await readOrgSetting(tx, principal.orgId, 'hr.timeZone')
+      const tz = await readOrgDecision(tx, principal.orgId, 'hr.timeZone')
       const bookedEnd = tz
         ? sql`((a.scheduled_date + make_interval(mins => a.start_minute + a.duration_mins)) at time zone ${tz})`
         : sql`null::timestamptz`
@@ -696,7 +696,7 @@ export function registerWorkshopOpsRoutes(app: FastifyInstance, deps: WorkshopOp
     const to = period.to.toISOString()
 
     return withTenant(deps.db, principal, async (tx) => {
-      const lead = await readOrgSetting(tx, principal.orgId, 'appointments.reminderLeadDays')
+      const lead = await readOrgDecision(tx, principal.orgId, 'appointments.reminderLeadDays')
       const upcoming = sql`
         select a.id, a.scheduled_date, a.time_label, a.start_minute, a.customer_name, a.vehicle_label, a.plate,
                a.bay, a.status, a.service_label,
@@ -873,7 +873,7 @@ export function registerWorkshopOpsRoutes(app: FastifyInstance, deps: WorkshopOp
     const today = dateParam(request.query, 'today')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const notice = await readOrgSetting(tx, principal.orgId, 'oem.renewalNoticeDays')
+      const notice = await readOrgDecision(tx, principal.orgId, 'oem.renewalNoticeDays')
       const list = await rows<{
         id: string; brand: string; tool: string; status: string; licence: string | null; expires_on: string | null
         seats: number | null; seats_in_use: number | null; annual_cost_halalas: number | string | null

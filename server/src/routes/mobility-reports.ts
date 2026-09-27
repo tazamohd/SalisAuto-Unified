@@ -22,12 +22,12 @@
  *  vehicle health score. Each is a literal `false` flag rather than a zero
  *  that reads as a measurement. Values only the organization can decide — the
  *  storage fee and free period, the tread thresholds — are read from
- *  `org_settings` (D-120…D-123) and reported as not configured when unset.
+ *  `org_decisions` (D-120…D-123) and reported as not configured when unset.
  */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import {
-  ORG_SETTINGS,
+  ORG_DECISIONS,
   inspectionSeverityLadder,
   normalizeVin,
   dotManufactureDate,
@@ -58,7 +58,7 @@ import {
 } from '../mobility-derive'
 import { hasPermission, requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
   return (await tx.execute(query)) as unknown as T[]
@@ -222,8 +222,8 @@ export function registerMobilityReportRoutes(app: FastifyInstance, deps: RouteDe
     const { from, to } = monthBounds(today)
 
     return withTenant(deps.db, principal, async (tx) => {
-      const dailyFee = await readOrgSetting(tx, principal.orgId, 'storage.dailyFeeHalalas')
-      const freeDays = await readOrgSetting(tx, principal.orgId, 'storage.freeDays')
+      const dailyFee = await readOrgDecision(tx, principal.orgId, 'storage.dailyFeeHalalas')
+      const freeDays = await readOrgDecision(tx, principal.orgId, 'storage.freeDays')
       const stored = await rows<{
         id: string
         code: string
@@ -279,8 +279,8 @@ export function registerMobilityReportRoutes(app: FastifyInstance, deps: RouteDe
           dailyFeeHalalas: dailyFee,
           freeDays,
           decisions: {
-            dailyFee: ORG_SETTINGS['storage.dailyFeeHalalas'].decision,
-            freeDays: ORG_SETTINGS['storage.freeDays'].decision,
+            dailyFee: ORG_DECISIONS['storage.dailyFeeHalalas'].decision,
+            freeDays: ORG_DECISIONS['storage.freeDays'].decision,
           },
         },
         counts: {
@@ -302,8 +302,8 @@ export function registerMobilityReportRoutes(app: FastifyInstance, deps: RouteDe
     const today = todayIso()
 
     return withTenant(deps.db, principal, async (tx) => {
-      const legalMin = await readOrgSetting(tx, principal.orgId, 'tires.legalMinTreadTenthsMm')
-      const replaceSoon = await readOrgSetting(tx, principal.orgId, 'tires.replaceSoonTreadTenthsMm')
+      const legalMin = await readOrgDecision(tx, principal.orgId, 'tires.legalMinTreadTenthsMm')
+      const replaceSoon = await readOrgDecision(tx, principal.orgId, 'tires.replaceSoonTreadTenthsMm')
       const found = await rows<{
         id: string
         vehicle_id: string
@@ -372,8 +372,8 @@ export function registerMobilityReportRoutes(app: FastifyInstance, deps: RouteDe
           legalMinTenthsMm: legalMin,
           replaceSoonTenthsMm: replaceSoon,
           decisions: {
-            legalMin: ORG_SETTINGS['tires.legalMinTreadTenthsMm'].decision,
-            replaceSoon: ORG_SETTINGS['tires.replaceSoonTreadTenthsMm'].decision,
+            legalMin: ORG_DECISIONS['tires.legalMinTreadTenthsMm'].decision,
+            replaceSoon: ORG_DECISIONS['tires.replaceSoonTreadTenthsMm'].decision,
           },
         },
         counts: {
@@ -403,8 +403,8 @@ export function registerMobilityReportRoutes(app: FastifyInstance, deps: RouteDe
     const workshop = hasPermission(principal, 'jobcards', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const legalMin = await readOrgSetting(tx, principal.orgId, 'tires.legalMinTreadTenthsMm')
-      const replaceSoon = await readOrgSetting(tx, principal.orgId, 'tires.replaceSoonTreadTenthsMm')
+      const legalMin = await readOrgDecision(tx, principal.orgId, 'tires.legalMinTreadTenthsMm')
+      const replaceSoon = await readOrgDecision(tx, principal.orgId, 'tires.replaceSoonTreadTenthsMm')
 
       const vehicleRows = await rows<{
         id: string

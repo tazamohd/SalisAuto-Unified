@@ -23,7 +23,7 @@
  *    today. The server computes each on read.
  *  - **A business value nobody recorded is not guessed.** How many days ahead
  *    counts as "calibration due soon", and what a waste permit allows per
- *    month, are organization decisions — `ORG_SETTINGS` keys with no default
+ *    month, are organization decisions — `ORG_DECISIONS` keys with no default
  *    (D-070, D-071) — and until they are set the screens say so.
  *
  *  Fleet service contracts, loan contracts and insurance policies each already

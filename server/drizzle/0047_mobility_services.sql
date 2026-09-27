@@ -16,7 +16,7 @@
 -- Derived, and therefore *not columns*: a loaner's availability (from its
 -- loans), a loan being overdue (out, and its due-back date passed), a stored
 -- vehicle's days in storage and its chargeable days and accrued fee (from the
--- dates and two ORG_SETTINGS keys, D-120/D-121), a tire's age (from its DOT
+-- dates and two ORG_DECISIONS keys, D-120/D-121), a tire's age (from its DOT
 -- week-year) and its tread state (latest reading against D-122/D-123). No
 -- status CHECK below admits any of them.
 --
@@ -645,7 +645,7 @@ CREATE POLICY r_self ON "tire_tread_readings" AS RESTRICTIVE FOR ALL
 CREATE TRIGGER tire_tread_readings_bump_version BEFORE UPDATE ON "tire_tread_readings"
   FOR EACH ROW EXECUTE FUNCTION bump_version();
 --> statement-breakpoint
--- r_external (0032_portal_scopes.sql): every RLS table carries a supplier
+-- r_external (0044_portal_scopes.sql): every RLS table carries a supplier
 -- policy, deny-by-default. r_self above already refuses the external scope;
 -- this names it the way portal-supplier.test.ts's structural check requires.
 --> statement-breakpoint

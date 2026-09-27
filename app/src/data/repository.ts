@@ -3400,10 +3400,10 @@ export const subscriptionApi: SubscriptionApi | null = API_URL ? createSubscript
 
 /** The organization's own configuration (BLK-013 wave 2), live only. Each
  *  key's type, governing module and open decision is declared in
- *  `@salis/contract`'s `ORG_SETTINGS`; an unset key comes back
+ *  `@salis/contract`'s `ORG_DECISIONS`; an unset key comes back
  *  `configured: false, value: null`, and a screen that depends on one says
  *  "not configured" and names the decision rather than assuming a value. */
-export interface OrgSettingRow {
+export interface OrgDecisionRow {
   key: string
   module: string
   /** The `[D]` id in project-control/DECISIONS.md. */
@@ -3415,19 +3415,19 @@ export interface OrgSettingRow {
   version: number | null
 }
 
-export interface OrgSettingsApi {
-  list(): Promise<{ rows: OrgSettingRow[] }>
-  set(key: string, value: unknown): Promise<OrgSettingRow>
+export interface OrgDecisionsApi {
+  list(): Promise<{ rows: OrgDecisionRow[] }>
+  set(key: string, value: unknown): Promise<OrgDecisionRow>
 }
 
-export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
+export function createOrgDecisionsApi(baseUrl: string): OrgDecisionsApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
     async list() {
-      return request<{ rows: OrgSettingRow[] }>(`${root}/org-settings`)
+      return request<{ rows: OrgDecisionRow[] }>(`${root}/org-decisions`)
     },
     async set(key, value) {
-      return request<OrgSettingRow>(`${root}/org-settings/${encodeURIComponent(key)}`, {
+      return request<OrgDecisionRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, {
         method: 'PUT',
         body: JSON.stringify({ value }),
       })
@@ -3437,7 +3437,7 @@ export function createOrgSettingsApi(baseUrl: string): OrgSettingsApi {
 
 /** Null on the fixtures, with no mock: a configured value with no organization
  *  behind it is the invented business value this seam exists to refuse. */
-export const orgSettingsApi: OrgSettingsApi | null = API_URL ? createOrgSettingsApi(API_URL) : null
+export const orgDecisionsApi: OrgDecisionsApi | null = API_URL ? createOrgDecisionsApi(API_URL) : null
 
 /* ---------------------------------------------- compliance reports (AF) */
 
@@ -4283,8 +4283,8 @@ export const portalApi: PortalApi | null = API_URL ? createPortalApi(API_URL) : 
  * refuses. */
 
 /** The typed input the settings editor renders for one catalog key, derived
- *  server-side from the key's own schema (`describeOrgSettingInput`). */
-export type OrgSettingInputSpec =
+ *  server-side from the key's own schema (`describeOrgDecisionInput`). */
+export type OrgDecisionInputSpec =
   | {
       kind: 'integer'
       min: number | null
@@ -4294,39 +4294,39 @@ export type OrgSettingInputSpec =
   | { kind: 'text'; format: 'timeZone' | 'plain'; maxLength: number | null }
   | { kind: 'json' }
 
-/** `GET /org-settings` rows as the settings editor reads them: the catalog
+/** `GET /org-decisions` rows as the settings editor reads them: the catalog
  *  row plus whether this caller may edit it and how. */
-export interface OrgSettingEditorRow extends OrgSettingRow {
+export interface OrgDecisionEditorRow extends OrgDecisionRow {
   editable: boolean
-  input: OrgSettingInputSpec
+  input: OrgDecisionInputSpec
 }
 
-export interface OrgSettingsEditorApi {
-  list(): Promise<{ rows: OrgSettingEditorRow[] }>
-  set(key: string, value: unknown): Promise<OrgSettingEditorRow>
+export interface OrgDecisionsEditorApi {
+  list(): Promise<{ rows: OrgDecisionEditorRow[] }>
+  set(key: string, value: unknown): Promise<OrgDecisionEditorRow>
   /** Back to "not configured" — the only honest undo of a decision. */
-  clear(key: string): Promise<OrgSettingEditorRow>
+  clear(key: string): Promise<OrgDecisionEditorRow>
 }
 
-export function createOrgSettingsEditorApi(baseUrl: string): OrgSettingsEditorApi {
+export function createOrgDecisionsEditorApi(baseUrl: string): OrgDecisionsEditorApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
     async list() {
-      return request<{ rows: OrgSettingEditorRow[] }>(`${root}/org-settings`)
+      return request<{ rows: OrgDecisionEditorRow[] }>(`${root}/org-decisions`)
     },
     async set(key, value) {
-      return request<OrgSettingEditorRow>(`${root}/org-settings/${encodeURIComponent(key)}`, {
+      return request<OrgDecisionEditorRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, {
         method: 'PUT',
         body: JSON.stringify({ value }),
       })
     },
     async clear(key) {
-      return request<OrgSettingEditorRow>(`${root}/org-settings/${encodeURIComponent(key)}`, { method: 'DELETE' })
+      return request<OrgDecisionEditorRow>(`${root}/org-decisions/${encodeURIComponent(key)}`, { method: 'DELETE' })
     },
   }
 }
 
-export const orgSettingsEditor: OrgSettingsEditorApi | null = API_URL ? createOrgSettingsEditorApi(API_URL) : null
+export const orgDecisionsEditor: OrgDecisionsEditorApi | null = API_URL ? createOrgDecisionsEditorApi(API_URL) : null
 
 /** The organization's own profile: `GET /organization` to read it, `PATCH
  *  /organization` (`admin:e`) to record its name and registration numbers. */

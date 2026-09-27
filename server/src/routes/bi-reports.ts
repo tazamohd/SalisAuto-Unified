@@ -45,7 +45,7 @@ import { withTenant, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 import {
   accountLedger,
   classTotals,
@@ -303,7 +303,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const period = await resolvePeriod(tx, principal, request)
-      const zone = await readOrgSetting(tx, principal.orgId, 'bi.reportingTimeZone')
+      const zone = await readOrgDecision(tx, principal.orgId, 'bi.reportingTimeZone')
       const tz = zone ?? 'UTC'
       const local = (c: SQLWrapper) => sql`(${c} at time zone ${tz})`
 
@@ -411,8 +411,8 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
          where ${customerFeedback.deletedAt} is null and ${onDate(customerFeedback.createdAt, period)}
       `)
 
-      const target = async (key: Parameters<typeof readOrgSetting>[2]) =>
-        (await readOrgSetting(tx, principal.orgId, key)) as number | null
+      const target = async (key: Parameters<typeof readOrgDecision>[2]) =>
+        (await readOrgDecision(tx, principal.orgId, key)) as number | null
 
       const invoiceCount = num(inv?.count)
       const invoiced = num(inv?.invoiced)
@@ -424,7 +424,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
         unit: 'halalas' | 'count' | 'bps' | 'tenths',
         actual: number | null,
         parts: Record<string, number>,
-        settingKey: Parameters<typeof readOrgSetting>[2],
+        settingKey: Parameters<typeof readOrgDecision>[2],
         decision: string,
         value: number | null,
       ) => ({ key, unit, actual, parts, settingKey, decision, target: value, targetConfigured: value !== null })
@@ -470,7 +470,7 @@ export function registerBiReportRoutes(app: FastifyInstance, deps: BiReportDeps)
 
     return withTenant(deps.db, principal, async (tx) => {
       const period = await resolvePeriod(tx, principal, request)
-      const lapseDays = await readOrgSetting(tx, principal.orgId, 'crm.lapsedCustomerDays')
+      const lapseDays = await readOrgDecision(tx, principal.orgId, 'crm.lapsedCustomerDays')
 
       const perCustomer = await rows<{
         customer_key: string

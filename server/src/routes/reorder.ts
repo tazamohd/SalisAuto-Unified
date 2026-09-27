@@ -54,7 +54,7 @@
 import { and, eq, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { ORG_SETTINGS, type ReorderEvaluationResult } from '@salis/contract'
+import { ORG_DECISIONS, type ReorderEvaluationResult } from '@salis/contract'
 import { requisitionEstimatedTotalHalalas } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { reorderRules, requisitions } from '../db/schema'
@@ -63,7 +63,7 @@ import { forbidden } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { requirePermission } from '../security/permissions'
 import type { RouteDeps } from './collections'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 import { insertRequisitionLines, nextCode } from './procurement'
 
 const LEAD_TIME_KEY = 'procurement.reorderLeadTimeDays' as const
@@ -193,7 +193,7 @@ export function registerReorderRoutes(app: FastifyInstance, deps: RouteDeps): vo
     requirePermission(principal, 'procurement', 'v')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const leadTimeDays = await readOrgSetting(tx, principal.orgId, LEAD_TIME_KEY)
+      const leadTimeDays = await readOrgDecision(tx, principal.orgId, LEAD_TIME_KEY)
       const states = await loadRuleStates(tx)
       const counts = { rules: states.length, active: 0, paused: 0, due: 0, covered: 0, notDue: 0 }
       const presented = states.map((rule) => {
@@ -234,7 +234,7 @@ export function registerReorderRoutes(app: FastifyInstance, deps: RouteDeps): vo
       return {
         leadTime: {
           key: LEAD_TIME_KEY,
-          decision: ORG_SETTINGS[LEAD_TIME_KEY].decision,
+          decision: ORG_DECISIONS[LEAD_TIME_KEY].decision,
           configured: leadTimeDays !== null,
           days: leadTimeDays,
         },
@@ -259,7 +259,7 @@ export function registerReorderRoutes(app: FastifyInstance, deps: RouteDeps): vo
         sql`select pg_advisory_xact_lock(hashtextextended(${`reorder-evaluate:${principal.orgId}`}, 0))`,
       )
 
-      const leadTimeDays = await readOrgSetting(tx, principal.orgId, LEAD_TIME_KEY)
+      const leadTimeDays = await readOrgDecision(tx, principal.orgId, LEAD_TIME_KEY)
       const neededBy = leadTimeDays === null ? null : daysFromToday(leadTimeDays)
       const evaluatedAt = new Date().toISOString()
       const states = await loadRuleStates(tx)

@@ -206,73 +206,73 @@
       "breakpoints": true
     },
     {
-      "idx": 29,
+      "idx": 41,
       "version": "7",
       "when": 1790603800000,
-      "tag": "0029_org_settings",
+      "tag": "0041_org_decisions",
       "breakpoints": true
     },
     {
-      "idx": 30,
+      "idx": 42,
       "version": "7",
       "when": 1790690200000,
-      "tag": "0030_budgets",
+      "tag": "0042_budgets",
       "breakpoints": true
     },
     {
-      "idx": 31,
+      "idx": 43,
       "version": "7",
       "when": 1790776600000,
-      "tag": "0031_reorder_rules",
+      "tag": "0043_reorder_rules",
       "breakpoints": true
     },
     {
-      "idx": 32,
+      "idx": 44,
       "version": "7",
       "when": 1790863000000,
-      "tag": "0032_portal_scopes",
+      "tag": "0044_portal_scopes",
       "breakpoints": true
     },
     {
-      "idx": 33,
+      "idx": 45,
       "version": "7",
       "when": 1790949400000,
-      "tag": "0033_compliance_registers",
+      "tag": "0045_compliance_registers",
       "breakpoints": true
     },
     {
-      "idx": 34,
+      "idx": 46,
       "version": "7",
       "when": 1791035800000,
-      "tag": "0034_workshop_operations",
+      "tag": "0046_workshop_operations",
       "breakpoints": true
     },
     {
-      "idx": 35,
+      "idx": 47,
       "version": "7",
       "when": 1791122200000,
-      "tag": "0035_mobility_services",
+      "tag": "0047_mobility_services",
       "breakpoints": true
     },
     {
-      "idx": 37,
-      "version": "7",
-      "when": 1791295000000,
-      "tag": "0037_admin_platform",
-      "breakpoints": true
-    },
-    {
-      "idx": 36,
+      "idx": 48,
       "version": "7",
       "when": 1791208600000,
-      "tag": "0036_crm_loyalty_channels",
+      "tag": "0048_crm_loyalty_channels",
       "breakpoints": true
     },
     {
-      "idx": 38,
+      "idx": 49,
+      "version": "7",
+      "when": 1791295000000,
+      "tag": "0049_admin_platform",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
       "version": "7",
       "when": 1791381400000,
-      "tag": "0038_ai_platform",
+      "tag": "0050_ai_platform",
       "breakpoints": true
     }
   ]

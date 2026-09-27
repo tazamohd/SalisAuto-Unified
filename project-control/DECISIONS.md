@@ -2,15 +2,15 @@
 
 A `[D]` is a business value a screen needs that the codebase may not invent:
 a threshold, an interval, a period boundary, a price rule. Each one is an
-organization-configuration key (`org_settings`, catalog in
-`packages/contract/src/entities/org-settings.ts`) with **no default**. Until
+organization-configuration key (`org_decisions`, catalog in
+`packages/contract/src/entities/org-decisions.ts`) with **no default**. Until
 the organization sets it, the API reports the key as unconfigured and every
 screen that depends on it says so and names the decision below.
 
-Adding one: add the key to `ORG_SETTINGS` with its schema, module and the next
+Adding one: add the key to `ORG_DECISIONS` with its schema, module and the next
 `D-` id, then add the row here. Closing one is the organization's act, not a
 code change: someone holding `<module>:e` sets the value (`PUT
-/org-settings/:key`), and the row here records who decided and when if the
+/org-decisions/:key`), and the row here records who decided and when if the
 answer should also become product policy.
 
 | ID | Decision needed | Setting key | Governs (module) | Raised by | Status |

@@ -34,7 +34,7 @@ import {
   sarInputToHalalas,
   todayIso,
   useRefreshMobility,
-  useSetOrgSetting,
+  useSetOrgDecision,
 } from './shared'
 
 /** Vehicle Storage (BLK-013 wave 2, pack AD).
@@ -295,7 +295,7 @@ export function VehicleStorage() {
 function SarSettingForm({ settingKey, label, current }: { settingKey: string; label: string; current: number | null }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const set = useSetOrgSetting(settingKey, [[MOBILITY_REPORT]])
+  const set = useSetOrgDecision(settingKey, [[MOBILITY_REPORT]])
   const [value, setValue] = useState(halalasToSarInput(current))
   const halalas = sarInputToHalalas(value)
 

@@ -31,7 +31,7 @@
  *
  *  **Configured, never guessed.** Loyalty's earn rate, point value, tiers and
  *  expiry (D-140..D-143), the referral reward (D-144), the service interval
- *  (D-050) and the lapse threshold (D-017) are ORG_SETTINGS keys with no
+ *  (D-050) and the lapse threshold (D-017) are ORG_DECISIONS keys with no
  *  defaults. Every response that depends on one names the decision and says
  *  when it is unset; a write that needs one refuses with 422 naming it.
  *
@@ -79,7 +79,7 @@ import { metaOf, principalOf } from '../http/context'
 import { MessagingUnavailable, type MessagingChannel, type MessagingTransport } from '../integrations/messaging'
 import { loyaltyConfig, lockLoyaltyAccount, pointsFor, standingOf, tierFor } from '../loyalty'
 import { requirePermission } from '../security/permissions'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 
 export interface CrmChannelDeps {
   db: Database
@@ -566,7 +566,7 @@ function registerReferralRoutes(app: FastifyInstance, deps: CrmChannelDeps): voi
     const principal = principalOf(request)
     requirePermission(principal, 'crm', 'v')
     return withTenant(deps.db, principal, async (tx) => {
-      const reward = await readOrgSetting(tx, principal.orgId, 'crm.referralRewardHalalas')
+      const reward = await readOrgDecision(tx, principal.orgId, 'crm.referralRewardHalalas')
       const found = await rows<ReferralRow>(tx, sql`${REFERRAL_SELECT(sql``)} order by r.created_at desc, r.id desc limit 501`)
       const byStatus = await rows<{ status: string; n: number; reward: string | number }>(
         tx,
@@ -676,7 +676,7 @@ function registerReferralRoutes(app: FastifyInstance, deps: CrmChannelDeps): voi
         set.referredCustomerId = referredId
         set.convertedAt = sql`now()` as unknown as Date
       } else if (body.to === 'rewarded') {
-        const reward = await readOrgSetting(tx, principal.orgId, 'crm.referralRewardHalalas')
+        const reward = await readOrgDecision(tx, principal.orgId, 'crm.referralRewardHalalas')
         if (reward === null) {
           throw ruleViolated('No referral reward is configured, so a referral cannot be marked rewarded yet (D-144).', 'to')
         }
@@ -782,7 +782,7 @@ async function audienceFor(
   trigger: string,
 ): Promise<{ decision: string; audience: { customerId: string; key: string }[] | null }> {
   if (trigger === 'service_due') {
-    const interval = await readOrgSetting(tx, orgId, 'portal.serviceIntervalDays')
+    const interval = await readOrgDecision(tx, orgId, 'portal.serviceIntervalDays')
     if (interval === null) return { decision: 'D-050', audience: null }
     const found = await rows<{ customer_id: string; key: string }>(
       tx,
@@ -795,7 +795,7 @@ async function audienceFor(
     )
     return { decision: 'D-050', audience: found.map((r) => ({ customerId: r.customer_id, key: r.key })) }
   }
-  const lapseDays = await readOrgSetting(tx, orgId, 'crm.lapsedCustomerDays')
+  const lapseDays = await readOrgDecision(tx, orgId, 'crm.lapsedCustomerDays')
   if (lapseDays === null) return { decision: 'D-017', audience: null }
   /* The same definition Customer LTV Analysis uses: the customer's most
    * recent live invoice is older than the threshold. A customer with no
@@ -818,8 +818,8 @@ function registerAutomationRoutes(app: FastifyInstance, deps: CrmChannelDeps): v
     requirePermission(principal, 'crm', 'v')
     return withTenant(deps.db, principal, async (tx) => {
       const found = await rows<RuleRow>(tx, sql`${RULE_SELECT(sql``)} order by r.created_at desc, r.id desc limit 200`)
-      const interval = await readOrgSetting(tx, principal.orgId, 'portal.serviceIntervalDays')
-      const lapse = await readOrgSetting(tx, principal.orgId, 'crm.lapsedCustomerDays')
+      const interval = await readOrgDecision(tx, principal.orgId, 'portal.serviceIntervalDays')
+      const lapse = await readOrgDecision(tx, principal.orgId, 'crm.lapsedCustomerDays')
       /* Over every rule and every message, not the rows listed above. */
       const [totals] = await rows<{ rules: number; active: number; delivered: number; queued: number; dispatched: number; failed: number }>(
         tx,

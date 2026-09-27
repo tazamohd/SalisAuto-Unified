@@ -16,7 +16,7 @@ import { LiveOnlyNotice, NotTrackedNote, PortalLoadError, PortalPage, sarFrom } 
  *
  *  Was a gap state because nothing served a supplier *its own* business. It
  *  reads `GET /portal/supplier/overview`, and every row there is narrowed by
- *  `r_external` (`drizzle/0032_portal_scopes.sql`) to the supplier this login
+ *  `r_external` (`drizzle/0044_portal_scopes.sql`) to the supplier this login
  *  is: its own directory entry, the purchase orders the workshop has *sent* it
  *  (drafts stay the workshop's own paperwork), the network requests addressed
  *  to it or broadcast to the network, and its own quotations — never a

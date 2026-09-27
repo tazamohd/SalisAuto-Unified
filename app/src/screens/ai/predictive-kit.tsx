@@ -22,7 +22,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { orgSettingsApi, type PredictiveSetting } from '@/data/repository'
+import { orgDecisionsApi, type PredictiveSetting } from '@/data/repository'
 import { RepositoryError } from '@/data/useCollection'
 
 /** Header in the layout the viewport wants, and the page's vertical rhythm. */
@@ -138,11 +138,11 @@ function SettingEditor({ spec, refresh }: { spec: SettingSpec; refresh: readonly
   }
 
   const save = async () => {
-    if (!valid || !orgSettingsApi) return
+    if (!valid || !orgDecisionsApi) return
     setSaving(true)
     try {
-      await orgSettingsApi.set(spec.setting.key, parsed)
-      await client.invalidateQueries({ queryKey: ['org-settings'] })
+      await orgDecisionsApi.set(spec.setting.key, parsed)
+      await client.invalidateQueries({ queryKey: ['org-decisions'] })
       await client.invalidateQueries({ queryKey: [...refresh] })
       toast.show({ title: t('Setting saved'), description: t(spec.label) })
     } catch (cause) {
@@ -187,7 +187,7 @@ function SettingEditor({ spec, refresh }: { spec: SettingSpec; refresh: readonly
 
 /** Every parameter a screen runs on: its value, or "not configured" with the
  *  decision id. Editable inline by whoever holds the governing module's `e`
- *  (the server enforces the same rule on `PUT /org-settings/:key`). */
+ *  (the server enforces the same rule on `PUT /org-decisions/:key`). */
 export function SettingsPanel({
   title,
   specs,
@@ -209,7 +209,7 @@ export function SettingsPanel({
           <Icon name="SlidersHorizontal" size={16} className="text-salis-blue" />
           {t(title)}
         </h2>
-        {anyEditable && orgSettingsApi ? (
+        {anyEditable && orgDecisionsApi ? (
           <Button size="sm" variant="outline" onClick={() => setEditing((e) => !e)}>
             {editing ? t('Done') : t('Edit parameters')}
           </Button>

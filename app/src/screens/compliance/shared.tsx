@@ -6,7 +6,7 @@ import { EndpointRef } from '@/components/ui/EndpointRef'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
-import { orgSettingsApi, type OrgSettingRow } from '@/data/repository'
+import { orgDecisionsApi, type OrgDecisionRow } from '@/data/repository'
 import { RepositoryError, useUpdate } from '@/data/useCollection'
 import type { CollectionKey } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -205,23 +205,23 @@ export function useRefreshReports(): () => Promise<void> {
 /** One organization setting, live only. `null` data on a build with no API:
  *  a configured value with no organization behind it would be the invented
  *  business value the settings seam refuses. */
-export function useOrgSetting(key: string) {
+export function useOrgDecision(key: string) {
   const query = useQuery({
-    queryKey: ['org-settings'],
-    queryFn: () => orgSettingsApi!.list(),
-    enabled: orgSettingsApi !== null,
+    queryKey: ['org-decisions'],
+    queryFn: () => orgDecisionsApi!.list(),
+    enabled: orgDecisionsApi !== null,
   })
-  const row: OrgSettingRow | undefined = query.data?.rows.find((r) => r.key === key)
+  const row: OrgDecisionRow | undefined = query.data?.rows.find((r) => r.key === key)
   return { ...query, row }
 }
 
 /** Sets one organization setting and refreshes everything that reads it. */
-export function useSetOrgSetting(key: string, refresh: readonly (readonly unknown[])[]) {
+export function useSetOrgDecision(key: string, refresh: readonly (readonly unknown[])[]) {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (value: unknown) => orgSettingsApi!.set(key, value),
+    mutationFn: (value: unknown) => orgDecisionsApi!.set(key, value),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: ['org-settings'] })
+      await client.invalidateQueries({ queryKey: ['org-decisions'] })
       for (const queryKey of refresh) await client.invalidateQueries({ queryKey: [...queryKey] })
     },
   })
@@ -246,7 +246,7 @@ export function NumberSettingForm({
 }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const set = useSetOrgSetting(settingKey, refresh)
+  const set = useSetOrgDecision(settingKey, refresh)
   const [value, setValue] = useState(current === null ? '' : String(current))
   const parsed = Number(value)
   const valid = /^\d+$/.test(value.trim()) && parsed >= min && parsed <= max

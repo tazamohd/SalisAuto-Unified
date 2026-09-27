@@ -8,7 +8,7 @@
  *  person can check it by hand. Every tunable parameter (the window, the
  *  smoothing factor, the minimum support, the margin band…) is passed in by
  *  the caller from an organization setting with no default
- *  (`entities/org-settings.ts`, `[D]` rows D-200..D-213); none is chosen here.
+ *  (`entities/org-decisions.ts`, `[D]` rows D-200..D-213); none is chosen here.
  *
  *  Pure functions only: no clock, no I/O. The server aggregates recorded rows
  *  and hands the series to these. Quantities are units, money is integer

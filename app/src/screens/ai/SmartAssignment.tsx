@@ -12,7 +12,7 @@ import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import {
-  orgSettingsApi,
+  orgDecisionsApi,
   predictiveApi,
   type AssignmentQueue,
   type PredictiveSetting,
@@ -208,7 +208,7 @@ export function SmartAssignment() {
           ) : !rank.skillMatchUsed ? (
             <p className="m-0 text-[12.5px] text-muted">{t('No specialty is configured for this service, so skill is not used for it.')}</p>
           ) : null}
-          {can('settings', 'e') && orgSettingsApi ? (
+          {can('settings', 'e') && orgDecisionsApi ? (
             <SpecialtiesEditor setting={rank.settings.specialties} recorded={data?.technicians.map((tech) => tech.specialty) ?? []} />
           ) : null}
           <DataTable
@@ -258,8 +258,8 @@ function SpecialtiesEditor({ setting, recorded }: { setting: PredictiveSetting<R
     }
     setSaving(true)
     try {
-      await orgSettingsApi!.set(setting.key, value)
-      await client.invalidateQueries({ queryKey: ['org-settings'] })
+      await orgDecisionsApi!.set(setting.key, value)
+      await client.invalidateQueries({ queryKey: ['org-decisions'] })
       await client.invalidateQueries({ queryKey: ['predictive'] })
       toast.show({ title: t('Setting saved'), description: t('Qualifying specialties') })
       setOpen(false)

@@ -13,7 +13,7 @@ import { can } from '@/data/rbac'
 import { crmChannelsApi, type LoyaltyTierDef } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { NumberSettingForm, useSetOrgSetting } from '@/screens/compliance/shared'
+import { NumberSettingForm, useSetOrgDecision } from '@/screens/compliance/shared'
 import { ApiGap, SettingLine, errorText, sar, useRefresh } from '@/screens/crm/channels-ui'
 
 const REFRESH = [['crm-loyalty']] as const
@@ -224,7 +224,7 @@ export function LoyaltyProgram() {
 function TierForm({ current }: { current: LoyaltyTierDef[] | null }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const set = useSetOrgSetting('portal.loyaltyTiers', REFRESH)
+  const set = useSetOrgDecision('portal.loyaltyTiers', REFRESH)
   const [rows, setRows] = useState<{ name: string; minPoints: string }[]>(
     current?.map((r) => ({ name: r.name, minPoints: String(r.minPoints) })) ?? [{ name: '', minPoints: '' }],
   )

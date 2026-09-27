@@ -321,7 +321,7 @@ describe('waste disposals', () => {
     expect(kilos).toMatchObject({ quantity: 50, recycledQuantity: 0 })
     expect(waste.limits).toEqual({ configured: false, decision: 'D-071' })
 
-    const set = await call('PUT', '/org-settings/environment.monthlyWasteLimits', owner, {
+    const set = await call('PUT', '/org-decisions/environment.monthlyWasteLimits', owner, {
       value: [{ wasteType: 'used_oil', unit: 'litre', maxQuantity: 300 }],
     })
     expect(set.statusCode, set.body).toBe(200)
@@ -506,7 +506,7 @@ describe('equipment calibration', () => {
 
   it('shows "due soon" only once the organization has set its window (D-070)', async () => {
     const owner = await tok('owner')
-    const set = await call('PUT', '/org-settings/quality.calibrationDueSoonDays', owner, { value: 30 })
+    const set = await call('PUT', '/org-decisions/quality.calibrationDueSoonDays', owner, { value: 30 })
     expect(set.statusCode, set.body).toBe(200)
     const s = await status(owner)
     expect(s.dueSoon).toEqual({ configured: true, days: 30, decision: 'D-070' })

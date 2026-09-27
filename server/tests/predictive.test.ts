@@ -31,7 +31,7 @@ async function call(method: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, token
 
 async function put(key: string, value: unknown) {
   const owner = await h.token('owner')
-  const res = await call('PUT', `/org-settings/${key}`, owner, { value })
+  const res = await call('PUT', `/org-decisions/${key}`, owner, { value })
   expect(res.status, JSON.stringify(res.body)).toBe(200)
 }
 
@@ -255,9 +255,9 @@ describe('GET /predictive/inventory-forecast', () => {
 
   it('leaves the parameters to the people who run the business', async () => {
     /* `settings:e` (owner, manager) — not every role that can read stock. */
-    const res = await call('PUT', '/org-settings/forecast.windowWeeks', await h.token('parts'), { value: 4 })
+    const res = await call('PUT', '/org-decisions/forecast.windowWeeks', await h.token('parts'), { value: 4 })
     expect(res.status).toBe(403)
-    const manager = await call('PUT', '/org-settings/forecast.windowWeeks', await h.token('manager'), { value: 3 })
+    const manager = await call('PUT', '/org-decisions/forecast.windowWeeks', await h.token('manager'), { value: 3 })
     expect(manager.status, JSON.stringify(manager.body)).toBe(200)
   })
 

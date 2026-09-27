@@ -38,7 +38,7 @@
  *  outright: these are the workshop's own planning views. */
 import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { ORG_SETTINGS, fieldHidden, jobService, type OrgSettingKey, type OrgSettingValue } from '@salis/contract'
+import { ORG_DECISIONS, fieldHidden, jobService, type OrgDecisionKey, type OrgDecisionValue } from '@salis/contract'
 import {
   associationRules,
   bookedMinutesWithin,
@@ -63,7 +63,7 @@ import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, forbidden, notFound } from '../http/errors'
 import { principalOf } from '../http/context'
 import { hasPermission, requirePermission } from '../security/permissions'
-import { readOrgSetting } from './org-settings'
+import { readOrgDecision } from './org-decisions'
 import type { RouteDeps } from './collections'
 
 async function rows<T>(tx: Tx, query: SQL): Promise<T[]> {
@@ -95,16 +95,16 @@ function requireStaff(principal: Principal): void {
   }
 }
 
-interface SettingEcho<K extends OrgSettingKey> {
+interface SettingEcho<K extends OrgDecisionKey> {
   key: K
   decision: string
   configured: boolean
-  value: OrgSettingValue<K> | null
+  value: OrgDecisionValue<K> | null
 }
 
-async function setting<K extends OrgSettingKey>(tx: Tx, orgId: string, key: K): Promise<SettingEcho<K>> {
-  const value = await readOrgSetting(tx, orgId, key)
-  return { key, decision: ORG_SETTINGS[key].decision, configured: value !== null, value }
+async function setting<K extends OrgDecisionKey>(tx: Tx, orgId: string, key: K): Promise<SettingEcho<K>> {
+  const value = await readOrgDecision(tx, orgId, key)
+  return { key, decision: ORG_DECISIONS[key].decision, configured: value !== null, value }
 }
 
 function paging(request: FastifyRequest, fallback = 50): { page: number; pageSize: number; q: string } {

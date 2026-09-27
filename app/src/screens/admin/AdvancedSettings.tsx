@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { orgSettingsEditor, type OrgSettingEditorRow } from '@/data/repository'
+import { orgDecisionsEditor, type OrgDecisionEditorRow } from '@/data/repository'
 import { Pill, formatHalalas, halalasToSarInput, sarInputToHalalas } from '../compliance/shared'
 import { AdminPage, Instant, LiveOnlyNotice, errorMessage } from './admin-shared'
 
@@ -18,8 +18,8 @@ import { AdminPage, Instant, LiveOnlyNotice, errorMessage } from './admin-shared
  *  pack AH).
  *
  *  Was an honest GAP: every setting it once showed was a hardcoded literal.
- *  The values an organization actually decides now live in `org_settings`,
- *  catalogued by `ORG_SETTINGS` in `@salis/contract` — fiscal year start
+ *  The values an organization actually decides now live in `org_decisions`,
+ *  catalogued by `ORG_DECISIONS` in `@salis/contract` — fiscal year start
  *  (D-001), KPI targets (D-010…D-015), reporting and work time zones, lapsing
  *  and service intervals, the reorder lead time, calibration and waste limits.
  *  Until this screen, the only way to set one was the API.
@@ -92,7 +92,7 @@ function tenthsFromInput(input: string): number | null {
 }
 
 /** The stored value as the field shows it for editing. */
-function toField(row: OrgSettingEditorRow): string {
+function toField(row: OrgDecisionEditorRow): string {
   const value = row.value
   if (value === null || value === undefined) return ''
   const input = row.input
@@ -105,8 +105,8 @@ function toField(row: OrgSettingEditorRow): string {
   return String(n)
 }
 
-/** A field back to the value `PUT /org-settings/:key` stores, or an error. */
-function fromField(row: OrgSettingEditorRow, raw: string, t: (s: string) => string): { value: unknown } | { error: string } {
+/** A field back to the value `PUT /org-decisions/:key` stores, or an error. */
+function fromField(row: OrgDecisionEditorRow, raw: string, t: (s: string) => string): { value: unknown } | { error: string } {
   const input = row.input
   if (input.kind === 'json') {
     try {
@@ -126,7 +126,7 @@ function fromField(row: OrgSettingEditorRow, raw: string, t: (s: string) => stri
   return { value: n }
 }
 
-function UnitHint({ row }: { row: OrgSettingEditorRow }) {
+function UnitHint({ row }: { row: OrgDecisionEditorRow }) {
   const { t } = usePreferences()
   const input = row.input
   if (input.kind === 'json') return <>{t('JSON, checked against the setting’s schema when saved')}</>
@@ -142,7 +142,7 @@ function UnitHint({ row }: { row: OrgSettingEditorRow }) {
   return <>{unit}</>
 }
 
-function DisplayValue({ row }: { row: OrgSettingEditorRow }) {
+function DisplayValue({ row }: { row: OrgDecisionEditorRow }) {
   const { t } = usePreferences()
   if (!row.configured) return <span className="text-muted">—</span>
   const input = row.input
@@ -165,7 +165,7 @@ function DisplayValue({ row }: { row: OrgSettingEditorRow }) {
   return <span className="font-semibold text-heading">{text}</span>
 }
 
-function SettingEditor({ row, title }: { row: OrgSettingEditorRow; title: string }) {
+function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: string }) {
   const { t } = usePreferences()
   const toast = useToast()
   const client = useQueryClient()
@@ -194,12 +194,12 @@ function SettingEditor({ row, title }: { row: OrgSettingEditorRow; title: string
       setProblem(parsed.error)
       return
     }
-    void run(() => orgSettingsEditor!.set(row.key, parsed.value), t('Setting saved'))
+    void run(() => orgDecisionsEditor!.set(row.key, parsed.value), t('Setting saved'))
   }
 
   const clear = () => {
     void run(async () => {
-      await orgSettingsEditor!.clear(row.key)
+      await orgDecisionsEditor!.clear(row.key)
       setDraft('')
     }, t('Setting cleared'))
   }
@@ -251,7 +251,7 @@ function SettingEditor({ row, title }: { row: OrgSettingEditorRow; title: string
   )
 }
 
-function SettingCard({ row, copy }: { row: OrgSettingEditorRow; copy?: { title: string; description: string } }) {
+function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: { title: string; description: string } }) {
   const { t } = usePreferences()
   const title = copy?.title ?? row.key
   return (
@@ -311,11 +311,11 @@ export function ModuleSettingsSection({ modules, title }: { modules: readonly st
   const { t } = usePreferences()
   const copy = useSettingCopy()
   const query = useQuery({
-    queryKey: ['org-settings', 'editor'],
-    queryFn: () => orgSettingsEditor!.list(),
-    enabled: orgSettingsEditor !== null,
+    queryKey: ['org-decisions', 'editor'],
+    queryFn: () => orgDecisionsEditor!.list(),
+    enabled: orgDecisionsEditor !== null,
   })
-  if (orgSettingsEditor === null || query.isLoading || query.error) return null
+  if (orgDecisionsEditor === null || query.isLoading || query.error) return null
   const rows = (query.data?.rows ?? []).filter((row) => modules.includes(row.module))
   if (rows.length === 0) return null
   return (
@@ -335,13 +335,13 @@ export function AdvancedSettings() {
   const { t } = usePreferences()
   const copy = useSettingCopy()
   const query = useQuery({
-    queryKey: ['org-settings', 'editor'],
-    queryFn: () => orgSettingsEditor!.list(),
-    enabled: orgSettingsEditor !== null,
+    queryKey: ['org-decisions', 'editor'],
+    queryFn: () => orgDecisionsEditor!.list(),
+    enabled: orgDecisionsEditor !== null,
   })
 
   const groups = useMemo(() => {
-    const byModule = new Map<string, OrgSettingEditorRow[]>()
+    const byModule = new Map<string, OrgDecisionEditorRow[]>()
     for (const row of query.data?.rows ?? []) {
       const list = byModule.get(row.module) ?? []
       list.push(row)
@@ -354,8 +354,8 @@ export function AdvancedSettings() {
   const unset = rows.filter((r) => !r.configured).length
 
   let body
-  if (orgSettingsEditor === null) {
-    body = <LiveOnlyNotice icon="Settings" title={t('Organization settings need the live API')} source="GET /org-settings" />
+  if (orgDecisionsEditor === null) {
+    body = <LiveOnlyNotice icon="Settings" title={t('Organization settings need the live API')} source="GET /org-decisions" />
   } else if (query.isLoading) {
     body = <Card className="p-6"><Loading label={t('Reading the organization’s settings…')} /></Card>
   } else if (query.error) {

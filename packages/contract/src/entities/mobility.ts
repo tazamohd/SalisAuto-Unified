@@ -21,7 +21,7 @@
  *    derived on read**, never stored.
  *  - **Nothing is invented.** No tow ETA, no GPS position, no tow price, no
  *    health score. A storage fee rate, the free-storage period and the tread
- *    thresholds are organization decisions — `ORG_SETTINGS` keys with no
+ *    thresholds are organization decisions — `ORG_DECISIONS` keys with no
  *    default (D-120…D-123) — and until they are set the screens say so.
  */
 import { z } from 'zod'

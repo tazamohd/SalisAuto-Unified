@@ -34,8 +34,8 @@ import {
   ServerTotalsNote,
   TransitionActions,
   formatHalalas,
-  useOrgSetting,
-  useSetOrgSetting,
+  useOrgDecision,
+  useSetOrgDecision,
   type Tone,
 } from './shared'
 
@@ -83,7 +83,7 @@ type Limit = { wasteType: WasteType; unit: WasteUnit; maxQuantity: number }
 function LimitsEditor({ current }: { current: readonly Limit[] }) {
   const { t } = usePreferences()
   const toast = useToast()
-  const set = useSetOrgSetting('environment.monthlyWasteLimits', [['compliance-report']])
+  const set = useSetOrgDecision('environment.monthlyWasteLimits', [['compliance-report']])
   const [wasteType, setWasteType] = useState<WasteType>('used_oil')
   const [unit, setUnit] = useState<WasteUnit>('litre')
   const [max, setMax] = useState('')
@@ -223,7 +223,7 @@ export function EnvironmentalCompliance() {
     queryFn: () => complianceReports!.complianceSummary(),
     enabled: complianceReports !== null,
   })
-  const limitsSetting = useOrgSetting('environment.monthlyWasteLimits')
+  const limitsSetting = useOrgDecision('environment.monthlyWasteLimits')
   const limits = (limitsSetting.row?.configured ? (limitsSetting.row.value as Limit[]) : []) ?? []
 
   const filtered = useMemo(() => {
