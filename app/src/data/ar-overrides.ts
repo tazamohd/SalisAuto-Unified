@@ -469,18 +469,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "AI Automation": "أتمتة الذكاء الاصطناعي",
   "AI Detection": "كشف الذكاء الاصطناعي",
   "AI Handled": "عولجت بالذكاء الاصطناعي",
-  "AI Recommendations": "توصيات الذكاء الاصطناعي",
   "AI Suggestions": "اقتراحات الذكاء الاصطناعي",
   "AI agent runtime and throughput": "زمن تشغيل وكيل الذكاء الاصطناعي وإنتاجيته",
   "AI conversation logs": "سجلات محادثات الذكاء الاصطناعي",
   "AI-Powered": "مدعوم بالذكاء الاصطناعي",
   "AI-Powered Pricing": "تسعير بالذكاء الاصطناعي",
   "AI-optimized pricing based on market data": "تسعير مُحسَّن بالذكاء الاصطناعي بناءً على بيانات السوق",
-  "AI-powered assistant interface and conversations": "واجهة المساعد الذكي والمحادثات",
-  "AI-powered damage detection and cost estimation": "كشف الأضرار وتقدير التكلفة بالذكاء الاصطناعي",
-  "AI-powered parts recommendations for vehicles": "توصيات قطع الغيار بالذكاء الاصطناعي للمركبات",
   "AI-powered pricing optimization for services": "تحسين الأسعار بالذكاء الاصطناعي للخدمات",
-  "AI-powered service recommendations for vehicles": "توصيات الخدمة بالذكاء الاصطناعي للمركبات",
   "ALL": "الكل",
   "ANY": "أي",
   "API access": "الوصول إلى واجهة برمجة التطبيقات",
@@ -794,7 +789,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Automated workflows and triggers": "سير العمل الآلي والمُحفّزات",
   "Automatic Reordering": "إعادة الطلب التلقائية",
   "Automation": "الأتمتة",
-  "Automation rules and triggers": "قواعد الأتمتة والمحفزات",
   "Automation — SALIS AUTO": "الأتمتة — SALIS AUTO",
   "Automotive ERP for Saudi Arabia": "نظام تخطيط موارد المؤسسات للسيارات في المملكة العربية السعودية",
   "Automotive Workshop Management": "إدارة ورش السيارات",
@@ -1033,7 +1027,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Chat metrics & activity": "مقاييس المحادثة والنشاط",
   "Chat with our support team in real-time": "تحدّث مع فريق الدعم لدينا في الوقت الفعلي",
   "Chatbot Configurations": "إعدادات روبوت المحادثة",
-  "Chatbot configuration and performance stats": "إعداد روبوت المحادثة وإحصائيات الأداء",
   "Chatbots": "روبوتات المحادثة",
   "Check In": "تسجيل دخول",
   "Check Out": "تسجيل خروج",
@@ -2157,7 +2150,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "ML Models": "نماذج التعلم الآلي",
   "ML-Based Monitoring": "مراقبة بالتعلم الآلي",
   "MOQ": "الحد الأدنى للطلب",
-  "Machine learning-based fraud detection dashboard": "لوحة كشف الاحتيال بالتعلم الآلي",
   "Madinah · Branch 03": "المدينة المنورة · الفرع ٠٣",
   "Main": "رئيسي",
   "Main navigation": "التنقل الرئيسي",
@@ -3050,7 +3042,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Predicted Date": "التاريخ المتوقع",
   "Predictions": "التوقعات",
   "Predictive Maintenance": "الصيانة التنبؤية",
-  "Predictive maintenance using machine learning": "الصيانة التنبؤية باستخدام التعلم الآلي",
   "Preferences": "التفضيلات",
   "Preferred": "مُفضَّل",
   "Preferred Date": "التاريخ المفضّل",
@@ -4141,7 +4132,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Tools": "الأدوات",
   "Tools and licenses": "الأدوات والتراخيص",
   "Top Up": "شحن الرصيد",
-  "Topic": "الموضوع",
   "Total (SAR)": "الإجمالي (ر.س)",
   "Total Active": "إجمالي النشط",
   "Total Alerts": "إجمالي التنبيهات",
@@ -5340,14 +5330,8 @@ export const AR_OVERRIDES: Record<string, string> = {
   // Honest-gap fixes for the AI Platform screens (BLK-004): Prompt Library,
   // Model Settings, Workflow Builder and Automation Rules all rendered
   // fabricated fixture data with no backing collection.
-  "Prompt Library has no data source yet": "لا يوجد مصدر بيانات لمكتبة الأوامر بعد",
-  "Saved AI prompts, their categories and use counts have no collection this API serves. Nothing is shown here rather than invented prompts.": "أوامر الذكاء الاصطناعي المحفوظة وفئاتها وعدد مرات استخدامها ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق أوامر.",
-  "Model Settings has no data source yet": "لا يوجد مصدر بيانات لإعدادات النموذج بعد",
-  "AI model choice, parameters and usage/cost have no collection this API serves. Nothing is shown here rather than invented settings.": "اختيار نموذج الذكاء الاصطناعي ومعاييره واستخدامه/تكلفته ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق إعدادات.",
   "Workflow Builder has no data source yet": "لا يوجد مصدر بيانات لمنشئ سير العمل بعد",
   "Automated workflows, their steps and run history have no collection this API serves. Nothing is shown here rather than invented workflows.": "سير العمل الآلي وخطواته وسجل تشغيله ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق مسارات عمل.",
-  "Automation Rules has no data source yet": "لا يوجد مصدر بيانات لقواعد الأتمتة بعد",
-  "Trigger-based automation rules have no collection this API serves. Nothing is shown here rather than invented rules.": "قواعد الأتمتة المُشغَّلة بأحداث ليست ضمن أي مجموعة بيانات تقدمها واجهة البرمجة هذه. لا يُعرض شيء هنا بدلاً من اختلاق قواعد.",
   // The two voice surfaces (BLK-004): both needed an external
   // speech-recognition provider that is not wired here, so neither the
   // command vocabulary nor any interaction history had a source.
@@ -5458,7 +5442,6 @@ export const AR_OVERRIDES: Record<string, string> = {
   // of those screens, which merged into main first and superseded this
   // wave's ModelSettings.tsx rewrite — see FEATUREMAP_TRIAGE.md wave 9.)
   "AI Analytics has no data source yet": "لا يوجد مصدر بيانات لتحليلات الذكاء الاصطناعي بعد",
-  "AI Assistant is not available on this deployment yet": "مساعد الذكاء الاصطناعي غير متاح في هذا الإصدار حاليًا",
   // Parts Network (BLK-004) — the eight network screens, now real collections
   // instead of an honest GAP shell.
   "Accept Quotation?": "هل تريد قبول عرض السعر؟",
