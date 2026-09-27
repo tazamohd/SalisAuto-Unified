@@ -1,5 +1,5 @@
 /** Period statements (BLK-013 wave 2, pack AA): `GET /accounting/reports/
- *  statements`, `cash-flow`, `payables` and `account-activity`.
+ *  statements`, `cash-flow` and `account-activity`.
  *
  *  The tests are reconciliations, not snapshots. Every statement must tie back
  *  to the trial balance and to the existing income statement for the same
@@ -10,8 +10,7 @@
  *   - over a period with postings, Δassets = Δliabilities + Δequity + net
  *     income, exactly;
  *   - the P&L's net income equals `net-income-by-year` for the same year;
- *   - the cash-flow net equals the change in the cash account's balance;
- *   - the payables total equals the AP control account's balance.
+ *   - the cash-flow net equals the change in the cash account's balance.
  *
  *  Postings go through `postJournalEntry`, the function the invoice, payment
  *  and goods-receipt routes post with, so what is asserted is the production
@@ -227,39 +226,6 @@ describe('GET /accounting/reports/cash-flow', () => {
   })
 })
 
-describe('GET /accounting/reports/payables', () => {
-  it('equals the AP control account, split by supplier through the purchase order', async () => {
-    const token = await h.token('accountant')
-    const { status, body } = await get('/accounting/reports/payables?to=2019-12-31', token)
-    expect(status, JSON.stringify(body)).toBe(200)
-    const { body: st } = await get('/accounting/reports/statements?to=2019-12-31', token)
-    const ap = (st.accounts as LedgerRow[]).find((a) => a.code === ACCOUNT.accountsPayable)!
-    expect(body.totalHalalas).toBe(ap.closingHalalas)
-    expect(body.controlAccount.balanceHalalas).toBe(ap.closingHalalas)
-    expect(body.attributedHalalas + body.unattributedHalalas).toBe(body.totalHalalas)
-
-    const supplier = (body.suppliers as { supplierName: string; balanceHalalas: number; purchaseOrders: number }[])[0]
-    expect(supplier).toMatchObject({ balanceHalalas: 3400_00, purchaseOrders: 1 })
-    expect(body.attributedHalalas).toBe(3400_00)
-    /* The seeded opening balance (SAR 98,400) no posting explains. */
-    expect(body.unattributedHalalas).toBe(98_400_00)
-    expect(body.agingTracked).toBe(false)
-  })
-
-  it('with no period, is the trial balance’s AP figure', async () => {
-    const token = await h.token('accountant')
-    const tb = await trialBalance(token)
-    const { body } = await get('/accounting/reports/payables', token)
-    expect(body.totalHalalas).toBe(tb.accounts.find((a) => a.code === ACCOUNT.accountsPayable)!.creditHalalas)
-  })
-
-  it('does not count a receipt dated after the as-at date', async () => {
-    const { body } = await get('/accounting/reports/payables?to=2019-01-31', await h.token('accountant'))
-    expect(body.attributedHalalas).toBe(0)
-    expect(body.suppliers).toEqual([])
-  })
-})
-
 describe('GET /accounting/reports/account-activity', () => {
   it('lists the equity lines with a running balance that ends at the closing balance', async () => {
     const token = await h.token('accountant')
@@ -313,7 +279,6 @@ describe('scope, isolation and refusal', () => {
   const endpoints = [
     '/accounting/reports/statements',
     '/accounting/reports/cash-flow',
-    '/accounting/reports/payables',
     '/accounting/reports/account-activity?type=Equity',
   ]
 
@@ -326,9 +291,6 @@ describe('scope, isolation and refusal', () => {
     const cf = await get('/accounting/reports/cash-flow', other)
     expect(cf.body.byAccount).toEqual([])
     expect(cf.body.totals.netHalalas).toBe(0)
-    const ap = await get('/accounting/reports/payables', other)
-    expect(ap.body.suppliers).toEqual([])
-    expect(ap.body.totalHalalas).toBe(0)
     const act = await get('/accounting/reports/account-activity?type=Equity', other)
     expect(act.body.lines).toEqual([])
   })

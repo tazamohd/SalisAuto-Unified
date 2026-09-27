@@ -61,6 +61,14 @@ jobs:
       - name: Service worker is generated and safe
         run: npm run check-sw
 
+      # The CSP and the other response headers are defined once in
+      # app/security-headers.mjs and written into vercel.json and nginx.conf by
+      # gen-headers. This is part of `npm run gates` but never ran here, so a
+      # hand edit to a deploy config — or a policy change never regenerated —
+      # would ship a header the source does not say, with the build green.
+      - name: Deploy security headers match app/security-headers.mjs
+        run: npm run check-headers
+
       - name: Registry is current
         run: |
           npm run registry
@@ -73,6 +81,18 @@ jobs:
 
       - name: Design tokens and brand palette
         run: npm run check-tokens
+
+      # Two failures a build cannot see. A physical utility (`pl-`, `left-`,
+      # `ml-`…) does not error under Arabic — it quietly puts the margin on the
+      # wrong side of a mirrored layout. And a literal aria-label that skips
+      # t() reads English to an Arabic screen reader while every visible string
+      # on the screen is translated. Both leave typecheck, tests and build green,
+      # which is why they are gates and not review comments.
+      - name: Logical CSS properties (RTL)
+        run: npm run lint:css
+
+      - name: Screen-reader copy goes through t()
+        run: npm run lint:a11y
 
       # The manifest against the icon files it names. Catches a declared size
       # that is not the file's real size, a missing maskable icon, and an icon
@@ -215,6 +235,182 @@ jobs:
       # cannot do without a browser. playwright.config.ts owns the webServer.
       - name: Axe sweep — ratcheted against the baseline
         run: npx playwright test e2e/a11y.spec.ts
+  # Every other browser job (e2e, golden, a11y) builds the app with no
+  # VITE_API_URL, so it runs on the in-memory fixture repository: a golden path
+  # there proves the screens navigate, not that anything is saved. This lane
+  # builds against a real API on a real database — migrated, seeded, running as
+  # salis_app so FORCE RLS applies — and its specs (app/e2e/live/) assert that
+  # what the UI writes is still there after a reload and from a fresh session:
+  # a customer, a vehicle + job card moved a stage, an invoice issued and paid.
+  #
+  # The browser never talks to the API's origin directly. Preview serves the
+  # production CSP (`connect-src 'self'`), so the app is built with a
+  # same-origin API base and preview proxies /api/ to the API
+  # (app/e2e/live/vite.live.config.ts). Nothing about the shipped policy is
+  # loosened to make the lane work.
+  #
+  # The rate limits are raised here only, on this API process: every browser
+  # request arrives through the proxy from 127.0.0.1, one `org:ip` bucket, and
+  # the specs sign in several times a minute. The server's defaults are
+  # untouched and the rest of CI still runs against them.
+  #
+  # NODE_ENV=test is set on the server steps only, never job-wide: seed and
+  # set-demo-passwords refuse production (so must this lane), and a job-wide
+  # non-production NODE_ENV would leak into `vite build` and ship React's
+  # development bundle to the browser under test.
+  live-e2e:
+    name: Live API end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: build
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_live
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # The same two-role arrangement as server-test: migrate.ts runs as the
+      # owner and creates salis_app from DATABASE_URL's credentials; the API
+      # runs as salis_app, which RLS applies to (index.ts refuses a superuser).
+      DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_live
+      DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_live
+      JWT_SECRET: ci-live-e2e-secret
+      # 127.0.0.1, not localhost: the API listens on IPv4 and Node may resolve
+      # localhost to ::1 first. The preview keeps localhost, and CORS_ORIGINS
+      # names it — the origin the proxied requests carry.
+      LIVE_API_URL: http://127.0.0.1:3101
+      LIVE_PREVIEW_PORT: '4273'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            packages/contract/package-lock.json
+            server/package-lock.json
+            app/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm ci
+        working-directory: server
+
+      - run: npm ci
+        working-directory: app
+
+      - name: Install Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Migrate
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/migrate.ts
+
+      - name: Seed
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed.ts
+
+      # seed.ts ships no password hashes; this gives every demo account the
+      # shared password from packages/contract/src/demo.ts, which the specs
+      # and verify-live-api read from the same file.
+      - name: Set demo passwords
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/set-demo-passwords.ts
+
+      # A background process outlives its step on the runner, the same pattern
+      # the e2e job's preview relies on.
+      - name: Start the API
+        working-directory: server
+        env:
+          NODE_ENV: test
+          PORT: '3101'
+          CORS_ORIGINS: http://localhost:4273
+          LOG_LEVEL: warn
+          RATE_LIMIT_MAX: '100000'
+          AUTH_RATE_LIMIT_PER_MINUTE: '1000'
+          LOGIN_RATE_LIMIT_PER_MINUTE: '1000'
+        run: nohup npx tsx src/index.ts > "$RUNNER_TEMP/api.log" 2>&1 &
+
+      # wait-on is not an app dependency; a curl loop needs nothing installed.
+      - name: Wait for /health and /ready
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3101/health && curl -fsS http://127.0.0.1:3101/ready; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/api.log"
+          exit 1
+
+      - name: Verify the live API contract
+        working-directory: app
+        run: node scripts/verify-live-api.mjs http://127.0.0.1:3101/api/v1
+
+      # SALIS_E2E_LIVE (set by the script) swaps playwright.config.ts's
+      # webServer for the live build + proxied preview and its projects for
+      # `live` alone; the mock lane is untouched by it.
+      - name: Playwright — live project
+        working-directory: app
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+        run: npm run e2e:live -- --reporter=list,html
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-e2e-report
+          path: |
+            app/playwright-report
+            app/test-results
+            ${{ runner.temp }}/api.log
+          retention-days: 14
+
+  capture-fallbacks:
+    name: Camera and scanning — web fallbacks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # On a device, photos and scans go through the Capacitor camera and
+      # barcode plugins (src/lib/capture.ts). A browser uses neither: a file
+      # input that asks for the rear camera, and typed entry through the same
+      # part lookup and VIN check-digit validation. This proves those fallbacks
+      # work, on both viewports. playwright.config.ts owns the webServer.
+      - name: File input and typed-entry fallbacks
+        run: npx playwright test e2e/native-capture.spec.ts
 
   tablet:
     # Every registered capability at eight tablet viewports — the four iPad
@@ -321,6 +517,7 @@ jobs:
       - name: RTL layout — ratcheted against the baseline
         run: npx playwright test e2e/rtl-layout.spec.ts --project=desktop
 
+
   server-typecheck:
     name: Server / Typecheck
     runs-on: ubuntu-latest
@@ -345,6 +542,9 @@ jobs:
   server-test:
     name: Server / Unit Tests
     runs-on: ubuntu-latest
+    # release-gates caps the suite at 20 minutes internally; the rest is npm
+    # audit over three lockfiles and the static scans.
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -393,15 +593,192 @@ jobs:
       - run: npm ci
         working-directory: server
 
-      # The postgres image makes POSTGRES_USER a superuser, and a superuser
-      # bypasses row-level security even where the migrations set FORCE ROW
-      # LEVEL SECURITY. Connecting the app as one silently disabled every
-      # tenant boundary, so the ~48 isolation assertions failed on every run.
-      # Demote it: still the database owner (so migrations and the per-run test
-      # database it creates keep working), no longer exempt from RLS.
+      # The server suite runs once, through release-gates, because this is the
+      # only job with a database — and seven release blockers (RB-04..08, and
+      # RB-11 and RB-14 together with a static check) are decided by that suite
+      # and were otherwise never decided anywhere. release-gates runs `vitest --reporter=json` in
+      # server/, refuses outright if DATABASE_URL turns out to be a superuser or
+      # BYPASSRLS role, and writes project-control/RELEASE_GATES.json.
+      #
+      # `--report-only` is deliberate. Without it the script exits 1 on ANY gate
+      # FAIL, which would couple this job to static gates it has no business
+      # judging — npm audit (RB-09) is already gated by the security job. With
+      # it alone, though, a failing test would pass green: the script's exit
+      # code ignores the suite's. The next step closes that, and is stricter
+      # than the plain `vitest run` it replaces: a suite that did not run —
+      # no database, a refused superuser, no JSON — now fails instead of
+      # passing vacuously.
+      #
+      # TMPDIR points the script's mkdtemp at runner.temp, so the vitest JSON
+      # lands at a known path. The trade-off is the log: no verbose per-test
+      # listing. The failure step prints every failing test, and the full
+      # per-test JSON is uploaded below. The regenerated RELEASE_GATES.json is
+      # an artifact of the run, never committed from CI.
+      - name: Server suite and release gates
+        id: gates
+        env:
+          TMPDIR: ${{ runner.temp }}
+        run: node project-control/release-gates.mjs --report-only
 
-      - run: npx vitest run --reporter=verbose
+      - name: Fail on any server test failure
+        run: |
+          node --input-type=module -e '
+          import { readFileSync, readdirSync, existsSync } from "node:fs"
+          import { join, relative } from "node:path"
+          const report = JSON.parse(readFileSync("project-control/RELEASE_GATES.json", "utf8"))
+          const s = report.runs.serverSuite
+          if (!s.ran) {
+            console.log(`::error::The server suite did not run. ${s.reason}`)
+            process.exit(1)
+          }
+          if (s.exitCode !== 0 || s.failed > 0) {
+            const tmp = process.env.RUNNER_TEMP
+            const dirs = readdirSync(tmp).filter((d) => d.startsWith("release-gates-"))
+            for (const dir of dirs) {
+              const file = join(tmp, dir, "vitest.json")
+              if (!existsSync(file)) continue
+              const vitest = JSON.parse(readFileSync(file, "utf8"))
+              for (const suite of vitest.testResults ?? []) {
+                if (suite.status !== "failed") continue
+                const path = relative(process.cwd(), suite.name)
+                // A file that failed to load has no assertions; its message is the only evidence.
+                if (suite.message) console.log(`::error file=${path}::${suite.message.split("\n").slice(0, 5).join(" / ")}`)
+                for (const test of suite.assertionResults ?? []) {
+                  if (test.status !== "failed") continue
+                  const why = String(test.failureMessages?.[0] ?? "").split("\n").slice(0, 5).join(" / ")
+                  console.log(`::error file=${path}::${test.fullName} — ${why}`)
+                }
+              }
+            }
+            console.log(`::error::Server suite: ${s.failed} failed of ${s.total}, vitest exit ${s.exitCode}.`)
+            process.exit(1)
+          }
+          console.log(`Server suite: ${s.passed}/${s.total} passed, ${s.failed} failed, ${s.skipped} skipped, ${s.files} files.`)
+          for (const gate of report.gates) {
+            if (!["RB-04", "RB-05", "RB-06", "RB-07", "RB-08", "RB-11", "RB-14"].includes(gate.id)) continue
+            console.log(`${gate.id}  ${gate.status}  ${gate.title}`)
+            // With the suite green, UNCHECKABLE here means a gate selector matched
+            // no test — a stale mapping in release-gates.mjs, not a pass — and a
+            // FAIL can only come from the static half of RB-11 (schema scan) or
+            // RB-14 (registry). Neither is a test failure, so both warn.
+            if (gate.status !== "PASS") console.log(`::warning::${gate.id} is ${gate.status}: ${gate.evidence}`)
+          }
+          '
+
+      - name: Upload the release gates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gates
+          path: project-control/RELEASE_GATES.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Upload the server test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-test-results
+          path: ${{ runner.temp }}/release-gates-*/vitest.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  # Backup and restore drill (RB-12, server/scripts/backup-restore-drill.ts).
+  #
+  # Migrates and seeds a throwaway database, then runs the drill against it:
+  # pg_dump (custom format, snapshot-consistent) → pg_restore into a scratch
+  # database → row counts equal on every table, FORCE RLS on every tenant table,
+  # the non-superuser app role reads zero cross-tenant rows, and the migration
+  # journal is identical. The step fails when the drill does.
+  #
+  # What this proves is the procedure and the tooling — that the dump role,
+  # the restore flags and the verification all work against the current
+  # schema. It does NOT prove production backups restore: the record names the
+  # CI database as its source, and RB-12 quotes that. A production or staging
+  # record is committed by a human through a PR (docs/29_OPERATIONS_DEVOPS/
+  # BACKUP_RESTORE_DRILL.md §5); this job's record is an artifact only.
+  #
+  # Only the JSON record is uploaded. The dump itself — password hashes and
+  # personal data, even seeded — lives in a mkdtemp directory the drill deletes
+  # in `finally`, and is never uploaded.
+  #
+  # No job-level NODE_ENV: migrate and seed set it per step, as server-test's
+  # environment does, and the drill does not read it.
+  restore-drill:
+    name: Backup and restore drill
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: salis
+          POSTGRES_PASSWORD: salis
+          POSTGRES_DB: salis_drill
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U salis"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # The owner (the image's bootstrap superuser, so it can dump under FORCE
+      # RLS) and the application role migrate.ts creates. Same arrangement as
+      # server-test, and for the same reason.
+      DATABASE_ADMIN_URL: postgresql://salis:salis@localhost:5432/salis_drill
+      DATABASE_URL: postgresql://salis_app:salis_app@localhost:5432/salis_drill
+      JWT_SECRET: ci-drill-secret
+      # The service is PostgreSQL 16; a newer pg_dump on PATH would emit
+      # settings a 16 server rejects on restore. The drill refuses skew, and
+      # PG_BIN pins the client it uses.
+      PG_BIN: /usr/lib/postgresql/16/bin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            packages/contract/package-lock.json
+            server/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/contract
+
+      - run: npm ci
         working-directory: server
+
+      - name: PostgreSQL 16 client
+        run: |
+          [ -x "$PG_BIN/pg_dump" ] || { sudo apt-get update && sudo apt-get install -y postgresql-client-16; }
+          "$PG_BIN/pg_dump" --version && "$PG_BIN/pg_restore" --version
+
+      - name: Migrate
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/migrate.ts
+
+      - name: Seed
+        working-directory: server
+        env:
+          NODE_ENV: test
+        run: npx tsx scripts/seed.ts
+
+      - name: Drill
+        working-directory: server
+        run: npx tsx scripts/backup-restore-drill.ts
+
+      - name: Upload the drill record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-restore-drill
+          path: project-control/BACKUP_RESTORE_DRILL.json
+          retention-days: 14
+          if-no-files-found: warn
 
   e2e-live:
     name: Live E2E (browser + API + PostgreSQL)
@@ -661,6 +1038,10 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Default rules plus the database-dump rule; see the file's header.
+          # gitleaks would auto-load it from the checkout root anyway — named
+          # here so nobody deletes it thinking it is unused.
+          GITLEAKS_CONFIG: .gitleaks.toml
 
       - uses: actions/setup-node@v4
         with:
@@ -703,6 +1084,82 @@ jobs:
         if: always()
         working-directory: packages/contract
         run: npm audit --audit-level=high
+
+      # A pg_dump of a live database — real user rows, real password hashes —
+      # was committed to this tree (audits/slsdb.sql) and nothing flagged it: no
+      # default gitleaks rule reads a bcrypt hash as a secret. This step keeps a
+      # second one out.
+      #
+      # Content signatures, not file extensions: many legitimate *.sql files are
+      # tracked (Prisma, legacy and platform migrations), and a dump can be
+      # named anything. What identifies a dump is what pg_dump and mysqldump
+      # write — their banner, and `COPY … FROM stdin;` table-data blocks — and,
+      # for dumps written as plain INSERTs or credential exports, density:
+      #   - 10+ bcrypt or 10+ argon2 hashes in one file. The most any tracked
+      #     file holds outside a dump today is 1 (a fixture), so 10 is margin,
+      #     not a tuned-to-pass number.
+      #   - 50+ lines starting INSERT INTO in one file. Today's maximum is 4.
+      # server/drizzle/ is excluded: generated schema DDL, the one place SQL is
+      # expected to live, and never data.
+      #
+      # Tree only, on purpose. `git grep` reads tracked files at this commit, so
+      # it never sees history — gitleaks covers history, with a rule for the
+      # same banners in .gitleaks.toml. A history-wide check would fail on the
+      # removed dump until the owner purges it; this one can be strict today.
+      # Paths and counts only are printed, never matched text.
+      #
+      # `if: always()` like the audits above: a gitleaks or audit failure must
+      # not hide a committed dump.
+      - name: No database dumps in the tracked tree
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          # git grep exits 1 on no match, which is the good outcome here; anything
+          # above 1 is a real error and must not read as a clean tree.
+          tree_grep() {
+            local out rc=0
+            out=$(git grep -I "$@" -- . ':(exclude)server/drizzle/') || rc=$?
+            if [ "$rc" -gt 1 ]; then echo "git grep failed (exit $rc)" >&2; exit "$rc"; fi
+            printf '%s' "$out"
+          }
+          advice='Remove it with git rm, rotate every credential it exposed, and ask the repository owner to purge it from history: deleting it here leaves it in every earlier commit.'
+          flag_files() { # $1 = what was found; stdin = one path per line
+            local path
+            while IFS= read -r path; do
+              [ -n "$path" ] || continue
+              echo "::error file=${path}::${1}. ${advice}"
+              failed=1
+            done
+          }
+          flag_counts() { # $1 = threshold, $2 = what was counted; stdin = path:count
+            local line
+            while IFS= read -r line; do
+              [ -n "$line" ] || continue
+              if [ "${line##*:}" -ge "$1" ]; then
+                echo "::error file=${line%:*}::${line##*:} ${2} in one file (threshold ${1}). ${advice}"
+                failed=1
+              fi
+            done
+          }
+
+          # Assigned first: `set -e` aborts on a failed assignment, but not on a
+          # failed substitution inside a here-string.
+          headers=$(tree_grep -l -E '^-- (PostgreSQL database dump|Dumped (from database version|by pg_dump)|MySQL dump)')
+          copies=$(tree_grep -l -E '^COPY [^ ]+ \(.*\) FROM stdin;')
+          bcrypt=$(tree_grep -c -E '\$2[abxy]\$[0-9]{2}\$[./A-Za-z0-9]{53}')
+          argon2=$(tree_grep -c -E '\$argon2(id|i|d)\$v=[0-9]+\$')
+          inserts=$(tree_grep -c -E '^INSERT INTO')
+
+          flag_files 'Database dump header (pg_dump/mysqldump)' <<< "$headers"
+          flag_files 'COPY ... FROM stdin data block (pg_dump table data)' <<< "$copies"
+          flag_counts 10 'bcrypt hashes' <<< "$bcrypt"
+          flag_counts 10 'argon2 hashes' <<< "$argon2"
+          flag_counts 50 'lines starting INSERT INTO' <<< "$inserts"
+
+          if [ "$failed" -ne 0 ]; then exit 1; fi
+          echo 'No database dumps or credential-hash dumps in the tracked tree.'
 
   docs:
     name: Documentation matches the implementation

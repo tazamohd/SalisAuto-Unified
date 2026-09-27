@@ -6,6 +6,8 @@ import { StaffDirectory } from '@/screens/hr/StaffDirectory'
 import { PayrollManagement } from '@/screens/hr/PayrollManagement'
 import { Timesheets } from '@/screens/hr/Timesheets'
 import { LeaveRequests } from '@/screens/hr/LeaveRequests'
+import { StaffScheduling } from '@/screens/hr/StaffScheduling'
+import { StaffPerformanceReview } from '@/screens/hr/StaffPerformanceReview'
 
 /** The HR screens on the fixture build (no VITE_API_URL, so `isLive` is false).
  *
@@ -50,3 +52,26 @@ describe('the honest fixture gap', () => {
   })
 })
 
+describe('Staff Scheduling and Performance Review on the fixture build (BLK-013 pack U)', () => {
+  // Both screens are wired now — `staffSchedules`, `performanceReviews` and
+  // `performanceCriteria` are served by the API. With no API they still refuse
+  // to invent a roster or a rating: each names its collection and renders no
+  // table and no row.
+  it('Staff-Scheduling names the staffSchedules collection and shows no roster', () => {
+    renderScreen(StaffScheduling, { role: 'hr' })
+    expect(screen.getByText('Staff Scheduling')).toBeInTheDocument()
+    expect(screen.getByText('No shifts to show')).toBeInTheDocument()
+    expect(screen.getByText('staffSchedules')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Publish/ })).not.toBeInTheDocument()
+  })
+
+  it('Staff-Performance-Review names the performanceReviews collection and shows no rating', () => {
+    renderScreen(StaffPerformanceReview, { role: 'hr' })
+    expect(screen.getByText('Staff Performance Review')).toBeInTheDocument()
+    expect(screen.getByText('No reviews to show')).toBeInTheDocument()
+    expect(screen.getByText('performanceReviews')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument()
+  })
+})

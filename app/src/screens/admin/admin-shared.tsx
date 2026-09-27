@@ -69,22 +69,6 @@ export function LiveOnlyNotice({ icon, title, source }: { icon: string; title: s
   )
 }
 
-/** A tenant account on a platform screen. The API answers 403 for it — even
- *  an owner, whose role holds the Super Admin module for its own
- *  organization — and this says why instead of showing a failure. */
-export function PlatformOnlyNotice() {
-  const { t } = usePreferences()
-  return (
-    <Card className="p-5">
-      <EmptyState
-        icon="Lock"
-        title={t('Platform accounts only')}
-        description={t('This console spans every organization on the platform, so it is open to the platform administrator only. An organization account — including its owner — sees its own organization in Settings.')}
-      />
-    </Card>
-  )
-}
-
 export function isForbidden(error: unknown): boolean {
   return error instanceof RepositoryError && (error.code === 'forbidden' || error.status === 403)
 }

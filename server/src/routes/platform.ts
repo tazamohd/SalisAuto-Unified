@@ -1,243 +1,524 @@
-/** The platform console (BLK-013 wave 2, pack AH): every organization with real
- *  counts, and the review of subscription requests that `routes/subscription.ts`
- *  deliberately left to the platform side.
+/** `/platform/*` — platform administration (BLK-013 pack Q).
  *
- *  **Platform-only, twice over.** `superadmin` is a module the tenant `owner`
- *  also holds (`vcedax`) — it names the Super Admin screens, not the platform
- *  scope — so the module grant alone would let every organization's owner list
- *  every other organization. Each route therefore also requires the principal's
- *  data scope to be `platform`, which only the `superadmin` role carries
- *  (`ROLE_META`, derived server-side from the role, never from a token claim).
- *  A tenant principal gets 403 before any query runs. And RLS still holds: the
- *  cross-tenant reads here work because `withTenant` sets `app.scope =
- *  'platform'` for that principal and every `p_tenant` policy admits it — a
- *  tenant principal reaching this code would see its own organization and
- *  nothing else.
+ *  The SuperAdmin console and the Organizations directory were hand-written
+ *  gap cards: there was no route that could list tenants, because every other
+ *  route in this API is, correctly, confined to one. These are the routes that
+ *  deliberately are not:
  *
- *  **Counts are counted, not stored.** Each organization's branches, users,
- *  customers, job cards (and open ones), issued invoices and pending requests
- *  are `count(*)` over live rows, grouped in SQL — nothing is summed on the
- *  client and no usage figure is invented. There is still no plan catalogue
- *  (no price, no seat limit), so none is shown.
+ *    GET  /platform/organizations               the tenant directory + KPIs
+ *    GET  /platform/organizations/:id           one tenant (counts, no PII)
+ *    POST /platform/organizations/:id/suspend   active → suspended
+ *    POST /platform/organizations/:id/activate  suspended → active
+ *    GET  /platform/audit                       the platform's own audit feed
  *
- *  **Review.** `pending → approved | rejected`, once
- *  (`SUBSCRIPTION_REQUEST_TRANSITIONS`). `reviewedBy`/`reviewedAt` come from the
- *  principal and the clock. Approving moves `organizations.plan` to `toPlan`
- *  and stamps `effectiveAt` — but only if the organization is still on the
- *  request's `fromPlan`: a request filed against a plan the organization has
- *  since left is stale, and approving it would silently undo whatever moved
- *  it, so it is a 409. The audit row is written into the *requesting*
- *  organization's log, so the tenant can see who changed its plan and when.
+ *  **Who.** `requirePlatformOperator` (`../security/platform.ts`) — scope
+ *  `platform` AND the `superadmin` module grant — before any database access.
+ *  Today that is exactly the `superadmin` role. `owner` and `test` hold the
+ *  module in the design matrix but are tenant-scoped, and get 403.
+ *
+ *  **How it spans tenants.** Every handler runs in `withTenant` with the
+ *  caller's own principal, whose scope `principalFromClaims` derives from the
+ *  role as `platform`. `app.scope = 'platform'` is what the RLS policies
+ *  already admit (`p_self` on organizations, `p_tenant` on users, branches,
+ *  user_sessions and subscription_requests, `p_tenant_read`/`_write` on
+ *  audit_log). Nothing here sets the scope by hand and nothing opens the
+ *  authentication plane — `isolation.test.ts` fences both — so a request that
+ *  somehow reached a handler with a tenant principal would see one tenant, not
+ *  all of them.
+ *
+ *  **Audit.** Every read and write of tenant data writes one platform audit row
+ *  (`org_id NULL`, see `../audit/platform.ts` for why) in the same transaction.
+ *  `GET /platform/audit` is itself not audited: it reads only those NULL-org
+ *  platform rows, so it discloses no tenant data, and — like `/audit-log` — it
+ *  never produces a row in the feed it serves.
+ *
+ *  **Deliberately not a CollectionDef/writer.** The generic router gates on the
+ *  module alone (so `owner` and `test` would pass) and assumes a tenant-owned
+ *  table (`org_id`, `branch_id`, `created_by`); `organizations` IS the tenant.
+ *  The same reasoning `routes/organization.ts` and `routes/subscription.ts`
+ *  give. The lifecycle is still the framework's: each action calls
+ *  `assertTransition('organization', …)` against `LIFECYCLES.organization`,
+ *  and 0036's trigger refuses a status change outside the platform scope.
+ *
+ *  **What a suspension does.** Revokes every open session of the tenant, and
+ *  from then on login, refresh and role switch refuse
+ *  (`auth/service.ts` `assertOrganizationActive`). An access token already
+ *  issued stays valid until it expires (ACCESS_TOKEN_TTL_MINUTES, default 15):
+ *  cutting it off immediately needs an org-status read on every request, a
+ *  decision left open rather than made here.
+ *
+ *  Money: none. Counts come back from PostgreSQL as bigint strings and are
+ *  mapped through `Number()`.
  */
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm'
-import type { FastifyInstance } from 'fastify'
+import { and, asc, desc, eq, ilike, isNull, lt, or, sql, type SQL } from 'drizzle-orm'
+import type { FastifyInstance, FastifyRequest } from 'fastify'
 import {
-  SUBSCRIPTION_REQUEST_TRANSITIONS,
-  subscriptionReview,
-  subscriptionRequestStatus,
-  transitionAllowed,
-  type SubscriptionRequestStatus,
+  organizationActivate,
+  organizationSuspend,
+  platformAuditQuery,
+  platformOrganizationListQuery,
+  ulid as ulidSchema,
+  type OrganizationStatus,
+  type PlatformOrganizationListQuery,
 } from '@salis/contract'
-import { writeAudit } from '../audit/audit'
+import { writePlatformAudit } from '../audit/platform'
 import type { Database } from '../db/client'
-import { organizations, subscriptionRequests } from '../db/schema'
-import { withTenant, type Principal } from '../db/tenant'
-import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
+import { auditLog, organizations, subscriptionRequests, userSessions, users } from '../db/schema'
+import { withTenant, type Principal, type Tx } from '../db/tenant'
+import { badRequest, conflict, notFound, ruleViolated, versionConflict } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
-import { requirePermission } from '../security/permissions'
-import type { GrantAction } from '../security/actions'
+import { requirePlatformOperator } from '../security/platform'
+import { assertTransition } from '../writers'
 
 export interface PlatformDeps {
   db: Database
 }
 
-/** The module grant *and* the platform scope. */
-export function requirePlatform(principal: Principal, action: GrantAction): void {
-  requirePermission(principal, 'superadmin', action)
-  if (principal.scope !== 'platform') {
-    throw forbidden('Platform administration needs a platform account; an organization account cannot reach other organizations.')
-  }
+/* ------------------------------------------------------------- the row shape */
+
+/** The per-tenant facts the directory shows. Every figure is a scalar
+ *  subquery evaluated under the platform scope, so RLS admits every tenant's
+ *  rows and the correlation (`= organizations.id`) is what keeps each figure to
+ *  its own tenant.
+ *
+ *  The correlation is written as literal `organizations.id`, not interpolated
+ *  as `${organizations.id}`: in a single-table select the query builder
+ *  renders a column unqualified (`"id"`), which inside the subquery binds to
+ *  `u.id` instead — every count silently came back 0. */
+const usersTotal = sql<number>`(select count(*) from users u where u.org_id = organizations.id and u.deleted_at is null)`.mapWith(Number)
+const usersActive = sql<number>`(select count(*) from users u where u.org_id = organizations.id and u.deleted_at is null and u.status = 'active')`.mapWith(Number)
+const branchCount = sql<number>`(select count(*) from branches b where b.org_id = organizations.id and b.deleted_at is null)`.mapWith(Number)
+const pendingRequest = sql<unknown>`(
+  select json_build_object('id', r.id, 'fromPlan', r.from_plan, 'toPlan', r.to_plan, 'direction', r.direction, 'createdAt', r.created_at)
+    from subscription_requests r
+   where r.org_id = organizations.id and r.status = 'pending'
+   order by r.created_at desc, r.id desc
+   limit 1)`
+const lastDecision = sql<unknown>`(
+  select json_build_object('id', r.id, 'toPlan', r.to_plan, 'status', r.status, 'reviewedAt', r.reviewed_at)
+    from subscription_requests r
+   where r.org_id = organizations.id and r.status <> 'pending'
+   order by coalesce(r.reviewed_at, r.created_at) desc, r.id desc
+   limit 1)`
+
+const ROW_FIELDS = {
+  id: organizations.id,
+  name: organizations.name,
+  nameAr: organizations.nameAr,
+  slug: organizations.slug,
+  plan: organizations.plan,
+  status: organizations.status,
+  crNumber: organizations.crNumber,
+  vatNumber: organizations.vatNumber,
+  createdAt: organizations.createdAt,
+  statusChangedAt: organizations.statusChangedAt,
+  statusReason: organizations.statusReason,
+  version: organizations.version,
+  usersTotal,
+  usersActive,
+  branches: branchCount,
+  pendingRequest,
+  lastDecision,
 }
 
-type RequestRow = typeof subscriptionRequests.$inferSelect
+interface RawRow {
+  id: string
+  name: string
+  nameAr: string | null
+  slug: string
+  plan: string
+  status: string
+  crNumber: string | null
+  vatNumber: string | null
+  createdAt: Date
+  statusChangedAt: Date | null
+  statusReason: string | null
+  version: number
+  usersTotal: number
+  usersActive: number
+  branches: number
+  pendingRequest: unknown
+  lastDecision: unknown
+}
 
-function presentRequest(row: RequestRow, orgName: string | null) {
+const iso = (value: Date | string | null | undefined): string | null =>
+  value === null || value === undefined ? null : new Date(value).toISOString()
+
+/** `json_build_object` arrives parsed from the driver; tolerate a string too
+ *  rather than depend on a parser setting. */
+function jsonOf(value: unknown): Record<string, unknown> | null {
+  if (value === null || value === undefined) return null
+  if (typeof value === 'string') return JSON.parse(value) as Record<string, unknown>
+  return value as Record<string, unknown>
+}
+
+function present(row: RawRow) {
+  const pending = jsonOf(row.pendingRequest)
+  const decision = jsonOf(row.lastDecision)
   return {
     id: row.id,
-    orgId: row.orgId,
-    orgName,
-    fromPlan: row.fromPlan,
-    toPlan: row.toPlan,
-    direction: row.direction,
-    reason: row.reason,
+    name: row.name,
+    nameAr: row.nameAr,
+    slug: row.slug,
+    plan: row.plan,
     status: row.status,
-    reviewedAt: row.reviewedAt ? new Date(row.reviewedAt).toISOString() : null,
-    effectiveAt: row.effectiveAt ? new Date(row.effectiveAt).toISOString() : null,
-    createdAt: new Date(row.createdAt).toISOString(),
+    active: row.status === 'active',
+    createdAt: iso(row.createdAt) as string,
+    statusChangedAt: iso(row.statusChangedAt),
+    statusReason: row.statusReason,
+    version: row.version,
+    users: { total: Number(row.usersTotal), active: Number(row.usersActive) },
+    branches: Number(row.branches),
+    subscription: {
+      plan: row.plan,
+      pendingRequest: pending
+        ? {
+            id: String(pending.id),
+            fromPlan: String(pending.fromPlan),
+            toPlan: String(pending.toPlan),
+            direction: String(pending.direction),
+            createdAt: iso(pending.createdAt as string) as string,
+          }
+        : null,
+      lastDecision: decision
+        ? {
+            id: String(decision.id),
+            toPlan: String(decision.toPlan),
+            status: String(decision.status),
+            reviewedAt: iso(decision.reviewedAt as string | null),
+          }
+        : null,
+    },
   }
 }
 
+/** Detail adds the registration numbers; the list leaves them out because the
+ *  directory does not show them. Neither carries a user list: a tenant's
+ *  people are that tenant's data, and the operator needs counts, not names. */
+function presentDetail(row: RawRow) {
+  return { ...present(row), crNumber: row.crNumber, vatNumber: row.vatNumber }
+}
+
+async function loadOne(tx: Tx, id: string): Promise<RawRow | null> {
+  const [row] = await tx
+    .select(ROW_FIELDS)
+    .from(organizations)
+    .where(and(eq(organizations.id, id), isNull(organizations.deletedAt)))
+    .limit(1)
+  return (row as RawRow | undefined) ?? null
+}
+
+/* --------------------------------------------------------------- parsing */
+
+function parseOrThrow<T>(result: { success: true; data: T } | { success: false; error: { issues: { message: string; path: (string | number)[] }[] } }, fallback: string): T {
+  if (result.success) return result.data
+  const issue = result.error.issues[0]
+  throw badRequest(issue?.message ?? fallback, issue?.path.join('.') || undefined)
+}
+
+function orgIdParam(request: FastifyRequest): string {
+  const raw = (request.params as { id?: string }).id
+  const parsed = ulidSchema.safeParse(raw)
+  if (!parsed.success) throw badRequest('That is not an organization id.', 'id')
+  return parsed.data
+}
+
+/** `%` and `_` are matched literally — a search for `al_` means "al_". */
+function likeTerm(q: string): string {
+  return `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`
+}
+
+function listConditions(query: PlatformOrganizationListQuery): SQL {
+  const parts: SQL[] = [isNull(organizations.deletedAt)]
+  if (query.status) parts.push(eq(organizations.status, query.status))
+  if (query.q) {
+    const term = likeTerm(query.q)
+    parts.push(
+      or(ilike(organizations.name, term), ilike(organizations.nameAr, term), ilike(organizations.slug, term)) as SQL,
+    )
+  }
+  return and(...parts) as SQL
+}
+
+/* ----------------------------------------------------------- the transition */
+
+async function moveStatus(
+  deps: PlatformDeps,
+  request: FastifyRequest,
+  principal: Principal,
+  to: OrganizationStatus,
+  input: { reason?: string; version?: number },
+) {
+  const id = orgIdParam(request)
+  return withTenant(deps.db, principal, async (tx) => {
+    const [current] = await tx
+      .select({ id: organizations.id, status: organizations.status, version: organizations.version })
+      .from(organizations)
+      .where(and(eq(organizations.id, id), isNull(organizations.deletedAt)))
+      .for('update')
+      .limit(1)
+    if (!current) throw notFound('Organization')
+
+    /* The operator's home tenant holds the operator's own account: suspending
+     * it would revoke this very session and refuse the next login — a
+     * platform locked out of itself, with no one left to reverse it. */
+    if (to === 'suspended' && id === principal.orgId) {
+      throw ruleViolated("The platform operator's own organization cannot be suspended.", 'id')
+    }
+    if (input.version !== undefined && input.version !== current.version) throw versionConflict()
+    /* Same-state is a 409 "already done", per the framework's convention; any
+     * other illegal move is the table's 422. */
+    if (current.status === to) throw conflict(`The organization is already ${to}.`)
+    assertTransition('organization', current.status, to, { allowSame: false, via: 'action' })
+
+    await tx
+      .update(organizations)
+      .set({
+        status: to,
+        statusReason: input.reason ?? null,
+        statusChangedAt: new Date(),
+        statusChangedBy: principal.userId,
+      })
+      .where(eq(organizations.id, id))
+
+    /* Suspension ends every open session of the tenant now, rather than at the
+     * next refresh. The platform scope passes `p_tenant`, and `r_own` narrows
+     * only the own/self/assigned scopes, so this reaches every user's rows. */
+    let revokedSessions = 0
+    if (to === 'suspended') {
+      const revoked = await tx
+        .update(userSessions)
+        .set({ revokedAt: new Date() })
+        .where(and(eq(userSessions.orgId, id), isNull(userSessions.revokedAt)))
+        .returning({ id: userSessions.id })
+      revokedSessions = revoked.length
+    }
+
+    const updated = await loadOne(tx, id)
+    if (!updated) throw notFound('Organization')
+
+    await writePlatformAudit(tx, {
+      actor: principal,
+      action: 'transition',
+      entity: 'organization',
+      entityId: id,
+      before: { status: current.status, version: current.version },
+      after: {
+        status: updated.status,
+        version: updated.version,
+        ...(to === 'suspended' ? { revokedSessions } : {}),
+      },
+      reason: input.reason ?? null,
+      ...metaOf(request),
+    })
+    return presentDetail(updated)
+  })
+}
+
+/* ---------------------------------------------------------------- routes */
+
 export function registerPlatformRoutes(app: FastifyInstance, deps: PlatformDeps): void {
-  /** Every organization, with counts over its live rows. */
   app.get('/platform/organizations', async (request) => {
     const principal = principalOf(request)
-    requirePlatform(principal, 'v')
+    requirePlatformOperator(principal, 'v')
+    const query = parseOrThrow(platformOrganizationListQuery.safeParse(request.query ?? {}), 'Invalid query.')
 
     return withTenant(deps.db, principal, async (tx) => {
-      const rows = (await tx.execute(sql`
-        select o.id, o.name, o.name_ar, o.slug, o.plan, o.status, o.created_at,
-               (o.vat_number is not null) as vat_recorded,
-               (select count(*) from branches b where b.org_id = o.id and b.deleted_at is null)::int as branches,
-               (select count(*) from users u where u.org_id = o.id and u.deleted_at is null)::int as users,
-               (select count(*) from customers c where c.org_id = o.id and c.deleted_at is null)::int as customers,
-               (select count(*) from job_cards j where j.org_id = o.id and j.deleted_at is null)::int as job_cards,
-               (select count(*) from job_cards j where j.org_id = o.id and j.deleted_at is null
-                  and j.status in ('pending','in_progress'))::int as open_job_cards,
-               (select count(*) from invoices i where i.org_id = o.id and i.deleted_at is null
-                  and i.status not in ('draft','cancelled'))::int as issued_invoices,
-               (select count(*) from subscription_requests r where r.org_id = o.id
-                  and r.status = 'pending')::int as pending_requests
-          from organizations o
-         where o.deleted_at is null
-         order by o.created_at asc, o.id asc
-      `)) as unknown as Array<Record<string, unknown>>
+      const where = listConditions(query)
+      const orderColumn = query.sort === 'name' ? organizations.name : organizations.createdAt
+      const direction = query.dir === 'asc' ? asc : desc
 
-      const organizationsOut = rows.map((row) => ({
-        id: String(row.id),
-        name: String(row.name),
-        nameAr: (row.name_ar as string | null) ?? null,
-        slug: String(row.slug),
-        plan: String(row.plan),
-        status: String(row.status),
-        vatRecorded: Boolean(row.vat_recorded),
-        createdAt: new Date(row.created_at as string).toISOString(),
-        counts: {
-          branches: Number(row.branches),
-          users: Number(row.users),
-          customers: Number(row.customers),
-          jobCards: Number(row.job_cards),
-          openJobCards: Number(row.open_job_cards),
-          issuedInvoices: Number(row.issued_invoices),
-          pendingRequests: Number(row.pending_requests),
-        },
-      }))
-
-      const byPlan = new Map<string, number>()
-      const byStatus = new Map<string, number>()
-      for (const org of organizationsOut) {
-        byPlan.set(org.plan, (byPlan.get(org.plan) ?? 0) + 1)
-        byStatus.set(org.status, (byStatus.get(org.status) ?? 0) + 1)
-      }
-      return {
-        organizations: organizationsOut,
-        totals: {
-          organizations: organizationsOut.length,
-          pendingRequests: organizationsOut.reduce((sum, org) => sum + org.counts.pendingRequests, 0),
-          byPlan: [...byPlan].map(([plan, count]) => ({ plan, count })),
-          byStatus: [...byStatus].map(([status, count]) => ({ status, count })),
-        },
-      }
-    })
-  })
-
-  /** Subscription requests across every organization, newest first;
-   *  `?status=pending` for the review queue. */
-  app.get('/platform/subscription-requests', async (request) => {
-    const principal = principalOf(request)
-    requirePlatform(principal, 'v')
-    const raw = (request.query as { status?: string }).status
-    let status: SubscriptionRequestStatus | null = null
-    if (raw !== undefined && raw !== '') {
-      const parsed = subscriptionRequestStatus.safeParse(raw)
-      if (!parsed.success) throw badRequest('Unknown request status.', 'status')
-      status = parsed.data
-    }
-
-    return withTenant(deps.db, principal, async (tx) => {
-      const rows = await tx
-        .select({ request: subscriptionRequests, orgName: organizations.name })
-        .from(subscriptionRequests)
-        .leftJoin(organizations, eq(organizations.id, subscriptionRequests.orgId))
-        .where(status ? eq(subscriptionRequests.status, status) : undefined)
-        .orderBy(
-          status === 'pending' ? asc(subscriptionRequests.createdAt) : desc(subscriptionRequests.createdAt),
-        )
-        .limit(500)
-      return { rows: rows.map((r) => presentRequest(r.request, r.orgName ?? null)) }
-    })
-  })
-
-  app.post<{ Params: { id: string } }>('/platform/subscription-requests/:id/review', async (request) => {
-    const principal = principalOf(request)
-    requirePlatform(principal, 'a')
-    const body = subscriptionReview.safeParse(request.body)
-    if (!body.success) {
-      const issue = body.error.issues[0]
-      throw badRequest(issue?.message ?? 'Invalid review.', issue?.path.join('.'))
-    }
-    const { decision, note } = body.data
-
-    return withTenant(deps.db, principal, async (tx) => {
-      const [before] = await tx
-        .select()
-        .from(subscriptionRequests)
-        .where(eq(subscriptionRequests.id, request.params.id))
-        .for('update')
-        .limit(1)
-      if (!before) throw notFound('Subscription request')
-
-      const from = before.status as SubscriptionRequestStatus
-      if (!transitionAllowed(SUBSCRIPTION_REQUEST_TRANSITIONS, from, decision) || from === decision) {
-        throw ruleViolated(`A request that is ${from} cannot be ${decision}.`, 'decision')
-      }
-
-      const now = new Date()
-      const [org] = await tx
-        .select({ id: organizations.id, name: organizations.name, plan: organizations.plan })
+      const rows = (await tx
+        .select(ROW_FIELDS)
         .from(organizations)
-        .where(and(eq(organizations.id, before.orgId), isNull(organizations.deletedAt)))
-        .for('update')
-        .limit(1)
-      if (!org) throw notFound('Organization')
+        .where(where)
+        .orderBy(direction(orderColumn), direction(organizations.id))
+        .limit(query.pageSize)
+        .offset((query.page - 1) * query.pageSize)) as RawRow[]
 
-      if (decision === 'approved') {
-        if (org.plan !== before.fromPlan) {
-          throw conflict(
-            `The organization is now on "${org.plan}", not "${before.fromPlan}" as when this request was filed; reject it and ask for a new one.`,
-          )
-        }
-        await tx
-          .update(organizations)
-          .set({ plan: before.toPlan })
-          .where(eq(organizations.id, org.id))
-      }
+      const [counted] = await tx
+        .select({ total: sql<number>`count(*)`.mapWith(Number) })
+        .from(organizations)
+        .where(where)
+      const total = Number(counted?.total ?? 0)
 
-      const [after] = await tx
-        .update(subscriptionRequests)
-        .set({
-          status: decision,
-          reviewedBy: principal.userId,
-          reviewedAt: now,
-          effectiveAt: decision === 'approved' ? now : null,
+      /* The KPIs cover the whole directory, not the filtered page: the console
+       * reads them as "the platform", whatever the list is narrowed to. */
+      const [orgSummary] = await tx
+        .select({
+          organizations: sql<number>`count(*)`.mapWith(Number),
+          active: sql<number>`count(*) filter (where organizations.status = 'active')`.mapWith(Number),
+          suspended: sql<number>`count(*) filter (where organizations.status = 'suspended')`.mapWith(Number),
         })
-        .where(eq(subscriptionRequests.id, before.id))
-        .returning()
-      if (!after) throw notFound('Subscription request')
+        .from(organizations)
+        .where(isNull(organizations.deletedAt))
+      const [userSummary] = await tx
+        .select({
+          users: sql<number>`count(*)`.mapWith(Number),
+          activeUsers: sql<number>`count(*) filter (where users.status = 'active')`.mapWith(Number),
+        })
+        .from(users)
+        .innerJoin(organizations, eq(organizations.id, users.orgId))
+        .where(and(isNull(users.deletedAt), isNull(organizations.deletedAt)))
 
-      await writeAudit(tx, {
-        /* Into the requesting organization's own log: the tenant is the one
-         * whose plan moved and needs to see who moved it. The actor's id and
-         * role are still the platform administrator's. */
-        actor: { ...principal, orgId: before.orgId, branchId: null },
-        action: decision === 'approved' ? 'approve' : 'reject',
-        entity: 'subscription_request',
-        entityId: before.id,
-        before: { status: from, plan: org.plan },
-        after: { status: decision, plan: decision === 'approved' ? before.toPlan : org.plan },
-        reason: note ?? null,
+      const presented = rows.map(present)
+      await writePlatformAudit(tx, {
+        actor: principal,
+        action: 'read',
+        entity: 'organizations',
+        entityId: null,
+        after: { orgIds: presented.map((row) => row.id), total, query },
         ...metaOf(request),
       })
-      return presentRequest(after, org.name)
+
+      return {
+        rows: presented,
+        page: {
+          page: query.page,
+          pageSize: query.pageSize,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
+        },
+        summary: {
+          organizations: Number(orgSummary?.organizations ?? 0),
+          active: Number(orgSummary?.active ?? 0),
+          suspended: Number(orgSummary?.suspended ?? 0),
+          users: Number(userSummary?.users ?? 0),
+          activeUsers: Number(userSummary?.activeUsers ?? 0),
+        },
+      }
+    })
+  })
+
+  app.get('/platform/organizations/:id', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'v')
+    const id = orgIdParam(request)
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const row = await loadOne(tx, id)
+      if (!row) throw notFound('Organization')
+
+      const requests = await tx
+        .select()
+        .from(subscriptionRequests)
+        .where(eq(subscriptionRequests.orgId, id))
+        .orderBy(desc(subscriptionRequests.createdAt), desc(subscriptionRequests.id))
+        .limit(10)
+
+      /* The tenant's status history: the platform's own transitions on it.
+       * Reads are left out here (they are in `/platform/audit`) — every open of
+       * this drawer writes one, and a history that is mostly "the operator
+       * looked" hides the two lines that matter. */
+      const activity = await tx
+        .select({
+          id: auditLog.id,
+          action: auditLog.action,
+          actorId: auditLog.actorId,
+          actorName: users.name,
+          actorRole: auditLog.actorRole,
+          before: auditLog.before,
+          after: auditLog.after,
+          reason: auditLog.reason,
+          at: auditLog.ts,
+        })
+        .from(auditLog)
+        .leftJoin(users, eq(users.id, auditLog.actorId))
+        .where(
+          and(
+            isNull(auditLog.orgId),
+            eq(auditLog.entity, 'organization'),
+            eq(auditLog.entityId, id),
+            eq(auditLog.action, 'transition'),
+          ),
+        )
+        .orderBy(desc(auditLog.ts), desc(auditLog.id))
+        .limit(20)
+
+      await writePlatformAudit(tx, {
+        actor: principal,
+        action: 'read',
+        entity: 'organization',
+        entityId: id,
+        ...metaOf(request),
+      })
+
+      return {
+        organization: presentDetail(row),
+        subscriptionRequests: requests.map((r) => ({
+          id: r.id,
+          fromPlan: r.fromPlan,
+          toPlan: r.toPlan,
+          direction: r.direction,
+          reason: r.reason,
+          status: r.status,
+          reviewedAt: iso(r.reviewedAt),
+          effectiveAt: iso(r.effectiveAt),
+          createdAt: iso(r.createdAt) as string,
+        })),
+        platformActivity: activity.map((a) => ({
+          id: a.id,
+          action: a.action,
+          actorId: a.actorId,
+          actorName: a.actorName,
+          actorRole: a.actorRole,
+          from: (a.before as { status?: string } | null)?.status ?? null,
+          to: (a.after as { status?: string } | null)?.status ?? null,
+          reason: a.reason,
+          at: iso(a.at) as string,
+        })),
+      }
+    })
+  })
+
+  app.post('/platform/organizations/:id/suspend', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const input = parseOrThrow(organizationSuspend.safeParse(request.body ?? {}), 'A reason is required.')
+    return moveStatus(deps, request, principal, 'suspended', input)
+  })
+
+  app.post('/platform/organizations/:id/activate', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'e')
+    const input = parseOrThrow(organizationActivate.safeParse(request.body ?? {}), 'Invalid request.')
+    return moveStatus(deps, request, principal, 'active', {
+      reason: input.reason ? input.reason : undefined,
+      version: input.version,
+    })
+  })
+
+  app.get('/platform/audit', async (request) => {
+    const principal = principalOf(request)
+    requirePlatformOperator(principal, 'v')
+    const query = parseOrThrow(platformAuditQuery.safeParse(request.query ?? {}), 'Invalid query.')
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const parts: SQL[] = [isNull(auditLog.orgId)]
+      if (query.orgId) parts.push(eq(auditLog.entityId, query.orgId))
+      if (query.before) parts.push(lt(auditLog.ts, new Date(query.before)))
+
+      const rows = await tx
+        .select({
+          id: auditLog.id,
+          actorId: auditLog.actorId,
+          actorName: users.name,
+          actorRole: auditLog.actorRole,
+          action: auditLog.action,
+          entity: auditLog.entity,
+          entityId: auditLog.entityId,
+          orgName: organizations.name,
+          reason: auditLog.reason,
+          at: auditLog.ts,
+        })
+        .from(auditLog)
+        .leftJoin(users, eq(users.id, auditLog.actorId))
+        .leftJoin(organizations, eq(organizations.id, auditLog.entityId))
+        .where(and(...parts))
+        .orderBy(desc(auditLog.ts), desc(auditLog.id))
+        .limit(query.limit)
+
+      return { rows: rows.map((row) => ({ ...row, at: iso(row.at) as string })) }
     })
   })
 }

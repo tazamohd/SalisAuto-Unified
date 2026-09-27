@@ -10,7 +10,7 @@
 
 # API — inventory
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 39 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 39 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,8 +44,8 @@
 | POST | `/api/v1/reorder-rules/bulk-delete` | inventory:d | token | `reorderRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/reorder-rules/bulk-update` | inventory:e | token | `reorderRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/reorder-rules/export` | inventory:x | token | `reorderRules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/warehouse-zones` | inventory:v | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/warehouse-zones` | inventory:c | token | `warehouseZones` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/warehouse-zones` | inventory:v | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/warehouse-zones` | inventory:c | token | `warehouseZones` | — | 2 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/warehouse-zones/:id` | inventory:v | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | token | `warehouseZones` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

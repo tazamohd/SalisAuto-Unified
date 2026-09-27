@@ -1,145 +1,418 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
+import { useMemo, useState } from 'react'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { Card } from '@/components/ui/Card'
 import { DataTable, type Column } from '@/components/ui/DataTable'
-import { Input } from '@/components/ui/Input'
+import { Icon } from '@/components/ui/Icon'
+import { KpiCard } from '@/components/ui/KpiCard'
+import { Search } from '@/components/ui/Search'
 import { Select } from '@/components/ui/Select'
-import { ErrorState } from '@/components/ui/States'
+import { Toggle } from '@/components/ui/Toggle'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useToast } from '@/components/ui/Toast'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { crmChannelsApi, type CallDirection, type CallFilters, type CallLogRow, type CallOutcome } from '@/data/repository'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { ApiGap, Stamp, Tag, errorText } from '@/screens/crm/channels-ui'
-import { DIRECTION_LABEL, Duration, OUTCOME_LABEL } from './call-ui'
+import { useSession } from '@/providers/SessionProvider'
+import { usePagedCollection, useUpdate } from '@/data/useCollection'
+import { API_URL, ENDPOINTS, getAccessToken, isLive, type CallLogRow } from '@/data/repository'
+import {
+  CALL_DIRECTIONS,
+  CALL_DIRECTION_LABEL,
+  CALL_DISPOSITIONS,
+  CALL_DISPOSITION_LABEL,
+  CALL_LOG_STATUSES,
+  CALL_STATUS_LABEL,
+  CALL_STATUS_STYLE,
+  formatDuration,
+  rowStatusOptions,
+} from './call-log'
 
-/** Call Logs (BLK-013 wave 2, pack AG).
+const PAGE_SIZE = 25
+
+const labelOf = (table: Readonly<Record<string, string>>, value: string) => table[value] ?? value
+
+/** The export URL for the current search and filters: the generic
+ *  `GET /call-logs/export`, which takes the same `q`/`filter[…]` as the list
+ *  and is audited server-side. */
+function exportUrl(q: string, filter: Readonly<Record<string, string>>): string {
+  const url = new URL(`${API_URL.replace(/\/$/, '')}/${ENDPOINTS.callLogs}/export`)
+  url.searchParams.set('sort', 'startedAt:desc')
+  if (q) url.searchParams.set('q', q)
+  for (const [field, value] of Object.entries(filter)) url.searchParams.set(`filter[${field}]`, value)
+  return url.toString()
+}
+
+/* ---------- component ----------
  *
- *  Every call an agent logged, filtered by direction, outcome and text on the
- *  server (`GET /callcenter/calls`), with the totals for the same filter
- *  aggregated there too (`/callcenter/calls/summary`) rather than counted from
- *  the page shown. Durations are the agent's own record and the average is
- *  over the calls that have one. There is no phone-system integration, so no
- *  call is captured automatically and no recording exists to play. */
+ * D-CallCenter.Logs (BLK-013 pack R).
+ *
+ * This screen was MOCK_ONLY (BLK-004) — eight fictional calls, a "Showing 1-8
+ * of 186" pager and recording links to nothing — and then an honest gap state
+ * naming a `callLogs` collection that did not exist. It does now
+ * (`server/drizzle/0037`, `GET /call-logs`), written by the Agent Console.
+ *
+ * Searched, filtered and paged **on the server**: `q` over code, phone,
+ * customer, vehicle, agent, job and notes; equality filters on status,
+ * direction, disposition and agent; newest call first. The KPI tiles are
+ * server totals from one-row reads, so "Inbound" is every inbound call, not
+ * the inbound calls on this page. A date-range filter is not offered: the
+ * generic list is equality-only, and a from/to range needs a shared change to
+ * the query layer.
+ *
+ * No recordings and no wait/handle times, because no telephony system is
+ * integrated to produce them. A row's status select offers only the moves the
+ * lifecycle allows (`call-log.ts`, pinned to the contract by a parity test);
+ * the server enforces the same table and would refuse anything else. It also
+ * drops "Follow-up required" from a row with no saved follow-up date: the
+ * writer 422s that move without one, and this screen PATCHes status alone
+ * (`rowStatusOptions`).
+ */
 export function CallCenterLogs() {
-  const { t } = usePreferences()
-  const [direction, setDirection] = useState<'' | CallDirection>('')
-  const [outcome, setOutcome] = useState<'' | CallOutcome>('')
-  const [search, setSearch] = useState('')
-  const filters: CallFilters = {
-    ...(direction ? { direction } : {}),
-    ...(outcome ? { outcome } : {}),
-    ...(search.trim() ? { search: search.trim() } : {}),
-  }
-  const calls = useQuery({
-    queryKey: ['callcenter', 'logs', filters],
-    queryFn: () => crmChannelsApi!.calls(filters),
-    enabled: crmChannelsApi !== null,
-  })
-  const summary = useQuery({
-    queryKey: ['callcenter', 'logs-summary', filters],
-    queryFn: () => crmChannelsApi!.callSummary(filters),
-    enabled: crmChannelsApi !== null,
-  })
+  const { t, rtl } = usePreferences()
+  const toast = useToast()
+  const { can, user } = useSession()
+  const canEdit = isLive && can('callcenter', 'e')
+  const canExport = isLive && can('callcenter', 'x')
 
-  const header = <FeatureHeader icon="List" title="Call Logs" subtitle="Every call an agent logged, with its outcome" />
+  const [search, setSearchText] = useState('')
+  const [status, setStatusFilter] = useState('')
+  const [direction, setDirectionFilter] = useState('')
+  const [disposition, setDispositionFilter] = useState('')
+  const [mine, setMineFilter] = useState(false)
+  const [page, setPage] = useState(1)
+  /* Every filter change goes back to page 1: page 4 of a narrower set may not
+   * exist. */
+  const resetting =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value)
+      setPage(1)
+    }
+  const setSearch = resetting(setSearchText)
+  const setStatus = resetting(setStatusFilter)
+  const setDirection = resetting(setDirectionFilter)
+  const setDisposition = resetting(setDispositionFilter)
+  const setMine = resetting(setMineFilter)
 
-  if (crmChannelsApi === null) {
-    return (
-      <div className="flex max-w-[1240px] animate-fade-up flex-col gap-5 motion-reduce:animate-none">
-        {header}
-        <ApiGap
-          icon="PhoneOff"
-          title="Call Logs"
-          endpoint="GET /callcenter/calls"
-          detail="Calls are logged to the server by the agents. This build has no API configured, so no call is shown."
-        />
-      </div>
+  const q = search.trim()
+  const filter = useMemo(() => {
+    const out: Record<string, string> = {}
+    if (status) out.status = status
+    if (direction) out.direction = direction
+    if (disposition) out.disposition = disposition
+    if (mine && user) out.agentId = user.id
+    return out
+  }, [status, direction, disposition, mine, user])
+  const filtered = q !== '' || Object.keys(filter).length > 0
+
+  const listQuery = useMemo(
+    () => ({
+      page,
+      pageSize: PAGE_SIZE,
+      sort: 'startedAt:desc',
+      ...(q ? { q } : {}),
+      ...(Object.keys(filter).length ? { filter } : {}),
+    }),
+    [page, q, filter],
+  )
+  const paged = usePagedCollection('callLogs', listQuery, { keepPrevious: true })
+
+  /* Whole-log totals, independent of the search box: one row each, and the
+   * server's `page.total`. */
+  const everyCall = usePagedCollection('callLogs', { pageSize: 1 })
+  const inbound = usePagedCollection('callLogs', { pageSize: 1, filter: { direction: 'inbound' } })
+  const outbound = usePagedCollection('callLogs', { pageSize: 1, filter: { direction: 'outbound' } })
+  const openFollowUps = usePagedCollection('callLogs', { pageSize: 1, filter: { status: 'follow_up_required' } })
+
+  const update = useUpdate('callLogs')
+  const setRowStatus = (row: CallLogRow, next: string) => {
+    if (!row._id || next === row.status) return
+    update.mutate(
+      { id: row._id, patch: { status: next as CallLogRow['status'] } },
+      {
+        onSuccess: () => toast.show({ title: t('Call updated') }),
+        onError: (error) =>
+          toast.show({ title: t('Could not update the call'), description: error.message, error: true }),
+      },
     )
   }
 
-  const s = summary.data
-  const stats: Stat[] = s
-    ? [
-        { label: 'Calls', value: s.total, caption: `${s.inbound} ${t('inbound')} · ${s.outbound} ${t('outbound')}`, highlight: true },
-        {
-          label: 'Average Duration',
-          value: s.averageDurationSeconds === null ? '—' : `${Math.floor(s.averageDurationSeconds / 60)}:${String(s.averageDurationSeconds % 60).padStart(2, '0')}`,
-          caption: `${s.timedCalls} ${t('calls with a recorded duration')}`,
-          tone: 'info',
-        },
-        { label: 'Follow-ups Open', value: s.followUpsOpen, caption: 'Call-back tasks not done', tone: 'warning' },
-        { label: 'No Answer', value: s.byOutcome.find((o) => o.outcome === 'no_answer')?.calls ?? 0, caption: 'Outbound attempts that did not connect' },
-      ]
-    : []
+  const [exporting, setExporting] = useState(false)
+  const exportCsv = async () => {
+    setExporting(true)
+    try {
+      const token = getAccessToken()
+      const response = await fetch(exportUrl(q, filter), {
+        headers: token ? { authorization: `Bearer ${token}` } : {},
+        credentials: 'include',
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const blob = await response.blob()
+      const href = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = href
+      anchor.download = 'call-logs.csv'
+      anchor.click()
+      URL.revokeObjectURL(href)
+    } catch (error) {
+      toast.show({
+        title: t('Could not export the call log'),
+        description: error instanceof Error ? error.message : String(error),
+        error: true,
+      })
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const locale = rtl ? 'ar-SA' : 'en-GB'
+  const when = (iso: string) => {
+    const date = new Date(iso)
+    return Number.isNaN(date.getTime())
+      ? iso
+      : date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
+  }
+
+  const rows = paged.data?.rows ?? []
+  const matched = paged.data?.page.total ?? rows.length
+  const total = (query: typeof everyCall) => (query.data ? String(query.data.page.total) : '—')
+
+  const kpis = [
+    { label: t('Calls logged'), value: total(everyCall), icon: 'PhoneCall', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Inbound'), value: total(inbound), icon: 'PhoneIncoming', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    { label: t('Outbound'), value: total(outbound), icon: 'PhoneOutgoing', bg: 'var(--tint-blue)', fg: 'var(--salis-blue)' },
+    {
+      label: t('Follow-up required'),
+      value: total(openFollowUps),
+      icon: 'CalendarClock',
+      bg: 'var(--tint-orange)',
+      fg: 'var(--salis-orange)',
+    },
+  ]
+
+  const statusBadge = (value: string) => {
+    const [bg, fg] = CALL_STATUS_STYLE[value] ?? CALL_STATUS_STYLE.logged!
+    return (
+      <Badge background={bg} color={fg}>
+        {t(labelOf(CALL_STATUS_LABEL, value))}
+      </Badge>
+    )
+  }
+
+  const statusCell = (row: CallLogRow) => {
+    const options = rowStatusOptions(row)
+    if (!canEdit || !row._id || options.length <= 1) return statusBadge(row.status)
+    return (
+      <Select
+        value={row.status}
+        onChange={(event) => setRowStatus(row, event.target.value)}
+        aria-label={`${t('Status')}: ${row.code}`}
+        disabled={update.isPending}
+      >
+        {options.map((value) => (
+          <option key={value} value={value}>
+            {t(labelOf(CALL_STATUS_LABEL, value))}
+          </option>
+        ))}
+      </Select>
+    )
+  }
+
+  const directionBadge = (value: string) => (
+    <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+      {t(labelOf(CALL_DIRECTION_LABEL, value))}
+    </Badge>
+  )
 
   const columns: Column<CallLogRow>[] = [
-    { header: 'Code', cell: (c) => c.code, code: true },
-    { header: 'When', cell: (c) => <Stamp value={c.calledAt} /> },
-    { header: 'Caller', cell: (c) => <span className="font-medium text-heading">{c.customerName ?? c.callerName}</span> },
-    { header: 'Phone', cell: (c) => c.phone ?? '—', code: true },
-    { header: 'Direction', cell: (c) => t(DIRECTION_LABEL[c.direction]) },
-    { header: 'Outcome', cell: (c) => <Tag tone={c.outcome === 'follow_up' || c.outcome === 'no_answer' ? 'orange' : 'blue'}>{t(OUTCOME_LABEL[c.outcome])}</Tag> },
-    { header: 'Subject', cell: (c) => c.subject },
-    { header: 'Duration', cell: (c) => <Duration seconds={c.durationSeconds} />, className: 'text-end' },
-    { header: 'Follow-up', cell: (c) => (c.followUpDue ? `${c.followUpDue} · ${c.followUpStatus ?? ''}` : '—') },
-    { header: 'Agent', cell: (c) => c.agentName },
+    {
+      header: 'Code',
+      cell: (r) => (
+        <span dir="ltr" translate="no" className="font-mono text-xs">
+          {r.code}
+        </span>
+      ),
+    },
+    { header: 'Started', cell: (r) => when(r.startedAt) },
+    { header: 'Direction', cell: (r) => directionBadge(r.direction) },
+    {
+      header: 'Phone',
+      cell: (r) => (
+        <span dir="ltr" translate="no">
+          {r.phone}
+        </span>
+      ),
+    },
+    { header: 'Customer', cell: (r) => r.customerName || '—' },
+    { header: 'Vehicle', cell: (r) => r.vehicleLabel || '—' },
+    { header: 'Agent', cell: (r) => r.agentName || '—' },
+    { header: 'Disposition', cell: (r) => t(labelOf(CALL_DISPOSITION_LABEL, r.disposition)) },
+    {
+      header: 'Duration',
+      cell: (r) => (
+        <span dir="ltr" className="font-mono">
+          {formatDuration(r.durationSeconds)}
+        </span>
+      ),
+    },
+    { header: 'Status', cell: statusCell },
+    {
+      header: 'Follow-up due',
+      cell: (r) => (
+        <span dir="ltr" className="font-mono">
+          {r.followUpDue ?? '—'}
+        </span>
+      ),
+    },
   ]
+
+  const header = (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_16px_22px_-6px_rgba(10,94,215,.25)]">
+          <Icon name="List" size={24} />
+        </span>
+        <div>
+          <h1 className="font-display text-2xl font-black text-heading">{t('Call Logs')}</h1>
+          <p className="mt-0.5 text-sm text-muted">{t('Every call an agent has logged, newest first')}</p>
+        </div>
+      </div>
+      {canExport ? (
+        <Button variant="outline" onClick={() => void exportCsv()} disabled={exporting}>
+          <Icon name="Download" size={15} />
+          {t('Export CSV')}
+        </Button>
+      ) : null}
+    </div>
+  )
+
+  let body
+  if (paged.isLoading) {
+    body = <Loading label={t('Loading call logs…')} />
+  } else if (paged.isError) {
+    body = (
+      <ErrorState
+        title={t('Could not load the call log')}
+        description={paged.error?.message}
+        onRetry={() => void paged.refetch()}
+      />
+    )
+  } else {
+    body = (
+      <DataTable
+        caption="Call Logs"
+        columns={columns}
+        rows={[...rows]}
+        rowKey={(r, i) => r._id ?? r.code ?? String(i)}
+        empty={
+          <EmptyState
+            icon="PhoneCall"
+            title={filtered ? t('No calls match these filters') : t('No calls logged yet')}
+            description={
+              filtered
+                ? t('Clear the search or a filter to see more calls.')
+                : t('Calls appear here once an agent logs one from the Agent Console.')
+            }
+          />
+        }
+        pagination={
+          matched > PAGE_SIZE ? { page, pageSize: PAGE_SIZE, total: matched, onPageChange: setPage } : undefined
+        }
+        mobileCard={(r) => (
+          <>
+            <MobileCardHeader
+              leading={
+                <div className="flex items-center gap-2">
+                  <span className="flex rounded-lg bg-tint-blue p-1.5 text-salis-blue" aria-hidden>
+                    <Icon name={r.direction === 'outbound' ? 'PhoneOutgoing' : 'PhoneIncoming'} size={14} />
+                  </span>
+                  <div>
+                    <p className="text-[13px] font-semibold text-heading">{r.customerName || r.phone}</p>
+                    <p className="font-mono text-xs text-muted" dir="ltr" translate="no">
+                      {r.code}
+                    </p>
+                  </div>
+                </div>
+              }
+              trailing={statusBadge(r.status)}
+            />
+            <MobileCardRow label={t('Started')} value={when(r.startedAt)} />
+            <MobileCardRow
+              label={t('Phone')}
+              value={
+                <span dir="ltr" translate="no">
+                  {r.phone}
+                </span>
+              }
+            />
+            <MobileCardRow label={t('Disposition')} value={t(labelOf(CALL_DISPOSITION_LABEL, r.disposition))} />
+            <MobileCardRow label={t('Duration')} value={formatDuration(r.durationSeconds)} />
+            <MobileCardRow label={t('Agent')} value={r.agentName || '—'} />
+            {r.followUpDue ? <MobileCardRow label={t('Follow-up due')} value={r.followUpDue} /> : null}
+            {canEdit && rowStatusOptions(r).length > 1 ? (
+              <MobileCardRow label={t('Status')} value={statusCell(r)} />
+            ) : null}
+          </>
+        )}
+      />
+    )
+  }
 
   return (
     <div className="flex max-w-[1240px] animate-fade-up flex-col gap-5 motion-reduce:animate-none">
       {header}
-      {summary.isError ? <ErrorState description={errorText(summary.error)} onRetry={() => void summary.refetch()} /> : <StatRow stats={stats} />}
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Direction')}</span>
-          <Select id="logs-direction" value={direction} onChange={(event) => setDirection(event.target.value as '' | CallDirection)} aria-label={t('Direction')}>
-            <option value="">{t('All directions')}</option>
-            <option value="inbound">{t('Inbound')}</option>
-            <option value="outbound">{t('Outbound')}</option>
-          </Select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Outcome')}</span>
-          <Select id="logs-outcome" value={outcome} onChange={(event) => setOutcome(event.target.value as '' | CallOutcome)} aria-label={t('Outcome')}>
-            <option value="">{t('All outcomes')}</option>
-            {(Object.keys(OUTCOME_LABEL) as CallOutcome[]).map((o) => (
-              <option key={o} value={o}>{t(OUTCOME_LABEL[o])}</option>
-            ))}
-          </Select>
-        </label>
-        <label className="flex min-w-[14rem] flex-1 flex-col gap-1">
-          <span className="text-[11px] font-medium text-muted">{t('Search')}</span>
-          <Input id="logs-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('Caller, phone, subject or code')} aria-label={t('Search')} />
-        </label>
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {kpis.map((kpi) => (
+          <KpiCard key={kpi.label} {...kpi} />
+        ))}
       </div>
-      {calls.isError ? (
-        <ErrorState description={errorText(calls.error)} onRetry={() => void calls.refetch()} />
-      ) : (
-        <DataTable
-          caption="Call logs"
-          columns={columns}
-          rows={calls.data?.rows ?? []}
-          loading={calls.isLoading}
-          rowKey={(c) => c.id}
-          empty={<p className="m-0 p-4 text-center text-[13px] text-muted">{t('No logged call matches.')}</p>}
-          mobileCard={(c) => (
-            <>
-              <MobileCardHeader title={`${c.code} · ${c.customerName ?? c.callerName}`} trailing={<Tag tone="blue">{t(OUTCOME_LABEL[c.outcome])}</Tag>} />
-              <MobileCardRow label={t('When')}>
-                <Stamp value={c.calledAt} />
-              </MobileCardRow>
-              <MobileCardRow label={t('Direction')} value={t(DIRECTION_LABEL[c.direction])} />
-              <MobileCardRow label={t('Subject')} value={c.subject} />
-              <MobileCardRow label={t('Duration')}>
-                <Duration seconds={c.durationSeconds} />
-              </MobileCardRow>
-            </>
-          )}
+
+      <Card className="flex flex-wrap items-center gap-2 p-3">
+        <Search
+          value={search}
+          onChange={setSearch}
+          placeholder={t('Search calls...')}
+          className="w-full sm:w-[260px]"
+          compact
         />
-      )}
-      {calls.data?.truncated ? <p className="m-0 text-[12.5px] text-muted">{t('Only the most recent calls are listed; the totals above count every matching call.')}</p> : null}
-      <p className="m-0 text-[12.5px] text-muted">
-        {t('Calls are logged by the agent. There is no phone-system integration, so nothing is captured automatically and there are no recordings.')}
-      </p>
+        <Select value={status} onChange={(event) => setStatus(event.target.value)} aria-label={t('Status')}>
+          <option value="">{t('All statuses')}</option>
+          {CALL_LOG_STATUSES.map((value) => (
+            <option key={value} value={value}>
+              {t(CALL_STATUS_LABEL[value])}
+            </option>
+          ))}
+        </Select>
+        <Select value={direction} onChange={(event) => setDirection(event.target.value)} aria-label={t('Direction')}>
+          <option value="">{t('All directions')}</option>
+          {CALL_DIRECTIONS.map((value) => (
+            <option key={value} value={value}>
+              {t(CALL_DIRECTION_LABEL[value])}
+            </option>
+          ))}
+        </Select>
+        <Select
+          value={disposition}
+          onChange={(event) => setDisposition(event.target.value)}
+          aria-label={t('Disposition')}
+        >
+          <option value="">{t('All dispositions')}</option>
+          {CALL_DISPOSITIONS.map((value) => (
+            <option key={value} value={value}>
+              {t(CALL_DISPOSITION_LABEL[value])}
+            </option>
+          ))}
+        </Select>
+        {user ? (
+          <span className="flex items-center gap-2 text-xs text-muted">
+            <Toggle on={mine} onToggle={() => setMine(!mine)} label={t('Only my calls')} />
+            {t('Only my calls')}
+          </span>
+        ) : null}
+      </Card>
+
+      {body}
     </div>
   )
 }

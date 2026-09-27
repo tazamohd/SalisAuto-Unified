@@ -12,7 +12,7 @@
 
 # Domain — Approvals, governance and compliance
 
-**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-GOVERNANCE · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -204,7 +204,7 @@ stateDiagram-v2
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-ApprovalInbox | `/approval-inbox` | app | yes | yes | yes | yes | verified | yes |
-| D-AuditLog | `/audit-log` | app | yes | yes | — | yes | verified | yes |
+| D-AuditLog | `/audit-log` | app | yes | yes | yes | yes | verified | yes |
 | F-182 | `/compliance-management` | app | yes | yes | yes | yes | verified | yes |
 | F-186 | `/safety-incidents` | app | yes | yes | yes | yes | verified | yes |
 | F-187 | `/environmental-compliance` | app | yes | yes | yes | yes | verified | yes |

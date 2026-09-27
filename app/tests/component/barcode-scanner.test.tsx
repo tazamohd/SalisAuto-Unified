@@ -1,36 +1,55 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 
-/** Barcode Scanner. BLK-004 removed five invented scan entries (`SCN-301`
- *  ...), four fixed KPI strings ("Scans Today 47", ...) and a "Ready to Scan"
- *  panel nothing listened to, and left an honest gap: no scanner, nothing to
- *  match a code against, no scan history.
+/** Barcode Scanner. Once five invented scan entries (`SCN-301` ...) under four
+ *  fixed KPIs (BLK-004), then an honest GAP state; now a real lookup (MB3): a
+ *  scanned or typed code is matched against `parts.sku`.
  *
- *  BLK-013 wave 2 (pack AC) wired the lookup: a scanned or typed code is
- *  resolved by `GET /scan/resolve` against recorded SKUs, plates, VINs, job
- *  cards and asset tags (covered in `workshop-ops.test.tsx`). There is still
- *  no scan log, and on a fixture build — no API — the screen names the
- *  endpoint instead of resolving anything. These pin that the fiction stays
- *  gone. */
+ *  jsdom is not a native platform, so these also pin the browser behaviour:
+ *  no scan button, and the field as the fallback. */
 
 describe('BarcodeScanner', () => {
-  it('names its endpoint on a build with no API rather than resolving anything', async () => {
+  it('finds a part by its part number, however it was typed', async () => {
     const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
     renderWithProviders(<BarcodeScanner />, { role: 'owner' })
-    expect(await screen.findByText('scan/resolve')).toBeInTheDocument()
+
+    const field = await screen.findByLabelText('Barcode or part number')
+    await userEvent.type(field, ' of-ty-118 {Enter}')
+
+    const match = await screen.findByTestId('part-match')
+    expect(match).toHaveTextContent('OF-TY-118')
+    expect(match).toHaveTextContent('Oil Filter (Toyota)')
+  })
+
+  it('says when no part carries the code, instead of guessing', async () => {
+    const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
+    renderWithProviders(<BarcodeScanner />, { role: 'owner' })
+
+    await userEvent.type(await screen.findByLabelText('Barcode or part number'), '6281023456789{Enter}')
+    expect(await screen.findByText('No part carries this code')).toBeInTheDocument()
+    expect(screen.queryByTestId('part-match')).not.toBeInTheDocument()
+  })
+
+  it('offers no scan button off a device', async () => {
+    const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
+    renderWithProviders(<BarcodeScanner />, { role: 'owner' })
+    await screen.findByLabelText('Barcode or part number')
+    expect(screen.queryByRole('button', { name: 'Scan part barcode' })).not.toBeInTheDocument()
   })
 
   it('no longer renders the invented scan log, KPIs or a scanner that does not exist', async () => {
     const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
     const { container } = renderWithProviders(<BarcodeScanner />, { role: 'owner' })
-    await screen.findByText('scan/resolve')
 
     const body = container.textContent ?? ''
-    for (const fiction of ['Oil Filter 5W-30', '6281023456789', 'Warehouse A', 'Check-Out', 'SCN-301']) {
+    /* The fabricated rows: part, barcode and location. */
+    for (const fiction of ['Oil Filter 5W-30', '6281023456789', 'Warehouse A', 'Check-Out']) {
       expect(body).not.toContain(fiction)
     }
-    for (const fiction of ['Scans Today', 'Ready to Scan']) {
+    /* The fixed KPI values, and the camera prompt for hardware that is absent. */
+    for (const fiction of ['47', '18', '22', 'Ready to Scan']) {
       expect(body).not.toContain(fiction)
     }
   })

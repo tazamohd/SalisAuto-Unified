@@ -1,6 +1,6 @@
 /** Period financial statements, derived from the posted ledger (BLK-013 wave 2,
  *  pack AA — Assets, Liabilities, Capital, Loss Account, Partners' Current
- *  Account, Cash Flow Statement and Accounts Payable).
+ *  Account and Cash Flow Statement).
  *
  *  **One derivation, reused.** Every figure here comes from `accountLedger`
  *  below, which is the same arithmetic the existing reports use, extended by a
@@ -41,7 +41,7 @@ import { sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ACCOUNT } from '../accounting/posting'
 import type { Database } from '../db/client'
-import { chartOfAccounts, journalEntries, journalLines, purchaseOrders } from '../db/schema'
+import { chartOfAccounts, journalEntries, journalLines } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest } from '../http/errors'
 import { principalOf } from '../http/context'
@@ -495,101 +495,6 @@ export function registerFinanceStatementRoutes(
           reconciled: closing - opening === net,
         },
         activityClassificationTracked: false,
-      }
-    })
-  })
-
-  /* ------------------------------------- GET /accounting/reports/payables
-   * Accounts payable as at the end of the period, from the AP control account
-   * (`ACCOUNT.accountsPayable`). The control balance is `accountLedger`'s, so
-   * it is the trial balance's figure. Per supplier, the AP lines are
-   * attributed through the entry they belong to: a goods receipt posts with
-   * `ref` = the purchase order's code, and the purchase order names the
-   * supplier. Whatever the control account holds that no purchase order
-   * explains — the carried opening balance, a manual posting — is reported as
-   * `unattributedHalalas`, so the supplier rows plus that remainder always
-   * equal the control balance.
-   *
-   * No aging buckets: bucket boundaries would be a business value nobody has
-   * set, and no supplier payment is recorded against a receipt to age from.
-   * Each supplier's first and last posting date is what the dates support. */
-  app.get('/accounting/reports/payables', async (request) => {
-    const principal = principalOf(request)
-    requirePermission(principal, 'accounting', 'v')
-
-    return withTenant(deps.db, principal, async (tx) => {
-      const period = await resolvePeriod(tx, principal, request)
-      const withCarried = includesCarried(principal)
-      const apCode = ACCOUNT.accountsPayable
-      const p = periodPredicates(period)
-
-      const ledger = await accountLedger(tx, period, withCarried)
-      const control = ledger.find((a) => a.code === apCode) ?? null
-
-      const suppliers = await rows<{
-        supplier_id: string | null
-        supplier_name: string
-        orders: number
-        billed: number
-        settled: number
-        first_date: string | null
-        last_date: string | null
-      }>(tx, sql`
-        select
-          ${purchaseOrders.supplierId}                          as supplier_id,
-          max(${purchaseOrders.supplierName})                   as supplier_name,
-          count(distinct ${purchaseOrders.id})::int             as orders,
-          coalesce(sum(${journalLines.creditHalalas}), 0)::bigint as billed,
-          coalesce(sum(${journalLines.debitHalalas}), 0)::bigint  as settled,
-          min(${journalEntries.entryDate})::text                as first_date,
-          max(${journalEntries.entryDate})::text                as last_date
-        from ${journalLines}
-        join ${journalEntries}
-          on ${journalEntries.id} = ${journalLines.journalEntryId}
-         and ${journalEntries.orgId} = ${journalLines.orgId}
-        join ${purchaseOrders}
-          on ${purchaseOrders.code} = ${journalEntries.ref}
-         and ${purchaseOrders.orgId} = ${journalEntries.orgId}
-        where ${journalLines.deletedAt} is null
-          and ${journalEntries.deletedAt} is null
-          and ${purchaseOrders.deletedAt} is null
-          and ${journalEntries.status} = 'posted'
-          and ${journalLines.accountCode} = ${apCode}
-          and ${p.upTo}
-        group by ${purchaseOrders.supplierId}, lower(${purchaseOrders.supplierName})
-        order by (coalesce(sum(${journalLines.creditHalalas}), 0) - coalesce(sum(${journalLines.debitHalalas}), 0)) desc,
-                 max(${purchaseOrders.supplierName})
-      `)
-
-      const supplierRows = suppliers.map((s) => {
-        const billed = num(s.billed)
-        const settled = num(s.settled)
-        return {
-          supplierId: s.supplier_id,
-          supplierName: s.supplier_name,
-          purchaseOrders: num(s.orders),
-          billedHalalas: billed,
-          settledHalalas: settled,
-          balanceHalalas: billed - settled,
-          firstPostedOn: s.first_date,
-          lastPostedOn: s.last_date,
-        }
-      })
-      const attributed = supplierRows.reduce((sum, s) => sum + s.balanceHalalas, 0)
-      const controlBalance = control?.closingHalalas ?? 0
-
-      return {
-        period,
-        asOf: period.to,
-        carriedBalancesIncluded: withCarried,
-        controlAccount: control
-          ? { code: control.code, name: control.name, balanceHalalas: control.closingHalalas }
-          : null,
-        suppliers: supplierRows,
-        attributedHalalas: attributed,
-        unattributedHalalas: controlBalance - attributed,
-        totalHalalas: controlBalance,
-        agingTracked: false,
       }
     })
   })

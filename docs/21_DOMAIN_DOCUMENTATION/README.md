@@ -20,6 +20,7 @@ One document per business domain, to a single standard.
 | [`ACCOUNTING.md`](ACCOUNTING.md) | Domain — Accounting and finance | generated |
 | [`AI.md`](AI.md) | Domain — AI and automation | generated |
 | [`BILLING.md`](BILLING.md) | Domain — Invoicing and payments | generated |
+| [`CHART_OF_ACCOUNTS_MAPPING.md`](CHART_OF_ACCOUNTS_MAPPING.md) | Chart of accounts mapping: business event -> ledger | authored |
 | [`CRM.md`](CRM.md) | Domain — CRM and sales | generated |
 | [`CUSTOMERAPP.md`](CUSTOMERAPP.md) | Domain — Customer mobile application | generated |
 | [`CUSTOMERS.md`](CUSTOMERS.md) | Domain — Customer management | generated |

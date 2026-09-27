@@ -8,7 +8,7 @@
 
 # HR ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 5 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 tables
 
 ### HR
 
@@ -56,8 +56,6 @@ erDiagram
     varchar clock_out
     integer minutes
     varchar status
-    timestamptz clock_in_at
-    timestamptz clock_out_at
   }
   leave_requests {
     varchar id PK

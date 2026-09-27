@@ -17,7 +17,7 @@ import {
 import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, jobCards, technicians } from '../db/schema'
-import { jobCode } from '../writers'
+import { assertTransition, jobCode } from '../writers'
 import { withTenant, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -33,8 +33,10 @@ function def() {
   return found
 }
 
-/** Stages that also move the board status the design shows. */
-const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
+/** Stages that also move the board status the design shows. Exported so the
+ *  transition test can prove every stage edge projects onto a legal edge of
+ *  `JOB_STATUS_TRANSITIONS` — the board status has no mover of its own. */
+export const STATUS_FOR_STAGE: Partial<Record<JobStage, string>> = {
   checkin: 'pending',
   inspection: 'in_progress',
   estimate: 'in_progress',
@@ -71,6 +73,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       const before = await loadJob(tx, id, { forUpdate: true })
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
+      /* The board status is a projection of the stage; the stage check above
+       * already decided the move, so this only fires if the projection and
+       * `JOB_STATUS_TRANSITIONS` ever disagree (or the row carries a status the
+       * table does not know) — a backstop, never a second opinion. */
+      const nextStatus = STATUS_FOR_STAGE[parsed.data.to] ?? before.status
+      if (nextStatus !== before.status) assertTransition('jobStatus', before.status, nextStatus)
 
       /* Passing QC is an approval action, and the technician who did the work
        * may not be the one who passes it. Two checks, because they catch
@@ -275,7 +283,12 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .returning()
       if (!job) throw notFound('Job card')
 
-      /* The booking is done; the work is now the job card's to track. */
+      /* The booking is done; the work is now the job card's to track. The
+       * refusals above keep their own words (a not-kept booking, a second job
+       * card); the table is the backstop for any other state. Same-state is
+       * allowed, so a booking already marked completed without a job card
+       * (before this route was the only way in) can still open one. */
+      assertTransition('appointment', appointment.status, 'completed')
       const [closed] = await tx
         .update(appointments)
         .set({ status: 'completed', updatedBy: principal.userId })

@@ -12,7 +12,7 @@
 
 # Domain documentation
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 18 domains
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 18 domains
 
 One document per domain, all to the same standard: purpose, actors and their data scopes, entities and relationships, API surface, business rules, lifecycles, screens, and the gaps. Derived from the registries, so a domain document cannot quietly fall behind the code it describes.
 
@@ -23,15 +23,15 @@ One document per domain, all to the same standard: purpose, actors and their dat
 | Vehicle management | [CAP-VEHICLES](VEHICLES.md) | 11 | 60 | 6 | 11 of 11 |
 | Parts and inventory | [CAP-INVENTORY](INVENTORY.md) | 16 | 39 | 3 | 16 of 16 |
 | Procurement | [CAP-PROCUREMENT](PROCUREMENT.md) | 9 | 31 | 3 | 9 of 9 |
-| Invoicing and payments | [CAP-BILLING](BILLING.md) | 7 | 27 | 4 | 7 of 7 |
-| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 21 | 78 | 11 | 21 of 21 |
-| HR and payroll | [CAP-HR](HR.md) | 17 | 91 | 10 | 17 of 17 |
-| CRM and sales | [CAP-CRM](CRM.md) | 21 | 74 | 7 | 21 of 21 |
+| Invoicing and payments | [CAP-BILLING](BILLING.md) | 7 | 33 | 4 | 7 of 7 |
+| Accounting and finance | [CAP-ACCOUNTING](ACCOUNTING.md) | 21 | 89 | 12 | 21 of 21 |
+| HR and payroll | [CAP-HR](HR.md) | 19 | 116 | 12 | 19 of 19 |
+| CRM and sales | [CAP-CRM](CRM.md) | 21 | 81 | 8 | 21 of 21 |
 | Reporting and analytics | [CAP-REPORTING](REPORTING.md) | 17 | 5 | 0 | 17 of 17 |
 | Approvals, governance and compliance | [CAP-GOVERNANCE](GOVERNANCE.md) | 8 | 64 | 7 | 8 of 8 |
-| Portals and channels | [CAP-PORTALS](PORTALS.md) | 29 | 0 | 0 | 27 of 29 |
+| Portals and channels | [CAP-PORTALS](PORTALS.md) | 26 | 2 | 0 | 24 of 26 |
 | AI and automation | [CAP-AI](AI.md) | 19 | 42 | 5 | 18 of 19 |
-| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 41 | 141 | 12 | 24 of 41 |
+| Administration and platform | [CAP-PLATFORM](PLATFORM.md) | 42 | 144 | 12 | 25 of 42 |
 | Identity and access | [CAP-IDENTITY](IDENTITY.md) | 19 | 28 | 0 | 1 of 19 |
 | Public website and acquisition | [CAP-WEBSITE](WEBSITE.md) | 39 | 0 | 0 | 0 of 39 |
 | Customer mobile application | [CAP-CUSTOMERAPP](CUSTOMERAPP.md) | 7 | 0 | 0 | 6 of 7 |

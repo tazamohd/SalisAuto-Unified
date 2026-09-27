@@ -20,7 +20,7 @@ export function generateArchitecture(model) {
   write(
     join(c4, 'C4_MODEL.md'),
     [
-      banner('architecture.mjs', ['server/src/app.ts', 'server/src/registry.ts', 'app/src/data/http/*', 'server/drizzle/*.sql']),
+      banner('architecture.mjs', ['server/src/app.ts', 'server/src/registry.ts', 'app/src/data/repository.ts', 'server/drizzle/*.sql']),
       '# C4 model',
       '',
       `**Status:** GENERATED · **Sources as of:** ${model.generatedAt} · **Scope:** CURRENT implementation`,

@@ -1,10 +1,12 @@
 /** The technician portal's own data (BLK-013 wave 2, pack AE):
- *  `/portal/technician/{profile,timesheets,clock-in,clock-out,parts,documentation,software}`.
+ *  `/portal/technician/{parts,documentation,software}`. (The technician's
+ *  clock and profile are BLK-013 pack T's `/time-clock/*` and
+ *  `/technician-profile/me`, tested with it.)
  *
  *  The decision this file holds the line on is recorded in the header of
- *  `app/src/data/generated/rbac.ts`: a technician is **not** granted `hr`. The
- *  time clock instead reads and writes only the technician's own timesheet
- *  rows, and it is `r_own` on `employees` / `timesheets`
+ *  `app/src/data/generated/rbac.ts`: a technician is **not** granted `hr`. A
+ *  technician reads only their own HR record and timesheet rows, and it is
+ *  `r_own` on `employees` / `timesheets`
  *  (`drizzle/0044_portal_scopes.sql`) that makes them the only ones — proven
  *  below with bare `select`s under the technician's principal, next to a second
  *  technician of the same workshop who must see none of them. Payroll and leave
@@ -121,7 +123,6 @@ function call(method: 'GET' | 'POST' | 'PATCH' | 'PUT', url: string, bearer: str
 
 const asSaeed = () => harness.token('technician', { sub: saeed.userId, name: 'Saeed Al-Zahrani' })
 const asSecond = () => harness.token('technician', { sub: second.userId, name: 'Second Tech' })
-const asUnlinked = () => harness.token('technician', { sub: unlinkedUserId })
 const asNeighbour = () =>
   harness.token('technician', { sub: saeed.userId, orgId: SEED.otherOrgId, branchId: SEED.otherBranchId })
 
@@ -137,8 +138,6 @@ async function countAs(userId: string, table: string): Promise<number> {
 }
 
 const PATHS = [
-  '/portal/technician/profile',
-  '/portal/technician/timesheets',
   '/portal/technician/parts',
   '/portal/technician/documentation',
   '/portal/technician/software',
@@ -149,7 +148,6 @@ describe('who may call the technician portal', () => {
     for (const role of ['qc', 'owner', 'manager', 'advisor'] as const) {
       const bearer = await harness.token(role)
       for (const path of PATHS) expect((await call('GET', path, bearer)).statusCode, `${role} ${path}`).toBe(403)
-      expect((await call('POST', '/portal/technician/clock-in', bearer)).statusCode, role).toBe(403)
     }
   })
 
@@ -198,106 +196,6 @@ describe('the database narrows a technician to their own HR rows', () => {
   })
 })
 
-describe('the time clock', () => {
-  it('refuses to punch until the workshop time zone is configured (D-051)', async () => {
-    const response = await call('POST', '/portal/technician/clock-in', await asSaeed())
-    expect(response.statusCode).toBe(422)
-    expect(response.body).toContain('D-051')
-    const body = (await call('GET', '/portal/technician/timesheets', await asSaeed())).json() as { timeZone: string | null; totals: unknown }
-    expect(body.timeZone).toBeNull()
-    expect(body.totals).toBeNull()
-  })
-
-  it('clocks in once, as the technician’s own open row', async () => {
-    const hr = await harness.token('hr')
-    expect((await call('PUT', '/org-decisions/hr.timeZone', hr, { value: 'Asia/Riyadh' })).statusCode).toBe(200)
-    expect((await call('PUT', '/org-decisions/hr.timeZone', hr, { value: 'Mars/Olympus' })).statusCode).toBe(400)
-
-    const response = await call('POST', '/portal/technician/clock-in', await asSaeed())
-    expect(response.statusCode, response.body).toBe(201)
-    const row = response.json() as { status: string; clockIn: string; clockInAt: string }
-    expect(row.status).toBe('open')
-    expect(row.clockIn).toMatch(/^\d{2}:\d{2}$/)
-    expect(row.clockInAt).not.toBeNull()
-
-    expect((await call('POST', '/portal/technician/clock-in', await asSaeed())).statusCode).toBe(409)
-  })
-
-  it('shows the open shift to its owner and not to the other technician', async () => {
-    const mine = (await call('GET', '/portal/technician/timesheets', await asSaeed())).json() as {
-      open: { id: string } | null
-      rows: Array<{ id: string }>
-      employeeLinked: boolean
-    }
-    expect(mine.employeeLinked).toBe(true)
-    expect(mine.open).not.toBeNull()
-    expect(mine.rows.map((r) => r.id)).not.toContain(second.timesheetId)
-
-    const theirs = (await call('GET', '/portal/technician/timesheets', await asSecond())).json() as {
-      open: unknown
-      rows: Array<{ id: string }>
-    }
-    expect(theirs.open).toBeNull()
-    expect(theirs.rows.map((r) => r.id)).toEqual([second.timesheetId])
-  })
-
-  it('does not let HR approve time nobody has clocked out of, nor create an open row', async () => {
-    const hr = await harness.token('hr')
-    const mine = (await call('GET', '/portal/technician/timesheets', await asSaeed())).json() as { open: { id: string } }
-    const approve = await call('PATCH', `/timesheets/${mine.open.id}`, hr, { status: 'approved' })
-    expect(approve.statusCode, approve.body).toBe(422)
-    const created = await call('POST', '/timesheets', hr, {
-      employeeId: saeed.employeeId, workDate: '2026-09-03', minutes: 0, status: 'open',
-    })
-    expect(created.statusCode).toBe(400)
-  })
-
-  it('clocks out to submitted, once, and approval stays with HR', async () => {
-    const response = await call('POST', '/portal/technician/clock-out', await asSaeed())
-    expect(response.statusCode, response.body).toBe(200)
-    const row = response.json() as { id: string; status: string; minutes: number; clockOut: string }
-    expect(row.status).toBe('submitted')
-    expect(row.minutes).toBeGreaterThanOrEqual(0)
-    expect(row.clockOut).toMatch(/^\d{2}:\d{2}$/)
-
-    expect((await call('POST', '/portal/technician/clock-out', await asSaeed())).statusCode).toBe(409)
-
-    /* The technician has no way to approve their own time. */
-    expect((await call('PATCH', `/timesheets/${row.id}`, await asSaeed(), { status: 'approved' })).statusCode).toBe(403)
-    const hr = await harness.token('hr')
-    const approved = await call('PATCH', `/timesheets/${row.id}`, hr, { status: 'approved' })
-    expect(approved.statusCode, approved.body).toBe(200)
-  })
-
-  it('reports overtime only once a standard day is configured (D-052)', async () => {
-    const before = (await call('GET', '/portal/technician/timesheets', await asSaeed())).json() as {
-      totals: { overtimeMinutesLast7Days: number | null }
-    }
-    expect(before.totals.overtimeMinutesLast7Days).toBeNull()
-    const hr = await harness.token('hr')
-    expect((await call('PUT', '/org-decisions/hr.standardDailyMinutes', hr, { value: 480 })).statusCode).toBe(200)
-    const after = (await call('GET', '/portal/technician/timesheets', await asSaeed())).json() as {
-      totals: { overtimeMinutesLast7Days: number | null }
-      billableTracked: boolean
-    }
-    expect(after.totals.overtimeMinutesLast7Days).toBe(0)
-    expect(after.billableTracked).toBe(false)
-  })
-
-  it('refuses a login with no employee record, and another organization', async () => {
-    const unlinked = await call('POST', '/portal/technician/clock-in', await asUnlinked())
-    expect(unlinked.statusCode).toBe(422)
-    const body = (await call('GET', '/portal/technician/timesheets', await asUnlinked())).json() as { employeeLinked: boolean; rows: unknown[] }
-    expect(body.employeeLinked).toBe(false)
-    expect(body.rows).toHaveLength(0)
-
-    const neighbour = (await call('GET', '/portal/technician/timesheets', await asNeighbour())).json() as { employeeLinked: boolean; rows: unknown[] }
-    expect(neighbour.employeeLinked).toBe(false)
-    expect(neighbour.rows).toHaveLength(0)
-    expect((await call('POST', '/portal/technician/clock-in', await asNeighbour())).statusCode).toBe(422)
-  })
-})
-
 describe('parts, documentation and software on the technician’s own jobs', () => {
   it('lists part lines from the technician’s own jobs only, and no prices', async () => {
     const mine = (await call('GET', '/portal/technician/parts', await asSaeed())).json() as { lines: Array<Record<string, unknown>> }
@@ -341,32 +239,5 @@ describe('parts, documentation and software on the technician’s own jobs', () 
     expect(theirs.tools.find((t) => t.brand.toLowerCase().includes('toyota'))!.forMyJobs).toEqual([])
     const neighbour = (await call('GET', '/portal/technician/software', await asNeighbour())).json() as { tools: unknown[] }
     expect(neighbour.tools).toHaveLength(0)
-  })
-})
-
-describe('profile', () => {
-  it('reads the technician’s own HR record without its salary', async () => {
-    const body = (await call('GET', '/portal/technician/profile', await asSaeed())).json() as {
-      technician: { name: string }
-      employee: Record<string, unknown>
-    }
-    expect(body.technician.name).toBe('Saeed Al-Zahrani')
-    expect(body.employee.employeeNumber).toBeDefined()
-    expect(JSON.stringify(body)).not.toMatch(/salary/i)
-  })
-
-  it('writes the technician’s own preferences, which the other technician cannot see', async () => {
-    const response = await call('PATCH', '/portal/technician/profile', await asSaeed(), {
-      phone: '+966 55 000 1111',
-      preferredLanguage: 'en',
-      notifySms: true,
-    })
-    expect(response.statusCode, response.body).toBe(200)
-    expect((response.json() as { prefs: { phone: string } }).prefs.phone).toBe('+966 55 000 1111')
-
-    expect(await countAs(saeed.userId, 'portal_contact_prefs')).toBe(1)
-    expect(await countAs(second.userId, 'portal_contact_prefs')).toBe(0)
-    const theirs = (await call('GET', '/portal/technician/profile', await asSecond())).json() as { prefs: { phone: string | null } }
-    expect(theirs.prefs.phone).toBeNull()
   })
 })

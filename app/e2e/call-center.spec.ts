@@ -32,33 +32,32 @@ test.describe('Call center lifecycle', () => {
   })
 })
 
-/** Ported from the retired `scripts/journeys/portals.mjs`.
+/** Ported from the retired `scripts/journeys/portals.mjs`, and rewritten for
+ *  BLK-013 pack R.
  *
- *  "The page loads" was the whole of this path's coverage. This used to
- *  continue into a queue golden path: the console had to say who was
- *  waiting and offer each of them a disabled answer control (no API,
- *  BLK-002). That queue — like the rest of the console — turned out to be
- *  entirely invented fixture data (BLK-004, project-control/
- *  SOURCE_RECONCILIATION.md): no calls/callQueue/callLogs backend exists
- *  anywhere, and a fictional but visible queue is the same false-success
- *  problem as a fictional answered call. `CallCenter.tsx` now renders a
- *  single honest "no data source yet" state instead, so there is no queue,
- *  no badge and no answer controls left to test — "the page loads" above
- *  is what remains of this golden path. */
-test.describe('Call centre — no telephony backend', () => {
+ *  This used to continue into a queue golden path, and then — once the queue
+ *  turned out to be invented fixture data (BLK-004) — asserted the console's
+ *  honest "no data source yet" state. The console is wired now: it records
+ *  the calls agents log (`/call-logs`) and works the follow-up queue
+ *  (`/call-center/follow-ups`). What it still does not have is a telephony
+ *  feed, so there is still no live queue and no answer controls to test.
+ *
+ *  The e2e build has no API, so this pins the demo-mode honesty: the form is
+ *  there, disabled, with a note saying nothing is recorded — never an invented
+ *  caller and never the old gap text. */
+test.describe('Call centre — agent console without a telephony feed', () => {
   test.beforeEach(async ({ context }) => {
     await seedRole(context, 'owner')
   })
 
-  /* BLK-013 wave 2 (pack AG) gave the console a real source: calls the agent
-   * logs (`call_logs`, POST /callcenter/calls). Still no telephony, and this
-   * build has no API, so the page says both — and still shows no queue. The
-   * logging flow itself is proven live in e2e-live/crm-channels.spec.ts. */
-  test('the console says calls are logged by the agent and this build has no API, rather than showing an invented queue', async ({ page }) => {
+  test('the console offers call logging honestly and invents no queue', async ({ page }) => {
     await gotoReady(page, '/call-center')
     await expect(page.getByRole('heading', { name: 'Agent Console' })).toBeVisible()
-    await expect(page.getByText('there is no phone-system integration')).toBeVisible()
-    await expect(page.getByText('This build has no API configured, so no call is shown and none can be logged.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Log a call' })).toBeVisible()
+    await expect(
+      page.getByText('Calls are recorded by the live API. This demo build records nothing.'),
+    ).toBeVisible()
+    expect(await page.getByText('Call-center console has no data source yet').count()).toBe(0)
     expect(await page.getByRole('button', { name: /^Answer call from / }).count()).toBe(0)
   })
 })

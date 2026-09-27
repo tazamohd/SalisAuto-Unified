@@ -23,33 +23,43 @@ import { appRow } from './common'
 export const employmentStatus = z.enum(['active', 'on_leave', 'terminated'])
 export type EmploymentStatus = z.infer<typeof employmentStatus>
 
+/** The employment lifecycle (enforced by `checkTransition('employment', …)`).
+ *
+ *  An active employee may go on leave and come back, and either may be
+ *  terminated. Termination is final: a rehire is a new employee record, so the
+ *  first engagement's payroll and leave history stay attached to the person
+ *  they were paid as. */
+export const EMPLOYMENT_STATUS_TRANSITIONS: Readonly<Record<EmploymentStatus, readonly EmploymentStatus[]>> = {
+  active: ['on_leave', 'terminated'],
+  on_leave: ['active', 'terminated'],
+  terminated: [],
+}
+
 export const payrollRunStatus = z.enum(['draft', 'posted'])
 export type PayrollRunStatus = z.infer<typeof payrollRunStatus>
 
-/** `open` is a shift a technician has clocked into on the technician portal
- *  and not yet out of (BLK-013 wave 2, pack AE). It is reached only by the
- *  clock-in route and left only by clocking out (or by HR closing a forgotten
- *  shift, which moves it to `submitted` like any hand-entered row). */
-export const timesheetStatus = z.enum(['open', 'submitted', 'approved', 'rejected'])
-export type TimesheetStatus = z.infer<typeof timesheetStatus>
-
-/** The statuses HR sets through the generic `timesheets` collection. `open` is
- *  not one of them: nothing enters it except a clock-in. */
-export const hrTimesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
-
-/** Which status a timesheet may move to from each. The decided statuses keep
- *  the freedom HR has always had among themselves; the new rules are only that
- *  nothing moves *into* `open`, and `open` leaves only to `submitted`. Enforced
- *  server-side by the `timesheets` writer and by the clock routes. */
-export const TIMESHEET_TRANSITIONS: Readonly<Record<TimesheetStatus, readonly TimesheetStatus[]>> = {
-  open: ['submitted'],
-  submitted: ['approved', 'rejected'],
-  approved: ['submitted', 'rejected'],
-  rejected: ['submitted', 'approved'],
+/** The payroll-run lifecycle (§5b; enforced by
+ *  `checkTransition('payrollRun', …)` in `rules/transitions.ts`). A draft run
+ *  moves to posted only through `POST /payroll/runs/:id/post`, which freezes the
+ *  totals from the lines. A posted run is never reopened. */
+export const PAYROLL_RUN_STATUS_TRANSITIONS: Readonly<Record<PayrollRunStatus, readonly PayrollRunStatus[]>> = {
+  draft: ['posted'],
+  posted: [],
 }
 
-export function canTransitionTimesheet(from: TimesheetStatus, to: TimesheetStatus): boolean {
-  return from === to || TIMESHEET_TRANSITIONS[from].includes(to)
+export const timesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
+export type TimesheetStatus = z.infer<typeof timesheetStatus>
+
+/** The timesheet lifecycle (enforced by `checkTransition('timesheet', …)`).
+ *
+ *  A submitted sheet is approved or rejected; a rejected one is corrected and
+ *  resubmitted. Approval is final — the hours it approved are what payroll is
+ *  prepared from. Approval is a plain edit today (no action route); the table
+ *  is what stops an approved sheet being quietly reopened. */
+export const TIMESHEET_STATUS_TRANSITIONS: Readonly<Record<TimesheetStatus, readonly TimesheetStatus[]>> = {
+  submitted: ['approved', 'rejected'],
+  rejected: ['submitted'],
+  approved: [],
 }
 
 export const leaveType = z.enum(['annual', 'sick', 'unpaid', 'other'])
@@ -57,6 +67,18 @@ export type LeaveType = z.infer<typeof leaveType>
 
 export const leaveStatus = z.enum(['submitted', 'approved', 'rejected'])
 export type LeaveStatus = z.infer<typeof leaveStatus>
+
+/** The leave-request lifecycle (enforced by `checkTransition('leaveRequest', …)`).
+ *
+ *  A request is born `submitted` (the writer sets it; the create body carries
+ *  no status) and is decided exactly once, by `POST /leave-requests/:id/approve`
+ *  or `/reject`, which record the approver for segregation of duties. Both
+ *  decisions are final; nothing moves by edit. */
+export const LEAVE_STATUS_TRANSITIONS: Readonly<Record<LeaveStatus, readonly LeaveStatus[]>> = {
+  submitted: ['approved', 'rejected'],
+  approved: [],
+  rejected: [],
+}
 
 /** `YYYY-MM` — a payroll period is a calendar month. */
 export const payrollPeriod = z.string().regex(/^\d{4}-\d{2}$/, 'expected YYYY-MM')
@@ -73,6 +95,10 @@ export const employeeCreate = z.object({
   hireDate: isoDate.optional(),
   status: employmentStatus.optional(),
   salaryHalalas: halalas,
+  /** The login this employee signs in with (BLK-013 pack U). Null unlinks. The
+   *  database refuses a user of another organisation (composite FK) and a
+   *  second employee on the same login (unique per org). */
+  userId: ulid.nullable().optional(),
 })
 export type EmployeeCreate = z.infer<typeof employeeCreate>
 
@@ -93,6 +119,8 @@ export const employeeRow = appRow({
   /** Sensitive: nulled on the wire for a role the `Employee salary` rule hides
    *  it from. Nullable so a redacted payload still validates. */
   salaryHalalas: z.number().int().min(0).nullable(),
+  /** BLK-013 pack U: the linked login, or null. */
+  userId: ulid.nullable(),
 })
 export type EmployeeRow = z.infer<typeof employeeRow>
 
@@ -173,7 +201,7 @@ export const timesheetCreate = z.object({
   clockOut: z.string().regex(/^\d{2}:\d{2}$/).optional(),
   /** Whole worked minutes — integer, so no fractional-hour float. */
   minutes: z.number().int().min(0).max(24 * 60),
-  status: hrTimesheetStatus.optional(),
+  status: timesheetStatus.optional(),
 })
 export type TimesheetCreate = z.infer<typeof timesheetCreate>
 

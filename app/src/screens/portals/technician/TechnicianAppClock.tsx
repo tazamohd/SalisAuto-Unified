@@ -1,47 +1,180 @@
-import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loading } from '@/components/ui/States'
+import { Card } from '@/components/ui/Card'
+import { ErrorState, Loading } from '@/components/ui/States'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { portalApi, type TechnicianTimesheets } from '@/data/repository'
-import { LiveOnlyNotice, PortalLoadError, PortalPage } from '../portal-live'
-import { ClockPanel } from './tech-portal-views'
+import { useSession } from '@/providers/SessionProvider'
+import { useCollection } from '@/data/useCollection'
+import {
+  timeClockApi,
+  type TimeClockCorrectionInput,
+  type TimeClockEntryRow,
+} from '@/data/repository'
+import {
+  ClockKpis,
+  ClockStatusCard,
+  CorrectionModal,
+  DemoClockNotice,
+  EntriesTable,
+  NotLinkedNotice,
+  TIME_CLOCK_KEYS,
+  VoidModal,
+  localDate,
+  useClockFormat,
+  useServerClock,
+  type PunchAction,
+} from './time-clock-parts'
 
-/* Technician App — Clock In/Out (BLK-013 wave 2, pack AE).
+/* Technician App · Clock In/Out (BLK-013, pack T). The phone-density twin of
+ * `TechnicianPortalTimeClock.tsx`, reading the same server sources the same
+ * way: `GET /time-clock/current` (live shift, server clock, policy),
+ * `GET /time-clock/summary` for the hour tiles (§A10 — never a sum of the rows
+ * on screen), and the `timeClockEntries` collection, own-scoped by RLS for a
+ * technician. The big punch buttons are the point of this screen; a punch
+ * carries no time, the server stamps `now()`.
  *
- * The phone-app face of the technician time clock: the same own-scoped
- * endpoints as TechnicianPortalTimeClock (`GET /portal/technician/timesheets`,
- * `POST …/clock-in`, `POST …/clock-out`), narrowed by `r_own` to the
- * technician's own rows, with no `hr` grant. See that screen for what is
- * derived, configured (D-051 time zone, D-052 standard day) and dropped. */
+ * It was MOCK_ONLY ("6h 35m elapsed, 30m break used" with a hardcoded
+ * `clockedIn`) and then an honest gap state. With no API it stays honest:
+ * a read-only notice, no punch button, the fixture's empty list. */
 export function TechnicianAppClock() {
   const { t } = usePreferences()
-  const client = useQueryClient()
-  const sheets = useQuery<TechnicianTimesheets>({
-    queryKey: ['portal', 'technician', 'timesheets'],
-    queryFn: () => portalApi!.technicianTimesheets(),
-    enabled: portalApi !== null,
+  const isMobile = useIsMobile()
+  const { role, can } = useSession()
+  const queryClient = useQueryClient()
+  const live = timeClockApi !== null
+  const canPunch = can('timeclock', 'c')
+  const canCorrect = can('timeclock', 'e')
+  const [correcting, setCorrecting] = useState<TimeClockEntryRow | null>(null)
+  const [voiding, setVoiding] = useState<TimeClockEntryRow | null>(null)
+
+  const current = useQuery({
+    queryKey: TIME_CLOCK_KEYS.current,
+    queryFn: () => timeClockApi!.current(),
+    enabled: live,
   })
-  const refresh = () => void client.invalidateQueries({ queryKey: ['portal', 'technician', 'timesheets'] })
-  const clockIn = useMutation({ mutationFn: () => portalApi!.clockIn(), onSuccess: refresh })
-  const clockOut = useMutation({ mutationFn: () => portalApi!.clockOut(), onSuccess: refresh })
+  const today = current.data ? localDate(current.data.serverNow, current.data.policy.timeZone) : undefined
+  const todaySummary = useQuery({
+    queryKey: TIME_CLOCK_KEYS.summary({ from: today, to: today }),
+    queryFn: () => timeClockApi!.summary({ from: today, to: today }),
+    enabled: live && today !== undefined,
+  })
+  const weekSummary = useQuery({
+    queryKey: TIME_CLOCK_KEYS.summary({}),
+    queryFn: () => timeClockApi!.summary(),
+    enabled: live,
+  })
+  const entries = useCollection('timeClockEntries', { sort: 'clockInAt:desc', pageSize: 20 })
 
-  const frame = (body: ReactNode) => (
-    <PortalPage icon="Clock" title={t('Clock In/Out')} subtitle={t('Quick time punch and history')}>
-      {body}
-    </PortalPage>
-  )
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: TIME_CLOCK_KEYS.all })
+    void queryClient.invalidateQueries({ queryKey: ['timeClockEntries'] })
+  }
+  const punch = useMutation({
+    mutationFn: (action: PunchAction) =>
+      action === 'in'
+        ? timeClockApi!.clockIn()
+        : action === 'out'
+          ? timeClockApi!.clockOut()
+          : action === 'break'
+            ? timeClockApi!.startBreak()
+            : timeClockApi!.endBreak(),
+    onSettled: refresh,
+  })
+  const correct = useMutation({
+    mutationFn: (input: TimeClockCorrectionInput) =>
+      timeClockApi!.correct(correcting!._id ?? '', input, correcting!._version),
+    onSuccess: () => {
+      setCorrecting(null)
+      refresh()
+    },
+  })
+  const voidEntry = useMutation({
+    mutationFn: (reason: string) => timeClockApi!.voidEntry(voiding!._id ?? '', reason),
+    onSuccess: () => {
+      setVoiding(null)
+      refresh()
+    },
+  })
 
-  if (portalApi === null) return frame(<LiveOnlyNotice endpoint="portal/technician/timesheets" />)
-  if (sheets.isError) return frame(<PortalLoadError error={sheets.error} onRetry={() => void sheets.refetch()} />)
-  if (sheets.isLoading || !sheets.data) return frame(<Loading />)
+  const fmt = useClockFormat(current.data?.policy.timeZone)
+  const nowMs = useServerClock(current.data?.serverNow)
 
-  return frame(
-    <ClockPanel
-      data={sheets.data}
-      onClockIn={() => clockIn.mutate()}
-      onClockOut={() => clockOut.mutate()}
-      pending={clockIn.isPending || clockOut.isPending}
-      error={clockIn.error ?? clockOut.error}
-    />,
+  return (
+    <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none md:gap-6">
+      {isMobile ? (
+        <MobilePageHeader icon="Clock" title={t('Clock In/Out')} subtitle={t('Quick time punch and history')} />
+      ) : (
+        <PageHeader icon="Clock" title={t('Clock In/Out')} subtitle={t('Quick time punch and history')} />
+      )}
+
+      {!live ? <DemoClockNotice /> : null}
+
+      {live && current.isLoading ? <Loading /> : null}
+      {live && current.isError ? (
+        <Card className="p-4">
+          <ErrorState onRetry={() => void current.refetch()} />
+        </Card>
+      ) : null}
+      {current.data ? (
+        <>
+          {!current.data.linked && role === 'technician' ? <NotLinkedNotice /> : null}
+          {current.data.linked ? (
+            <ClockStatusCard
+              compact
+              current={current.data}
+              canPunch={canPunch}
+              onPunch={(action) => punch.mutate(action)}
+              busy={punch.isPending}
+              error={punch.error}
+              fmt={fmt}
+              nowMs={nowMs}
+            />
+          ) : null}
+          <ClockKpis today={todaySummary} week={weekSummary} />
+        </>
+      ) : null}
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-heading">{t('Recent punches')}</h2>
+        <EntriesTable
+          caption="Recent punches"
+          rows={entries.data ?? []}
+          loading={entries.isLoading}
+          error={entries.isError}
+          onRetry={() => void entries.refetch()}
+          fmt={fmt}
+          nowMs={nowMs}
+          maxShiftMinutes={current.data?.policy.maxShiftMinutes ?? 960}
+          showTechnician={canCorrect}
+          onCorrect={canCorrect && live ? setCorrecting : undefined}
+          onVoid={canCorrect && live ? setVoiding : undefined}
+        />
+      </section>
+
+      <CorrectionModal
+        entry={correcting}
+        onClose={() => {
+          setCorrecting(null)
+          correct.reset()
+        }}
+        onSubmit={(input) => correct.mutate(input)}
+        busy={correct.isPending}
+        error={correct.error}
+        orgTimeZone={fmt.zone}
+      />
+      <VoidModal
+        entry={voiding}
+        onClose={() => {
+          setVoiding(null)
+          voidEntry.reset()
+        }}
+        onSubmit={(reason) => voidEntry.mutate(reason)}
+        busy={voidEntry.isPending}
+        error={voidEntry.error}
+      />
+    </div>
   )
 }

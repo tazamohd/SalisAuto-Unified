@@ -40,7 +40,6 @@ describe('fixture build: every report screen names its endpoint instead of inven
     ['DiagnosticsObdHub', '@/screens/workshop-ops/DiagnosticsObdHub', 'diagnostics/hub'],
     ['AppointmentReminders', '@/screens/workshop-ops/AppointmentReminders', 'appointments/reminders'],
     ['OemSoftwareSubscriptions', '@/screens/workshop-ops/OemSoftwareSubscriptions', 'integrations/oem-tools/summary'],
-    ['BarcodeScanner', '@/screens/parts/BarcodeScanner', 'scan/resolve'],
   ])('%s', async (name, path, endpoint) => {
     const mod = (await import(path)) as Record<string, () => JSX.Element>
     const Screen = mod[name]!
@@ -252,51 +251,7 @@ describe('OEM Software Subscriptions', () => {
   })
 })
 
-describe('Barcode Scanner', () => {
-  it('resolves a typed code through the server and shows only what matched', async () => {
-    const scanResolve = vi.fn(async (code: unknown) => ({
-      code,
-      searched: { parts: true, vehicles: true, jobCards: true, equipment: false },
-      matches: code === 'OF-5W30' ? [{ kind: 'part', id: 'p1', code: 'OF-5W30', label: 'Oil Filter', detail: null, onHand: 7 }] : [],
-    }))
-    live.api = { scanResolve }
-    const { BarcodeScanner } = await import('@/screens/parts/BarcodeScanner')
-    renderWithProviders(<BarcodeScanner />, { role: 'parts' })
-
-    fireEvent.change(await screen.findByLabelText('Code to look up'), { target: { value: 'OF-5W30' } })
-    fireEvent.click(screen.getByRole('button', { name: /Look Up/ }))
-    expect(await screen.findByText('Oil Filter')).toBeInTheDocument()
-    expect(screen.getByText('7')).toBeInTheDocument()
-
-    fireEvent.change(screen.getByLabelText('Code to look up'), { target: { value: 'UNKNOWN-1' } })
-    fireEvent.click(screen.getByRole('button', { name: /Look Up/ }))
-    expect(await screen.findByText('No match for this code')).toBeInTheDocument()
-    expect(screen.getByText(/moves no stock and is not logged/)).toBeInTheDocument()
-  })
-})
-
 describe('Register screens on the fixture build', () => {
-  it('Staff Scheduling shows an empty rota and lets hr add a shift', async () => {
-    const { StaffScheduling } = await import('@/screens/workshop-ops/StaffScheduling')
-    renderWithProviders(<StaffScheduling />, { role: 'hr' })
-    expect(await screen.findByText('No shifts on this date')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Add Shift/ })).toBeInTheDocument()
-  })
-
-  it('Staff Scheduling is read-only for a manager (hr view only)', async () => {
-    const { StaffScheduling } = await import('@/screens/workshop-ops/StaffScheduling')
-    renderWithProviders(<StaffScheduling />, { role: 'manager' })
-    expect(await screen.findByText('No shifts on this date')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Add Shift/ })).not.toBeInTheDocument()
-  })
-
-  it('Staff Performance Review shows no reviews and invents no rating', async () => {
-    const { StaffPerformanceReview } = await import('@/screens/workshop-ops/StaffPerformanceReview')
-    renderWithProviders(<StaffPerformanceReview />, { role: 'hr' })
-    expect(await screen.findByText('No performance reviews yet')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /New Review/ })).toBeInTheDocument()
-  })
-
   it('Tools shows the equipment register filtered by type, empty on the fixtures', async () => {
     const { Tools } = await import('@/screens/admin/Tools')
     renderWithProviders(<Tools />, { role: 'owner' })

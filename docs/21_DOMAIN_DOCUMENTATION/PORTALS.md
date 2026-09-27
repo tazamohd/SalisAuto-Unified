@@ -12,11 +12,11 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 29 screens, 0 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 26 screens, 2 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -48,7 +48,10 @@ _No entity is owned exclusively by this domain._
 
 ## API surface
 
-_No API endpoints. This domain is presentation-only._
+| Method | Path | Permission | Kind | Idempotent | Tests |
+| --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
+| PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -67,7 +70,7 @@ _No lifecycle in the contract belongs to this domain._
 | D-CustomerApp.Orders | `/customer-app/orders` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerApp.Wallet | `/customer-app/wallet` | customer-app | yes | yes | yes | yes | verified | yes |
 | D-CustomerPortal | `/customer-portal` | portal | yes | yes | yes | yes | verified | yes |
-| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | — | verified | yes |
+| D-CustomerPortal.Booking | `/customer-portal/booking` | portal | yes | yes | yes | yes | verified | yes |
 | D-KioskCheckIn | `/kiosk-check-in` | kiosk | yes | yes | yes | yes | verified | yes |
 | D-Native.Android | `/native/android` | native | **mock** | — | — | — | verified | yes |
 | D-Native.iOS | `/native/i-os` | native | **mock** | — | — | — | verified | yes |
@@ -78,13 +81,10 @@ _No lifecycle in the contract belongs to this domain._
 | D-TechnicianPortal | `/technician-portal` | portal | yes | yes | yes | yes | verified | yes |
 | D-TechnicianPortal.JobDetail | `/technician-portal/job-detail` | portal | yes | yes | yes | yes | verified | yes |
 | F-070 | `/vendor-supplier-portal` | app | yes | yes | yes | yes | verified | yes |
-| F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
 | F-093 | `/technician-portal-parts` | app | yes | yes | yes | yes | verified | yes |
 | F-094 | `/technician-portal-documentation` | app | yes | yes | yes | yes | verified | yes |
 | F-095 | `/technician-portal-profile` | app | yes | yes | yes | — | verified | yes |
-| F-096 | `/technician-portal-attendance` | app | yes | yes | yes | — | verified | yes |
 | F-098 | `/technician-portal-software` | app | yes | yes | yes | yes | verified | yes |
-| F-105 | `/technician-app-clock` | app | yes | yes | yes | — | verified | yes |
 | F-107 | `/technician-app-profile` | app | yes | yes | yes | — | verified | yes |
 | F-112 | `/client-portal-profile` | app | yes | yes | yes | yes | verified | yes |
 | F-115 | `/client-portal-reminders` | app | yes | yes | yes | yes | verified | yes |
@@ -94,7 +94,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **2 of 29 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **2 of 26 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
@@ -102,7 +103,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | — |
+| Endpoints and guards | `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

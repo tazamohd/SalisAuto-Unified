@@ -12,27 +12,27 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 17 screens, 91 API endpoints and 3 entities, gated by the `hr`, `technicians` permission modules.
+This domain serves the objective **OBJ-CAPACITY** (Use technician capacity well). It comprises 19 screens, 116 API endpoints and 3 entities, gated by the `hr`, `technicians`, `performance`, `timeclock` permission modules.
 
 
 ## Actors
 
 | Role | Data scope | Approval ceiling | Grants in this domain |
 | --- | --- | --- | --- |
-| owner | all | unlimited | `hr:vcedax` `technicians:vcedax` |
-| superadmin | platform | unlimited | `hr:v` `technicians:v` |
-| manager | branch | SAR 50,000 | `hr:vx` `technicians:vcedax` |
+| owner | all | unlimited | `hr:vcedax` `technicians:vcedax` `performance:vcedax` `timeclock:vcedax` |
+| superadmin | platform | unlimited | `hr:v` `technicians:v` `timeclock:v` |
+| manager | branch | SAR 50,000 | `hr:vx` `technicians:vcedax` `performance:vce` `timeclock:vcex` |
 | advisor | branch | SAR 5,000 | `technicians:v` |
-| technician | own | may not approve | `technicians:v` |
+| technician | own | may not approve | `technicians:v` `timeclock:vc` |
 | qc | branch | may not approve | `technicians:v` |
 | accountant | all | SAR 25,000 | `hr:vx` |
-| hr | all | SAR 15,000 | `hr:vcedax` `technicians:vcedx` |
+| hr | all | SAR 15,000 | `hr:vcedax` `technicians:vcedx` `performance:vcedax` `timeclock:vex` |
 | frontdesk | branch | may not approve | `technicians:v` |
-| test | all | unlimited | `hr:vcedax` `technicians:vcedax` |
+| test | all | unlimited | `hr:vcedax` `technicians:vcedax` `performance:vcedax` `timeclock:vcedax` |
 
 The grant says *which module*. The data scope says *which rows*, and it is enforced by row-level security rather than by the grant.
 
@@ -42,7 +42,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 | --- | --- | --- | --- | --- | --- | --- |
 | `technicians` | 14 | yes | yes | yes | yes | — |
 | `employees` | 18 | yes | yes | yes | yes | `salary_halalas` |
-| `timesheets` | 18 | yes | yes | yes | yes | — |
+| `timesheets` | 16 | yes | yes | yes | yes | — |
 
 ### Relationships
 
@@ -65,8 +65,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | generated | — | 1 |
-| POST | `/api/v1/employees` | hr:c | generated | — | 1 |
+| GET | `/api/v1/employees` | hr:v | generated | — | 3 |
+| POST | `/api/v1/employees` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/employees/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/employees/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/employees/:id` | hr:e | generated | — | **0** |
@@ -74,38 +74,20 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/employees/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/hr/performance-reviews` | hr:v | generated | — | 1 |
-| POST | `/api/v1/hr/performance-reviews` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/hr/performance-reviews/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/hr/performance-reviews/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/hr/performance-reviews/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/hr/performance-reviews/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/hr/performance-reviews/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/hr/performance-reviews/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/hr/performance-reviews/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/hr/shifts` | hr:v | generated | — | 1 |
-| POST | `/api/v1/hr/shifts` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/hr/shifts/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/hr/shifts/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/hr/shifts/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/hr/shifts/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/hr/shifts/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/hr/shifts/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/hr/shifts/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
-| POST | `/api/v1/leave-requests` | hr:c | generated | — | 4 |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 5 |
+| POST | `/api/v1/leave-requests` | hr:c | generated | — | 5 |
 | DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | **0** |
-| POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 1 |
+| POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 2 |
 | GET | `/api/v1/leave-requests/:id/history` | hr:v | explicit | — | **0** |
 | POST | `/api/v1/leave-requests/:id/reject` | hr:a | explicit | — | 1 |
 | POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/leave-requests/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 2 |
-| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 2 |
+| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 3 |
+| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | **0** |
@@ -113,8 +95,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/lines/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/payroll/lines/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/payroll/lines/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/runs` | hr:v | generated | — | 1 |
-| POST | `/api/v1/payroll/runs` | hr:c | generated | — | 1 |
+| GET | `/api/v1/payroll/runs` | hr:v | generated | — | 3 |
+| POST | `/api/v1/payroll/runs` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/payroll/runs/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/payroll/runs/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/payroll/runs/:id` | hr:e | generated | — | **0** |
@@ -123,14 +105,57 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | **0** |
+| GET | `/api/v1/performance-reviews` | performance:v | generated | — | 1 |
+| POST | `/api/v1/performance-reviews` | performance:c | generated | — | 1 |
+| DELETE | `/api/v1/performance-reviews/:id` | performance:d | generated | — | **0** |
+| GET | `/api/v1/performance-reviews/:id` | performance:v | generated | — | **0** |
+| PATCH | `/api/v1/performance-reviews/:id` | performance:e | generated | — | **0** |
+| POST | `/api/v1/performance-reviews/:id/acknowledge` | — | explicit | — | **0** |
+| GET | `/api/v1/performance-reviews/:id/history` | performance:v | explicit | — | **0** |
+| POST | `/api/v1/performance-reviews/:id/submit` | performance:e | explicit | — | **0** |
+| POST | `/api/v1/performance-reviews/bulk-delete` | performance:d | generated | — | **0** |
+| POST | `/api/v1/performance-reviews/bulk-update` | performance:e | generated | — | **0** |
+| GET | `/api/v1/performance-reviews/export` | performance:x | generated | — | **0** |
+| GET | `/api/v1/performance-reviews/mine` | — | explicit | — | 1 |
+| GET | `/api/v1/performance/criteria` | hr:v | generated | — | 1 |
+| POST | `/api/v1/performance/criteria` | hr:c | generated | — | 1 |
+| DELETE | `/api/v1/performance/criteria/:id` | hr:d | generated | — | **0** |
+| GET | `/api/v1/performance/criteria/:id` | hr:v | generated | — | **0** |
+| PATCH | `/api/v1/performance/criteria/:id` | hr:e | generated | — | **0** |
+| GET | `/api/v1/performance/criteria/:id/history` | hr:v | explicit | — | **0** |
+| POST | `/api/v1/performance/criteria/bulk-delete` | hr:d | generated | — | **0** |
+| POST | `/api/v1/performance/criteria/bulk-update` | hr:e | generated | — | **0** |
+| GET | `/api/v1/performance/criteria/export` | hr:x | generated | — | **0** |
 | GET | `/api/v1/predictive/assignment/:jobId` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
+| GET | `/api/v1/staff-schedules` | technicians:v | generated | — | 1 |
+| POST | `/api/v1/staff-schedules` | technicians:c | generated | — | 1 |
+| DELETE | `/api/v1/staff-schedules/:id` | technicians:d | generated | — | **0** |
+| GET | `/api/v1/staff-schedules/:id` | technicians:v | generated | — | **0** |
+| PATCH | `/api/v1/staff-schedules/:id` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/staff-schedules/:id/history` | technicians:v | explicit | — | **0** |
+| POST | `/api/v1/staff-schedules/bulk-delete` | technicians:d | generated | — | **0** |
+| POST | `/api/v1/staff-schedules/bulk-update` | technicians:e | generated | — | **0** |
+| GET | `/api/v1/staff-schedules/export` | technicians:x | generated | — | **0** |
 | GET | `/api/v1/technicians` | technicians:v | generated | — | 4 |
 | GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
 | GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
 | GET | `/api/v1/technicians/export` | technicians:x | generated | — | **0** |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | 2 |
-| POST | `/api/v1/timesheets` | hr:c | generated | — | 2 |
+| POST | `/api/v1/time-clock/break/end` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/time-clock/break/start` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/time-clock/clock-in` | timeclock:c | explicit | — | 1 |
+| POST | `/api/v1/time-clock/clock-out` | timeclock:c | explicit | — | 1 |
+| GET | `/api/v1/time-clock/current` | timeclock:v | explicit | — | 1 |
+| GET | `/api/v1/time-clock/entries` | timeclock:v | generated | — | 1 |
+| GET | `/api/v1/time-clock/entries/:id` | timeclock:v | generated | — | **0** |
+| POST | `/api/v1/time-clock/entries/:id/correct` | timeclock:e | explicit | — | **0** |
+| GET | `/api/v1/time-clock/entries/:id/history` | timeclock:v | explicit | — | **0** |
+| POST | `/api/v1/time-clock/entries/:id/void` | timeclock:e | explicit | — | **0** |
+| GET | `/api/v1/time-clock/entries/export` | timeclock:x | generated | — | 1 |
+| GET | `/api/v1/time-clock/policy` | timeclock:v | explicit | — | 1 |
+| GET | `/api/v1/time-clock/summary` | timeclock:v | explicit | — | 1 |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 3 |
+| POST | `/api/v1/timesheets` | hr:c | generated | — | 3 |
 | DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/timesheets/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | **0** |
@@ -138,8 +163,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/timesheets/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/timesheets/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/timesheets/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/training/courses` | hr:v | generated | — | 1 |
-| POST | `/api/v1/training/courses` | hr:c | generated | — | 1 |
+| GET | `/api/v1/training/courses` | hr:v | generated | — | 2 |
+| POST | `/api/v1/training/courses` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/training/courses/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/training/courses/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/training/courses/:id` | hr:e | generated | — | **0** |
@@ -147,8 +172,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/training/courses/bulk-delete` | hr:d | generated | — | **0** |
 | POST | `/api/v1/training/courses/bulk-update` | hr:e | generated | — | **0** |
 | GET | `/api/v1/training/courses/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/training/enrolments` | hr:v | generated | — | 1 |
-| POST | `/api/v1/training/enrolments` | hr:c | generated | — | 1 |
+| GET | `/api/v1/training/enrolments` | hr:v | generated | — | 2 |
+| POST | `/api/v1/training/enrolments` | hr:c | generated | — | 2 |
 | DELETE | `/api/v1/training/enrolments/:id` | hr:d | generated | — | **0** |
 | GET | `/api/v1/training/enrolments/:id` | hr:v | generated | — | **0** |
 | PATCH | `/api/v1/training/enrolments/:id` | hr:e | generated | — | **0** |
@@ -161,18 +186,48 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | ID | Rule | Kind | Enforced in |
 | --- | --- | --- | --- |
+| BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | GUARD | `packages/contract/src/rules/hr.ts` |
 | BR-HR-payrollLineNetHalalas | A payroll line's net pay: earnings plus allowances, less deductions. Every input is integer halalas, so the result is too — no rounding, no float. | HELPER | `packages/contract/src/rules/hr.ts` |
 | BR-HR-sumPayrollLines | `sumPayrollLines` | HELPER | `packages/contract/src/rules/hr.ts` |
 
 ## Lifecycles
 
-### `trainingCourseStatus` (training)
+### `PERFORMANCE_REVIEW_STATUS_TRANSITIONS` (staff)
 
-**State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 3 legal transitions, enforced for every caller.
 
-### `trainingEnrolmentStatus` (training)
+```mermaid
+stateDiagram-v2
+  draft --> submitted
+  submitted --> acknowledged
+```
 
-**State set only** — states: `enrolled`, `in_progress`, `completed`, `withdrawn`. No transition table is declared; legal moves are whatever the route handlers check.
+### `TRAINING_COURSE_STATUS_TRANSITIONS` (training)
+
+**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  draft --> active
+  active --> draft
+  active --> archived
+  archived --> active
+  archived --> draft
+```
+
+### `TRAINING_ENROLMENT_STATUS_TRANSITIONS` (training)
+
+**Declared transition table** — 4 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  enrolled --> in_progress
+  enrolled --> completed
+  enrolled --> withdrawn
+  in_progress --> completed
+  in_progress --> withdrawn
+  completed --> withdrawn
+```
 
 
 ## Screens
@@ -180,17 +235,19 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-Departments | `/departments` | app | yes | yes | yes | yes | verified | yes |
-| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | — | verified | yes |
+| D-HRPayroll | `/hrpayroll` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianKB | `/technician-kb` | app | yes | yes | yes | yes | verified | yes |
 | D-Technicians | `/technicians` | app | yes | yes | yes | yes | verified | yes |
 | D-TechnicianSchedule | `/technician-schedule` | app | yes | yes | yes | yes | verified | yes |
+| F-092 | `/technician-portal-time-clock` | app | yes | yes | yes | — | verified | yes |
+| F-096 | `/technician-portal-attendance` | app | yes | yes | yes | yes | verified | yes |
 | F-100 | `/technician-leaderboards` | app | yes | yes | yes | yes | verified | yes |
 | F-101 | `/technician-performance` | app | yes | yes | — | — | verified | yes |
-| F-134 | `/productivity-tracker` | app | yes | yes | yes | — | verified | yes |
+| F-105 | `/technician-app-clock` | app | yes | yes | yes | — | verified | yes |
+| F-134 | `/productivity-tracker` | app | yes | yes | yes | yes | verified | yes |
 | F-135 | `/hr-management` | app | yes | yes | yes | yes | verified | yes |
 | F-136 | `/staff-directory` | app | yes | yes | yes | yes | verified | yes |
 | F-137 | `/staff-scheduling` | app | yes | yes | yes | yes | verified | yes |
-| F-138 | `/staff-performance-review` | app | yes | yes | yes | yes | verified | yes |
 | F-139 | `/timesheet-management` | app | yes | yes | yes | yes | verified | yes |
 | F-140 | `/timeclock-payroll` | app | yes | yes | yes | yes | verified | yes |
 | F-141 | `/payroll-management` | app | yes | yes | yes | yes | verified | yes |
@@ -199,8 +256,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Known gaps in this domain
 
-- **68 of 91 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`trainingCourseStatus`, `trainingEnrolmentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **81 of 116 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **7 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

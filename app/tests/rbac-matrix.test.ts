@@ -33,6 +33,12 @@ const ALL_MODULES = [
   'departments', 'settings', 'superadmin', 'audit', 'network',
   /* BLK-013 wave 2, pack AF — the compliance registers (D-072). */
   'compliance', 'quality', 'safety',
+  /* ── BLK-013 pack T: time & attendance ── */
+  'timeclock',
+  /* ── end pack T ── */
+  /* ── BLK-013 pack U ── */
+  'performance',
+  /* ── end pack U ── */
 ]
 
 const ACTIONS: Action[] = ['v', 'c', 'e', 'x', 'a']
@@ -46,8 +52,11 @@ describe('RBAC data integrity', () => {
     expect(ROLES).toHaveLength(15)
   })
 
-  it('defines exactly 35 modules', () => {
-    expect(Object.keys(PERMS)).toHaveLength(35)
+  /* 32 + BLK-013 pack T's `timeclock` + pack U's `performance` + wave 2
+   * pack AF's `compliance`, `quality` and `safety`. MERGE HOTSPOT: a parallel
+   * pack adding its own module adds its own one here too. */
+  it('defines exactly 37 modules', () => {
+    expect(Object.keys(PERMS)).toHaveLength(37)
   })
 
   it('ROLES ids match the expected list', () => {

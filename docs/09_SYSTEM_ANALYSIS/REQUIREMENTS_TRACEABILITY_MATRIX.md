@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ## The chain
 
@@ -26,21 +26,21 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 21 | 161 | 12 | 39 | 0 | 31 |
-| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 21 | 9 | 5 | 0 | 15 |
-| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 6 | 60 | 11 | 11 | 0 | 11 |
-| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 3 | 39 | 9 | 16 | 5 | 14 |
-| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 31 | 8 | 9 | 4 | 5 |
-| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 27 | 9 | 7 | 0 | 16 |
-| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 11 | 78 | 5 | 21 | 0 | 19 |
-| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 10 | 91 | 10 | 17 | 2 | 14 |
-| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 7 | 74 | 7 | 21 | 0 | 12 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 21 | 161 | 12 | 39 | 0 | 37 |
+| OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 2 | 21 | 9 | 5 | 0 | 21 |
+| OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 6 | 60 | 11 | 11 | 0 | 14 |
+| OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 3 | 39 | 9 | 16 | 5 | 15 |
+| OBJ-MARGIN | CAP-PROCUREMENT | FR-PROCUREMENT-001 | 3 | 31 | 8 | 9 | 4 | 10 |
+| OBJ-CASH | CAP-BILLING | FR-BILLING-001 | 4 | 33 | 9 | 7 | 0 | 26 |
+| OBJ-CASH | CAP-ACCOUNTING | FR-ACCOUNTING-001 | 12 | 89 | 5 | 21 | 0 | 26 |
+| OBJ-CAPACITY | CAP-HR | FR-HR-001 | 12 | 116 | 10 | 19 | 3 | 20 |
+| OBJ-RETENTION | CAP-CRM | FR-CRM-001 | 8 | 81 | 7 | 21 | 0 | 15 |
 | OBJ-VISIBILITY | CAP-REPORTING | FR-REPORTING-001 | 0 | 5 | 10 | 17 | 0 | 2 |
 | OBJ-CONTROL | CAP-GOVERNANCE | FR-GOVERNANCE-001 | 7 | 64 | 10 | 8 | 4 | 3 |
-| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 0 | 14 | 29 | 0 | **0** |
+| OBJ-RETENTION | CAP-PORTALS | FR-PORTALS-001 | 0 | 2 | 14 | 26 | 0 | 1 |
 | OBJ-THROUGHPUT | CAP-AI | FR-AI-001 | 5 | 42 | 0 | 19 | 0 | 3 |
-| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 12 | 141 | 14 | 41 | 0 | 30 |
-| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 28 | 0 | 19 | 0 | 17 |
+| OBJ-CONTROL | CAP-PLATFORM | FR-PLATFORM-001 | 12 | 144 | 14 | 42 | 0 | 36 |
+| OBJ-CONTROL | CAP-IDENTITY | FR-IDENTITY-001 | 0 | 28 | 0 | 19 | 0 | 27 |
 | OBJ-RETENTION | CAP-WEBSITE | FR-WEBSITE-001 | 0 | 0 | 0 | 39 | 0 | **0** |
 | OBJ-RETENTION | CAP-CUSTOMERAPP | FR-CUSTOMERAPP-001 | 0 | 0 | 0 | 7 | 0 | **0** |
 | OBJ-VISIBILITY | CAP-DESIGNSYSTEM | FR-DESIGNSYSTEM-001 | 0 | 0 | 0 | 110 | 0 | **0** |
@@ -62,18 +62,17 @@ Given a table, an endpoint, a permission or a screen, the registries answer the 
 
 The honest part of a traceability matrix is the list of links that do not exist.
 
-### Capabilities with no linked test suite (4 of 18)
+### Capabilities with no linked test suite (3 of 18)
 
 | Capability | Endpoints | Screens |
 | --- | --- | --- |
-| CAP-PORTALS | 0 | 29 |
 | CAP-WEBSITE | 0 | 39 |
 | CAP-CUSTOMERAPP | 0 | 7 |
 | CAP-DESIGNSYSTEM | 0 | 110 |
 
 A capability with endpoints but no linked suite is a real gap. A capability with **no endpoints** — the website, the design system, the feature map — is linked through the screen registry’s end-to-end coverage instead, which is the appropriate evidence for a surface with no API behind it.
 
-### Endpoints with no linked test (573 of 862)
+### Endpoints with no linked test (598 of 916)
 
 Linkage here is by path match between a spec file and a route. A test that exercises an endpoint indirectly — through a helper, or through a golden path — will not match, so this over-reports. It is still the right number to drive down.
 
@@ -84,11 +83,18 @@ Linkage here is by path match between a spec file and a route. A test that exerc
 | GET | `/api/v1/accounting/coa/export` | accounting:x |
 | GET | `/api/v1/accounting/expenses/:id` | accounting:v |
 | GET | `/api/v1/accounting/expenses/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/expenses/:id/pay` | accounting:e |
 | GET | `/api/v1/accounting/expenses/export` | accounting:x |
 | GET | `/api/v1/accounting/journal-entries/:id` | accounting:v |
 | GET | `/api/v1/accounting/journal-entries/:id/history` | accounting:v |
 | GET | `/api/v1/accounting/journal-entries/export` | accounting:x |
 | GET | `/api/v1/accounting/reports/account-activity` | accounting:v |
+| GET | `/api/v1/accounting/supplier-bills/:id` | accounting:v |
+| PATCH | `/api/v1/accounting/supplier-bills/:id` | accounting:e |
+| GET | `/api/v1/accounting/supplier-bills/:id/history` | accounting:v |
+| POST | `/api/v1/accounting/supplier-bills/:id/post` | accounting:a |
+| POST | `/api/v1/accounting/supplier-bills/:id/void` | accounting:v |
+| GET | `/api/v1/accounting/supplier-bills/export` | accounting:x |
 | DELETE | `/api/v1/admin/departments/:id` | departments:d |
 | GET | `/api/v1/admin/departments/:id` | departments:v |
 | PATCH | `/api/v1/admin/departments/:id` | departments:e |
@@ -132,19 +138,13 @@ Linkage here is by path match between a spec file and a route. A test that exerc
 | POST | `/api/v1/appointments/:id/reminders` | — |
 | POST | `/api/v1/appointments/bulk-delete` | appointments:d |
 | POST | `/api/v1/appointments/bulk-update` | appointments:e |
-| GET | `/api/v1/appointments/export` | appointments:x |
-| GET | `/api/v1/approvals/lines` | approvals:v |
-| GET | `/api/v1/approvals/lines/:id` | approvals:v |
-| GET | `/api/v1/approvals/lines/:id/history` | approvals:v |
-| GET | `/api/v1/approvals/lines/export` | approvals:x |
-| GET | `/api/v1/auth/invite/:token` | — |
-| POST | `/api/v1/auth/invite/:token/accept` | — |
 
-_…and 513 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
+_…and 538 more. The full list is in `project-control/API_REGISTRY.json` — every endpoint whose `tests` array is empty._
 
-### Rule guards with no test naming them (2 of 17)
+### Rule guards with no test naming them (3 of 22)
 
 | Rule | Statement | Enforced in |
 | --- | --- | --- |
 | BR-APPROVALS-checkApprovalCeiling | A value above the role's ceiling must escalate rather than be approved. | `packages/contract/src/rules/approvals.ts` |
+| BR-HR-checkShiftFree | Is the candidate shift clear of the employee's other shifts? Every shift becomes an absolute minute range from its day, so an overnight shift on the 1st that runs to 06:00 collides with a 05:00 start on the 2nd exactly as it should. Ranges are half-open — `[start, end)` — so a shift ending at 16:00 and one starting at 16:00 *touch* and are allowed, the same bounds the database's `tsrange` exclusion constraint uses, so the rule and the constraint cannot disagree. Pure: the caller passes the employee's name for the sentence and the shifts it could read, and gets the first clash back as the 422 shape. | `packages/contract/src/rules/hr.ts` |
 | BR-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | `packages/contract/src/rules/inventory.ts` |

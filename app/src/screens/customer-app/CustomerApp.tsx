@@ -376,12 +376,11 @@ export function CustomerAppWallet() {
       )}
 
       <AppSection title={t('Money on record')} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {[
           { label: 'Invoiced', value: money.invoicedHalalas },
           { label: 'Paid', value: money.paidHalalas },
           { label: 'Outstanding', value: money.outstandingHalalas },
-          { label: 'Refunded to you', value: money.refundedHalalas },
         ].map((cell) => (
           <div key={cell.label} className="rounded-[14px] border border-border bg-card p-3">
             <p className="m-0 text-[11px] text-muted">{t(cell.label)}</p>
@@ -389,9 +388,6 @@ export function CustomerAppWallet() {
           </div>
         ))}
       </div>
-      {money.refundsPendingHalalas > 0 ? (
-        <AppNote>{`${t('Refunds being processed')}: ${sarLabel(money.refundsPendingHalalas)}`}</AppNote>
-      ) : null}
 
       <AppSection title={t('Points history')} />
       {data.entries.length === 0 ? (
@@ -414,20 +410,6 @@ export function CustomerAppWallet() {
         ))
       )}
 
-      {data.refunds.length > 0 ? (
-        <>
-          <AppSection title={t('Refunds')} />
-          {data.refunds.map((r) => (
-            <AppListRow
-              key={r.id}
-              icon="RotateCcw"
-              title={`${r.code}${r.invoiceCode ? ` · ${r.invoiceCode}` : ''}`}
-              subtitle={t(REFUND_STATE[r.status])}
-              trailing={<span dir="ltr" className="font-mono text-[13px] font-bold text-heading">{sarLabel(r.amountHalalas)}</span>}
-            />
-          ))}
-        </>
-      ) : null}
       <AppNote>{t('There is no prepaid credit or top-up balance: payments are made against invoices at the workshop.')}</AppNote>
     </>
   )
@@ -438,13 +420,6 @@ const WALLET_KIND: Record<'earn' | 'redeem' | 'adjust' | 'expire', string> = {
   redeem: 'Points redeemed',
   adjust: 'Adjustment by the workshop',
   expire: 'Points expired',
-}
-
-const REFUND_STATE: Record<'requested' | 'approved' | 'paid' | 'rejected', string> = {
-  requested: 'Requested',
-  approved: 'Approved — being paid',
-  paid: 'Refunded',
-  rejected: 'Not approved',
 }
 
 function sarLabel(halalas: number): string {

@@ -12,7 +12,7 @@
 
 # Domain — Vehicle management
 
-**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-VEHICLES · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -67,14 +67,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/loaners/loans/bulk-update` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/loaners/loans/export` | vehicles:x | generated | — | **0** |
 | GET | `/api/v1/loaners/status` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/loaners/vehicles` | vehicles:v | generated | — | 6 |
-| POST | `/api/v1/loaners/vehicles` | vehicles:c | generated | — | 6 |
+| GET | `/api/v1/loaners/vehicles` | vehicles:v | generated | — | 9 |
+| POST | `/api/v1/loaners/vehicles` | vehicles:c | generated | — | 9 |
 | DELETE | `/api/v1/loaners/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/loaners/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/loaners/vehicles/:id` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/loaners/vehicles/:id/history` | vehicles:v | explicit | — | **0** |
 | POST | `/api/v1/loaners/vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
-| POST | `/api/v1/loaners/vehicles/bulk-update` | vehicles:e | generated | — | **0** |
+| POST | `/api/v1/loaners/vehicles/bulk-update` | vehicles:e | generated | — | 1 |
 | GET | `/api/v1/loaners/vehicles/export` | vehicles:x | generated | — | **0** |
 | GET | `/api/v1/predictive/maintenance` | vehicles:v | explicit | — | 2 |
 | GET | `/api/v1/tires/readings` | vehicles:v | generated | — | 1 |
@@ -108,14 +108,14 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/vehicle-storage/records/bulk-update` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/vehicle-storage/records/export` | vehicles:x | generated | — | **0** |
 | GET | `/api/v1/vehicle-storage/summary` | vehicles:v | explicit | — | 1 |
-| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 8 |
-| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 8 |
+| GET | `/api/v1/vehicles` | vehicles:v | generated | — | 11 |
+| POST | `/api/v1/vehicles` | vehicles:c | generated | — | 11 |
 | DELETE | `/api/v1/vehicles/:id` | vehicles:d | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id` | vehicles:v | generated | — | **0** |
 | PATCH | `/api/v1/vehicles/:id` | vehicles:e | generated | — | **0** |
 | GET | `/api/v1/vehicles/:id/history` | vehicles:v | explicit | — | **0** |
 | POST | `/api/v1/vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
-| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | **0** |
+| POST | `/api/v1/vehicles/bulk-update` | vehicles:e | generated | — | 1 |
 | GET | `/api/v1/vehicles/export` | vehicles:x | generated | — | 1 |
 
 ## Business rules
@@ -124,17 +124,42 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Lifecycles
 
-### `loanContractStatus` (loan)
+### `LOAN_CONTRACT_STATUS_TRANSITIONS` (loan)
 
-**State set only** — states: `active`, `settled`, `defaulted`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 4 states, 6 legal transitions, enforced for every caller.
 
-### `loanRepaymentStatus` (loan)
+```mermaid
+stateDiagram-v2
+  active --> settled
+  active --> defaulted
+  active --> cancelled
+  defaulted --> settled
+```
 
-**State set only** — states: `due`, `paid`, `overdue`. No transition table is declared; legal moves are whatever the route handlers check.
+### `LOAN_REPAYMENT_STATUS_TRANSITIONS` (loan)
 
-### `vehicleStatus` (vehicle)
+**Declared transition table** — 3 states, 4 legal transitions, enforced for every caller.
 
-**State set only** — states: `active`, `service`, `inactive`. No transition table is declared; legal moves are whatever the route handlers check.
+```mermaid
+stateDiagram-v2
+  due --> paid
+  due --> overdue
+  overdue --> paid
+```
+
+### `VEHICLE_STATUS_TRANSITIONS` (vehicle)
+
+**Declared transition table** — 3 states, 6 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> service
+  active --> inactive
+  service --> active
+  service --> inactive
+  inactive --> active
+  inactive --> service
+```
 
 
 ## Screens
@@ -155,8 +180,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 
 ## Known gaps in this domain
 
-- **42 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **3 lifecycles (`loanContractStatus`, `loanRepaymentStatus`, `vehicleStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
+- **40 of 60 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 of 3 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

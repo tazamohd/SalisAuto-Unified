@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/components/ui/Toast'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { queryKeys, useCollection } from '@/data/useCollection'
+import { queryKeys, useRecord } from '@/data/useCollection'
 import { isLive } from '@/data/repository'
 import { isRefusal, transitionFailureMessage, transitionJob } from './api'
 import { railLabelFor, type JobRow, type JobStage } from './stages'
@@ -27,7 +27,6 @@ export type StageStatus = 'idle' | 'saving' | 'error'
 export interface JobStageValue {
   /** The record the screen is acting on, once it has loaded. */
   job: JobRow | undefined
-  jobs: readonly JobRow[]
   loading: boolean
   loadError: string | null
   reload: () => void
@@ -52,7 +51,13 @@ export interface JobStageValue {
  *
  *  `?id=` carries the business code the design shows (`A3F8B2C1`). Without one
  *  the first card is used, which is what the prototypes did and what makes the
- *  stage screens openable from the sidebar. */
+ *  stage screens openable from the sidebar.
+ *
+ *  The card is fetched by that id (`GET /jobs/:id`, which resolves the code),
+ *  not looked up in `useCollection('jobs')`: that is page 1 of 25, and a card
+ *  past it was "not found" on every stage screen after a reload (DEF-002).
+ *  The page-1 `jobs` list this hook used to expose had no consumer and is
+ *  gone with it. */
 export function useJobStage(): JobStageValue {
   const { t } = usePreferences()
   const { can } = useSession()
@@ -61,14 +66,13 @@ export function useJobStage(): JobStageValue {
   const client = useQueryClient()
   const [params] = useSearchParams()
 
-  const jobs = useCollection('jobs')
+  const requested = params.get('id')
+  const jobs = useRecord('jobs', requested)
   const [status, setStatus] = useState<StageStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [refused, setRefused] = useState(false)
 
-  const rows = (jobs.data ?? []) as readonly JobRow[]
-  const requested = params.get('id')
-  const job = requested ? rows.find((row) => row.id === requested) : rows[0]
+  const job = jobs.data as JobRow | undefined
 
   const advance = useCallback(
     async (to: JobStage, options: { reason?: string; then?: string } = {}) => {
@@ -102,10 +106,9 @@ export function useJobStage(): JobStageValue {
 
   return {
     job,
-    jobs: rows,
     loading: jobs.isLoading,
     loadError: jobs.isError ? (jobs.error?.message ?? t("Couldn't load this")) : null,
-    reload: () => void jobs.refetch(),
+    reload: () => jobs.refetch(),
     stageLabel: railLabelFor(job?.stage),
     status,
     error,

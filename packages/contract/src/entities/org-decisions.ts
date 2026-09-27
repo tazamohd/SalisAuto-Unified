@@ -142,14 +142,6 @@ export const ORG_DECISIONS = {
     decision: 'D-051',
     description: 'The IANA time zone work dates and clock times are recorded in.',
   },
-  /** A standard working day, in minutes. Overtime on the technician time
-   *  clock is recorded minutes beyond it; unset, no overtime figure is shown. */
-  'hr.standardDailyMinutes': {
-    schema: z.number().int().min(1).max(24 * 60),
-    module: 'hr',
-    decision: 'D-052',
-    description: 'Minutes in a standard working day; time recorded beyond it counts as overtime.',
-  },
   /** How many days before a tool's derived next-calibration date it counts as
    *  "due soon" on Equipment Calibration (BLK-013 wave 2, pack AF). Unset, the
    *  screen shows overdue and valid only and names the decision — the next due
@@ -192,14 +184,6 @@ export const ORG_DECISIONS = {
     module: 'settings',
     decision: 'D-101',
     description: 'Days before an OEM subscription’s expiry that it counts as expiring soon.',
-  },
-  /** The top of the performance-review rating scale (5 = ratings 1–5). Unset,
-   *  a review carries no rating at all rather than one on an assumed scale. */
-  'hr.performanceRatingMax': {
-    schema: z.number().int().min(2).max(100),
-    module: 'hr',
-    decision: 'D-102',
-    description: 'The highest rating on the performance-review scale; ratings run from 1 to it.',
   },
   /* BLK-013 wave 2 — pack AD (vehicle & mobility services). Governed by
    * `settings` (owner and manager may change them); the storage and tire

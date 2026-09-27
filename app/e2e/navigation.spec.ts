@@ -107,7 +107,7 @@ test.describe('Key routes resolve without error', () => {
     { path: '/chart-of-accounts', expect: 'Chart of Accounts' },
     { path: '/journal-entries', expect: 'Journal Entries' },
     { path: '/expenses', expect: 'Expenses' },
-    { path: '/settings', expect: 'The organization profile needs the live API' },
+    { path: '/settings', expect: 'Settings has no data source yet' },
     { path: '/profile', expect: 'Change Password' },
     { path: '/users-teams', expect: 'Users & Teams' },
     { path: '/roles-permissions', expect: 'Permission Matrix' },

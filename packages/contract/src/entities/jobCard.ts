@@ -11,6 +11,22 @@ import { appRow } from './common'
 export const jobStatus = z.enum(['pending', 'in_progress', 'completed', 'delivered', 'cancelled'])
 export type JobStatus = z.infer<typeof jobStatus>
 
+/** The job board status (enforced by `checkTransition('jobStatus', …)`).
+ *
+ *  Not a lifecycle of its own: it is the projection of the stage machine below
+ *  through `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts`, and it moves
+ *  only when the stage does (`POST /jobs/:id/transition`). The update schema
+ *  carries no status, and a consistency test proves every stage edge projects
+ *  onto an edge here. `delivered` is final. Nothing writes `cancelled` today;
+ *  it is declared final so a cancelled job is never revived. */
+export const JOB_STATUS_TRANSITIONS: Readonly<Record<JobStatus, readonly JobStatus[]>> = {
+  pending: ['in_progress'],
+  in_progress: ['completed'],
+  completed: ['delivered'],
+  delivered: [],
+  cancelled: [],
+}
+
 export const jobStage = z.enum([
   'checkin',
   'inspection',

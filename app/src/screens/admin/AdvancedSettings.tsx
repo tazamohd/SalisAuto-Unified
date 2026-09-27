@@ -1,401 +1,769 @@
-import { useMemo, useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
+import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { Toggle } from '@/components/ui/Toggle'
+import { EmptyState, ErrorState, Loading, PermissionDenied, ReadOnlyNotice } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
+import { OrgDecisionsSection } from './OrgDecisions'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { orgDecisionsEditor, type OrgDecisionEditorRow } from '@/data/repository'
-import { Pill, formatHalalas, halalasToSarInput, sarInputToHalalas } from '../compliance/shared'
-import { AdminPage, Instant, LiveOnlyNotice, errorMessage } from './admin-shared'
+import { useSession } from '@/providers/SessionProvider'
+import { useCollection } from '@/data/useCollection'
+import {
+  orgSettingsApi,
+  organizationApi,
+  securityApi,
+  type BusinessHoursDay,
+  type DisplayPrefixDoc,
+  type EffectiveOrgSettings,
+  type OrgSettingsAdmin,
+  type OrgSettingsRow,
+  type OrgSettingsValues,
+  type OrgTaxProfile,
+  type SecuritySummary,
+  type SettingSource,
+} from '@/data/repository'
+import {
+  FieldError,
+  ORG_SETTINGS_ADMIN_KEY,
+  ORG_SETTINGS_EFFECTIVE_KEY,
+  ORG_SETTINGS_KEY,
+  ORG_TAX_PROFILE_KEY,
+  RecordedNotice,
+  SettingsSection,
+  SourceBadge,
+  classifySaveError,
+  isForbidden,
+  isOrgWideScope,
+  type SaveOutcome,
+} from './org-settings-shared'
 
-/** Advanced Settings — the organization's `[D]` decisions (BLK-013 wave 2,
- *  pack AH).
- *
- *  Was an honest GAP: every setting it once showed was a hardcoded literal.
- *  The values an organization actually decides now live in `org_decisions`,
- *  catalogued by `ORG_DECISIONS` in `@salis/contract` — fiscal year start
- *  (D-001), KPI targets (D-010…D-015), reporting and work time zones, lapsing
- *  and service intervals, the reorder lead time, calibration and waste limits.
- *  Until this screen, the only way to set one was the API.
- *
- *  It is a generic editor driven by that catalog, not a form per key:
- *
- *  - Each row's input comes from `input`, which the server derives from the
- *    key's own Zod schema — an integer with its bounds and unit (SAR for
- *    halalas, percent for basis points, stars for tenths, a month picker), a
- *    time-zone field, or JSON for a structured value. A key another change
- *    adds to the catalog appears here with a typed input and no edit to this
- *    file.
- *  - Module-gated per key: the list holds only the keys this role may view
- *    (`<module>:v`), and a row is editable only where `editable` says the role
- *    holds `<module>:e`. Everywhere else it is shown read-only with the
- *    module that governs it.
- *  - "Not configured" is a state, never a default: an unset key says so and
- *    names its decision id; clearing a key (DELETE) returns it to that state.
- *
- *  Saving invalidates every query, because any screen may read a key — the
- *  KPI Dashboard's targets, the finance period basis, the heatmap zone. */
+const SECURITY_SUMMARY_KEY = ['security-summary'] as const
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-] as const
+/** Saudi week order: Saturday first. `day` is `Date#getDay()` numbering. */
+const WEEK_ORDER = [6, 0, 1, 2, 3, 4, 5] as const
 
-/** Titles and descriptions for the catalog keys this build knows, as literals
- *  so both reach the Arabic dictionary. A key added later falls back to its
- *  own `description` from the server. */
-function useSettingCopy(): Record<string, { title: string; description: string }> {
+const PREFIX_DOCS: readonly DisplayPrefixDoc[] = [
+  'invoice',
+  'receipt',
+  'creditNote',
+  'estimate',
+  'jobCard',
+  'purchaseOrder',
+  'requisition',
+]
+
+/** A curated shortlist, Riyadh first. The server validates any IANA zone, so a
+ *  value recorded outside this list is still shown and kept. */
+const TIME_ZONES = ['Asia/Riyadh', 'Asia/Dubai', 'Asia/Kuwait', 'Asia/Bahrain', 'Asia/Qatar', 'Asia/Muscat', 'UTC']
+
+type TextField = 'invoiceTerms' | 'invoiceTermsAr' | 'invoiceFooter' | 'invoiceFooterAr'
+
+/** An editing base for a week nobody has recorded: every day closed with no
+ *  hours. Not a default that is ever saved on its own — only what the editor
+ *  starts from once someone changes a day. */
+const blankWeek = (): BusinessHoursDay[] =>
+  [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, closed: true, opensAt: null, closesAt: null }))
+
+/** Sorted by `day`, so a server error on `businessHours.N.*` names day N. */
+const sortWeek = (days: BusinessHoursDay[]) => [...days].sort((a, b) => a.day - b.day)
+
+const cleanPrefixes = (value: Partial<Record<DisplayPrefixDoc, string>> | null | undefined) => {
+  const out: Partial<Record<DisplayPrefixDoc, string>> = {}
+  for (const doc of PREFIX_DOCS) {
+    const v = value?.[doc]?.trim()
+    if (v) out[doc] = v
+  }
+  return Object.keys(out).length ? out : null
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+/** One weekday row: Closed switch, opening and closing time. */
+function HoursRow({
+  label,
+  day,
+  onChange,
+  disabled,
+  error,
+}: {
+  label: string
+  day: BusinessHoursDay
+  onChange: (next: BusinessHoursDay) => void
+  disabled: boolean
+  error: string | null
+}) {
   const { t } = usePreferences()
-  return {
-    'finance.fiscalYearStartMonth': { title: t('Financial year start month'), description: t('The calendar month the financial year starts in. Fiscal periods on the finance and BI screens are computed from it.') },
-    'kpi.monthlyRevenueTargetHalalas': { title: t('Monthly revenue target'), description: t('Revenue the ledger should recognise in a month.') },
-    'kpi.monthlyJobsOpenedTarget': { title: t('Monthly job cards target'), description: t('Job cards the workshop aims to open in a month.') },
-    'kpi.averageInvoiceTargetHalalas': { title: t('Average invoice target'), description: t('Target average value of an invoice raised in a month.') },
-    'kpi.collectionRateTargetBps': { title: t('Collection rate target'), description: t('Target share of a month’s invoiced value that is collected.') },
-    'kpi.customerRatingTargetTenths': { title: t('Customer rating target'), description: t('Target average customer rating in a month, in stars.') },
-    'kpi.netMarginTargetBps': { title: t('Net margin target'), description: t('Target net income as a share of revenue in a month.') },
-    'bi.reportingTimeZone': { title: t('Reporting time zone'), description: t('The time zone weekday and hour reports are read in.') },
-    'crm.lapsedCustomerDays': { title: t('Lapsing customer threshold'), description: t('Days since a customer’s last invoice after which they count as lapsing.') },
-    'procurement.reorderLeadTimeDays': { title: t('Reorder lead time'), description: t('Days between an automatic reorder and the date the goods are needed by.') },
-    'portal.serviceIntervalDays': { title: t('Service interval'), description: t('Days after a vehicle’s last recorded service at which the next service is due.') },
-    'hr.timeZone': { title: t('Workshop time zone'), description: t('The time zone work dates and clock times are recorded in.') },
-    'hr.standardDailyMinutes': { title: t('Standard working day'), description: t('Minutes in a standard working day; time recorded beyond it counts as overtime.') },
-    'quality.calibrationDueSoonDays': { title: t('Calibration due-soon window'), description: t('Days before a tool’s next calibration date that it counts as due soon.') },
-    'environment.monthlyWasteLimits': { title: t('Monthly waste limits'), description: t('The most of each waste type the permit allows to be disposed of per calendar month.') },
-  }
-}
-
-/** Basis points ↔ a percent the user types, by string so no float creeps in. */
-function percentToBps(input: string): number | null {
-  const match = /^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(input.trim())
-  if (!match) return null
-  const bps = Number(match[2]) * 100 + Number((match[3] ?? '').padEnd(2, '0'))
-  return match[1] === '-' ? -bps : bps
-}
-
-function bpsToPercent(bps: number): string {
-  const sign = bps < 0 ? '-' : ''
-  const abs = Math.abs(bps)
-  const fraction = abs % 100
-  return `${sign}${Math.floor(abs / 100)}${fraction ? `.${String(fraction).padStart(2, '0')}` : ''}`
-}
-
-function tenthsFromInput(input: string): number | null {
-  const match = /^(\d+)(?:\.(\d))?$/.exec(input.trim())
-  return match ? Number(match[1]) * 10 + Number(match[2] ?? '0') : null
-}
-
-/** The stored value as the field shows it for editing. */
-function toField(row: OrgDecisionEditorRow): string {
-  const value = row.value
-  if (value === null || value === undefined) return ''
-  const input = row.input
-  if (input.kind === 'json') return JSON.stringify(value, null, 2)
-  if (input.kind === 'text') return String(value)
-  const n = Number(value)
-  if (input.unit === 'halalas') return halalasToSarInput(n)
-  if (input.unit === 'bps') return bpsToPercent(n)
-  if (input.unit === 'tenths') return (n / 10).toFixed(1)
-  return String(n)
-}
-
-/** A field back to the value `PUT /org-decisions/:key` stores, or an error. */
-function fromField(row: OrgDecisionEditorRow, raw: string, t: (s: string) => string): { value: unknown } | { error: string } {
-  const input = row.input
-  if (input.kind === 'json') {
-    try {
-      return { value: JSON.parse(raw) as unknown }
-    } catch {
-      return { error: t('Not valid JSON.') }
-    }
-  }
-  if (input.kind === 'text') return raw.trim() ? { value: raw.trim() } : { error: t('Enter a value.') }
-  let n: number | null
-  if (input.unit === 'halalas') n = sarInputToHalalas(raw)
-  else if (input.unit === 'bps') n = percentToBps(raw)
-  else if (input.unit === 'tenths') n = tenthsFromInput(raw)
-  else n = /^-?\d+$/.test(raw.trim()) ? Number(raw.trim()) : null
-  if (n === null) return { error: t('Enter a number in the unit shown.') }
-  if ((input.min !== null && n < input.min) || (input.max !== null && n > input.max)) return { error: t('Outside the allowed range.') }
-  return { value: n }
-}
-
-function UnitHint({ row }: { row: OrgDecisionEditorRow }) {
-  const { t } = usePreferences()
-  const input = row.input
-  if (input.kind === 'json') return <>{t('JSON, checked against the setting’s schema when saved')}</>
-  if (input.kind === 'text') return <>{input.format === 'timeZone' ? t('An IANA time zone, e.g. Asia/Riyadh') : t('Text')}</>
-  const unit =
-    input.unit === 'halalas' ? t('SAR (riyals)')
-      : input.unit === 'bps' ? t('Percent')
-        : input.unit === 'tenths' ? t('Stars (one decimal)')
-          : input.unit === 'days' ? t('Days')
-            : input.unit === 'minutes' ? t('Minutes')
-              : input.unit === 'month' ? t('Month')
-                : t('Whole number')
-  return <>{unit}</>
-}
-
-function DisplayValue({ row }: { row: OrgDecisionEditorRow }) {
-  const { t } = usePreferences()
-  if (!row.configured) return <span className="text-muted">—</span>
-  const input = row.input
-  const value = row.value
-  if (input.kind === 'json') {
-    return (
-      <code dir="ltr" className="block max-h-32 overflow-auto whitespace-pre-wrap rounded bg-inset px-2 py-1 font-mono text-[11.5px] text-body">
-        {JSON.stringify(value)}
-      </code>
-    )
-  }
-  if (input.kind === 'text') return <span dir="ltr" className="font-mono text-body">{String(value)}</span>
-  const n = Number(value)
-  const text =
-    input.unit === 'halalas' ? formatHalalas(n)
-      : input.unit === 'bps' ? `${bpsToPercent(n)}%`
-        : input.unit === 'tenths' ? `${(n / 10).toFixed(1)} ★`
-          : input.unit === 'month' ? t(MONTHS[n - 1] ?? 'January')
-            : String(n)
-  return <span className="font-semibold text-heading">{text}</span>
-}
-
-function SettingEditor({ row, title }: { row: OrgDecisionEditorRow; title: string }) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const client = useQueryClient()
-  const [draft, setDraft] = useState(() => toField(row))
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-
-  const run = async (action: () => Promise<unknown>, done: string) => {
-    setBusy(true)
-    setProblem(null)
-    try {
-      await action()
-      await client.invalidateQueries()
-      toast.show({ title: done, description: title })
-    } catch (cause) {
-      setProblem(errorMessage(cause))
-      toast.show({ title: t('Could not save the setting'), description: errorMessage(cause), error: true })
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const save = () => {
-    const parsed = fromField(row, draft, t)
-    if ('error' in parsed) {
-      setProblem(parsed.error)
-      return
-    }
-    void run(() => orgDecisionsEditor!.set(row.key, parsed.value), t('Setting saved'))
-  }
-
-  const clear = () => {
-    void run(async () => {
-      await orgDecisionsEditor!.clear(row.key)
-      setDraft('')
-    }, t('Setting cleared'))
-  }
-
-  const input = row.input
-  const field =
-    input.kind === 'json' ? (
-      <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={4} dir="ltr" aria-label={title} className="font-mono text-[12px]" />
-    ) : input.kind === 'integer' && input.unit === 'month' ? (
-      <Select value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={title}>
-        <option value="">{t('Choose a month')}</option>
-        {MONTHS.map((month, i) => (
-          <option key={month} value={String(i + 1)}>
-            {t(month)}
-          </option>
-        ))}
-      </Select>
-    ) : (
-      <Input value={draft} onChange={(e) => setDraft(e.target.value)} inputSize="sm" dir="ltr" aria-label={title} className="max-w-[260px]" />
-    )
-
+  const errorId = `hours-${day.day}-error`
   return (
-    <div className="flex flex-col gap-2 border-t border-border/60 pt-3">
-      <div className="flex flex-wrap items-center gap-2">
-        {field}
-        <Button size="sm" onClick={save} disabled={busy || draft.trim() === ''}>
-          {busy ? <Loading inline label={t('Saving…')} /> : t('Save')}
-        </Button>
-        {row.configured ? (
-          <Button size="sm" variant="ghost" onClick={clear} disabled={busy}>
-            <Icon name="RotateCcw" size={14} /> {t('Clear to not configured')}
-          </Button>
-        ) : null}
-      </div>
-      <p className="m-0 text-[11.5px] text-muted">
-        <UnitHint row={row} />
-        {input.kind === 'integer' && (input.min !== null || input.max !== null) ? (
-          <span dir="ltr" className="ms-1 font-mono">
-            [{input.min ?? '…'} – {input.max ?? '…'}]
+    <div className="border-b border-border/50 py-2 last:border-0">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-24 text-sm font-medium text-heading">{label}</span>
+        <span className="flex items-center gap-2 text-[12px] text-body">
+          <Toggle
+            label={`${t('Closed')} — ${label}`}
+            on={day.closed}
+            disabled={disabled}
+            onToggle={() =>
+              onChange(day.closed ? { ...day, closed: false } : { ...day, closed: true, opensAt: null, closesAt: null })
+            }
+          />
+          {t('Closed')}
+        </span>
+        {!day.closed ? (
+          <span className="flex items-center gap-2" dir="ltr">
+            <Input
+              type="time"
+              inputSize="sm"
+              className="w-[120px]"
+              aria-label={`${t('Opens')} — ${label}`}
+              value={day.opensAt ?? ''}
+              disabled={disabled}
+              invalid={error !== null}
+              aria-describedby={error ? errorId : undefined}
+              onChange={(e) => onChange({ ...day, opensAt: e.target.value || null })}
+            />
+            <span className="text-muted">–</span>
+            <Input
+              type="time"
+              inputSize="sm"
+              className="w-[120px]"
+              aria-label={`${t('Closes')} — ${label}`}
+              value={day.closesAt ?? ''}
+              disabled={disabled}
+              invalid={error !== null}
+              aria-describedby={error ? errorId : undefined}
+              onChange={(e) => onChange({ ...day, closesAt: e.target.value || null })}
+            />
           </span>
         ) : null}
-      </p>
-      {problem ? (
-        <p role="alert" className="m-0 text-[12px] font-medium text-salis-orange">
-          {problem}
-        </p>
-      ) : null}
+      </div>
+      <FieldError id={errorId} message={error} />
     </div>
   )
 }
 
-function SettingCard({ row, copy }: { row: OrgDecisionEditorRow; copy?: { title: string; description: string } }) {
+/** The settings form for one scope — the organization defaults, or one
+ *  branch's override. Keyed by the screen on scope, row id and version, so a
+ *  scope switch, a save or a 409 reload starts the draft from what the server
+ *  holds. Only changed fields are sent. */
+function ScopeForm({
+  scope,
+  row,
+  inherited,
+  canEdit,
+  onSave,
+  onReset,
+}: {
+  scope: 'org' | 'branch'
+  row: OrgSettingsRow | null
+  /** The org row a branch inherits from; null for the org form. */
+  inherited: OrgSettingsRow | null
+  canEdit: boolean
+  onSave: (patch: Partial<OrgSettingsValues>, version: number | undefined) => Promise<SaveOutcome>
+  onReset: (() => void) | null
+}) {
   const { t } = usePreferences()
-  const title = copy?.title ?? row.key
-  return (
-    <Card className="flex flex-col gap-3 p-4" data-setting={row.key}>
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="m-0 text-[14px] font-semibold text-heading">{title}</h3>
-          <p className="m-0 mt-0.5 font-mono text-[11px] text-muted" dir="ltr" translate="no">
-            {row.key}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Pill tone="navy">
-            <span dir="ltr" translate="no">{row.decision}</span>
-          </Pill>
-          {row.configured ? <Pill tone="blue">{t('Configured')}</Pill> : <Pill tone="orange">{t('Not configured')}</Pill>}
-        </div>
-      </div>
-      <p className="m-0 text-[12.5px] leading-relaxed text-body">{copy?.description ?? row.description}</p>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px]">
-        <span className="text-muted">{t('Current value')}:</span>
-        <DisplayValue row={row} />
-        {row.updatedAt ? (
-          <span className="text-muted">
-            {t('Last changed')} <Instant value={row.updatedAt} />
-          </span>
-        ) : null}
-      </div>
-      {!row.configured ? (
-        <p className="m-0 flex items-center gap-1.5 text-[12px] text-muted">
-          <Icon name="Info" size={13} className="flex-shrink-0 text-salis-blue" />
-          {t('Not configured: screens that depend on this say so instead of assuming a value.')}
-        </p>
-      ) : null}
-      {row.editable ? (
-        <SettingEditor key={`${row.key}:${row.version ?? 'unset'}`} row={row} title={title} />
-      ) : (
-        <p className="m-0 flex items-center gap-1.5 border-t border-border/60 pt-3 text-[12px] text-muted">
-          <Icon name="Lock" size={13} className="flex-shrink-0" />
-          {t('View only: changing this needs edit permission on')}{' '}
-          <span dir="ltr" translate="no" className="font-mono">{row.module}</span>
-        </p>
-      )}
-    </Card>
-  )
-}
-
-/** The organization settings one module governs, rendered where that module's
- *  own people work — Financial Settings mounts it for `accounting`, because the
- *  accountant holds `accounting:e` (the grant the fiscal-year key D-001 needs)
- *  but not `settings`, so Advanced Settings is a screen they cannot open.
- *  Same query, cards and editor as Advanced Settings; the server already
- *  lists only keys the caller may view and refuses edits without the module's
- *  `e`. Renders nothing without the live API or when no key is visible, so a
- *  role with no view on the module sees the rest of the host screen unchanged. */
-export function ModuleSettingsSection({ modules, title }: { modules: readonly string[]; title: string }) {
-  const { t } = usePreferences()
-  const copy = useSettingCopy()
-  const query = useQuery({
-    queryKey: ['org-decisions', 'editor'],
-    queryFn: () => orgDecisionsEditor!.list(),
-    enabled: orgDecisionsEditor !== null,
+  const [hours, setHours] = useState<BusinessHoursDay[] | null>(row?.businessHours ? sortWeek(row.businessHours) : null)
+  const [phone, setPhone] = useState(row?.contactPhone ?? '')
+  const [notifyEmail, setNotifyEmail] = useState<boolean | null>(row?.notifyEmail ?? null)
+  const [notifySms, setNotifySms] = useState<boolean | null>(row?.notifySms ?? null)
+  const [language, setLanguage] = useState(row?.defaultLanguage ?? '')
+  const [calendar, setCalendar] = useState(row?.calendar ?? '')
+  const [timezone, setTimezone] = useState(row?.timezone ?? '')
+  const [texts, setTexts] = useState<Record<TextField, string>>({
+    invoiceTerms: row?.invoiceTerms ?? '',
+    invoiceTermsAr: row?.invoiceTermsAr ?? '',
+    invoiceFooter: row?.invoiceFooter ?? '',
+    invoiceFooterAr: row?.invoiceFooterAr ?? '',
   })
-  if (orgDecisionsEditor === null || query.isLoading || query.error) return null
-  const rows = (query.data?.rows ?? []).filter((row) => modules.includes(row.module))
-  if (rows.length === 0) return null
-  return (
-    <section className="flex flex-col gap-3" aria-label={t(title)}>
-      <h2 className="m-0 text-sm font-semibold text-heading">{t(title)}</h2>
-      <div className="grid gap-3 lg:grid-cols-2">
-        {rows.map((row) => (
-          <SettingCard key={row.key} row={row} copy={copy[row.key]} />
-        ))}
-      </div>
-    </section>
-  )
-}
+  const [prefixes, setPrefixes] = useState<Partial<Record<DisplayPrefixDoc, string>>>(row?.displayPrefixes ?? {})
+  const [saving, setSaving] = useState(false)
+  const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
 
-export function AdvancedSettings() {
-  const isMobile = useIsMobile()
-  const { t } = usePreferences()
-  const copy = useSettingCopy()
-  const query = useQuery({
-    queryKey: ['org-decisions', 'editor'],
-    queryFn: () => orgDecisionsEditor!.list(),
-    enabled: orgDecisionsEditor !== null,
-  })
+  const dayLabel: Record<number, string> = {
+    6: t('Saturday'),
+    0: t('Sunday'),
+    1: t('Monday'),
+    2: t('Tuesday'),
+    3: t('Wednesday'),
+    4: t('Thursday'),
+    5: t('Friday'),
+  }
+  const prefixLabel: Record<DisplayPrefixDoc, string> = {
+    invoice: t('Invoice'),
+    receipt: t('Receipt'),
+    creditNote: t('Credit note'),
+    estimate: t('Estimate'),
+    jobCard: t('Job card'),
+    purchaseOrder: t('Purchase order'),
+    requisition: t('Requisition'),
+  }
 
-  const groups = useMemo(() => {
-    const byModule = new Map<string, OrgDecisionEditorRow[]>()
-    for (const row of query.data?.rows ?? []) {
-      const list = byModule.get(row.module) ?? []
-      list.push(row)
-      byModule.set(row.module, list)
-    }
-    return [...byModule]
-  }, [query.data])
-
-  const rows = query.data?.rows ?? []
-  const unset = rows.filter((r) => !r.configured).length
-
-  let body
-  if (orgDecisionsEditor === null) {
-    body = <LiveOnlyNotice icon="Settings" title={t('Organization settings need the live API')} source="GET /org-decisions" />
-  } else if (query.isLoading) {
-    body = <Card className="p-6"><Loading label={t('Reading the organization’s settings…')} /></Card>
-  } else if (query.error) {
-    body = <Card className="p-6"><ErrorState title={t('Could not read the settings')} description={errorMessage(query.error)} onRetry={() => void query.refetch()} /></Card>
-  } else if (rows.length === 0) {
-    body = <Card className="p-6"><EmptyState icon="Settings" title={t('No settings you can view')} description={t('None of the organization’s settings is governed by a module your role can view.')} /></Card>
+  /* ── what changed ── */
+  const patch: Partial<OrgSettingsValues> = {}
+  if (!same(hours, row?.businessHours ? sortWeek(row.businessHours) : null)) patch.businessHours = hours
+  if (scope === 'branch') {
+    if (phone.trim() !== (row?.contactPhone ?? '')) patch.contactPhone = phone.trim() || null
+    if (notifyEmail !== (row?.notifyEmail ?? null)) patch.notifyEmail = notifyEmail
+    if (notifySms !== (row?.notifySms ?? null)) patch.notifySms = notifySms
   } else {
-    body = (
-      <>
-        <Card className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-[13px]">
-          <span className="flex items-center gap-2">
-            <Icon name="Settings" size={16} className="text-salis-blue" />
-            <span className="text-muted">{t('Settings you can view')}:</span>
-            <strong className="text-heading">{rows.length}</strong>
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="text-muted">{t('Not configured')}:</span>
-            <strong className="text-salis-orange">{unset}</strong>
-          </span>
-          <span className="text-[12px] text-muted">{t('Each is an open decision in the register; nothing here has a default.')}</span>
-        </Card>
-        {groups.map(([module, list]) => (
-          <section key={module} className="flex flex-col gap-3" aria-label={t(module)}>
-            <h2 className="m-0 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-muted">
-              <span dir="ltr" translate="no" className="font-mono normal-case">{module}</span>
-            </h2>
-            <div className="grid gap-3 lg:grid-cols-2">
-              {list.map((row) => (
-                <SettingCard key={row.key} row={row} copy={copy[row.key]} />
+    if ((language || null) !== (row?.defaultLanguage ?? null)) patch.defaultLanguage = (language || null) as OrgSettingsValues['defaultLanguage']
+    if ((calendar || null) !== (row?.calendar ?? null)) patch.calendar = (calendar || null) as OrgSettingsValues['calendar']
+    if ((timezone.trim() || null) !== (row?.timezone ?? null)) patch.timezone = timezone.trim() || null
+    for (const field of ['invoiceTerms', 'invoiceTermsAr', 'invoiceFooter', 'invoiceFooterAr'] as const) {
+      if (texts[field].trim() !== (row?.[field] ?? '')) patch[field] = texts[field].trim() || null
+    }
+    if (!same(cleanPrefixes(prefixes), cleanPrefixes(row?.displayPrefixes))) patch.displayPrefixes = cleanPrefixes(prefixes)
+  }
+  const dirty = Object.keys(patch).length > 0
+
+  const errorFor = (field: string) => (fieldError?.field === field ? fieldError.message : null)
+  const hoursErrorFor = (day: number) =>
+    fieldError && (fieldError.field === `businessHours.${day}.opensAt` || fieldError.field === `businessHours.${day}.closesAt`)
+      ? fieldError.message
+      : null
+  const hoursError = fieldError?.field === 'businessHours' ? fieldError.message : null
+
+  /* ── hours: the branch sees the org's week until it overrides it ── */
+  const inheritedHours = inherited?.businessHours ? sortWeek(inherited.businessHours) : null
+  const shownHours = hours ?? inheritedHours ?? blankWeek()
+  const hoursSource: SettingSource = hours ? scope : inheritedHours ? 'org' : 'unset'
+  const changeDay = (next: BusinessHoursDay) => setHours(shownHours.map((d) => (d.day === next.day ? next : d)))
+
+  const branchSource = (own: unknown, org: unknown): SettingSource =>
+    own !== null && own !== '' ? 'branch' : org !== null && org !== undefined ? 'org' : 'unset'
+
+  const save = async () => {
+    setSaving(true)
+    setFieldError(null)
+    const outcome = await onSave(patch, row?._version)
+    if (typeof outcome === 'object') setFieldError(outcome)
+    setSaving(false)
+  }
+
+  const disabled = !canEdit
+
+  return (
+    <>
+      <SettingsSection
+        icon="Clock"
+        title={t('Business hours')}
+        action={
+          <div className="flex items-center gap-2">
+            <SourceBadge source={hoursSource} />
+            {hours !== null && canEdit ? (
+              <Button variant="ghost" size="sm" onClick={() => setHours(null)}>
+                {scope === 'branch' ? t('Use organization hours') : t('Clear hours')}
+              </Button>
+            ) : null}
+          </div>
+        }
+      >
+        {WEEK_ORDER.map((day) => (
+          <HoursRow
+            key={day}
+            label={dayLabel[day]!}
+            day={shownHours.find((d) => d.day === day)!}
+            onChange={changeDay}
+            disabled={disabled}
+            error={hoursErrorFor(day)}
+          />
+        ))}
+        <FieldError id="hours-error" message={hoursError} />
+        <RecordedNotice />
+      </SettingsSection>
+
+      {scope === 'branch' ? (
+        <SettingsSection icon="Phone" title={t('Branch contact')}>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label htmlFor="adv-contact-phone" className="text-[12px] font-medium text-body">
+              {t('Workshop phone number')}
+            </label>
+            <SourceBadge source={branchSource(phone.trim(), inherited?.contactPhone ?? null)} />
+          </div>
+          <Input
+            id="adv-contact-phone"
+            dir="ltr"
+            type="tel"
+            inputSize="md"
+            value={phone}
+            placeholder={inherited?.contactPhone ?? ''}
+            disabled={disabled}
+            invalid={errorFor('contactPhone') !== null}
+            aria-describedby={errorFor('contactPhone') ? 'adv-contact-phone-error' : undefined}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <FieldError id="adv-contact-phone-error" message={errorFor('contactPhone')} />
+          <div className="mt-4 grid gap-3">
+            {[
+              { key: 'email', label: t('Email notifications'), own: notifyEmail, org: inherited?.notifyEmail ?? null, set: setNotifyEmail },
+              { key: 'sms', label: t('SMS notifications'), own: notifySms, org: inherited?.notifySms ?? null, set: setNotifySms },
+            ].map(({ key, label, own, org, set }) => (
+              <div key={key} className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm text-heading">{label}</span>
+                  <SourceBadge source={branchSource(own, org)} />
+                </div>
+                <Toggle label={label} on={own ?? org ?? false} disabled={disabled} onToggle={() => set(!(own ?? org ?? false))} />
+              </div>
+            ))}
+          </div>
+        </SettingsSection>
+      ) : (
+        <>
+          <SettingsSection icon="Globe" title={t('Locale defaults')}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="flex flex-col gap-1 text-[12px] font-medium text-body">
+                {t('Language')}
+                <Select value={language} disabled={disabled} onChange={(e) => setLanguage(e.target.value)}>
+                  <option value="">{t('Not set')}</option>
+                  <option value="ar">{t('Arabic')}</option>
+                  <option value="en">{t('English')}</option>
+                </Select>
+              </label>
+              <label className="flex flex-col gap-1 text-[12px] font-medium text-body">
+                {t('Calendar')}
+                <Select value={calendar} disabled={disabled} onChange={(e) => setCalendar(e.target.value)}>
+                  <option value="">{t('Not set')}</option>
+                  <option value="gregory">{t('Gregorian')}</option>
+                  <option value="islamic-umalqura">{t('Hijri (Umm al-Qura)')}</option>
+                </Select>
+              </label>
+              <label className="flex flex-col gap-1 text-[12px] font-medium text-body">
+                {t('Time zone')}
+                <Select
+                  value={timezone}
+                  disabled={disabled}
+                  onChange={(e) => setTimezone(e.target.value)}
+                  aria-invalid={errorFor('timezone') !== null || undefined}
+                >
+                  <option value="">{t('Not set')}</option>
+                  {(timezone && !TIME_ZONES.includes(timezone) ? [timezone, ...TIME_ZONES] : TIME_ZONES).map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            </div>
+            <FieldError id="adv-timezone-error" message={errorFor('timezone')} />
+            <RecordedNotice />
+          </SettingsSection>
+
+          <SettingsSection icon="FileText" title={t('Invoice text')}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {(
+                [
+                  ['invoiceTerms', t('Invoice terms (English)'), 2000, 'ltr'],
+                  ['invoiceTermsAr', t('Invoice terms (Arabic)'), 2000, 'rtl'],
+                  ['invoiceFooter', t('Invoice footer (English)'), 500, 'ltr'],
+                  ['invoiceFooterAr', t('Invoice footer (Arabic)'), 500, 'rtl'],
+                ] as const
+              ).map(([field, label, max, dir]) => (
+                <div key={field} className="flex flex-col gap-1">
+                  <label htmlFor={`adv-${field}`} className="text-[12px] font-medium text-body">
+                    {label}
+                  </label>
+                  <Textarea
+                    id={`adv-${field}`}
+                    dir={dir}
+                    rows={field.startsWith('invoiceTerms') ? 4 : 2}
+                    maxLength={max}
+                    value={texts[field]}
+                    disabled={disabled}
+                    invalid={errorFor(field) !== null}
+                    onChange={(e) => setTexts((prev) => ({ ...prev, [field]: e.target.value }))}
+                  />
+                  <span className="text-end text-[11px] text-muted" dir="ltr">
+                    {texts[field].length}/{max}
+                  </span>
+                  <FieldError id={`adv-${field}-error`} message={errorFor(field)} />
+                </div>
               ))}
             </div>
-          </section>
-        ))}
-      </>
+            <RecordedNotice />
+          </SettingsSection>
+
+          <SettingsSection
+            icon="Hash"
+            title={t('Display prefixes')}
+            description={t('Display label only — document numbers keep their canonical series (INV-YYYY-NNNN…)')}
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              {PREFIX_DOCS.map((doc) => (
+                <div key={doc} className="flex flex-col gap-1">
+                  <label htmlFor={`adv-prefix-${doc}`} className="text-[12px] font-medium text-body">
+                    {prefixLabel[doc]}
+                  </label>
+                  <Input
+                    id={`adv-prefix-${doc}`}
+                    dir="ltr"
+                    inputSize="sm"
+                    maxLength={12}
+                    value={prefixes[doc] ?? ''}
+                    disabled={disabled}
+                    invalid={errorFor(`displayPrefixes.${doc}`) !== null}
+                    onChange={(e) => setPrefixes((prev) => ({ ...prev, [doc]: e.target.value.toUpperCase() }))}
+                  />
+                  <FieldError id={`adv-prefix-${doc}-error`} message={errorFor(`displayPrefixes.${doc}`)} />
+                </div>
+              ))}
+            </div>
+          </SettingsSection>
+        </>
+      )}
+
+      {canEdit ? (
+        <div className="flex flex-wrap justify-end gap-2">
+          {onReset ? (
+            <Button variant="outline" onClick={onReset}>
+              <Icon name="RotateCcw" size={15} />
+              {t('Reset to organization default')}
+            </Button>
+          ) : null}
+          <Button onClick={() => void save()} disabled={!dirty || saving}>
+            <Icon name="Save" size={15} />
+            {saving ? t('Saving…') : t('Save Changes')}
+          </Button>
+        </div>
+      ) : null}
+    </>
+  )
+}
+
+/** A read-only fact card for the secondary reads. Each degrades on its own —
+ *  a failed security read never hides the settings form. */
+function FactCard({ icon, title, children }: { icon: string; title: string; children: ReactNode }) {
+  return (
+    <SettingsSection icon={icon} title={title}>
+      {children}
+    </SettingsSection>
+  )
+}
+
+/** Advanced settings (BLK-013, pack P).
+ *
+ *  This screen was MOCK_ONLY (BLK-004) — the workshop name, VAT rate, business
+ *  hours, security toggles and integration statuses were literals — and then
+ *  an honest gap naming `workshopSettings`. It now reads and writes
+ *  `org_settings` through `orgSettingsApi` (`routes/org-settings.ts`):
+ *
+ *  - **Scope.** An org-wide role picks "Organization default" or a branch
+ *    (`useCollection('branches')`); a branch-scoped role with `settings:e`
+ *    (manager) is locked to its own branch. A branch override carries only
+ *    hours, phone and notification toggles; each shows whether it is the
+ *    branch's own value or inherited, and "Reset to organization default"
+ *    removes the override.
+ *  - **Organization-only.** Locale defaults, invoice terms/footer (English and
+ *    Arabic) and display prefixes. Prefixes are labels only; document numbers
+ *    keep their canonical series. None of these values is read by printing,
+ *    messaging or the shell yet, and the screen says so (D3).
+ *  - **Read-only facts.** The VAT rate from `organizationApi` — deployment
+ *    configuration, never an editable setting here; the enforced security
+ *    policy from `securityApi`, in place of the old 2FA / session-timeout /
+ *    audit toggles that nothing enforced; integration status from the
+ *    `integrations` collection.
+ *  - **Dropped.** Auto backup and retention: no backup mechanism exists to obey
+ *    them (D5).
+ *
+ *  With no API it keeps the honest gap below, nothing invented. */
+export function AdvancedSettings() {
+  const { t, language } = usePreferences()
+  const isMobile = useIsMobile()
+  const toast = useToast()
+  const client = useQueryClient()
+  const { can, roleMeta } = useSession()
+  const canEdit = can('settings', 'e')
+  const orgWide = isOrgWideScope(roleMeta.scope)
+  const [picked, setPicked] = useState<string>('org')
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [resetting, setResetting] = useState(false)
+
+  const admin = useQuery<OrgSettingsAdmin>({
+    queryKey: ORG_SETTINGS_ADMIN_KEY,
+    queryFn: () => orgSettingsApi!.admin(),
+    enabled: orgSettingsApi !== null,
+  })
+  const effective = useQuery<EffectiveOrgSettings>({
+    queryKey: ORG_SETTINGS_EFFECTIVE_KEY,
+    queryFn: () => orgSettingsApi!.effective(),
+    enabled: orgSettingsApi !== null && !orgWide,
+  })
+  const branches = useCollection('branches', undefined, { enabled: orgSettingsApi !== null && orgWide })
+  const profile = useQuery<OrgTaxProfile>({
+    queryKey: ORG_TAX_PROFILE_KEY,
+    queryFn: () => organizationApi!.taxProfile(),
+    enabled: organizationApi !== null,
+  })
+  const security = useQuery<SecuritySummary>({
+    queryKey: SECURITY_SUMMARY_KEY,
+    queryFn: () => securityApi!.summary(),
+    enabled: securityApi !== null,
+  })
+  const integrations = useCollection('integrations', undefined, { enabled: orgSettingsApi !== null })
+
+  /* Which row this form writes: the org row, or one branch's override. */
+  const branchId = orgWide ? (picked === 'org' ? null : picked) : (effective.data?.branchId ?? null)
+
+  const onSave = async (patch: Partial<OrgSettingsValues>, version: number | undefined): Promise<SaveOutcome> => {
+    try {
+      if (branchId === null) await orgSettingsApi!.saveOrg(patch, version)
+      else await orgSettingsApi!.saveBranch(branchId, patch, version)
+      toast.show({ title: t('Settings saved') })
+      await client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })
+      return 'ok'
+    } catch (cause) {
+      const failure = classifySaveError(cause)
+      if (failure.kind === 'conflict') {
+        toast.show({ title: t('Settings changed since you loaded them — reloaded'), error: true })
+        await client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })
+        return 'failed'
+      }
+      if (failure.kind === 'field') return { field: failure.field, message: failure.message }
+      toast.show({ title: t('Could not save settings'), description: failure.message, error: true })
+      return 'failed'
+    }
+  }
+
+  const header = isMobile ? (
+    <MobilePageHeader icon="Settings" title={t('Advanced Settings')} subtitle={t('Configure your system')} />
+  ) : (
+    <div className="flex items-center gap-3">
+      <span className="flex rounded-2xl bg-salis-gradient p-3 text-white shadow-[0_20px_25px_-5px_rgba(10,94,215,.25)]">
+        <Icon name="Settings" size={28} />
+      </span>
+      <div>
+        <h1 className="font-display text-[26px] font-black text-heading">{t('Advanced Settings')}</h1>
+        <p className="mt-0.5 text-sm text-muted">{t('Configure your system')}</p>
+      </div>
+    </div>
+  )
+  const frame = (children: ReactNode) => (
+    <div
+      className={
+        isMobile
+          ? 'flex animate-fade-up flex-col gap-4 motion-reduce:animate-none'
+          : 'flex max-w-[900px] animate-fade-up flex-col gap-6 motion-reduce:animate-none'
+      }
+    >
+      {header}
+      {children}
+    </div>
+  )
+
+  if (orgSettingsApi === null) {
+    return frame(
+      <Card className="p-4">
+        <EmptyState
+          icon="Settings"
+          title={t('Advanced Settings has no data source yet')}
+          description={t(
+            'Workshop profile, VAT rate, security preferences and integration status have no collection this API serves. Nothing is shown here rather than invented settings.',
+          )}
+        />
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted">
+          <Icon name="Info" size={12} className="flex-shrink-0 text-salis-blue" />
+          {t('Connect the API — no data source yet:')}{' '}
+          <span dir="ltr" translate="no" className="font-mono text-body">org-settings</span>
+        </p>
+      </Card>,
     )
   }
 
-  return (
-    <AdminPage isMobile={isMobile} icon="Settings" title={t('Advanced Settings')} subtitle={t('The organization’s own decisions')} maxWidth="max-w-[1100px]">
-      {body}
-    </AdminPage>
+  if (admin.isLoading || (!orgWide && effective.isLoading)) {
+    return frame(
+      <Card className="p-6">
+        <Loading label={t('Reading settings…')} />
+      </Card>,
+    )
+  }
+
+  const failed = admin.error ?? (orgWide ? null : effective.error)
+  if (failed || !admin.data) {
+    return frame(
+      <Card className="p-6">
+        {isForbidden(failed) ? (
+          <PermissionDenied />
+        ) : (
+          <ErrorState
+            title={t('Could not read settings')}
+            description={failed instanceof Error ? failed.message : undefined}
+            onRetry={() => void client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })}
+          />
+        )}
+      </Card>,
+    )
+  }
+
+  const orgRow = admin.data.org
+  const row = branchId === null ? orgRow : (admin.data.branches.find((b) => b.branchId === branchId) ?? null)
+  const writable = canEdit && (orgWide || branchId !== null)
+
+  const reset = async () => {
+    if (!row || branchId === null) return
+    setResetting(true)
+    try {
+      await orgSettingsApi!.resetBranch(branchId, row._version)
+      toast.show({ title: t('Branch reset to organization defaults') })
+      setConfirmReset(false)
+      await client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })
+    } catch (cause) {
+      const failure = classifySaveError(cause)
+      toast.show({
+        title: failure.kind === 'conflict' ? t('Settings changed since you loaded them — reloaded') : t('Could not save settings'),
+        description: failure.kind === 'conflict' ? undefined : failure.message,
+        error: true,
+      })
+      setConfirmReset(false)
+      await client.invalidateQueries({ queryKey: ORG_SETTINGS_KEY })
+    } finally {
+      setResetting(false)
+    }
+  }
+
+  return frame(
+    <>
+      {!writable ? (
+        <ReadOnlyNotice message={t('Read-only — your role can view these settings but not change them.')} />
+      ) : null}
+
+      <Card className="flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 shadow-sm">
+        {orgWide ? (
+          <label className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-body">
+            {t('Settings for')}
+            <Select value={picked} onChange={(e) => setPicked(e.target.value)}>
+              <option value="org">{t('Organization default')}</option>
+              {(branches.data ?? []).map((b) => (
+                <option key={b._id} value={b._id}>
+                  {language === 'ar' && b.nameAr ? b.nameAr : b.name}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ) : (
+          <p className="text-[13px] text-body">
+            {t('You are editing your branch. Organization-wide settings are changed by an owner.')}
+          </p>
+        )}
+        {row === null && orgRow === null ? (
+          <span className="text-[12px] text-muted">{t('No settings recorded yet. Fields show Not set until saved.')}</span>
+        ) : null}
+      </Card>
+
+      <ScopeForm
+        key={`${branchId ?? 'org'}:${row?._id ?? 'new'}:${row?._version ?? 0}`}
+        scope={branchId === null ? 'org' : 'branch'}
+        row={row}
+        inherited={branchId === null ? null : orgRow}
+        canEdit={writable}
+        onSave={onSave}
+        onReset={branchId !== null && row !== null ? () => setConfirmReset(true) : null}
+      />
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <FactCard icon="Receipt" title={t('Tax')}>
+          {organizationApi === null || profile.isError ? (
+            <p className="text-sm text-muted">{t('Not available')}</p>
+          ) : profile.isLoading || !profile.data ? (
+            <Loading label={t('Reading organization details…')} />
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm text-body">{t('VAT rate')}</span>
+              <span className="text-end">
+                <span dir="ltr" className="block font-mono text-sm font-semibold text-heading">
+                  {profile.data.vatRateBps / 100}%
+                </span>
+                <span className="text-[11px] text-muted">{t('Set by deployment configuration')}</span>
+              </span>
+            </div>
+          )}
+        </FactCard>
+
+        <FactCard icon="Lock" title={t('Security')}>
+          {securityApi === null || security.isError ? (
+            <p className="text-sm text-muted">{t('Not available')}</p>
+          ) : security.isLoading || !security.data ? (
+            <Loading label={t('Reading the enforced security policy…')} />
+          ) : (
+            <div className="grid gap-2 text-sm">
+              {[
+                { label: t('Password Minimum Length'), value: security.data.passwordMinLength },
+                { label: t('Failed Attempts Before Lockout'), value: security.data.loginMaxAttempts },
+                { label: t('Sign-in Session Length (days)'), value: security.data.refreshTokenTtlDays },
+              ].map((r) => (
+                <div key={r.label} className="flex items-center justify-between gap-2">
+                  <span className="text-body">{r.label}</span>
+                  <span dir="ltr" className="font-mono font-semibold text-heading">
+                    {r.value}
+                  </span>
+                </div>
+              ))}
+              <Link to="/security-settings" className="mt-1 text-[13px] font-medium text-salis-blue hover:underline">
+                {t('Security settings')}
+              </Link>
+            </div>
+          )}
+        </FactCard>
+      </div>
+
+      <FactCard icon="Plug" title={t('Integrations')}>
+        {integrations.isLoading ? (
+          <Loading label={t('Reading integrations…')} />
+        ) : integrations.isError ? (
+          <p className="text-sm text-muted">{t('Not available')}</p>
+        ) : (integrations.data ?? []).length === 0 ? (
+          <p className="text-sm text-muted">{t('No integrations recorded.')}</p>
+        ) : (
+          <div className="grid gap-2">
+            {(integrations.data ?? []).map((row) => (
+              <div key={row._id ?? row.name} className="flex items-center justify-between gap-2 text-sm">
+                <span className="text-heading">{language === 'ar' && row.ar ? row.ar : row.name}</span>
+                {row.status === 'connected' ? (
+                  <Badge background="var(--tint-blue)" color="var(--salis-blue)">
+                    {t('Connected')}
+                  </Badge>
+                ) : (
+                  <Badge background="var(--tint-orange)" color="var(--salis-orange)">
+                    {t('Not connected')}
+                  </Badge>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </FactCard>
+
+      <OrgDecisionsSection />
+
+      <Modal
+        open={confirmReset}
+        onClose={() => setConfirmReset(false)}
+        variant="status"
+        layout="centred"
+        icon="RotateCcw"
+        title="Reset to organization default"
+        description="This branch's own hours, phone and notification choices are removed; the organization values apply again."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setConfirmReset(false)}>
+              {t('Cancel')}
+            </Button>
+            <Button onClick={() => void reset()} disabled={resetting}>
+              {t('Reset')}
+            </Button>
+          </>
+        }
+      />
+    </>,
   )
 }

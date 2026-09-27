@@ -25,16 +25,13 @@
  *  recorded service plus `portal.serviceIntervalDays` (D-050), unset → not
  *  shown. Mileage-based reminders are dropped: no reading of the odometer *at*
  *  the last service is recorded, so "due at N km" has nothing to count from.
- *  The time clock needs `hr.timeZone` (D-051) to know which work date and
- *  `HH:MM` an instant is, and refuses to punch without it; overtime needs
- *  `hr.standardDailyMinutes` (D-052). Billable time is dropped: no timesheet
- *  row references a job. */
+ *  The technician's time clock and profile are BLK-013 pack T's
+ *  (`routes/time-clock.ts`, `routes/technician-profile.ts`), not this file's. */
 import { and, eq, isNull, sql, type SQL } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
   REVIEWABLE_JOB_STATUSES,
-  canTransitionTimesheet,
   portalMessageCreate,
   portalProfileUpdate,
   portalReviewCreate,
@@ -47,11 +44,9 @@ import type { Database } from '../db/client'
 import {
   customerFeedback,
   customers,
-  employees,
   jobCards,
   portalContactPrefs,
   portalMessages,
-  timesheets,
 } from '../db/schema'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, forbidden, notFound, ruleViolated } from '../http/errors'
@@ -770,59 +765,6 @@ function registerStaffReplyRoutes(app: FastifyInstance, deps: PortalDeps): void 
 
 /* -------------------------------------------------------------- technician */
 
-interface OwnEmployee {
-  id: string
-  name: string
-  branch_id: string | null
-}
-
-/** The employee record this technician is — the one `employees` row `r_own`
- *  leaves visible. Null when HR has not linked the login to a record. */
-async function ownEmployee(tx: Tx): Promise<OwnEmployee | null> {
-  const found = await rows<OwnEmployee>(
-    tx,
-    sql`select id, name, branch_id from ${employees} where deleted_at is null limit 2`,
-  )
-  if (found.length > 1) throw forbidden('This login does not resolve to a single employee record.')
-  return found[0] ?? null
-}
-
-/** The organization's time zone and the current instant rendered in it. */
-async function localNow(tx: Tx, orgId: string) {
-  const zone = await readOrgDecision(tx, orgId, 'hr.timeZone')
-  if (zone === null) return null
-  const [row] = await rows<{ today: string; hhmm: string }>(
-    tx,
-    sql`select to_char(now() at time zone ${zone}, 'YYYY-MM-DD') as today,
-               to_char(now() at time zone ${zone}, 'HH24:MI') as hhmm`,
-  )
-  return { zone, today: row!.today, hhmm: row!.hhmm }
-}
-
-interface TimesheetRow {
-  id: string
-  work_date: string
-  clock_in: string | null
-  clock_out: string | null
-  clock_in_at: Date | null
-  clock_out_at: Date | null
-  minutes: number
-  status: string
-}
-
-function presentTimesheet(row: TimesheetRow) {
-  return {
-    id: row.id,
-    workDate: row.work_date,
-    clockIn: row.clock_in,
-    clockOut: row.clock_out,
-    clockInAt: iso(row.clock_in_at),
-    clockOutAt: iso(row.clock_out_at),
-    minutes: num(row.minutes),
-    status: row.status,
-  }
-}
-
 /** A vehicle label's make-and-model words and year: `Toyota Camry 2022` →
  *  `toyota camry`, 2022. A knowledge-base `make` is the same shape with an
  *  optional year range: `Toyota Camry 2018-2024`. */
@@ -869,278 +811,6 @@ function toolMakes(brand: string): string[] {
 const OPEN_JOB_STATUSES = sql`('pending','in_progress','completed')`
 
 function registerTechnicianRoutes(app: FastifyInstance, deps: PortalDeps): void {
-  app.get('/portal/technician/profile', async (request) => {
-    const principal = principalOf(request)
-    requirePersona(principal, TECHNICIAN, 'v')
-    return withTenant(deps.db, principal, async (tx) => {
-      /* The technician roster is team directory data every technician already
-       * reads (`technicians: v`), so finding one's own entry in it is a lookup
-       * and not an access decision. Everything personal below — the HR record,
-       * the preferences, the job figures — is narrowed by RLS. */
-      const [technician] = await rows<{ name: string; specialty: string | null; rating: number | null }>(
-        tx,
-        sql`select name, specialty, rating from technicians
-             where deleted_at is null and user_id = app_user()
-             limit 1`,
-      )
-      const [employee] = await rows<{
-        employee_number: string
-        title: string | null
-        hire_date: string | null
-        status: string
-        department: string | null
-      }>(
-        tx,
-        sql`select e.employee_number, e.title, to_char(e.hire_date, 'YYYY-MM-DD') as hire_date, e.status,
-                   d.name as department
-              from ${employees} e
-              left join departments d on d.id = e.department_id
-             where e.deleted_at is null
-             limit 2`,
-      )
-      const [stats] = await rows<{ open_jobs: number; finished_jobs: number; reviews: number; rating_sum: number | string }>(
-        tx,
-        sql`select
-              (select count(*)::int from job_cards where deleted_at is null and status in ('pending','in_progress')) as open_jobs,
-              (select count(*)::int from job_cards where deleted_at is null and status in ('completed','delivered')) as finished_jobs,
-              (select count(*)::int from customer_feedback f join job_cards j on j.id = f.job_card_id
-                 where f.deleted_at is null and j.deleted_at is null) as reviews,
-              (select coalesce(sum(f.rating), 0)::bigint from customer_feedback f join job_cards j on j.id = f.job_card_id
-                 where f.deleted_at is null and j.deleted_at is null) as rating_sum`,
-      )
-      const prefs = await readPrefs(tx)
-      const reviews = num(stats?.reviews)
-      return {
-        technician: technician
-          ? { name: technician.name, specialty: technician.specialty, rating: technician.rating }
-          : null,
-        /* Title, number, department and hire date: the technician's own HR
-         * record, minus the salary it also carries. */
-        employee: employee
-          ? {
-              employeeNumber: employee.employee_number,
-              title: employee.title,
-              department: employee.department,
-              hireDate: employee.hire_date,
-              status: employee.status,
-            }
-          : null,
-        stats: {
-          openJobs: num(stats?.open_jobs),
-          finishedJobs: num(stats?.finished_jobs),
-          reviews,
-          /* Tenths, an integer: the one division happens at the screen. Null
-           * with no reviews rather than a rating of zero. */
-          averageRatingTenths: reviews > 0 ? Math.round((num(stats?.rating_sum) * 10) / reviews) : null,
-        },
-        prefs,
-      }
-    })
-  })
-
-  app.patch('/portal/technician/profile', async (request) => {
-    const principal = principalOf(request)
-    requirePersona(principal, TECHNICIAN, 'e')
-    const body = parse(portalProfileUpdate, request.body)
-    return withTenant(deps.db, principal, async (tx) => {
-      await writePrefs(tx, principal, principal.branchId, body, true)
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'update',
-        entity: 'portal_profile',
-        entityId: principal.userId,
-        after: { ...body },
-        ...metaOf(request),
-      })
-      return { prefs: await readPrefs(tx) }
-    })
-  })
-
-  app.get('/portal/technician/timesheets', async (request) => {
-    const principal = principalOf(request)
-    requirePersona(principal, TECHNICIAN, 'v')
-    return withTenant(deps.db, principal, async (tx) => {
-      const employee = await ownEmployee(tx)
-      const now = await localNow(tx, principal.orgId)
-      const standard = await readOrgDecision(tx, principal.orgId, 'hr.standardDailyMinutes')
-
-      /* No predicate names the employee: `r_own` returns this technician's
-       * rows and no one else's. */
-      const recent = await rows<TimesheetRow>(
-        tx,
-        sql`select id, to_char(work_date, 'YYYY-MM-DD') as work_date, clock_in, clock_out,
-                   clock_in_at, clock_out_at, minutes, status
-              from ${timesheets}
-             where deleted_at is null
-             order by work_date desc, clock_in_at desc nulls last, created_at desc
-             limit 90`,
-      )
-
-      let totals: {
-        todayMinutes: number
-        last7DaysMinutes: number
-        last7DaysDays: number
-        overtimeMinutesLast7Days: number | null
-      } | null = null
-      if (now) {
-        const [row] = await rows<{ today: number | string; week: number | string; days: number; overtime: number | string | null }>(
-          tx,
-          sql`with per_day as (
-                select work_date, sum(minutes)::int as minutes
-                  from ${timesheets}
-                 where deleted_at is null and status <> 'open'
-                   and work_date > (${now.today}::date - 7) and work_date <= ${now.today}::date
-                 group by work_date)
-              select
-                coalesce((select minutes from per_day where work_date = ${now.today}::date), 0) as today,
-                coalesce((select sum(minutes) from per_day), 0)::bigint as week,
-                (select count(*)::int from per_day) as days,
-                case when ${standard}::int is null then null
-                     else coalesce((select sum(greatest(minutes - ${standard}::int, 0)) from per_day), 0)::bigint end as overtime`,
-        )
-        totals = {
-          todayMinutes: num(row?.today),
-          last7DaysMinutes: num(row?.week),
-          last7DaysDays: num(row?.days),
-          overtimeMinutesLast7Days: row?.overtime == null ? null : num(row.overtime),
-        }
-      }
-
-      const open = recent.find((r) => r.status === 'open') ?? null
-      return {
-        employeeLinked: employee !== null,
-        timeZone: now?.zone ?? null,
-        timeZoneDecision: 'D-051',
-        today: now?.today ?? null,
-        standardDailyMinutes: standard,
-        standardDailyMinutesDecision: 'D-052',
-        open: open ? presentTimesheet(open) : null,
-        totals,
-        rows: recent.map(presentTimesheet),
-        /* No timesheet row references a job, so billable time is not measured. */
-        billableTracked: false,
-      }
-    })
-  })
-
-  app.post('/portal/technician/clock-in', async (request, reply) => {
-    const principal = principalOf(request)
-    requirePersona(principal, TECHNICIAN, 'c')
-    const created = await withTenant(deps.db, principal, async (tx) => {
-      const employee = await ownEmployee(tx)
-      if (!employee) {
-        throw ruleViolated('Your login is not linked to an employee record, so there is no timesheet to clock into. HR links it.')
-      }
-      const now = await localNow(tx, principal.orgId)
-      if (!now) {
-        throw ruleViolated('The workshop time zone is not configured (D-051), so the clock cannot tell which work date this is.')
-      }
-      const [open] = await tx
-        .select({ id: timesheets.id })
-        .from(timesheets)
-        .where(and(eq(timesheets.status, 'open'), isNull(timesheets.deletedAt)))
-        .limit(1)
-      if (open) throw conflict('You are already clocked in.')
-
-      const [row] = await tx
-        .insert(timesheets)
-        .values({
-          id: ulid(),
-          orgId: principal.orgId,
-          branchId: employee.branch_id,
-          employeeId: employee.id,
-          employeeName: employee.name,
-          workDate: now.today,
-          clockIn: now.hhmm,
-          clockInAt: sql`now()`,
-          minutes: 0,
-          status: 'open',
-          createdBy: principal.userId,
-          updatedBy: principal.userId,
-        })
-        .returning()
-      if (!row) throw notFound('Timesheet')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'create',
-        entity: 'timesheet',
-        entityId: row.id,
-        after: { status: 'open', workDate: row.workDate, clockIn: row.clockIn },
-        ...metaOf(request),
-      })
-      return presentTimesheet({
-        id: row.id,
-        work_date: row.workDate,
-        clock_in: row.clockIn,
-        clock_out: row.clockOut,
-        clock_in_at: row.clockInAt,
-        clock_out_at: row.clockOutAt,
-        minutes: row.minutes,
-        status: row.status,
-      })
-    })
-    reply.code(201)
-    return created
-  })
-
-  app.post('/portal/technician/clock-out', async (request) => {
-    const principal = principalOf(request)
-    requirePersona(principal, TECHNICIAN, 'e')
-    return withTenant(deps.db, principal, async (tx) => {
-      const now = await localNow(tx, principal.orgId)
-      if (!now) {
-        throw ruleViolated('The workshop time zone is not configured (D-051), so the clock cannot record the time.')
-      }
-      const [open] = await rows<{ id: string; elapsed: number }>(
-        tx,
-        sql`select id, floor(extract(epoch from (now() - clock_in_at)) / 60)::int as elapsed
-              from ${timesheets}
-             where deleted_at is null and status = 'open'
-             limit 1`,
-      )
-      if (!open) throw conflict('You are not clocked in.')
-      if (!canTransitionTimesheet('open', 'submitted')) throw ruleViolated('An open timesheet cannot be submitted.')
-      /* The contract bounds a timesheet row at one day's minutes. A shift left
-       * open longer than that is not closed from the clock with an invented
-       * figure: HR closes it with the hours actually worked. */
-      if (num(open.elapsed) > 24 * 60) {
-        throw ruleViolated('This shift has been open for more than 24 hours. Ask HR to close it with the hours you actually worked.')
-      }
-
-      const [row] = await tx
-        .update(timesheets)
-        .set({
-          clockOut: now.hhmm,
-          clockOutAt: sql`now()`,
-          minutes: Math.max(0, num(open.elapsed)),
-          status: 'submitted',
-          updatedBy: principal.userId,
-        })
-        .where(and(eq(timesheets.id, open.id), eq(timesheets.status, 'open')))
-        .returning()
-      if (!row) throw conflict('You are not clocked in.')
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'timesheet',
-        entityId: row.id,
-        before: { status: 'open' },
-        after: { status: 'submitted', clockOut: row.clockOut, minutes: row.minutes },
-        ...metaOf(request),
-      })
-      return presentTimesheet({
-        id: row.id,
-        work_date: row.workDate,
-        clock_in: row.clockIn,
-        clock_out: row.clockOut,
-        clock_in_at: row.clockInAt,
-        clock_out_at: row.clockOutAt,
-        minutes: row.minutes,
-        status: row.status,
-      })
-    })
-  })
-
   app.get('/portal/technician/parts', async (request) => {
     const principal = principalOf(request)
     requirePersona(principal, TECHNICIAN, 'v')

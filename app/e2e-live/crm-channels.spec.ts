@@ -10,9 +10,6 @@ import { LIVE_API, apiGet, apiToken, signInLive } from './helpers'
  *   Referral Program    records a referral and converts it
  *   Marketing Automation creates, activates and runs an in-app rule
  *   Live Chat           replies to a customer's portal message
- *   Agent Console       logs a call with a follow-up task
- *   Refund Management   requests, approves (a different person) and pays a
- *                       refund; paying posts the reversing journal entry
  *   Canned Jobs → Customer App Marketplace
  *                       publishes a package and the customer sees it */
 
@@ -178,77 +175,6 @@ test('Live Chat replies to a customer’s portal message', async ({ page }) => {
   expect(notifications.items.some((i) => i.kind === 'service_desk_reply' && i.body === 'Yes — collect it from the front desk.')).toBe(true)
 })
 
-test('the Agent Console logs a call with a follow-up task', async ({ page }) => {
-  const subject = `Asked about brake pads ${Date.now()}`
-  await signInLive(page, 'calls@salisauto.sa')
-  await page.goto('/call-center')
-  await page.getByLabel('Caller name').fill('Walk-in caller', { timeout: 15_000 })
-  await page.getByLabel('Phone', { exact: true }).fill('+966 50 999 0000')
-  await page.getByLabel('Outcome', { exact: true }).selectOption('follow_up')
-  await page.getByLabel('Subject', { exact: true }).fill(subject)
-  await page.getByLabel('Duration in minutes (if timed)').fill('3')
-  await page.getByLabel('Call back on (opens a task)').fill('2031-01-05')
-  await page.getByRole('button', { name: /Log call/ }).click()
-  await expect(page.getByRole('row').filter({ hasText: subject })).toBeVisible({ timeout: 15_000 })
-
-  const agent = await apiToken(page, 'calls@salisauto.sa')
-  const calls = await apiGet<{ rows: Array<{ subject: string; outcome: string; durationSeconds: number; followUpDue: string; followUpTaskId: string; agentName: string }> }>(
-    page,
-    agent,
-    `/callcenter/calls?search=${encodeURIComponent(subject)}`,
-  )
-  expect(calls.rows[0]).toMatchObject({ subject, outcome: 'follow_up', durationSeconds: 180, followUpDue: '2031-01-05' })
-  expect(calls.rows[0]?.followUpTaskId).toBeTruthy()
-})
-
-test('Refund Management: requested by the accountant, approved by the owner, paid and posted', async ({ page, browser }) => {
-  const customerId = await ahmedId(page)
-  const accountant = await apiToken(page, 'finance@salisauto.sa')
-  const invoice = await send<{ _id: string; id: string; totalHalalas: number }>(page, 'POST', accountant, '/invoices', {
-    customerId,
-    customerName: 'Ahmed Al-Rashid',
-    dueDate: '2031-12-31',
-    lines: [{ description: 'Brake service', kind: 'labour', qty: 1, unitPriceHalalas: 100_000 }],
-  })
-  await send(page, 'POST', accountant, `/invoices/${invoice._id}/issue`, {})
-  await send(page, 'POST', accountant, `/invoices/${invoice._id}/payments`, { amountHalalas: invoice.totalHalalas, method: 'Mada' })
-
-  await signInLive(page, 'finance@salisauto.sa')
-  await page.goto('/refund-management')
-  await page.getByRole('button', { name: /Request Refund/ }).click({ timeout: 15_000 })
-  const dialog = page.getByRole('dialog')
-  await dialog.locator('#refund-search').fill(invoice.id)
-  const option = dialog.locator('#refund-payment option', { hasText: invoice.id })
-  await expect(option).toHaveCount(1, { timeout: 15_000 })
-  await dialog.locator('#refund-payment').selectOption((await option.getAttribute('value'))!)
-  await dialog.locator('#refund-amount').fill('250')
-  await dialog.locator('#refund-reason').fill('Part not fitted')
-  await dialog.getByRole('button', { name: 'Request refund' }).click()
-  await expect(dialog).toBeHidden()
-
-  const listed = await apiGet<{ rows: Array<{ id: string; code: string; invoiceCode: string; amountHalalas: number; status: string }> }>(page, accountant, '/refunds')
-  const refund = listed.rows.find((r) => r.invoiceCode === invoice.id)
-  expect(refund).toMatchObject({ amountHalalas: 25_000, status: 'requested' })
-  /* The requester is not offered an approval of their own refund. */
-  await expect(page.getByRole('button', { name: `Approve: ${refund!.code}` })).toBeDisabled()
-
-  const owner$ = await asPerson(browser, 'owner@salisauto.sa')
-  const ownerPage = owner$.page
-  await ownerPage.goto('/refund-management')
-  await ownerPage.getByRole('button', { name: `Approve: ${refund!.code}` }).click({ timeout: 15_000 })
-  await expect(ownerPage.getByRole('button', { name: `Mark paid: ${refund!.code}` })).toBeVisible({ timeout: 15_000 })
-  await ownerPage.getByRole('button', { name: `Mark paid: ${refund!.code}` }).click()
-  await expect(ownerPage.getByRole('row').filter({ hasText: refund!.code }).getByText('Paid', { exact: true })).toBeVisible({ timeout: 15_000 })
-  await expect(ownerPage.getByRole('button', { name: `Mark paid: ${refund!.code}` })).toHaveCount(0)
-  await owner$.close()
-
-  const paid = (await apiGet<{ rows: Array<{ id: string; status: string; approvedBy: string; journalCode: string | null }> }>(page, accountant, '/refunds')).rows.find(
-    (r) => r.id === refund!.id,
-  )
-  expect(paid?.status).toBe('paid')
-  expect(paid?.journalCode).toMatch(/^JE-/)
-})
-
 test('a package published in Canned Jobs appears in the customer app marketplace', async ({ page, browser }) => {
   const name = `Tyre rotation ${Date.now()}`
   const advisor = await apiToken(page, 'advisor@salisauto.sa')
@@ -272,9 +198,9 @@ test('a package published in Canned Jobs appears in the customer app marketplace
   expect(market.offerings.find((o) => o.name === name)?.priceHalalas).toBe(8_000)
 })
 
-test('a technician is refused the CRM and refund endpoints', async ({ page }) => {
+test('a technician is refused the CRM endpoints', async ({ page }) => {
   const tech = await apiToken(page, 'tech@salisauto.sa')
-  for (const path of ['/crm/loyalty/summary', '/crm/referrals', '/crm/automation/rules', '/callcenter/calls', '/refunds']) {
+  for (const path of ['/crm/loyalty/summary', '/crm/referrals', '/crm/automation/rules']) {
     const res = await page.request.get(`${LIVE_API}${path}`, { headers: { authorization: `Bearer ${tech}` } })
     expect(res.status(), path).toBe(403)
   }

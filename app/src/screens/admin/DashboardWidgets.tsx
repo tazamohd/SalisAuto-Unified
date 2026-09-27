@@ -9,6 +9,7 @@ import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { MobileCard, MobileCardHeader, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { queryKeys, RepositoryError, useCollection } from '@/data/useCollection'
 import { dashboardWidgetsApi } from '@/data/repository'
 
@@ -71,7 +72,7 @@ export function DashboardWidgets() {
   const isMobile = useIsMobile()
   const toast = useToast()
   const client = useQueryClient()
-  const { data: prefs = [], isLoading } = useCollection('dashboardWidgets')
+  const { data: prefs = [], isLoading, isError, error, refetch } = useCollection('dashboardWidgets')
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   const canWriteLive = dashboardWidgetsApi !== null
@@ -107,6 +108,28 @@ export function DashboardWidgets() {
     }
   }
 
+  /* The preference read's own states (BLK-013 pack U). A failed read renders
+   * no widget list at all: the catalog defaults shown in its place would be a
+   * claim about this organisation's layout the screen could not make. The
+   * catalog always has entries, so "empty" is the real case of every widget
+   * turned off — the dashboard then shows none of them. */
+  const status = isLoading ? (
+    <Loading label="Loading widgets..." />
+  ) : isError ? (
+    <ErrorState
+      title={t('Widget settings could not be loaded')}
+      description={error?.message}
+      onRetry={() => void refetch()}
+    />
+  ) : enabledCount === 0 ? (
+    <EmptyState
+      icon="LayoutGrid"
+      title={t('All widgets are hidden')}
+      description={t('The dashboard shows none of these. Turn one on below.')}
+    />
+  ) : null
+  const showWidgets = !isLoading && !isError
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -118,7 +141,8 @@ export function DashboardWidgets() {
         {!canWriteLive ? (
           <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
         ) : null}
-        {isLoading
+        {status}
+        {!showWidgets
           ? null
           : widgets.map((widget) => (
               <MobileCard key={widget.key}>
@@ -159,8 +183,10 @@ export function DashboardWidgets() {
         <p className="text-xs text-muted">{t('Widget visibility can only be changed on a live deployment.')}</p>
       ) : null}
 
+      {status}
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        {isLoading
+        {!showWidgets
           ? null
           : widgets.map((widget) => (
               <Card key={widget.key} className={`rounded-2xl p-5 shadow-sm ${!widget.enabled ? 'opacity-60' : ''}`}>

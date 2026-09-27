@@ -17,3 +17,12 @@ android/app/src/main/assets/capacitor.config.json
 ios/App/App/public/
 ios/App/App/capacitor.config.json
 ios/App/Pods/
+
+# Signing material. It lives in CI secrets (.github/workflows/mobile.yml) and
+# nowhere else; check-native fails if one is found here anyway.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+*.p8
