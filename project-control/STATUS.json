@@ -1,25 +1,25 @@
 {
   "generatedAt": "2026-09-26",
   "totals": {
-    "capabilities": 435,
-    "product": 380,
+    "capabilities": 432,
+    "product": 373,
     "referenceOnly": 28,
-    "externalDependency": 27,
-    "rendered": 435,
+    "externalDependency": 31,
+    "rendered": 432,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 99,
-    "dataBacked": 210,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "noBackend": 79,
+    "dataBacked": 223,
+    "e2eCovered": 432,
+    "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 243,
-    "hasErrorState": 215,
+    "hasLoadingState": 254,
+    "hasErrorState": 228,
     "hasEmptyState": 301,
-    "tabletVerified": 435,
-    "arabicVerified": 407,
+    "tabletVerified": 432,
+    "arabicVerified": 404,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -27,7 +27,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 43,
-    "crudRead": 184,
+    "crudRead": 185,
     "crudUpdate": 44,
     "crudDelete": 33,
     "unregisteredDesigns": 0,
@@ -38,12 +38,12 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 171,
-      "DATA_BACKED": 119,
+      "IMPLEMENTED": 151,
+      "DATA_BACKED": 132,
       "TESTED": 66,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 24,
-      "BLOCKED": 27,
+      "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },
     "topRung": {
@@ -67,12 +67,12 @@
       "dataBacked": 1
     },
     "app": {
-      "total": 315,
-      "rendered": 315,
+      "total": 312,
+      "rendered": 312,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 315,
-      "dataBacked": 192
+      "e2e": 312,
+      "dataBacked": 205
     },
     "call-center": {
       "total": 2,
@@ -146,15 +146,15 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 25,
-      "dataBacked": 17
+      "dataBacked": 18
     },
     "ai": {
-      "total": 14,
-      "rendered": 14,
+      "total": 11,
+      "rendered": 11,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 14,
-      "dataBacked": 5
+      "e2e": 11,
+      "dataBacked": 10
     },
     "workshop": {
       "total": 22,
@@ -242,7 +242,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 202,
-      "dataBacked": 96
+      "dataBacked": 103
     }
   },
   "byModule": {
@@ -263,28 +263,28 @@
       "dataBacked": 5
     },
     "ai": {
-      "total": 14,
-      "rendered": 14,
+      "total": 9,
+      "rendered": 9,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 14,
-      "dataBacked": 3
+      "e2e": 9,
+      "dataBacked": 5
     },
     "aiadmin": {
-      "total": 5,
-      "rendered": 5,
+      "total": 6,
+      "rendered": 6,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 5,
-      "dataBacked": 2
+      "e2e": 6,
+      "dataBacked": 5
     },
     "appointments": {
-      "total": 3,
-      "rendered": 3,
+      "total": 4,
+      "rendered": 4,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 3,
-      "dataBacked": 3
+      "e2e": 4,
+      "dataBacked": 4
     },
     "approvals": {
       "total": 1,
@@ -295,20 +295,20 @@
       "dataBacked": 1
     },
     "estimates": {
-      "total": 6,
-      "rendered": 6,
+      "total": 8,
+      "rendered": 8,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 6,
-      "dataBacked": 6
+      "e2e": 8,
+      "dataBacked": 8
     },
     "jobcards": {
-      "total": 16,
-      "rendered": 16,
+      "total": 19,
+      "rendered": 19,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 16,
-      "dataBacked": 16
+      "e2e": 19,
+      "dataBacked": 19
     },
     "audit": {
       "total": 1,
@@ -399,20 +399,20 @@
       "dataBacked": 11
     },
     "vehicles": {
-      "total": 5,
-      "rendered": 5,
+      "total": 6,
+      "rendered": 6,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 5,
-      "dataBacked": 5
+      "e2e": 6,
+      "dataBacked": 6
     },
     "inventory": {
-      "total": 3,
-      "rendered": 3,
+      "total": 4,
+      "rendered": 4,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 3,
-      "dataBacked": 3
+      "e2e": 4,
+      "dataBacked": 4
     },
     "invoices": {
       "total": 5,

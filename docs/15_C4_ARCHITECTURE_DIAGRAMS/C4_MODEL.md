@@ -10,7 +10,7 @@
 
 # C4 model
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · **Scope:** CURRENT implementation
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · **Scope:** CURRENT implementation
 
 Everything on these diagrams exists in the repository today. Nothing planned is drawn.
 
@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>636 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>663 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>109 tables<br/>Row-level security on 102<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>118 tables<br/>Row-level security on 111<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -66,7 +66,7 @@ flowchart TB
   end
   subgraph routing[Routing]
     generic["collections.ts<br/>402 generated routes<br/>from registry.ts"]
-    explicit["234 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    explicit["261 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -121,8 +121,9 @@ sequenceDiagram
 | --- | --- | --- |
 | accounting | 50 | CAP-ACCOUNTING |
 | admin | 2 | CAP-PLATFORM |
-| ai | 9 | CAP-AI |
-| appointments | 9 | CAP-WORKSHOP |
+| ai | 18 | CAP-AI |
+| aiadmin | 9 | CAP-AI |
+| appointments | 10 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
 | audit | 1 | CAP-GOVERNANCE |
 | auth | 22 | CAP-IDENTITY |
@@ -131,12 +132,12 @@ sequenceDiagram
 | customers | 20 | CAP-CUSTOMERS |
 | dashboard | 18 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
-| estimates | 29 | CAP-WORKSHOP |
+| estimates | 30 | CAP-WORKSHOP |
 | hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
-| inventory | 22 | CAP-INVENTORY |
+| inventory | 23 | CAP-INVENTORY |
 | invoices | 20 | CAP-BILLING |
-| jobcards | 91 | CAP-WORKSHOP |
+| jobcards | 96 | CAP-WORKSHOP |
 | network | 37 | CAP-PLATFORM |
 | payments | 20 | CAP-BILLING |
 | performance | 12 | CAP-HR |
@@ -146,4 +147,4 @@ sequenceDiagram
 | settings | 15 | CAP-PLATFORM |
 | technicians | 13 | CAP-HR |
 | timeclock | 13 | CAP-HR |
-| vehicles | 9 | CAP-VEHICLES |
+| vehicles | 10 | CAP-VEHICLES |
