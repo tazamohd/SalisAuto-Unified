@@ -7372,9 +7372,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,
@@ -7394,9 +7393,8 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "domain": "featuremap",
     "owner": "08–17",
     "mobileType": "B-responsive",
-    "status": "IMPLEMENTED",
+    "status": "DATA_BACKED",
     "flags": [
-      "NO_BACKEND",
       "NO_RBAC_MODULE"
     ],
     "inNav": false,

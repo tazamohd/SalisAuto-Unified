@@ -2379,4 +2379,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "A payment cannot be dated before the bill date.": "لا يمكن أن يسبق تاريخ الدفعة تاريخ الفاتورة.",
   "A payment cannot be dated in the future.": "لا يمكن أن يكون تاريخ الدفعة في المستقبل.",
   /* ── end ── */
+  "Asset accounts": "حسابات الأصول",
+  "Liability accounts": "حسابات الالتزامات",
 }

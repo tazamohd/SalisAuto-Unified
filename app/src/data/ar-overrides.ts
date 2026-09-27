@@ -7200,4 +7200,13 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Served by the API at:": "تُقدَّم عبر واجهة API على:",
   "Attendance could not be loaded": "تعذّر تحميل سجل الحضور",
   /* ── end ── */
+  // ── BLK-013: Assets/Liabilities Management wired to the real chart of accounts (2026-09) ──
+  "Asset accounts and their balances": "حسابات الأصول وأرصدتها",
+  "Asset accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع حسابات الأصول على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
+  "Loading asset accounts…": "جارٍ تحميل حسابات الأصول…",
+  "No asset accounts found": "لم يتم العثور على حسابات أصول",
+  "Liability accounts and their balances": "حسابات الالتزامات وأرصدتها",
+  "Liability accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.": "تُجمَع حسابات الالتزامات على الخادم لكامل مؤسستك. اربط الـ API لعرضها — لا تُقدَّر هنا أي أرقام.",
+  "Loading liability accounts…": "جارٍ تحميل حسابات الالتزامات…",
+  "No liability accounts found": "لم يتم العثور على حسابات التزامات",
 }
