@@ -14,6 +14,11 @@
  *  are missing, the same envelope `estimate-otp.ts` and `obd.ts` use; the mock
  *  never claims a recipient was reached — `reach`/`opens`/`clicks` on a
  *  campaign stay whatever they already were.
+ *   - **Single messages** — marketing-automation runs and appointment
+ *     reminders (`routes/marketing-automation.ts`,
+ *     `routes/appointment-reminders.ts`) — as `kind: 'message'` dispatches
+ *     through the same transport. A result is an acceptance, never a
+ *     delivery; delivery reports land in the ledger.
  */
 import { createHash } from 'node:crypto'
 import { and, eq, gt, sql } from 'drizzle-orm'
@@ -29,7 +34,10 @@ import { renderOtpSms, whatsappLanguage, type Locale, type OtpPurpose } from './
 
 export type MessagingChannel = 'sms' | 'whatsapp'
 
-export interface MessagingDispatch {
+/** A campaign send: one request asking the provider to send a whole campaign.
+ *  `kind` is optional so the original campaign call shape is unchanged. */
+export interface CampaignDispatch {
+  kind?: 'campaign'
   campaignId: string
   campaignName: string
   channel: MessagingChannel
@@ -40,6 +48,26 @@ export interface MessagingDispatch {
   message?: string
   locale?: Locale
 }
+
+// ── BLK-013 wave 2 · pack AG ──
+/** One message to one recipient — an automation-rule run or an appointment
+ *  reminder. Added beside the campaign shape rather than in place of it, so
+ *  the campaign path and its tests are untouched.
+ *
+ *  `reference` names the record the message is for (`appointment_reminder`,
+ *  `automation_run`) so a live adapter can correlate a provider callback with
+ *  it. A result is still only an acceptance: nothing in this deployment
+ *  observes a delivery, and no caller may record one. */
+export interface DirectMessageDispatch {
+  kind: 'message'
+  channel: MessagingChannel
+  /** The recipient's phone number, as stored on the customer. */
+  to: string
+  body: string
+  reference: { entity: string; id: string }
+}
+
+export type MessagingDispatch = CampaignDispatch | DirectMessageDispatch
 
 export interface MessagingResult {
   dispatchedAt: string
@@ -68,7 +96,7 @@ export class MessagingUnavailable extends Error {
     this.requires = requires
     this.detail =
       `Set MESSAGING_TRANSPORT=unifonic and ${requires.join(', ')}, then restart the API. ` +
-      'Until then nothing is sent and this endpoint will keep refusing.'
+      'Until then nothing is sent — no campaign, automation run or reminder — and this endpoint will keep refusing.'
   }
 }
 
@@ -332,10 +360,42 @@ export function unifonicMessagingTransport(
   client: UnifonicClient,
   ledger: MessageLedger,
 ): MessagingTransport {
+  /** One message to one number — an automation run or a reminder. Unlike a
+   *  campaign, a refusal is thrown rather than counted: the caller records the
+   *  outcome of exactly this message. */
+  async function sendOne(message: DirectMessageDispatch): Promise<MessagingResult> {
+    const recipient = normalizeMsisdn(message.to)
+    if (!recipient) throw new ApiError('bad_request', 'That is not a phone number a message can be sent to.', { field: 'to' })
+    if (!message.body.trim()) throw new ApiError('bad_request', 'The message is empty.', { field: 'body' })
+    if (message.channel === 'whatsapp' && !client.whatsapp) {
+      throw new MessagingUnavailable(config.missing.whatsapp.length ? config.missing.whatsapp : WHATSAPP_KEYS, 'WhatsApp')
+    }
+    const id = await ledger.reserve({
+      channel: message.channel,
+      purpose: message.reference.entity.slice(0, 24),
+      recipient,
+      provider: 'unifonic',
+    })
+    try {
+      const sent =
+        message.channel === 'whatsapp'
+          ? await client.sendWhatsAppTemplate(recipient, config.WHATSAPP_CAMPAIGN_TEMPLATE, config.MESSAGING_DEFAULT_LOCALE, [
+              message.body.trim(),
+            ])
+          : await client.sendSms(recipient, message.body.trim())
+      await ledger.markSent(id, sent.messageId)
+    } catch (error) {
+      await ledger.markFailed(id, error instanceof Error ? error.message : String(error))
+      throw error
+    }
+    return { dispatchedAt: new Date().toISOString(), mock: false, accepted: 1, refused: 0 }
+  }
+
   return {
     name: 'unifonic',
     configured: true,
     async dispatch(message) {
+      if (message.kind === 'message') return sendOne(message)
       const recipients = message.recipients ?? []
       if (recipients.length === 0) {
         throw new ApiError('bad_request', 'A live dispatch needs at least one recipient number.', { field: 'recipients' })
@@ -423,7 +483,7 @@ export function messagingStatus(config: IntegrationConfig, transport: MessagingT
           ? 'mock transport: dispatch accepted deterministically, no provider is called'
           : config.MESSAGING_TRANSPORT === 'unifonic'
             ? `unconfigured: MESSAGING_TRANSPORT=unifonic but ${config.missing.messaging.join(', ')} missing`
-            : 'unconfigured: campaign dispatch refuses with 503 until a provider is deployed',
+            : 'unconfigured: campaign, automation and reminder dispatch refuse with 503 until a provider is deployed',
     dependency: 'SMS/WhatsApp provider (Unifonic)',
   }
 }

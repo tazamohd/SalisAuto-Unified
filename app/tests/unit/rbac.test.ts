@@ -22,6 +22,7 @@ import {
   sodCounterpart,
   sodRuleFor,
   sodViolation,
+  SCREEN_ROLES,
 } from '@/data/rbac'
 import { NAV } from '@/data/generated/nav'
 import { REGISTRY } from '@/data/generated/master-registry'
@@ -143,11 +144,14 @@ describe('canScreen()', () => {
      * than as equality, so the confinement cannot quietly become a way *past*
      * the module gate. */
     for (const [screen, module] of Object.entries(SCREEN_MODULE)) {
+      /* SCREEN_ROLES only ever narrows: a listed role still needs the module. */
+      const only = SCREEN_ROLES[screen]
       for (const role of ROLE_IDS) {
         const allowed = canScreen(screen, role)
         if (allowed) expect(can(module, 'v', role), `${role} on ${screen}`).toBe(true)
         if (roleMeta(role).scope !== 'self') {
-          expect(allowed, `${role} on ${screen}`).toBe(can(module, 'v', role))
+          const expected = can(module, 'v', role) && (!only || only.includes(role))
+          expect(allowed, `${role} on ${screen}`).toBe(expected)
         }
       }
     }
@@ -213,6 +217,85 @@ describe('canScreen()', () => {
     expect(canScreen('Support-Chat-Dashboard', 'customer')).toBe(false)
     expect(canScreen('Support-Chat-Dashboard', 'technician')).toBe(false)
     expect(canScreen('Support-Chat-Dashboard', 'callcenter')).toBe(true)
+  })
+
+  // ── BLK-013 wave 2 · pack AG ──
+  it('gates the CRM / loyalty screens on exactly the modules their routes enforce', () => {
+    /* Each of these read routes the server gates on the same module
+     * (server/src/routes/loyalty.ts, referrals.ts, marketing-automation.ts,
+     * appointment-reminders.ts, chat.ts). A role reaching one of these screens
+     * without the grant sees an error state; a role granted one here that
+     * should not have it is a customer base handed to the wrong audience. */
+    const expected: Record<string, string> = {
+      'Loyalty-Program': 'crm',
+      'Customer-Loyalty': 'crm',
+      'Referral-Program': 'crm',
+      'Marketing-Automation': 'crm',
+      'Appointment-Reminders': 'appointments',
+      Chat: 'callcenter',
+    }
+    for (const [screen, module] of Object.entries(expected)) {
+      expect(SCREEN_MODULE[screen], screen).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+    }
+    /* The customer is the one that matters most. It holds `appointments: vc`
+     * for its own bookings, and that must not open the workshop's reminder
+     * log; it holds no `crm` or `callcenter` at all. Its own ledger and chat
+     * threads are portal reads, not these screens. */
+    for (const screen of Object.keys(expected)) {
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+    }
+    expect(canScreen('Appointment-Reminders', 'technician')).toBe(true)
+    expect(canScreen('Chat', 'technician')).toBe(false)
+    expect(canScreen('Customer-Loyalty', 'technician')).toBe(false)
+    expect(canScreen('Customer-Loyalty', 'advisor')).toBe(true)
+    expect(canScreen('Chat', 'callcenter')).toBe(true)
+  })
+
+  // ── BLK-013 wave 2 · pack AC ──
+  it('gates the workshop-operations screens on exactly the module their reads enforce', () => {
+    /* Each of these reads endpoints the server gates on one module — the bay
+     * board, QC results, checklists, walkarounds and job stages on `jobcards`;
+     * the canned-job catalogue on `estimates`; tyres, storage and the courtesy
+     * fleet on `vehicles`. The screen must be exactly as wide as that grant:
+     * wider and a role opens a screen whose reads all answer 403, narrower and
+     * a role that does the work is locked out of it. `customer` holds `v` on
+     * all three modules for its own portal, and must still never reach these —
+     * the `self` scope is refused here and every table behind them denies it
+     * in RLS. */
+    const EXPECTED: Record<string, 'jobcards' | 'estimates' | 'vehicles'> = {
+      'Service-Bay-Dashboard': 'jobcards',
+      'Computer-Vision-QC': 'jobcards',
+      'Vehicle-Checklist': 'jobcards',
+      'Digital-Vehicle-Walkaround': 'jobcards',
+      'Live-Service-Tracking': 'jobcards',
+      'Service-Templates': 'estimates',
+      'Tire-Management': 'vehicles',
+      'Vehicle-Storage': 'vehicles',
+      'Loaner-Vehicles': 'vehicles',
+    }
+    for (const [screen, module] of Object.entries(EXPECTED)) {
+      expect(SCREEN_MODULE[screen], screen).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+      expect(canScreen(screen, 'supplier'), screen).toBe(false)
+    }
+    /* The ones that matter on the floor: the technician and the QC inspector
+     * reach the workshop screens, hr does not reach any of them. */
+    expect(canScreen('Service-Bay-Dashboard', 'technician')).toBe(true)
+    expect(canScreen('Computer-Vision-QC', 'qc')).toBe(true)
+    expect(canScreen('Tire-Management', 'technician')).toBe(true)
+    expect(canScreen('Loaner-Vehicles', 'frontdesk')).toBe(true)
+    expect(canScreen('Loaner-Vehicles', 'parts')).toBe(false)
+    for (const screen of Object.keys(EXPECTED)) expect(canScreen(screen, 'hr'), screen).toBe(false)
   })
 
   /* ── BLK-013 pack T: time & attendance ── */
@@ -945,6 +1028,139 @@ describe('navFor unknown and edge roles', () => {
       expect(new Set(labels).size, `${role} has duplicates`).toBe(labels.length)
     }
   })
+})
+
+// ── BLK-013 wave 2 · pack AH1 ──
+describe('customer app, backup and import/export screen gates (BLK-013 pack AH1)', () => {
+  const CUSTOMER_APP = ['CustomerApp.Wallet', 'CustomerApp.Orders', 'CustomerApp.Marketplace', 'CustomerApp.Notifications']
+
+  it('gates the four customer-app screens on portalcustomer, and on nothing wider', () => {
+    /* Their endpoints are gated on `portalcustomer:v`; wallet and inbox also
+     * require the self scope server-side, so a staff role that opens them sees
+     * a refusal explained, never another customer's data. */
+    for (const screen of CUSTOMER_APP) {
+      expect(SCREEN_MODULE[screen], screen).toBe('portalcustomer')
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(can('portalcustomer', 'v', role.id))
+      }
+      expect(canScreen(screen, 'customer'), screen).toBe(true)
+      expect(canScreen(screen, 'technician'), screen).toBe(false)
+      expect(canScreen(screen, 'supplier'), screen).toBe(false)
+    }
+  })
+
+  it("gates both backup screens to the tenant's own owner only", () => {
+    /* Restore-drill evidence is the owner's. The module is `superadmin`, which
+     * the platform operator and the all-access test account also hold, so
+     * SCREEN_ROLES narrows it to `owner`; the server refuses the other two the
+     * same way. A branch manager, who held `settings` and could open Backup
+     * before, stays refused. */
+    for (const screen of ['Backup', 'Data-Backup']) {
+      expect(SCREEN_MODULE[screen], screen).toBe('superadmin')
+      const allowed = ROLES.filter((role) => canScreen(screen, role.id)).map((role) => role.id).sort()
+      expect(allowed, screen).toEqual(['owner'])
+      for (const role of ['superadmin', 'test', 'manager', 'customer'] as const) {
+        expect(canScreen(screen, role), `${screen} / ${role}`).toBe(false)
+      }
+    }
+  })
+
+  it('gates Data Import / Export on admin', () => {
+    expect(SCREEN_MODULE['Data-Import-Export']).toBe('admin')
+    for (const role of ROLES) {
+      expect(canScreen('Data-Import-Export', role.id), role.id).toBe(
+        can('admin', 'v', role.id) && roleMeta(role.id).scope !== 'self',
+      )
+    }
+    expect(canScreen('Data-Import-Export', 'owner')).toBe(true)
+    expect(canScreen('Data-Import-Export', 'manager')).toBe(true)
+    expect(canScreen('Data-Import-Export', 'advisor')).toBe(false)
+    expect(canScreen('Data-Import-Export', 'customer')).toBe(false)
+  })
+})
+
+// ── BLK-013 wave 2 · pack AD ──
+describe('workshop ops B screens (BLK-013)', () => {
+  /* Each of the eight carried no module before and is now gated on exactly the
+   * module its server reads enforce. The mapping must stay that wide and no
+   * wider: a role able to open one without the grant sees only 403s, and a
+   * role granted one here that the server refuses is a screen of errors. The
+   * customer role holds `v` on vehicles, jobcards and estimates for its portal
+   * — it must still be turned away from every one of these staff screens. */
+  const EXPECTED: Record<string, string> = {
+    'VIN-Decoder': 'vehicles',
+    'Vehicle-Health-Monitoring': 'vehicles',
+    'Diagnostics-OBD-Hub': 'jobcards',
+    'Towing-Assistance': 'jobcards',
+    'Towing-Services': 'jobcards',
+    'Routing-Optimizer': 'jobcards',
+    'Video-Estimates': 'estimates',
+    'OEM-Software-Subscriptions': 'settings',
+  }
+
+  it('maps each screen to the module its endpoints enforce, and gates every role on exactly that grant', () => {
+    for (const [screen, module] of Object.entries(EXPECTED)) {
+      expect(SCREEN_MODULE[screen], screen).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} / ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+    }
+  })
+
+  it('keeps the customer portal login out of every one of them', () => {
+    for (const screen of Object.keys(EXPECTED)) {
+      expect(canScreen(screen, 'customer'), screen).toBe(false)
+    }
+  })
+
+  it('lets the roles that do the work in, and keeps the ones without the module out', () => {
+    expect(canScreen('VIN-Decoder', 'frontdesk')).toBe(true)
+    expect(canScreen('VIN-Decoder', 'parts')).toBe(false)
+    expect(canScreen('Vehicle-Health-Monitoring', 'technician')).toBe(true)
+    expect(canScreen('Vehicle-Health-Monitoring', 'hr')).toBe(false)
+    expect(canScreen('Towing-Assistance', 'advisor')).toBe(true)
+    expect(canScreen('Towing-Services', 'hr')).toBe(false)
+    expect(canScreen('Diagnostics-OBD-Hub', 'technician')).toBe(true)
+    expect(canScreen('Routing-Optimizer', 'procurement')).toBe(false)
+    expect(canScreen('Video-Estimates', 'advisor')).toBe(true)
+    expect(canScreen('Video-Estimates', 'qc')).toBe(false)
+    /* Subscription terms are commercial settings: owner and manager, not the
+     * advisor who uses the tool. */
+    expect(canScreen('OEM-Software-Subscriptions', 'manager')).toBe(true)
+    expect(canScreen('OEM-Software-Subscriptions', 'advisor')).toBe(false)
+    expect(canScreen('OEM-Software-Subscriptions', 'technician')).toBe(false)
+  })
+})
+
+// ── BLK-013 wave 2 · pack AH2 ──
+describe('admin-remainder screens (BLK-013 pack AH2)', () => {
+  /* Each screen is gated on exactly the module its reads are enforced under
+   * server-side, so the audience of the screen and the audience of its data are
+   * the same set of roles. A role able to open one without the grant would see
+   * only 403s; a role granted here that the server refuses would be the matrix
+   * and the API disagreeing. None of the six reaches `customer` or `supplier`. */
+  const cases: [screen: string, module: string, allowed: RoleId[], refused: RoleId[]][] = [
+    ['Templates', 'admin', ['owner', 'manager', 'superadmin'], ['advisor', 'technician', 'customer']],
+    ['Document-Management', 'admin', ['owner', 'manager'], ['advisor', 'accountant', 'technician', 'customer', 'supplier']],
+    ['Franchise-Management', 'admin', ['owner', 'manager'], ['advisor', 'accountant', 'customer']],
+    ['Globalization-Layer', 'settings', ['owner', 'manager'], ['advisor', 'hr', 'technician', 'customer']],
+    ['Tools', 'inventory', ['owner', 'manager', 'parts', 'technician', 'procurement'], ['frontdesk', 'callcenter', 'hr', 'customer']],
+    ['Sales-Guide', 'crm', ['owner', 'manager', 'advisor', 'callcenter'], ['technician', 'parts', 'accountant', 'customer']],
+  ]
+  for (const [screen, module, allowed, refused] of cases) {
+    it(`gates ${screen} on ${module}, and on nothing wider`, () => {
+      expect(SCREEN_MODULE[screen]).toBe(module)
+      for (const role of ROLES) {
+        expect(canScreen(screen, role.id), `${screen} · ${role.id}`).toBe(
+          can(module, 'v', role.id) && roleMeta(role.id).scope !== 'self',
+        )
+      }
+      for (const role of allowed) expect(canScreen(screen, role), `${screen} · ${role}`).toBe(true)
+      for (const role of refused) expect(canScreen(screen, role), `${screen} · ${role}`).toBe(false)
+    })
+  }
 })
 
 /* ── BLK-013 pack S: accounts payable & refunds ── */

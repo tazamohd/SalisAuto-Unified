@@ -68,33 +68,34 @@ test.describe('Customer Portal (Golden Path 19)', () => {
       expect(text).toContain('Check-In')
     })
 
-    test('customer app wallet has no data source yet', async ({ page }) => {
+    test('customer app wallet names the missing balance instead of inventing one', async ({ page }) => {
       await gotoReady(page, '/customer-app/wallet')
       const text = await bodyText(page)
-      /* No wallet/balance/ledger backend exists (BLK-004): the previous
-       * three invented transactions and their summed "SAR 850.00" balance
-       * are gone, replaced with an honest gap state. */
+      /* The wallet holds saved payment tokens only (BLK-013); no stored-value
+       * ledger exists, so the old invented "SAR 850.00" balance is replaced by
+       * a sentence saying so. */
       expect(text).toContain('Wallet')
-      expect(text).toContain('Wallet not available yet')
+      expect(text).toContain('No wallet balance is shown')
+      expect(text).not.toContain('SAR 850.00')
     })
 
     test('customer app orders has no data source yet', async ({ page }) => {
       await gotoReady(page, '/customer-app/orders')
       const text = await bodyText(page)
       expect(text).toContain('My Orders')
-      /* No order/catalog backend exists (BLK-004): the previous invented
-       * "ORD-0042" row is gone, replaced with an honest gap state. */
-      expect(text).toContain('Order history not available yet')
+      /* Orders are the customer's own job cards, estimates and invoices
+       * (BLK-013); the old invented "ORD-0042" row stays gone. */
+      expect(text).toContain('Service jobs')
+      expect(text).not.toContain('ORD-0042')
     })
 
     test('customer app notifications has no data source yet', async ({ page }) => {
       await gotoReady(page, '/customer-app/notifications')
       const text = await bodyText(page)
       expect(text).toContain('Notifications')
-      /* No notification feed/delivery backend exists (BLK-004): the
-       * previous invented "Service Update" row is gone, replaced with an
-       * honest gap state. */
-      expect(text).toContain('Notifications not available yet')
+      /* The in-app inbox is real (BLK-013) and push is named as not set up;
+       * the old invented "Service Update" row stays gone. */
+      expect(text).toContain('Push alerts to your phone are not set up yet')
     })
 
     test('customer app profile loads', async ({ page }) => {
@@ -135,12 +136,13 @@ test.describe('Customer portal lifecycle', () => {
     await gotoReady(page, '/customer-app/service-tracking')
     expect(await bodyText(page)).toContain('Active Service')
 
-    // No wallet/order backend exists (BLK-004) — the honest gap state, not
-    // the old fixture's invented balance and order number.
+    // The wallet names its missing balance and orders read the customer's
+    // own records (BLK-013) — not the old fixture's invented balance and
+    // order number.
     await gotoReady(page, '/customer-app/wallet')
-    expect(await bodyText(page)).toContain('Wallet not available yet')
+    expect(await bodyText(page)).toContain('No wallet balance is shown')
 
     await gotoReady(page, '/customer-app/orders')
-    expect(await bodyText(page)).toContain('Order history not available yet')
+    expect(await bodyText(page)).toContain('Service jobs')
   })
 })

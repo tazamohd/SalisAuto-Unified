@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 10 screens, 23 API endpoints and 1 entities, gated by the `inventory` permission module.
+This domain serves the objective **OBJ-MARGIN** (Protect parts and labour margin). It comprises 11 screens, 39 API endpoints and 1 entities, gated by the `inventory` permission module.
 
 
 ## Actors
@@ -39,7 +39,7 @@ The grant says *which module*. The data scope says *which rows*, and it is enfor
 
 | Table | Columns | Tenant | Branch | Soft delete | RLS | Money columns |
 | --- | --- | --- | --- | --- | --- | --- |
-| `parts` | 18 | yes | yes | yes | yes | `price_halalas`, `cost_halalas` |
+| `parts` | 19 | yes | yes | yes | yes | `price_halalas`, `cost_halalas` |
 
 ### Relationships
 
@@ -77,6 +77,22 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | **0** |
 | POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | **0** |
 | GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | **0** |
+| GET | `/api/v1/workshop-tool-checkouts` | inventory:v | generated | — | **0** |
+| GET | `/api/v1/workshop-tool-checkouts/:id` | inventory:v | generated | — | **0** |
+| GET | `/api/v1/workshop-tool-checkouts/:id/history` | inventory:v | explicit | — | **0** |
+| GET | `/api/v1/workshop-tool-checkouts/export` | inventory:x | generated | — | **0** |
+| GET | `/api/v1/workshop-tools` | inventory:v | generated | — | 1 |
+| POST | `/api/v1/workshop-tools` | inventory:c | generated | — | 1 |
+| DELETE | `/api/v1/workshop-tools/:id` | inventory:d | generated | — | **0** |
+| GET | `/api/v1/workshop-tools/:id` | inventory:v | generated | — | **0** |
+| PATCH | `/api/v1/workshop-tools/:id` | inventory:e | generated | — | **0** |
+| POST | `/api/v1/workshop-tools/:id/checkout` | inventory:e | explicit | — | **0** |
+| GET | `/api/v1/workshop-tools/:id/history` | inventory:v | explicit | — | **0** |
+| POST | `/api/v1/workshop-tools/:id/return` | inventory:e | explicit | — | **0** |
+| POST | `/api/v1/workshop-tools/bulk-delete` | inventory:d | generated | — | **0** |
+| POST | `/api/v1/workshop-tools/bulk-update` | inventory:e | generated | — | **0** |
+| GET | `/api/v1/workshop-tools/export` | inventory:x | generated | — | **0** |
+| GET | `/api/v1/workshop-tools/summary` | inventory:v | explicit | — | 1 |
 
 ## Business rules
 
@@ -102,6 +118,42 @@ stateDiagram-v2
   maintenance --> closed
 ```
 
+### `serviceBayStatus` (workshop-ops)
+
+**State set only** — states: `active`, `blocked`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `vehicleChecklistStatus` (workshop-ops)
+
+**State set only** — states: `in_progress`, `completed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `tyreSetStatus` (workshop-ops)
+
+**State set only** — states: `fitted`, `stored`, `disposed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `storageSlotStatus` (workshop-ops)
+
+**State set only** — states: `active`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `storedItemStatus` (workshop-ops)
+
+**State set only** — states: `stored`, `released`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `loanerStatus` (workshop-ops)
+
+**State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `loanerAgreementStatus` (workshop-ops)
+
+**State set only** — states: `out`, `returned`, `cancelled`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `toolStatus` (workshop-tool)
+
+**State set only** — states: `available`, `checked_out`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
+
+### `toolWritableStatus` (workshop-tool)
+
+**State set only** — states: `available`, `maintenance`, `retired`. No transition table is declared; legal moves are whatever the route handlers check.
+
 
 ## Screens
 
@@ -117,10 +169,12 @@ stateDiagram-v2
 | F-059 | `/smart-inventory-forecasting` | app | yes | yes | yes | yes | verified | yes |
 | F-063 | `/internal-warehouse` | app | yes | yes | yes | yes | verified | yes |
 | F-064 | `/interactive-3-d-parts` | app | yes | yes | yes | yes | verified | yes |
+| F-232 | `/tools` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **17 of 23 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **30 of 39 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **9 lifecycles (`serviceBayStatus`, `vehicleChecklistStatus`, `tyreSetStatus`, `storageSlotStatus`, `storedItemStatus`, `loanerStatus`, `loanerAgreementStatus`, `toolStatus`, `toolWritableStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

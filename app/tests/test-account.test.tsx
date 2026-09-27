@@ -5,6 +5,7 @@ import {
   PERMS,
   ROLES,
   SCREEN_MODULE,
+  SCREEN_ROLES,
   FIELD_RULES,
   approvalLimit,
   can,
@@ -80,16 +81,22 @@ describe('the test role in the matrix', () => {
     expect(can('portalprocure', 'v', 'test')).toBe(true)
   })
 
-  it('can open every screen the app maps to a module', () => {
+  it('can open every screen the app maps to a module, except the owner-only ones', () => {
+    /* All-access means every module, not every person's evidence: restore-drill
+     * results are the tenant's own owner's (SCREEN_ROLES). Pinned by name so a
+     * new exception has to be added here on purpose. */
+    expect(Object.keys(SCREEN_ROLES).sort()).toEqual(['Backup', 'Data-Backup'])
     for (const screenName of Object.keys(SCREEN_MODULE)) {
-      expect(canScreen(screenName, 'test'), `test on ${screenName}`).toBe(true)
+      expect(canScreen(screenName, 'test'), `test on ${screenName}`).toBe(!(screenName in SCREEN_ROLES))
     }
   })
 
-  it('sees the whole sidebar — no group is filtered away', () => {
+  it('sees the whole sidebar but the owner-only items — no group is filtered away', () => {
     expect(navFor('test')).toHaveLength(NAV.length)
     const items = navFor('test').flatMap((group) => group.items)
-    expect(items).toHaveLength(NAV.flatMap((group) => group.items).length)
+    const ownerOnly = NAV.flatMap((group) => group.items).filter((item) => item.screen && item.screen in SCREEN_ROLES)
+    expect(ownerOnly.length).toBeGreaterThan(0)
+    expect(items).toHaveLength(NAV.flatMap((group) => group.items).length - ownerOnly.length)
   })
 
   it('approves without a ceiling, and is not redacted anywhere', () => {
