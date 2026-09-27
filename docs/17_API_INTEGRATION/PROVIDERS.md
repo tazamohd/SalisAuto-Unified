@@ -40,7 +40,7 @@ A provider that fails at runtime (timeout, refusal, bad credentials) also answer
 
 ## 3. V — Card payments (Moyasar)
 
-Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/payments.ts` (routes, capture, credit notes), `server/src/accounting/receivables.ts` (payment and credit-note postings).
+Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/payments.ts` (checkout, capture, card refunds). Payments and refunds are recorded by `settleInvoice` and `recordCreditNoteRefund` in `server/src/routes/invoices.ts`, the same functions the counter routes use.
 
 ### 3.1 How it works
 
@@ -56,10 +56,11 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
 
   Redelivered webhooks are recognised by event id (`webhook_events`).
 - **Ledger.** A capture records the payment through the same function as a counter payment. It creates a `payments` row and a receipt, and posts `Dr cash 1000 / Cr receivables 1100`. Money the gateway took that the invoice cannot accept is marked `unapplied` and posted nowhere, so a person can refund it. This happens when the invoice was settled meanwhile or the amount does not match.
-- **Credit notes and refunds.** `POST /invoices/:id/credit-notes` posts `Dr revenue (net) · Dr VAT payable (tax) · Cr receivables`. With `refundGatewayPaymentId` it also calls the Moyasar refund API:
-  - the note is marked `processing` before the call;
-  - on success it becomes `refunded`, and the refund posts `Dr receivables · Cr cash`;
-  - if Moyasar refuses, it becomes `failed` and nothing is posted. `POST /credit-notes/:id/refund` retries it.
+- **Refunds to the card.** Credit notes come from `routes/invoices.ts` (`POST /invoices/:id/credit-notes`, then `/credit-notes/:id/issue`; migration 0032). An issued note's refundable amount can be paid at the counter (`POST /credit-notes/:id/refund`) or back to the card with `POST /credit-notes/:id/card-refund` (`gatewayPaymentId`, optional `amountHalalas`; `Idempotency-Key` required):
+  - the counter refund's own rules (remaining refundable, collected, the approval ceiling) are checked first, as a rolled-back dry run, together with what is left of the card payment;
+  - a `gateway_refunds` row is written `processing` before Moyasar is called;
+  - on success it becomes `refunded`, and the credit-note refund is recorded and posts `Dr Customer Refunds Payable 2300 · Cr cash 1000`, exactly as a counter refund;
+  - if Moyasar refuses, the row becomes `failed`, nothing is posted, and the same key retries it. A replayed key never reaches Moyasar twice. A row stuck in `processing` is not retried automatically, because Moyasar may already have paid it.
 
 ### 3.2 Keys
 
@@ -82,7 +83,7 @@ Code: `server/src/integrations/payments.ts` (the adapter), `server/src/routes/pa
 4. **Confirm the signing scheme with Moyasar before launch.** If the account delivers an HMAC header, leave `MOYASAR_WEBHOOK_VERIFY=hmac`. If it only echoes `secret_token` in the body, set `secret_token`. That scheme is weaker because it does not bind the body. It is still safe here, because every capture re-reads the payment from the API before recording money, but prefer `hmac` where it is offered.
 5. Set `PAYMENT_CALLBACK_URL` to the app's payment-return screen. That screen must call `POST /gateway-payments/:id/confirm`.
 6. Set `PAYMENT_GATEWAY=moyasar` and restart. `GET /diagnostics/integrations` must show `payments` configured.
-7. Run a small live payment and a refund end to end. Reconcile `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'refund'`) and the Moyasar dashboard.
+7. Run a small live payment and a refund end to end. Reconcile `gateway_payments`, the journal entries (`source = 'payment'`, `'credit_note'`, `'credit_note_refund'`), `gateway_refunds` and the Moyasar dashboard.
 
 ---
 

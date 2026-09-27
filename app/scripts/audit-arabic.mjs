@@ -99,59 +99,74 @@ async function audit(page, entry) {
   const keep = (text) => !isExempt(text)
   const leaks = new Map()
   for (const l of found.leaks) if (keep(l.text)) leaks.set(l.kind + '\u0000' + l.text, l)
-  results.push({
+  return {
     route: entry.route,
     category: entry.category,
     misses: found.misses.filter((m) => !/[\u0600-\u06FF]/.test(m)).filter(keep).sort(),
     leaks: [...leaks.values()],
-  })
+  }
 }
 
 const WORKERS = 6
-let next = 0
-/* A renderer that crashes takes its page with it, and every route the worker
- * sends to that page afterwards fails with "Page crashed" — one crash on CI
- * read as a hundred-odd untranslated routes. So a crashed page is replaced
- * with a fresh context and the route tried once more; a route that crashes
- * the renderer twice is reported as the error it is. */
-const openPage = async () => {
-  const context = await newContext(browser, {
-    viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
-  })
-  await context.addInitScript((role) => {
-    window.localStorage.setItem('salis-role', role)
-    window.localStorage.setItem('salis-lang', 'ar')
-    window.__salisI18nMisses = new Set()
-  }, ROLE)
-  const page = await context.newPage()
-  const state = { context, page, crashed: false }
-  page.on('crash', () => {
-    state.crashed = true
-  })
-  return state
+
+/** A renderer crash or a lazy chunk that failed to load says nothing about
+ *  the route's Arabic: the first is the runner running short of memory, the
+ *  second is the preview server under six parallel workers. Either gets one
+ *  more attempt on a fresh page; a route that fails the same way twice is
+ *  reported, never dropped. */
+const TRANSIENT = /Page crashed|Target crashed|Target page, context or browser has been closed|Failed to fetch dynamically imported module/
+
+/** Each route gets its own page. One page used to carry a worker through
+ *  seventy-odd routes, and on a two-core CI runner its renderer ran out of
+ *  memory part-way: every route after the crash then failed against the dead
+ *  page, which read as 160 routes "still showing English" and hid the one
+ *  route that actually crashed. */
+async function auditFresh(state, entry) {
+  let lastError = null
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!state.context) {
+      state.context = await newContext(browser, {
+        viewport: MOBILE ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+      })
+      await state.context.addInitScript((role) => {
+        window.localStorage.setItem('salis-role', role)
+        window.localStorage.setItem('salis-lang', 'ar')
+        window.__salisI18nMisses = new Set()
+      }, ROLE)
+    }
+    const page = await state.context.newPage()
+    try {
+      const record = await audit(page, entry)
+      const transientLeak = record.leaks.some((l) => TRANSIENT.test(l.text))
+      if (!transientLeak || attempt === 1) {
+        results.push(record)
+        return
+      }
+      lastError = null
+    } catch (err) {
+      lastError = String(err.message ?? err)
+      if (!TRANSIENT.test(lastError) || attempt === 1) break
+      // The context may be the casualty too; start the retry from nothing.
+      await state.context.close().catch(() => {})
+      state.context = null
+      continue
+    } finally {
+      await page.close().catch(() => {})
+    }
+  }
+  if (lastError) {
+    results.push({ route: entry.route, category: entry.category, error: lastError, misses: [], leaks: [] })
+  }
 }
+
+let next = 0
 await Promise.all(
   Array.from({ length: WORKERS }, async () => {
-    let tab = await openPage()
+    const state = { context: null }
     while (next < routes.length) {
-      const entry = routes[next++]
-      for (let attempt = 1; ; attempt++) {
-        try {
-          await audit(tab.page, entry)
-          break
-        } catch (err) {
-          const crashed = tab.crashed || tab.page.isClosed()
-          if (crashed) {
-            await tab.context.close().catch(() => {})
-            tab = await openPage()
-          }
-          if (crashed && attempt === 1) continue
-          results.push({ route: entry.route, category: entry.category, error: String(err.message ?? err), misses: [], leaks: [] })
-          break
-        }
-      }
+      await auditFresh(state, routes[next++])
     }
-    await tab.context.close()
+    await state.context?.close().catch(() => {})
   })
 )
 await browser.close()

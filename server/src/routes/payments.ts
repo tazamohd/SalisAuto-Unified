@@ -12,36 +12,30 @@
  *      secret key, then an idempotent transition on the **locked** row —
  *      `initiated → paid` happens once, however many webhooks and callbacks
  *      race for it. The capture records the payment through
- *      `accounting/receivables.ts`, the same function a counter payment uses,
+ *      `settleInvoice` in `routes/invoices.ts`, the same function a counter payment uses,
  *      so it posts `Dr cash / Cr receivables` via `accounting/posting.ts`.
  *
- *  A credit note (`POST /invoices/:id/credit-notes`) reverses revenue and VAT
- *  and, when it names a gateway payment, refunds the card through the gateway.
- *  The refund is a three-step ledger: `processing` is written *before* the
- *  gateway is called, so a crash mid-refund leaves a row that says a refund may
- *  be in flight — never one that says it did or did not happen.
+ *  Refunds ride on the credit notes in `routes/invoices.ts`: an issued note's
+ *  refundable part can be paid back at the counter (`POST /credit-notes/:id/
+ *  refund`) or to the card it came from (`POST /credit-notes/:id/card-refund`,
+ *  here). The card path is a three-step ledger in `gateway_refunds`:
+ *  `processing` is written *before* the gateway is called, so a crash
+ *  mid-refund leaves a row that says a refund may be in flight — never one
+ *  that says it did or did not happen — and the credit-note refund is recorded
+ *  by the same function the counter path uses once the gateway confirms it.
  */
-import { and, eq, isNull, sql, inArray } from 'drizzle-orm'
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
-import {
-  balanceOf,
-  postCreditNote,
-  postRefund,
-  recordInvoicePayment,
-  settledStatus,
-  taxShareOf,
-  type InvoiceRow,
-} from '../accounting/receivables'
 import { writeAudit } from '../audit/audit'
-import { creditNotes, gatewayPayments, invoices, webhookEvents } from '../db/schema'
+import { gatewayPayments, gatewayRefunds, invoices, webhookEvents } from '../db/schema'
 import { systemPrincipal, withTenant, type Principal, type Tx } from '../db/tenant'
 import { ApiError, badRequest, conflict, notFound, ruleViolated, unauthenticated } from '../http/errors'
 import { metaOf, principalOf, type RequestMeta } from '../http/context'
 import type { PaymentGateway, GatewayPaymentView } from '../integrations/payments'
 import { requirePermission } from '../security/permissions'
-import { once } from './invoices'
+import { idempotencyKeyOf, lockCreditNoteAndInvoice, once, recordCreditNoteRefund, settleInvoice } from './invoices'
 import type { RouteDeps } from './collections'
 
 export interface PaymentRouteDeps extends RouteDeps {
@@ -50,7 +44,14 @@ export interface PaymentRouteDeps extends RouteDeps {
 }
 
 type GatewayPaymentRow = typeof gatewayPayments.$inferSelect
-type CreditNoteRow = typeof creditNotes.$inferSelect
+type GatewayRefundRow = typeof gatewayRefunds.$inferSelect
+type InvoiceRow = typeof invoices.$inferSelect
+
+/** What is still owed: net of paid money and of issued credit that reduced the
+ *  receivable (`drizzle/0032`), exactly as `settleInvoice` computes it. */
+function balanceOf(invoice: InvoiceRow): number {
+  return invoice.totalHalalas - invoice.paidHalalas - invoice.creditAppliedHalalas
+}
 
 const checkoutBody = z.object({
   mode: z.enum(['hosted', 'token']),
@@ -61,16 +62,17 @@ const checkoutBody = z.object({
   amountHalalas: z.number().int().positive().optional(),
 })
 
-const creditNoteBody = z.object({
-  amountHalalas: z.number().int().positive(),
-  reason: z.string().trim().min(3, 'Say why the invoice is being credited.').max(1000),
-  /** Refund this much of a card payment through the gateway. */
-  refundGatewayPaymentId: z.string().trim().min(1).max(40).optional(),
+const cardRefundBody = z.object({
+  /** The captured card payment to refund; it must be against the note's invoice. */
+  gatewayPaymentId: z.string().trim().min(1).max(40),
+  /** Omitted means the note's whole remaining refundable amount. */
+  amountHalalas: z.number().int().positive().optional(),
+  note: z.string().max(500).optional(),
 })
 
-/** A refund stuck in `processing` this long is assumed to have died with its
- *  request and may be retried. Short enough to recover, long enough that a
- *  slow gateway call still in flight is not doubled. */
+/** A gateway refund in `processing` this long is assumed to have died with its
+ *  request. It is *not* retried automatically — the gateway may have paid it —
+ *  but the refusal says so and names what to check. */
 const STALE_PROCESSING_MS = 5 * 60_000
 
 function parse<T extends z.ZodTypeAny>(schema: T, body: unknown): z.infer<T> {
@@ -103,17 +105,17 @@ function presentGatewayPayment(row: GatewayPaymentRow) {
   }
 }
 
-function presentCreditNote(row: CreditNoteRow) {
+function presentGatewayRefund(row: GatewayRefundRow) {
   return {
     _id: row.id,
-    code: row.code,
-    invoiceId: row.invoiceId,
-    amountHalalas: row.amountHalalas,
-    taxHalalas: row.taxHalalas,
-    reason: row.reason,
     gatewayPaymentId: row.gatewayPaymentId,
-    refundStatus: row.refundStatus,
-    refundedAt: row.refundedAt?.toISOString() ?? null,
+    creditNoteId: row.creditNoteId,
+    creditNoteRefundId: row.creditNoteRefundId,
+    amountHalalas: row.amountHalalas,
+    status: row.status,
+    providerRefundRef: row.providerRefundRef,
+    failureReason: row.failureReason,
+    mock: row.mock,
     createdAt: row.createdAt.toISOString(),
   }
 }
@@ -127,6 +129,7 @@ function presentInvoiceMoney(row: InvoiceRow | undefined) {
     totalHalalas: row.totalHalalas,
     paidHalalas: row.paidHalalas,
     creditedHalalas: row.creditedHalalas,
+    creditAppliedHalalas: row.creditAppliedHalalas,
     balanceHalalas: balanceOf(row),
   }
 }
@@ -220,17 +223,21 @@ export async function applyGatewayView(
   }
 
   const invoice = await loadInvoice(tx, row.invoiceId, true)
-  let recorded: Awaited<ReturnType<typeof recordInvoicePayment>>
+  let recorded: Awaited<ReturnType<typeof settleInvoice>>
   try {
-    recorded = await recordInvoicePayment(tx, principal, invoice, {
+    /* The same function a counter payment and a receipt use: the balance
+     * check under the invoice lock, the payments row, the receipt, and
+     * `Dr cash / Cr receivables` through `accounting/posting.ts`. */
+    recorded = await settleInvoice(tx, null, principal, invoice.id, {
       amountHalalas: row.amountHalalas,
       method: row.mock ? 'Card (mock gateway)' : `Card (${row.provider})`,
-      reference: view.providerPaymentId,
+      reference: view.providerPaymentId ?? undefined,
       note: `Gateway payment ${row.id}`,
+      via: 'payment',
     })
   } catch (error) {
-    /* `recordInvoicePayment` checks before it writes, so a refusal here leaves
-     * the transaction clean and only the gateway row moves. */
+    /* `settleInvoice` checks before it writes, so a refusal here leaves the
+     * transaction clean and only the gateway row moves. */
     if (!(error instanceof ApiError) || error.code !== 'rule_violated') throw error
     const updated = await move({
       status: 'unapplied',
@@ -270,26 +277,39 @@ export async function applyGatewayView(
   return { outcome: 'captured', row: updated, invoice: recorded.invoice }
 }
 
-async function nextCreditNoteCode(tx: Tx): Promise<string> {
-  const [row] = await tx.select({ value: sql<number>`count(*)::int` }).from(creditNotes)
-  const year = new Date().getUTCFullYear()
-  return `CN-${year}-${String((row?.value ?? 0) + 1).padStart(4, '0')}`
-}
-
 /** Halalas of a gateway payment already refunded or being refunded. */
 async function committedRefunds(tx: Tx, gatewayPaymentId: string): Promise<number> {
   const [row] = await tx
-    .select({ value: sql<number>`coalesce(sum(${creditNotes.amountHalalas}), 0)::bigint` })
-    .from(creditNotes)
+    .select({ value: sql<number>`coalesce(sum(${gatewayRefunds.amountHalalas}), 0)::bigint` })
+    .from(gatewayRefunds)
     .where(
       and(
-        eq(creditNotes.gatewayPaymentId, gatewayPaymentId),
-        inArray(creditNotes.refundStatus, ['processing', 'refunded']),
-        isNull(creditNotes.deletedAt),
+        eq(gatewayRefunds.gatewayPaymentId, gatewayPaymentId),
+        inArray(gatewayRefunds.status, ['processing', 'refunded']),
+        isNull(gatewayRefunds.deletedAt),
       ),
     )
   return Number(row?.value ?? 0)
 }
+
+/** Halalas of a credit note being refunded to a card right now — reserved
+ *  against the note's refundable amount until the gateway answers. */
+async function pendingOnNote(tx: Tx, creditNoteId: string): Promise<number> {
+  const [row] = await tx
+    .select({ value: sql<number>`coalesce(sum(${gatewayRefunds.amountHalalas}), 0)::bigint` })
+    .from(gatewayRefunds)
+    .where(
+      and(
+        eq(gatewayRefunds.creditNoteId, creditNoteId),
+        eq(gatewayRefunds.status, 'processing'),
+        isNull(gatewayRefunds.deletedAt),
+      ),
+    )
+  return Number(row?.value ?? 0)
+}
+
+/** Thrown inside a savepoint to undo a dry run. */
+class DryRun extends Error {}
 
 export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDeps): void {
   const { gateway } = deps
@@ -437,269 +457,198 @@ export function registerPaymentRoutes(app: FastifyInstance, deps: PaymentRouteDe
     })
   })
 
-  /* ------------------------------------------------------------ credit notes */
+  /* ------------------------------------------------------------ card refunds */
 
-  /** Runs the refund leg of a credit note already marked `processing`:
-   *  gateway first, then the books. */
-  async function completeRefund(
-    principal: Principal,
-    creditNoteId: string,
-    meta: RequestMeta,
-  ): Promise<{ creditNote: CreditNoteRow; invoice?: InvoiceRow; refundError?: string }> {
-    const { note, gp } = await withTenant(deps.db, principal, async (tx) => {
-      const [note] = await tx.select().from(creditNotes).where(eq(creditNotes.id, creditNoteId)).limit(1)
-      if (!note?.gatewayPaymentId) throw notFound('Credit note')
-      return { note, gp: await loadGatewayPayment(tx, note.gatewayPaymentId) }
-    })
-    if (!gp.providerPaymentId) throw conflict('That gateway payment has no settled payment to refund.')
-
-    let refundRef: string
-    try {
-      refundRef = (await gateway.refund(gp.providerPaymentId, note.amountHalalas)).refundRef
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'gateway error'
-      const failed = await withTenant(deps.db, principal, async (tx) => {
-        const [updated] = await tx
-          .update(creditNotes)
-          .set({ refundStatus: 'failed', updatedBy: principal.userId })
-          .where(eq(creditNotes.id, note.id))
-          .returning()
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'transition',
-          entity: 'credit_note',
-          entityId: note.id,
-          after: { refundStatus: 'failed', error: message },
-          ...meta,
-        })
-        return updated ?? note
-      })
-      return { creditNote: failed, refundError: message }
-    }
-
-    return withTenant(deps.db, principal, async (tx) => {
-      const invoice = await loadInvoice(tx, note.invoiceId, true)
-      const lockedGp = await loadGatewayPayment(tx, gp.id, true)
-      const refunded = lockedGp.refundedHalalas + note.amountHalalas
-      await tx
-        .update(gatewayPayments)
-        .set({
-          refundedHalalas: refunded,
-          status: refunded >= lockedGp.amountHalalas ? 'refunded' : 'partially_refunded',
-          updatedBy: principal.userId,
-        })
-        .where(eq(gatewayPayments.id, lockedGp.id))
-      const paid = invoice.paidHalalas - note.amountHalalas
-      const [updatedInvoice] = await tx
-        .update(invoices)
-        .set({
-          paidHalalas: paid,
-          status: settledStatus({ ...invoice, paidHalalas: paid }),
-          updatedBy: principal.userId,
-        })
-        .where(eq(invoices.id, invoice.id))
-        .returning()
-      const [updatedNote] = await tx
-        .update(creditNotes)
-        .set({ refundStatus: 'refunded', refundRef, refundedAt: new Date(), updatedBy: principal.userId })
-        .where(eq(creditNotes.id, note.id))
-        .returning()
-      await postRefund(tx, principal, {
-        creditNoteId: note.id,
-        code: note.code,
-        invoiceCode: invoice.code,
-        amountHalalas: note.amountHalalas,
-      })
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'credit_note',
-        entityId: note.id,
-        before: { refundStatus: note.refundStatus, paidHalalas: invoice.paidHalalas },
-        after: { refundStatus: 'refunded', paidHalalas: paid, provider: lockedGp.provider, mock: lockedGp.mock },
-        ...meta,
-      })
-      return { creditNote: updatedNote ?? note, invoice: updatedInvoice }
-    })
-  }
-
-  app.post('/invoices/:id/credit-notes', async (request, reply) => {
+  /** `POST /credit-notes/:id/card-refund` — pay an issued credit note's
+   *  refundable amount back to the card it was paid with.
+   *
+   *  Same authority as the counter refund (`payments:c` + `invoices:e` and the
+   *  approval ceiling) and the same `Idempotency-Key` requirement. Three
+   *  steps, because money leaves at the gateway before the books can hear
+   *  about it:
+   *
+   *   A. Under the credit-note and invoice locks, the counter refund's own
+   *      checks run as a dry run inside a savepoint (so a card refund can never
+   *      pass a rule the counter path would refuse), the card payment's
+   *      unrefunded amount is checked, and a `processing` row is written.
+   *   B. The gateway refunds the card, outside any transaction.
+   *   C. `recordCreditNoteRefund` writes the credit-note refund and posts
+   *      Dr Customer Refunds Payable / Cr cash, exactly as the counter path.
+   *
+   *  A retry with the same key after C returns the stored response; after B
+   *  (refunded at the gateway, not yet recorded) it goes straight to C; after
+   *  a gateway refusal it tries the gateway again. A `processing` row is never
+   *  retried blind: the gateway may already have paid it. */
+  app.post('/credit-notes/:id/card-refund', async (request, reply) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'invoices', 'e')
-    const body = parse(creditNoteBody, request.body)
-    if (body.refundGatewayPaymentId) {
-      requirePermission(principal, 'payments', 'c')
-      assertGatewayUsable(gateway)
-    }
-    const { id } = request.params as { id: string }
-    /* Set only when this request wrote the note — a replayed Idempotency-Key
-     * returns the stored body without running the closure, and must never
-     * reach the gateway a second time. */
-    let createdHere = false
-
-    const created = await withTenant(deps.db, principal, async (tx) =>
-      once(tx, request, { principal, endpoint: 'POST /invoices/:id/credit-notes', status: 201 }, async () => {
-        createdHere = true
-        const invoice = await loadInvoice(tx, id, true)
-        if (invoice.status === 'draft' || invoice.status === 'cancelled') {
-          throw ruleViolated('Only an issued invoice can be credited. Edit or cancel a draft instead.')
-        }
-        if (body.amountHalalas > invoice.totalHalalas - invoice.creditedHalalas) {
-          throw ruleViolated('A credit note cannot exceed what is left of the invoice.', 'amountHalalas')
-        }
-
-        let gp: GatewayPaymentRow | null = null
-        if (body.refundGatewayPaymentId) {
-          gp = await loadGatewayPayment(tx, body.refundGatewayPaymentId, true)
-          if (gp.invoiceId !== invoice.id) throw badRequest('That payment is not against this invoice.', 'refundGatewayPaymentId')
-          if (gp.status !== 'paid' && gp.status !== 'partially_refunded') {
-            throw ruleViolated('Only a captured card payment can be refunded.', 'refundGatewayPaymentId')
-          }
-          const available = gp.amountHalalas - (await committedRefunds(tx, gp.id))
-          if (body.amountHalalas > available) {
-            throw ruleViolated('The refund exceeds what is left of that card payment.', 'amountHalalas')
-          }
-        } else if (body.amountHalalas > balanceOf(invoice)) {
-          /* Without a refund a credit can only cancel what is still owed —
-           * crediting paid money without paying it back would leave the
-           * customer in credit with nowhere in the books to show it. */
-          throw ruleViolated(
-            'Without a refund, a credit note can only reduce the outstanding balance.',
-            'amountHalalas',
-          )
-        }
-
-        const creditNoteId = ulid()
-        const code = await nextCreditNoteCode(tx)
-        const taxHalalas = taxShareOf(invoice, body.amountHalalas)
-        const [note] = await tx
-          .insert(creditNotes)
-          .values({
-            id: creditNoteId,
-            orgId: principal.orgId,
-            branchId: principal.branchId,
-            code,
-            invoiceId: invoice.id,
-            amountHalalas: body.amountHalalas,
-            taxHalalas,
-            reason: body.reason,
-            gatewayPaymentId: gp?.id ?? null,
-            refundStatus: gp ? 'processing' : 'none',
-            createdBy: principal.userId,
-            updatedBy: principal.userId,
-          })
-          .returning()
-        if (!note) throw notFound('Credit note')
-
-        const credited = invoice.creditedHalalas + body.amountHalalas
-        const [updatedInvoice] = await tx
-          .update(invoices)
-          .set({
-            creditedHalalas: credited,
-            status: settledStatus({ ...invoice, creditedHalalas: credited }),
-            updatedBy: principal.userId,
-          })
-          .where(eq(invoices.id, invoice.id))
-          .returning()
-
-        await postCreditNote(tx, principal, {
-          creditNoteId,
-          code,
-          invoiceCode: invoice.code,
-          grossHalalas: body.amountHalalas,
-          taxHalalas,
-        })
-        await writeAudit(tx, {
-          actor: principal,
-          action: 'issue',
-          entity: 'credit_note',
-          entityId: creditNoteId,
-          after: { invoiceId: invoice.id, amountHalalas: body.amountHalalas, taxHalalas, refund: Boolean(gp) },
-          reason: body.reason,
-          ...metaOf(request),
-        })
-        return { creditNote: presentCreditNote(note), invoice: presentInvoiceMoney(updatedInvoice) }
-      }),
-    )
-
-    const stored = created.body as { creditNote: { _id: string; refundStatus: string } }
-    /* The refund leg runs once, on the request that created the note. A
-     * replayed Idempotency-Key returns the stored response and never calls the
-     * gateway again; `POST /credit-notes/:id/refund` is the explicit retry. */
-    if (createdHere && body.refundGatewayPaymentId && stored.creditNote.refundStatus === 'processing') {
-      const fresh = await withTenant(deps.db, principal, async (tx) => {
-        const [row] = await tx.select().from(creditNotes).where(eq(creditNotes.id, stored.creditNote._id)).limit(1)
-        return row
-      })
-      if (fresh?.refundStatus === 'processing' && Date.now() - fresh.updatedAt.getTime() < STALE_PROCESSING_MS) {
-        const done = await completeRefund(principal, fresh.id, metaOf(request))
-        reply.code(201)
-        return {
-          creditNote: presentCreditNote(done.creditNote),
-          invoice: presentInvoiceMoney(done.invoice) ?? (created.body as { invoice: unknown }).invoice,
-          ...(done.refundError ? { refundError: done.refundError } : {}),
-        }
-      }
-    }
-    reply.code(created.status)
-    return created.body
-  })
-
-  /** Retries the refund of a credit note whose gateway call failed, or whose
-   *  request died mid-refund. A `processing` note is only retried once it is
-   *  stale, so a refund still in flight is not issued twice. */
-  app.post('/credit-notes/:id/refund', async (request) => {
-    const principal = principalOf(request)
-    requirePermission(principal, 'invoices', 'e')
     requirePermission(principal, 'payments', 'c')
+    requirePermission(principal, 'invoices', 'e')
+    const body = parse(cardRefundBody, request.body)
+    const key = idempotencyKeyOf(request, 'A card refund') as string
     assertGatewayUsable(gateway)
     const { id } = request.params as { id: string }
+    const endpoint = 'POST /credit-notes/:id/card-refund'
+    const meta = metaOf(request)
 
-    await withTenant(deps.db, principal, async (tx) => {
-      const [note] = await tx
+    /* A — reserve. */
+    const reserved = await withTenant(deps.db, principal, async (tx) => {
+      const { cn } = await lockCreditNoteAndInvoice(tx, id)
+      const [existing] = await tx
         .select()
-        .from(creditNotes)
-        .where(and(eq(creditNotes.id, id), isNull(creditNotes.deletedAt)))
+        .from(gatewayRefunds)
+        .where(and(eq(gatewayRefunds.idempotencyKey, key), isNull(gatewayRefunds.deletedAt)))
         .limit(1)
         .for('update')
-      if (!note) throw notFound('Credit note')
-      if (!note.gatewayPaymentId) throw ruleViolated('This credit note does not refund a card payment.')
-      const stale = Date.now() - note.updatedAt.getTime() >= STALE_PROCESSING_MS
-      if (note.refundStatus !== 'failed' && !(note.refundStatus === 'processing' && stale)) {
-        throw conflict(
-          note.refundStatus === 'refunded'
-            ? 'This credit note has already been refunded.'
-            : 'A refund for this credit note is already in progress.',
-        )
+      if (existing) {
+        if (existing.creditNoteId !== cn.id || existing.gatewayPaymentId !== body.gatewayPaymentId) {
+          throw conflict('This Idempotency-Key was used for a different refund.')
+        }
+        if (existing.status === 'refunded') return existing
+        if (existing.status === 'processing') {
+          const stale = Date.now() - existing.updatedAt.getTime() >= STALE_PROCESSING_MS
+          throw conflict(
+            stale
+              ? 'A refund with this key reached the gateway and never reported back. Check the gateway dashboard before refunding again.'
+              : 'A refund with this key is already in progress.',
+          )
+        }
+        /* `failed`: the gateway refused it, so nothing left the account. */
       }
-      /* Claim it: the `updated_at` bump (the version trigger) is what makes a
-       * second concurrent retry see a fresh `processing` row and back off. */
-      await tx
-        .update(creditNotes)
-        .set({ refundStatus: 'processing', updatedAt: new Date(), updatedBy: principal.userId })
-        .where(eq(creditNotes.id, note.id))
+
+      const gp = await loadGatewayPayment(tx, body.gatewayPaymentId, true)
+      if (gp.invoiceId !== cn.invoiceId) {
+        throw badRequest('That card payment is not against this credit note’s invoice.', 'gatewayPaymentId')
+      }
+      if ((gp.status !== 'paid' && gp.status !== 'partially_refunded') || !gp.providerPaymentId) {
+        throw ruleViolated('Only a captured card payment can be refunded.', 'gatewayPaymentId')
+      }
+      const pending = await pendingOnNote(tx, cn.id)
+      const amount = body.amountHalalas ?? cn.refundableHalalas - cn.refundedHalalas - pending
+      if (amount <= 0) throw ruleViolated(`${cn.code} has nothing left to refund.`, 'amountHalalas')
+      const available = gp.amountHalalas - (await committedRefunds(tx, gp.id))
+      if (amount > available) {
+        throw ruleViolated('The refund exceeds what is left of that card payment.', 'amountHalalas')
+      }
+
+      /* The counter refund's own rules — remaining refundable (net of card
+       * refunds still in flight), collected, and the approval ceiling — run
+       * for real and are rolled back, so what the gateway is asked to pay is
+       * exactly what step C will be allowed to record. */
+      try {
+        await tx.transaction(async (sp) => {
+          await recordCreditNoteRefund(sp, request, principal, cn.id, {
+            amountHalalas: amount + pending,
+            method: 'Card',
+          })
+          throw new DryRun()
+        })
+      } catch (error) {
+        if (!(error instanceof DryRun)) throw error
+      }
+
+      const values = {
+        amountHalalas: amount,
+        status: 'processing',
+        failureReason: null,
+        mock: gp.mock,
+        updatedBy: principal.userId,
+      }
+      const [row] = existing
+        ? await tx.update(gatewayRefunds).set(values).where(eq(gatewayRefunds.id, existing.id)).returning()
+        : await tx
+            .insert(gatewayRefunds)
+            .values({
+              ...values,
+              id: ulid(),
+              orgId: principal.orgId,
+              branchId: cn.branchId,
+              gatewayPaymentId: gp.id,
+              creditNoteId: cn.id,
+              idempotencyKey: key,
+              createdBy: principal.userId,
+            })
+            .returning()
+      if (!row) throw notFound('Gateway refund')
+      return row
     })
 
-    const done = await completeRefund(principal, id, metaOf(request))
-    return {
-      creditNote: presentCreditNote(done.creditNote),
-      invoice: presentInvoiceMoney(done.invoice),
-      ...(done.refundError ? { refundError: done.refundError } : {}),
+    /* B — the gateway, unless an earlier attempt with this key got that far. */
+    let refund = reserved
+    if (refund.status !== 'refunded') {
+      const gp = await withTenant(deps.db, principal, (tx) => loadGatewayPayment(tx, refund.gatewayPaymentId))
+      try {
+        const result = await gateway.refund(gp.providerPaymentId as string, refund.amountHalalas)
+        refund = await withTenant(deps.db, principal, async (tx) => {
+          const [row] = await tx
+            .update(gatewayRefunds)
+            .set({ status: 'refunded', providerRefundRef: result.refundRef, mock: result.mock, updatedBy: principal.userId })
+            .where(eq(gatewayRefunds.id, refund.id))
+            .returning()
+          const locked = await loadGatewayPayment(tx, gp.id, true)
+          const refunded = locked.refundedHalalas + refund.amountHalalas
+          await tx
+            .update(gatewayPayments)
+            .set({
+              refundedHalalas: refunded,
+              status: refunded >= locked.amountHalalas ? 'refunded' : 'partially_refunded',
+              updatedBy: principal.userId,
+            })
+            .where(eq(gatewayPayments.id, locked.id))
+          return row ?? refund
+        })
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'gateway error'
+        await withTenant(deps.db, principal, async (tx) => {
+          await tx
+            .update(gatewayRefunds)
+            .set({ status: 'failed', failureReason: message.slice(0, 1000), updatedBy: principal.userId })
+            .where(eq(gatewayRefunds.id, refund.id))
+          await writeAudit(tx, {
+            actor: principal,
+            action: 'transition',
+            entity: 'gateway_refund',
+            entityId: refund.id,
+            after: { status: 'failed', error: message },
+            ...meta,
+          })
+        })
+        throw error
+      }
     }
+
+    /* C — the books, once per key. */
+    const result = await withTenant(deps.db, principal, async (tx) =>
+      once(tx, request, { principal, endpoint, status: 201, key }, async () => {
+        const recorded = await recordCreditNoteRefund(tx, request, principal, refund.creditNoteId, {
+          amountHalalas: refund.amountHalalas,
+          method: refund.mock ? 'Card (mock gateway)' : `Card (${gateway.name})`,
+          reference: refund.providerRefundRef?.slice(0, 64),
+          note: body.note,
+        })
+        const [row] = await tx
+          .update(gatewayRefunds)
+          .set({ creditNoteRefundId: recorded.refund._id, updatedBy: principal.userId })
+          .where(eq(gatewayRefunds.id, refund.id))
+          .returning()
+        return { ...recorded, gatewayRefund: presentGatewayRefund(row ?? refund) }
+      }),
+    )
+    reply.code(result.status)
+    return result.body
   })
 
-  app.get('/invoices/:id/credit-notes', async (request) => {
+  app.get('/gateway-payments/:id/refunds', async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'invoices', 'v')
+    requirePermission(principal, 'payments', 'v')
     const { id } = request.params as { id: string }
     return withTenant(deps.db, principal, async (tx) => {
-      const invoice = await loadInvoice(tx, id)
+      const gp = await loadGatewayPayment(tx, id)
       const rows = await tx
         .select()
-        .from(creditNotes)
-        .where(and(eq(creditNotes.invoiceId, invoice.id), isNull(creditNotes.deletedAt)))
-        .orderBy(creditNotes.createdAt)
-      return { rows: rows.map(presentCreditNote) }
+        .from(gatewayRefunds)
+        .where(and(eq(gatewayRefunds.gatewayPaymentId, gp.id), isNull(gatewayRefunds.deletedAt)))
+        .orderBy(gatewayRefunds.createdAt)
+      return { rows: rows.map(presentGatewayRefund) }
     })
   })
 }

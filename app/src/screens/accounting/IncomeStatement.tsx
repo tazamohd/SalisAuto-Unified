@@ -3,7 +3,7 @@ import { FeatureHeader, Section, StatRow, type Stat } from '@/components/shell/F
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Money, formatSar } from '@/components/ui/Money'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import {
@@ -133,10 +133,22 @@ export function IncomeStatement() {
     return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
   }
 
+  /* No revenue or expense account carries a balance yet — every figure below
+   * is a true zero, and this says why (BLK-013 pack U). */
+  const noActivity =
+    revenue.length === 0 && expenses.length === 0 ? (
+      <EmptyState
+        icon="TrendingUp"
+        title={t('No revenue or expense postings yet')}
+        description={t('The income statement is built from the trial balance. Figures appear once invoices, payments or expenses are posted.')}
+      />
+    ) : null
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
         <MobilePageHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Accounting')} />
+        {noActivity}
         <div className="grid grid-cols-2 gap-3">
           {stats.map((stat) => (
             <Card key={stat.label} className="rounded-lg p-3">
@@ -181,6 +193,7 @@ export function IncomeStatement() {
       <FeatureHeader icon="TrendingUp" title={t('Income Statement')} subtitle={t('Revenue, expenses and net income')} />
       <StatRow stats={stats} />
       <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
+      {noActivity}
 
       <Section title={t('Income Statement')} subtitle={t('For the current reporting period')}>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">

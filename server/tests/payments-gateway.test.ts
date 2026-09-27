@@ -10,8 +10,10 @@
  *     deduplicated by event id, and a capture happens exactly once however many
  *     webhooks and confirms race for it;
  *   - a capture posts `Dr cash / Cr receivables` through `accounting/posting.ts`;
- *   - a credit note reverses revenue and VAT and refunds the card through the
- *     gateway, with a failed refund left retryable rather than lost.
+ *   - an issued credit note's refundable amount is paid back to the card
+ *     through the gateway and recorded by the same function as a counter
+ *     refund, with a refused refund left retryable under its key rather than
+ *     lost, and a replayed key never reaching the gateway twice.
  *
  *  Ledger figures are read back out of PostgreSQL, not off the response.
  */
@@ -115,6 +117,19 @@ function paidEvent(eventId: string, payment: Record<string, unknown>) {
   return { id: eventId, type: 'payment_paid', created_at: new Date().toISOString(), live: false, data: payment }
 }
 
+/** A full credit note on the invoice, issued: on a paid invoice its whole
+ *  total becomes refundable (`routes/invoices.ts`, drizzle/0032). */
+async function issuedCreditNote(app: FastifyInstance, bearer: string, invoiceId: string) {
+  const draft = await call(app, 'POST', `/invoices/${invoiceId}/credit-notes`, bearer, {
+    reasonCode: 'cancellation',
+    reason: 'Customer cancelled the job',
+  })
+  expect(draft.statusCode, draft.body).toBe(201)
+  const issued = await call(app, 'POST', `/credit-notes/${draft.json()._id}/issue`, bearer, {})
+  expect(issued.statusCode, issued.body).toBe(200)
+  return issued.json() as { _id: string; code: string; totalHalalas: number; refundableHalalas: number }
+}
+
 async function paymentsFor(invoiceId: string) {
   return rows<{ id: string; amount_halalas: string; reference: string }>(
     sql`select id, amount_halalas, reference from payments where invoice_id = ${invoiceId}`,
@@ -157,25 +172,22 @@ describe('unconfigured (the default)', () => {
     expect(() => gateway.publicConfig()).not.toThrow(/MOYASAR_SECRET_KEY/)
   })
 
-  it('still raises a credit note that needs no gateway, reversing revenue and VAT', async () => {
+  it('refuses a card refund with 503 and writes nothing, while counter refunds stay available', async () => {
     const accountant = await harness.token('accountant')
     const invoice = await issuedInvoice(harness.app, accountant)
-    const before = { ar: await balance('1100'), revenue: await balance('4000'), vat: await balance('2100') }
+    const cn = await issuedCreditNote(harness.app, accountant, invoice._id)
 
-    const response = await call(harness.app, 'POST', `/invoices/${invoice._id}/credit-notes`, accountant, {
-      amountHalalas: invoice.totalHalalas,
-      reason: 'Goodwill — job redone',
-    })
-    expect(response.statusCode, response.body).toBe(201)
-    const body = response.json()
-    expect(body.creditNote.refundStatus).toBe('none')
-    expect(body.creditNote.taxHalalas).toBe(invoice.taxHalalas)
-    expect(body.invoice.status).toBe('credited')
-    expect(body.invoice.balanceHalalas).toBe(0)
-
-    expect(await balance('1100')).toBe(before.ar - invoice.totalHalalas)
-    expect(await balance('4000')).toBe(before.revenue - (invoice.totalHalalas - invoice.taxHalalas))
-    expect(await balance('2100')).toBe(before.vat - invoice.taxHalalas)
+    const response = await call(
+      harness.app,
+      'POST',
+      `/credit-notes/${cn._id}/card-refund`,
+      accountant,
+      { gatewayPaymentId: '01J0000000000000000000000X' },
+      `card-refund-${Math.random()}`,
+    )
+    expect(response.statusCode, response.body).toBe(503)
+    expect(response.json().error.code).toBe('external_dependency_unavailable')
+    expect(await rows(sql`select id from gateway_refunds where credit_note_id = ${cn._id}`)).toHaveLength(0)
   })
 })
 
@@ -368,7 +380,7 @@ describe('Moyasar tokenised card', () => {
   })
 })
 
-describe('credit notes refund through the gateway', () => {
+describe('credit-note refunds to the card, through the gateway', () => {
   async function capturedPayment(bearer: string) {
     const invoice = await issuedInvoice(live, bearer)
     const checkout = (await call(live, 'POST', `/invoices/${invoice._id}/checkout`, bearer, { mode: 'hosted' })).json()
@@ -377,39 +389,37 @@ describe('credit notes refund through the gateway', () => {
     expect(confirm.json().outcome).toBe('captured')
     return { invoice, gatewayPaymentId: checkout.gatewayPayment._id as string }
   }
+  const refundCalls = () => moyasar.requests.filter((r) => r.path.endsWith('/refund')).length
 
-  it('calls the gateway refund, then posts the credit note and the refund', async () => {
+  it('refunds the card, then records the credit-note refund and posts Dr 2300 / Cr cash', async () => {
     const accountant = await harness.token('accountant')
     const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
-    const before = {
-      cash: await balance('1000'),
-      ar: await balance('1100'),
-      revenue: await balance('4000'),
-      vat: await balance('2100'),
-    }
-    const refund = 23_000 // 230.00 SAR gross, of which 30.00 is VAT
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
+    expect(cn.refundableHalalas).toBe(invoice.totalHalalas)
+    const before = { cash: await balance('1000'), refunds: await balance('2300') }
+    const refund = 23_000
 
-    const response = await call(live, 'POST', `/invoices/${invoice._id}/credit-notes`, accountant, {
-      amountHalalas: refund,
-      reason: 'Part not fitted',
-      refundGatewayPaymentId: gatewayPaymentId,
-    }, `cn-${Math.random()}`)
+    const response = await call(
+      live,
+      'POST',
+      `/credit-notes/${cn._id}/card-refund`,
+      accountant,
+      { gatewayPaymentId, amountHalalas: refund },
+      `card-refund-${Math.random()}`,
+    )
     expect(response.statusCode, response.body).toBe(201)
     const body = response.json()
-    expect(body.creditNote.refundStatus).toBe('refunded')
-    expect(body.creditNote.taxHalalas).toBe(3_000)
-    expect(body.invoice.paidHalalas).toBe(invoice.totalHalalas - refund)
-    expect(body.invoice.creditedHalalas).toBe(refund)
-    expect(body.invoice.balanceHalalas).toBe(0)
-    expect(body.invoice.status).toBe('paid')
+    expect(body.gatewayRefund.status).toBe('refunded')
+    expect(body.gatewayRefund.creditNoteRefundId).toBe(body.refund._id)
+    expect(body.refund.amountHalalas).toBe(refund)
+    expect(body.refund.method).toBe('Card (moyasar)')
+    expect(body.creditNote.refundedHalalas).toBe(refund)
 
     const refundCall = lastRequest(moyasar, (r) => r.path.endsWith('/refund'))
     expect(JSON.parse(refundCall?.body ?? '{}')).toEqual({ amount: refund })
 
     expect(await balance('1000')).toBe(before.cash - refund)
-    expect(await balance('1100')).toBe(before.ar) // credited, then paid back out: nets to zero
-    expect(await balance('4000')).toBe(before.revenue - 20_000)
-    expect(await balance('2100')).toBe(before.vat - 3_000)
+    expect(await balance('2300')).toBe(before.refunds - refund) // the payable owed to the customer, drawn down
 
     const [gp] = await rows<{ status: string; refunded_halalas: string }>(
       sql`select status, refunded_halalas from gateway_payments where id = ${gatewayPaymentId}`,
@@ -417,64 +427,84 @@ describe('credit notes refund through the gateway', () => {
     expect(gp?.status).toBe('partially_refunded')
     expect(Number(gp?.refunded_halalas)).toBe(refund)
 
-    const tooMuch = await call(live, 'POST', `/invoices/${invoice._id}/credit-notes`, accountant, {
-      amountHalalas: invoice.totalHalalas,
-      reason: 'More than is left',
-      refundGatewayPaymentId: gatewayPaymentId,
-    })
-    expect(tooMuch.statusCode).toBe(422)
+    const tooMuch = await call(
+      live,
+      'POST',
+      `/credit-notes/${cn._id}/card-refund`,
+      accountant,
+      { gatewayPaymentId, amountHalalas: invoice.totalHalalas },
+      `card-refund-${Math.random()}`,
+    )
+    expect(tooMuch.statusCode, tooMuch.body).toBe(422)
   })
 
-  it('leaves a refused refund retryable, and the retry completes it', async () => {
+  it('leaves a refused refund retryable under the same key, and never pays it twice', async () => {
     const accountant = await harness.token('accountant')
     const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
     const cashBefore = await balance('1000')
+    const key = `card-refund-${Math.random()}`
+    const body = { gatewayPaymentId }
 
     moyasar.failNextRefund(502)
-    const response = await call(live, 'POST', `/invoices/${invoice._id}/credit-notes`, accountant, {
-      amountHalalas: invoice.totalHalalas,
-      reason: 'Customer cancelled',
-      refundGatewayPaymentId: gatewayPaymentId,
-    })
-    expect(response.statusCode, response.body).toBe(201)
-    expect(response.json().creditNote.refundStatus).toBe('failed')
-    expect(response.json().refundError).toMatch(/Moyasar refused/)
-    expect(await balance('1000')).toBe(cashBefore) // no refund posted for money that did not move
+    const refused = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    expect(refused.statusCode, refused.body).toBe(503)
+    expect(refused.json().error.message).toMatch(/Moyasar/)
+    expect(await balance('1000')).toBe(cashBefore) // nothing posted for money that did not move
+    const [failed] = await rows<{ status: string }>(sql`select status from gateway_refunds where idempotency_key = ${key}`)
+    expect(failed?.status).toBe('failed')
 
-    const retry = await call(live, 'POST', `/credit-notes/${response.json().creditNote._id}/refund`, accountant)
-    expect(retry.statusCode, retry.body).toBe(200)
-    expect(retry.json().creditNote.refundStatus).toBe('refunded')
-    expect(retry.json().invoice.status).toBe('credited')
+    const retry = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    expect(retry.statusCode, retry.body).toBe(201)
+    expect(retry.json().refund.amountHalalas).toBe(invoice.totalHalalas)
     expect(await balance('1000')).toBe(cashBefore - invoice.totalHalalas)
 
-    const twice = await call(live, 'POST', `/credit-notes/${response.json().creditNote._id}/refund`, accountant)
-    expect(twice.statusCode).toBe(409)
+    const callsAfterRetry = refundCalls()
+    const replay = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, key)
+    expect(replay.statusCode).toBe(201)
+    expect(replay.json()).toEqual(retry.json())
+    expect(refundCalls()).toBe(callsAfterRetry)
+    expect(await rows(sql`select id from credit_note_refunds where credit_note_id = ${cn._id}`)).toHaveLength(1)
+
+    const fresh = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, body, `card-refund-${Math.random()}`)
+    expect(fresh.statusCode, fresh.body).toBe(422) // nothing left to refund
   })
 
-  it('never calls the gateway twice for a replayed Idempotency-Key', async () => {
+  it('requires an Idempotency-Key, and refuses a payment from another invoice', async () => {
     const accountant = await harness.token('accountant')
-    const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
-    const key = `cn-replay-${Math.random()}`
-    const body = { amountHalalas: 1_000, reason: 'Rounding', refundGatewayPaymentId: gatewayPaymentId }
-    const refundsBefore = moyasar.requests.filter((r) => r.path.endsWith('/refund')).length
+    const { invoice } = await capturedPayment(accountant)
+    const other = await capturedPayment(accountant)
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
 
-    const first = await call(live, 'POST', `/invoices/${invoice._id}/credit-notes`, accountant, body, key)
-    const second = await call(live, 'POST', `/invoices/${invoice._id}/credit-notes`, accountant, body, key)
-    expect(first.statusCode).toBe(201)
-    expect(second.statusCode).toBe(201)
-    expect(moyasar.requests.filter((r) => r.path.endsWith('/refund')).length).toBe(refundsBefore + 1)
-    const notes = await rows(sql`select id from credit_notes where invoice_id = ${invoice._id}`)
-    expect(notes).toHaveLength(1)
+    const noKey = await call(live, 'POST', `/credit-notes/${cn._id}/card-refund`, accountant, {
+      gatewayPaymentId: other.gatewayPaymentId,
+    })
+    expect(noKey.statusCode).toBe(400)
+
+    const wrong = await call(
+      live,
+      'POST',
+      `/credit-notes/${cn._id}/card-refund`,
+      accountant,
+      { gatewayPaymentId: other.gatewayPaymentId },
+      `card-refund-${Math.random()}`,
+    )
+    expect(wrong.statusCode, wrong.body).toBe(400)
   })
 
-  it('is refused to a role that cannot edit invoices', async () => {
+  it('is refused to a role that cannot pay money out', async () => {
     const advisor = await harness.token('advisor')
     const accountant = await harness.token('accountant')
-    const invoice = await issuedInvoice(live, accountant)
-    const response = await call(live, 'POST', `/invoices/${invoice._id}/credit-notes`, advisor, {
-      amountHalalas: 100,
-      reason: 'Not allowed',
-    })
+    const { invoice, gatewayPaymentId } = await capturedPayment(accountant)
+    const cn = await issuedCreditNote(live, accountant, invoice._id)
+    const response = await call(
+      live,
+      'POST',
+      `/credit-notes/${cn._id}/card-refund`,
+      advisor,
+      { gatewayPaymentId },
+      `card-refund-${Math.random()}`,
+    )
     expect(response.statusCode).toBe(403)
   })
 })

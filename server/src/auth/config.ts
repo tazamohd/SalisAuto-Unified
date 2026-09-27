@@ -47,10 +47,32 @@ const schema = z.object({
   AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(100_000).default(20),
   LOGIN_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(100_000).default(10),
 
-  /** Failed sign-ins from one identity before it is locked out, and for how
-   *  long. Enforced in-process — see `loginThrottle` in `service.ts`. */
+  /** Failed sign-ins against one account (the normalised email, whatever the
+   *  source IP) before it is locked out, and for how long. Shared by every API
+   *  instance through the `login_throttle` table — see `LoginThrottle` in
+   *  `service.ts`. */
   LOGIN_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(50).default(8),
   LOGIN_LOCKOUT_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
+  /** Failed sign-ins from one source IP, across every email, before that IP is
+   *  locked out for `LOGIN_LOCKOUT_SECONDS`. A separate budget from the
+   *  account one and deliberately larger: a whole workshop behind one NAT'd
+   *  address shares it. */
+  LOGIN_IP_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(100_000).default(40),
+
+  /** Seconds after a rotation during which the *immediately previous* refresh
+   *  token, presented again, returns the same successor pair instead of
+   *  revoking the family (DEF-003: two page loads racing on one token, or a
+   *  response lost to a reload). 0 restores strict one-use behaviour. */
+  REFRESH_REUSE_GRACE_SECONDS: z.coerce.number().int().min(0).max(60).default(10),
+
+  /** `body` (default): the refresh token travels in the JSON body and the
+   *  client stores it. `cookie`: it travels only in an httpOnly, SameSite=Strict
+   *  cookie and the JSON stops carrying it. See `cookies.ts`. */
+  AUTH_REFRESH_TRANSPORT: z.enum(['body', 'cookie']).default('body'),
+  /** Path the refresh cookie is scoped to. Not `/api/v1/auth/refresh`: logout
+   *  must receive the cookie too, or signing out could not revoke the session
+   *  row. Still never sent to a data route. */
+  AUTH_REFRESH_COOKIE_PATH: z.string().regex(/^\//, 'must start with /').default('/api/v1/auth'),
 
   /** 32 bytes (64 hex or base64) sealing the secrets that must be read back:
    *  TOTP shared secrets, per-organization OIDC client secrets, PKCE

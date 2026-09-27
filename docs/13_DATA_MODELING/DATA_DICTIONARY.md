@@ -10,7 +10,7 @@
 
 **Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
 
-Every column of every table, 1590 in total.
+Every column of every table, 1887 in total.
 
 ## `organizations`
 
@@ -30,6 +30,9 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `updated_at` | timestamptz | NOT NULL | — | now() | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
+| `status_reason` | text | nullable | — | — | — |
+| `status_changed_at` | timestamptz | nullable | — | — | — |
+| `status_changed_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 
 ## `branches`
 
@@ -80,6 +83,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | --- | --- | --- |
 | `users_org_email_idx` | yes | orgId, email |
 | `users_customer_idx` | no | orgId, customerId |
+| `users_org_id_key` | yes | orgId, id |
 
 ## `user_sessions`
 
@@ -333,7 +337,7 @@ Organizations sit above tenancy — a row *is* the tenant.
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
-| `qty` | double precision | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
@@ -516,7 +520,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
-| `qty` | double precision | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
@@ -552,6 +556,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `credited_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `credit_applied_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
 | `seller_vat_number` | varchar(20) | nullable | — | — | — |
 | `buyer_vat_number` | varchar(20) | nullable | — | — | — |
 | `qr_code` | text | nullable | — | — | — |
@@ -583,7 +588,7 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | `description` | varchar(300) | NOT NULL | — | — | — |
 | `description_ar` | varchar(300) | nullable | — | — | — |
 | `kind` | varchar(16) | NOT NULL | — | — | — |
-| `qty` | double precision | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
 | `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
 | `part_sku` | varchar(64) | nullable | — | — | — |
 | `sort` | integer | NOT NULL | — | 0 | — |
@@ -641,6 +646,104 @@ One line of a canned job's bundle — the same shape `estimate_lines` carries, c
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `receipts_org_code_idx` | yes | orgId, code |
+
+## `credit_notes`
+
+Credit notes (`drizzle/0032`, S3-T4): the only way an issued invoice is reduced. Served by `routes/invoices.ts`, not the generic registry. The amounts are computed by the server from the original invoice's lines and header (`computeCreditNoteTotals`) and re-computed under the invoice lock at issue. `appliedToReceivableHalalas + refundableHalalas = totalHalalas` once issued. The ZATCA fields (type 381, billing reference, reason code and text) are stored for Batch 6; `hashPrev`/`hashSelf` are reserved, NULL.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoices | — | — |
+| `invoice_code` | varchar(32) | NOT NULL | — | — | — |
+| `invoice_issued_at` | timestamptz | NOT NULL | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_name` | varchar(200) | NOT NULL | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `reason_code` | varchar(32) | NOT NULL | — | — | — |
+| `reason` | text | NOT NULL | — | — | — |
+| `zatca_type_code` | smallint | NOT NULL | — | 381 | — |
+| `subtotal_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `discount_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `tax_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `total_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `applied_to_receivable_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `refundable_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `refunded_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `seller_vat_number` | varchar(20) | nullable | — | — | — |
+| `buyer_vat_number` | varchar(20) | nullable | — | — | — |
+| `issued_at` | timestamptz | nullable | — | — | — |
+| `issued_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `hash_prev` | varchar(64) | nullable | — | — | — |
+| `hash_self` | varchar(64) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_notes_org_code_idx` | yes | orgId, code |
+| `credit_notes_invoice_idx` | no | orgId, invoiceId |
+
+## `credit_note_lines`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
+| `invoice_line_id` | varchar(ULID_LENGTH) | NOT NULL | FK → invoiceLines | — | — |
+| `description` | varchar(300) | NOT NULL | — | — | — |
+| `description_ar` | varchar(300) | nullable | — | — | — |
+| `kind` | varchar(16) | NOT NULL | — | — | — |
+| `qty` | numeric | NOT NULL | — | — | — |
+| `unit_price_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `sort` | integer | NOT NULL | — | 0 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_note_lines_note_idx` | no | orgId, creditNoteId |
+| `credit_note_lines_invoice_line_idx` | no | orgId, invoiceLineId |
+| `credit_note_lines_once_per_note_idx` | yes | creditNoteId, invoiceLineId |
+
+## `credit_note_refunds`
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | FK → creditNotes | — | — |
+| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `paid_on` | date | NOT NULL | — | — | — |
+| `method` | varchar(40) | NOT NULL | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `credit_note_refunds_note_idx` | no | orgId, creditNoteId |
 
 ## `parts`
 
@@ -1611,10 +1714,12 @@ Employees — a member of staff who belongs to a department (the existing `depar
 | `hire_date` | date | nullable | — | — | — |
 | `status` | varchar(16) | NOT NULL | — | 'active' | — |
 | `salary_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `employees_org_number_idx` | yes | orgId, employeeNumber |
+| `employees_org_user_idx` | yes | orgId, userId |
 | `employees_org_id_key` | yes | orgId, id |
 | `employees_org_idx` | no | orgId, branchId, status |
 
@@ -2199,6 +2304,8 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 | `attempts` | integer | NOT NULL | — | 0 | — |
 | `verified_at` | timestamptz | nullable | — | — | — |
 | `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `purpose` | varchar(32) | nullable | — | — | — |
+| `subject_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
@@ -2239,9 +2346,9 @@ A card payment taken through a gateway (`integrations/payments.ts`), from the mo
 | `gateway_payments_invoice_idx` | no | orgId, invoiceId |
 | `gateway_payments_provider_ref_idx` | yes | provider, providerRef |
 
-## `credit_notes`
+## `gateway_refunds`
 
-A credit note: a reduction of what an issued invoice is owed, raised because the invoice itself is immutable. When it refunds a card payment the gateway is called and `refund_status` records the outcome — `processing` until the gateway answers, so a crash between the two leaves a row that says a refund is owed rather than one that says it happened.
+A refund of a gateway card payment against an issued credit note (`POST /credit-notes/:id/card-refund`). The row is written `processing` *before* the gateway is called, so a crash between the two leaves a row that says a refund may be in flight — never one that says it did or did not happen. `refunded` once the gateway confirms; `credit_note_refund_id` once the credit-note refund is recorded and posted. `failed` means the gateway refused, nothing left the account, and the same key may retry.
 
 | Column | Type | Null | Key | Default | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -2254,20 +2361,21 @@ A credit note: a reduction of what an issued invoice is owed, raised because the
 | `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
 | `deleted_at` | timestamptz | nullable | — | — | — |
 | `version` | integer | NOT NULL | — | 1 | — |
-| `code` | varchar(32) | NOT NULL | — | — | — |
-| `invoice_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `gateway_payment_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `credit_note_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `idempotency_key` | varchar(128) | NOT NULL | — | — | — |
 | `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
-| `tax_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
-| `reason` | text | NOT NULL | — | — | — |
-| `gateway_payment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
-| `refund_status` | varchar(16) | NOT NULL | — | 'none' | — |
-| `refund_ref` | varchar(80) | nullable | — | — | — |
-| `refunded_at` | timestamptz | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'processing' | — |
+| `provider_refund_ref` | varchar(80) | nullable | — | — | — |
+| `credit_note_refund_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `failure_reason` | text | nullable | — | — | — |
+| `mock` | boolean | NOT NULL | — | false | — |
 
 | Index | Unique | Columns |
 | --- | --- | --- |
-| `credit_notes_org_code_idx` | yes | orgId, code |
-| `credit_notes_invoice_idx` | no | orgId, invoiceId |
+| `gateway_refunds_org_key_idx` | yes | orgId, idempotencyKey |
+| `gateway_refunds_payment_idx` | no | orgId, gatewayPaymentId |
+| `gateway_refunds_note_idx` | no | orgId, creditNoteId |
 
 ## `webhook_events`
 
@@ -2434,6 +2542,23 @@ A user's link to an external identity (`issuer` + `sub`). After the first SSO si
 | --- | --- | --- |
 | `user_identities_org_subject_idx` | yes | orgId, issuer, subject |
 
+## `login_throttle`
+
+Failed sign-in counters shared by every API instance (migration 0033). Pre-tenant by nature, so no `org_id`; FORCE RLS with a platform-scope-only policy confines every read and write to the auth plane (`src/auth/context.ts`). `kind` is `account` (keyed on the normalised email string, never the user id, so a lockout does not enumerate accounts) or `ip`. `subject_hash` is `sha256(kind:value)` — no raw address at rest. See `LoginThrottle` in `src/auth/service.ts`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | varchar(8) | NOT NULL | — | — | — |
+| `subject_hash` | varchar(64) | NOT NULL | — | — | — |
+| `failures` | integer | NOT NULL | — | 0 | — |
+| `window_started_at` | timestamptz | NOT NULL | — | now() | — |
+| `locked_until` | timestamptz | nullable | — | — | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `login_throttle_updated_idx` | no | updatedAt |
+
 ## `audit_log`
 
 Append-only. A trigger refuses UPDATE and DELETE, so an application user cannot edit history even holding the application role.
@@ -2480,3 +2605,349 @@ A replayed `Idempotency-Key` returns the stored response and creates no second b
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `idempotency_org_key_idx` | yes | orgId, key, endpoint |
+
+## `document_sequences`
+
+Per-organization document numbering and the invoice hash-chain head (`drizzle/0029_document_sequences.sql`, `src/db/document-sequences.ts`). One row per (org, document type, period): `last_value` is the last number handed out, advanced by an upsert in the same transaction as the document insert so the row lock serializes concurrent allocators. `period` is the UTC year for the yearly formats (INV/RCP/JE) and 0 for the ones that never reset. The `INV-CHAIN` row carries `chain_hash`, the org's last issued invoice hash. Deliberately not a universal-column tenant table — no id, no `branch_id`, no version, no soft delete, not in `TENANT_TABLES`, not in the registry. It is a counter, and it is org-wide on purpose: RLS here is org isolation plus the self-scope deny, with no branch narrowing, because a branch-narrowed count was what made two branches issue the same code. Triggers refuse a decrement, a cleared chain head, and any delete. Not money: a plain `bigint`, not the halala helper.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `doc_type` | varchar(16) | NOT NULL | — | — | — |
+| `period` | integer | NOT NULL | — | — | — |
+| `last_value` | bigint | NOT NULL | — | — | — |
+| `chain_hash` | varchar(64) | nullable | — | — | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+
+## `org_settings`
+
+Organization and branch settings (drizzle/0035_org_settings.sql). One org-level row (`branchId` null) and at most one live override per branch — both enforced by partial unique indexes declared in the SQL only, because they are partial on `deleted_at`. Every value column is nullable: null on the org row is "not configured", null on a branch row is "inherit". The legal-entity fields (invoice text, locale, display prefixes) are org-only, held to that by `org_settings_org_only_fields_chk`. No VAT rate (deployment configuration, `routes/organization.ts`) and no status column (no lifecycle). Written only by `routes/org-settings.ts`, never the generic router — see that file's header for why.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `contact_phone` | varchar(24) | nullable | — | — | — |
+| `business_hours` | jsonb | nullable | — | — | — |
+| `notify_email` | boolean | nullable | — | — | — |
+| `notify_sms` | boolean | nullable | — | — | — |
+| `invoice_terms` | text | nullable | — | — | — |
+| `invoice_terms_ar` | text | nullable | — | — | — |
+| `invoice_footer` | text | nullable | — | — | — |
+| `invoice_footer_ar` | text | nullable | — | — | — |
+| `default_language` | varchar(2) | nullable | — | — | — |
+| `timezone` | varchar(64) | nullable | — | — | — |
+| `calendar` | varchar(20) | nullable | — | — | — |
+| `display_prefixes` | jsonb | nullable | — | — | — |
+
+## `call_logs`
+
+Call logs (BLK-013 pack R) — the calls a call-center agent has handled, as the agent records them. Read and written by the Agent Console (`CallCenter.tsx`) and listed by `CallCenterLogs.tsx`; `drizzle/0037` is the migration, and its header is the long form of this comment. A record an agent logs, not a telephony feed: there is no queue, no active call, no recording and no wait/handle time here, because nothing in this system is connected to a PBX that could measure them, and a column somebody typed them into would be a fabricated KPI. Server-owned, never input: `code` (CALL-YYYY-NNNN from `nextDocumentCode`), `agentId`/`agentName` (the principal), `durationSeconds` (ended − started), every `*Name`/`*Label`/`jobCode` snapshot (read from the linked row), and `resolvedAt`/`resolvedBy` (from the transition). Fixed at creation: `direction`, `phone`, `startedAt`, the agent. `status` is the lifecycle (`logged` → `follow_up_required` → `resolved`, guarded by `checkTransition('callLog', …)`); `disposition` is the telephony result (answered, voicemail, …) and has no lifecycle. The link columns are same-org by the writer's RLS-scoped lookup — see the migration for why not by composite foreign key. Gated on `callcenter`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(24) | NOT NULL | — | — | — |
+| `direction` | varchar(8) | NOT NULL | — | — | — |
+| `phone` | varchar(32) | NOT NULL | — | — | — |
+| `disposition` | varchar(16) | NOT NULL | — | 'answered' | — |
+| `status` | varchar(24) | NOT NULL | — | 'logged' | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `customer_name` | varchar(200) | nullable | — | — | — |
+| `vehicle_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `vehicle_label` | varchar(200) | nullable | — | — | presentation string from the design bundle |
+| `appointment_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `appointment_label` | varchar(64) | nullable | — | — | presentation string from the design bundle |
+| `job_card_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `job_code` | varchar(32) | nullable | — | — | — |
+| `agent_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `agent_name` | varchar(200) | NOT NULL | — | — | — |
+| `started_at` | timestamptz | NOT NULL | — | — | — |
+| `ended_at` | timestamptz | nullable | — | — | — |
+| `duration_seconds` | integer | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+| `follow_up_due` | date | nullable | — | — | — |
+| `resolved_at` | timestamptz | nullable | — | — | — |
+| `resolved_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `call_logs_org_code_idx` | yes | orgId, code |
+| `call_logs_org_idx` | no | orgId, branchId, status |
+| `call_logs_follow_up_idx` | no | orgId, status, followUpDue |
+| `call_logs_started_idx` | no | orgId, startedAt |
+| `call_logs_customer_idx` | no | orgId, customerId |
+| `call_logs_agent_idx` | no | orgId, agentId |
+
+## `supplier_bills`
+
+A supplier's tax invoice, recorded as a payable (`drizzle/0038`). Draft, then posted (the ledger hears about it), then paid in one or more payments — or voided, with a reason, while nothing has been paid. Every move is a named action in `routes/payables.ts`; the collection is read-only on the generic router, because a generic PATCH or DELETE would move the status (or remove the row) without the posting that goes with it. `accrualClearedHalalas` is the part of the net that the linked purchase order's goods receipts had already credited to 2000 Accounts Payable: the posting credits payables only for VAT + (net − cleared), so a PO-linked bill never books the same goods into payables twice. The duplicate-bill control is the expression index in the migration (`lower(supplier_bill_ number)` per supplier among live non-void bills); drizzle cannot declare an expression column in `.on(...)` portably, so it lives in SQL only.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(32) | NOT NULL | — | — | — |
+| `supplier_id` | varchar(ULID_LENGTH) | NOT NULL | FK → suppliers | — | — |
+| `supplier_name` | varchar(200) | NOT NULL | — | — | — |
+| `supplier_vat_number` | varchar(20) | nullable | — | — | — |
+| `supplier_bill_number` | varchar(64) | NOT NULL | — | — | — |
+| `bill_date` | date | NOT NULL | — | — | — |
+| `due_date` | date | NOT NULL | — | — | — |
+| `purchase_order_id` | varchar(ULID_LENGTH) | nullable | FK → purchaseOrders | — | — |
+| `purchase_order_code` | varchar(32) | nullable | — | — | — |
+| `expense_account_code` | varchar(16) | NOT NULL | — | '6000' | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `net_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `vat_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `gross_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `paid_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `accrual_cleared_halalas` | bigint | NOT NULL | — | 0 | money — integer halalas |
+| `posted_at` | timestamptz | nullable | — | — | — |
+| `posted_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `voided_at` | timestamptz | nullable | — | — | — |
+| `voided_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `void_reason` | text | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_bills_org_code_idx` | yes | orgId, code |
+| `supplier_bills_org_idx` | no | orgId, branchId, status |
+| `supplier_bills_open_due_idx` | no | orgId, dueDate |
+| `supplier_bills_po_idx` | no | orgId, purchaseOrderId |
+
+## `supplier_bill_payments`
+
+Money out against one supplier bill. Posted Dr 2000 / Cr 1000 with this row's id as the journal source.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `supplier_bill_id` | varchar(ULID_LENGTH) | NOT NULL | FK → supplierBills | — | — |
+| `paid_on` | date | NOT NULL | — | — | — |
+| `method` | varchar(40) | NOT NULL | — | — | — |
+| `reference` | varchar(64) | nullable | — | — | — |
+| `amount_halalas` | bigint | NOT NULL | — | — | money — integer halalas |
+| `note` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `supplier_bill_payments_bill_idx` | no | orgId, supplierBillId |
+
+## `time_clock_entries`
+
+The raw punch ledger behind the technician Time Clock / Attendance screens (`drizzle/0039_time_clock.sql`, which carries the long-form reasoning). Deliberately NOT `timesheets`: that table is HR's approved, per-day record — `employee_id` (no link from employees to technicians or users exists), 'HH:MM' strings on a `work_date`, a PATCH-editable approval lifecycle, and an `hr` gate with no own-scope policy. A punch needs a server timestamp, an open state, breaks, shifts across midnight and an own-scope read. Every time here comes from the database's `now()` (`routes/time-clock.ts`), never from a request body; only an audited manager correction writes another value, and it keeps the first-recorded times in `original*`. `(org_id, technician_id)` references `technicians (org_id, id)` through the `technicians_org_id_key` unique constraint that lives in the migration only — the existing `technicians` pgTable above is not edited for it. `userId` is the punching principal and the own-scope anchor (`r_own`); it carries no foreign key because it is the verified token's subject.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `technician_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `technician_name` | varchar(200) | NOT NULL | — | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `work_date` | date | NOT NULL | — | — | — |
+| `clock_in_at` | timestamptz | NOT NULL | — | — | — |
+| `clock_out_at` | timestamptz | nullable | — | — | — |
+| `break_started_at` | timestamptz | nullable | — | — | — |
+| `break_minutes` | integer | NOT NULL | — | 0 | — |
+| `worked_minutes` | integer | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'open' | — |
+| `note` | text | nullable | — | — | — |
+| `corrected_at` | timestamptz | nullable | — | — | — |
+| `corrected_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `correction_reason` | text | nullable | — | — | — |
+| `correction_count` | integer | NOT NULL | — | 0 | — |
+| `original_clock_in_at` | timestamptz | nullable | — | — | — |
+| `original_clock_out_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `time_clock_entries_one_open_idx` | yes | orgId, technicianId |
+| `time_clock_entries_org_idx` | no | orgId, branchId, workDate |
+| `time_clock_entries_tech_idx` | no | orgId, technicianId, clockInAt |
+| `time_clock_entries_user_idx` | no | orgId, userId |
+
+## `time_clock_policies`
+
+The org's attendance policy: every business number the attendance summary uses. No row means `TIME_CLOCK_POLICY_DEFAULTS` (packages/contract) apply and the API reports `configured: false`. Lateness and overtime stay uncomputed until `shiftStartMinute` / `standardDayMinutes` are set — no labour-law figure is hardcoded. Org-level only (`branch_id IS NULL` CHECK).
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `time_zone` | varchar(64) | NOT NULL | — | 'Asia/Riyadh' | — |
+| `week_starts_on` | smallint | NOT NULL | — | 0 | — |
+| `shift_start_minute` | integer | nullable | — | — | — |
+| `late_grace_minutes` | integer | NOT NULL | — | 0 | — |
+| `standard_day_minutes` | integer | nullable | — | — | — |
+| `paid_breaks` | boolean | NOT NULL | — | false | — |
+| `max_shift_minutes` | integer | NOT NULL | — | 960 | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `time_clock_policies_org_idx` | yes | orgId |
+
+## `technician_profiles`
+
+The fields a technician maintains about themselves — a phone and an emergency contact, nothing else. The whitelist in `technicianProfileSelfUpdate` is the security boundary; name, specialty and rating stay on `technicians`. Same migration-only FK to technicians.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `technician_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `user_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `phone` | varchar(32) | nullable | — | — | — |
+| `emergency_contact_name` | varchar(200) | nullable | — | — | — |
+| `emergency_contact_phone` | varchar(32) | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `technician_profiles_org_technician_idx` | yes | orgId, technicianId |
+| `technician_profiles_user_idx` | no | orgId, userId |
+
+## `staff_schedules`
+
+One shift on the roster (`drizzle/0040_staff_scheduling_reviews.sql`). `workDate` plus `startMinute`/`endMinute`, minutes from that day's midnight; an overnight shift carries `endMinute` past 1440 (at most 24 hours after its start). Two shifts for one employee may touch but never overlap — the writer checks it under the caller's RLS and names the clash, and the migration's `EXCLUDE USING gist` constraint (`staff_schedules_no_overlap`) holds it across branches the caller cannot see. Lives only in SQL, deliberately: the exclusion constraint, the CHECKs (`branch_required`, `start_in_day`, `end_after_start`, `published_at`), the two generated `starts_at`/`ends_at` columns the exclusion ranges over (never written, so never declared here — an insert through Drizzle leaves them to the database), and the `r_published` policy that hides draft shifts from the `own`/`assigned` scopes. `branchId` is required and set by the writer from the employee's branch. Gated on `technicians`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `employee_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `employee_name` | varchar(200) | NOT NULL | — | — | — |
+| `work_date` | date | NOT NULL | — | — | — |
+| `start_minute` | integer | NOT NULL | — | — | — |
+| `end_minute` | integer | NOT NULL | — | — | — |
+| `role_label` | varchar(80) | nullable | — | — | presentation string from the design bundle |
+| `bay` | varchar(32) | nullable | — | — | — |
+| `published` | boolean | NOT NULL | — | false | — |
+| `published_at` | timestamptz | nullable | — | — | — |
+| `published_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `notes` | text | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `staff_schedules_org_day_idx` | no | orgId, branchId, workDate |
+| `staff_schedules_employee_idx` | no | orgId, employeeId, workDate |
+
+## `performance_criteria`
+
+What a performance review rates — organisation configuration, not a list in the source. `code` is the jsonb key a rating is stored under (`^[A-Z][A-Z0-9_]{0,23}$`, a CHECK in SQL). Retired with `active = false` rather than deleted, which is why the code index is not partial. Org-wide: the writer stores `branchId` NULL. Gated on `hr`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `code` | varchar(24) | NOT NULL | — | — | — |
+| `label` | varchar(120) | NOT NULL | — | — | — |
+| `label_ar` | varchar(120) | nullable | — | — | — |
+| `description` | text | nullable | — | — | — |
+| `sort` | integer | NOT NULL | — | 0 | — |
+| `active` | boolean | NOT NULL | — | true | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `performance_criteria_org_code_idx` | yes | orgId, code |
+
+## `performance_reviews`
+
+One review of one employee for one period. `ratings` is `{criterionCode: 1..5}`; the SQL function `performance_ratings_valid` backs a CHECK that every value is an integer from 1 to 5. `status` is draft → submitted → acknowledged, moved only by the two actions in `routes/performance-reviews.ts`. `employeeUserId` copies the employee's login and is what the self-review CHECK and the `r_subject_draft` policy (nobody reads a draft about themselves) compare; the `employees_user_link_to_reviews` trigger (drizzle/0040) re-copies it onto open reviews whenever `employees.user_id` changes. Both the CHECKs and that policy live only in SQL. Gated on `performance`.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `employee_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `employee_name` | varchar(200) | NOT NULL | — | — | — |
+| `employee_user_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `reviewer_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `reviewer_name` | varchar(200) | NOT NULL | — | — | — |
+| `period_start` | date | NOT NULL | — | — | — |
+| `period_end` | date | NOT NULL | — | — | — |
+| `ratings` | jsonb | nullable | — | — | — |
+| `comments` | text | nullable | — | — | — |
+| `employee_comment` | text | nullable | — | — | — |
+| `status` | varchar(16) | NOT NULL | — | 'draft' | — |
+| `submitted_at` | timestamptz | nullable | — | — | — |
+| `submitted_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `acknowledged_at` | timestamptz | nullable | — | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `performance_reviews_once_per_period_idx` | yes | orgId, employeeId, periodStart, periodEnd |
+| `performance_reviews_org_idx` | no | orgId, branchId, status |
+| `performance_reviews_subject_idx` | no | orgId, employeeUserId |

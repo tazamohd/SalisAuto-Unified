@@ -54,9 +54,17 @@ Names only. Never record a value in this repository.
 
 - **`PUBLIC_LEAD_ORG_ID`** — the organization every unauthenticated marketing
   lead is written to. The caller never chooses an org, so a public POST cannot
-  escalate into another tenant. It defaults to the demo org so the endpoint
-  works out of the box; a real deployment **must** set it to its own marketing
-  organization.
+  escalate into another tenant. Development and test default to the demo org
+  so the endpoint works out of the box; with `NODE_ENV=production` the server
+  **refuses to boot** unless it is set, and refuses the demo org's id.
+- **`TRUST_PROXY`** — which upstream hops may set `X-Forwarded-For`. Unset or
+  `false` trusts none (the right answer with no proxy in front); `true` trusts
+  any; otherwise a comma-separated list of IPs/CIDRs or the presets
+  `loopback`, `linklocal`, `uniquelocal`. Behind a load balancer it **must** name
+  the balancer, or every client shares its IP and one rate-limit bucket. Hop
+  counts are refused at boot, because Fastify ignores them silently.
+- **`JWT_SECRET`** — required everywhere; with `NODE_ENV=production` it must be
+  at least 32 bytes or the server refuses to boot.
 - **`VAT_RATE_BPS`** — the ZATCA VAT rate in basis points, default 1500 (15%).
   A Saudi rate change is a deployment setting, not a code change, and the
   tax-return endpoint always names the rate it computed under.

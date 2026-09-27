@@ -35,6 +35,18 @@ export type InspectionMediaKind = z.infer<typeof inspectionMediaKind>
 export const inspectionMediaStage = z.enum(['before', 'after'])
 export type InspectionMediaStage = z.infer<typeof inspectionMediaStage>
 
+/** The inspection-media stage (`checkTransition('inspectionMediaStage', …)`).
+ *
+ *  Fixed at upload: a photo is a before or an after photo and stays one, and
+ *  `inspectionMediaUpdate` carries no stage. Declared with no moves so the
+ *  registry says so, rather than listing it as an undeclared lifecycle. */
+export const INSPECTION_MEDIA_STAGE_TRANSITIONS: Readonly<
+  Record<InspectionMediaStage, readonly InspectionMediaStage[]>
+> = {
+  before: [],
+  after: [],
+}
+
 /** One overlay drawn on a photo or a frame of a video — an arrow, a box or a
  *  text label, positioned in the 0–1 fraction of the media's own width/height
  *  so it survives being displayed at any size. */

@@ -50,4 +50,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Walkaround and inspection photos (@capacitor/camera) and part/VIN
+         scanning (@capacitor/barcode-scanner). The app explains why before the
+         system asks — see src/lib/capture.ts — in Arabic or English.
+         Not `required`: a tablet without a rear camera can still install the
+         app and type a VIN or part number by hand. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>
