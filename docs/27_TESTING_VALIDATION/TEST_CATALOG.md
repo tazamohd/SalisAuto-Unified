@@ -12,7 +12,7 @@
 
 **Status:** GENERATED · **Sources as of:** 2026-09-27
 
-422 spec files containing 4308 test cases.
+422 spec files containing 4307 test cases.
 
 ## What this document claims, and what it does not
 
@@ -24,7 +24,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | --- | --- | --- | --- |
 | UNIT_OR_API | 322 | 2952 | Handler behaviour, repository seam, presentation |
 | E2E | 39 | 324 | Whole journeys through the browser, including content assertions |
-| FINANCIAL_INTEGRITY | 18 | 266 | Money arithmetic, VAT, invoice and payment consistency |
+| FINANCIAL_INTEGRITY | 18 | 265 | Money arithmetic, VAT, invoice and payment consistency |
 | INVENTORY_INTEGRITY | 16 | 237 | Stock movement, reservation, procurement receipt arithmetic |
 | SECURITY | 14 | 262 | Permission grants, tenant isolation, segregation of duties, session handling |
 | CONTRACT | 10 | 250 | The shared rule functions both sides depend on |
@@ -36,7 +36,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | Surface | Suites | Cases |
 | --- | --- | --- |
 | server | 133 | 1829 |
-| app | 239 | 2082 |
+| app | 239 | 2081 |
 | browser | 50 | 397 |
 
 ## Suites
@@ -171,7 +171,7 @@ It claims the suites **exist and contain these cases**, because it was generated
 | `app/tests/component/oem-software-subscriptions.test.tsx` | UNIT_OR_API | 5 | owner, manager |
 | `app/tests/component/organizations.test.tsx` | UNIT_OR_API | 11 | superadmin, owner, test |
 | `app/tests/component/pack-aa-bi.test.tsx` | UNIT_OR_API | 7 | owner |
-| `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 11 | accountant, owner, manager |
+| `app/tests/component/pack-aa-finance.test.tsx` | FINANCIAL_INTEGRITY | 10 | accountant, owner, manager |
 | `app/tests/component/pack-ah-admin.test.tsx` | UNIT_OR_API | 7 | owner, test, manager |
 | `app/tests/component/parts-catalog-seam.test.tsx` | UNIT_OR_API | 10 | parts, procurement |
 | `app/tests/component/parts-network.test.tsx` | UNIT_OR_API | 18 | procurement, superadmin, manager |

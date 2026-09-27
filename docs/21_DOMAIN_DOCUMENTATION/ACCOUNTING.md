@@ -228,8 +228,8 @@ stateDiagram-v2
 | F-153 | `/accounts-payable` | app | yes | yes | yes | yes | verified | yes |
 | F-155 | `/budget-management` | app | yes | yes | — | yes | verified | yes |
 | F-156 | `/capital-management` | app | yes | yes | — | — | verified | yes |
-| F-157 | `/assets-management` | app | yes | yes | — | — | verified | yes |
-| F-158 | `/liabilities-management` | app | yes | yes | — | — | verified | yes |
+| F-157 | `/assets-management` | app | yes | yes | yes | yes | verified | yes |
+| F-158 | `/liabilities-management` | app | yes | yes | yes | yes | verified | yes |
 | F-162 | `/loss-account` | app | yes | yes | — | — | verified | yes |
 | F-163 | `/partners-current-account` | app | yes | yes | — | yes | verified | yes |
 | F-169 | `/warranty-management` | app | yes | yes | yes | yes | verified | yes |

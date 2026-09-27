@@ -18,8 +18,8 @@
     "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
     "hasLoadingState": 325,
-    "hasErrorState": 285,
-    "hasEmptyState": 307,
+    "hasErrorState": 287,
+    "hasEmptyState": 309,
     "tabletVerified": 432,
     "arabicVerified": 404,
     "rtlHazards": 0,
@@ -25644,13 +25644,13 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements"
+        "accounting/reports/trial-balance"
       ],
       "crud": {
         "create": false,
@@ -25714,13 +25714,13 @@
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
-      "emptyState": "MISSING",
-      "errorState": "MISSING",
+      "emptyState": "DONE",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "accounting/reports/statements"
+        "accounting/reports/trial-balance"
       ],
       "crud": {
         "create": false,

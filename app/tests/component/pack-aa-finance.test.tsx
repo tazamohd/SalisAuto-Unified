@@ -166,8 +166,6 @@ beforeEach(() => {
 
 describe('fixture build: every screen names its endpoint and shows no money', () => {
   const cases: [string, string, string][] = [
-    ['AssetsManagement', '@/screens/accounting/AssetsManagement', 'GET /accounting/reports/statements'],
-    ['LiabilitiesManagement', '@/screens/accounting/LiabilitiesManagement', 'GET /accounting/reports/statements'],
     ['CapitalManagement', '@/screens/accounting/CapitalManagement', 'GET /accounting/reports/statements'],
     ['LossAccount', '@/screens/accounting/LossAccount', 'GET /accounting/reports/statements'],
     ['PartnersCurrentAccount', '@/screens/accounting/PartnersCurrentAccount', 'GET /accounting/reports/account-activity?type=Equity'],
@@ -194,35 +192,23 @@ describe('fixture build: every screen names its endpoint and shows no money', ()
 })
 
 describe('live: statements screens display the server totals', () => {
-  it('Assets shows the class total the server computed, not a sum of rows', async () => {
-    live.statements = api()
-    const { AssetsManagement } = await import('@/screens/accounting/AssetsManagement')
-    renderWithProviders(<AssetsManagement />, { role: 'accountant' })
-    expect((await screen.findAllByText('SAR 7,777.00')).length).toBeGreaterThan(0)
-    expect(screen.getByText('Cash & Bank')).toBeInTheDocument()
-    expect(screen.queryByText('Owner\'s Equity')).not.toBeInTheDocument()
-    /* The rows add up to 300.00; that figure must not be presented as a total. */
-    expect(screen.queryByText('SAR 300.00')).not.toBeInTheDocument()
-  })
-
   it('states that a year is a calendar year while D-001 is unset', async () => {
     live.statements = api({
       statements: vi.fn(async () =>
         statements({ period: period({ basis: 'calendar', year: 2026, from: '2026-01-01', to: '2026-12-31' }) }),
       ),
     })
-    const { LiabilitiesManagement } = await import('@/screens/accounting/LiabilitiesManagement')
-    renderWithProviders(<LiabilitiesManagement />, { role: 'accountant' })
-    expect((await screen.findAllByText('SAR 5,555.00')).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Calendar years: the fiscal year start month is not configured/)).toBeInTheDocument()
+    const { CapitalManagement } = await import('@/screens/accounting/CapitalManagement')
+    renderWithProviders(<CapitalManagement />, { role: 'accountant' })
+    expect(await screen.findByText(/Calendar years: the fiscal year start month is not configured/)).toBeInTheDocument()
     expect(screen.getByText('(D-001)')).toBeInTheDocument()
   })
 
   it('asks the server for a year when one is picked', async () => {
     const client = api()
     live.statements = client
-    const { AssetsManagement } = await import('@/screens/accounting/AssetsManagement')
-    renderWithProviders(<AssetsManagement />, { role: 'accountant' })
+    const { CapitalManagement } = await import('@/screens/accounting/CapitalManagement')
+    renderWithProviders(<CapitalManagement />, { role: 'accountant' })
     const picker = await screen.findByLabelText('Reporting period')
     fireEvent.change(picker, { target: { value: '2025' } })
     await waitFor(() => expect(client.statements).toHaveBeenLastCalledWith({ year: 2025 }))

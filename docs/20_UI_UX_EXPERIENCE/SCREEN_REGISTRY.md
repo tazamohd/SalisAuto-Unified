@@ -26,8 +26,8 @@
 | End-to-end covered | 432 | 432 |
 | Content-asserted (not just routed) | 432 | 432 |
 | Has a loading state | 325 | 432 |
-| Has an error state | 285 | 432 |
-| Has an empty state | 307 | 432 |
+| Has an error state | 287 | 432 |
+| Has an empty state | 309 | 432 |
 | Arabic verified | 404 | 432 |
 | RTL hazards | 0 | — |
 | Tablet verified | 432 | 432 |
@@ -61,7 +61,7 @@ Every screen renders and every screen has an end-to-end assertion on its content
 | CAP-INVENTORY | 14 | 14 | 14 | 14 | 14 | 14 |
 | CAP-PROCUREMENT | 9 | 9 | 9 | 9 | 9 | 9 |
 | CAP-BILLING | 7 | 7 | 7 | 7 | 7 | 7 |
-| CAP-ACCOUNTING | 21 | 21 | 21 | 14 | 14 | 21 |
+| CAP-ACCOUNTING | 21 | 21 | 21 | 16 | 16 | 21 |
 | CAP-HR | 19 | 19 | 19 | 18 | 16 | 19 |
 | CAP-CRM | 22 | 22 | 22 | 21 | 22 | 22 |
 | CAP-REPORTING | 16 | 16 | 16 | 11 | 11 | 16 |

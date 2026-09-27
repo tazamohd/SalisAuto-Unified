@@ -9,8 +9,8 @@ import { signInLive } from './helpers'
 const english = () => localStorage.setItem('salis-lang', 'en')
 
 const SCREENS: [string, string][] = [
-  ['/assets-management', 'GET /accounting/reports/statements'],
-  ['/liabilities-management', 'GET /accounting/reports/statements'],
+  ['/assets-management', 'GET /accounting/reports/trial-balance'],
+  ['/liabilities-management', 'GET /accounting/reports/trial-balance'],
   ['/capital-management', 'GET /accounting/reports/statements'],
   ['/loss-account', 'GET /accounting/reports/statements'],
   ['/partners-current-account', 'GET /accounting/reports/account-activity?type=Equity'],

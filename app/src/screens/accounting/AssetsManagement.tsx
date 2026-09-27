@@ -1,103 +1,113 @@
+import { useMemo } from 'react'
 import { FeatureHeader, StatRow, type Stat } from '@/components/shell/FeatureScreen'
-import { formatSar } from '@/components/ui/Money'
+import { Money, formatSar } from '@/components/ui/Money'
+import { Badge } from '@/components/ui/Badge'
+import { DataTable, type Column, EmptyState } from '@/components/ui/DataTable'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { financeStatements } from '@/data/repository'
+import {
+  MobileCardHeader,
+  MobileCardRow,
+} from '@/components/shell/MobileShell'
+import { financeReports } from '@/data/repository'
 import { fromHalalas } from '@/screens/finance/money'
-import { NotTrackedNote, PeriodNote, PeriodPicker, ReportState, usePeriodChoice } from './PeriodControls'
+import { AGGREGATE_GAP } from './reporting'
 import { ReportGap, ServerTotalsNote } from './ReportControls'
-import { CarriedBalancesNote, LedgerAccountsTable } from './StatementViews'
-import { useFinancialStatements } from './useFinanceStatements'
+import { useTrialBalance } from './useFinanceReports'
 
-/** Assets Management (BLK-013 wave 2, pack AA).
+/** Assets Management — the asset accounts from
+ *  `GET /accounting/reports/trial-balance` (F-028), the same source
+ *  `BalanceSheet.tsx`'s assets section reads and the same pattern
+ *  `EquityManagement.tsx` uses for the equity side. Each row is one account's
+ *  own server-computed balance; the total is `balanceSheet.assetsHalalas` as
+ *  the server returned it, never re-summed here.
  *
- *  The organization's asset accounts — every chart-of-accounts row whose
- *  recorded `type` is `Assets` — with each one's opening balance, the posted
- *  debits and credits of the period and its closing balance, from
- *  `GET /accounting/reports/statements`. With "All time" the closing figures
- *  are the trial balance's, account for account.
- *
- *  What it does not claim: a fixed-asset register (cost, depreciation, useful
- *  life per item). No table records an individual asset or a depreciation run,
- *  so the screen reports account balances and says so. */
+ *  This used to be a fixed-asset register with a depreciation schedule per
+ *  item. `chartOfAccounts` carries no per-asset rows and no depreciation
+ *  method or schedule — only one current `balanceHalalas` per account — so
+ *  that register was invented, and is dropped along with the subtitle that
+ *  promised it. There is no fixture fallback: a build with no API names the
+ *  gap (`ReportGap`) instead. */
+
+interface AssetRow {
+  code: string
+  name: string
+  balanceHalalas: number
+}
+
 export function AssetsManagement() {
   const { t } = usePreferences()
-  const { choice, setChoice, query } = usePeriodChoice()
-  const report = useFinancialStatements(query)
-  const data = report.data
+  const trialBalance = useTrialBalance()
 
-  const header = (
-    <FeatureHeader
-      icon="Landmark"
-      title="Assets Management"
-      subtitle="Asset accounts from the posted ledger"
-      actions={
-        financeStatements ? (
-          <PeriodPicker value={choice} onChange={setChoice} currentYear={data?.period.currentYear} />
-        ) : null
-      }
-    />
+  const rows: readonly AssetRow[] = useMemo(
+    () =>
+      (trialBalance.data?.accounts ?? [])
+        .filter((a) => a.type === 'Assets')
+        .map((a) => ({ code: a.code, name: a.name, balanceHalalas: a.debitHalalas })),
+    [trialBalance.data],
   )
 
-  if (financeStatements === null) {
+  const bs = trialBalance.data?.balanceSheet
+
+  const stats: Stat[] = [
+    { label: 'Total Assets', value: bs ? formatSar(fromHalalas(bs.assetsHalalas)) : '—', caption: 'Current period', highlight: true },
+    { label: 'Asset Accounts', value: rows.length, caption: 'In the chart of accounts' },
+  ]
+
+  const columns: Column<AssetRow>[] = [
+    { header: 'Code', cell: (a) => a.code, code: true },
+    { header: 'Name', cell: (a) => t(a.name) },
+    { header: 'Type', cell: () => <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Assets')}</Badge> },
+    { header: 'Balance', cell: (a) => <Money sar={fromHalalas(a.balanceHalalas)} className="font-semibold" />, className: 'text-end' },
+  ]
+
+  if (financeReports === null) {
     return (
       <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-        {header}
+        <FeatureHeader icon="Building" title={t('Assets Management')} subtitle={t('Asset accounts and their balances')} />
         <ReportGap
-          icon="Landmark"
-          title="Assets Management"
-          collection="GET /accounting/reports/statements"
-          detail="Asset balances are derived by the server from the posted ledger. This build has no API configured, so no figure is shown."
+          icon="Building"
+          title={t('Assets Management')}
+          collection={AGGREGATE_GAP.ledger}
+          detail={t(
+            'Asset accounts are summed by the server over your whole organization. Connect the API to see it — no figures are estimated here.',
+          )}
         />
       </div>
     )
   }
 
-  const state = (
-    <ReportState
-      isLoading={report.isLoading}
-      error={report.error}
-      onRetry={() => void report.refetch()}
-      label="Loading asset accounts..."
-    />
-  )
-
-  const assets = data?.classes.Assets
-  const stats: Stat[] = assets
-    ? [
-        { label: 'Total Assets', value: formatSar(fromHalalas(assets.closingHalalas)), caption: 'Closing balance', highlight: true },
-        { label: 'Opening Balance', value: formatSar(fromHalalas(assets.openingHalalas)), caption: 'Start of period' },
-        {
-          label: 'Change In Period',
-          value: formatSar(fromHalalas(assets.movementHalalas)),
-          caption: 'Posted debits less credits',
-          tone: assets.movementHalalas < 0 ? 'warning' : 'info',
-        },
-        {
-          label: 'Asset Accounts',
-          value: data.accounts.filter((a) => a.type === 'Assets').length,
-          caption: 'In the chart of accounts',
-        },
-      ]
-    : []
+  if (trialBalance.isLoading) {
+    return <Loading label={t('Loading asset accounts…')} />
+  }
+  if (trialBalance.isError || !trialBalance.data) {
+    return <ErrorState description={trialBalance.error?.message} onRetry={() => void trialBalance.refetch()} />
+  }
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
-      {header}
-      {state}
-      {data && assets ? (
-        <>
-          <PeriodNote period={data.period} />
-          <ServerTotalsNote endpoint="GET /accounting/reports/statements" />
-          <StatRow stats={stats} />
-          <CarriedBalancesNote included={data.carriedBalancesIncluded} carriedHalalas={assets.carriedHalalas} />
-          <LedgerAccountsTable caption="Asset accounts" accounts={data.accounts.filter((a) => a.type === 'Assets')} />
-          <NotTrackedNote title="Why there is no asset register">
-            {t(
-              'No table records an individual asset, its cost or a depreciation run, so the figures here are account balances from the ledger, not a per-item register.',
-            )}
-          </NotTrackedNote>
-        </>
-      ) : null}
+      <FeatureHeader
+        icon="Building"
+        title={t('Assets Management')}
+        subtitle={t('Asset accounts and their balances')}
+      />
+      <StatRow stats={stats} />
+      <ServerTotalsNote endpoint="GET /accounting/reports/trial-balance" />
+
+      <DataTable
+        caption="Asset accounts"
+        columns={columns}
+        rows={rows as AssetRow[]}
+        rowKey={(a) => a.code}
+        mobileCard={(a) => (
+          <>
+            <MobileCardHeader title={a.code} code trailing={<Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Assets')}</Badge>} />
+            <MobileCardRow>{t(a.name)}</MobileCardRow>
+            <MobileCardRow label={t('Balance')}><Money sar={fromHalalas(a.balanceHalalas)} className="font-semibold text-heading" /></MobileCardRow>
+          </>
+        )}
+        empty={<EmptyState icon="Building" title={t('No asset accounts found')} />}
+      />
     </div>
   )
 }
