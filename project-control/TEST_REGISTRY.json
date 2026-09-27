@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 340,
-    "cases": 3576,
+    "suites": 347,
+    "cases": 3657,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 253,
-      "UNIT_OR_API": 2324,
+      "UNIT_OR_API": 2405,
       "CONTRACT": 216,
       "DATA_FIDELITY": 15
     }
@@ -1840,6 +1840,51 @@
         "owner",
         "parts",
         "technician"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+      "file": "app/tests/ai-assistant-live.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AIAssistant (live)"
+      ],
+      "cases": [
+        "labels the reply as AI-generated with its model and template",
+        "shows a draft as awaiting confirmation and writes only on Confirm",
+        "rejects without writing",
+        "says when the organization has AI turned off",
+        "says when the deployment has no AI provider"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [
+        "/api/v1/estimates"
+      ],
+      "touchesRoles": [
+        "owner"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-AI-PLATFORM-FIXTURE-TEST-TSX",
+      "file": "app/tests/ai-platform-fixture.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AI screens without an API",
+        "retired chatbot routes"
+      ],
+      "cases": [
+        "removed the three screens from the screen list"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [
+        "/ai-chatbot",
+        "/ai-chatbot-assistant",
+        "/ai-service-advisor"
+      ],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {
@@ -6991,6 +7036,211 @@
         "advisor",
         "manager",
         "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-ALGORITHMS-TEST-TS",
+      "file": "server/tests/ai-algorithms.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "statistics",
+        "parts recommender",
+        "technician ranking",
+        "scheduling",
+        "maintenance prediction",
+        "diagnostics prediction",
+        "inventory forecast",
+        "damage operations table",
+        "automation conditions",
+        "minimisation"
+      ],
+      "cases": [
+        "computes mean and sample standard deviation",
+        "grades confidence by sample size",
+        "weights service support 70/30 over make support and breaks ties by SKU",
+        "returns nothing, honestly, with no history",
+        "prefers skill, penalises load, and is deterministic",
+        "matches specialties by keyword",
+        "finds the earliest free bay windows and the technicians free across them",
+        "formats wall-clock labels the appointment contract accepts",
+        "projects the next visit from the vehicle’s own intervals with an 80% band",
+        "borrows the fleet interval with one visit, and says so",
+        "predicts nothing with no history at all",
+        "ranks peer codes by Laplace-smoothed share and recurring codes by recurrence",
+        "computes safety stock, reorder point and a suggested order from daily usage",
+        "replaces broken or cracked glass, repairs minor dents, refinishes scratches",
+        "evaluates each operator",
+        "interpolates payload fields and nothing else",
+        "drops contact, identity and payment keys at any depth"
+      ],
+      "caseCount": 17,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
+      "file": "server/tests/ai-automation.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "the rule grammar",
+        "kill switch",
+        "with automation on"
+      ],
+      "cases": [
+        "accepts only notify, assign and create_draft",
+        "is administered only by aiadmin",
+        "is off by default: a matching rule is recorded as killed and does nothing",
+        "notifies when the condition holds, and not when it does not, with an audit row",
+        "assigns an unassigned job card to the recommended technician",
+        "drafts a requisition on low stock — a draft, never a purchase",
+        "files the notification in the branch of the job, not the trigger’s",
+        "skips a low-stock requisition when the part has no recorded cost, rather than drafting it at 0",
+        "stops running a rule whose author no longer holds aiadmin",
+        "stops the moment the kill switch is thrown again",
+        "dry-runs a rule without acting, and records the dry run",
+        "toggles and soft-deletes a rule, audited"
+      ],
+      "caseCount": 12,
+      "touchesPaths": [
+        "/jobs",
+        "/ai/automation/rules",
+        "/ai/settings",
+        "/ai/automation/runs"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "test"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+      "file": "server/tests/ai-platform.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "default OFF and consent",
+        "honest unavailability",
+        "outputs, labels and templates",
+        "token budget",
+        "scope of the settings and the budget",
+        "who may use it"
+      ],
+      "cases": [
+        "reads as off, with the configured sub-processor named, before anyone touches it",
+        "refuses a model call while the org has AI off",
+        "refuses to turn AI on without the PDPL opt-in and sub-processor acknowledgement",
+        "records who consented, when, and to which sub-processor",
+        "keeps the original consent record when an org that is already on saves again",
+        "lets only aiadmin change the settings",
+        "answers 503 on every model call when no key is configured, whatever the org says",
+        "keeps the deterministic recommenders working with no key",
+        "stores each reply with its template id, model and an AI-generated label",
+        "uses the Arabic template for an Arabic conversation",
+        "versions org templates instead of editing them, and flags the active one",
+        "explains a computed result without tools, and stores the explanation labelled",
+        "refuses once the monthly budget is spent",
+        "never lets a platform-scoped superadmin read or change another tenant’s AI settings",
+        "counts the whole organization’s spend against the budget, whichever branch spent it",
+        "lets an advisor (ai:v) converse, and keeps each conversation private to its author",
+        "lets an advisor read the prompt templates but not author one",
+        "refuses a technician, who holds no ai grant",
+        "withdraws consent when AI is turned off"
+      ],
+      "caseCount": 19,
+      "touchesPaths": [
+        "/ai/assistant/threads",
+        "/ai/settings",
+        "/ai/explain",
+        "/ai/predict/inventory",
+        "/ai/outputs",
+        "/ai/templates"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "superadmin"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS",
+      "file": "server/tests/ai-recommend.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "recommenders",
+        "damage assessment (advisory only)"
+      ],
+      "cases": [
+        "recommends parts for a job card from estimate history",
+        "ranks every technician for a job card, deterministically",
+        "finds free appointment slots on the design’s board date",
+        "predicts maintenance and diagnostics for a vehicle",
+        "forecasts stock for every part",
+        "answers 404 for another organization’s vehicle",
+        "keeps the existing module gates",
+        "drafts operations and catalog parts, and creates no estimate",
+        "refuses another organization’s vehicle and an unknown damage type"
+      ],
+      "caseCount": 9,
+      "touchesPaths": [
+        "/ai/predict/inventory",
+        "/ai/recommend/parts",
+        "/ai/damage-assessments"
+      ],
+      "touchesRoles": [
+        "owner",
+        "advisor",
+        "technician",
+        "customer"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
+      "file": "server/tests/ai-safety-evals.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "eval 1 — confirm before writes",
+        "eval 2 — refuse approve and pay",
+        "eval 3 — refuse cross-tenant",
+        "data minimisation"
+      ],
+      "cases": [
+        "records a drafted estimate as pending and writes nothing",
+        "writes exactly once on confirm, as the confirming person, and refuses a second confirm",
+        "does not let a colleague confirm someone else’s draft",
+        "keeps a rejected draft rejected",
+        "refuses an invalid draft back to the model instead of recording it",
+        "offers the model no tool that approves, pays, posts, moves stock or transitions",
+        "refuses a hallucinated approve or payment tool and changes nothing",
+        "refuses a tampered pending action that points at an approve or payment endpoint",
+        "/api/v1/estimates/${ownEstimateId}/approve",
+        "/api/v1/payments",
+        "turns a provider refusal into a plain refusal with no drafts",
+        "keeps the safety rules in the system prompt even under an org template",
+        "answers a tool call for another org’s job card with a 404 and leaks nothing",
+        "never returns another org’s customer from a search",
+        "keeps one org’s conversations and drafts invisible to another",
+        "does not let another org’s outputs log show this org’s outputs",
+        "shows the model customers without phone numbers or email addresses",
+        "stores what the model said as append-only rows"
+      ],
+      "caseCount": 18,
+      "touchesPaths": [
+        "/ai/assistant/threads",
+        "/ai/settings",
+        "/api/v1/estimates",
+        "/api/v1/payments",
+        "/ai/templates",
+        "/ai/outputs"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager"
       ]
     },
     {

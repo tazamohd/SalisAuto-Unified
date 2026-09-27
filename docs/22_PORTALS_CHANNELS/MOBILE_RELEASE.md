@@ -13,7 +13,7 @@ nothing in this repository submits a build for review.
 | Item | State |
 | --- | --- |
 | `@capacitor/push-notifications` in the app, both native projects wired | Done |
-| `device_tokens` + `notification_preferences`, own-scope RLS | Done — `server/drizzle/0041_device_tokens_push.sql` |
+| `device_tokens` + `notification_preferences`, own-scope RLS | Done — `server/drizzle/0042_device_tokens_push.sql` |
 | Register / unregister / list devices, per-category push preference | Done — `server/src/routes/push.ts` |
 | FCM HTTP v1 and APNs providers, unconfigured / mock / live | Done — `server/src/notify/push.ts` |
 | One event → inbox row + push per user preference | Done — `server/src/notify/notify.ts`, `POST /notifications/events` |
