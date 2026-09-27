@@ -12,57 +12,9 @@
 
 ## What is and is not declared
 
-55 lifecycles exist in the contract. **54 declares a machine-readable transition table**; the other 1 declare a set of states with no table of legal moves.
+66 lifecycles exist in the contract. **45 declares a machine-readable transition table**; the other 21 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
-
-## admin-platform — `SUBSCRIPTION_REQUEST_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/admin-platform.ts` · 3 states, 4 legal transitions
-
-A filed plan change is reviewed once, by the platform. Approved and rejected are final: a tenant that wants another change files another request, so the history stays a history.
-
-```mermaid
-stateDiagram-v2
-  pending --> approved
-  pending --> rejected
-  approved --> [*]
-  rejected --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `pending` | `approved` |
-| `pending` | `rejected` |
-| `approved` | _terminal_ |
-| `rejected` | _terminal_ |
-
-Terminal states: `approved`, `rejected`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## admin-platform — `MESSAGE_TEMPLATE_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/admin-platform.ts` · 3 states, 5 legal transitions
-
-Draft → active → archived; an active template can be taken back to draft for editing and an archived one revived as a draft. Only a draft's text may change: an active template is what goes out, so it is edited by taking it back to draft first.
-
-```mermaid
-stateDiagram-v2
-  draft --> active
-  draft --> archived
-  active --> draft
-  active --> archived
-  archived --> draft
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `active` |
-| `draft` | `archived` |
-| `active` | `draft` |
-| `active` | `archived` |
-| `archived` | `draft` |
-
-Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## appointment — `APPOINTMENT_STATUS_TRANSITIONS`
 
@@ -330,62 +282,6 @@ stateDiagram-v2
 | `cancelled` | _terminal_ |
 
 Terminal states: `issued`, `cancelled`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## crm-channels — `REFERRAL_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm-channels.ts` · 4 states, 6 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  invited --> converted
-  invited --> cancelled
-  converted --> rewarded
-  converted --> cancelled
-  cancelled --> [*]
-  rewarded --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `invited` | `converted` |
-| `invited` | `cancelled` |
-| `converted` | `rewarded` |
-| `converted` | `cancelled` |
-| `rewarded` | _terminal_ |
-| `cancelled` | _terminal_ |
-
-Terminal states: `cancelled`, `rewarded`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## crm-channels — `MARKETING_AUTOMATION_RULE_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/crm-channels.ts` · 4 states, 7 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  draft --> active
-  draft --> archived
-  active --> paused
-  active --> archived
-  paused --> active
-  paused --> archived
-  archived --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `active` |
-| `draft` | `archived` |
-| `active` | `paused` |
-| `active` | `archived` |
-| `paused` | `active` |
-| `paused` | `archived` |
-| `archived` | _terminal_ |
-
-Terminal states: `archived`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## crm — `CRM_TASK_STATUS_TRANSITIONS`
 
@@ -867,131 +763,6 @@ stateDiagram-v2
 
 Terminal states: `paid`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
-## mobility — `LOANER_VEHICLE_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 3 states, 5 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  active --> out_of_service
-  active --> retired
-  out_of_service --> active
-  out_of_service --> retired
-  retired --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `active` | `out_of_service` |
-| `active` | `retired` |
-| `out_of_service` | `active` |
-| `out_of_service` | `retired` |
-| `retired` | _terminal_ |
-
-Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## mobility — `LOANER_LOAN_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 4 states, 5 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  reserved --> out
-  reserved --> cancelled
-  out --> returned
-  cancelled --> [*]
-  returned --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `reserved` | `out` |
-| `reserved` | `cancelled` |
-| `out` | `returned` |
-| `returned` | _terminal_ |
-| `cancelled` | _terminal_ |
-
-Terminal states: `cancelled`, `returned`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## mobility — `TOW_REQUEST_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 5 states, 8 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  requested --> dispatched
-  requested --> cancelled
-  dispatched --> en_route
-  dispatched --> cancelled
-  en_route --> delivered
-  en_route --> cancelled
-  cancelled --> [*]
-  delivered --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `requested` | `dispatched` |
-| `requested` | `cancelled` |
-| `dispatched` | `en_route` |
-| `dispatched` | `cancelled` |
-| `en_route` | `delivered` |
-| `en_route` | `cancelled` |
-| `delivered` | _terminal_ |
-| `cancelled` | _terminal_ |
-
-Terminal states: `cancelled`, `delivered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## mobility — `STORAGE_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 2 states, 2 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  stored --> released
-  released --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `stored` | `released` |
-| `released` | _terminal_ |
-
-Terminal states: `released`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## mobility — `TIRE_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/mobility.ts` · 3 states, 5 legal transitions
-
-
-
-```mermaid
-stateDiagram-v2
-  fitted --> stored
-  fitted --> removed
-  stored --> fitted
-  stored --> removed
-  removed --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `fitted` | `stored` |
-| `fitted` | `removed` |
-| `stored` | `fitted` |
-| `stored` | `removed` |
-| `removed` | _terminal_ |
-
-Terminal states: `removed`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
 ## organization — `ORGANIZATION_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/organization.ts` · 2 states, 2 legal transitions
@@ -1331,6 +1102,43 @@ stateDiagram-v2
 
 Terminal states: `voided`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
+## towing — `TOW_TRANSITIONS`
+
+**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/towing.ts` · 7 states, 11 legal transitions
+
+Which moves are allowed from each status. Forward only, one step or to `cancelled`; a terminal status allows nothing.
+
+```mermaid
+stateDiagram-v2
+  requested --> dispatched
+  requested --> cancelled
+  dispatched --> en_route
+  dispatched --> cancelled
+  en_route --> arrived
+  en_route --> cancelled
+  arrived --> towing
+  arrived --> cancelled
+  towing --> delivered
+  cancelled --> [*]
+  delivered --> [*]
+```
+
+| From | To |
+| --- | --- |
+| `requested` | `dispatched` |
+| `requested` | `cancelled` |
+| `dispatched` | `en_route` |
+| `dispatched` | `cancelled` |
+| `en_route` | `arrived` |
+| `en_route` | `cancelled` |
+| `arrived` | `towing` |
+| `arrived` | `cancelled` |
+| `towing` | `delivered` |
+| `delivered` | _terminal_ |
+| `cancelled` | _terminal_ |
+
+Terminal states: `cancelled`, `delivered`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
+
 ## training — `TRAINING_COURSE_STATUS_TRANSITIONS`
 
 **DECLARED TRANSITION TABLE** · `packages/contract/src/entities/training.ts` · 3 states, 5 legal transitions
@@ -1462,31 +1270,6 @@ stateDiagram-v2
 
 Terminal states: `expired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
-## workshop-ops — `SERVICE_BAY_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/workshop-ops.ts` · 3 states, 5 legal transitions
-
-Out of service and back; retired for good.
-
-```mermaid
-stateDiagram-v2
-  active --> out_of_service
-  active --> retired
-  out_of_service --> active
-  out_of_service --> retired
-  retired --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `active` | `out_of_service` |
-| `active` | `retired` |
-| `out_of_service` | `active` |
-| `out_of_service` | `retired` |
-| `retired` | _terminal_ |
-
-Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
 ## Lifecycles with states but no declared transition table
 
 ### ai — `pendingActionStatus`
@@ -1496,3 +1279,163 @@ Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransitio
 States: `pending` · `confirmed` · `rejected` · `failed`
 
 Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
+
+### crm-loyalty — `referralStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `pending` · `rewarded` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### crm-loyalty — `automationRunStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `sent_mock` · `accepted` · `refused_unconfigured` · `failed` · `no_audience` · `unsupported_trigger`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### crm-loyalty — `reminderStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `queued` · `sent_mock` · `accepted` · `refused_unconfigured` · `failed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### crm-loyalty — `chatThreadStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/crm-loyalty.ts`
+
+States: `open` · `closed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### document-template — `templateStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/document-template.ts`
+
+States: `draft` · `active` · `archived`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### franchise — `franchiseStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/franchise.ts`
+
+States: `prospect` · `active` · `suspended` · `terminated`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### oem-subscription — `oemSubscriptionStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/oem-subscription.ts`
+
+States: `active` · `trial` · `expired` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### payment-token — `paymentTokenStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/payment-token.ts`
+
+States: `active` · `removed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### towing — `towProviderStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/towing.ts`
+
+States: `active` · `inactive`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### towing — `towTruckStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/towing.ts`
+
+States: `available` · `busy` · `out_of_service`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### vin — `vinCheckDigitStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/vin.ts`
+
+States: `valid` · `invalid` · `not_applicable`
+
+Guarded by: `checkReceipt` (packages/contract/src/rules/inventory.ts), `checkReceive` (packages/contract/src/rules/procurement.ts).
+
+### workshop-ops — `serviceBayStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `active` · `blocked`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `vehicleChecklistStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `in_progress` · `completed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `tyreSetStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `fitted` · `stored` · `disposed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `storageSlotStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `active` · `closed`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `storedItemStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `stored` · `released`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `loanerStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `available` · `maintenance` · `retired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-ops — `loanerAgreementStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-ops.ts`
+
+States: `out` · `returned` · `cancelled`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-tool — `toolStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
+
+States: `available` · `checked_out` · `maintenance` · `retired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.
+
+### workshop-tool — `toolWritableStatus`
+
+**STATE SET ONLY** · `packages/contract/src/entities/workshop-tool.ts`
+
+States: `available` · `maintenance` · `retired`
+
+No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.

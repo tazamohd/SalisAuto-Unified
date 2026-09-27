@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
+
+/** Service Templates (BLK-013 wave 2 · pack AC). Reads the canned-job catalogue
+ *  — a canned job IS a reusable service template — rather than a second table,
+ *  and says so on the screen. Usage per template is not recorded and must not
+ *  be shown. */
+
+const live = vi.hoisted(() => ({ api: null as Record<string, unknown> | null }))
+
+vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/screens/workshop-ops/ops-api')>()
+  return {
+    ...mod,
+    get opsApi() {
+      return live.api
+    },
+  }
+})
+
+async function seed(key: CollectionKey, row: Record<string, unknown>) {
+  await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)
+}
+
+beforeEach(() => {
+  live.api = null
+})
+
+describe('ServiceTemplates', () => {
+  it('fixture build: empty catalogue, the canned-job explanation, and no invented usage', async () => {
+    const { ServiceTemplates } = await import('@/screens/workshop-ops/ServiceTemplates')
+    const { container } = renderWithProviders(<ServiceTemplates />, { role: 'advisor' })
+    expect(await screen.findByText('No service templates yet')).toBeInTheDocument()
+    expect(screen.getByText(/Service templates are the canned-job catalogue/)).toBeInTheDocument()
+    for (const fabricated of ['Times Used', 'Most Used', 'Usage']) expect(container.textContent).not.toContain(fabricated)
+  })
+
+  it('lists a real canned job with its server-computed price', async () => {
+    await seed('cannedJobs', {
+      name: '40k km major service',
+      nameAr: null,
+      category: 'maintenance',
+      description: null,
+      active: true,
+      priceHalalas: 184000,
+      lineCount: 6,
+    })
+    const { ServiceTemplates } = await import('@/screens/workshop-ops/ServiceTemplates')
+    renderWithProviders(<ServiceTemplates />, { role: 'advisor' })
+    expect((await screen.findAllByText('40k km major service')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('SAR 1,840.00').length).toBeGreaterThan(0)
+  })
+
+  it('live build: the tiles are the server’s counts', async () => {
+    live.api = {
+      serviceTemplateSummary: async () => ({
+        templates: 48,
+        active: 44,
+        inactive: 4,
+        withoutLines: 0,
+        byCategory: [{ category: 'maintenance', templates: 30 }],
+        usageTracked: false,
+      }),
+    }
+    const { ServiceTemplates } = await import('@/screens/workshop-ops/ServiceTemplates')
+    renderWithProviders(<ServiceTemplates />, { role: 'advisor' })
+    expect(await screen.findByText('48')).toBeInTheDocument()
+    expect(screen.getByText('44')).toBeInTheDocument()
+  })
+
+  it('shows the error state when the catalogue cannot be read', async () => {
+    const spy = vi.spyOn(repository.cannedJobs, 'list').mockRejectedValue(new RepositoryError('internal', 'Catalogue unavailable'))
+    const { ServiceTemplates } = await import('@/screens/workshop-ops/ServiceTemplates')
+    renderWithProviders(<ServiceTemplates />, { role: 'advisor' })
+    expect(await screen.findByText('Catalogue unavailable')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+})

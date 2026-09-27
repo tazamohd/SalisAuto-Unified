@@ -1,60 +1,81 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router-dom'
-import { Card } from '@/components/ui/Card'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { backupsApi, dataTransfer, type BackupStatus } from '@/data/repository'
-import { AdminPage, LiveOnlyNotice, errorMessage } from './admin-shared'
-import { BackupStatusCard, ExportCard } from './backup-shared'
+import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
+import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
-/** Backup & Export (BLK-013 wave 2, pack AH).
+/** Backup & Export (BLK-013, pack AH1).
  *
- *  Was MOCK_ONLY (a literal backup history, export buttons that only fired a
- *  toast), then an honest GAP. Two real things now:
+ *  This screen was MOCK_ONLY (BLK-004) — every backup-history row ("Jul 19,
+ *  2026, 3:00 AM — 482 MB", …) was hardcoded — and then an honest gap state.
+ *  There is still no backup subsystem in this repository: backup automation is
+ *  platform-side (`docs/BACKUP_RESTORE.md` §5), so no schedule, size or
+ *  destination is shown, and none is invented.
  *
- *  - **Backup status** from `GET /system/backups`: that no backup is taken by
- *    this application (the automation is platform-side, per
- *    `docs/BACKUP_RESTORE.md`), the last backup and restore drill ops tooling
- *    recorded, and the retention period as the open decision D-160. With
- *    nothing recorded it says "None recorded" — never a plausible history.
- *  - **Exports**: the audited `GET /{collection}/export` CSV that already
- *    existed, one button per collection, shown only where the role holds that
- *    collection's export grant. Each download is written to the audit log by
- *    the server.
- *
- *  The full run history is on Data Backup. */
+ *  What it shows now is the one backup fact this system can hold honestly: the
+ *  **restore-drill results** §4 requires ("A drill with no recorded result did
+ *  not happen"), read from `GET /backup/drills` and recorded through
+ *  `POST /backup/drills`. With none on record it says so as the release blocker
+ *  it is. The tenant's own owner only: the screen and both endpoints require
+ *  the `owner` role on top of the `superadmin` module (`SCREEN_ROLES`), so the
+ *  platform operator and the test account are refused too. Data export lives on the Data Import / Export screen, over the
+ *  real audited `GET /{collection}/export`. */
 export function Backup() {
-  const isMobile = useIsMobile()
   const { t } = usePreferences()
-  const status = useQuery<BackupStatus>({
-    queryKey: ['system', 'backups'],
-    queryFn: () => backupsApi!.status(),
-    enabled: backupsApi !== null,
+  const isMobile = useIsMobile()
+  const queryClient = useQueryClient()
+  const drills = useQuery<BackupDrills>({
+    queryKey: ['backup', 'drills'],
+    queryFn: () => backupDrillsApi!.list(),
+    enabled: backupDrillsApi !== null,
+  })
+  const record = useMutation({
+    mutationFn: (input: BackupDrillInput) => backupDrillsApi!.record(input),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['backup', 'drills'] }),
   })
 
-  let statusBody
-  if (backupsApi === null) {
-    statusBody = <LiveOnlyNotice icon="Database" title={t('Backup status needs the live API')} source="GET /system/backups" />
-  } else if (status.isLoading) {
-    statusBody = <Card className="p-6"><Loading label={t('Reading backup status…')} /></Card>
-  } else if (status.error || !status.data) {
-    statusBody = <Card className="p-6"><ErrorState title={t('Could not read backup status')} description={errorMessage(status.error)} onRetry={() => void status.refetch()} /></Card>
-  } else {
-    statusBody = (
-      <>
-        <BackupStatusCard status={status.data} />
-        <Link to="/data-backup" className="self-start text-[13px] font-semibold text-salis-blue hover:underline">
-          {t('See every recorded run')}
-        </Link>
-      </>
+  const states = (
+    <DrillStates
+      live={backupDrillsApi !== null}
+      isLoading={drills.isLoading}
+      error={drills.isError ? (drills.error as { message?: string; status?: number }) : null}
+      onRetry={() => void drills.refetch()}
+    />
+  )
+
+  const body = drills.data ? (
+    <>
+      <BlockerBanner drills={drills.data} />
+      <DrillList drills={drills.data.drills} />
+      <RecordDrillForm
+        onSubmit={(input) => record.mutate(input)}
+        submitting={record.isPending}
+        error={record.error ? record.error.message : null}
+      />
+    </>
+  ) : (
+    states
+  )
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="Database" title={t('Backup & Export')} subtitle={t('Restore-drill results')} />
+        <UntrackedNote />
+        {body}
+      </div>
     )
   }
 
   return (
-    <AdminPage isMobile={isMobile} icon="Database" title={t('Backup & Export')} subtitle={t('Backup status and data exports')} maxWidth="max-w-[860px]">
-      {statusBody}
-      {dataTransfer !== null ? <ExportCard /> : null}
-    </AdminPage>
+    <div className="flex max-w-[800px] animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <div>
+        <h1 className="font-display text-[30px] font-black text-heading">{t('Backup & Export')}</h1>
+        <p className="m-0 text-[13px] text-muted">{t('Restore-drill results')}</p>
+      </div>
+      <UntrackedNote />
+      {body}
+    </div>
   )
 }

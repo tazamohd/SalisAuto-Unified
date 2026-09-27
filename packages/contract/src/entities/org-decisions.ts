@@ -16,7 +16,6 @@
 import { z } from 'zod'
 import type { ModuleId } from '../rbac'
 import { wasteMonthlyLimit } from './compliance'
-import { loyaltyTiers } from './crm-channels'
 
 export interface OrgDecisionDef {
   /** What a valid value is. Checked on every write. */
@@ -162,113 +161,11 @@ export const ORG_DECISIONS = {
     decision: 'D-071',
     description: 'The most of each waste type the permit allows to be disposed of per calendar month.',
   },
-  // BLK-013 wave 2 — pack AC
-  /** How many days before an appointment its reminder falls due. Appointment
-   *  Reminders marks an upcoming booking "due" once today is within this many
-   *  days of it; unset, bookings are listed with no due state and the screen
-   *  names the decision. Governed by `settings` (owner, manager) because it is
-   *  customer-contact policy; the reminders endpoint echoes it to the front
-   *  desk that works the queue. */
-  'appointments.reminderLeadDays': {
-    schema: z.number().int().min(0).max(30),
-    module: 'settings',
-    decision: 'D-100',
-    description: 'Days before an appointment that its reminder falls due (0 = on the day).',
-  },
-  /** How many days before an OEM subscription's recorded expiry it counts as
-   *  expiring soon. Unset, OEM Software Subscriptions shows expired and active
-   *  only. */
-  'oem.renewalNoticeDays': {
-    schema: z.number().int().min(1).max(365),
-    module: 'settings',
-    decision: 'D-101',
-    description: 'Days before an OEM subscription’s expiry that it counts as expiring soon.',
-  },
-  /* BLK-013 wave 2 — pack AD (vehicle & mobility services). Governed by
-   * `settings` (owner and manager may change them); the storage and tire
-   * report endpoints echo each value to their own `vehicles:v` audience. */
-  /** What one chargeable day of vehicle storage costs, in halalas. Unset,
-   *  Vehicle Storage shows days stored and no fee. */
-  'storage.dailyFeeHalalas': {
-    schema: z.number().int().min(0).max(100_000_000),
-    module: 'settings',
-    decision: 'D-120',
-    description: 'The storage fee for one chargeable day a vehicle is held on site, in halalas.',
-  },
-  /** How many days a vehicle may be held before storage becomes chargeable.
-   *  Unset, no vehicle is counted as chargeable. */
-  'storage.freeDays': {
-    schema: z.number().int().min(0).max(3650),
-    module: 'settings',
-    decision: 'D-121',
-    description: 'Days a vehicle may be stored free of charge before the daily fee applies.',
-  },
-  /** The legal minimum tread depth, in tenths of a millimetre. Unset, Tire
-   *  Management shows each tire's recorded depth and flags none as illegal. */
-  'tires.legalMinTreadTenthsMm': {
-    schema: z.number().int().min(1).max(100),
-    module: 'settings',
-    decision: 'D-122',
-    description: 'The minimum legal tread depth, in tenths of a millimetre (1.6 mm = 16).',
-  },
-  /** The depth at which the workshop recommends replacement, in tenths of a
-   *  millimetre. Unset, no tire is flagged "replace soon". */
-  'tires.replaceSoonTreadTenthsMm': {
-    schema: z.number().int().min(1).max(100),
-    module: 'settings',
-    decision: 'D-123',
-    description: 'The tread depth at or below which a tire is flagged for replacement soon, in tenths of a millimetre.',
-  },
-  /* BLK-013 wave 2 — pack AG (CRM, loyalty and customer channels). The four
-   * loyalty keys sit in the `portal.` namespace because the customer's own
-   * wallet reads them (0032 lets a portal principal read `portal.*` keys and
-   * nothing else); they are governed by `crm`, so the people who run the
-   * programme set them. Unset: no points are earned automatically, a balance
-   * has no money value, no tier is shown and nothing expires. */
-  'portal.loyaltyEarnHalalasPerPoint': {
-    schema: z.number().int().min(1).max(100_000_000),
-    module: 'crm',
-    decision: 'D-140',
-    description: 'How many halalas of a paid invoice earn one loyalty point (100 = one point per SAR).',
-  },
-  'portal.loyaltyPointValueHalalas': {
-    schema: z.number().int().min(1).max(100_000),
-    module: 'crm',
-    decision: 'D-141',
-    description: 'What one loyalty point is worth when redeemed, in halalas.',
-  },
-  'portal.loyaltyTiers': {
-    schema: loyaltyTiers,
-    module: 'crm',
-    decision: 'D-142',
-    description: 'The loyalty tiers and the lifetime earned points each one starts at.',
-  },
-  'portal.loyaltyPointsExpiryDays': {
-    schema: z.number().int().min(1).max(3650),
-    module: 'crm',
-    decision: 'D-143',
-    description: 'Days after they are earned that unspent loyalty points expire.',
-  },
-  /** What a referrer receives once the person they referred has converted.
-   *  Staff-only (no `portal.` prefix). Unset, a referral can be recorded and
-   *  converted but not marked rewarded. */
-  'crm.referralRewardHalalas': {
-    schema: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
-    module: 'crm',
-    decision: 'D-144',
-    description: 'The reward a referrer receives for a converted referral, in halalas.',
-  },
-  /* BLK-013 wave 2 — pack AI. The rule-based transaction review
-   * (ML-Fraud-Detection) flags records against these two thresholds. Neither
-   * is derivable: what discount or cash amount deserves a second look is the
-   * organization's own risk appetite. Unset, the check does not run and the
-   * screen names the decision. Governed by `aiadmin` (the owner); the review
-   * endpoint echoes them to the people who read the review. */
-  // BLK-013 wave 2 — pack AJ (predictive, forecasting & optimization)
-  /* Every parameter the forecasting, recommendation and optimization screens
-   * run on. The methods are fixed and named on screen (`rules/predictive.ts`);
-   * how they are tuned is the organization's call, so each is a key with no
-   * default and the screen says "not configured" with the decision id.
+  // BLK-013 wave 2 — pack AJ (pricing)
+  /* The margin band the pricing screens compare against. The method is fixed
+   * and named on screen (`rules/predictive.ts`); the band is the
+   * organization's call, so each bound is a key with no default and the screen
+   * says "not configured" with the decision id.
    * Governed by `settings`, like part I's KPI targets and D-050: the people
    * who run the business (owner, manager) decide them, and each endpoint
    * echoes them to its own audience. Not `inventory` / `vehicles` /

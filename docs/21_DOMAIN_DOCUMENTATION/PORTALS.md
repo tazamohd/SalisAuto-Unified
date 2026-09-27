@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 26 screens, 2 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 26 screens, 6 API endpoints and 0 entities, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules.
 
 
 ## Actors
@@ -50,6 +50,10 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/customer-app/marketplace` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/chat/threads` | portalcustomer:v | explicit | — | 1 |
+| GET | `/api/v1/portal/chat/threads/:id` | portalcustomer:v | explicit | — | **0** |
+| GET | `/api/v1/portal/loyalty` | portalcustomer:v | explicit | — | 1 |
 | GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 | PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 
@@ -95,6 +99,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **2 of 26 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **1 of 6 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **2 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
@@ -103,7 +108,7 @@ _No lifecycle in the contract belongs to this domain._
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/technician-profile.ts` |
+| Endpoints and guards | `server/src/routes/customer-app.ts`, `server/src/routes/chat.ts`, `server/src/routes/loyalty.ts`, `server/src/routes/technician-profile.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 8 screens, 64 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 7 screens, 64 API endpoints and 0 entities, gated by the `approvals`, `audit`, `compliance`, `quality`, `safety` permission modules.
 
 
 ## Actors
@@ -210,7 +210,6 @@ stateDiagram-v2
 | F-187 | `/environmental-compliance` | app | yes | yes | yes | yes | verified | yes |
 | F-188 | `/iso-quality-management` | app | yes | yes | yes | yes | verified | yes |
 | F-189 | `/equipment-calibration` | app | yes | yes | yes | yes | verified | yes |
-| F-232 | `/tools` | app | yes | yes | yes | yes | verified | yes |
 
 ## Known gaps in this domain
 

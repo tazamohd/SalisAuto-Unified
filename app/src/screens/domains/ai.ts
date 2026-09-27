@@ -31,7 +31,6 @@ import {
   SmartPartsRecommender,
 } from '../ai/Recommenders'
 import { IntelligentPriceOptimizer } from '../ai/IntelligentPriceOptimizer'
-import { RoutingOptimizer } from '../ai/RoutingOptimizer'
 import { VoiceCommands } from '../ai/VoiceCommands'
 import { VoiceCommandInterface } from '../ai/VoiceCommandInterface'
 
@@ -55,9 +54,6 @@ export const SCREENS: DomainScreens = {
   'Predictive-Diagnostics': PredictiveDiagnostics,
   'Smart-Inventory-Forecasting': SmartInventoryForecasting,
   'Intelligent-Price-Optimizer': IntelligentPriceOptimizer,
-  // BLK-013 wave 2 (pack AJ): an honest gap — nothing records a location and
-  // no maps service is integrated, so no route is optimised.
-  'Routing-Optimizer': RoutingOptimizer,
   // Feature-map screens graduated from the generic kit to their real
   // implementations. Both are EXTERNAL_DEPENDENCY (speech provider credential):
   // they ship the full UI, adapter and failure state, exempt only from live data.

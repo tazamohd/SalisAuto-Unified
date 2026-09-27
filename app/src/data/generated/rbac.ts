@@ -53,15 +53,6 @@
 // `customer`, none of which holds `callcenter`: a customer's own support thread
 // would need a customer-scoped read that `support_tickets` has no column for
 // (it carries no customer reference), so the customer app keeps its honest gap.
-// Pack AD, BLK-013 wave 2 — seven vehicle & mobility screens gated on the
-// module the server enforces for their reads, so no role opens a screen whose
-// only read would answer 403: Loaner-Vehicles, Vehicle-Storage,
-// Tire-Management, Vehicle-Health-Monitoring and VIN-Decoder on `vehicles`
-// (loaners/*, vehicle-storage/*, tires/*, GET /vehicle-health and
-// /vehicle-lookup/vin all need `vehicles:v`); Towing-Assistance and
-// Towing-Services on `appointments` (towing/* need `appointments:v`). All seven
-// were ungated, so this narrows and widens nothing: every module and grant
-// already existed, and PERMS is unchanged.
 // Pack AB, BLK-013 wave 2 — nine procurement/parts screens gated on the module
 // the server already enforces for their reads, so no role opens a screen whose
 // only read would answer 403: Purchase-Agent Tasks / Delivery / Tracking /
@@ -72,17 +63,6 @@
 // module's), Parts-Availability on `inventory` (GET
 // /inventory/reports/availability). All nine were ungated, so this narrows and
 // widens nothing: every module and grant already existed.
-// Pack AC, BLK-013 wave 2 — fourteen workshop-operation screens gated on the
-// module their reads already require server-side: Service-Templates and
-// Video-Estimates on `estimates`, Service-Bay-Dashboard and
-// Appointment-Reminders on `appointments`, Live-Service-Tracking /
-// Quality-Control / Vehicle-Checklist / Digital-Vehicle-Walkaround /
-// Diagnostics-OBD-Hub on `jobcards`, OEM-Software-Subscriptions on `settings`,
-// Staff-Scheduling / Staff-Performance-Review on `hr`, Tools on `quality` (the
-// equipment register it shows) and Barcode-Scanner on `inventory`. All
-// fourteen were ungated; no module or grant is new or widened, so
-// project/gms-data.js is unchanged.
-//
 // Pack AJ, BLK-013 wave 2 — nine forecasting/recommendation/pricing screens
 // gated on the module the server enforces for their read, so no role opens a
 // screen whose only read would answer 403: Smart-Inventory-Forecasting, Smart
@@ -94,7 +74,24 @@
 // `jobcards` (/predictive/diagnostics, /predictive/assignment), AI-Scheduling
 // on `appointments` (/predictive/scheduling). All nine were ungated, so this
 // narrows and widens nothing: every module and grant already existed.
-// Routing-Optimizer stays ungated: it is an honest gap that reads nothing.
+// ── BLK-013 wave 2 · pack AG ──
+// "Loyalty-Program" / "Customer-Loyalty" / "Referral-Program" /
+// "Marketing-Automation": "crm", "Appointment-Reminders": "appointments",
+// "Chat": "callcenter". Each screen reads bespoke routes the server gates on
+// the same module (server/src/routes/loyalty.ts, referrals.ts,
+// marketing-automation.ts, appointment-reminders.ts, chat.ts). All six carried
+// no module, so every role reached them; each mapping is a narrowing and none
+// widens a grant — `crm`, `appointments` and `callcenter` and their cells are
+// untouched. The one write gated elsewhere is the loyalty program's settings,
+// on `settings:e`, an existing module and grant. `customer` holds none of
+// `crm`/`callcenter`; it does hold `appointments: vc` for its own bookings, and
+// `canScreen` already keeps self-scoped roles off non-portal screens — the
+// reminder routes additionally refuse a `self` principal server-side. A
+// customer reads their own loyalty ledger and chat threads through
+// `GET /portal/loyalty` and `GET /portal/chat/threads` (`portalcustomer: v`,
+// narrowed by RLS to `app_customer()`); posting in chat is not granted, and
+// app/tests/rbac-matrix.test.ts pins that the customer holds no create grant
+// beyond appointments.
 // module and its grants already existed — VAT / ZATCA / Zakat Settings,
 // Tasks, BLK-004 — the screen reads `crmTasks` (`GET /crm/tasks`), which the
 // server gates on `crm:v`. Gating the screen on the same module means the nine
@@ -141,10 +138,36 @@
 // ungated. One PERMS cell widens, and only on a portal module — `customer` on
 // `portalcustomer` goes from `vx` to `vcex` — because the customer portal now
 // writes the caller's own rows (contact preferences, a review, a message),
-// each narrowed by `r_self` in `drizzle/0045_portal_scopes.sql`. The
+// each narrowed by `r_self` in `drizzle/0050_portal_scopes.sql`. The
 // technician's clock and profile are pack T's (below), so `technician` keeps
 // `vx` on `portaltech`, and still has no `hr`.
 //
+// ── BLK-013 wave 2 · pack AH1 ──
+// "CustomerApp.Wallet" / "CustomerApp.Orders" / "CustomerApp.Marketplace" /
+// "CustomerApp.Notifications": "portalcustomer" — the four customer-app screens
+// read `GET /customer-app/wallet`, `/customer-app/notifications`,
+// `/customer-app/marketplace` (all gated on `portalcustomer:v`) and the
+// self-scoped `jobs`/`estimates`/`invoices` collections. They carried no module,
+// so every role reached them; mapping them to the portal module the endpoints
+// enforce narrows that to the roles holding it (customer `vx`; owner, manager,
+// advisor, frontdesk, callcenter, superadmin `v`; test `vcedax`) and widens
+// nothing. Wallet and inbox additionally require the `self` scope server-side,
+// so a staff member who opens them sees a 403 explained, never a customer's
+// payment tokens or messages.
+// "Backup" moves from "settings" to "superadmin", and "Data-Backup":
+// "superadmin" is new — both screens now show only restore-drill results
+// (`GET /backup/drills`, gated on `superadmin:v`), which the matrix grants to
+// owner, superadmin and test. `SCREEN_ROLES` in `src/data/rbac.ts` narrows
+// both screens further, to `owner` alone: drill results are the tenant's own
+// owner's, and the platform operator (whose scope spans every tenant) and the
+// all-access test account are refused, by the route's owner check and, for
+// the platform scope, by `r_not_platform` in `drizzle/0044`. A branch manager
+// held `settings:ve` and could open Backup; no cell of PERMS moves to say so.
+// "Data-Import-Export": "admin" — bulk import is an administrative act. The
+// server needs the entity module's `c` for a dry run and `admin:c` as well for
+// a real run, so the roles holding `admin` (owner/superadmin `vcedax`,
+// manager `v`, test) may open the screen; a manager can check a file but only
+// the owner commits one. No grant moves.
 // ── BLK-013 pack T: time & attendance ──
 // Also hand-applied: the "timeclock" module in PERMS below (packages/contract's
 // PERMS carries the identical row; server/tests/rbac-parity.test.ts keeps the
@@ -223,6 +246,72 @@
 // only: no cell in PERMS moves, no module is added, and each module's audience
 // already held `v` on the data behind it. The refund grants in force are
 // recorded as D-145 in project-control/DECISIONS.md.
+// ── BLK-013 wave 2 · pack AD ──
+// "VIN-Decoder" / "Vehicle-Health-Monitoring": "vehicles", "Diagnostics-OBD-Hub"
+// / "Towing-Assistance" / "Towing-Services" / "Routing-Optimizer": "jobcards",
+// "Video-Estimates": "estimates", "OEM-Software-Subscriptions": "settings" —
+// the last eight entries in SCREEN_MODULE, hand-applied for BLK-013 (JSON
+// allows no comment beside them, so the reasoning is here). Each screen is
+// gated on exactly the module its server reads enforce, so a role that can
+// open it is never met by a 403, and each is a narrowing: all eight carried no
+// module before, so every role reached them. None widens a grant — PERMS is
+// untouched. VIN Decoder reads `vinDecodes` and `GET /vin/decodes/summary`
+// (`vehicles:v`; decoding is `vehicles:c`, saving `vehicles:e`). Vehicle
+// Health reads `GET /vehicle-health`, gated on `vehicles:v` and `jobcards:v`;
+// every role holding the first holds the second, so mapping to `vehicles`
+// excludes nobody the server admits. The hub, both towing screens and the
+// route plan read `obdDevices`/`obdReadings`/`towRequests`/`towProviders`/
+// `towTrucks` and `GET /diagnostics/hub-summary`, `/towing/summary`,
+// `/towing/route-plan` — all `jobcards:v`, the module diagnostics already live
+// under. Video Estimates reads `GET /video-estimates` and the clips
+// (`estimates:v`; uploading is `estimates:e`, which technicians do not hold).
+// OEM Software Subscriptions reads `oemTools` and its summary (`settings:v`,
+// the module `oemTools` and OEM Integrations already carry). The customer
+// role holds `v` on vehicles, jobcards and estimates for its portal; canScreen
+// still turns it away from all eight (self scope), and every new table denies
+// the self scope in RLS as well.
+// ── BLK-013 wave 2 · pack AH2 ──
+// Five hand-applied SCREEN_MODULE entries, each gating a screen on exactly the
+// module its reads are enforced under server-side, so no role can open a
+// screen whose only reads would answer 403. Every one is a narrowing (the five
+// were ungated) and none widens a grant — no cell in PERMS moves:
+//   "Document-Management": "admin" — `documents` + `POST /documents/upload`
+//     + `GET /documents/:id/file`, all `admin` (owner/superadmin/test full,
+//     manager `v`), the module "Templates" already carried.
+//   "Franchise-Management": "admin" — `franchiseUnits` and
+//     `GET /franchise/royalty-summary` (`admin:v` and `invoices:v`; every
+//     `admin:v` holder already holds `invoices:v`).
+//   "Globalization-Layer": "settings" — shows the org's locale from
+//     `GET /org-settings/effective` (any staff) and links to Advanced
+//     Settings, the one editor (`settings:e`). The screen stays on `settings`.
+//   "Tools": "inventory" — `workshopTools`, `workshopToolCheckouts`,
+//     `GET /workshop-tools/summary` and checkout/return (`inventory:v` / `:e`).
+//     Technicians keep `v` (they see the register) and cannot record a
+//     checkout, which is the crib's act.
+//   "Sales-Guide": "crm" — `salesPlaybookEntries` (`crm`: advisor `vce`,
+//     callcenter `vced`, manager `vcedx`, owner/test `vcedax`).
+// "Templates" was already mapped to "admin" and is unchanged. None of the five
+// reaches `customer` or `supplier`: neither holds any of these modules.
+// ── BLK-013 wave 2 · pack AC ──
+// Workshop operations A — nine screens that were ungated feature-kit or
+// GapCard screens, each now mapped to the module its server reads enforce, so
+// a role without the grant cannot open a screen whose reads would answer 403.
+// Every one is a narrowing; none widens a cell of PERMS, and none is a grant
+// to `customer` (canScreen() refuses the `self` scope for non-portal modules,
+// and every table behind these screens denies `self` in RLS):
+//   "Service-Bay-Dashboard" / "Computer-Vision-QC" / "Vehicle-Checklist" /
+//   "Digital-Vehicle-Walkaround" / "Live-Service-Tracking": "jobcards" — the
+//   bay board, QC results and photos, checklists, walkarounds and the job
+//   stages are all gated on `jobcards:v` server-side (owner/manager/test,
+//   advisor, technician, qc, parts, accountant, frontdesk, callcenter,
+//   superadmin already hold it; hr, procurement and supplier do not).
+//   "Service-Templates": "estimates" — it reads `cannedJobs` and
+//   `GET /workshop/service-templates/summary`, both gated on `estimates:v`,
+//   the module the canned-job catalogue already belongs to.
+//   "Tire-Management" / "Vehicle-Storage" / "Loaner-Vehicles": "vehicles" —
+//   tyre sets, storage slots and stays, and the courtesy fleet are gated on
+//   `vehicles:v` (owner/manager/test, advisor, technician, qc, accountant,
+//   frontdesk, callcenter, superadmin; not parts, hr, procurement, supplier).
 //
 // ── BLK-013 pack U: staff scheduling & reviews ──
 // Also hand-applied, and committed although it sits under `generated/`, for
@@ -1021,7 +1110,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Templates": "admin",
   "Settings": "settings",
   "AdvancedSettings": "settings",
-  "Backup": "settings",
+  "Backup": "superadmin",
   "Subscription": "settings",
   "NotificationCenter": "dashboard",
   "GlobalSearch": "dashboard",
@@ -1037,47 +1126,6 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Leaderboards": "hr",
   "Productivity-Tracker": "hr",
   "Support-Chat-Dashboard": "callcenter",
-  "Purchase-Agent-Tasks": "procurement",
-  "Purchase-Agent-Delivery": "procurement",
-  "Purchase-Agent-Tracking": "procurement",
-  "Purchase-Agent-Reports": "procurement",
-  "Purchase-Agent-Price-Compare": "network",
-  "Automated-Reordering": "procurement",
-  "Parts-Auto-Reorder": "procurement",
-  "Parts-Availability": "inventory",
-  "Parts-Marketplace": "network",
-  "Dynamic-Pricing": "inventory",
-  "Intelligent-Price-Optimizer": "inventory",
-  "Compliance-Management": "compliance",
-  "Environmental-Compliance": "compliance",
-  "ISO-Quality-Management": "quality",
-  "Equipment-Calibration": "quality",
-  "Safety-Incidents": "safety",
-  "Contract-Management": "accounting",
-  "Service-Templates": "estimates",
-  "Service-Bay-Dashboard": "appointments",
-  "Live-Service-Tracking": "jobcards",
-  "Quality-Control": "jobcards",
-  "Video-Estimates": "estimates",
-  "Vehicle-Checklist": "jobcards",
-  "Digital-Vehicle-Walkaround": "jobcards",
-  "Diagnostics-OBD-Hub": "jobcards",
-  "OEM-Software-Subscriptions": "settings",
-  "Appointment-Reminders": "appointments",
-  "Tools": "quality",
-  "Barcode-Scanner": "inventory",
-  "Loaner-Vehicles": "vehicles",
-  "Vehicle-Storage": "vehicles",
-  "Tire-Management": "vehicles",
-  "Vehicle-Health-Monitoring": "vehicles",
-  "VIN-Decoder": "vehicles",
-  "Towing-Assistance": "appointments",
-  "Towing-Services": "appointments",
-  "Document-Management": "admin",
-  "Data-Import-Export": "customers",
-  "Data-Backup": "settings",
-  "Franchise-Management": "execreports",
-  "Globalization-Layer": "settings",
   "CustomerApproval": "estimates",
   "OBDDiagnostics": "jobcards",
   "DiagnosticReport": "jobcards",
@@ -1100,6 +1148,66 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Workshop-Calendar": "jobcards",
   "Email-Marketing-Campaigns": "crm",
   "Customers-List": "customers",
+  "CustomerApp.Wallet": "portalcustomer",
+  "CustomerApp.Orders": "portalcustomer",
+  "CustomerApp.Marketplace": "portalcustomer",
+  "CustomerApp.Notifications": "portalcustomer",
+  "Data-Backup": "superadmin",
+  "Data-Import-Export": "admin",
+  "Loyalty-Program": "crm",
+  "Customer-Loyalty": "crm",
+  "Referral-Program": "crm",
+  "Marketing-Automation": "crm",
+  "Appointment-Reminders": "appointments",
+  "Chat": "callcenter",
+  "VIN-Decoder": "vehicles",
+  "Vehicle-Health-Monitoring": "vehicles",
+  "Diagnostics-OBD-Hub": "jobcards",
+  "Towing-Assistance": "jobcards",
+  "Towing-Services": "jobcards",
+  "Routing-Optimizer": "jobcards",
+  "Video-Estimates": "estimates",
+  "OEM-Software-Subscriptions": "settings",
+  "Document-Management": "admin",
+  "Franchise-Management": "admin",
+  "Globalization-Layer": "settings",
+  "Tools": "inventory",
+  "Sales-Guide": "crm",
+  "Service-Bay-Dashboard": "jobcards",
+  "Computer-Vision-QC": "jobcards",
+  "Vehicle-Checklist": "jobcards",
+  "Digital-Vehicle-Walkaround": "jobcards",
+  "Live-Service-Tracking": "jobcards",
+  "Service-Templates": "estimates",
+  "Tire-Management": "vehicles",
+  "Vehicle-Storage": "vehicles",
+  "Loaner-Vehicles": "vehicles",
+  "Accounts-Payable": "accounting",
+  "Refund-Management": "invoices",
+  "Technician-Portal-Time-Clock": "timeclock",
+  "Technician-App-Clock": "timeclock",
+  "Technician-Portal-Attendance": "timeclock",
+  "Technician-Portal-Profile": "portaltech",
+  "Technician-App-Profile": "portaltech",
+  "Staff-Scheduling": "technicians",
+  "Staff-Performance-Review": "dashboard",
+  "Purchase-Agent-Tasks": "procurement",
+  "Purchase-Agent-Delivery": "procurement",
+  "Purchase-Agent-Tracking": "procurement",
+  "Purchase-Agent-Reports": "procurement",
+  "Purchase-Agent-Price-Compare": "network",
+  "Automated-Reordering": "procurement",
+  "Parts-Auto-Reorder": "procurement",
+  "Parts-Availability": "inventory",
+  "Parts-Marketplace": "network",
+  "Dynamic-Pricing": "inventory",
+  "Intelligent-Price-Optimizer": "inventory",
+  "Compliance-Management": "compliance",
+  "Environmental-Compliance": "compliance",
+  "ISO-Quality-Management": "quality",
+  "Equipment-Calibration": "quality",
+  "Safety-Incidents": "safety",
+  "Contract-Management": "accounting",
   "Business-Intelligence": "execreports",
   "Business-Intelligence-Dashboard": "execreports",
   "Business-Heatmaps": "execreports",
@@ -1122,25 +1230,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Vendor-Supplier-Portal": "portalsupplier",
   "Technician-Portal-Parts": "portaltech",
   "Technician-Portal-Documentation": "portaltech",
-  "Technician-Portal-Software": "portaltech",
-  "Customer-Loyalty": "crm",
-  "Loyalty-Program": "crm",
-  "Referral-Program": "crm",
-  "Marketing-Automation": "crm",
-  "Chat": "crm",
-  "CustomerApp.Wallet": "portalcustomer",
-  "CustomerApp.Orders": "portalcustomer",
-  "CustomerApp.Marketplace": "portalcustomer",
-  "CustomerApp.Notifications": "portalcustomer",
-  "Accounts-Payable": "accounting",
-  "Refund-Management": "invoices",
-  "Technician-Portal-Time-Clock": "timeclock",
-  "Technician-App-Clock": "timeclock",
-  "Technician-Portal-Attendance": "timeclock",
-  "Technician-Portal-Profile": "portaltech",
-  "Technician-App-Profile": "portaltech",
-  "Staff-Scheduling": "technicians",
-  "Staff-Performance-Review": "dashboard"
+  "Technician-Portal-Software": "portaltech"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */

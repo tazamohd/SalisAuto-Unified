@@ -1,0 +1,95 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import { repository, RepositoryError, type CollectionKey } from '@/data/repository'
+import { renderWithProviders } from '../helpers/render'
+
+/** Loaner Vehicles (BLK-013 wave 2 · pack AC). Showed a GapCard naming
+ *  `loanerVehicles`; the fleet and its loan agreements are real now. Whether a
+ *  car is on loan is derived from its open agreement, never recorded on the
+ *  car — the second case pins that. */
+
+const live = vi.hoisted(() => ({ api: null as Record<string, unknown> | null }))
+
+vi.mock('@/screens/workshop-ops/ops-api', async (importOriginal) => {
+  const mod = await importOriginal<typeof import('@/screens/workshop-ops/ops-api')>()
+  return {
+    ...mod,
+    get opsApi() {
+      return live.api
+    },
+  }
+})
+
+async function seed(key: CollectionKey, row: Record<string, unknown>): Promise<Record<string, unknown>> {
+  return (await (repository as unknown as Record<string, { create: (r: unknown) => Promise<unknown> }>)[key].create(row)) as Record<
+    string,
+    unknown
+  >
+}
+
+beforeEach(() => {
+  live.api = null
+})
+
+describe('LoanerVehicles', () => {
+  it('fixture build: the Loaner Register with an honest empty state, no GapCard', async () => {
+    const { LoanerVehicles } = await import('@/screens/fleet/LoanerVehicles')
+    const { container } = renderWithProviders(<LoanerVehicles />, { role: 'frontdesk' })
+    expect(await screen.findByText('No loaner vehicles')).toBeInTheDocument()
+    expect(screen.getByText('Loaner Register')).toBeInTheDocument()
+    expect(screen.getByText('loaners/summary')).toBeInTheDocument()
+    expect(container.textContent).not.toContain('loanerVehicles')
+  })
+
+  it('shows a car with an open agreement as on loan, from the agreement', async () => {
+    const car = await seed('loanerVehicles', { plate: 'LNR 001', makeModel: 'Hyundai Elantra 2024', vin: null, status: 'available', mileageKm: 5320, fuelEighths: 6, notes: null })
+    await seed('loanerAgreements', {
+      loanerId: car._id,
+      loanerLabel: 'Hyundai Elantra 2024 · LNR 001',
+      customerName: 'Fahad Al-Harbi',
+      status: 'out',
+      outAt: '2026-09-25T08:00:00.000Z',
+      dueAt: '2099-01-01T08:00:00.000Z',
+      returnedAt: null,
+      outMileageKm: 5320,
+      inMileageKm: null,
+      outFuelEighths: 6,
+      inFuelEighths: null,
+      notes: null,
+    })
+    const { LoanerVehicles } = await import('@/screens/fleet/LoanerVehicles')
+    renderWithProviders(<LoanerVehicles />, { role: 'frontdesk' })
+    expect((await screen.findAllByText('Fahad Al-Harbi')).length).toBeGreaterThan(0)
+    /* Recorded status is `available`; the open agreement is what makes it on loan. */
+    expect(screen.getAllByText('On Loan').length).toBeGreaterThan(0)
+  })
+
+  it('live build: the tiles are the server’s counts', async () => {
+    live.api = {
+      loanerSummary: async () => ({
+        fleet: 16,
+        available: 9,
+        onLoan: 6,
+        maintenance: 1,
+        retired: 2,
+        openAgreements: 6,
+        overdue: 3,
+        returned: 210,
+        reservationsTracked: false,
+      }),
+    }
+    const { LoanerVehicles } = await import('@/screens/fleet/LoanerVehicles')
+    renderWithProviders(<LoanerVehicles />, { role: 'frontdesk' })
+    expect(await screen.findByText('16')).toBeInTheDocument()
+    expect(screen.getByText('3')).toBeInTheDocument()
+    expect(screen.getByText(/booking a loaner ahead of time is not recorded/)).toBeInTheDocument()
+  })
+
+  it('shows the error state when the fleet cannot be read', async () => {
+    const spy = vi.spyOn(repository.loanerVehicles, 'list').mockRejectedValue(new RepositoryError('internal', 'Fleet unavailable'))
+    const { LoanerVehicles } = await import('@/screens/fleet/LoanerVehicles')
+    renderWithProviders(<LoanerVehicles />, { role: 'frontdesk' })
+    expect(await screen.findByText('Fleet unavailable')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+})

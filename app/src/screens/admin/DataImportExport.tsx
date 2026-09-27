@@ -1,199 +1,290 @@
-import { useState } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState, type ChangeEvent } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { Textarea } from '@/components/ui/Textarea'
-import { EmptyState, Loading } from '@/components/ui/States'
-import { useToast } from '@/components/ui/Toast'
+import { Select } from '@/components/ui/Select'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useSession } from '@/providers/SessionProvider'
-import { auditLogApi, dataTransfer, type AuditLogEntry, type ImportReport } from '@/data/repository'
-import { Pill } from '../compliance/shared'
-import { AdminPage, Instant, LiveOnlyNotice, errorMessage } from './admin-shared'
-import { ExportCard } from './backup-shared'
+import {
+  dataTransferApi,
+  IMPORT_COLUMNS,
+  IMPORT_ROW_LIMIT,
+  type ImportEntityKey,
+  type ImportResultView,
+} from '@/data/repository'
+import { downloadCsv } from '@/screens/accounting/reporting'
 
-/** Data Import / Export (BLK-013 wave 2, pack AH).
+/** Data Import / Export (BLK-013, pack AH1).
  *
- *  Was an honest GAP: the export half was real but unwired, and no import
- *  endpoint existed, so a history mixing real exports with invented imports
- *  would have been half fiction. Both halves are real now:
+ *  Its operation log (`245 Customers imported`, "Total Imports: 142") was
+ *  hardcoded, then an honest gap: no bulk import existed anywhere in the API.
+ *  One exists now — `POST /data-import/:entity` — for the three entities that
+ *  are safe to import (customers, vehicles, parts: flat records with no derived
+ *  money, lines or lifecycle). The server parses the CSV (RFC 4180: quotes,
+ *  escaped quotes, CRLF, a BOM), validates every row against the same contract
+ *  schema a single create uses, and answers with each row's errors.
  *
- *  - **Export** — the audited `GET /{collection}/export` CSV, one button per
- *    collection the role may export.
- *  - **Import** — customers, from CSV: a dry run first
- *    (`POST /import/customers?mode=dry-run`) that validates every line with
- *    the same schema the customer form uses and reports each problem by line
- *    and field, then a commit that re-checks everything and writes all rows
- *    or none. The commit button is offered only for a file whose dry run was
- *    clean and has not changed since. One collection on purpose: other
- *    imports would need their own decisions about what an imported record
- *    means, and are not offered.
- *  - **Activity** — the recent export and import events from the audit log,
- *    for roles that may read it; nothing is counted or invented beside them. */
-export function DataImportExport() {
-  const isMobile = useIsMobile()
+ *  **The flow is dry run first.** "Check file" writes nothing and reports what
+ *  would be created; "Import" is enabled only after a clean check of the same
+ *  file, and is all-or-nothing on the server — one bad row and nothing lands.
+ *  Every imported record is audit-logged as an import.
+ *
+ *  **Export** is the existing, audited `GET /{collection}/export`, gated on the
+ *  export grant — reused, not rebuilt.
+ *
+ *  **What is absent, and named.** An operation history: every import and
+ *  export is recorded in the audit log, which is where it is read (Audit Log),
+ *  so no second, unaudited tally is kept here — and no count is shown. */
+
+const ENTITIES: readonly ImportEntityKey[] = ['customers', 'vehicles', 'parts']
+const ENTITY_LABEL: Record<ImportEntityKey, string> = {
+  customers: 'Customers',
+  vehicles: 'Vehicles',
+  parts: 'Parts',
+}
+
+function ResultPanel({ result }: { result: ImportResultView }) {
   const { t } = usePreferences()
-  const { can } = useSession()
-  const canAudit = can('audit', 'v') && auditLogApi !== null
-  const exportsLog = useQuery({
-    queryKey: ['audit-log', 'export'],
-    queryFn: () => auditLogApi!.list({ q: 'export', limit: 10 }),
-    enabled: canAudit,
-  })
-  const importsLog = useQuery({
-    queryKey: ['audit-log', 'import'],
-    queryFn: () => auditLogApi!.list({ q: 'import', limit: 10 }),
-    enabled: canAudit,
-  })
-
-  if (dataTransfer === null) {
-    return (
-      <AdminPage isMobile={isMobile} icon="ArrowUpDown" title={t('Data Import / Export')} subtitle={t('Import and export data operations')}>
-        <LiveOnlyNotice icon="ArrowUpDown" title={t('Import and export need the live API')} source="POST /import/customers" />
-      </AdminPage>
-    )
-  }
-
-  const events: AuditLogEntry[] = [...(exportsLog.data ?? []), ...(importsLog.data ?? [])]
-    .filter((e) => e.action === 'export' || e.action === 'import')
-    .sort((a, b) => (a.at < b.at ? 1 : -1))
-
   return (
-    <AdminPage isMobile={isMobile} icon="ArrowUpDown" title={t('Data Import / Export')} subtitle={t('Import and export data operations')}>
-      {can('customers', 'c') ? <ImportCard /> : null}
-      <ExportCard />
-      {canAudit ? (
-        <Card className="flex flex-col gap-3 p-5">
-          <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-heading">
-            <Icon name="History" size={16} className="text-salis-blue" /> {t('Recent imports and exports')}
-          </h2>
-          {exportsLog.isLoading || importsLog.isLoading ? (
-            <Loading inline label={t('Reading the audit log…')} />
-          ) : events.length === 0 ? (
-            <EmptyState icon="History" title={t('No imports or exports recorded yet')} />
-          ) : (
-            <ul className="m-0 grid list-none gap-1.5 p-0">
-              {events.map((e) => (
-                <li key={e.id} className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                  <Pill tone={e.action === 'import' ? 'orange' : 'blue'}>{e.action === 'import' ? t('Import') : t('Export')}</Pill>
-                  <span className="font-mono text-body" dir="ltr">{e.entity}</span>
-                  <span className="text-muted">{e.actorName ?? e.actorRole ?? '—'}</span>
-                  <Instant value={e.at} />
-                </li>
+    <div className="flex flex-col gap-2" role="status">
+      <p className="m-0 text-[13px] text-heading">
+        {result.dryRun ? t('Dry run — nothing was written.') : t('Import complete.')}{' '}
+        <span className="text-muted">
+          {t('Rows read')}: <span dir="ltr" className="font-mono">{result.rows}</span>
+          {' · '}
+          {result.dryRun ? t('Would be created') : t('Created')}:{' '}
+          <span dir="ltr" className="font-mono">{result.dryRun ? result.valid : result.created}</span>
+          {' · '}
+          {t('Problems')}: <span dir="ltr" className="font-mono">{result.errors.length}</span>
+        </span>
+      </p>
+      {result.errors.length > 0 ? (
+        <div className="max-h-[320px] overflow-auto rounded-lg border border-border">
+          <table className="w-full border-collapse text-[12.5px]">
+            <caption className="sr-only">{t('Rows with problems')}</caption>
+            <thead>
+              <tr>
+                <th scope="col" className="px-3 py-2 text-start font-semibold text-muted">{t('Line')}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold text-muted">{t('Column')}</th>
+                <th scope="col" className="px-3 py-2 text-start font-semibold text-muted">{t('Problem')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.errors.map((error, index) => (
+                <tr key={`${error.line}-${error.column}-${index}`} className="border-t border-border">
+                  <td className="px-3 py-1.5 font-mono text-body" dir="ltr">{error.line}</td>
+                  <td className="px-3 py-1.5 font-mono text-body" dir="ltr">{error.column ?? '—'}</td>
+                  <td className="px-3 py-1.5 text-body" dir="ltr">{error.message}</td>
+                </tr>
               ))}
-            </ul>
-          )}
-        </Card>
+            </tbody>
+          </table>
+        </div>
       ) : null}
-    </AdminPage>
+    </div>
   )
 }
 
-function ImportCard() {
+export function DataImportExport() {
   const { t } = usePreferences()
-  const toast = useToast()
-  const client = useQueryClient()
-  const [csv, setCsv] = useState('')
-  const [checked, setChecked] = useState<{ csv: string; report: ImportReport } | null>(null)
-  const [busy, setBusy] = useState<'dry-run' | 'commit' | null>(null)
-  const [done, setDone] = useState<ImportReport | null>(null)
+  const isMobile = useIsMobile()
+  const [entity, setEntity] = useState<ImportEntityKey>('customers')
+  const [fileName, setFileName] = useState<string | null>(null)
+  const [csv, setCsv] = useState<string | null>(null)
+  /** The dry run the Import button is allowed to follow — the same file, for the
+   *  same entity, with no problems. Anything else and Import stays disabled. */
+  const [checked, setChecked] = useState<{ entity: ImportEntityKey; csv: string; result: ImportResultView } | null>(null)
+  const [committed, setCommitted] = useState<ImportResultView | null>(null)
 
-  const run = async (mode: 'dry-run' | 'commit') => {
-    if (!dataTransfer || !csv.trim()) return
-    setBusy(mode)
-    setDone(null)
-    try {
-      const report = await dataTransfer.importCustomers(csv, mode)
-      if (mode === 'dry-run') setChecked({ csv, report })
-      else {
-        setDone(report)
-        setChecked(null)
-        setCsv('')
-        await client.invalidateQueries()
-        toast.show({ title: t('Customers imported'), description: String(report.created) })
-      }
-    } catch (cause) {
-      toast.show({ title: mode === 'commit' ? t('Nothing was imported') : t('Could not check the file'), description: errorMessage(cause), error: true })
-    } finally {
-      setBusy(null)
-    }
-  }
+  const dryRun = useMutation({
+    mutationFn: (input: { entity: ImportEntityKey; csv: string }) => dataTransferApi!.importCsv(input.entity, input.csv, true),
+    onSuccess: (result, input) => {
+      setChecked({ entity: input.entity, csv: input.csv, result })
+      setCommitted(null)
+    },
+  })
+  const commit = useMutation({
+    mutationFn: (input: { entity: ImportEntityKey; csv: string }) => dataTransferApi!.importCsv(input.entity, input.csv, false),
+    onSuccess: (result) => {
+      setCommitted(result)
+      setChecked(null)
+    },
+  })
+  const exporter = useMutation({
+    mutationFn: async (target: ImportEntityKey) => {
+      const text = await dataTransferApi!.exportCsv(target)
+      downloadCsv(`${target}-${new Date().toISOString().slice(0, 10)}.csv`, text)
+      return target
+    },
+  })
 
-  const readFile = async (file: File | undefined) => {
-    if (!file) return
-    setCsv(await file.text())
+  const live = dataTransferApi !== null
+  const cleanCheck =
+    checked !== null && checked.entity === entity && checked.csv === csv && checked.result.errors.length === 0 && checked.result.valid > 0
+
+  function pickFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
     setChecked(null)
+    setCommitted(null)
+    if (!file) {
+      setFileName(null)
+      setCsv(null)
+      return
+    }
+    setFileName(file.name)
+    void file.text().then(setCsv)
   }
 
-  const report = checked && checked.csv === csv ? checked.report : null
-  const canCommit = report !== null && report.errors.length === 0 && report.validRows > 0
-
-  return (
-    <Card className="flex flex-col gap-3 p-5">
-      <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-heading">
-        <Icon name="FileUp" size={16} className="text-salis-blue" /> {t('Import customers from CSV')}
-      </h2>
-      <p className="m-0 text-[12.5px] text-muted">
-        {t('The first line names the columns:')}{' '}
-        <code dir="ltr" className="font-mono text-body">name, phone, email, type, notes</code>
-        {' — '}
-        {t('name and phone are required; type is individual or fleet.')}
-      </p>
-      <input type="file" accept=".csv,text/csv" aria-label={t('CSV file')} onChange={(e) => void readFile(e.target.files?.[0])} className="text-[13px] text-body" />
-      <Textarea
-        value={csv}
-        onChange={(e) => {
-          setCsv(e.target.value)
-          setDone(null)
-        }}
-        rows={6}
-        dir="ltr"
-        className="font-mono text-[12px]"
-        aria-label={t('CSV contents')}
-        placeholder={t('Paste CSV here, or choose a file above')}
-      />
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => void run('dry-run')} disabled={!csv.trim() || busy !== null}>
-          {busy === 'dry-run' ? <Loading inline label={t('Checking…')} /> : t('Check file')}
-        </Button>
-        <Button onClick={() => void run('commit')} disabled={!canCommit || busy !== null}>
-          {busy === 'commit' ? <Loading inline label={t('Importing…')} /> : t('Import customers')}
+  const importCard = (
+    <Card className="flex flex-col gap-3 p-4">
+      <p className="m-0 font-display text-sm font-bold text-heading">{t('Import from CSV')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          size="md"
+          value={entity}
+          onChange={(e) => {
+            setEntity(e.target.value as ImportEntityKey)
+            setChecked(null)
+            setCommitted(null)
+          }}
+          aria-label={t('What to import')}
+        >
+          {ENTITIES.map((key) => (
+            <option key={key} value={key}>
+              {t(ENTITY_LABEL[key])}
+            </option>
+          ))}
+        </Select>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => downloadCsv(`${entity}-template.csv`, `${IMPORT_COLUMNS[entity].join(',')}\r\n`)}
+        >
+          <Icon name="Download" size={14} />
+          {t('Download template')}
         </Button>
       </div>
-      {report ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-border bg-inset px-4 py-3 text-[12.5px]" data-import-report>
-          <p className="m-0 flex flex-wrap gap-x-4 text-heading">
-            <span>{t('Rows')}: <strong>{report.totalRows}</strong></span>
-            <span>{t('Ready to import')}: <strong>{report.validRows}</strong></span>
-            <span>{t('Problems')}: <strong className={report.errors.length ? 'text-salis-orange' : ''}>{report.errors.length}</strong></span>
-          </p>
-          {report.unknownColumns.length > 0 ? (
-            <p className="m-0 text-muted">
-              {t('Ignored columns:')} <span dir="ltr" className="font-mono">{report.unknownColumns.join(', ')}</span>
-            </p>
-          ) : null}
-          {report.errors.length > 0 ? (
-            <ul className="m-0 grid list-none gap-1 p-0">
-              {report.errors.map((e, i) => (
-                <li key={`${e.line}-${i}`} className="flex flex-wrap gap-2">
-                  <span className="font-semibold text-salis-orange">{t('CSV line')} {e.line}</span>
-                  {e.field ? <span dir="ltr" className="font-mono text-muted">{e.field}</span> : null}
-                  <span className="text-body">{e.message}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0 font-medium text-salis-blue">{t('No problems found. Importing writes every row or none.')}</p>
-          )}
-        </div>
-      ) : null}
-      {done ? (
-        <p role="status" className="m-0 font-medium text-salis-blue">
-          {t('Imported customers:')} {done.created}
+      <p className="m-0 text-[12px] text-muted">
+        {t('Accepted columns:')}{' '}
+        <span dir="ltr" translate="no" className="font-mono text-body">
+          {IMPORT_COLUMNS[entity].join(', ')}
+        </span>
+        {'. '}
+        {t('Money is in halalas (SAR 18.40 is 1840). Up to this many rows per file:')}{' '}
+        <span dir="ltr" className="font-mono">{IMPORT_ROW_LIMIT}</span>
+      </p>
+      <label className="flex flex-col gap-1 text-[12.5px] text-body">
+        {t('CSV file')}
+        <input
+          type="file"
+          accept=".csv,text/csv"
+          onChange={pickFile}
+          className="text-[12.5px] text-body file:me-3 file:cursor-pointer file:rounded file:border file:border-border file:bg-card file:px-3 file:py-1.5 file:text-heading"
+        />
+      </label>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          disabled={!live || csv === null || dryRun.isPending}
+          onClick={() => csv !== null && dryRun.mutate({ entity, csv })}
+        >
+          <Icon name="SearchCheck" size={15} />
+          {t('Check file (dry run)')}
+        </Button>
+        <Button
+          disabled={!live || !cleanCheck || commit.isPending}
+          onClick={() => csv !== null && commit.mutate({ entity, csv })}
+        >
+          <Icon name="Upload" size={15} />
+          {cleanCheck && checked
+            ? `${t('Import')} ${checked.result.valid}`
+            : t('Import')}
+        </Button>
+      </div>
+      {fileName ? (
+        <p className="m-0 text-[12px] text-muted">
+          {t('Selected file:')} <span dir="ltr" className="font-mono text-body">{fileName}</span>
         </p>
       ) : null}
+      <p className="m-0 text-[12px] text-muted">
+        {t('Import is enabled only after a dry run of the same file finds no problems. It is all-or-nothing: if any row fails, nothing is imported.')}
+      </p>
+      {dryRun.error ? (
+        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{dryRun.error.message}</p>
+      ) : null}
+      {commit.error ? (
+        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{commit.error.message}</p>
+      ) : null}
+      {committed ? <ResultPanel result={committed} /> : checked && checked.entity === entity ? <ResultPanel result={checked.result} /> : null}
     </Card>
+  )
+
+  const exportCard = (
+    <Card className="flex flex-col gap-3 p-4">
+      <p className="m-0 font-display text-sm font-bold text-heading">{t('Export to CSV')}</p>
+      <p className="m-0 text-[12px] text-muted">
+        {t('Each export is the full set your role may see, with hidden fields left blank, and is recorded in the audit log.')}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {ENTITIES.map((key) => (
+          <Button
+            key={key}
+            variant="outline"
+            disabled={!live || exporter.isPending}
+            onClick={() => exporter.mutate(key)}
+          >
+            <Icon name="Download" size={15} />
+            {t(ENTITY_LABEL[key])}
+          </Button>
+        ))}
+      </div>
+      {exporter.error ? (
+        <p role="alert" className="m-0 text-[12.5px] text-salis-orange">{exporter.error.message}</p>
+      ) : null}
+    </Card>
+  )
+
+  const history = (
+    <p className="m-0 flex items-start gap-1.5 text-[12px] text-muted">
+      <Icon name="Info" size={13} className="mt-0.5 flex-shrink-0 text-salis-blue" />
+      {t('Past imports and exports are recorded in the audit log, which is where to review them; this screen keeps no separate tally.')}
+    </p>
+  )
+
+  const liveNote = live ? null : (
+    <Card className="p-4">
+      <p className="m-0 flex flex-wrap items-center gap-1.5 text-[13px] text-muted">
+        <Icon name="Info" size={14} className="flex-shrink-0 text-salis-blue" />
+        {t('Import and export run on the server, and this build has no API connected:')}{' '}
+        <span dir="ltr" translate="no" className="font-mono text-body">data-import</span>
+      </p>
+    </Card>
+  )
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="ArrowUpDown" title={t('Import / Export')} subtitle={t('CSV with validation and a dry run')} />
+        {liveNote}
+        {importCard}
+        {exportCard}
+        {history}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="ArrowUpDown" title={t('Data Import / Export')} subtitle={t('CSV with validation and a dry run')} />
+      {liveNote}
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+        {importCard}
+        {exportCard}
+      </div>
+      {history}
+    </div>
   )
 }

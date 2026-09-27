@@ -200,7 +200,7 @@ export const PERMS: Readonly<Record<ModuleId, Readonly<Record<RoleId, string>>>>
    * preferences (`e`). Every such write goes through
    * `server/src/routes/portal.ts`, which also requires the portal persona's own
    * scope (`self`), and lands only on the caller's own row because `r_self`
-   * (`drizzle/0045_portal_scopes.sql`) refuses any other. `technician` keeps
+   * (`drizzle/0050_portal_scopes.sql`) refuses any other. `technician` keeps
    * `vx` on `portaltech`: the technician's clock is pack T's `timeclock`
    * module and their profile needs only `portaltech:v`. No other role moves,
    * and neither role gains a letter on any operational module. */

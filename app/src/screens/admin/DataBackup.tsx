@@ -1,68 +1,70 @@
-import { useQuery } from '@tanstack/react-query'
-import { Card } from '@/components/ui/Card'
-import { Icon } from '@/components/ui/Icon'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { backupsApi, type BackupStatus } from '@/data/repository'
-import { AdminPage, LiveOnlyNotice, errorMessage } from './admin-shared'
-import { BackupStatusCard, RunLine } from './backup-shared'
+import { backupDrillsApi, type BackupDrillInput, type BackupDrills } from '@/data/repository'
+import { BlockerBanner, DrillList, DrillStates, RecordDrillForm, UntrackedNote } from './backup-drills'
 
-/** Data Backup — the recorded backup and restore-drill history (BLK-013 wave
- *  2, pack AH).
+/** Data Backup (BLK-013, pack AH1) — the feature-map screen beside `Backup.tsx`
+ *  (registry entry `Data-Backup`), serving the same real source.
  *
- *  Was an honest GAP (a fixture history, `BK-0048 · 4.2 GB · AWS S3`). A real
- *  answer needed a backup subsystem outside the database, and that is still
- *  where backups happen — `docs/BACKUP_RESTORE.md`: "Backup automation — not
- *  present in this repository; assumed to be platform-side". What changed is
- *  that there is now somewhere for it to report to: ops tooling records each
- *  backup and each restore drill in `backup_runs`
- *  (`server/scripts/record-backup-run.ts`), and this lists exactly those —
- *  the newest fifty, each with its dump identifier, duration, size, operator
- *  and outcome. With nothing recorded it says so. A failed run is shown as
- *  failed; nothing here is a run this screen made up. */
+ *  Its backup log (`BK-0048`, `4.2 GB`, `AWS S3`, "18 min") was hardcoded and
+ *  then an honest gap. A real schedule, destination and retention policy still
+ *  live outside this application — backups are platform-side — so none is
+ *  shown. What is shown is what `docs/BACKUP_RESTORE.md` §4 makes the
+ *  deliverable: recorded restore drills (`GET /backup/drills`), with the release
+ *  blocker named when none has passed, and a form to record one
+ *  (`POST /backup/drills`). The tenant's own owner only (`SCREEN_ROLES`; the server
+ *  refuses every other role, the platform operator included). */
 export function DataBackup() {
-  const isMobile = useIsMobile()
   const { t } = usePreferences()
-  const status = useQuery<BackupStatus>({
-    queryKey: ['system', 'backups'],
-    queryFn: () => backupsApi!.status(),
-    enabled: backupsApi !== null,
+  const isMobile = useIsMobile()
+  const queryClient = useQueryClient()
+  const drills = useQuery<BackupDrills>({
+    queryKey: ['backup', 'drills'],
+    queryFn: () => backupDrillsApi!.list(),
+    enabled: backupDrillsApi !== null,
+  })
+  const record = useMutation({
+    mutationFn: (input: BackupDrillInput) => backupDrillsApi!.record(input),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['backup', 'drills'] }),
   })
 
-  let body
-  if (backupsApi === null) {
-    body = <LiveOnlyNotice icon="Database" title={t('Backup history needs the live API')} source="GET /system/backups" />
-  } else if (status.isLoading) {
-    body = <Card className="p-6"><Loading label={t('Reading backup history…')} /></Card>
-  } else if (status.error || !status.data) {
-    body = <Card className="p-6"><ErrorState title={t('Could not read backup history')} description={errorMessage(status.error)} onRetry={() => void status.refetch()} /></Card>
-  } else {
-    const { runs } = status.data
-    body = (
-      <>
-        <BackupStatusCard status={status.data} />
-        <Card className="flex flex-col gap-3 p-5">
-          <h2 className="m-0 flex items-center gap-2 text-sm font-semibold text-heading">
-            <Icon name="History" size={16} className="text-salis-blue" /> {t('Recorded runs')}
-          </h2>
-          {runs.length === 0 ? (
-            <EmptyState icon="Database" title={t('No backup or restore drill has been recorded')} description={t('When the operators’ tooling records a run, it appears here with its dump, duration and outcome.')} />
-          ) : (
-            <ul className="m-0 grid list-none gap-2 p-0">
-              {runs.map((run) => (
-                <RunLine key={run.id} run={run} />
-              ))}
-            </ul>
-          )}
-        </Card>
-      </>
+  const body = drills.data ? (
+    <>
+      <BlockerBanner drills={drills.data} />
+      <DrillList drills={drills.data.drills} />
+      <RecordDrillForm
+        onSubmit={(input) => record.mutate(input)}
+        submitting={record.isPending}
+        error={record.error ? record.error.message : null}
+      />
+    </>
+  ) : (
+    <DrillStates
+      live={backupDrillsApi !== null}
+      isLoading={drills.isLoading}
+      error={drills.isError ? (drills.error as { message?: string; status?: number }) : null}
+      onRetry={() => void drills.refetch()}
+    />
+  )
+
+  if (isMobile) {
+    return (
+      <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
+        <MobilePageHeader icon="Database" title={t('Data Backup')} subtitle={t('Restore-drill results')} />
+        <UntrackedNote />
+        {body}
+      </div>
     )
   }
 
   return (
-    <AdminPage isMobile={isMobile} icon="Database" title={t('Data Backup')} subtitle={t('Recorded backups and restore drills')}>
+    <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none">
+      <PageHeader icon="Database" title={t('Data Backup')} subtitle={t('Restore-drill results')} />
+      <UntrackedNote />
       {body}
-    </AdminPage>
+    </div>
   )
 }

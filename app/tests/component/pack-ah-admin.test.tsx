@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../helpers/render'
 
-/** Pack AH (BLK-013 wave 2) — administration & platform screens.
+/** Pack AH (BLK-013 wave 2) — the settings editor and organization profile.
  *
  *  Every accessor these screens read is `null` on a fixture build, with no
  *  mock, so the fixture cases prove each screen shows the live-only notice
- *  rather than inventing an organization, a backup history or a template.
+ *  rather than inventing an organization or a setting.
  *  The live cases mock the accessors to prove the real reads render and the
  *  real writes are called with server-shaped values (halalas, not SAR; a
  *  month number, not a name). */
@@ -16,12 +16,6 @@ type Fn = ReturnType<typeof vi.fn>
 const live = vi.hoisted(() => ({
   orgDecisionsEditor: null as null | { list: Fn; set: Fn; clear: Fn },
   organizationProfile: null as null | { profile: Fn; saveProfile: Fn },
-  backupsApi: null as null | { status: Fn },
-  enterpriseReports: null as null | { branchRollup: Fn },
-  templatesApi: null as null | { list: Fn; create: Fn; update: Fn; remove: Fn },
-  documentsApi: null as null | { list: Fn; upload: Fn; remove: Fn; download: Fn },
-  dataTransfer: null as null | { exportCsv: Fn; importCustomers: Fn },
-  auditLogApi: null as null | { list: Fn },
 }))
 
 vi.mock('@/data/repository', async (importOriginal) => {
@@ -30,12 +24,6 @@ vi.mock('@/data/repository', async (importOriginal) => {
     ...mod,
     get orgDecisionsEditor() { return live.orgDecisionsEditor },
     get organizationProfile() { return live.organizationProfile },
-    get backupsApi() { return live.backupsApi },
-    get enterpriseReports() { return live.enterpriseReports },
-    get templatesApi() { return live.templatesApi },
-    get documentsApi() { return live.documentsApi },
-    get dataTransfer() { return live.dataTransfer },
-    get auditLogApi() { return live.auditLogApi },
   }
 })
 
@@ -163,190 +151,5 @@ describe('Settings — the organization profile', () => {
     renderWithProviders(<OrganizationProfileSection />, { role: 'manager' })
     expect(await screen.findByText('SALIS Auto Workshop')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Save profile' })).not.toBeInTheDocument()
-  })
-})
-
-describe('Templates', () => {
-  it('flags a placeholder the purpose does not allow and will not save it', async () => {
-    live.templatesApi = { list: vi.fn().mockResolvedValue({ rows: [] }), create: vi.fn(), update: vi.fn(), remove: vi.fn() }
-    const user = userEvent.setup()
-    const { Templates } = await import('@/screens/admin/Templates')
-    renderWithProviders(<Templates />, { role: 'owner' })
-    await user.click(await screen.findByRole('button', { name: /New template/ }))
-    await user.type(screen.getByLabelText('Template name'), 'Ready')
-    fireEvent.change(screen.getByLabelText('Template text'), { target: { value: 'Hi {{customer.salary}}' } })
-    expect(await screen.findByText(/Not allowed for this purpose/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled()
-
-    fireEvent.change(screen.getByLabelText('Template text'), { target: { value: 'Hi {{customer.name}}, invoice {{invoice.number}}' } })
-    await user.click(screen.getByRole('button', { name: 'Save draft' }))
-    await waitFor(() =>
-      expect(live.templatesApi!.create).toHaveBeenCalledWith({ name: 'Ready', channel: 'sms', purpose: 'invoice', locale: 'en', subject: undefined, body: 'Hi {{customer.name}}, invoice {{invoice.number}}' }),
-    )
-  })
-
-  it('offers only the moves the transition table allows, with the row version', async () => {
-    live.templatesApi = {
-      list: vi.fn().mockResolvedValue({
-        rows: [{ _id: 'T1', _version: 3, id: 'TPL-AAAAAA', code: 'TPL-AAAAAA', name: 'Invoice SMS', channel: 'sms', purpose: 'invoice', locale: 'en', subject: null, body: 'Hi', placeholders: [], status: 'draft', activatedAt: null, updatedAt: null }],
-      }),
-      create: vi.fn(),
-      update: vi.fn().mockResolvedValue({}),
-      remove: vi.fn(),
-    }
-    const user = userEvent.setup()
-    const { Templates } = await import('@/screens/admin/Templates')
-    renderWithProviders(<Templates />, { role: 'owner' })
-    const card = (await screen.findByText('Invoice SMS')).closest('[data-template]') as HTMLElement
-    expect(within(card).queryByRole('button', { name: 'Back to draft' })).not.toBeInTheDocument()
-    await user.click(within(card).getByRole('button', { name: 'Activate' }))
-    await waitFor(() => expect(live.templatesApi!.update).toHaveBeenCalledWith('T1', { status: 'active' }, 3))
-  })
-
-  it('a manager reads templates but gets no write controls', async () => {
-    live.templatesApi = { list: vi.fn().mockResolvedValue({ rows: [] }), create: vi.fn(), update: vi.fn(), remove: vi.fn() }
-    const { Templates } = await import('@/screens/admin/Templates')
-    renderWithProviders(<Templates />, { role: 'manager' })
-    expect(await screen.findByText('No templates yet')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /New template/ })).not.toBeInTheDocument()
-  })
-})
-
-describe('Document Management', () => {
-  it('lists stored documents with the server’s expiry flag and downloads through the gated route', async () => {
-    live.documentsApi = {
-      list: vi.fn().mockResolvedValue({
-        rows: [{ _id: 'D1', _version: 1, id: 'DOC-AAAAAA', code: 'DOC-AAAAAA', title: 'Trade licence', category: 'licence', mimeType: 'application/pdf', sizeBytes: 2048, sha256: 'x', originalName: 'licence.pdf', expiresOn: '2020-01-01', expired: true, notes: null, uploadedBy: null, uploadedAt: '2026-09-26T10:00:00.000Z', url: 'documents/D1/file' }],
-        page: { total: 1 },
-      }),
-      upload: vi.fn(),
-      remove: vi.fn(),
-      download: vi.fn().mockResolvedValue(new Blob(['%PDF-'])),
-    }
-    globalThis.URL.createObjectURL = vi.fn(() => 'blob:x')
-    globalThis.URL.revokeObjectURL = vi.fn()
-    const user = userEvent.setup()
-    const { DocumentManagement } = await import('@/screens/admin/DocumentManagement')
-    renderWithProviders(<DocumentManagement />, { role: 'owner' })
-    const item = (await screen.findByText('Trade licence')).closest('[data-document]') as HTMLElement
-    expect(within(item).getByText('Expired')).toBeInTheDocument()
-    await user.click(within(item).getByRole('button', { name: /Download Trade licence/ }))
-    await waitFor(() => expect(live.documentsApi!.download).toHaveBeenCalled())
-    expect(screen.getByText(/not virus-scanned/)).toBeInTheDocument()
-  })
-
-  it('a manager sees no upload form', async () => {
-    live.documentsApi = { list: vi.fn().mockResolvedValue({ rows: [], page: { total: 0 } }), upload: vi.fn(), remove: vi.fn(), download: vi.fn() }
-    const { DocumentManagement } = await import('@/screens/admin/DocumentManagement')
-    renderWithProviders(<DocumentManagement />, { role: 'manager' })
-    expect(await screen.findByText('No documents stored')).toBeInTheDocument()
-    expect(screen.queryByText('Upload a document')).not.toBeInTheDocument()
-  })
-})
-
-const emptyBackups = {
-  automation: { inRepository: false, procedure: 'docs/BACKUP_RESTORE.md' },
-  retention: { decided: false, decision: 'D-160' },
-  lastSuccessfulBackupAt: null,
-  lastSuccessfulRestoreDrillAt: null,
-  counts: { backups: 0, restoreDrills: 0, failed: 0 },
-  runs: [],
-}
-
-describe('Backup and Data Backup', () => {
-  it('fixture: no invented backup history', async () => {
-    const { DataBackup } = await import('@/screens/admin/DataBackup')
-    renderWithProviders(<DataBackup />, { role: 'owner' })
-    expect(await screen.findByText('Backup history needs the live API')).toBeInTheDocument()
-  })
-
-  it('live, nothing recorded: says so and names the retention decision', async () => {
-    live.backupsApi = { status: vi.fn().mockResolvedValue(emptyBackups) }
-    live.dataTransfer = { exportCsv: vi.fn(), importCustomers: vi.fn() }
-    const { Backup } = await import('@/screens/admin/Backup')
-    renderWithProviders(<Backup />, { role: 'owner' })
-    expect((await screen.findAllByText('None recorded')).length).toBe(2)
-    expect(screen.getByText('(D-160)')).toBeInTheDocument()
-    expect(screen.getByText('Backups are taken outside this application')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Customers/ })).toBeInTheDocument()
-  })
-
-  it('live: lists what ops tooling recorded, failures included', async () => {
-    live.backupsApi = {
-      status: vi.fn().mockResolvedValue({
-        ...emptyBackups,
-        lastSuccessfulBackupAt: '2026-09-25T01:18:00.000Z',
-        counts: { backups: 1, restoreDrills: 1, failed: 1 },
-        runs: [
-          { id: 'B2', kind: 'restore_drill', outcome: 'failed', startedAt: '2026-09-25T09:00:00.000Z', completedAt: '2026-09-25T09:40:00.000Z', durationSeconds: 2400, dumpIdentifier: 'salis.dump', sizeBytes: null, operator: 'A. Ops', notes: 'rbac-lab failed' },
-          { id: 'B1', kind: 'backup', outcome: 'succeeded', startedAt: '2026-09-25T01:00:00.000Z', completedAt: '2026-09-25T01:18:00.000Z', durationSeconds: 1080, dumpIdentifier: 'salis.dump', sizeBytes: 4521000000, operator: 'cron@db-1', notes: null },
-        ],
-      }),
-    }
-    const { DataBackup } = await import('@/screens/admin/DataBackup')
-    renderWithProviders(<DataBackup />, { role: 'owner' })
-    expect(await screen.findByText('rbac-lab failed')).toBeInTheDocument()
-    expect(screen.getByText('4.2 GB')).toBeInTheDocument()
-    expect(screen.getByText('Failed')).toBeInTheDocument()
-  })
-})
-
-describe('Data Import / Export', () => {
-  it('commits only after a clean dry run of the same text', async () => {
-    live.dataTransfer = {
-      exportCsv: vi.fn(),
-      importCustomers: vi
-        .fn()
-        .mockResolvedValueOnce({ mode: 'dry-run', totalRows: 2, validRows: 1, errors: [{ line: 3, field: 'phone', message: 'not a phone number' }], unknownColumns: [], created: 0 })
-        .mockResolvedValueOnce({ mode: 'dry-run', totalRows: 1, validRows: 1, errors: [], unknownColumns: [], created: 0 })
-        .mockResolvedValueOnce({ mode: 'commit', totalRows: 1, validRows: 1, errors: [], unknownColumns: [], created: 1 }),
-    }
-    const user = userEvent.setup()
-    const { DataImportExport } = await import('@/screens/admin/DataImportExport')
-    renderWithProviders(<DataImportExport />, { role: 'owner' })
-
-    const box = await screen.findByLabelText('CSV contents')
-    fireEvent.change(box, { target: { value: 'name,phone\nA,+966 55 000 0001\nB,xx' } })
-    await user.click(screen.getByRole('button', { name: 'Check file' }))
-    expect(await screen.findByText('not a phone number')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Import customers' })).toBeDisabled()
-
-    fireEvent.change(box, { target: { value: 'name,phone\nA,+966 55 000 0001' } })
-    expect(screen.getByRole('button', { name: 'Import customers' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Check file' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Import customers' })).toBeEnabled())
-    await user.click(screen.getByRole('button', { name: 'Import customers' }))
-    await waitFor(() => expect(live.dataTransfer!.importCustomers).toHaveBeenLastCalledWith('name,phone\nA,+966 55 000 0001', 'commit'))
-    expect(await screen.findByText(/Imported customers:/)).toBeInTheDocument()
-  })
-})
-
-describe('Franchise Management and Globalization Layer', () => {
-  it('shows each branch’s recorded activity and says franchise agreements are not modelled', async () => {
-    live.enterpriseReports = {
-      branchRollup: vi.fn().mockResolvedValue({
-        branches: [{ branchId: 'BR1', name: 'Riyadh Main', nameAr: null, city: 'Riyadh', isMain: true, jobCards: 12, openJobCards: 3, issuedInvoices: 9, invoicedHalalas: 1_840_050, collectedHalalas: 1_000_000, customers: 20 }],
-        totals: { branches: 1, jobCards: 12, openJobCards: 3, issuedInvoices: 9, invoicedHalalas: 1_840_050, collectedHalalas: 1_000_000, customers: 20 },
-        franchiseModelled: false,
-      }),
-    }
-    const { FranchiseManagement } = await import('@/screens/enterprise/FranchiseManagement')
-    renderWithProviders(<FranchiseManagement />, { role: 'owner' })
-    expect(await screen.findByText('Riyadh Main')).toBeInTheDocument()
-    expect(screen.getAllByText('SAR 18,400.5').length).toBeGreaterThan(0)
-    expect(screen.getByText(/Franchise groups, franchise agreements and revenue sharing are not recorded/)).toBeInTheDocument()
-  })
-
-  it('shows the build-time translation coverage and an unset time zone as not configured', async () => {
-    live.orgDecisionsEditor = {
-      list: vi.fn().mockResolvedValue({ rows: [setting({ key: 'bi.reportingTimeZone', decision: 'D-016', input: { kind: 'text', format: 'timeZone', maxLength: 64 } })] }),
-      set: vi.fn(),
-      clear: vi.fn(),
-    }
-    const { I18N_COVERAGE } = await import('@/data/generated/i18n-coverage')
-    const { GlobalizationLayer } = await import('@/screens/enterprise/GlobalizationLayer')
-    renderWithProviders(<GlobalizationLayer />, { role: 'owner' })
-    expect(await screen.findByText('D-016')).toBeInTheDocument()
-    expect(screen.getByText(`${I18N_COVERAGE.coveredLiteralKeys} / ${I18N_COVERAGE.literalKeys}`)).toBeInTheDocument()
   })
 })

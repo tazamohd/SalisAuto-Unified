@@ -31,7 +31,7 @@
 | POST | `/api/v1/ai/explain` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | token | — | — | 1 | `server/src/routes/ai-reports.ts` |
 | GET | `/api/v1/ai/settings` | ai:v | token | — | — | 5 | `server/src/routes/ai.ts` |
-| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 3 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/templates` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
 
 ## Query contract for generated collection routes
 

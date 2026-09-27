@@ -7,7 +7,7 @@
  *  `app/src/data/generated/rbac.ts`: a technician is **not** granted `hr`. A
  *  technician reads only their own HR record and timesheet rows, and it is
  *  `r_own` on `employees` / `timesheets`
- *  (`drizzle/0045_portal_scopes.sql`) that makes them the only ones — proven
+ *  (`drizzle/0050_portal_scopes.sql`) that makes them the only ones — proven
  *  below with bare `select`s under the technician's principal, next to a second
  *  technician of the same workshop who must see none of them. Payroll and leave
  *  are denied to `own` outright; the test reads them and finds nothing.

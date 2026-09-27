@@ -567,8 +567,8 @@ const honestGapScreens = (() => {
  *  endpoint the hook actually reads, for the same reason `dataSource` records
  *  a collection name elsewhere: so the registry says what a screen is backed
  *  by, not just that it is. */
-const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|AiStatus|AiModelSettings|AutomationSummary|FraudReview|ServiceAdvisorContext|DamageContext)\s*\(/g
-const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|FinancialStatements|CashFlow|Payables|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue|AiStatus|AiModelSettings|AutomationSummary|FraudReview|ServiceAdvisorContext|DamageContext)\b/
+const REPORT_HOOK_CALL = /\buse(TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\s*\(/g
+const REPORT_HOOK_ANY = /\buse(?:TrialBalance|InvoicesSummary|TaxReturn|InsuranceClaimsSummary|LoansSummary|NetIncomeByYear|FeedbackSummary|TimesheetSummary|AiUsageSummary|SupportQueueSummary|BayBoard|QcResults|ChecklistSummary|WalkaroundSummary|ServiceTemplateSummary|TyreSummary|StorageSummary|LoanerSummary|FinancialStatements|CashFlow|AccountActivity|Budgets|BiOverview|ProfitReport|BusinessHeatmap|KpiReport|CustomerValue)\b/
 const REPORT_HOOK_ENDPOINT = {
   TrialBalance: 'accounting/reports/trial-balance',
   InvoicesSummary: 'invoices/summary',
@@ -584,7 +584,6 @@ const REPORT_HOOK_ENDPOINT = {
    * and screens/bi/useBiReports.ts. */
   FinancialStatements: 'accounting/reports/statements',
   CashFlow: 'accounting/reports/cash-flow',
-  Payables: 'accounting/reports/payables',
   AccountActivity: 'accounting/reports/account-activity',
   Budgets: 'budgets',
   BiOverview: 'bi/reports/overview',
@@ -592,13 +591,15 @@ const REPORT_HOOK_ENDPOINT = {
   BusinessHeatmap: 'bi/reports/heatmap',
   KpiReport: 'bi/reports/kpis',
   CustomerValue: 'crm/reports/customer-value',
-  /* BLK-013 wave 2 — pack AI: screens/ai/useAi.ts. */
-  AiStatus: 'ai/status',
-  AiModelSettings: 'ai/model-settings',
-  AutomationSummary: 'ai/automation/summary',
-  FraudReview: 'ai/fraud/review',
-  ServiceAdvisorContext: 'ai/service-advisor/vehicles/:id',
-  DamageContext: 'ai/damage/jobs/:id',
+  // ── BLK-013 wave 2 · pack AC ── (hooks in screens/workshop-ops/useWorkshopOps.ts)
+  BayBoard: 'workshop/bays/board',
+  QcResults: 'workshop/qc/results',
+  ChecklistSummary: 'workshop/checklists/summary',
+  WalkaroundSummary: 'workshop/walkarounds/summary',
+  ServiceTemplateSummary: 'workshop/service-templates/summary',
+  TyreSummary: 'vehicles/tyres/summary',
+  StorageSummary: 'vehicle-storage/summary',
+  LoanerSummary: 'loaners/summary',
 }
 
 /** One endpoint label, in the shape `dataSource` already uses: no leading
@@ -1506,6 +1507,9 @@ const externalFor = (title) => EXTERNAL[title] ?? EXTERNAL[String(title).replace
  *  raw grant would name roles that cannot open the screen. */
 const PORTAL_SURFACE = ['portalcustomer', 'portaltech', 'portalsupplier', 'portalprocure']
 const SELF_SCOPED = new Set(ROLES.filter((r) => r.scope === 'self').map((r) => r.id))
+/** Kept in step with `SCREEN_ROLES` in `src/data/rbac.ts`: screens only some
+ *  of a module's holders may open. */
+const SCREEN_ROLES = { Backup: ['owner'], 'Data-Backup': ['owner'] }
 
 const permissionsFor = (screen) => {
   const mod = SCREEN_MODULE[screen]
@@ -1519,6 +1523,7 @@ const permissionsFor = (screen) => {
     module: mod,
     permissions: Object.entries(grants)
       .filter(([role, actions]) => actions && !(confined && SELF_SCOPED.has(role)))
+      .filter(([role]) => !SCREEN_ROLES[screen] || SCREEN_ROLES[screen].includes(role))
       .map(([role, actions]) => `${role}:${actions}`),
   }
 }

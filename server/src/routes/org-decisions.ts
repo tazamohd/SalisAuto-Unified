@@ -1,5 +1,5 @@
 /** `GET /org-decisions` · `PUT /org-decisions/:key` — the organization's own
- *  configuration (BLK-013 wave 2, `drizzle/0042_org_decisions.sql`).
+ *  configuration (BLK-013 wave 2, `drizzle/0047_org_decisions.sql`).
  *
  *  The keys, their types, the module that governs each and the open decision
  *  it records live in `@salis/contract`'s `ORG_DECISIONS`. This route serves

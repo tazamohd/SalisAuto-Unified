@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 5 screens, 21 API endpoints and 2 entities, gated by the `customers` permission module.
+This domain serves the objective **OBJ-RETENTION** (Retain customers). It comprises 4 screens, 20 API endpoints and 2 entities, gated by the `customers` permission module.
 
 
 ## Actors
@@ -67,7 +67,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/customers/:id/portal-access` | customers:e | explicit | — | **0** |
 | POST | `/api/v1/customers/bulk-delete` | customers:d | generated | — | 1 |
 | POST | `/api/v1/customers/bulk-update` | customers:e | generated | — | **0** |
-| GET | `/api/v1/customers/export` | customers:x | generated | — | 1 |
+| GET | `/api/v1/customers/export` | customers:x | generated | — | 2 |
 | GET | `/api/v1/fleets` | customers:v | generated | — | 2 |
 | POST | `/api/v1/fleets` | customers:c | generated | — | 2 |
 | DELETE | `/api/v1/fleets/:id` | customers:d | generated | — | **0** |
@@ -78,7 +78,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | **0** |
 | POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/fleets/export` | customers:x | generated | — | **0** |
-| POST | `/api/v1/import/customers` | customers:c | explicit | — | 12 |
 
 ## Business rules
 
@@ -112,11 +111,10 @@ stateDiagram-v2
 | D-CustomerFeedback | `/customer-feedback` | app | yes | yes | yes | yes | verified | yes |
 | D-Customers | `/customers` | app | yes | yes | yes | yes | verified | yes |
 | F-004 | `/customers-list` | app | yes | yes | yes | yes | verified | yes |
-| F-221 | `/data-import-export` | app | yes | yes | — | yes | verified | yes |
 
 ## Known gaps in this domain
 
-- **11 of 21 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **11 of 20 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **3 of 5 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

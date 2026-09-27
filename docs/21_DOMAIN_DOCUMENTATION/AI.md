@@ -69,8 +69,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
 | GET | `/api/v1/ai/settings` | ai:v | explicit | — | 5 |
 | PUT | `/api/v1/ai/settings` | aiadmin:e | explicit | — | 5 |
-| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 3 |
-| POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 3 |
+| GET | `/api/v1/ai/templates` | ai:v | explicit | — | 2 |
+| POST | `/api/v1/ai/templates` | aiadmin:c | explicit | — | 2 |
 
 ## Business rules
 

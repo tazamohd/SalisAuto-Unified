@@ -11,6 +11,7 @@ import * as T from '../../app/src/data/generated/tables'
 import { TRAINING_COURSE_FIXTURE, WAREHOUSE_ZONE_FIXTURE } from '../../app/src/data/repository'
 import { SEED_COHERENCE_EXTRAS } from '../scripts/seed'
 import { COLLECTIONS } from '../src/registry'
+import { WORKSHOP_OPS_COLLECTIONS } from '../src/registry-workshop-ops'
 import { startHarness, type Harness } from './harness'
 
 /** Repository key → the fixture that key serves today. */
@@ -163,35 +164,53 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   calibrationEquipment: [],
   calibrationRecords: [],
   contracts: [],
-  /** No design fixture — the pack AC bay register (BLK-013 wave 2) is new and
-   *  unseeded: a bay list is a record a person makes, and a seeded one would be
-   *  an invented workshop. It serves an empty set until someone records one. */
-  serviceBays: [],
-  /** No design fixture — the vehicle & mobility registers are new (BLK-013
-   *  wave 2, pack AD) and nothing is seeded into any of them: a loaner, a loan
-   *  hand-over, a tow, a stored car, a tire and its tread readings are each a
-   *  record a person makes, and a seeded one would be an invented history. */
-  loanerVehicles: [],
-  loanerLoans: [],
+  // ── BLK-013 wave 2 · pack AD ──
+  /** No design fixture, and none seeded. Every row is born from a real write
+   *  path: a VIN decode from `POST /vin/decode`, a tow operator/truck/request
+   *  from the generic router (the request through `WRITERS.towRequests`, which
+   *  stamps its code and clocks), a video from the multipart
+   *  `POST /estimates/:id/videos`. A seeded row would be one no code path
+   *  produced. Exercised end to end in tests/vin-decoder.test.ts,
+   *  tests/towing.test.ts and tests/video-estimates.test.ts. */
+  vinDecodes: [],
   towProviders: [],
+  towTrucks: [],
   towRequests: [],
-  vehicleStorage: [],
-  tireRecords: [],
-  tireTreadReadings: [],
-  /** No design fixture — message templates and document metadata are new
-   *  (BLK-013 wave 2, pack AH) and nothing is seeded into either: a template is
-   *  an organization's own wording and a document is a file someone uploaded,
-   *  so a seeded one would be invented. Exercised with real rows in
-   *  tests/admin-platform.test.ts. */
-  messageTemplates: [],
+  estimateVideos: [],
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /** No design fixture and nothing seeded, for any of the six: every row is
+   *  born from a real write path — the generic create for templates, franchise
+   *  units, tools and playbook entries; the multipart `POST /documents/upload`
+   *  for documents; `POST /workshop-tools/:id/checkout|return` for the
+   *  append-only checkout log. A seeded row would be a template nobody wrote or
+   *  a checkout nobody made. Exercised with real rows in
+   *  tests/admin-remainder.test.ts. */
+  documentTemplates: [],
   documents: [],
-  /** No design fixture — the AI platform's library, rules and run log are new
-   *  (BLK-013 wave 2, pack AI) and nothing is seeded: a prompt, an automation
-   *  rule and a run are each something a person or the engine records, and a
-   *  seeded one would be invented history. */
-  aiPrompts: [],
-  automationRules: [],
-  automationRuns: [],
+  franchiseUnits: [],
+  workshopTools: [],
+  workshopToolCheckouts: [],
+  salesPlaybookEntries: [],
+  // ── BLK-013 wave 2 · pack AC ──
+  /** Workshop operations A. No design fixture for any of these, and no seeded
+   *  rows: every one is born from a real write path — the generic router for
+   *  bays, checklist templates, tyre sets, tyres, storage slots and loaner
+   *  cars; the bespoke routes in `src/routes/workshop-ops/*` for photos,
+   *  checklists, walkarounds, measurements, stays and loans. Seeding a bay or a
+   *  loan here would be a row no workshop recorded. Exercised with real rows in
+   *  tests/workshop-ops.test.ts. */
+  serviceBays: [],
+  workshopPhotos: [],
+  checklistTemplates: [],
+  vehicleChecklists: [],
+  vehicleWalkarounds: [],
+  tyreSets: [],
+  tyres: [],
+  tyreMeasurements: [],
+  storageSlots: [],
+  storedItems: [],
+  loanerVehicles: [],
+  loanerAgreements: [],
   /* ── BLK-013 pack R: call center ── No design fixture and no seeded row:
    * every call log is born from an agent logging a call through the Agent
    * Console, so the collection is empty until someone does. A seeded call would
@@ -223,18 +242,6 @@ const FIXTURES: Record<string, readonly unknown[]> = {
   /* ── end pack U ── */
 }
 
-/** The vehicle & mobility registers (pack AD): new, unseeded, and filled only
- *  by people recording things. */
-const MOBILITY_REGISTERS = new Set([
-  'loanerVehicles',
-  'loanerLoans',
-  'towProviders',
-  'towRequests',
-  'vehicleStorage',
-  'tireRecords',
-  'tireTreadReadings',
-])
-
 /** The compliance registers (pack AF): new, unseeded, and filled only by
  *  people recording things. */
 const COMPLIANCE_REGISTERS = new Set([
@@ -246,12 +253,6 @@ const COMPLIANCE_REGISTERS = new Set([
   'calibrationRecords',
   'contracts',
 ])
-
-/** The pack AC registers (BLK-013 wave 2): new, unseeded, filled only by
- *  people recording things. */
-const WORKSHOP_OPS_REGISTERS = new Set(['serviceBays'])
-/** The AI platform's collections (pack AI): new, unseeded. */
-const AI_PLATFORM = new Set(['aiPrompts', 'automationRules', 'automationRuns'])
 
 /** Keeps only the keys the fixture carries: the API adds `_id`, `_version` and
  *  the halalas values a screen may want, and extra keys are additive by
@@ -351,20 +352,32 @@ describe('the seeded API serves exactly what the fixtures serve', () => {
        * real rows, created through the API, in
        * tests/compliance-registers.test.ts. */
       if (COMPLIANCE_REGISTERS.has(def.key)) continue
-      /* The pack AC registers start empty for the same reason. `_id` and
-       * `_version` are exercised on real rows, created through the API, in
-       * tests/workshop-ops.test.ts. */
-      if (WORKSHOP_OPS_REGISTERS.has(def.key)) continue
-      /* Same for the vehicle & mobility registers (pack AD): `_id` and
-       * `_version` are exercised on real rows in tests/mobility-services.test.ts. */
-      if (MOBILITY_REGISTERS.has(def.key)) continue
-      /* Pack AH's two collections start empty for the same reason; `_id` and
-       * `_version` are exercised on real rows in tests/admin-platform.test.ts. */
-      if (def.key === 'messageTemplates' || def.key === 'documents') continue
-      /* The AI platform's collections (BLK-013 wave 2, pack AI) start
-       * genuinely empty for the same reason; `_id` and `_version` are exercised
-       * on real rows in tests/ai-platform.test.ts. */
-      if (AI_PLATFORM.has(def.key)) continue
+      /* ── BLK-013 wave 2 · pack AD ── Same reasoning as the bespoke-route
+       * collections above: each starts genuinely empty and is filled only by
+       * its own write path. `_id`/`_version` are exercised against real rows
+       * in tests/vin-decoder.test.ts, tests/towing.test.ts and
+       * tests/video-estimates.test.ts. */
+      if (['vinDecodes', 'towProviders', 'towTrucks', 'towRequests', 'estimateVideos'].includes(def.key)) continue
+      // ── BLK-013 wave 2 · pack AH2 ──
+      /* Same reasoning as the bespoke-route five above: each starts empty and
+       * is filled only by its own write path. `_id`/`_version` are exercised
+       * against real written rows in tests/admin-remainder.test.ts. */
+      if (
+        [
+          'documentTemplates',
+          'documents',
+          'franchiseUnits',
+          'workshopTools',
+          'workshopToolCheckouts',
+          'salesPlaybookEntries',
+        ].includes(def.key)
+      ) continue
+      // ── BLK-013 wave 2 · pack AC ──
+      /* The twelve workshop-ops collections start genuinely empty, for the
+       * same reason as the five bespoke-route collections above: a real write
+       * path is the only thing that fills them. Their `_id` and `_version` are
+       * exercised against rows those paths wrote in tests/workshop-ops.test.ts. */
+      if (WORKSHOP_OPS_COLLECTIONS.some((c) => c.key === def.key)) continue
       /* ── BLK-013 pack R ── callLogs starts empty for the reason its FIXTURES
        * entry gives: an agent logging a call is the only thing that fills it.
        * `_id` and `_version` are exercised in tests/call-logs.test.ts. */

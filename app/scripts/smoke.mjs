@@ -120,7 +120,7 @@ const EXPECTED_TEXT = {
   '/integrations': 'Connected',
   '/customer-app/home': 'My Vehicles',
   '/customer-app/garage': 'My Garage',
-  '/customer-app/wallet': 'This portal reads live records only',
+  '/customer-app/wallet': 'No wallet balance is shown',
   '/customer-app/orders': 'My Orders',
   '/customer-app/marketplace': 'Marketplace',
   '/customer-app/service-tracking': 'Progress',

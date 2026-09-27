@@ -136,7 +136,7 @@ export function createCannedJob(input: CannedJobInput): Promise<CannedJobRow> {
 
 /** `PATCH /canned-jobs/:id`. A `lines` array replaces every existing line
  *  and reprices the package; other fields may be sent alone. */
-export function updateCannedJob(id: string, input: Partial<CannedJobInput> & { active?: boolean; customerVisible?: boolean }): Promise<CannedJobRow> {
+export function updateCannedJob(id: string, input: Partial<CannedJobInput> & { active?: boolean }): Promise<CannedJobRow> {
   return patch(`canned-jobs/${encodeURIComponent(id)}`, input)
 }
 

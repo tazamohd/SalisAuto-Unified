@@ -1,44 +1,67 @@
-/** Customer CSV import — dry run, then commit (BLK-013 wave 2, pack AH).
+/** `POST /data-import/:entity` — bulk CSV import with validation and a dry run
+ *  (BLK-013, Data Import/Export).
  *
- *  `POST /import/customers?mode=dry-run|commit` with `{ csv }`. One collection,
- *  on purpose: customers are the records a workshop moving to SALIS most needs
- *  to bring with it, and their writer has no side effects beyond the row. Other
- *  collections stay export-only (the audited `GET /{collection}/export`) until
- *  someone decides what importing them should mean.
+ *  The export half already exists and is reused rather than restated:
+ *  `GET /{collection}/export` (`routes/collections.ts`) is gated on the `x`
+ *  grant, redacts by role, and writes an `export` audit entry. What was missing
+ *  was the import half; this is it.
  *
- *  - **Every row goes through the existing customer schema** (`customerCreate`,
- *    the same one `POST /customers` parses) and the existing writer's
- *    `toColumns`, so an imported customer is indistinguishable from one typed
- *    into the form. Nothing is coerced beyond trimming and treating an empty
- *    cell as absent.
- *  - **Errors are per row and per field**, numbered by the line in the file, so
- *    the person importing can fix the spreadsheet rather than guess.
- *    Duplicates are errors too: a phone repeated inside the file, or one
- *    already on a customer this caller can see (the organization-wide unique
- *    index is the backstop for one they cannot, as a 409).
- *  - **Commit is all or nothing.** It re-runs the whole validation inside the
- *    write transaction and, if any row fails, answers 422 with the same report
- *    and writes nothing — a half-imported file is worse than none. Each row is
- *    audited as a `create` with `source: 'import'`, plus one `import` row for
- *    the batch.
+ *  **How a file is judged.** The body is `{ csv }`. The CSV is parsed by the
+ *  contract's RFC 4180 reader (quotes, escaped quotes, CRLF, BOM), its header
+ *  checked against the entity's column list (an unknown column is refused, not
+ *  ignored), and every row coerced and validated against **the same contract
+ *  schema `POST /{collection}` uses** — an import can never accept a row a
+ *  single create would refuse. Rows are also checked against each other and
+ *  against existing records on the entity's unique keys (a customer's phone, a
+ *  vehicle's plate and VIN, a part's SKU), so a duplicate is reported as a
+ *  per-row error rather than discovered as a constraint failure half-way in.
  *
- *  Gated on `customers:c` — importing customers is creating customers.
+ *  **Dry run.** `?dryRun=true` does all of the above and writes nothing: the
+ *  response says how many rows would be created and lists every row's errors.
+ *
+ *  **Real run.** All-or-nothing, in one transaction. If any row has any error
+ *  the request is refused (422) and nothing is written; otherwise every row is
+ *  inserted through the entity's own writer (`WRITERS`) — so a part's opening
+ *  stock and a vehicle's owner default behave exactly as they do one at a time
+ *  — and each insert is audit-logged as a `create` with `source: 'import'`. A
+ *  unique-key collision the pre-check could not see (a row in a branch the
+ *  caller's scope does not reach) aborts the whole transaction as a 409.
+ *
+ *  **Who.** A dry run needs the entity module's own `c` grant — the grant that
+ *  authorises creating one such record. A real run needs that *and*
+ *  `admin:c`: writing a thousand records in one request is an administrative
+ *  act, not a bigger version of the front-desk one, so a branch manager
+ *  (`admin:v`) may check a file but only the owner commits it. No cell of the
+ *  matrix moves.
+ *
+ *  **Limits.** 1,000 rows and 1,000,000 characters per file
+ *  (`IMPORT_MAX_ROWS`/`IMPORT_MAX_CHARS`); a larger migration is several files.
  */
-import { inArray, isNull, and } from 'drizzle-orm'
+import { inArray } from 'drizzle-orm'
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import {
-  CUSTOMER_IMPORT_COLUMNS,
-  CUSTOMER_IMPORT_MAX_ROWS,
-  customerCreate,
-  customerImportRequest,
+  CsvParseError,
+  IMPORT_MAX_CHARS,
+  IMPORT_MAX_ROWS,
+  IMPORT_SPECS,
+  checkImportHeaders,
+  importEntity,
+  importRequest,
+  parseCsv,
+  validateImportRow,
+  type ImportEntity,
+  type ImportResult,
+  type ImportRowError,
 } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
-import { customers } from '../db/schema'
+import { customers, parts, vehicles } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { ApiError, badRequest } from '../http/errors'
+import { ApiError, badRequest, notFound } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
+import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
 import { WRITERS } from '../writers'
 
@@ -46,209 +69,149 @@ export interface DataImportDeps {
   db: Database
 }
 
-export interface ImportRowError {
-  /** The line in the file (the header is line 1). */
-  line: number
-  field: string | null
-  message: string
+/** The columns a record must be unique on, per entity, and where to look. */
+const UNIQUE_KEYS: Record<ImportEntity, { field: string; column: PgColumn; table: PgTable }[]> = {
+  customers: [{ field: 'phone', column: customers.phone, table: customers }],
+  vehicles: [
+    { field: 'plate', column: vehicles.plate, table: vehicles },
+    { field: 'vin', column: vehicles.vin, table: vehicles },
+  ],
+  parts: [{ field: 'sku', column: parts.sku, table: parts }],
 }
 
-/** RFC 4180: quoted fields, doubled quotes, CRLF or LF, a trailing newline. */
-export function parseCsv(text: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = []
-  let field = ''
-  let quoted = false
-  const input = text.replace(/^﻿/, '')
-  for (let i = 0; i < input.length; i++) {
-    const ch = input[i]!
-    if (quoted) {
-      if (ch === '"') {
-        if (input[i + 1] === '"') {
-          field += '"'
-          i++
-        } else quoted = false
-      } else field += ch
-      continue
-    }
-    if (ch === '"' && field === '') quoted = true
-    else if (ch === ',') {
-      row.push(field)
-      field = ''
-    } else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && input[i + 1] === '\n') i++
-      row.push(field)
-      rows.push(row)
-      row = []
-      field = ''
-    } else field += ch
-  }
-  if (quoted) throw badRequest('The file ends inside a quoted field.', 'csv')
-  if (field !== '' || row.length > 0) {
-    row.push(field)
-    rows.push(row)
-  }
-  return rows.filter((r) => !(r.length === 1 && r[0]!.trim() === ''))
-}
-
-interface Prepared {
+interface ValidRow {
   line: number
   input: Record<string, unknown>
 }
 
-interface Report {
-  totalRows: number
-  validRows: number
-  errors: ImportRowError[]
-  unknownColumns: string[]
-  prepared: Prepared[]
-}
-
-async function validate(tx: Tx, csv: string): Promise<Report> {
-  const rows = parseCsv(csv)
-  if (rows.length === 0) throw badRequest('The file is empty.', 'csv')
-  const header = rows[0]!.map((h) => h.trim().toLowerCase())
-  for (const required of ['name', 'phone']) {
-    if (!header.includes(required)) throw badRequest(`The header row has no "${required}" column.`, 'csv')
+async function judge(
+  tx: Tx,
+  entity: ImportEntity,
+  csv: string,
+): Promise<{ result: Omit<ImportResult, 'dryRun' | 'created'>; valid: ValidRow[] }> {
+  const spec = IMPORT_SPECS[entity]
+  let doc
+  try {
+    doc = parseCsv(csv, { maxRows: IMPORT_MAX_ROWS, maxChars: IMPORT_MAX_CHARS })
+  } catch (error) {
+    if (error instanceof CsvParseError) throw badRequest(error.message, 'csv')
+    throw error
   }
-  const known = new Set<string>(CUSTOMER_IMPORT_COLUMNS)
-  const unknownColumns = header.filter((h) => h !== '' && !known.has(h))
-  const data = rows.slice(1)
-  if (data.length === 0) throw badRequest('The file has a header row but no customers.', 'csv')
-  if (data.length > CUSTOMER_IMPORT_MAX_ROWS) {
-    throw badRequest(`At most ${CUSTOMER_IMPORT_MAX_ROWS} customers per import; this file has ${data.length}.`, 'csv')
+  const headerProblems = checkImportHeaders(spec, doc.headers)
+  if (headerProblems.length > 0) {
+    throw badRequest(
+      `${headerProblems.join('; ')}. Accepted columns: ${spec.columns.map((c) => c.name).join(', ')}.`,
+      'csv',
+    )
   }
 
   const errors: ImportRowError[] = []
-  const prepared: Prepared[] = []
-  const phoneFirstLine = new Map<string, number>()
-
-  data.forEach((cells, index) => {
-    const line = index + 2
-    const record: Record<string, unknown> = {}
-    header.forEach((column, i) => {
-      if (!known.has(column)) return
-      const value = (cells[i] ?? '').trim()
-      if (value !== '') record[column] = value
-    })
-    const parsed = customerCreate.safeParse(record)
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        errors.push({ line, field: issue.path.join('.') || null, message: issue.message })
-      }
-      return
-    }
-    const phone = parsed.data.phone.trim()
-    const earlier = phoneFirstLine.get(phone)
-    if (earlier !== undefined) {
-      errors.push({ line, field: 'phone', message: `The same phone is already on line ${earlier} of this file.` })
-      return
-    }
-    phoneFirstLine.set(phone, line)
-    prepared.push({ line, input: parsed.data as Record<string, unknown> })
+  const valid: ValidRow[] = []
+  doc.rows.forEach((cells, index) => {
+    const line = doc.lines[index] ?? index + 2
+    const judged = validateImportRow(spec, doc.headers, cells, line)
+    if (judged.input) valid.push({ line, input: judged.input })
+    else errors.push(...judged.errors)
   })
 
-  /* Phones already on a customer this caller can see. */
-  const phones = [...phoneFirstLine.keys()]
-  if (phones.length > 0) {
-    const existing = await tx
-      .select({ phone: customers.phone })
-      .from(customers)
-      .where(and(inArray(customers.phone, phones), isNull(customers.deletedAt)))
-    const taken = new Set(existing.map((r) => r.phone))
-    for (let i = prepared.length - 1; i >= 0; i--) {
-      const item = prepared[i]!
-      if (taken.has(String(item.input.phone).trim())) {
-        errors.push({ line: item.line, field: 'phone', message: 'A customer with this phone already exists.' })
-        prepared.splice(i, 1)
+  /* Duplicates, within the file and against what already exists. */
+  const rejected = new Set<number>()
+  for (const key of UNIQUE_KEYS[entity]) {
+    const firstSeen = new Map<string, number>()
+    for (const row of valid) {
+      const value = row.input[key.field]
+      if (typeof value !== 'string' || value === '') continue
+      const prior = firstSeen.get(value)
+      if (prior !== undefined) {
+        errors.push({ line: row.line, column: key.field, message: `duplicates line ${prior} ("${value}")` })
+        rejected.add(row.line)
+      } else {
+        firstSeen.set(value, row.line)
+      }
+    }
+    const values = [...firstSeen.keys()]
+    if (values.length === 0) continue
+    const existing = (await tx
+      .select({ value: key.column })
+      .from(key.table)
+      .where(inArray(key.column, values))) as { value: string | null }[]
+    const taken = new Set(existing.map((row) => row.value))
+    for (const row of valid) {
+      const value = row.input[key.field]
+      if (typeof value === 'string' && taken.has(value) && !rejected.has(row.line)) {
+        errors.push({ line: row.line, column: key.field, message: `a record with ${key.field} "${value}" already exists` })
+        rejected.add(row.line)
       }
     }
   }
 
+  const accepted = valid.filter((row) => !rejected.has(row.line))
   errors.sort((a, b) => a.line - b.line)
-  return { totalRows: data.length, validRows: prepared.length, errors, unknownColumns, prepared }
+  return {
+    result: { entity, rows: doc.rows.length, valid: accepted.length, errors },
+    valid: accepted,
+  }
 }
 
 export function registerDataImportRoutes(app: FastifyInstance, deps: DataImportDeps): void {
-  app.post('/import/customers', { bodyLimit: 3 * 1024 * 1024 }, async (request, reply) => {
+  /* JSON-escaping can roughly double a CSV's length, so the body ceiling sits
+   * above the character limit the contract enforces on the CSV itself. */
+  app.post('/data-import/:entity', { bodyLimit: IMPORT_MAX_CHARS * 3 }, async (request) => {
     const principal = principalOf(request)
-    requirePermission(principal, 'customers', 'c')
-    const mode = (request.query as { mode?: string }).mode ?? 'dry-run'
-    if (mode !== 'dry-run' && mode !== 'commit') throw badRequest('mode must be dry-run or commit.', 'mode')
-    const body = customerImportRequest.safeParse(request.body)
+    const entityParsed = importEntity.safeParse((request.params as { entity: string }).entity)
+    if (!entityParsed.success) throw notFound('Import entity')
+    const entity = entityParsed.data
+    const spec = IMPORT_SPECS[entity]
+    const dryRun = String((request.query as { dryRun?: string }).dryRun ?? 'false') === 'true'
+
+    requirePermission(principal, spec.module, 'c')
+    if (!dryRun) requirePermission(principal, 'admin', 'c')
+
+    const body = importRequest.safeParse(request.body ?? {})
     if (!body.success) {
       const issue = body.error.issues[0]
-      throw badRequest(issue?.message ?? 'Expected { csv }.', 'csv')
+      throw badRequest(issue?.message ?? 'Invalid import.', issue?.path.join('.'))
     }
 
+    const def = collectionByKey(entity)
+    const writer = WRITERS[entity]
+    if (!def || !writer) throw new Error(`import entity "${entity}" has no collection or writer`)
+
     return withTenant(deps.db, principal, async (tx) => {
-      const report = await validate(tx, body.data.csv)
-      const summary = {
-        mode,
-        totalRows: report.totalRows,
-        validRows: report.validRows,
-        errors: report.errors,
-        unknownColumns: report.unknownColumns,
-        created: 0,
-      }
-      if (mode === 'dry-run') return summary
-      if (report.errors.length > 0) {
-        /* Nothing is written; the report says why. Thrown so the transaction
-         * rolls back even though nothing was inserted yet. */
-        throw new ImportRefused(summary)
+      const { result, valid } = await judge(tx, entity, body.data.csv)
+      if (dryRun) return { ...result, dryRun: true, created: 0 } satisfies ImportResult
+      if (result.errors.length > 0) {
+        throw new ApiError(
+          'validation_failed',
+          `${result.errors.length} problem(s) in ${result.rows} row(s); nothing was imported. Run a dry run to see each one.`,
+        )
       }
 
-      const writer = WRITERS.customers!
-      const createdIds: string[] = []
-      for (const item of report.prepared) {
-        const columns = await writer.toColumns(item.input, { tx, principal }, null)
-        const id = ulid()
-        const [row] = await tx
-          .insert(customers)
+      for (const row of valid) {
+        const columns = await writer.toColumns(row.input, { tx, principal }, null)
+        const [inserted] = (await tx
+          .insert(def.table)
           .values({
-            id,
+            id: ulid(),
             orgId: principal.orgId,
             branchId: principal.branchId,
-            ...(columns as Record<string, unknown>),
+            ...columns,
             createdBy: principal.userId,
             updatedBy: principal.userId,
           } as never)
-          .returning()
+          .returning()) as unknown as Record<string, unknown>[]
+        if (!inserted) throw notFound(def.entity)
         await writeAudit(tx, {
           actor: principal,
           action: 'create',
-          entity: 'customer',
-          entityId: id,
-          after: row,
+          entity: def.entity,
+          entityId: String(inserted.id),
+          after: inserted,
           source: 'import',
           ...metaOf(request),
         })
-        createdIds.push(id)
       }
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'import',
-        entity: 'customer',
-        entityId: null,
-        after: { collection: 'customers', format: 'csv', rowCount: createdIds.length },
-        source: 'import',
-        ...metaOf(request),
-      })
-      reply.code(201)
-      return { ...summary, created: createdIds.length }
+      return { ...result, dryRun: false, created: valid.length } satisfies ImportResult
     })
   })
-}
-
-/** A commit refused for row errors: 422, with the full report on the body so
- *  an API client can show the same per-row list the dry run would have. */
-class ImportRefused extends ApiError {
-  constructor(private readonly report: unknown) {
-    super('rule_violated', 'Nothing was imported: fix the rows listed and try again.')
-  }
-
-  override toBody(requestId?: string) {
-    const body = super.toBody(requestId)
-    return { error: { ...body.error, report: this.report } }
-  }
 }

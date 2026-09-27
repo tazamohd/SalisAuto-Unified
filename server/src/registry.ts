@@ -12,6 +12,8 @@
  */
 import type { PgTable } from 'drizzle-orm/pg-core'
 import type { ModuleId } from '@salis/contract'
+// ── BLK-013 wave 2 · pack AH2 ──
+import { checkTemplatePlaceholders, type TemplateKind } from '@salis/contract'
 /* ── BLK-013 pack U ── */
 import { averageRating } from '@salis/contract'
 /* ── end pack U ── */
@@ -32,11 +34,8 @@ import {
   isOverdue,
   isoDateOf,
   isoTimestamp,
-  todayIso,
 } from './compliance-derive'
-import { daysStored, loanOverdue } from './mobility-derive'
-import { dotManufactureDate } from '@salis/contract'
-import { templatePlaceholders } from '@salis/contract'
+import { WORKSHOP_OPS_COLLECTIONS } from './registry-workshop-ops'
 
 /** The row as it comes out of the driver. Each `define` call below narrows it
  *  to the table's own inferred type; the erased form is what the generic
@@ -1848,241 +1847,6 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     },
   }),
 
-  /* ------------------------------ vehicle & mobility services (BLK-013, AD)
-   *
-   * Seven collections behind five screens that rendered an honest GAP state
-   * (Loaner Vehicles, Towing Assistance, Towing Services, Vehicle Storage,
-   * Tire Management). Each is writable through the generic router, and each
-   * writer in `mobility-writers.ts` enforces its register's transition table
-   * from `packages/contract/src/entities/mobility.ts`.
-   *
-   * Gated on existing modules so no cell in the RBAC matrix moves: loaners,
-   * storage and tires on `vehicles` (owner/manager/advisor/frontdesk write,
-   * technician/qc/accountant/callcenter read); towing on `appointments`
-   * (owner/manager/advisor/frontdesk/callcenter write, technician reads) —
-   * a tow is how a car arrives for work, and the call centre takes the call.
-   * The customer's `vehicles:v` / `appointments:vc` never reach these rows:
-   * `r_self` in `drizzle/0035` denies the self scope outright.
-   *
-   * Derived here on every read: a loan's `overdue` and `distanceKm`, a storage
-   * record's `daysStored`, a tire's `manufacturedOn`. Availability, chargeable
-   * days, the accrued fee and tread state need other rows or the org's
-   * settings, so they are served by the report routes in
-   * `routes/mobility-reports.ts`. */
-  define({
-    key: 'loanerVehicles',
-    path: 'loaners/vehicles',
-    table: s.loanerVehicles,
-    module: 'vehicles',
-    entity: 'loaner_vehicle',
-    search: ['code', 'plate', 'makeModel', 'vin'],
-    sortable: ['code', 'plate', 'makeModel', 'status', 'createdAt'],
-    filterable: ['status'],
-    defaultSort: { column: 'plate', dir: 'asc' },
-    codeColumn: 'code',
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      id: row.code,
-      code: row.code,
-      plate: row.plate,
-      makeModel: row.makeModel,
-      vin: row.vin ?? null,
-      color: row.color ?? null,
-      status: row.status,
-      notes: row.notes ?? null,
-    }),
-  }),
-
-  define({
-    key: 'loanerLoans',
-    path: 'loaners/loans',
-    table: s.loanerLoans,
-    module: 'vehicles',
-    entity: 'loaner_loan',
-    search: ['code', 'loanerPlate', 'customerName', 'jobCardCode'],
-    sortable: ['code', 'status', 'dueBackOn', 'outAt', 'createdAt'],
-    filterable: ['status', 'loanerVehicleId', 'customerId'],
-    defaultSort: { column: 'createdAt', dir: 'desc' },
-    codeColumn: 'code',
-    writable: true,
-    present: (row) => {
-      const dueBackOn = isoDateOf(row.dueBackOn)
-      const outKm = row.outOdometerKm ?? null
-      const backKm = row.returnOdometerKm ?? null
-      return {
-        ...meta(row),
-        id: row.code,
-        code: row.code,
-        loanerVehicleId: row.loanerVehicleId,
-        loanerPlate: row.loanerPlate,
-        customerId: row.customerId,
-        customerName: row.customerName,
-        jobCardId: row.jobCardId ?? null,
-        jobCardCode: row.jobCardCode ?? null,
-        status: row.status,
-        dueBackOn,
-        overdue: loanOverdue(row.status, dueBackOn),
-        outAt: isoTimestamp(row.outAt),
-        outOdometerKm: outKm,
-        outFuelEighths: row.outFuelEighths ?? null,
-        outRecordedByName: row.outRecordedByName ?? null,
-        returnedAt: isoTimestamp(row.returnedAt),
-        returnOdometerKm: backKm,
-        returnFuelEighths: row.returnFuelEighths ?? null,
-        returnRecordedByName: row.returnRecordedByName ?? null,
-        distanceKm: outKm !== null && backKm !== null ? backKm - outKm : null,
-        cancelledAt: isoTimestamp(row.cancelledAt),
-        notes: row.notes ?? null,
-      }
-    },
-  }),
-
-  define({
-    key: 'towProviders',
-    path: 'towing/providers',
-    table: s.towProviders,
-    module: 'appointments',
-    entity: 'tow_provider',
-    search: ['name', 'phone', 'serviceArea'],
-    sortable: ['name', 'active', 'createdAt'],
-    filterable: ['active'],
-    defaultSort: { column: 'name', dir: 'asc' },
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      name: row.name,
-      phone: row.phone ?? null,
-      serviceArea: row.serviceArea ?? null,
-      active: row.active,
-      notes: row.notes ?? null,
-    }),
-  }),
-
-  define({
-    key: 'towRequests',
-    path: 'towing/requests',
-    table: s.towRequests,
-    module: 'appointments',
-    entity: 'tow_request',
-    search: ['code', 'customerName', 'vehicleLabel', 'plate', 'pickupLocation', 'providerName', 'providerRef'],
-    sortable: ['code', 'status', 'createdAt', 'deliveredAt'],
-    filterable: ['status', 'providerId', 'destinationBranchId'],
-    defaultSort: { column: 'createdAt', dir: 'desc' },
-    codeColumn: 'code',
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      id: row.code,
-      code: row.code,
-      customerId: row.customerId ?? null,
-      customerName: row.customerName,
-      contactPhone: row.contactPhone ?? null,
-      vehicleId: row.vehicleId ?? null,
-      vehicleLabel: row.vehicleLabel,
-      plate: row.plate ?? null,
-      pickupLocation: row.pickupLocation,
-      destinationBranchId: row.destinationBranchId,
-      destinationBranchName: row.destinationBranchName,
-      providerId: row.providerId ?? null,
-      providerName: row.providerName ?? null,
-      providerRef: row.providerRef ?? null,
-      status: row.status,
-      requestedAt: isoTimestamp(row.createdAt) ?? '',
-      dispatchedAt: isoTimestamp(row.dispatchedAt),
-      enRouteAt: isoTimestamp(row.enRouteAt),
-      deliveredAt: isoTimestamp(row.deliveredAt),
-      cancelledAt: isoTimestamp(row.cancelledAt),
-      notes: row.notes ?? null,
-    }),
-  }),
-
-  define({
-    key: 'vehicleStorage',
-    path: 'vehicle-storage/records',
-    table: s.vehicleStorageRecords,
-    module: 'vehicles',
-    entity: 'vehicle_storage_record',
-    search: ['code', 'plate', 'vehicleLabel', 'ownerName', 'slotCode'],
-    sortable: ['code', 'plate', 'storedOn', 'releasedOn', 'status', 'createdAt'],
-    filterable: ['status', 'reason', 'vehicleId'],
-    defaultSort: { column: 'storedOn', dir: 'asc' },
-    codeColumn: 'code',
-    writable: true,
-    present: (row) => {
-      const storedOn = isoDateOf(row.storedOn) ?? ''
-      const releasedOn = isoDateOf(row.releasedOn)
-      return {
-        ...meta(row),
-        id: row.code,
-        code: row.code,
-        vehicleId: row.vehicleId,
-        plate: row.plate,
-        vehicleLabel: row.vehicleLabel,
-        ownerName: row.ownerName ?? null,
-        slotCode: row.slotCode ?? null,
-        reason: row.reason,
-        status: row.status,
-        storedOn,
-        releasedOn,
-        daysStored: storedOn ? daysStored(storedOn, releasedOn) : 0,
-        notes: row.notes ?? null,
-      }
-    },
-  }),
-
-  define({
-    key: 'tireRecords',
-    path: 'tires/records',
-    table: s.tireRecords,
-    module: 'vehicles',
-    entity: 'tire_record',
-    search: ['plate', 'brand', 'size', 'dotCode'],
-    sortable: ['plate', 'position', 'brand', 'fittedOn', 'status', 'createdAt'],
-    filterable: ['status', 'position', 'vehicleId'],
-    defaultSort: { column: 'createdAt', dir: 'desc' },
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      vehicleId: row.vehicleId,
-      plate: row.plate,
-      position: row.position,
-      brand: row.brand,
-      size: row.size,
-      dotCode: row.dotCode ?? null,
-      dotWeekYear: row.dotWeekYear ?? null,
-      manufacturedOn: row.dotWeekYear ? dotManufactureDate(row.dotWeekYear) : null,
-      fittedOn: isoDateOf(row.fittedOn) ?? '',
-      fittedOdometerKm: row.fittedOdometerKm ?? null,
-      status: row.status,
-      removedOn: isoDateOf(row.removedOn),
-      removalReason: row.removalReason ?? null,
-      notes: row.notes ?? null,
-    }),
-  }),
-
-  define({
-    key: 'tireTreadReadings',
-    path: 'tires/readings',
-    table: s.tireTreadReadings,
-    module: 'vehicles',
-    entity: 'tire_tread_reading',
-    search: ['measuredByName'],
-    sortable: ['measuredOn', 'depthTenthsMm', 'createdAt'],
-    filterable: ['tireId'],
-    defaultSort: { column: 'measuredOn', dir: 'desc' },
-    writable: true,
-    present: (row) => ({
-      ...meta(row),
-      tireId: row.tireId,
-      measuredOn: isoDateOf(row.measuredOn) ?? '',
-      depthTenthsMm: count(row.depthTenthsMm),
-      odometerKm: row.odometerKm ?? null,
-      measuredByName: row.measuredByName ?? null,
-      notes: row.notes ?? null,
-    }),
-  }),
-
   /* --------------------------------------------------------------------- AI */
   define({
     key: 'aiAgents',
@@ -2250,11 +2014,6 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     sortable: ['brand', 'vehicleCount', 'expiresOn'],
     filterable: ['status'],
     defaultSort: { column: 'createdAt', dir: 'asc' },
-    /* Writable since BLK-013 wave 2 (pack AC): OEM Software Subscriptions
-     * records a subscription's seats, seats in use, annual cost and expiry.
-     * Still `settings` — owner creates, manager edits, as for every other
-     * integration setting; no grant moves. */
-    writable: true,
     present: (row) => ({
       ...meta(row),
       brand: row.brand,
@@ -2264,12 +2023,13 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       protocol: row.protocol ?? '',
       licence: row.licence ?? '',
       expires: row.expiresLabel ?? row.expiresOn ?? '',
-      /* The machine date beside the design's label, so a renewal window can be
-       * derived without parsing "—". Null when none is recorded. */
-      expiresOn: isoDateOf(row.expiresOn),
+      /* ── BLK-013 wave 2 · pack AD ── the subscription terms (drizzle/0043).
+       * Null is "not recorded" and is served as null, never as 0. */
       seats: row.seats ?? null,
       seatsInUse: row.seatsInUse ?? null,
       annualCostHalalas: row.annualCostHalalas ?? null,
+      subscriptionStatus: row.subscriptionStatus ?? null,
+      renewsOn: row.expiresOn ?? null,
     }),
   }),
 
@@ -2585,51 +2345,273 @@ export const COLLECTIONS: readonly CollectionDef[] = [
     }),
   }),
 
-  /* ------------------------------ workshop service operations (pack AC) */
-
-  /* The service-bay register. Gated on `appointments`, the module whose
-   * bookings name the bays: the roles that book a bay are the roles that keep
-   * the list of them (D-103). The board itself is
-   * `GET /workshop/bays/board` (routes/workshop-ops.ts). */
+  // ── BLK-013 wave 2 · pack AD ──
+  /** The VIN decode log (VIN Decoder). Read-only through the generic router:
+   *  a row is written only by `POST /vin/decode`, which runs the offline
+   *  decoder in `@salis/contract` and records what it returned, and is updated
+   *  only by `POST /vin/decodes/:id/save-to-vehicle`. Gated on `vehicles`, the
+   *  module the decoded VIN ends up on. */
   define({
-    key: 'serviceBays',
-    path: 'workshop/bays',
-    table: s.serviceBays,
-    module: 'appointments',
-    entity: 'service_bay',
-    search: ['code', 'name'],
-    sortable: ['code', 'status', 'createdAt'],
+    key: 'vinDecodes',
+    path: 'vin/decodes',
+    table: s.vinDecodes,
+    module: 'vehicles',
+    entity: 'vin_decode',
+    search: ['vin', 'manufacturer', 'make'],
+    sortable: ['createdAt', 'vin'],
+    filterable: ['matched', 'valid', 'checkDigit'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      vin: row.vin,
+      wmi: row.wmi,
+      valid: row.valid,
+      matched: row.matched,
+      manufacturer: row.manufacturer ?? null,
+      make: row.make ?? null,
+      country: row.country ?? null,
+      modelYear: row.modelYear ?? null,
+      checkDigit: row.checkDigit,
+      vehicleId: row.vehicleId ?? null,
+      savedAt: row.savedAt ? new Date(row.savedAt).toISOString() : null,
+      decodedAt: new Date(row.createdAt).toISOString(),
+    }),
+  }),
+
+  /** Partner tow operators (Towing). A flat directory, writable through the
+   *  generic router under `jobcards` — the module the workshop's operational
+   *  records (job cards, diagnostics, inspections) already live under. */
+  define({
+    key: 'towProviders',
+    path: 'towing/providers',
+    table: s.towProviders,
+    module: 'jobcards',
+    entity: 'tow_provider',
+    search: ['name', 'phone'],
+    sortable: ['name', 'status', 'createdAt'],
     filterable: ['status'],
-    defaultSort: { column: 'code', dir: 'asc' },
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      phone: row.phone ?? '',
+      status: row.status,
+      notes: row.notes ?? '',
+    }),
+  }),
+
+  /** A provider's trucks (Towing). Writable; the writer checks the provider is
+   *  visible to the caller before a truck can point at it. */
+  define({
+    key: 'towTrucks',
+    path: 'towing/trucks',
+    table: s.towTrucks,
+    module: 'jobcards',
+    entity: 'tow_truck',
+    search: ['plate', 'driverName'],
+    sortable: ['plate', 'status', 'createdAt'],
+    filterable: ['providerId', 'status', 'kind'],
+    defaultSort: { column: 'plate', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      providerId: row.providerId,
+      plate: row.plate,
+      kind: row.kind,
+      status: row.status,
+      driverName: row.driverName ?? '',
+    }),
+  }),
+
+  /** Tow requests (Towing Assistance, Towing Services, Routing Optimizer).
+   *  Writable through the generic router; `WRITERS.towRequests` assigns the
+   *  code, enforces the status lifecycle and stamps the status timestamps, so
+   *  none of them can be typed. Coordinates are integer micro-degrees or null. */
+  define({
+    key: 'towRequests',
+    path: 'towing/requests',
+    table: s.towRequests,
+    module: 'jobcards',
+    entity: 'tow_request',
+    search: ['code', 'vehicleLabel', 'pickupLocation', 'dropLocation', 'contactName'],
+    sortable: ['code', 'status', 'requestedAt', 'createdAt'],
+    filterable: ['status', 'providerId', 'truckId', 'vehicleId', 'customerId'],
+    defaultSort: { column: 'requestedAt', dir: 'desc' },
+    codeColumn: 'code',
     writable: true,
     present: (row) => ({
       ...meta(row),
       code: row.code,
-      name: row.name ?? null,
+      customerId: row.customerId ?? null,
+      vehicleId: row.vehicleId ?? null,
+      vehicleLabel: row.vehicleLabel ?? '',
+      contactName: row.contactName ?? '',
+      contactPhone: row.contactPhone ?? '',
+      pickupLocation: row.pickupLocation,
+      pickupLatMicro: row.pickupLatMicro ?? null,
+      pickupLngMicro: row.pickupLngMicro ?? null,
+      dropLocation: row.dropLocation,
+      dropLatMicro: row.dropLatMicro ?? null,
+      dropLngMicro: row.dropLngMicro ?? null,
+      status: row.status,
+      providerId: row.providerId ?? null,
+      truckId: row.truckId ?? null,
+      feeHalalas: row.feeHalalas ?? null,
+      fee: row.feeHalalas == null ? null : sarString(row.feeHalalas),
+      requestedAt: new Date(row.requestedAt).toISOString(),
+      etaAt: row.etaAt ? new Date(row.etaAt).toISOString() : null,
+      dispatchedAt: row.dispatchedAt ? new Date(row.dispatchedAt).toISOString() : null,
+      arrivedAt: row.arrivedAt ? new Date(row.arrivedAt).toISOString() : null,
+      completedAt: row.completedAt ? new Date(row.completedAt).toISOString() : null,
+      cancelledAt: row.cancelledAt ? new Date(row.cancelledAt).toISOString() : null,
+      notes: row.notes ?? '',
+    }),
+  }),
+
+  /** Video walkthroughs on an estimate (Video Estimates). Read-only here: the
+   *  bytes arrive only through `POST /estimates/:id/videos` (multipart) and
+   *  leave only through `GET /estimate-videos/:id/file`. `storageKey` is never
+   *  presented. Gated on `estimates`, the record the clip belongs to. */
+  define({
+    key: 'estimateVideos',
+    path: 'estimate-videos',
+    table: s.estimateVideos,
+    module: 'estimates',
+    entity: 'estimate_video',
+    search: ['caption'],
+    sortable: ['createdAt'],
+    filterable: ['estimateId'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      estimateId: row.estimateId,
+      mimeType: row.mimeType,
+      sizeBytes: row.sizeBytes,
+      caption: row.caption ?? '',
+      uploadedBy: row.uploadedBy ?? null,
+      uploadedAt: new Date(row.createdAt).toISOString(),
+      /* Relative to the API root, same convention as `inspectionMedia.url`. */
+      url: `estimate-videos/${row.id}/file`,
+    }),
+  }),
+
+  // ── BLK-013 wave 2 · pack AH2 ──
+  /* Templates (BLK-013). Document and message wording per kind and locale,
+   * written through the generic router under `admin` — the module the Templates
+   * screen was already mapped to, and whose header comment in `rbac.ts` names
+   * "templates" among its collections. `placeholders` is the list of names the
+   * text actually uses, computed from the stored text by the contract's own
+   * parser rather than stored beside it, so it cannot drift from the body. */
+  define({
+    key: 'documentTemplates',
+    path: 'document-templates',
+    table: s.documentTemplates,
+    module: 'admin',
+    entity: 'document_template',
+    search: ['name', 'body'],
+    sortable: ['name', 'kind', 'locale', 'status', 'createdAt', 'updatedAt'],
+    filterable: ['kind', 'locale', 'status'],
+    defaultSort: { column: 'name', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      name: row.name,
+      kind: row.kind,
+      locale: row.locale,
+      subject: row.subject ?? null,
+      body: row.body,
+      status: row.status,
+      placeholders: checkTemplatePlaceholders(
+        row.kind as TemplateKind,
+        `${row.subject ?? ''}\n${row.body}`,
+      ).used,
+    }),
+  }),
+
+  /* Documents (BLK-013). Metadata for files kept through
+   * `storage/documents.ts`. Rows are born only from the multipart
+   * `POST /documents/upload` (`WRITERS.documents.create` is `z.never()`); PATCH edits
+   * the filing, DELETE is the router's soft delete. `storageKey` is never
+   * presented — `url` points at the gated byte route instead, the
+   * `inspectionMedia` convention. Gated on `admin`. */
+  define({
+    key: 'documents',
+    path: 'documents',
+    table: s.documents,
+    module: 'admin',
+    entity: 'document',
+    search: ['title', 'fileName'],
+    sortable: ['title', 'category', 'sizeBytes', 'createdAt'],
+    filterable: ['category', 'entityType', 'entityId', 'mimeType'],
+    defaultSort: { column: 'createdAt', dir: 'desc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      title: row.title,
+      category: row.category,
+      entityType: row.entityType ?? null,
+      entityId: row.entityId ?? null,
+      fileName: row.fileName,
+      mimeType: row.mimeType,
+      sizeBytes: count(row.sizeBytes),
+      sha256: row.sha256,
+      uploadedBy: row.uploadedBy ?? null,
+      uploadedAt: new Date(row.createdAt as string | Date).toISOString(),
+      url: `documents/${row.id}/file`,
+    }),
+  }),
+
+  /* Franchise units (BLK-013). One of this tenant's branches under a
+   * franchise agreement; `branchId` is that branch. The royalty *due* is not a
+   * field here — it is computed from the branch's issued invoices by
+   * `GET /franchise/royalty-summary` — so no revenue figure can be typed in.
+   * Gated on `admin`. */
+  define({
+    key: 'franchiseUnits',
+    path: 'franchise/units',
+    table: s.franchiseUnits,
+    module: 'admin',
+    entity: 'franchise_unit',
+    search: ['code', 'franchiseeName'],
+    sortable: ['code', 'franchiseeName', 'agreementStart', 'agreementEnd', 'status', 'createdAt'],
+    filterable: ['status'],
+    defaultSort: { column: 'code', dir: 'asc' },
+    codeColumn: 'code',
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      id: row.code,
+      code: row.code,
+      branchId: row.branchId,
+      franchiseeName: row.franchiseeName,
+      franchiseeContact: row.franchiseeContact ?? null,
+      agreementStart: row.agreementStart,
+      agreementEnd: row.agreementEnd ?? null,
+      royaltyRateBps: count(row.royaltyRateBps),
+      feeHalalas: count(row.feeHalalas),
+      fee: sarString(row.feeHalalas),
       status: row.status,
       notes: row.notes ?? null,
     }),
   }),
 
-  /* ------------------------------ administration & platform (pack AH) */
-
-  /* Message templates (BLK-013 wave 2, pack AH). Gated on `admin` — the module
-   * that already names templates among the tenant-administration collections
-   * it governs (packages/contract/src/rbac.ts) — so no cell in the matrix
-   * moves: owner and superadmin write, manager reads. The writer checks every
-   * `{{placeholder}}` against the purpose's allowed list and enforces
-   * `MESSAGE_TEMPLATE_TRANSITIONS`. `placeholders` is derived from the body on
-   * every read. */
+  /* Workshop tools & equipment (BLK-013). Gated on `inventory` — tools are
+   * the shop's own stock of equipment, and that module's grants already say
+   * who manages stock (owner/manager/parts full, procurement `vcex`,
+   * advisor/technician view). Warranty cover is a link to
+   * `equipmentWarranties`, not a copy. `holder*` is who has the tool right
+   * now, written only by the checkout/return routes. */
   define({
-    key: 'messageTemplates',
-    path: 'templates',
-    table: s.messageTemplates,
-    module: 'admin',
-    entity: 'message_template',
-    search: ['code', 'name', 'body'],
-    sortable: ['code', 'name', 'purpose', 'channel', 'status', 'createdAt'],
-    filterable: ['status', 'purpose', 'channel', 'locale'],
-    defaultSort: { column: 'createdAt', dir: 'desc' },
+    key: 'workshopTools',
+    path: 'workshop-tools',
+    table: s.workshopTools,
+    module: 'inventory',
+    entity: 'workshop_tool',
+    search: ['code', 'name', 'serialNumber', 'location'],
+    sortable: ['code', 'name', 'category', 'calibrationDue', 'status', 'createdAt'],
+    filterable: ['status', 'category', 'assignedTechnicianId', 'location'],
+    defaultSort: { column: 'code', dir: 'asc' },
     codeColumn: 'code',
     writable: true,
     present: (row) => ({
@@ -2637,57 +2619,77 @@ export const COLLECTIONS: readonly CollectionDef[] = [
       id: row.code,
       code: row.code,
       name: row.name,
-      channel: row.channel,
-      purpose: row.purpose,
-      locale: row.locale,
-      subject: row.subject ?? null,
-      body: row.body,
-      placeholders: templatePlaceholders(`${row.subject ?? ''}\n${row.body}`),
+      category: row.category,
+      serialNumber: row.serialNumber ?? null,
+      location: row.location ?? null,
+      assignedTechnicianId: row.assignedTechnicianId ?? null,
+      assignedTechnicianName: row.assignedTechnicianName ?? null,
+      calibrationDue: row.calibrationDue ?? null,
+      warrantyId: row.warrantyId ?? null,
       status: row.status,
-      activatedAt: isoTimestamp(row.activatedAt),
-      updatedAt: isoTimestamp(row.updatedAt),
+      holderTechnicianId: row.holderTechnicianId ?? null,
+      holderTechnicianName: row.holderTechnicianName ?? null,
+      notes: row.notes ?? null,
     }),
   }),
 
-  /* Documents (pack AH). Read, `PATCH` (title, category, expiry, notes) and
-   * soft-delete through the generic router; `WRITERS.documents.create` is
-   * `z.never()` — every row is born from the multipart `POST /documents`
-   * (routes/documents.ts), the only place bytes arrive. `url` points at the
-   * gated streaming route; `storageKey` is never presented. `expired` is
-   * derived from `expiresOn` on read. */
+  /* The tool checkout log (BLK-013) — append-only at the database, read-only
+   * here. Every row is written by `POST /workshop-tools/:id/checkout` or
+   * `/return` in the transaction that moves the tool's status. */
   define({
-    key: 'documents',
-    path: 'documents',
-    table: s.documents,
-    module: 'admin',
-    entity: 'document',
-    search: ['code', 'title', 'originalName', 'notes'],
-    sortable: ['code', 'title', 'category', 'sizeBytes', 'expiresOn', 'createdAt'],
-    filterable: ['category', 'mimeType'],
-    defaultSort: { column: 'createdAt', dir: 'desc' },
-    codeColumn: 'code',
-    writable: true,
-    present: (row) => {
-      const expiresOn = isoDateOf(row.expiresOn)
-      return {
-        ...meta(row),
-        id: row.code,
-        code: row.code,
-        title: row.title,
-        category: row.category,
-        mimeType: row.mimeType,
-        sizeBytes: count(row.sizeBytes),
-        sha256: row.sha256,
-        originalName: row.originalName ?? null,
-        expiresOn,
-        expired: expiresOn !== null && expiresOn < todayIso(),
-        notes: row.notes ?? null,
-        uploadedBy: row.uploadedBy ?? null,
-        uploadedAt: isoTimestamp(row.createdAt),
-        url: `documents/${row.id}/file`,
-      }
-    },
+    key: 'workshopToolCheckouts',
+    path: 'workshop-tool-checkouts',
+    table: s.workshopToolCheckouts,
+    module: 'inventory',
+    entity: 'workshop_tool_checkout',
+    search: ['toolCode', 'technicianName'],
+    sortable: ['recordedAt', 'createdAt'],
+    filterable: ['toolId', 'action', 'technicianId'],
+    defaultSort: { column: 'recordedAt', dir: 'desc' },
+    present: (row) => ({
+      ...meta(row),
+      toolId: row.toolId,
+      toolCode: row.toolCode,
+      action: row.action,
+      technicianId: row.technicianId ?? null,
+      technicianName: row.technicianName ?? null,
+      note: row.note ?? null,
+      recordedAt: new Date(row.recordedAt as string | Date).toISOString(),
+      recordedBy: row.createdBy ?? null,
+    }),
   }),
+
+  /* Sales playbook (BLK-013, Sales Guide). The org's own guidance for its
+   * advisors, under `crm` — the module advisors already hold `vce` on for the
+   * sales pipeline itself. No win rate or score is presented: nothing records
+   * which entry an advisor followed on which sale. */
+  define({
+    key: 'salesPlaybookEntries',
+    path: 'sales-playbook',
+    table: s.salesPlaybookEntries,
+    module: 'crm',
+    entity: 'sales_playbook_entry',
+    search: ['title', 'body'],
+    sortable: ['position', 'title', 'category', 'createdAt'],
+    filterable: ['locale', 'category', 'published'],
+    defaultSort: { column: 'position', dir: 'asc' },
+    writable: true,
+    present: (row) => ({
+      ...meta(row),
+      title: row.title,
+      category: row.category,
+      body: row.body,
+      locale: row.locale,
+      position: count(row.position),
+      published: row.published,
+      publishedAt: row.publishedAt ? new Date(row.publishedAt as string | Date).toISOString() : null,
+    }),
+  }),
+
+  // ── BLK-013 wave 2 · pack AC ──
+  /* Workshop operations A — bays, photos, checklists, walkarounds, tyres,
+   * storage and loaners. Defined in `registry-workshop-ops.ts`. */
+  ...WORKSHOP_OPS_COLLECTIONS,
 
   /* ── BLK-013 pack R: call center ── */
   /** Call logs — the calls agents have handled, as they record them

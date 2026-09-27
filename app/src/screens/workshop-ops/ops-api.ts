@@ -1,0 +1,330 @@
+/** The bespoke reads and actions of BLK-013 wave 2 · pack AC — workshop
+ *  operations A.
+ *
+ *  Two kinds of call live here, for the reasons `workshop/inspection-api.ts`
+ *  gives for its own:
+ *
+ *   - **Summaries** (`GET …/summary`, the bay board, QC results). Each counts
+ *     over the whole tenant scope on the server (§A10): the list endpoints cap
+ *     `pageSize` at 200, so a screen totalling the page it holds would report a
+ *     page as the whole. On the fixture build there is no server to count, and
+ *     `opsApi` is null — the screens say so rather than counting their rows.
+ *   - **Actions** that are not a generic collection write: moving a car into a
+ *     bay, walking a checklist, uploading a photo, recording tread, checking an
+ *     item into storage, issuing and returning a loaner. Each reads or locks
+ *     other rows server-side, so it is its own route.
+ *
+ *  Everything carries the session's bearer token, exactly as `data/repository.ts`
+ *  does for collections.
+ */
+import { API_URL, RepositoryError, getAccessToken } from '@/data/repository'
+import type {
+  ChecklistAnswerRow,
+  LoanerAgreementRow,
+  StoredItemRow,
+  TyreMeasurementRow,
+  VehicleChecklistRow,
+  VehicleWalkaroundRow,
+  WorkshopPhotoRow,
+} from '@/data/repository'
+
+/* ------------------------------------------------------------ report shapes */
+
+export type BayOccupancy = 'free' | 'occupied' | 'blocked' | 'unknown'
+
+export interface BayBoardEntry {
+  id: string
+  code: string
+  name: string
+  nameAr: string | null
+  kind: string
+  status: 'active' | 'blocked'
+  occupancy: BayOccupancy
+  blockedReason: string | null
+  blockedSince: string | null
+  job: { id: string; code: string | null; vehicle: string | null; customer: string | null; stage: string | null; since: string | null } | null
+  technician: { id: string; name: string | null } | null
+}
+
+/** `GET /workshop/bays/board`. `occupancyComplete` is false for a reader who
+ *  sees only their own job cards — a bay with no visible job is then `unknown`,
+ *  never `free`. `bayTimeTracked` is false: nothing records when a car entered. */
+export interface BayBoard {
+  bays: BayBoardEntry[]
+  totals: { bays: number; free: number; occupied: number; blocked: number; unknown: number }
+  occupancyComplete: boolean
+  bayTimeTracked: boolean
+}
+
+export interface QcDecision {
+  id: string
+  jobId: string
+  jobCode: string
+  vehicle: string
+  outcome: 'passed' | 'returned'
+  reason: string | null
+  actorId: string | null
+  actorName: string | null
+  actorRole: string | null
+  at: string
+  photos: number
+}
+
+/** `GET /workshop/qc/results` — QC gate decisions read from the audit trail. */
+export interface QcResults {
+  decisions: number
+  passes: number
+  returns: number
+  jobsDecided: number
+  passedFirstTime: number
+  awaitingQc: number
+  qcPhotos: number
+  recent: QcDecision[]
+  vision: { configured: boolean; transport: string; requires: string[]; state: string }
+  defectScoreTracked: boolean
+}
+
+export interface VisionScore {
+  photoId: string
+  score: number | null
+  defects: { kind: string; confidence: number }[]
+  scoredAt: string
+  mock: boolean
+}
+
+export interface ChecklistSummary {
+  checklists: number
+  completed: number
+  inProgress: number
+  completedClean: number
+  completedWithFailures: number
+  failedItems: number
+  templates: number
+  activeTemplates: number
+}
+
+export interface WalkaroundSummary {
+  walkarounds: number
+  checkin: number
+  checkout: number
+  withDamage: number
+  damageMarks: number
+  photos: number
+  sharingTracked: boolean
+  reviewTracked: boolean
+}
+
+export interface ServiceTemplateSummary {
+  templates: number
+  active: number
+  inactive: number
+  withoutLines: number
+  byCategory: { category: string | null; templates: number }[]
+  usageTracked: boolean
+}
+
+export interface TyreSummary {
+  sets: number
+  setsByStatus: { status: string; sets: number }[]
+  tyres: number
+  measured: number
+  neverMeasured: number
+  belowLegalMinimum: number
+  legalMinimumTenthsMm: number
+  measurements: number
+}
+
+export interface StorageSummary {
+  slots: number
+  activeSlots: number
+  occupiedSlots: number
+  freeSlots: number
+  stored: number
+  storedVehicles: number
+  storedTyreSets: number
+  released: number
+  accruedHalalas: number
+  recordedFeesHalalas: number
+  invoiced: boolean
+}
+
+export interface LoanerSummary {
+  fleet: number
+  available: number
+  onLoan: number
+  maintenance: number
+  retired: number
+  openAgreements: number
+  overdue: number
+  returned: number
+  reservationsTracked: boolean
+}
+
+/* ------------------------------------------------------------ action inputs */
+
+export interface ChecklistStart {
+  templateId: string
+  jobCardId?: string
+  vehicleId?: string
+  answers?: ChecklistAnswerRow[]
+  complete?: boolean
+}
+
+export interface WalkaroundInput {
+  jobCardId?: string
+  vehicleId?: string
+  kind: 'checkin' | 'checkout'
+  odometerKm?: number
+  fuelEighths?: number
+  damage: { zone: string; kind: string; note?: string }[]
+  notes?: string
+}
+
+export interface StorageCheckIn {
+  slotId: string
+  kind: 'vehicle' | 'tyre_set'
+  vehicleId?: string
+  tyreSetId?: string
+  dailyRateHalalas?: number
+  notes?: string
+}
+
+export interface LoanerIssue {
+  loanerId: string
+  customerName: string
+  customerId?: string
+  jobCardId?: string
+  dueAt: string
+  notes?: string
+}
+
+export interface LoanerReturn {
+  inMileageKm: number
+  inFuelEighths: number
+  notes?: string
+}
+
+/* ------------------------------------------------------------ transport */
+
+interface ErrorBody {
+  error?: { code?: string; message?: string; field?: string; requestId?: string }
+}
+
+function url(path: string): string {
+  return `${API_URL.replace(/\/$/, '')}/${path}`
+}
+
+async function send<TResult>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown, form?: FormData): Promise<TResult> {
+  const headers = new Headers({ accept: 'application/json' })
+  const token = getAccessToken()
+  if (token) headers.set('authorization', `Bearer ${token}`)
+  if (body !== undefined) headers.set('content-type', 'application/json')
+  let response: Response
+  try {
+    response = await fetch(url(path), {
+      method,
+      headers,
+      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
+      credentials: 'include',
+    })
+  } catch {
+    throw new RepositoryError('network', 'The server could not be reached.', { status: 0 })
+  }
+  const text = await response.text()
+  const parsed: unknown = text ? JSON.parse(text) : null
+  if (!response.ok) {
+    const envelope = (parsed ?? {}) as ErrorBody
+    throw new RepositoryError(
+      (envelope.error?.code as RepositoryError['code']) ?? 'internal',
+      envelope.error?.message ?? `Request failed with status ${response.status}.`,
+      { field: envelope.error?.field, status: response.status, requestId: envelope.error?.requestId },
+    )
+  }
+  return parsed as TResult
+}
+
+function photoForm(file: File): FormData {
+  const form = new FormData()
+  form.append('file', file)
+  return form
+}
+
+const captionQuery = (caption?: string) => (caption ? `?caption=${encodeURIComponent(caption)}` : '')
+
+export interface OpsApi {
+  bayBoard(): Promise<BayBoard>
+  assignBay(jobId: string, bayId: string | null): Promise<unknown>
+  qcResults(): Promise<QcResults>
+  uploadQcPhoto(jobId: string, file: File, caption?: string): Promise<WorkshopPhotoRow>
+  visionScore(photoId: string): Promise<VisionScore>
+  checklistSummary(): Promise<ChecklistSummary>
+  startChecklist(input: ChecklistStart): Promise<VehicleChecklistRow>
+  answerChecklist(id: string, answers: ChecklistAnswerRow[], complete: boolean): Promise<VehicleChecklistRow>
+  walkaroundSummary(): Promise<WalkaroundSummary>
+  recordWalkaround(input: WalkaroundInput): Promise<VehicleWalkaroundRow>
+  uploadWalkaroundPhoto(id: string, file: File, caption?: string): Promise<WorkshopPhotoRow>
+  serviceTemplateSummary(): Promise<ServiceTemplateSummary>
+  tyreSummary(): Promise<TyreSummary>
+  measureTyre(tyreId: string, treadTenthsMm: number, pressureKpa?: number): Promise<TyreMeasurementRow>
+  storageSummary(): Promise<StorageSummary>
+  checkIn(input: StorageCheckIn): Promise<StoredItemRow>
+  release(itemId: string): Promise<StoredItemRow>
+  loanerSummary(): Promise<LoanerSummary>
+  issueLoaner(input: LoanerIssue): Promise<LoanerAgreementRow>
+  returnLoaner(agreementId: string, input: LoanerReturn): Promise<LoanerAgreementRow>
+}
+
+export function createOpsApi(): OpsApi {
+  const id = encodeURIComponent
+  return {
+    bayBoard: () => send('GET', 'workshop/bays/board'),
+    assignBay: (jobId, bayId) => send('PUT', `jobs/${id(jobId)}/bay`, { bayId }),
+    qcResults: () => send('GET', 'workshop/qc/results'),
+    uploadQcPhoto: (jobId, file, caption) =>
+      send('POST', `workshop/qc/${id(jobId)}/photos${captionQuery(caption)}`, undefined, photoForm(file)),
+    visionScore: (photoId) => send('POST', `workshop/qc/photos/${id(photoId)}/vision-score`, {}),
+    checklistSummary: () => send('GET', 'workshop/checklists/summary'),
+    startChecklist: (input) => send('POST', 'vehicle-checklists', input),
+    answerChecklist: (checklistId, answers, complete) =>
+      send('POST', `vehicle-checklists/${id(checklistId)}/answers`, { answers, complete }),
+    walkaroundSummary: () => send('GET', 'workshop/walkarounds/summary'),
+    recordWalkaround: (input) => send('POST', 'vehicle-walkarounds', input),
+    uploadWalkaroundPhoto: (walkaroundId, file, caption) =>
+      send('POST', `vehicle-walkarounds/${id(walkaroundId)}/photos${captionQuery(caption)}`, undefined, photoForm(file)),
+    serviceTemplateSummary: () => send('GET', 'workshop/service-templates/summary'),
+    tyreSummary: () => send('GET', 'vehicles/tyres/summary'),
+    measureTyre: (tyreId, treadTenthsMm, pressureKpa) =>
+      send('POST', `tyres/${id(tyreId)}/measurements`, {
+        treadTenthsMm,
+        ...(pressureKpa === undefined ? {} : { pressureKpa }),
+      }),
+    storageSummary: () => send('GET', 'vehicle-storage/summary'),
+    checkIn: (input) => send('POST', 'vehicle-storage/items', input),
+    release: (itemId) => send('POST', `vehicle-storage/items/${id(itemId)}/release`, {}),
+    loanerSummary: () => send('GET', 'loaners/summary'),
+    issueLoaner: (input) => send('POST', 'loaners/agreements', input),
+    returnLoaner: (agreementId, input) => send('POST', `loaners/agreements/${id(agreementId)}/return`, input),
+  }
+}
+
+/** Live only. Null on the fixture build and deliberately with no mock: every
+ *  figure here is a server count, and every action a server-side rule. */
+export const opsApi: OpsApi | null = API_URL ? createOpsApi() : null
+
+/** A fixture-build refusal for an action, in the same words the fixture
+ *  repository uses, so a button never pretends a write happened. */
+export function liveOnly(): RepositoryError {
+  return new RepositoryError('unsupported', 'This action needs the API. Set VITE_API_URL to run against it.')
+}
+
+/** Tenths of a millimetre → `"7.2 mm"`. */
+export function treadMm(tenths: number | null | undefined): string {
+  if (tenths === null || tenths === undefined) return '—'
+  return `${(tenths / 10).toFixed(1)} mm`
+}
+
+/** Eighths of a tank → `"3/8"`. */
+export function fuelLabel(eighths: number | null | undefined): string {
+  if (eighths === null || eighths === undefined) return '—'
+  return `${eighths}/8`
+}
