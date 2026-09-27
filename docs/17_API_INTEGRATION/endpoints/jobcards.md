@@ -10,10 +10,15 @@
 
 # API — jobcards
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 91 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 95 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/damage-assessments` | jobcards:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/damage-assessments` | jobcards:c | token | — | — | 1 | `server/src/routes/ai.ts` |
+| POST | `/api/v1/ai/damage-assessments/:id/discard` | jobcards:e | token | — | — | — | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/predict/diagnostics` | jobcards:v | token | — | — | — | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/recommend/assignment` | jobcards:v | token | — | — | — | `server/src/routes/ai.ts` |
 | POST | `/api/v1/appointments/:id/job-card` | jobcards:c | token | — | — | — | `server/src/routes/workshop.ts` |
 | GET | `/api/v1/delivery-signoffs` | jobcards:v | token | `deliverySignoffs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/delivery-signoffs` | jobcards:c | token | `deliverySignoffs` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -99,7 +104,6 @@
 | GET | `/api/v1/kb/procedures/:id` | jobcards:v | token | `kbProcedures` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/kb/procedures/:id/history` | jobcards:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/kb/procedures/export` | jobcards:x | token | `kbProcedures` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/predictive/diagnostics` | jobcards:v | token | — | — | 1 | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/reports/workshop` | jobcards:v | token | — | — | 1 | `server/src/routes/workshop-reports.ts` |
 | GET | `/api/v1/services` | jobcards:v | token | `services` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/services/:id` | jobcards:v | token | `services` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

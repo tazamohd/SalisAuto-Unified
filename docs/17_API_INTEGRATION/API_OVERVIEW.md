@@ -12,13 +12,13 @@
 
 **Status:** GENERATED · **Source of truth:** the route files · **Sources as of:** 2026-09-27
 
-916 endpoints under `/api/v1`, plus the two unauthenticated probes.
+902 endpoints under `/api/v1`, plus the two unauthenticated probes.
 
 ## How the surface is built
 
-**570 of them are generated.** `server/src/registry.ts` describes each of the 95 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 95 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
+**551 of them are generated.** `server/src/registry.ts` describes each of the 92 collections once — its table, the permission module that gates it, the columns `?q=` searches and `?sort=`/`?filter[]=` accept, and how a row is presented — and `server/src/routes/collections.ts` produces the uniform routes from that description. The alternative, 92 hand-written routers, guarantees that one of them forgets the soft-delete filter or the permission check.
 
-**346 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
+**351 are written out.** Anything with behaviour of its own: estimates and invoices carry line items, derived money and idempotency; procurement carries approval ceilings; authentication is its own surface.
 
 ## Cross-cutting contract
 
@@ -51,8 +51,8 @@ Everything reachable without a token, in full. This list is short on purpose and
 | --- | --- | --- | --- | --- |
 | accounting | 67 | 39 | 28 | 67 |
 | admin | 23 | 16 | 7 | 23 |
-| ai | 27 | 14 | 13 | 27 |
-| aiadmin | 15 | 11 | 4 | 15 |
+| ai | 18 | 6 | 12 | 18 |
+| aiadmin | 9 | 0 | 9 | 9 |
 | appointments | 41 | 32 | 9 | 38 |
 | approvals | 5 | 3 | 2 | 5 |
 | audit | 1 | 0 | 1 | 1 |
@@ -63,22 +63,22 @@ Everything reachable without a token, in full. This list is short on purpose and
 | customers | 21 | 16 | 5 | 21 |
 | dashboard | 18 | 14 | 4 | 18 |
 | departments | 9 | 8 | 1 | 9 |
-| estimates | 29 | 14 | 15 | 29 |
+| estimates | 30 | 14 | 16 | 30 |
 | execreports | 5 | 0 | 5 | 5 |
 | hr | 77 | 64 | 13 | 77 |
 | insurance | 22 | 12 | 10 | 22 |
-| inventory | 39 | 24 | 15 | 39 |
+| inventory | 37 | 24 | 13 | 37 |
 | invoices | 20 | 6 | 14 | 20 |
-| jobcards | 91 | 62 | 29 | 91 |
+| jobcards | 95 | 62 | 33 | 95 |
 | network | 38 | 32 | 6 | 38 |
 | payments | 13 | 6 | 7 | 13 |
 | performance | 12 | 8 | 4 | 10 |
-| platform | 33 | 0 | 33 | 0 |
+| platform | 32 | 0 | 32 | 0 |
 | portaltech | 2 | 0 | 2 | 2 |
 | procurement | 31 | 14 | 17 | 31 |
 | quality | 29 | 24 | 5 | 29 |
 | safety | 10 | 8 | 2 | 10 |
 | settings | 23 | 11 | 12 | 22 |
-| technicians | 14 | 11 | 3 | 14 |
+| technicians | 13 | 11 | 2 | 13 |
 | timeclock | 13 | 3 | 10 | 13 |
 | vehicles | 60 | 48 | 12 | 60 |

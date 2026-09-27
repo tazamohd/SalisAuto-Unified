@@ -12,7 +12,7 @@
 
 ## What is and is not declared
 
-57 lifecycles exist in the contract. **56 declares a machine-readable transition table**; the other 1 declare a set of states with no table of legal moves.
+55 lifecycles exist in the contract. **54 declares a machine-readable transition table**; the other 1 declare a set of states with no table of legal moves.
 
 That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.
 
@@ -63,56 +63,6 @@ stateDiagram-v2
 | `archived` | `draft` |
 
 Terminal states: none. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## ai — `AI_PROMPT_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/ai.ts` · 3 states, 4 legal transitions
-
-A draft is edited and then published or abandoned; a published version is retired by archiving it (or by publishing a newer version of the same prompt, which archives it for you). Archived is final — to revive a prompt, start a new version from it, so the history keeps what was live when.
-
-```mermaid
-stateDiagram-v2
-  draft --> published
-  draft --> archived
-  published --> archived
-  archived --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `published` |
-| `draft` | `archived` |
-| `published` | `archived` |
-| `archived` | _terminal_ |
-
-Terminal states: `archived`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
-
-## ai — `AUTOMATION_RULE_TRANSITIONS`
-
-**DECLARED TRANSITION TABLE** · `packages/contract/src/entities/ai.ts` · 4 states, 6 legal transitions
-
-A rule is written as a draft, enabled, and paused/resumed as often as needed; it is archived from draft or from paused — never straight from enabled, so retiring a live rule is two deliberate steps.
-
-```mermaid
-stateDiagram-v2
-  draft --> enabled
-  draft --> archived
-  enabled --> disabled
-  disabled --> enabled
-  disabled --> archived
-  archived --> [*]
-```
-
-| From | To |
-| --- | --- |
-| `draft` | `enabled` |
-| `draft` | `archived` |
-| `enabled` | `disabled` |
-| `disabled` | `enabled` |
-| `disabled` | `archived` |
-| `archived` | _terminal_ |
-
-Terminal states: `archived`. Enforced by `canTransition` via `checkStageTransition` in `packages/contract/src/rules/workshop.ts`.
 
 ## appointment — `APPOINTMENT_STATUS_TRANSITIONS`
 
@@ -1539,10 +1489,10 @@ Terminal states: `retired`. Enforced by `canTransition` via `checkStageTransitio
 
 ## Lifecycles with states but no declared transition table
 
-### ai — `automationRunStatus`
+### ai — `pendingActionStatus`
 
 **STATE SET ONLY** · `packages/contract/src/entities/ai.ts`
 
-States: `succeeded` · `failed`
+States: `pending` · `confirmed` · `rejected` · `failed`
 
-Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `associationRules` (packages/contract/src/rules/predictive.ts), `daysOfCover` (packages/contract/src/rules/predictive.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `projectedNeed` (packages/contract/src/rules/predictive.ts), `weeklySeries` (packages/contract/src/rules/predictive.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).
+Guarded by: `checkQcIndependence` (packages/contract/src/rules/approvals.ts), `checkSelfApproval` (packages/contract/src/rules/approvals.ts), `SOD_PAIRS` (packages/contract/src/rules/approvals.ts), `checkShiftFree` (packages/contract/src/rules/hr.ts), `checkReservation` (packages/contract/src/rules/inventory.ts), `movementDelta` (packages/contract/src/rules/inventory.ts), `amortisedInstalmentHalalas` (packages/contract/src/rules/loans.ts), `buildRepaymentPlan` (packages/contract/src/rules/loans.ts), `applyCreditToInvoice` (packages/contract/src/rules/money.ts), `checkCreditQuantity` (packages/contract/src/rules/money.ts), `creditedTotals` (packages/contract/src/rules/money.ts), `roundHalfUp` (packages/contract/src/rules/money.ts), `checkBillPayment` (packages/contract/src/rules/payables.ts), `marginSuggestion` (packages/contract/src/rules/predictive.ts), `workedMinutes` (packages/contract/src/rules/time-clock.ts), `checkTransition` (packages/contract/src/rules/transitions.ts).

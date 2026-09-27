@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only lifecycles marked DECLARED_TRANSITION_TABLE have machine-readable legal transitions. STATE_SET_ONLY entries have a state enum but no declared transition table; their legal moves live in route handlers and rule guards, and are documented as such rather than invented.",
   "totals": {
-    "machines": 57,
-    "withDeclaredTransitions": 56,
+    "machines": 55,
+    "withDeclaredTransitions": 54,
     "stateSetOnly": 1
   },
   "machines": [
@@ -85,85 +85,6 @@
       ],
       "terminal": [],
       "evidence": "packages/contract/src/entities/admin-platform.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-AI-AI_PROMPT_TRANSITIONS",
-      "entity": "ai",
-      "name": "AI_PROMPT_TRANSITIONS",
-      "statement": "A draft is edited and then published or abandoned; a published version is retired by archiving it (or by publishing a newer version of the same prompt, which archives it for you). Archived is final — to revive a prompt, start a new version from it, so the history keeps what was live when.",
-      "states": [
-        "draft",
-        "published",
-        "archived"
-      ],
-      "transitions": [
-        {
-          "from": "draft",
-          "to": "published"
-        },
-        {
-          "from": "draft",
-          "to": "archived"
-        },
-        {
-          "from": "published",
-          "to": "archived"
-        },
-        {
-          "from": "archived",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "archived"
-      ],
-      "evidence": "packages/contract/src/entities/ai.ts"
-    },
-    {
-      "kind": "DECLARED_TRANSITION_TABLE",
-      "transitionsDeclared": true,
-      "id": "SM-AI-AUTOMATION_RULE_TRANSITIONS",
-      "entity": "ai",
-      "name": "AUTOMATION_RULE_TRANSITIONS",
-      "statement": "A rule is written as a draft, enabled, and paused/resumed as often as needed; it is archived from draft or from paused — never straight from enabled, so retiring a live rule is two deliberate steps.",
-      "states": [
-        "draft",
-        "enabled",
-        "archived",
-        "disabled"
-      ],
-      "transitions": [
-        {
-          "from": "draft",
-          "to": "enabled"
-        },
-        {
-          "from": "draft",
-          "to": "archived"
-        },
-        {
-          "from": "enabled",
-          "to": "disabled"
-        },
-        {
-          "from": "disabled",
-          "to": "enabled"
-        },
-        {
-          "from": "disabled",
-          "to": "archived"
-        },
-        {
-          "from": "archived",
-          "to": null
-        }
-      ],
-      "terminal": [
-        "archived"
-      ],
-      "evidence": "packages/contract/src/entities/ai.ts"
     },
     {
       "kind": "DECLARED_TRANSITION_TABLE",
@@ -2487,13 +2408,15 @@
       "evidence": "packages/contract/src/entities/workshop-ops.ts"
     },
     {
-      "id": "SM-AI-automationRunStatus",
+      "id": "SM-AI-pendingActionStatus",
       "kind": "STATE_SET_ONLY",
       "entity": "ai",
-      "name": "automationRunStatus",
-      "statement": "How one run went: every action's outcome is recorded, and the run failed as a whole when any action failed (the actions are rolled back together).",
+      "name": "pendingActionStatus",
+      "statement": null,
       "states": [
-        "succeeded",
+        "pending",
+        "confirmed",
+        "rejected",
         "failed"
       ],
       "transitions": [],

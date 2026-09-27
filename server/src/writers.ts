@@ -109,7 +109,6 @@ import { COMPLIANCE_WRITERS } from './compliance-writers'
 import { WORKSHOP_OPS_WRITERS } from './workshop-ops-writers'
 import { MOBILITY_WRITERS } from './mobility-writers'
 import { ADMIN_WRITERS } from './admin-writers'
-import { AI_WRITERS } from './ai-writers'
 import type { Principal, Tx } from './db/tenant'
 /* ── BLK-013 pack R: call center ── */
 import { callLogCreate, callLogUpdate } from '@salis/contract'
@@ -964,7 +963,6 @@ const RAW_WRITERS: Record<string, Writer> = {
   /* Administration (BLK-013 wave 2, pack AH) — message templates and document
    * metadata; see `admin-writers.ts`. */
   ...ADMIN_WRITERS,
-  ...AI_WRITERS,
   /* ── BLK-013 pack R: call center ── */
   /* Call logs. Everything the record says about *who* and *how long* is the
    * server's, not the body's: the agent is the principal, the code is the

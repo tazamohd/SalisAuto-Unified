@@ -20,7 +20,7 @@ Covers: the collection registry, the generic router, query contract, presentatio
 
 ## One description, many routes
 
-`server/src/registry.ts` describes each of the 95 collections once. `server/src/routes/collections.ts` generates 570 endpoints from those descriptions — list, export, detail, and for the 57 writable ones create, update, delete, bulk-update and bulk-delete.
+`server/src/registry.ts` describes each of the 92 collections once. `server/src/routes/collections.ts` generates 551 endpoints from those descriptions — list, export, detail, and for the 55 writable ones create, update, delete, bulk-update and bulk-delete.
 
 The argument is about people rather than elegance: fifty-two hand-written routers guarantee that the twenty-ninth forgets the soft-delete filter or the permission check. One description means the filter and the check exist once.
 
@@ -49,7 +49,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 
 ## Soft delete
 
-`DELETE` sets `deleted_at`; the row stays. 123 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
+`DELETE` sets `deleted_at`; the row stays. 127 tables carry the column and the generic router filters on it. A hard delete is not exposed through the API at all.
 
 ## Collections
 
@@ -120,10 +120,7 @@ The argument is about people rather than elegance: fifty-two hand-written router
 | tireRecords | `/tires/records` | vehicles | yes | 4 | 6 | 3 |
 | tireTreadReadings | `/tires/readings` | vehicles | yes | 1 | 3 | 1 |
 | aiAgents | `/ai/agents` | ai | read-only | 3 | 3 | 1 |
-| conversations | `/ai/conversations` | ai | read-only | 2 | 4 | 1 |
-| aiPrompts | `/ai/prompts` | ai | yes | 4 | 6 | 3 |
-| automationRules | `/ai/automation/rules` | aiadmin | yes | 3 | 5 | 2 |
-| automationRuns | `/ai/automation/runs` | aiadmin | read-only | 3 | 3 | 3 |
+| conversations | `/ai/conversations` | ai | read-only | 2 | 3 | 0 |
 | supportTickets | `/support-tickets` | callcenter | read-only | 2 | 4 | 2 |
 | obdDevices | `/diagnostics/devices` | jobcards | read-only | 4 | 3 | 2 |
 | obdReadings | `/diagnostics/readings` | jobcards | read-only | 2 | 3 | 4 |

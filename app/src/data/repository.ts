@@ -55,22 +55,6 @@ import type {
   VehicleStorageRow,
   VinLookup,
 } from './mobility-types'
-import type {
-  AiChatResult,
-  AiConversationChannel,
-  AiModelSettings,
-  AiModelSettingsPut,
-  AiOutput,
-  AiPromptRow,
-  AiStatus,
-  AiTranscript,
-  AutomationRuleRow,
-  AutomationRunRow,
-  AutomationSummary,
-  DamageContext,
-  FraudReview,
-  ServiceAdvisorContext,
-} from './ai-types'
 
 /* ------------------------------------------------------------------- types */
 
@@ -1123,10 +1107,6 @@ export interface Repository {
   vehicleStorage: Collection<VehicleStorageRow>
   tireRecords: Collection<TireRecordRow>
   tireTreadReadings: Collection<TireTreadReadingRow>
-  /* AI platform (BLK-013 wave 2, pack AI) — `./ai-types`. */
-  aiPrompts: Collection<AiPromptRow>
-  automationRules: Collection<AutomationRuleRow>
-  automationRuns: Collection<AutomationRunRow>
   /* ── BLK-013 pack R: call center ── */
   callLogs: Collection<CallLogRow>
   /* ── end pack R ── */
@@ -1233,9 +1213,6 @@ export const ENDPOINTS: Readonly<Record<CollectionKey, string>> = {
   vehicleStorage: 'vehicle-storage/records',
   tireRecords: 'tires/records',
   tireTreadReadings: 'tires/readings',
-  aiPrompts: 'ai/prompts',
-  automationRules: 'ai/automation/rules',
-  automationRuns: 'ai/automation/runs',
   /* ── BLK-013 pack R: call center ── */
   callLogs: 'call-logs',
   /* ── end pack R ── */
@@ -1730,15 +1707,6 @@ export const mockRepository: Repository = {
   vehicleStorage: fixture<VehicleStorageRow>([]),
   tireRecords: fixture<TireRecordRow>([]),
   tireTreadReadings: fixture<TireTreadReadingRow>([]),
-  /* No design fixture — the AI platform's prompt library, automation rules
-   * and run log are new (BLK-013 wave 2, pack AI) and the server seeds none:
-   * each is something a person or the engine records, and a seeded one would
-   * be invented history. Empty, for the reason `notifications` is. The run
-   * log is written only by the server's engine, so a demo build never has
-   * one. */
-  aiPrompts: fixture<AiPromptRow>([]),
-  automationRules: fixture<AutomationRuleRow>([]),
-  automationRuns: fixture<AutomationRunRow>([]),
   /* ── BLK-013 pack R: call center ── Empty, never invented: the design's call
    * log was eight fictional calls, and a seeded one here would be the caller
    * the console used to make up. Every row is born from an agent logging a
@@ -3048,6 +3016,414 @@ export const hrReports: HrReportsApi | null = API_URL ? createHrReports(API_URL)
  *  what `AIAnalytics` used to render, and the screen says it has no source
  *  rather than substituting one. */
 export const aiReports: AiReportsApi | null = API_URL ? createAiReports(API_URL) : null
+
+/* ------------------------------------------------------ AI platform (batch 8)
+ *
+ * Mirrors `packages/contract/src/entities/ai.ts`. Live only, with no fixture
+ * and no mock: an assistant reply, a recommendation or a consent record that a
+ * build without an API invented would be exactly the fabrication the AI
+ * governance document forbids. Every screen that reads these renders an honest
+ * gap when `aiApi` is null. */
+
+export type AiLocale = 'ar' | 'en'
+export type Confidence = 'low' | 'medium' | 'high'
+
+export interface AiSettings {
+  enabled: boolean
+  pdplOptIn: boolean
+  consentAt: string | null
+  consentBy: string | null
+  subProcessor: string
+  subProcessorRegion: string
+  model: string
+  monthlyTokenBudget: number
+  tokensUsedThisMonth: number
+  automationEnabled: boolean
+  providerConfigured: boolean
+}
+
+export interface AiSettingsUpdate {
+  enabled: boolean
+  pdplOptIn?: boolean
+  subProcessorAcknowledged?: boolean
+  monthlyTokenBudget?: number
+  automationEnabled?: boolean
+}
+
+export type AiTemplateKey = 'assistant.system' | 'explain.recommendation'
+
+export interface AiTemplate {
+  id: string
+  templateKey: AiTemplateKey
+  locale: AiLocale
+  version: number
+  title: string
+  body: string
+  builtin: boolean
+  active: boolean
+  createdAt: string | null
+}
+
+export interface AiOutput {
+  id: string
+  surface: 'assistant' | 'explain' | 'damage'
+  subjectRef: string | null
+  templateId: string
+  model: string
+  locale: AiLocale
+  content: string
+  stopReason: string | null
+  inputTokens: number
+  outputTokens: number
+  aiGenerated: true
+  userId: string
+  createdAt: string
+}
+
+export interface AssistantThread {
+  id: string
+  title: string
+  locale: AiLocale
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AssistantMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  outputId: string | null
+  aiGenerated: boolean
+  templateId: string | null
+  model: string | null
+  createdAt: string
+}
+
+export interface PendingAction {
+  id: string
+  threadId: string
+  tool: string
+  method: 'POST' | 'PUT' | 'PATCH'
+  path: string
+  body: unknown
+  summary: string
+  status: 'pending' | 'confirmed' | 'rejected' | 'failed'
+  resultStatus: number | null
+  resultRef: string | null
+  decidedAt: string | null
+  createdAt: string
+}
+
+export interface AssistantThreadDetail extends AssistantThread {
+  messages: AssistantMessage[]
+  actions: PendingAction[]
+}
+
+export type RecommendationKind =
+  | 'parts'
+  | 'assignment'
+  | 'schedule'
+  | 'maintenance'
+  | 'diagnostics'
+  | 'inventory'
+  | 'damage'
+
+export interface PartsRecommendation {
+  service: string
+  makeModel: string | null
+  basis: { serviceEstimates: number; makeEstimates: number }
+  confidence: Confidence
+  recommendations: {
+    sku: string
+    name: string
+    score: number
+    serviceSupport: number
+    makeSupport: number
+    available: number
+    inStock: boolean
+    priceHalalas: number | null
+  }[]
+}
+
+export interface AssignmentRecommendation {
+  jobCardId: string
+  service: string
+  confidence: Confidence
+  ranking: {
+    techId: string
+    name: string
+    score: number
+    specialtyMatch: boolean
+    serviceHistory: number
+    openJobs: number
+  }[]
+}
+
+export interface ScheduleRecommendation {
+  date: string
+  durationMins: number
+  bays: string[]
+  confidence: Confidence
+  slots: { bay: string; startMinute: number; timeLabel: string; freeTechnicianIds: string[] }[]
+}
+
+export interface MaintenancePrediction {
+  vehicleId: string
+  basis: 'vehicle' | 'fleet' | 'none'
+  visits: number
+  meanIntervalDays: number | null
+  stddevDays: number | null
+  lastVisit: string | null
+  predictedNext: string | null
+  window: { earliest: string; latest: string } | null
+  confidence: Confidence
+}
+
+export interface DiagnosticsPrediction {
+  vehicleId: string
+  makeModel: string | null
+  peerVehicles: number
+  confidence: Confidence
+  recurring: { code: string; description: string | null; reads: number; recurrences: number; lastRead: string }[]
+  likely: { code: string; description: string | null; probability: number; peers: number }[]
+}
+
+export interface InventoryForecast {
+  windowDays: number
+  leadTimeDays: number
+  horizonDays: number
+  serviceLevel: number
+  rows: {
+    partId: string
+    sku: string
+    name: string
+    available: number
+    meanDailyUsage: number
+    stddevDailyUsage: number
+    daysOfCover: number | null
+    safetyStock: number
+    reorderPoint: number
+    suggestedOrderQty: number
+    belowReorderPoint: boolean
+    confidence: Confidence
+  }[]
+}
+
+export type AutomationEvent =
+  | 'job.created'
+  | 'job.stage_changed'
+  | 'appointment.created'
+  | 'estimate.created'
+  | 'part.low_stock'
+
+export interface AutomationCondition {
+  field: string
+  op: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'contains'
+  value: string | number | boolean | string[]
+}
+
+export interface AutomationRule {
+  id: string
+  name: string
+  event: AutomationEvent
+  conditions: AutomationCondition[]
+  action: 'notify' | 'assign' | 'create_draft'
+  actionParams: Record<string, unknown>
+  enabled: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface AutomationRuleCreate {
+  name: string
+  event: AutomationEvent
+  conditions: AutomationCondition[]
+  enabled: boolean
+  action: AutomationRule['action']
+  actionParams: Record<string, unknown>
+}
+
+export interface AutomationRun {
+  id: string
+  ruleId: string
+  event: AutomationEvent
+  subjectRef: string | null
+  action: string
+  outcome: 'done' | 'skipped' | 'failed' | 'killed' | 'dry_run'
+  detail: string | null
+  createdAt: string
+}
+
+export type DamageZone =
+  | 'front_bumper'
+  | 'rear_bumper'
+  | 'hood'
+  | 'trunk'
+  | 'roof'
+  | 'front_left_fender'
+  | 'front_right_fender'
+  | 'rear_left_quarter'
+  | 'rear_right_quarter'
+  | 'left_front_door'
+  | 'right_front_door'
+  | 'left_rear_door'
+  | 'right_rear_door'
+  | 'windshield'
+  | 'headlight'
+  | 'taillight'
+  | 'side_mirror'
+
+export interface DamageObservation {
+  zone: DamageZone
+  type: 'scratch' | 'dent' | 'crack' | 'broken' | 'paint'
+  severity: 'minor' | 'moderate' | 'severe'
+}
+
+export interface DamageDraftLine {
+  zone: DamageZone
+  operation: 'refinish' | 'repair' | 'replace'
+  description: string
+  descriptionAr: string
+  kind: 'part' | 'labour'
+  qty: number
+  labourMinutes: number
+  partSku: string | null
+  unitPriceHalalas: number | null
+}
+
+export interface DamageAssessment {
+  id: string
+  jobCardId: string | null
+  vehicleId: string | null
+  observations: DamageObservation[]
+  draft: { lines: DamageDraftLine[]; advisory: true; basis: string }
+  labourMinutes: number
+  status: 'advisory' | 'discarded'
+  createdAt: string
+}
+
+export interface AiApi {
+  settings(): Promise<AiSettings>
+  updateSettings(input: AiSettingsUpdate): Promise<AiSettings>
+  templates(): Promise<{ data: AiTemplate[] }>
+  createTemplate(input: { templateKey: AiTemplateKey; locale: AiLocale; title: string; body: string }): Promise<AiTemplate>
+  outputs(): Promise<{ data: AiOutput[] }>
+  threads(): Promise<{ data: AssistantThread[] }>
+  createThread(input: { title?: string; locale: AiLocale }): Promise<AssistantThread>
+  thread(id: string): Promise<AssistantThreadDetail>
+  send(threadId: string, content: string): Promise<AssistantThreadDetail>
+  confirm(actionId: string): Promise<{ action: PendingAction; result: unknown }>
+  reject(actionId: string): Promise<PendingAction>
+  recommendParts(jobCardId: string): Promise<PartsRecommendation>
+  recommendAssignment(jobCardId: string): Promise<AssignmentRecommendation>
+  recommendSchedule(date: string, durationMins: number): Promise<ScheduleRecommendation>
+  predictMaintenance(vehicleId: string): Promise<MaintenancePrediction>
+  predictDiagnostics(vehicleId: string): Promise<DiagnosticsPrediction>
+  forecastInventory(): Promise<InventoryForecast>
+  explain(input: { kind: RecommendationKind; subjectRef?: string; locale: AiLocale; result: object }): Promise<AiOutput>
+  damageAssessments(jobCardId?: string): Promise<{ data: DamageAssessment[] }>
+  createDamageAssessment(input: { jobCardId?: string; vehicleId?: string; observations: DamageObservation[] }): Promise<DamageAssessment>
+  discardDamageAssessment(id: string): Promise<DamageAssessment>
+  automationRules(): Promise<{ data: AutomationRule[] }>
+  createAutomationRule(input: AutomationRuleCreate): Promise<AutomationRule>
+  toggleAutomationRule(id: string, enabled: boolean): Promise<AutomationRule>
+  deleteAutomationRule(id: string): Promise<void>
+  automationRuns(): Promise<{ data: AutomationRun[] }>
+}
+
+export function createAiApi(baseUrl: string): AiApi {
+  const root = `${baseUrl.replace(/\/$/, '')}/ai`
+  const q = (params: Record<string, string | number | undefined>) => {
+    const search = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) if (value !== undefined) search.set(key, String(value))
+    return search.toString()
+  }
+  const json = (method: string, body: unknown = {}) => ({ method, body: JSON.stringify(body) })
+  const id = encodeURIComponent
+  return {
+    async settings() {
+      return request<AiSettings>(`${root}/settings`)
+    },
+    async updateSettings(input) {
+      return request<AiSettings>(`${root}/settings`, json('PUT', input))
+    },
+    async templates() {
+      return request<{ data: AiTemplate[] }>(`${root}/templates`)
+    },
+    async createTemplate(input) {
+      return request<AiTemplate>(`${root}/templates`, json('POST', input))
+    },
+    async outputs() {
+      return request<{ data: AiOutput[] }>(`${root}/outputs`)
+    },
+    async threads() {
+      return request<{ data: AssistantThread[] }>(`${root}/assistant/threads`)
+    },
+    async createThread(input) {
+      return request<AssistantThread>(`${root}/assistant/threads`, json('POST', input))
+    },
+    async thread(threadId) {
+      return request<AssistantThreadDetail>(`${root}/assistant/threads/${id(threadId)}`)
+    },
+    async send(threadId, content) {
+      return request<AssistantThreadDetail>(`${root}/assistant/threads/${id(threadId)}/messages`, json('POST', { content }))
+    },
+    async confirm(actionId) {
+      return request<{ action: PendingAction; result: unknown }>(`${root}/assistant/actions/${id(actionId)}/confirm`, json('POST'))
+    },
+    async reject(actionId) {
+      return request<PendingAction>(`${root}/assistant/actions/${id(actionId)}/reject`, json('POST'))
+    },
+    async recommendParts(jobCardId) {
+      return request<PartsRecommendation>(`${root}/recommend/parts?${q({ jobCardId })}`)
+    },
+    async recommendAssignment(jobCardId) {
+      return request<AssignmentRecommendation>(`${root}/recommend/assignment?${q({ jobCardId })}`)
+    },
+    async recommendSchedule(date, durationMins) {
+      return request<ScheduleRecommendation>(`${root}/recommend/schedule?${q({ date, durationMins })}`)
+    },
+    async predictMaintenance(vehicleId) {
+      return request<MaintenancePrediction>(`${root}/predict/maintenance?${q({ vehicleId })}`)
+    },
+    async predictDiagnostics(vehicleId) {
+      return request<DiagnosticsPrediction>(`${root}/predict/diagnostics?${q({ vehicleId })}`)
+    },
+    async forecastInventory() {
+      return request<InventoryForecast>(`${root}/predict/inventory`)
+    },
+    async explain(input) {
+      return request<AiOutput>(`${root}/explain`, json('POST', input))
+    },
+    async damageAssessments(jobCardId) {
+      return request<{ data: DamageAssessment[] }>(`${root}/damage-assessments${jobCardId ? `?${q({ jobCardId })}` : ''}`)
+    },
+    async createDamageAssessment(input) {
+      return request<DamageAssessment>(`${root}/damage-assessments`, json('POST', input))
+    },
+    async discardDamageAssessment(assessmentId) {
+      return request<DamageAssessment>(`${root}/damage-assessments/${id(assessmentId)}/discard`, json('POST'))
+    },
+    async automationRules() {
+      return request<{ data: AutomationRule[] }>(`${root}/automation/rules`)
+    },
+    async createAutomationRule(input) {
+      return request<AutomationRule>(`${root}/automation/rules`, json('POST', input))
+    },
+    async toggleAutomationRule(ruleId, enabled) {
+      return request<AutomationRule>(`${root}/automation/rules/${id(ruleId)}`, json('PATCH', { enabled }))
+    },
+    async deleteAutomationRule(ruleId) {
+      return request<void>(`${root}/automation/rules/${id(ruleId)}`, { method: 'DELETE' })
+    },
+    async automationRuns() {
+      return request<{ data: AutomationRun[] }>(`${root}/automation/runs`)
+    },
+  }
+}
+
+/** The AI platform (batch 8), live only — see the block above. */
+export const aiApi: AiApi | null = API_URL ? createAiApi(API_URL) : null
 
 /** The support-queue aggregate (BLK-013), live only. Null on the fixtures and
  *  with no mock: a fabricated backlog is exactly what the dashboard used to
@@ -4691,72 +5067,6 @@ export function createDataTransferApi(baseUrl: string): DataTransferApi {
   }
 }
 
-/* ------------------------------------------ BLK-013 wave 2 — pack AI (AI platform)
- *
- * The AI platform's bespoke routes. Live only, with no mock behind any of
- * them: there is no AI provider integrated anywhere in this system, and a
- * fixture reply, a fixture score or a fixture assessment would be exactly the
- * fabrication these screens exist to refuse. Every route that needs a model
- * answers 503 `external_dependency_unavailable` until a provider adapter is
- * deployed; the screens read `status()` and say so before anyone types. */
-export interface AiPlatformApi {
-  status(): Promise<AiStatus>
-  modelSettings(): Promise<AiModelSettings>
-  saveModelSettings(body: AiModelSettingsPut): Promise<AiModelSettings>
-  transcript(conversationId: string): Promise<AiTranscript>
-  send(body: { channel: AiConversationChannel; content: string; conversationId?: string; promptId?: string }): Promise<AiChatResult>
-  automationSummary(): Promise<AutomationSummary>
-  fraudReview(): Promise<FraudReview>
-  serviceAdvisor(vehicleId: string): Promise<ServiceAdvisorContext>
-  recommend(vehicleId: string): Promise<AiOutput & { recommendation: string }>
-  damage(jobId: string): Promise<DamageContext>
-  assessDamage(jobId: string): Promise<AiOutput & { assessment: string }>
-}
-
-export function createAiPlatformApi(baseUrl: string): AiPlatformApi {
-  const root = baseUrl.replace(/\/$/, '')
-  return {
-    async status() {
-      return request<AiStatus>(`${root}/ai/status`)
-    },
-    async modelSettings() {
-      return request<AiModelSettings>(`${root}/ai/model-settings`)
-    },
-    async saveModelSettings(body) {
-      return request<AiModelSettings>(`${root}/ai/model-settings`, { method: 'PUT', body: JSON.stringify(body) })
-    },
-    async transcript(conversationId) {
-      return request<AiTranscript>(`${root}/ai/conversations/${encodeURIComponent(conversationId)}/messages`)
-    },
-    async send(body) {
-      return request<AiChatResult>(`${root}/ai/chat`, { method: 'POST', body: JSON.stringify(body) })
-    },
-    async automationSummary() {
-      return request<AutomationSummary>(`${root}/ai/automation/summary`)
-    },
-    async fraudReview() {
-      return request<FraudReview>(`${root}/ai/fraud/review`)
-    },
-    async serviceAdvisor(vehicleId) {
-      return request<ServiceAdvisorContext>(`${root}/ai/service-advisor/vehicles/${encodeURIComponent(vehicleId)}`)
-    },
-    async recommend(vehicleId) {
-      return request<AiOutput & { recommendation: string }>(
-        `${root}/ai/service-advisor/vehicles/${encodeURIComponent(vehicleId)}/recommend`,
-        { method: 'POST' },
-      )
-    },
-    async damage(jobId) {
-      return request<DamageContext>(`${root}/ai/damage/jobs/${encodeURIComponent(jobId)}`)
-    },
-    async assessDamage(jobId) {
-      return request<AiOutput & { assessment: string }>(`${root}/ai/damage/jobs/${encodeURIComponent(jobId)}/assess`, {
-        method: 'POST',
-      })
-    },
-  }
-}
-
 export const dataTransfer: DataTransferApi | null = API_URL ? createDataTransferApi(API_URL) : null
 
 /* ------------------------------------------------------------------------
@@ -5096,15 +5406,15 @@ export function createCustomerChannelsApi(baseUrl: string): CustomerChannelsApi 
   }
 }
 
-/* ------------------------------------------- predictive read models (AJ) */
+/* ---------------------------------------------- pricing read models (AJ) */
 
-/** Forecasting, recommendation and optimization read models (BLK-013 wave 2,
- *  pack AJ; `server/src/routes/predictive.ts`). There is no trained model:
- *  each response names the deterministic method it ran (`method`) and echoes
- *  every organization setting it ran on with its `[D]` decision, so a screen
- *  can state the method and say "not configured" instead of guessing. Live
- *  only — a forecast or a recommendation computed from fixtures would be the
- *  invention these screens exist to avoid. */
+/** Pricing read models (BLK-013 wave 2, pack AJ;
+ *  `server/src/routes/predictive.ts`). There is no trained model: each response
+ *  names the deterministic method it ran (`method`) and echoes every
+ *  organization setting it ran on with its `[D]` decision, so a screen can
+ *  state the method and say "not configured" instead of guessing. Live only —
+ *  a suggestion computed from fixtures would be the invention these screens
+ *  exist to avoid. (Forecasting and recommendation are batch 8's.) */
 export interface PredictiveSetting<V = unknown> {
   key: string
   decision: string
@@ -5115,242 +5425,6 @@ export interface PredictiveSetting<V = unknown> {
 export interface PredictivePage<T> {
   page: { page: number; pageSize: number; total: number; totalPages: number }
   rows: T[]
-}
-
-export interface ForecastRow {
-  _id: string
-  sku: string
-  name: string
-  onHand: number
-  reserved: number
-  available: number
-  weeklySeries: number[]
-  issuedInWindow: number
-  weeklyForecast: number | null
-  dailyForecast: number | null
-  daysOfCover: number | null
-  projectedNeed: number | null
-  shortfall: number | null
-  suggestedReorderPoint: number | null
-  reorderRule: { reorderPoint: number; status: string | null } | null
-}
-
-export interface InventoryForecast extends PredictivePage<ForecastRow> {
-  method: string
-  demandSource: string
-  configured: boolean
-  missing: string[]
-  settings: {
-    method: PredictiveSetting<'moving_average' | 'exponential_smoothing'>
-    window: PredictiveSetting<number>
-    alpha: PredictiveSetting<number>
-    horizon: PredictiveSetting<number>
-    leadTime: PredictiveSetting<number>
-  }
-  summary: { parts: number; withDemand: number; shortfalls: number | null; unitsIssuedInWindow: number } | null
-}
-
-export interface AssociationRuleRow {
-  antecedent: string
-  consequent: string
-  antecedentName: string
-  consequentName: string
-  support: number
-  antecedentCount: number
-  confidenceBps: number
-}
-
-export interface SegmentItemRow {
-  segment: string
-  item: string
-  itemName: string
-  support: number
-  segmentBaskets: number
-  confidenceBps: number
-}
-
-export interface PartsAssociations {
-  method: string
-  basketSource: string
-  configured: boolean
-  missing: string[]
-  settings: { minSupport: PredictiveSetting<number>; minConfidence: PredictiveSetting<number> }
-  baskets: number
-  truncated: boolean
-  totals?: { rules: number; byMakeModel: number; byService: number }
-  rules: AssociationRuleRow[]
-  byMakeModel: SegmentItemRow[]
-  byService: SegmentItemRow[]
-}
-
-export type RecommendationReason =
-  | { kind: 'co_occurrence'; with: string; support: number; confidenceBps: number; baseCount: number }
-  | { kind: 'make_model' | 'service'; segment: string; support: number; confidenceBps: number; baseCount: number }
-
-export interface JobPartsRecommendations {
-  method: string
-  configured: boolean
-  missing: string[]
-  settings: { minSupport: PredictiveSetting<number>; minConfidence: PredictiveSetting<number> }
-  job: {
-    _id: string
-    code: string
-    vehicleLabel: string
-    makeModel: string | null
-    service: string
-    partsOnJob: ({ sku: string; name: string } | string)[]
-  }
-  baskets: number
-  suggestions: {
-    sku: string
-    name: string
-    partId: string | null
-    available: number | null
-    topSupport: number
-    reasons: RecommendationReason[]
-  }[]
-}
-
-export interface MaintenanceRow {
-  _id: string
-  plate: string
-  makeModel: string
-  recordedServices: number
-  recordedIntervals: number
-  lastServiceOn: string | null
-  method: 'own_average' | 'configured_interval' | null
-  reason: 'no_service_recorded' | 'not_configured' | null
-  intervalDays: number | null
-  dueOn: string | null
-  daysUntilDue: number | null
-  status: 'overdue' | 'due_soon' | 'scheduled' | 'no_projection'
-  nextBooking: string | null
-}
-
-export interface MaintenanceForecast extends PredictivePage<MaintenanceRow> {
-  method: string
-  serviceSource: string
-  mileageTracked: false
-  today: string
-  settings: {
-    minIntervals: PredictiveSetting<number>
-    dueSoon: PredictiveSetting<number>
-    interval: PredictiveSetting<number>
-  }
-  summary: {
-    vehicles: number
-    projected: number
-    ownAverage: number
-    configuredInterval: number
-    overdue: number
-    dueSoon: number | null
-    booked: number
-  }
-}
-
-export interface DiagnosticsFrequency {
-  method: string
-  dtcSource: string
-  dtcAttribution: 'device'
-  mockReadingsExcluded: number
-  dtc: { code: string; description: string | null; severity: string | null; readings: number; devices: number; lastReadAt: string | null }[]
-  findings: {
-    makeModel: string
-    category: string
-    item: string
-    occurrences: number
-    jobs: number
-    vehicles: number
-    inspectedJobs: number
-    shareBps: number
-    worstSeverity: string
-    lastRecordedAt: string | null
-  }[]
-  summary: { distinctCodes: number; readings: number; makeModelsInspected: number; recurringFindings: number }
-}
-
-export interface AssignmentQueue {
-  techniciansIncluded: boolean
-  totals: { open: number; unassigned: number }
-  truncated: boolean
-  jobs: {
-    _id: string
-    code: string
-    customerName: string
-    vehicleLabel: string
-    service: string
-    status: string
-    stage: string
-    priority: string
-    assignedTechId: string | null
-    assignedTechName: string | null
-    version: number
-    openedAt: string | null
-  }[]
-  technicians: { _id: string; name: string; specialty: string | null; openJobs: number; appointmentsToday: number }[]
-}
-
-export interface RankedTechnicianRow {
-  id: string
-  name: string
-  specialty: string | null
-  openJobs: number
-  sameServiceCompleted: number
-  rank: number
-  skillMatch: boolean | null
-  appointmentsToday?: number
-  current?: boolean
-}
-
-export interface AssignmentRanking {
-  method: string
-  settings: { specialties: PredictiveSetting<Record<string, string[]>> }
-  skillMatchUsed: boolean
-  qualifyingSpecialties: string[] | null
-  mayAssign: boolean
-  job: {
-    _id: string
-    code: string
-    customerName: string
-    vehicleLabel: string
-    service: string
-    status: string
-    priority: string
-    assignedTechId: string | null
-    version: number
-  }
-  candidates: RankedTechnicianRow[]
-}
-
-export interface SchedulingSuggestions {
-  method: string
-  settings: {
-    bays: PredictiveSetting<string[]>
-    start: PredictiveSetting<number>
-    end: PredictiveSetting<number>
-    specialties: PredictiveSetting<Record<string, string[]>>
-  }
-  configured: boolean
-  missing: string[]
-  invertedHours: boolean
-  techniciansIncluded: boolean
-  date: string
-  durationMins: number
-  service: string | null
-  appointmentsOnDate: number
-  skillMatchUsed?: boolean
-  bookedMinutes?: number
-  capacityMinutes?: number
-  utilisationBps: number | null
-  totalSuggestions?: number
-  suggestions: {
-    bay: string
-    startMinute: number
-    endMinute: number
-    gapEndMinute: number
-    freeTechnicians: RankedTechnicianRow[] | null
-    freeTechnicianCount: number | null
-  }[]
 }
 
 export interface PricingRow {
@@ -5398,14 +5472,6 @@ export interface PriceHistory {
 }
 
 export interface PredictiveApi {
-  inventoryForecast(query?: { q?: string; page?: number; pageSize?: number }): Promise<InventoryForecast>
-  partsAssociations(query?: { sku?: string }): Promise<PartsAssociations>
-  jobPartsRecommendations(jobId: string): Promise<JobPartsRecommendations>
-  maintenance(query?: { q?: string; page?: number; pageSize?: number }): Promise<MaintenanceForecast>
-  diagnostics(): Promise<DiagnosticsFrequency>
-  assignmentQueue(): Promise<AssignmentQueue>
-  assignmentRanking(jobId: string): Promise<AssignmentRanking>
-  scheduling(query: { date?: string; durationMins: number; service?: string }): Promise<SchedulingSuggestions>
   pricing(query?: { q?: string; page?: number; pageSize?: number; position?: string }): Promise<PricingReport>
   priceHistory(partId: string): Promise<PriceHistory>
 }
@@ -5421,36 +5487,6 @@ function predictivePageQuery(query: { q?: string; page?: number; pageSize?: numb
 export function createPredictiveApi(baseUrl: string): PredictiveApi {
   const root = baseUrl.replace(/\/$/, '')
   return {
-    async inventoryForecast(query = {}) {
-      return request<InventoryForecast>(reportUrl(baseUrl, 'predictive/inventory-forecast', predictivePageQuery(query)))
-    },
-    async partsAssociations(query = {}) {
-      return request<PartsAssociations>(reportUrl(baseUrl, 'predictive/parts-associations', { sku: query.sku }))
-    },
-    async jobPartsRecommendations(jobId) {
-      return request<JobPartsRecommendations>(`${root}/predictive/parts-recommendations/${encodeURIComponent(jobId)}`)
-    },
-    async maintenance(query = {}) {
-      return request<MaintenanceForecast>(reportUrl(baseUrl, 'predictive/maintenance', predictivePageQuery(query)))
-    },
-    async diagnostics() {
-      return request<DiagnosticsFrequency>(`${root}/predictive/diagnostics`)
-    },
-    async assignmentQueue() {
-      return request<AssignmentQueue>(`${root}/predictive/assignment`)
-    },
-    async assignmentRanking(jobId) {
-      return request<AssignmentRanking>(`${root}/predictive/assignment/${encodeURIComponent(jobId)}`)
-    },
-    async scheduling(query) {
-      return request<SchedulingSuggestions>(
-        reportUrl(baseUrl, 'predictive/scheduling', {
-          date: query.date,
-          durationMins: String(query.durationMins),
-          service: query.service,
-        }),
-      )
-    },
     async pricing(query = {}) {
       return request<PricingReport>(
         reportUrl(baseUrl, 'predictive/pricing', { ...predictivePageQuery(query), position: query.position }),
@@ -5463,8 +5499,6 @@ export function createPredictiveApi(baseUrl: string): PredictiveApi {
 }
 
 export const customerChannelsApi: CustomerChannelsApi | null = API_URL ? createCustomerChannelsApi(API_URL) : null
-/** Null on the fixtures, with no mock — see the block comment above. */
-export const aiPlatform: AiPlatformApi | null = API_URL ? createAiPlatformApi(API_URL) : null
 /** Null on the fixtures, with no mock: see the interface comment above. */
 export const predictiveApi: PredictiveApi | null = API_URL ? createPredictiveApi(API_URL) : null
 

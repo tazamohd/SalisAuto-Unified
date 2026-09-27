@@ -58,8 +58,8 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/customers` | customers:v | generated | — | 19 |
-| POST | `/api/v1/customers` | customers:c | generated | — | 19 |
+| GET | `/api/v1/customers` | customers:v | generated | — | 18 |
+| POST | `/api/v1/customers` | customers:c | generated | — | 18 |
 | DELETE | `/api/v1/customers/:id` | customers:d | generated | — | 1 |
 | GET | `/api/v1/customers/:id` | customers:v | generated | — | 1 |
 | PATCH | `/api/v1/customers/:id` | customers:e | generated | — | 1 |
@@ -78,7 +78,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/fleets/bulk-delete` | customers:d | generated | — | **0** |
 | POST | `/api/v1/fleets/bulk-update` | customers:e | generated | — | **0** |
 | GET | `/api/v1/fleets/export` | customers:x | generated | — | **0** |
-| POST | `/api/v1/import/customers` | customers:c | explicit | — | 13 |
+| POST | `/api/v1/import/customers` | customers:c | explicit | — | 12 |
 
 ## Business rules
 

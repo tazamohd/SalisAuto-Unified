@@ -1,272 +1,268 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Alert } from '@/components/ui/Alert'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { DataTable, EmptyState, type Column } from '@/components/ui/DataTable'
 import { Icon } from '@/components/ui/Icon'
-import { Modal } from '@/components/ui/Modal'
-import { ErrorState } from '@/components/ui/States'
+import { Input } from '@/components/ui/Input'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Select } from '@/components/ui/Select'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
-import { RepositoryError, useCollection, useCreate, useUpdate } from '@/data/useCollection'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
 import {
-  AUTOMATION_RULE_EDITABLE,
-  AUTOMATION_RULE_TRANSITIONS,
-  type AutomationRuleRow,
-  type AutomationRuleStatus,
-  type AutomationRunRow,
-} from '@/data/ai-types'
+  aiApi,
+  type AutomationCondition,
+  type AutomationEvent,
+  type AutomationRule,
+  type AutomationRuleCreate,
+} from '@/data/repository'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useSession } from '@/providers/SessionProvider'
-import { Pill, TransitionActions, type Tone } from '../compliance/shared'
-import { AiPage } from '../ai/ai-shared'
-import {
-  ACTION_LABEL,
-  RuleDefinitionEditor,
-  TRIGGER_LABEL,
-  definitionFromDraft,
-  draftFromRule,
-  emptyDraft,
-  type DefinitionDraft,
-} from '../ai/automation-editor'
+import { AiApiGap, aiErrorMessage } from '../ai/AiShared'
 
-/** Automation Rules (BLK-013 wave 2, pack AI) — `aiadmin`.
+/** Automation Rules (batch 8, AI3) — event → condition → action.
  *
- *  Was an honest gap over five fixture rules whose toggles saved nothing. Now
- *  the organization's rules, `automationRules` (`/ai/automation/rules`): a
- *  trigger from the server's catalog of events raised by real write paths,
- *  conditions over that event's own fields, and actions the system genuinely
- *  performs — a CRM task, a notification. A rule is written as a draft,
- *  enabled, paused and archived by the moves `AUTOMATION_RULE_TRANSITIONS`
- *  allows; its definition changes only while it is a draft or paused, so every
- *  run in the log ran the definition it names.
+ *  Replaces the GAP state this screen showed while no rule engine existed.
+ *  The engine is deliberately narrow and the screen says so: a rule may only
+ *  notify, assign an unassigned job card, or create a draft (a `draft`
+ *  requisition or a `todo` CRM task) — never approve, pay, move stock or
+ *  change a workflow stage. Rules act only while the organization's kill
+ *  switch (Model Settings) is on; off, a matching rule is logged as
+ *  "killed" and does nothing. Every evaluation is in the run log below.
  *
- *  The execution log below is `automationRuns`, written only by the server's
- *  engine inside the transaction that raised the event — one row per rule that
- *  matched, with each action's outcome, or the reason it failed. A failing
- *  rule never fails the write that triggered it. */
-const STATUS_TONE: Record<AutomationRuleStatus, Tone> = { draft: 'orange', enabled: 'blue', disabled: 'neutral', archived: 'neutral' }
-const STATUS_LABEL: Record<AutomationRuleStatus, string> = { draft: 'Draft', enabled: 'Enabled', disabled: 'Paused', archived: 'Archived' }
-const MOVE_LABEL: Partial<Record<AutomationRuleStatus, string>> = { enabled: 'Enable', disabled: 'Pause', archived: 'Archive' }
+ *  `AI-Automation` renders this same screen: one automation surface. */
 
-export function RuleFormModal({ rule, onClose }: { rule: AutomationRuleRow | null; onClose: () => void }) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const create = useCreate('automationRules')
-  const update = useUpdate('automationRules')
-  const [draft, setDraft] = useState<DefinitionDraft>(rule ? draftFromRule(rule) : emptyDraft())
-  const [error, setError] = useState<string | null>(null)
-  const busy = create.isPending || update.isPending
+const EVENTS: { value: AutomationEvent; label: string; fields: string[] }[] = [
+  { value: 'job.created', label: 'Job card created', fields: ['service', 'priority', 'status', 'customerName'] },
+  { value: 'job.stage_changed', label: 'Job card stage changed', fields: ['stage', 'status', 'service', 'priority'] },
+  { value: 'appointment.created', label: 'Appointment booked', fields: ['bay', 'serviceLabel', 'scheduledDate'] },
+  { value: 'estimate.created', label: 'Estimate created', fields: ['totalHalalas', 'status'] },
+  { value: 'part.low_stock', label: 'Part at or below reorder level', fields: ['sku', 'available', 'reorderLevel'] },
+]
 
-  const submit = async () => {
-    setError(null)
-    if (!draft.name.trim()) return setError(t('Give the rule a name.'))
-    const definition = definitionFromDraft(draft)
-    if (typeof definition === 'string') return setError(t(definition))
-    const body = {
-      name: draft.name.trim(),
-      description: draft.description.trim() || (rule ? null : undefined),
-      trigger: draft.trigger,
-      ...definition,
-    }
-    try {
-      if (rule) await update.mutateAsync({ id: rule._id!, patch: body as never })
-      else await create.mutateAsync({ input: body as never })
-      toast.show({ title: t('Rule saved'), description: draft.name.trim() })
-      onClose()
-    } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
-    }
-  }
+const OPS: { value: AutomationCondition['op']; label: string }[] = [
+  { value: 'eq', label: 'equals' },
+  { value: 'neq', label: 'does not equal' },
+  { value: 'gt', label: 'is greater than' },
+  { value: 'gte', label: 'is at least' },
+  { value: 'lt', label: 'is less than' },
+  { value: 'lte', label: 'is at most' },
+  { value: 'contains', label: 'contains' },
+]
 
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      title={rule ? 'Edit Rule' : 'New Rule'}
-      icon="Zap"
-      description={rule ? undefined : t('A new rule starts as a draft. Enable it when it is ready.')}
-      footer={
-        <>
-          <Button variant="subtle" onClick={onClose}>{t('Cancel')}</Button>
-          <Button onClick={() => void submit()} disabled={busy}>{busy ? t('Saving...') : t('Save Rule')}</Button>
-        </>
-      }
-    >
-      <RuleDefinitionEditor draft={draft} onChange={setDraft} />
-      {error ? <p role="alert" className="mt-3 text-[13px] text-salis-orange">{error}</p> : null}
-    </Modal>
-  )
+const ACTION_LABEL: Record<AutomationRule['action'], string> = {
+  notify: 'Notify',
+  assign: 'Assign a technician',
+  create_draft: 'Create a draft',
 }
 
-/** One run's outcome in words. */
-export function RunOutcome({ run }: { run: Pick<AutomationRunRow, 'status' | 'error'> & { actions: string[] } }) {
-  const { t } = usePreferences()
-  if (run.status === 'failed') {
-    return (
-      <span className="flex flex-col gap-0.5">
-        <Pill tone="orange">{t('Failed')}</Pill>
-        {run.error ? <span className="text-[11.5px] text-muted">{run.error}</span> : null}
-      </span>
-    )
-  }
-  return (
-    <span className="flex flex-wrap items-center gap-1.5">
-      <Pill tone="blue">{t('Succeeded')}</Pill>
-      <span className="text-[11.5px] text-muted">
-        {run.actions.map((a) => t(ACTION_LABEL[a as keyof typeof ACTION_LABEL] ?? a)).join(' · ')}
-      </span>
-    </span>
-  )
-}
-
-export function When({ iso }: { iso: string | null }) {
-  if (!iso) return <span className="text-muted">—</span>
-  const d = new Date(iso)
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return (
-    <span dir="ltr" className="font-mono text-[12px] text-body">
-      {`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
-    </span>
-  )
+const OUTCOME_LABEL: Record<string, string> = {
+  done: 'Done',
+  skipped: 'Skipped',
+  failed: 'Failed',
+  killed: 'Kill switch off',
+  dry_run: 'Dry run',
 }
 
 export function AutomationRules() {
   const { t } = usePreferences()
-  const { can } = useSession()
-  const rules = useCollection('automationRules', { sort: 'createdAt:desc', pageSize: 200 })
-  /* A rule a demo build created locally has no server-derived code or status;
-   * it is shown as the draft every rule starts as. */
-  const ruleRows = (rules.data ?? []).map((r) => ({ ...r, code: r.code ?? '—', status: r.status ?? 'draft' }))
-  const runs = useCollection('automationRuns', { sort: 'ranAt:desc', pageSize: 50 })
-  const [editing, setEditing] = useState<AutomationRuleRow | null | 'new'>(null)
-  const mayCreate = can('aiadmin', 'c')
-  const mayEdit = can('aiadmin', 'e')
+  const isMobile = useIsMobile()
+  const toast = useToast()
+  const queryClient = useQueryClient()
 
-  const ruleColumns: Column<AutomationRuleRow>[] = [
-    { header: 'Code', cell: (r) => r.code, code: true },
-    { header: 'Name', cell: (r) => <span className="font-medium text-heading">{r.name}</span> },
-    { header: 'When', cell: (r) => t(TRIGGER_LABEL[r.trigger] ?? r.trigger) },
-    { header: 'Conditions', cell: (r) => r.conditions.length },
-    { header: 'Steps', cell: (r) => r.actions.length },
-    { header: 'Status', cell: (r) => <Pill tone={STATUS_TONE[r.status]}>{t(STATUS_LABEL[r.status])}</Pill> },
-    ...(mayEdit
-      ? [
-          {
-            header: 'Actions',
-            cell: (r: AutomationRuleRow) => (
-              <div className="flex flex-wrap gap-2">
-                <TransitionActions
-                  collection="automationRules"
-                  row={r}
-                  status={r.status}
-                  table={AUTOMATION_RULE_TRANSITIONS}
-                  labels={MOVE_LABEL}
-                  rowLabel={r.name}
-                />
-                {AUTOMATION_RULE_EDITABLE.includes(r.status) ? (
-                  <Button size="sm" variant="subtle" onClick={() => setEditing(r)} aria-label={`${t('Edit')}: ${r.name}`}>
-                    <Icon name="Pencil" size={13} />
-                    {t('Edit')}
-                  </Button>
-                ) : null}
-              </div>
-            ),
-          },
-        ]
-      : []),
-  ]
+  const rules = useQuery({ queryKey: ['ai', 'automation', 'rules'], queryFn: () => aiApi!.automationRules(), enabled: aiApi !== null })
+  const runs = useQuery({ queryKey: ['ai', 'automation', 'runs'], queryFn: () => aiApi!.automationRuns(), enabled: aiApi !== null })
+  const settings = useQuery({ queryKey: ['ai', 'settings'], queryFn: () => aiApi!.settings(), enabled: aiApi !== null })
 
-  const runColumns: Column<AutomationRunRow>[] = [
-    { header: 'Ran', cell: (r) => <When iso={r.ranAt} /> },
-    { header: 'Rule', cell: (r) => `${r.ruleCode} · ${r.ruleName}` },
-    { header: 'When', cell: (r) => t(TRIGGER_LABEL[r.trigger as keyof typeof TRIGGER_LABEL] ?? r.trigger) },
-    { header: 'Record', cell: (r) => (r.eventRef ? <span dir="ltr" className="font-mono">{r.eventRef}</span> : '—') },
-    { header: 'Outcome', cell: (r) => <RunOutcome run={{ status: r.status, error: r.error, actions: r.results.map((x) => x.type) }} /> },
-  ]
+  const [name, setName] = useState('')
+  const [event, setEvent] = useState<AutomationEvent>('job.created')
+  const [field, setField] = useState('')
+  const [op, setOp] = useState<AutomationCondition['op']>('eq')
+  const [value, setValue] = useState('')
+  const [action, setAction] = useState<AutomationRule['action']>('notify')
+  const [title, setTitle] = useState('')
+  const [message, setMessage] = useState('')
+  const [draftKind, setDraftKind] = useState<'requisition' | 'crm_task'>('crm_task')
 
-  return (
-    <AiPage
-      icon="Zap"
-      title="Automation Rules"
-      subtitle={t('Trigger-based automations')}
-      actions={
-        mayCreate ? (
-          <Button onClick={() => setEditing('new')}>
-            <Icon name="Plus" size={16} />
-            {t('New Rule')}
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['ai', 'automation'] })
+  }
+
+  const create = useMutation({
+    mutationFn: () => {
+      const conditions: AutomationCondition[] = field && value.trim() ? [{ field, op, value: value.trim() }] : []
+      const actionParams =
+        action === 'notify'
+          ? { title: title.trim(), message: message.trim(), severity: 'info' }
+          : action === 'assign'
+            ? { strategy: 'recommended' }
+            : draftKind === 'requisition'
+              ? { kind: 'requisition' }
+              : { kind: 'crm_task', title: title.trim() }
+      const input: AutomationRuleCreate = { name: name.trim(), event, conditions, enabled: false, action, actionParams }
+      return aiApi!.createAutomationRule(input)
+    },
+    onSuccess: () => {
+      refresh()
+      setName('')
+      setValue('')
+      setTitle('')
+      setMessage('')
+      toast.show({ title: t('Rule saved, switched off. Turn it on when ready.') })
+    },
+  })
+  const toggle = useMutation({
+    mutationFn: (rule: AutomationRule) => aiApi!.toggleAutomationRule(rule.id, !rule.enabled),
+    onSuccess: refresh,
+    onError: (error) => toast.show({ title: aiErrorMessage(error, t) }),
+  })
+  const remove = useMutation({
+    mutationFn: (rule: AutomationRule) => aiApi!.deleteAutomationRule(rule.id),
+    onSuccess: refresh,
+    onError: (error) => toast.show({ title: aiErrorMessage(error, t) }),
+  })
+
+  const header = isMobile ? (
+    <MobilePageHeader icon="Zap" title={t('Automation Rules')} subtitle={t('AI Platform')} />
+  ) : (
+    <PageHeader icon="Zap" title={t('Automation Rules')} subtitle={t('AI Platform')} />
+  )
+  const shell = (content: ReactNode) => (
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {header}
+      {content}
+    </div>
+  )
+
+  if (!aiApi) return shell(<AiApiGap icon="Zap" />)
+  if (rules.isLoading) return shell(<Loading />)
+  if (rules.isError) return shell(<ErrorState onRetry={() => void rules.refetch()} description={aiErrorMessage(rules.error, t)} />)
+
+  const eventDef = EVENTS.find((e) => e.value === event) ?? EVENTS[0]!
+  const valid =
+    name.trim().length > 0 &&
+    (action !== 'notify' || (title.trim() && message.trim())) &&
+    (action !== 'create_draft' || draftKind === 'requisition' || title.trim())
+
+  return shell(
+    <>
+      {settings.data && !settings.data.automationEnabled ? (
+        <Alert variant="info" title={t('Automation is switched off for your organization')}>
+          {t('Rules can be written and tested, but none will act until an administrator turns automation on in Model Settings.')}
+        </Alert>
+      ) : null}
+
+      <Card className="flex flex-col gap-3 p-5">
+        <h2 className="text-base font-semibold text-heading">{t('New rule')}</h2>
+        <Input inputSize="md" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder={t('Rule name')} aria-label={t('Rule name')} />
+        <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-4 gap-3'}>
+          <Select value={event} onChange={(e) => { setEvent(e.target.value as AutomationEvent); setField('') }} aria-label={t('When')}>
+            {EVENTS.map((e) => (
+              <option key={e.value} value={e.value}>{t(e.label)}</option>
+            ))}
+          </Select>
+          <Select value={field} onChange={(e) => setField(e.target.value)} aria-label={t('Condition field')}>
+            <option value="">{t('Always (no condition)')}</option>
+            {eventDef.fields.map((f) => (
+              <option key={f} value={f}>{f}</option>
+            ))}
+          </Select>
+          <Select value={op} onChange={(e) => setOp(e.target.value as AutomationCondition['op'])} disabled={!field} aria-label={t('Condition')}>
+            {OPS.map((o) => (
+              <option key={o.value} value={o.value}>{t(o.label)}</option>
+            ))}
+          </Select>
+          <Input inputSize="md" value={value} onChange={(e) => setValue(e.target.value)} disabled={!field} placeholder={t('Value')} aria-label={t('Value')} />
+        </div>
+        <div className={isMobile ? 'flex flex-col gap-2' : 'grid grid-cols-3 gap-3'}>
+          <Select value={action} onChange={(e) => setAction(e.target.value as AutomationRule['action'])} aria-label={t('Then')}>
+            <option value="notify">{t(ACTION_LABEL.notify)}</option>
+            <option value="assign" disabled={!event.startsWith('job.')}>{t(ACTION_LABEL.assign)}</option>
+            <option value="create_draft">{t(ACTION_LABEL.create_draft)}</option>
+          </Select>
+          {action === 'create_draft' ? (
+            <Select value={draftKind} onChange={(e) => setDraftKind(e.target.value as 'requisition' | 'crm_task')} aria-label={t('Draft kind')}>
+              <option value="crm_task">{t('CRM follow-up task')}</option>
+              <option value="requisition" disabled={event !== 'part.low_stock'}>{t('Draft purchase requisition')}</option>
+            </Select>
+          ) : null}
+          {action === 'notify' || (action === 'create_draft' && draftKind === 'crm_task') ? (
+            <Input inputSize="md" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} placeholder={t('Title — {{code}} inserts a field')} aria-label={t('Title')} />
+          ) : null}
+        </div>
+        {action === 'notify' ? (
+          <Input inputSize="md" value={message} maxLength={1000} onChange={(e) => setMessage(e.target.value)} placeholder={t('Message')} aria-label={t('Message')} />
+        ) : null}
+        {action === 'assign' ? (
+          <p className="text-[12px] text-muted">{t('Assigns an unassigned job card to the top technician from the deterministic assignment ranking.')}</p>
+        ) : null}
+        {create.isError ? <Alert variant="warning">{aiErrorMessage(create.error, t)}</Alert> : null}
+        <div>
+          <Button onClick={() => create.mutate()} disabled={!valid || create.isPending}>
+            <Icon name="Plus" size={15} />
+            {t('Save rule')}
           </Button>
-        ) : null
-      }
-    >
-      {editing ? <RuleFormModal rule={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
+        </div>
+      </Card>
 
-      {rules.isError ? (
-        <Card className="p-6"><ErrorState description={rules.error?.message} onRetry={() => void rules.refetch()} /></Card>
-      ) : (
-        <DataTable
-          caption="Automation rules"
-          columns={ruleColumns}
-          rows={ruleRows}
-          rowKey={(r, i) => r._id ?? `${r.code}-${i}`}
-          loading={rules.isLoading}
-          mobileCard={(r) => (
-            <>
-              <MobileCardHeader title={r.name} trailing={<Pill tone={STATUS_TONE[r.status]}>{t(STATUS_LABEL[r.status])}</Pill>} />
-              <MobileCardRow label={t('When')} value={t(TRIGGER_LABEL[r.trigger] ?? r.trigger)} />
-              <MobileCardRow label={t('Steps')} value={String(r.actions.length)} />
-              {mayEdit ? (
-                <MobileCardRow>
-                  <div className="flex flex-wrap gap-2">
-                    <TransitionActions
-                      collection="automationRules"
-                      row={r}
-                      status={r.status}
-                      table={AUTOMATION_RULE_TRANSITIONS}
-                      labels={MOVE_LABEL}
-                      rowLabel={r.name}
-                    />
-                  </div>
-                </MobileCardRow>
-              ) : null}
-            </>
-          )}
-          empty={
-            <EmptyState
-              icon="Zap"
-              title={t('No automation rules yet')}
-              description={t('Write a rule: when something happens, create a task or a notification.')}
-            />
-          }
-        />
-      )}
-
-      <div className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-[16px] font-semibold text-heading">
-          <Icon name="History" size={16} className="text-salis-blue" />
-          {t('Execution log')}
-        </h2>
-        {runs.isError ? (
-          <Card className="p-6"><ErrorState description={runs.error?.message} onRetry={() => void runs.refetch()} /></Card>
+      <Card className="flex flex-col gap-2 p-5">
+        <h2 className="text-base font-semibold text-heading">{t('Rules')}</h2>
+        {(rules.data?.data ?? []).length === 0 ? (
+          <EmptyState icon="Zap" title={t('No automation rules yet')} description={t('Rules you add above are listed here.')} />
         ) : (
-          <DataTable
-            caption="Automation runs"
-            columns={runColumns}
-            rows={runs.data ?? []}
-            rowKey={(r, i) => r._id ?? `${r.ranAt}-${i}`}
-            loading={runs.isLoading}
-            mobileCard={(r) => (
-              <>
-                <MobileCardHeader title={r.ruleName} />
-                <MobileCardRow label={t('Ran')}><When iso={r.ranAt} /></MobileCardRow>
-                <MobileCardRow><RunOutcome run={{ status: r.status, error: r.error, actions: r.results.map((x) => x.type) }} /></MobileCardRow>
-              </>
-            )}
-            empty={
-              <EmptyState icon="History" title={t('No runs yet')} description={t('A run is recorded each time an enabled rule matches an event.')} />
-            }
-          />
+          <ul className="flex flex-col divide-y divide-border">
+            {(rules.data?.data ?? []).map((rule) => (
+              <li key={rule.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="text-sm font-semibold text-heading">{rule.name}</span>
+                  <span className="text-[12px] text-muted">
+                    {t(EVENTS.find((e) => e.value === rule.event)?.label ?? rule.event)} →{' '}
+                    {t(ACTION_LABEL[rule.action])}
+                    {rule.conditions.length > 0 ? (
+                      <span dir="ltr" translate="no" className="ms-1 font-mono">
+                        [{rule.conditions.map((c) => `${c.field} ${c.op} ${String(c.value)}`).join(', ')}]
+                      </span>
+                    ) : null}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Toggle on={rule.enabled} label={t('Rule enabled')} onToggle={() => toggle.mutate(rule)} disabled={toggle.isPending} />
+                  <Button variant="ghost" size="sm" onClick={() => remove.mutate(rule)} aria-label={t('Delete rule')}>
+                    <Icon name="Trash2" size={15} />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-    </AiPage>
+      </Card>
+
+      <Card className="flex flex-col gap-2 p-5">
+        <h2 className="text-base font-semibold text-heading">{t('Run log')}</h2>
+        {(runs.data?.data ?? []).length === 0 ? (
+          <EmptyState icon="History" title={t('No runs yet')} description={t('Each time a rule is evaluated, the outcome is recorded here.')} />
+        ) : (
+          <ul className="flex flex-col divide-y divide-border">
+            {(runs.data?.data ?? []).map((run) => (
+              <li key={run.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-[13px]">
+                <span className="text-body">{run.detail ?? run.event}</span>
+                <span className="flex items-center gap-2 text-[11px] text-muted">
+                  <Badge
+                    background={run.outcome === 'done' ? 'var(--tint-blue)' : 'var(--tint-orange)'}
+                    color={run.outcome === 'done' ? 'var(--salis-blue)' : 'var(--salis-orange)'}
+                  >
+                    {t(OUTCOME_LABEL[run.outcome] ?? run.outcome)}
+                  </Badge>
+                  {new Date(run.createdAt).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>,
   )
 }

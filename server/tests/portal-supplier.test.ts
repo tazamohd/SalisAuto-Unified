@@ -6,7 +6,7 @@
  *  order, requisition and competing network quotation in its branch — the
  *  "own-scope filtering is handled server-side" comment on `SupplierPortal.tsx`
  *  described something that did not exist. `r_external`
- *  (`drizzle/0044_portal_scopes.sql`) now narrows a supplier to the supplier
+ *  (`drizzle/0045_portal_scopes.sql`) now narrows a supplier to the supplier
  *  its login *is* (`users.supplier_id` → `app_supplier()`), and denies every
  *  other table by default. This file proves it with a second supplier of the
  *  same workshop — the neighbour a cross-tenant test cannot stand in for — and

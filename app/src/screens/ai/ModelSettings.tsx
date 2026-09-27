@@ -1,226 +1,232 @@
-import { useEffect, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Alert } from '@/components/ui/Alert'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Textarea } from '@/components/ui/Textarea'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
+import { Toggle } from '@/components/ui/Toggle'
 import { useToast } from '@/components/ui/Toast'
-import { aiPlatform } from '@/data/repository'
-import type { AiModelSettings, AiModelSettingsPut } from '@/data/ai-types'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { aiApi, type AiSettings } from '@/data/repository'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
-import { useSession } from '@/providers/SessionProvider'
-import { Pill } from '../compliance/shared'
-import { AiPage, NoApiNote, NotConfiguredResult, ProviderNotice } from './ai-shared'
-import { isNotConfigured, useAiModelSettings, useAiStatus } from './useAi'
+import { AiApiGap, AiLabel, aiErrorMessage } from './AiShared'
 
-/** Model Settings (BLK-013 wave 2, pack AI) — `aiadmin`.
+/** Model Settings (batch 8, AI1) — the per-organization AI switch.
  *
- *  Was an honest gap: the model, parameters and "Tokens Used 2.4M / 5M" /
- *  "Estimated Cost SAR 1,840" were local state and fixture numbers. Now the
- *  organization's provider configuration is recorded (`GET/PUT
- *  /ai/model-settings`): provider and model name, endpoint, temperature (in
- *  hundredths, so no float crosses the wire), output limit and the system
- *  prompt. Nothing is pre-filled — until someone saves, every field is empty
- *  and the screen says the settings are not configured.
+ *  Replaces the honest GAP state this screen showed while no settings
+ *  collection existed. Everything here is the server's record, not local form
+ *  state presented as saved:
  *
- *  The API key is write-only. The server encrypts it at rest (AES-256-GCM
- *  under `AI_SECRETS_KEY`) and no response ever returns it — the screen only
- *  learns whether one is set. With no encryption key deployed, saving a key is
- *  refused (503) rather than stored in the clear, and the screen says so.
+ *  - **On/off, default off.** Turning AI on needs two explicit ticks in the
+ *    same save — the PDPL opt-in and the acknowledgement of the sub-processor
+ *    the server names — and the server records who consented and when.
+ *    Turning it off withdraws the consent.
+ *  - **Monthly token budget**, with the month's use beside it, counted by the
+ *    server from the same append-only output log shown below.
+ *  - **The automation kill switch**, independent of the AI switch.
+ *  - **The output log**: every model output with its template id, model and
+ *    token counts, labelled AI-generated.
  *
- *  Saving settings does not connect a provider: no provider adapter ships, and
- *  the notice at the top says so. Token usage and cost are not shown — nothing
- *  measures either. A Branch Manager, who may *use* the assistant, cannot open
- *  this screen: that is the `aiadmin` / `ai` separation. */
-interface FormState {
-  providerName: string
-  modelName: string
-  endpointUrl: string
-  temperature: string
-  maxOutputTokens: string
-  systemPrompt: string
-  apiKey: string
-}
-
-function toForm(s: AiModelSettings | undefined): FormState {
-  return {
-    providerName: s?.providerName ?? '',
-    modelName: s?.modelName ?? '',
-    endpointUrl: s?.endpointUrl ?? '',
-    temperature: s?.temperatureHundredths == null ? '' : (s.temperatureHundredths / 100).toFixed(2),
-    maxOutputTokens: s?.maxOutputTokens == null ? '' : String(s.maxOutputTokens),
-    systemPrompt: s?.systemPrompt ?? '',
-    apiKey: '',
-  }
-}
-
-/** `"0.70"` → 70, by string so no float rounding reaches the server. */
-function temperatureToHundredths(input: string): number | null | 'invalid' {
-  const trimmed = input.trim()
-  if (!trimmed) return null
-  const match = /^(\d)(?:\.(\d{1,2}))?$/.exec(trimmed)
-  if (!match) return 'invalid'
-  const value = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'))
-  return value <= 200 ? value : 'invalid'
-}
-
+ *  The model itself is deployment configuration (`AI_MODEL`), shown read-only:
+ *  an org can turn AI on or off, not point it at a different provider. */
 export function ModelSettings() {
   const { t } = usePreferences()
-  const { can } = useSession()
+  const isMobile = useIsMobile()
   const toast = useToast()
-  const client = useQueryClient()
-  const status = useAiStatus()
-  const settings = useAiModelSettings()
-  const [form, setForm] = useState<FormState>(toForm(undefined))
-  const [saving, setSaving] = useState(false)
-  const [refusal, setRefusal] = useState<string | null>(null)
-  const [problem, setProblem] = useState<string | null>(null)
-  const mayEdit = can('aiadmin', 'e')
+  const queryClient = useQueryClient()
 
+  const settings = useQuery({ queryKey: ['ai', 'settings'], queryFn: () => aiApi!.settings(), enabled: aiApi !== null })
+  const outputs = useQuery({ queryKey: ['ai', 'outputs'], queryFn: () => aiApi!.outputs(), enabled: aiApi !== null })
+
+  const [pdpl, setPdpl] = useState(false)
+  const [acknowledged, setAcknowledged] = useState(false)
+  const [budget, setBudget] = useState('')
   useEffect(() => {
-    if (settings.data) setForm(toForm(settings.data))
+    if (settings.data) setBudget(String(settings.data.monthlyTokenBudget))
   }, [settings.data])
 
-  const set = (key: keyof FormState) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }))
+  const save = useMutation({
+    mutationFn: (next: Partial<AiSettings>) => {
+      const current = settings.data as AiSettings
+      const enabled = next.enabled ?? current.enabled
+      return aiApi!.updateSettings({
+        enabled,
+        /* Re-affirmed on every save while AI stays on, so a budget change
+         * never silently fails the consent rule. */
+        ...(enabled ? { pdplOptIn: current.enabled ? true : pdpl, subProcessorAcknowledged: current.enabled ? true : acknowledged } : {}),
+        monthlyTokenBudget: Number.parseInt(budget, 10) || 0,
+        automationEnabled: next.automationEnabled ?? current.automationEnabled,
+      })
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['ai', 'settings'], data)
+      setPdpl(false)
+      setAcknowledged(false)
+      toast.show({ title: t('AI settings saved') })
+    },
+    onError: (error) => toast.show({ title: aiErrorMessage(error, t) }),
+  })
 
-  const save = async (body: AiModelSettingsPut) => {
-    if (!aiPlatform) return
-    setSaving(true)
-    setRefusal(null)
-    try {
-      const saved = await aiPlatform.saveModelSettings(body)
-      client.setQueryData(['ai', 'model-settings'], saved)
-      setForm(toForm(saved))
-      toast.show({ title: t('Model settings saved') })
-    } catch (cause) {
-      const message = cause instanceof Error ? cause.message : String(cause)
-      if (isNotConfigured(cause)) setRefusal(message)
-      else toast.show({ title: t('Could not save the settings'), description: message, error: true })
-    } finally {
-      setSaving(false)
-    }
-  }
+  const header = isMobile ? (
+    <MobilePageHeader icon="SlidersHorizontal" title={t('Model Settings')} subtitle={t('AI Platform')} />
+  ) : (
+    <PageHeader icon="SlidersHorizontal" title={t('Model Settings')} subtitle={t('AI Platform')} />
+  )
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault()
-    setProblem(null)
-    const temperature = temperatureToHundredths(form.temperature)
-    if (temperature === 'invalid') return setProblem(t('Temperature is a number from 0.00 to 2.00.'))
-    const tokens = form.maxOutputTokens.trim()
-    if (tokens && !/^\d+$/.test(tokens)) return setProblem(t('Maximum output tokens is a whole number.'))
-    const endpoint = form.endpointUrl.trim()
-    if (endpoint && !endpoint.startsWith('https://')) return setProblem(t('The endpoint must be an https address.'))
-    const body: AiModelSettingsPut = {
-      providerName: form.providerName.trim() || null,
-      modelName: form.modelName.trim() || null,
-      endpointUrl: endpoint || null,
-      temperatureHundredths: temperature,
-      maxOutputTokens: tokens ? Number(tokens) : null,
-      systemPrompt: form.systemPrompt.trim() || null,
-    }
-    if (form.apiKey.trim()) body.apiKey = form.apiKey.trim()
-    void save(body)
-  }
+  const wrap = (body: ReactNode) => (
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {header}
+      {body}
+    </div>
+  )
 
-  if (!aiPlatform) {
-    return (
-      <AiPage icon="SlidersHorizontal" title="Model Settings" subtitle={t('AI Platform')}>
-        <NoApiNote endpoint="ai/model-settings" />
-      </AiPage>
-    )
+  if (!aiApi) return wrap(<AiApiGap icon="SlidersHorizontal" />)
+  if (settings.isLoading) return wrap(<Loading />)
+  if (settings.isError || !settings.data) {
+    return wrap(<ErrorState onRetry={() => void settings.refetch()} description={aiErrorMessage(settings.error, t)} />)
   }
 
   const s = settings.data
-  const secretStorage = status.data?.secretStorage.configured
-  return (
-    <AiPage icon="SlidersHorizontal" title="Model Settings" subtitle={t('AI Platform')}>
-      <ProviderNotice status={status.data} capability="Saving these settings does not connect a provider — every model request" />
-      {settings.isLoading ? (
-        <Card className="p-4"><Loading /></Card>
-      ) : settings.isError ? (
-        <Card className="p-4"><ErrorState description={settings.error?.message} onRetry={() => void settings.refetch()} /></Card>
-      ) : (
-        <Card className="p-5">
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <h2 className="text-[15px] font-semibold text-heading">{t('Provider and model')}</h2>
-            {s?.configured ? <Pill tone="blue">{t('Configured')}</Pill> : <Pill tone="neutral">{t('Not configured')}</Pill>}
-          </div>
-          <form onSubmit={submit} className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label={t('Model settings')}>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-muted">{t('Provider name')}</span>
-              <Input value={form.providerName} onChange={set('providerName')} disabled={!mayEdit} maxLength={80} />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-muted">{t('Model name')}</span>
-              <Input value={form.modelName} onChange={set('modelName')} disabled={!mayEdit} maxLength={120} dir="ltr" />
-            </label>
-            <label className="flex flex-col gap-1 md:col-span-2">
-              <span className="text-[12px] font-medium text-muted">{t('Endpoint (https)')}</span>
-              <Input value={form.endpointUrl} onChange={set('endpointUrl')} disabled={!mayEdit} maxLength={300} dir="ltr" />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-muted">{t('Temperature (0.00–2.00)')}</span>
-              <Input value={form.temperature} onChange={set('temperature')} disabled={!mayEdit} inputMode="decimal" dir="ltr" />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-[12px] font-medium text-muted">{t('Maximum output tokens')}</span>
-              <Input value={form.maxOutputTokens} onChange={set('maxOutputTokens')} disabled={!mayEdit} inputMode="numeric" dir="ltr" />
-            </label>
-            <label className="flex flex-col gap-1 md:col-span-2">
-              <span className="text-[12px] font-medium text-muted">{t('System prompt')}</span>
-              <Textarea value={form.systemPrompt} onChange={set('systemPrompt')} disabled={!mayEdit} rows={4} maxLength={8000} />
-            </label>
+  const canEnable = s.enabled || (pdpl && acknowledged)
+  const usedShare = s.monthlyTokenBudget > 0 ? Math.min(100, Math.round((s.tokensUsedThisMonth / s.monthlyTokenBudget) * 100)) : 100
 
-            <div className="flex flex-col gap-2 rounded-lg border border-border p-3 md:col-span-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Icon name="KeyRound" size={15} className="text-salis-blue" />
-                <span className="text-[13px] font-semibold text-heading">{t('API key')}</span>
-                {s?.apiKeySet ? <Pill tone="blue">{t('A key is stored')}</Pill> : <Pill tone="neutral">{t('No key stored')}</Pill>}
-              </div>
-              <p className="text-[12px] text-muted">
-                {t('Write-only: the key is encrypted at rest and never shown again, here or anywhere else.')}
-                {secretStorage === false ? ` ${t('Secret storage is not configured on this server, so a key cannot be saved yet (AI_SECRETS_KEY).')}` : ''}
-              </p>
-              {mayEdit ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <Input
-                    type="password"
-                    autoComplete="off"
-                    value={form.apiKey}
-                    onChange={set('apiKey')}
-                    placeholder={s?.apiKeySet ? t('Enter a new key to replace it') : t('Enter a key to store it')}
-                    aria-label={t('API key')}
-                    className="max-w-sm"
-                    dir="ltr"
-                  />
-                  {s?.apiKeySet ? (
-                    <Button size="sm" variant="subtle" disabled={saving} onClick={() => void save({ clearApiKey: true })}>
-                      {t('Remove the stored key')}
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
+  return wrap(
+    <>
+      {!s.providerConfigured ? (
+        <Alert variant="warning" title={t('No AI provider is configured on this deployment')}>
+          {t('Every AI answer will be refused until an administrator of the deployment sets the provider key. The recommenders and automation still work.')}
+        </Alert>
+      ) : null}
 
-            {problem ? <p role="alert" className="text-[13px] text-salis-orange md:col-span-2">{problem}</p> : null}
-            {refusal ? <div className="md:col-span-2"><NotConfiguredResult title={t('Not saved: secret storage is not configured')} message={refusal} /></div> : null}
-
-            {mayEdit ? (
-              <div className="md:col-span-2">
-                <Button type="submit" disabled={saving}>
-                  <Icon name="Save" size={15} />
-                  {saving ? t('Saving...') : t('Save Changes')}
-                </Button>
-              </div>
-            ) : null}
-          </form>
-          <p className="mt-4 text-[12px] text-muted">
-            {t('Token usage and cost are not shown: nothing in this system measures either.')}
-          </p>
+      <div className={isMobile ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-3 gap-4'}>
+        <Card className="flex flex-col gap-1 p-4">
+          <span className="text-[12px] text-muted">{t('Model')}</span>
+          <span dir="ltr" translate="no" className="font-mono text-sm text-heading">{s.model}</span>
+          <span className="text-[11px] text-muted">{t('Set by the deployment, not per organization.')}</span>
         </Card>
-      )}
-    </AiPage>
+        <Card className="flex flex-col gap-1 p-4">
+          <span className="text-[12px] text-muted">{t('Sub-processor')}</span>
+          <span className="text-sm font-semibold text-heading">{s.subProcessor}</span>
+          <span className="text-[11px] text-muted">
+            {t('Processing region:')} {s.subProcessorRegion}
+          </span>
+        </Card>
+        <Card className="flex flex-col gap-1 p-4">
+          <span className="text-[12px] text-muted">{t('Tokens used this month')}</span>
+          <span className="text-sm font-semibold text-heading">
+            {s.tokensUsedThisMonth.toLocaleString()} / {s.monthlyTokenBudget.toLocaleString()}
+          </span>
+          <div className="h-1.5 w-full rounded-full bg-inset" role="presentation">
+            <div className="h-1.5 rounded-full bg-salis-gradient" style={{ width: `${usedShare}%` }} />
+          </div>
+        </Card>
+      </div>
+
+      <Card className="flex flex-col gap-4 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-heading">{t('AI features for this organization')}</h2>
+            <p className="mt-1 text-[13px] text-muted">
+              {s.enabled
+                ? t('On. The assistant and explanations can send minimised workshop data to the sub-processor above.')
+                : t('Off. No workshop data is sent to any AI provider.')}
+            </p>
+            {s.enabled && s.consentAt ? (
+              <p className="mt-1 text-[12px] text-muted">
+                {t('Consent recorded')} {new Date(s.consentAt).toLocaleString()}
+              </p>
+            ) : null}
+          </div>
+          <Toggle
+            on={s.enabled}
+            label={t('AI features for this organization')}
+            disabled={save.isPending || (!s.enabled && !canEnable)}
+            onToggle={() => save.mutate({ enabled: !s.enabled })}
+          />
+        </div>
+
+        {!s.enabled ? (
+          <div className="flex flex-col gap-2 rounded-lg border border-border bg-inset p-3">
+            <label className="flex items-start gap-2 text-[13px] text-body">
+              <input type="checkbox" checked={pdpl} onChange={(e) => setPdpl(e.target.checked)} className="mt-0.5" />
+              <span>
+                {t('We opt in, under the PDPL, to sending minimised workshop data (no phone numbers, emails, national IDs or VINs) to the AI sub-processor to answer staff questions.')}
+              </span>
+            </label>
+            <label className="flex items-start gap-2 text-[13px] text-body">
+              <input
+                type="checkbox"
+                checked={acknowledged}
+                onChange={(e) => setAcknowledged(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>
+                {t('We acknowledge the sub-processor and processing region named above.')}
+              </span>
+            </label>
+            <p className="text-[12px] text-muted">{t('Both are required to turn AI on. Turning it off later withdraws this consent.')}</p>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-[12px] text-muted">
+            {t('Monthly token budget')}
+            <Input
+              inputSize="md"
+              type="number"
+              min={0}
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+              className="w-[200px]"
+            />
+          </label>
+          <Button onClick={() => save.mutate({})} disabled={save.isPending}>
+            <Icon name="Save" size={15} />
+            {t('Save budget')}
+          </Button>
+        </div>
+      </Card>
+
+      <Card className="flex items-start justify-between gap-4 p-5">
+        <div>
+          <h2 className="text-base font-semibold text-heading">{t('Automation (kill switch)')}</h2>
+          <p className="mt-1 text-[13px] text-muted">
+            {t('When off, no automation rule acts. Rules can only notify, assign a job card, or create a draft — never approve, pay or move stock.')}
+          </p>
+        </div>
+        <Toggle
+          on={s.automationEnabled}
+          label={t('Automation (kill switch)')}
+          disabled={save.isPending}
+          onToggle={() => save.mutate({ automationEnabled: !s.automationEnabled })}
+        />
+      </Card>
+
+      <Card className="flex flex-col gap-3 p-5">
+        <h2 className="text-base font-semibold text-heading">{t('AI output log')}</h2>
+        {outputs.isError ? <Alert variant="warning">{aiErrorMessage(outputs.error, t)}</Alert> : null}
+        {(outputs.data?.data ?? []).length === 0 ? (
+          <EmptyState icon="ScrollText" title={t('No AI outputs yet')} description={t('Every AI answer and explanation will be listed here.')} />
+        ) : (
+          <ul className="flex flex-col divide-y divide-border">
+            {(outputs.data?.data ?? []).map((o) => (
+              <li key={o.id} className="flex flex-col gap-1 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <AiLabel model={o.model} templateId={o.templateId} />
+                  <span className="text-[11px] text-muted">
+                    {new Date(o.createdAt).toLocaleString()} · {(o.inputTokens + o.outputTokens).toLocaleString()} {t('tokens')}
+                  </span>
+                </div>
+                <p className="line-clamp-2 text-[13px] text-body">{o.content}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </>,
   )
 }

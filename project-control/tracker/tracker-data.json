@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-09-26",
   "domains": [
     {
       "id": "workshop",
@@ -749,33 +749,6 @@
           "category": "PRODUCT"
         },
         {
-          "name": "AI-Chatbot",
-          "route": "/ai-chatbot",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI-Chatbot-Assistant",
-          "route": "/ai-chatbot-assistant",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
-          "name": "AI-Service-Advisor",
-          "route": "/ai-service-advisor",
-          "status": "built",
-          "mobile": "responsive",
-          "mobileDone": true,
-          "source": "design",
-          "category": "PRODUCT"
-        },
-        {
           "name": "AIAnalytics",
           "route": "/aianalytics",
           "status": "built",
@@ -943,7 +916,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Neural-Network-Prediction",
@@ -952,7 +925,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "NotificationCenter",
@@ -1069,7 +1042,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         },
         {
           "name": "Voice-Commands",
@@ -1078,7 +1051,7 @@
           "mobile": "responsive",
           "mobileDone": true,
           "source": "design",
-          "category": "PRODUCT"
+          "category": "EXTERNAL_DEPENDENCY"
         }
       ]
     },
@@ -4030,8 +4003,8 @@
     }
   ],
   "totals": {
-    "total": 435,
-    "built": 435,
+    "total": 432,
+    "built": 432,
     "designedMobile": 114
   }
 }

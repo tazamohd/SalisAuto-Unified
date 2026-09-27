@@ -645,7 +645,7 @@
       "superadmin": "v",
       "manager": "v",
       "advisor": "v",
-      "technician": "vcex",
+      "technician": "vx",
       "qc": "vx",
       "parts": "",
       "accountant": "",
@@ -3585,11 +3585,9 @@
     {
       "module": "portaltech",
       "role": "technician",
-      "grant": "vcex",
+      "grant": "vx",
       "actions": [
         "view",
-        "create",
-        "edit",
         "export"
       ],
       "denied": false

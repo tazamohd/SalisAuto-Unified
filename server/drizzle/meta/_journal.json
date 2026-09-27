@@ -293,70 +293,70 @@
       "idx": 41,
       "version": "7",
       "when": 1791640600000,
-      "tag": "0041_org_decisions",
+      "tag": "0041_ai_platform",
       "breakpoints": true
     },
     {
       "idx": 42,
       "version": "7",
       "when": 1791727000000,
-      "tag": "0042_budgets",
+      "tag": "0042_org_decisions",
       "breakpoints": true
     },
     {
       "idx": 43,
       "version": "7",
       "when": 1791813400000,
-      "tag": "0043_reorder_rules",
+      "tag": "0043_budgets",
       "breakpoints": true
     },
     {
       "idx": 44,
       "version": "7",
       "when": 1791899800000,
-      "tag": "0044_portal_scopes",
+      "tag": "0044_reorder_rules",
       "breakpoints": true
     },
     {
       "idx": 45,
       "version": "7",
       "when": 1791986200000,
-      "tag": "0045_compliance_registers",
+      "tag": "0045_portal_scopes",
       "breakpoints": true
     },
     {
       "idx": 46,
       "version": "7",
       "when": 1792072600000,
-      "tag": "0046_workshop_operations",
+      "tag": "0046_compliance_registers",
       "breakpoints": true
     },
     {
       "idx": 47,
       "version": "7",
       "when": 1792159000000,
-      "tag": "0047_mobility_services",
+      "tag": "0047_workshop_operations",
       "breakpoints": true
     },
     {
       "idx": 48,
       "version": "7",
       "when": 1792245400000,
-      "tag": "0048_crm_loyalty_channels",
+      "tag": "0048_mobility_services",
       "breakpoints": true
     },
     {
       "idx": 49,
       "version": "7",
       "when": 1792331800000,
-      "tag": "0049_admin_platform",
+      "tag": "0049_crm_loyalty_channels",
       "breakpoints": true
     },
     {
       "idx": 50,
       "version": "7",
       "when": 1792418200000,
-      "tag": "0050_ai_platform",
+      "tag": "0050_admin_platform",
       "breakpoints": true
     }
   ]

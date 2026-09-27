@@ -9,13 +9,13 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "endpoints": 916,
-    "generated": 570,
-    "explicit": 346,
+    "endpoints": 902,
+    "generated": 551,
+    "explicit": 351,
     "unauthenticated": 6,
-    "withPermissionGuard": 849,
+    "withPermissionGuard": 836,
     "idempotent": 10,
-    "withTests": 318
+    "withTests": 319
   },
   "collections": [
     {
@@ -1869,105 +1869,13 @@
       "sortable": [
         "title",
         "conversationDate",
-        "messageCount",
-        "createdAt"
+        "messageCount"
       ],
-      "filterable": [
-        "channel"
-      ],
+      "filterable": [],
       "codeColumn": null,
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
-      },
-      "writable": false
-    },
-    {
-      "key": "aiPrompts",
-      "path": "ai/prompts",
-      "table": "aiPrompts",
-      "module": "ai",
-      "entity": "ai_prompt",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "codeColumn": null,
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "writable": true
-    },
-    {
-      "key": "automationRules",
-      "path": "ai/automation/rules",
-      "table": "automationRules",
-      "module": "aiadmin",
-      "entity": "automation_rule",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "codeColumn": "code",
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "writable": true
-    },
-    {
-      "key": "automationRuns",
-      "path": "ai/automation/runs",
-      "table": "automationRuns",
-      "module": "aiadmin",
-      "entity": "automation_run",
-      "search": [
-        "ruleCode",
-        "ruleName",
-        "eventRef"
-      ],
-      "sortable": [
-        "ranAt",
-        "status",
-        "ruleCode"
-      ],
-      "filterable": [
-        "status",
-        "ruleId",
-        "trigger"
-      ],
-      "codeColumn": null,
-      "defaultSort": {
-        "column": "ranAt",
-        "dir": "desc"
       },
       "writable": false
     },
@@ -4090,220 +3998,238 @@
       "tests": []
     },
     {
-      "id": "API-AUTOMATIONRULES-GET-LIST",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/rules",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "List the collection with search, sort, filter and pagination — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
+      "id": "API-POST-AI-ASSISTANT-ACTIONS-ID-CONFIRM",
+      "method": "POST",
+      "path": "/api/v1/ai/assistant/actions/:id/confirm",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
       "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
       "idempotent": false,
       "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-POST-AI-ASSISTANT-ACTIONS-ID-REJECT",
+      "method": "POST",
+      "path": "/api/v1/ai/assistant/actions/:id/reject",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
+        "TS-SERVER-TESTS-SEED-FIDELITY-TEST-TS"
       ]
     },
     {
-      "id": "API-AUTOMATIONRULES-POST-LIST",
+      "id": "API-GET-AI-ASSISTANT-THREADS",
+      "method": "GET",
+      "path": "/api/v1/ai/assistant/threads",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AI-ASSISTANT-THREADS",
+      "method": "POST",
+      "path": "/api/v1/ai/assistant/threads",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AI-ASSISTANT-THREADS-ID",
+      "method": "GET",
+      "path": "/api/v1/ai/assistant/threads/:id",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-POST-AI-ASSISTANT-THREADS-ID-MESSAGES",
+      "method": "POST",
+      "path": "/api/v1/ai/assistant/threads/:id/messages",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-GET-AI-AUTOMATION-RULES",
+      "method": "GET",
+      "path": "/api/v1/ai/automation/rules",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "aiadmin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AI-AUTOMATION-RULES",
       "method": "POST",
       "path": "/api/v1/ai/automation/rules",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
       "domain": "aiadmin",
-      "purpose": "Create one row — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
       "permissionModule": "aiadmin",
       "permissionAction": "c",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
       "idempotent": false,
       "audited": true,
+      "transactional": false,
+      "validates": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
       ]
     },
     {
-      "id": "API-AUTOMATIONRULES-DELETEID",
+      "id": "API-DELETE-AI-AUTOMATION-RULES-ID",
       "method": "DELETE",
       "path": "/api/v1/ai/automation/rules/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
       "domain": "aiadmin",
-      "purpose": "Soft-delete one row — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
       "permissionModule": "aiadmin",
       "permissionAction": "d",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
       "idempotent": false,
       "audited": true,
+      "transactional": false,
+      "validates": false,
       "capability": "CAP-AI",
       "tests": []
     },
     {
-      "id": "API-AUTOMATIONRULES-GETID",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/rules/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Read one row by ULID or business code — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AUTOMATIONRULES-PATCHID",
+      "id": "API-PATCH-AI-AUTOMATION-RULES-ID",
       "method": "PATCH",
       "path": "/api/v1/ai/automation/rules/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Update one row (optimistic concurrency on version) — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "e",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-GET-AI-AUTOMATION-RULES-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/rules/:id/history",
-      "source": "server/src/routes/history.ts",
+      "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
       "domain": "aiadmin",
       "purpose": null,
       "authentication": "Bearer access token (required)",
       "permissionModule": "aiadmin",
-      "permissionAction": "v",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": []
+    },
+    {
+      "id": "API-POST-AI-AUTOMATION-RULES-ID-TEST",
+      "method": "POST",
+      "path": "/api/v1/ai/automation/rules/:id/test",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "aiadmin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "e",
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
@@ -4315,210 +4241,10 @@
       "tests": []
     },
     {
-      "id": "API-AUTOMATIONRULES-POSTBULK-DELETE",
-      "method": "POST",
-      "path": "/api/v1/ai/automation/rules/bulk-delete",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Soft-delete many rows — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "d",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AUTOMATIONRULES-POSTBULK-UPDATE",
-      "method": "POST",
-      "path": "/api/v1/ai/automation/rules/bulk-update",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Apply one patch to many rows — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "e",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AUTOMATIONRULES-GETEXPORT",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/rules/export",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Export the filtered collection as a file — automation_rule.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "x",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_rule",
-      "table": "automationRules",
-      "search": [
-        "code",
-        "name",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "name",
-        "trigger",
-        "status",
-        "createdAt"
-      ],
-      "filterable": [
-        "status",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AUTOMATIONRUNS-GET-LIST",
+      "id": "API-GET-AI-AUTOMATION-RUNS",
       "method": "GET",
       "path": "/api/v1/ai/automation/runs",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "List the collection with search, sort, filter and pagination — automation_run.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_run",
-      "table": "automationRuns",
-      "search": [
-        "ruleCode",
-        "ruleName",
-        "eventRef"
-      ],
-      "sortable": [
-        "ranAt",
-        "status",
-        "ruleCode"
-      ],
-      "filterable": [
-        "status",
-        "ruleId",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "ranAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-AI",
-      "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-AUTOMATIONRUNS-GETID",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/runs/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Read one row by ULID or business code — automation_run.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_run",
-      "table": "automationRuns",
-      "search": [
-        "ruleCode",
-        "ruleName",
-        "eventRef"
-      ],
-      "sortable": [
-        "ranAt",
-        "status",
-        "ruleCode"
-      ],
-      "filterable": [
-        "status",
-        "ruleId",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "ranAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-GET-AI-AUTOMATION-RUNS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/runs/:id/history",
-      "source": "server/src/routes/history.ts",
+      "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
       "domain": "aiadmin",
       "purpose": null,
@@ -4533,91 +4259,8 @@
       "transactional": false,
       "validates": false,
       "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AUTOMATIONRUNS-GETEXPORT",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/runs/export",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "aiadmin",
-      "purpose": "Export the filtered collection as a file — automation_run.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "x",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "automation_run",
-      "table": "automationRuns",
-      "search": [
-        "ruleCode",
-        "ruleName",
-        "eventRef"
-      ],
-      "sortable": [
-        "ranAt",
-        "status",
-        "ruleCode"
-      ],
-      "filterable": [
-        "status",
-        "ruleId",
-        "trigger"
-      ],
-      "defaultSort": {
-        "column": "ranAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-GET-AI-AUTOMATION-SUMMARY",
-      "method": "GET",
-      "path": "/api/v1/ai/automation/summary",
-      "source": "server/src/routes/ai.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-POST-AI-CHAT",
-      "method": "POST",
-      "path": "/api/v1/ai/chat",
-      "source": "server/src/routes/ai.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "c",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": true,
-      "transactional": false,
-      "validates": true,
-      "capability": "CAP-AI",
-      "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS"
       ]
     },
     {
@@ -4642,12 +4285,9 @@
       "sortable": [
         "title",
         "conversationDate",
-        "messageCount",
-        "createdAt"
+        "messageCount"
       ],
-      "filterable": [
-        "channel"
-      ],
+      "filterable": [],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -4681,12 +4321,9 @@
       "sortable": [
         "title",
         "conversationDate",
-        "messageCount",
-        "createdAt"
+        "messageCount"
       ],
-      "filterable": [
-        "channel"
-      ],
+      "filterable": [],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -4701,27 +4338,6 @@
       "method": "GET",
       "path": "/api/v1/ai/conversations/:id/history",
       "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-GET-AI-CONVERSATIONS-ID-MESSAGES",
-      "method": "GET",
-      "path": "/api/v1/ai/conversations/:id/messages",
-      "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
       "domain": "ai",
       "purpose": null,
@@ -4760,12 +4376,9 @@
       "sortable": [
         "title",
         "conversationDate",
-        "messageCount",
-        "createdAt"
+        "messageCount"
       ],
-      "filterable": [
-        "channel"
-      ],
+      "filterable": [],
       "defaultSort": {
         "column": "createdAt",
         "dir": "asc"
@@ -4776,15 +4389,15 @@
       "tests": []
     },
     {
-      "id": "API-GET-AI-DAMAGE-JOBS-ID",
+      "id": "API-GET-AI-DAMAGE-ASSESSMENTS",
       "method": "GET",
-      "path": "/api/v1/ai/damage/jobs/:id",
+      "path": "/api/v1/ai/damage-assessments",
       "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
-      "domain": "ai",
+      "domain": "jobcards",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
+      "permissionModule": "jobcards",
       "permissionAction": "v",
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
@@ -4793,19 +4406,21 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "capability": "CAP-AI",
-      "tests": []
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS"
+      ]
     },
     {
-      "id": "API-POST-AI-DAMAGE-JOBS-ID-ASSESS",
+      "id": "API-POST-AI-DAMAGE-ASSESSMENTS",
       "method": "POST",
-      "path": "/api/v1/ai/damage/jobs/:id/assess",
+      "path": "/api/v1/ai/damage-assessments",
       "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
-      "domain": "ai",
+      "domain": "jobcards",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
+      "permissionModule": "jobcards",
       "permissionAction": "c",
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
@@ -4814,13 +4429,36 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "capability": "CAP-AI",
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AI-DAMAGE-ASSESSMENTS-ID-DISCARD",
+      "method": "POST",
+      "path": "/api/v1/ai/damage-assessments/:id/discard",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
       "tests": []
     },
     {
-      "id": "API-GET-AI-FRAUD-REVIEW",
-      "method": "GET",
-      "path": "/api/v1/ai/fraud/review",
+      "id": "API-POST-AI-EXPLAIN",
+      "method": "POST",
+      "path": "/api/v1/ai/explain",
       "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
       "domain": "ai",
@@ -4841,9 +4479,9 @@
       ]
     },
     {
-      "id": "API-GET-AI-MODEL-SETTINGS",
+      "id": "API-GET-AI-OUTPUTS",
       "method": "GET",
-      "path": "/api/v1/ai/model-settings",
+      "path": "/api/v1/ai/outputs",
       "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
       "domain": "aiadmin",
@@ -4860,261 +4498,20 @@
       "validates": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
       ]
     },
     {
-      "id": "API-PUT-AI-MODEL-SETTINGS",
-      "method": "PUT",
-      "path": "/api/v1/ai/model-settings",
+      "id": "API-GET-AI-PREDICT-DIAGNOSTICS",
+      "method": "GET",
+      "path": "/api/v1/ai/predict/diagnostics",
       "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
-      "domain": "aiadmin",
+      "domain": "jobcards",
       "purpose": null,
       "authentication": "Bearer access token (required)",
-      "permissionModule": "aiadmin",
-      "permissionAction": "e",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": true,
-      "transactional": false,
-      "validates": true,
-      "capability": "CAP-AI",
-      "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-AIPROMPTS-GET-LIST",
-      "method": "GET",
-      "path": "/api/v1/ai/prompts",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "List the collection with search, sort, filter and pagination — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-AI",
-      "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-AIPROMPTS-POST-LIST",
-      "method": "POST",
-      "path": "/api/v1/ai/prompts",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Create one row — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "c",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-AIPROMPTS-DELETEID",
-      "method": "DELETE",
-      "path": "/api/v1/ai/prompts/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Soft-delete one row — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "d",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AIPROMPTS-GETID",
-      "method": "GET",
-      "path": "/api/v1/ai/prompts/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Read one row by ULID or business code — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": false,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AIPROMPTS-PATCHID",
-      "method": "PATCH",
-      "path": "/api/v1/ai/prompts/:id",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Update one row (optimistic concurrency on version) — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "e",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-GET-AI-PROMPTS-ID-HISTORY",
-      "method": "GET",
-      "path": "/api/v1/ai/prompts/:id/history",
-      "source": "server/src/routes/history.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
+      "permissionModule": "jobcards",
       "permissionAction": "v",
       "requiresApproval": false,
       "tenantScope": "org_id via Postgres row-level security",
@@ -5123,136 +4520,129 @@
       "audited": false,
       "transactional": false,
       "validates": false,
-      "capability": "CAP-AI",
+      "capability": "CAP-WORKSHOP",
       "tests": []
     },
     {
-      "id": "API-AIPROMPTS-POSTBULK-DELETE",
-      "method": "POST",
-      "path": "/api/v1/ai/prompts/bulk-delete",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Soft-delete many rows — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "d",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AIPROMPTS-POSTBULK-UPDATE",
-      "method": "POST",
-      "path": "/api/v1/ai/prompts/bulk-update",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Apply one patch to many rows — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "e",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
-      "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-AIPROMPTS-GETEXPORT",
+      "id": "API-GET-AI-PREDICT-INVENTORY",
       "method": "GET",
-      "path": "/api/v1/ai/prompts/export",
-      "source": "server/src/routes/collections.ts (generated from server/src/registry.ts)",
-      "kind": "GENERATED",
-      "domain": "ai",
-      "purpose": "Export the filtered collection as a file — ai_prompt.",
-      "authentication": "Bearer access token (required; app.ts authenticates by default)",
-      "permissionModule": "ai",
-      "permissionAction": "x",
-      "tenantScope": "org_id via Postgres row-level security (server/drizzle/0001_rls.sql)",
+      "path": "/api/v1/ai/predict/inventory",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "inventory",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "inventory",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
       "branchScope": "branch_id where the principal is branch-scoped",
-      "entity": "ai_prompt",
-      "table": "aiPrompts",
-      "search": [
-        "code",
-        "title",
-        "body",
-        "description"
-      ],
-      "sortable": [
-        "code",
-        "title",
-        "versionNo",
-        "status",
-        "createdAt",
-        "publishedAt"
-      ],
-      "filterable": [
-        "status",
-        "category",
-        "code"
-      ],
-      "defaultSort": {
-        "column": "createdAt",
-        "dir": "desc"
-      },
       "idempotent": false,
-      "audited": true,
-      "capability": "CAP-AI",
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-INVENTORY",
+      "tests": [
+        "TS-APP-E2E-A11Y-SPEC-TS",
+        "TS-APP-E2E-INVENTORY-CONSUMPTION-SPEC-TS",
+        "TS-APP-E2E-INVENTORY-RECEIVING-SPEC-TS",
+        "TS-APP-E2E-INVENTORY-SPEC-TS",
+        "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-E2E-SECURITY-HEADERS-SPEC-TS",
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS",
+        "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
+        "TS-SERVER-TESTS-PREDICTIVE-TEST-TS",
+        "TS-SERVER-TESTS-REORDER-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AI-PREDICT-MAINTENANCE",
+      "method": "GET",
+      "path": "/api/v1/ai/predict/maintenance",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "vehicles",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "vehicles",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-VEHICLES",
+      "tests": [
+        "TS-APP-E2E-AUTH-SPEC-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AI-RECOMMEND-ASSIGNMENT",
+      "method": "GET",
+      "path": "/api/v1/ai/recommend/assignment",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "jobcards",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "jobcards",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": []
+    },
+    {
+      "id": "API-GET-AI-RECOMMEND-PARTS",
+      "method": "GET",
+      "path": "/api/v1/ai/recommend/parts",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "estimates",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "estimates",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
+      "tests": [
+        "TS-SERVER-TESTS-AI-RECOMMEND-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AI-RECOMMEND-SCHEDULE",
+      "method": "GET",
+      "path": "/api/v1/ai/recommend/schedule",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "appointments",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "appointments",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-WORKSHOP",
       "tests": []
     },
     {
@@ -5279,51 +4669,9 @@
       ]
     },
     {
-      "id": "API-GET-AI-SERVICE-ADVISOR-VEHICLES-ID",
+      "id": "API-GET-AI-SETTINGS",
       "method": "GET",
-      "path": "/api/v1/ai/service-advisor/vehicles/:id",
-      "source": "server/src/routes/ai.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-POST-AI-SERVICE-ADVISOR-VEHICLES-ID-RECOMMEND",
-      "method": "POST",
-      "path": "/api/v1/ai/service-advisor/vehicles/:id/recommend",
-      "source": "server/src/routes/ai.ts",
-      "kind": "EXPLICIT",
-      "domain": "ai",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "ai",
-      "permissionAction": "c",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-AI",
-      "tests": []
-    },
-    {
-      "id": "API-GET-AI-STATUS",
-      "method": "GET",
-      "path": "/api/v1/ai/status",
+      "path": "/api/v1/ai/settings",
       "source": "server/src/routes/ai.ts",
       "kind": "EXPLICIT",
       "domain": "ai",
@@ -5340,7 +4688,88 @@
       "validates": false,
       "capability": "CAP-AI",
       "tests": [
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS"
+        "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-PUT-AI-SETTINGS",
+      "method": "PUT",
+      "path": "/api/v1/ai/settings",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "aiadmin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "e",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-GET-AI-TEMPLATES",
+      "method": "GET",
+      "path": "/api/v1/ai/templates",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "ai",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "ai",
+      "permissionAction": "v",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": false,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
+      ]
+    },
+    {
+      "id": "API-POST-AI-TEMPLATES",
+      "method": "POST",
+      "path": "/api/v1/ai/templates",
+      "source": "server/src/routes/ai.ts",
+      "kind": "EXPLICIT",
+      "domain": "aiadmin",
+      "purpose": null,
+      "authentication": "Bearer access token (required)",
+      "permissionModule": "aiadmin",
+      "permissionAction": "c",
+      "requiresApproval": false,
+      "tenantScope": "org_id via Postgres row-level security",
+      "branchScope": "branch_id where the principal is branch-scoped",
+      "idempotent": false,
+      "audited": true,
+      "transactional": false,
+      "validates": false,
+      "capability": "CAP-AI",
+      "tests": [
+        "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
       ]
     },
     {
@@ -5389,7 +4818,6 @@
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-VOICE-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -5444,7 +4872,6 @@
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
         "TS-APP-E2E-RBAC-SPEC-TS",
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
-        "TS-APP-TESTS-COMPONENT-VOICE-SCREENS-TEST-TSX",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -10886,7 +10313,6 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -10946,7 +10372,6 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
@@ -14599,6 +14024,8 @@
       "tests": [
         "TS-APP-E2E-ESTIMATES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -14635,6 +14062,8 @@
       "tests": [
         "TS-APP-E2E-ESTIMATES-SPEC-TS",
         "TS-APP-E2E-NAVIGATION-SPEC-TS",
+        "TS-APP-TESTS-AI-ASSISTANT-LIVE-TEST-TSX",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-CUSTOMER-SELF-SCOPE-TEST-TS",
@@ -15338,7 +14767,6 @@
         "TS-APP-E2E-RESPONSIVE-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DEEP-RECORD-RESOLUTION-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-DETAIL-PAGE-TEST-TSX",
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-ACCOUNT-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
@@ -17969,7 +17397,7 @@
       "tests": [
         "TS-APP-E2E-OFFLINE-SPEC-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -18024,7 +17452,7 @@
       "tests": [
         "TS-APP-E2E-OFFLINE-SPEC-TS",
         "TS-APP-TESTS-SERVICE-WORKER-TEST-TS",
-        "TS-SERVER-TESTS-AI-PLATFORM-TEST-TS",
+        "TS-SERVER-TESTS-AI-AUTOMATION-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
         "TS-SERVER-TESTS-CALL-LOGS-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
@@ -22197,7 +21625,8 @@
       "capability": "CAP-BILLING",
       "tests": [
         "TS-APP-E2E-INVOICES-SPEC-TS",
-        "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS"
+        "TS-APP-E2E-NEW-CUSTOMER-TO-PAID-INVOICE-SPEC-TS",
+        "TS-SERVER-TESTS-AI-SAFETY-EVALS-TEST-TS"
       ]
     },
     {
@@ -23735,7 +23164,6 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-ORGANIZATIONS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-SUPER-ADMIN-TEST-TSX",
-        "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-PLATFORM-ADMIN-TEST-TS"
       ]
     },
@@ -24154,164 +23582,6 @@
       ]
     },
     {
-      "id": "API-GET-PREDICTIVE-ASSIGNMENT",
-      "method": "GET",
-      "path": "/api/v1/predictive/assignment",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "platform",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": null,
-      "permissionAction": null,
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-PLATFORM",
-      "tests": [
-        "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-PREDICTIVE-ASSIGNMENT-JOBID",
-      "method": "GET",
-      "path": "/api/v1/predictive/assignment/:jobId",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "technicians",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "technicians",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-HR",
-      "tests": []
-    },
-    {
-      "id": "API-GET-PREDICTIVE-DIAGNOSTICS",
-      "method": "GET",
-      "path": "/api/v1/predictive/diagnostics",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "jobcards",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "jobcards",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-WORKSHOP",
-      "tests": [
-        "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-PREDICTIVE-INVENTORY-FORECAST",
-      "method": "GET",
-      "path": "/api/v1/predictive/inventory-forecast",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": [
-        "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-PREDICTIVE-MAINTENANCE",
-      "method": "GET",
-      "path": "/api/v1/predictive/maintenance",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "vehicles",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "vehicles",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-VEHICLES",
-      "tests": [
-        "TS-APP-E2E-AUTH-SPEC-TS",
-        "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-PREDICTIVE-PARTS-ASSOCIATIONS",
-      "method": "GET",
-      "path": "/api/v1/predictive/parts-associations",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": [
-        "TS-SERVER-TESTS-PREDICTIVE-TEST-TS"
-      ]
-    },
-    {
-      "id": "API-GET-PREDICTIVE-PARTS-RECOMMENDATIONS-JOBID",
-      "method": "GET",
-      "path": "/api/v1/predictive/parts-recommendations/:jobId",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "inventory",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "inventory",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": false,
-      "capability": "CAP-INVENTORY",
-      "tests": []
-    },
-    {
       "id": "API-GET-PREDICTIVE-PRICING",
       "method": "GET",
       "path": "/api/v1/predictive/pricing",
@@ -24353,27 +23623,6 @@
       "transactional": false,
       "validates": false,
       "capability": "CAP-INVENTORY",
-      "tests": []
-    },
-    {
-      "id": "API-GET-PREDICTIVE-SCHEDULING",
-      "method": "GET",
-      "path": "/api/v1/predictive/scheduling",
-      "source": "server/src/routes/predictive.ts",
-      "kind": "EXPLICIT",
-      "domain": "appointments",
-      "purpose": null,
-      "authentication": "Bearer access token (required)",
-      "permissionModule": "appointments",
-      "permissionAction": "v",
-      "requiresApproval": false,
-      "tenantScope": "org_id via Postgres row-level security",
-      "branchScope": "branch_id where the principal is branch-scoped",
-      "idempotent": false,
-      "audited": false,
-      "transactional": false,
-      "validates": true,
-      "capability": "CAP-WORKSHOP",
       "tests": []
     },
     {
@@ -28376,7 +27625,6 @@
       "validates": false,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS"
       ]
     },
@@ -28400,7 +27648,6 @@
       "validates": true,
       "capability": "CAP-PLATFORM",
       "tests": [
-        "TS-SERVER-TESTS-ADMIN-PLATFORM-TEST-TS",
         "TS-SERVER-TESTS-LIFECYCLE-TRANSITIONS-TEST-TS",
         "TS-SERVER-TESTS-SUBSCRIPTION-TEST-TS"
       ]
@@ -28606,6 +27853,7 @@
       "validates": false,
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS"
       ]
     },
@@ -28629,6 +27877,7 @@
       "validates": true,
       "capability": "CAP-PORTALS",
       "tests": [
+        "TS-SERVER-TESTS-PORTAL-TECHNICIAN-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-PROFILE-TEST-TS"
       ]
     },

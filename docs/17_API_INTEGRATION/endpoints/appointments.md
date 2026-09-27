@@ -14,8 +14,9 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 10 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/recommend/schedule` | appointments:v | token | — | — | — | `server/src/routes/ai.ts` |
+| GET | `/api/v1/appointments` | appointments:v | token | `appointments` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/appointments` | appointments:c | token | `appointments` | — | 9 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/appointments/:id` | appointments:d | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/:id` | appointments:v | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | PATCH | `/api/v1/appointments/:id` | appointments:e | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -25,7 +26,6 @@
 | POST | `/api/v1/appointments/bulk-update` | appointments:e | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/export` | appointments:x | token | `appointments` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/appointments/reminders` | — | token | — | — | 1 | `server/src/routes/workshop-ops.ts` |
-| GET | `/api/v1/predictive/scheduling` | appointments:v | token | — | — | — | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/towing/providers` | appointments:v | token | `towProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/towing/providers` | appointments:c | token | `towProviders` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/towing/providers/:id` | appointments:d | token | `towProviders` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

@@ -27,7 +27,7 @@ This domain serves the objective **OBJ-RETENTION** (Retain customers). It compri
 | superadmin | platform | unlimited | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
 | manager | branch | SAR 50,000 | `portaltech:v` `portalcustomer:v` `portalsupplier:v` `portalprocure:v` `kiosk:v` |
 | advisor | branch | SAR 5,000 | `portaltech:v` `portalcustomer:v` `kiosk:v` |
-| technician | own | may not approve | `portaltech:vcex` |
+| technician | own | may not approve | `portaltech:vx` |
 | qc | branch | may not approve | `portaltech:vx` |
 | parts | branch | SAR 10,000 | `portalsupplier:v` `portalprocure:v` |
 | accountant | all | SAR 25,000 | `portalprocure:v` |
@@ -50,8 +50,8 @@ _No entity is owned exclusively by this domain._
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
-| PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 1 |
+| GET | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
+| PATCH | `/api/v1/technician-profile/me` | portaltech:v | explicit | — | 2 |
 
 ## Business rules
 

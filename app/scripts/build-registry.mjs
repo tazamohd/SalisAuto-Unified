@@ -361,19 +361,6 @@ const WRAPPER_TARGET = (() => {
   return map
 })()
 
-/** Page shells that own a screen's mobile branch, so the screen file itself
- *  need not repeat it. A shell belongs here only when it switches to the
- *  mobile header itself AND every building block it is used with renders a
- *  phone layout (DataTable -> MobileList cards, grids -> one column, the chat
- *  console its own mobile branch).
- *
- *  AiPage (src/screens/ai/ai-shared.tsx) — BLK-013 wave 2 pack AI rebuilt
- *  AIAssistant, AutomationRules, ModelSettings, PromptLibrary and
- *  WorkflowBuilder on it. Verified at 390px: mobile header, stacked cards,
- *  scrollWidth === clientWidth on all five. Without this entry the registry
- *  read them as MOBILE_MISSING and reopened BLK-006 at 5. */
-const MOBILE_PAGE_SHELLS = ['AiPage']
-
 /** Screens whose source file already contains a useIsMobile / isMobile branch.
  *  This is how the builder upgrades a designed-mobile screen from MISSING → DONE
  *  once an agent has actually wired up the mobile layout. */
@@ -388,8 +375,7 @@ const mobileImplemented = (() => {
       if (!entry.name.endsWith('.tsx')) continue
       try {
         const src = fs.readFileSync(full, 'utf8')
-        const viaShell = MOBILE_PAGE_SHELLS.some((shell) => src.includes(`<${shell}`))
-        if (!src.includes('useIsMobile') && !src.includes('isMobile') && !viaShell) continue
+        if (!src.includes('useIsMobile') && !src.includes('isMobile')) continue
         for (const m of src.matchAll(/export\s+(?:default\s+)?function\s+(\w+)/g)) {
           names.add(m[1])
         }
@@ -1485,7 +1471,6 @@ const EXTERNAL = {
   'Computer Vision QC': 'computer-vision model service',
   'Video Consultations': 'video-calling provider (SDK + credentials)',
   'Stripe Payment Processing': 'Stripe API credentials',
-  'Smart Damage Assessment': 'computer-vision damage-assessment model',
   'ML Fraud Detection': 'trained fraud-detection model service',
   'Neural Network Prediction': 'trained model-serving infrastructure',
   'IoT Dashboard': 'IoT device fleet + telemetry ingestion',
@@ -1498,10 +1483,22 @@ const EXTERNAL = {
   'Social Media Integration': 'social platform API credentials',
   'Social Media Monitoring': 'social listening provider credential',
   'Google My Business': 'Google Business Profile API credential',
-  'AI Chatbot': 'LLM provider credential',
-  'AI Chatbot Assistant': 'LLM provider credential',
-  'AI Service Advisor': 'LLM provider credential',
+  // Batch 8 (AI1/AI3): 'AI Chatbot', 'AI Chatbot Assistant' and 'AI Service
+  // Advisor' left this list when they were retired into the one assistant
+  // surface (an LLM provider is now an optional, env-configured dependency of
+  // AIAssistant, which answers 503 without it). 'Smart Damage Assessment'
+  // left it when the advisory, observation-driven draft was built — it no
+  // longer waits on a computer-vision model.
 }
+
+/** `EXTERNAL`'s keys are spec titles ("ML Fraud Detection"); a design screen's
+ *  title is its hyphenated name ("ML-Fraud-Detection"). Before batch 8 the two
+ *  loops below looked the keys up by raw title, and the design loop not at
+ *  all, so the four deferred AI screens (ML Fraud Detection, Neural Network
+ *  Prediction, Voice Commands, Voice Command Interface) — all design screens —
+ *  were counted as unbuilt PRODUCT work while their own screen comments said
+ *  EXTERNAL_DEPENDENCY. One normalised lookup, used by both loops. */
+const externalFor = (title) => EXTERNAL[title] ?? EXTERNAL[String(title).replace(/-/g, ' ').trim()]
 
 /** The modules that are a portal rather than a module a portal reads from.
  *  Kept in step with `PORTAL_SURFACE` in `src/data/rbac.ts` — the confinement
@@ -1545,6 +1542,8 @@ for (const s of SCREENS) {
     IMPL.procurementPortal.has(s.name) ||
     IMPL.domains.has(s.name)
   const isReference = surface === 'reference'
+  const external = isReference ? undefined : externalFor(s.name)
+  const category = isReference ? 'REFERENCE_ONLY' : external ? 'EXTERNAL_DEPENDENCY' : 'PRODUCT'
   const { module, permissions } = permissionsFor(s.name)
   const hasMobileDesign = s.hasMobile || designMobile.has(s.name)
 
@@ -1557,7 +1556,7 @@ for (const s of SCREENS) {
     shell: built ? shell : shell,
     module,
     permissions,
-    category: isReference ? 'REFERENCE_ONLY' : 'PRODUCT',
+    category,
     domain,
     owner,
     source: ['design'],
@@ -1572,7 +1571,7 @@ for (const s of SCREENS) {
     tablet: tabletStateOf(s.name, s.route, built, s.category),
     mobile: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
     responsive: built && mobileImplemented.has(s.name) ? 'DONE' : built && !hasMobileDesign ? 'PARTIAL' : 'MISSING',
-    arabic: arabicStateOf(s.name, s.route, built, isReference ? 'REFERENCE_ONLY' : 'PRODUCT'),
+    arabic: arabicStateOf(s.name, s.route, built, category),
     rtl: rtlStateOf(s.name, s.route, built, s.category),
     loadingState: built && stateImplemented.get(s.name)?.loading ? 'DONE' : 'MISSING',
     emptyState: built && stateImplemented.get(s.name)?.empty ? 'DONE' : 'MISSING',
@@ -1590,7 +1589,7 @@ for (const s of SCREENS) {
     securityTests: false, performanceTest: false,
     inNav: NAV_SCREENS.has(s.name),
     status: built ? 'IMPLEMENTED' : 'DISCOVERED',
-    blockers: [],
+    blockers: external ? [`EXTERNAL_DEPENDENCY: ${external}`] : [],
     dependencies: [],
     evidence: [],
     flags: [],
@@ -1603,7 +1602,7 @@ for (const s of SPEC_SCREENS) {
   // A domain barrel claiming this name means an agent built the real screen,
   // which outranks the feature kit's generic rendering of the same spec.
   const owned = IMPL.domains.has(s.name)
-  const external = EXTERNAL[s.title]
+  const external = externalFor(s.title)
   entries.push({
     screenId: `F-${s.id}`,
     name: s.name,

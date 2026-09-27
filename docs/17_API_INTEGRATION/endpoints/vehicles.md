@@ -14,6 +14,7 @@
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/maintenance` | vehicles:v | token | — | — | 1 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/loaners/loans` | vehicles:v | token | `loanerLoans` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/loaners/loans` | vehicles:c | token | `loanerLoans` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/loaners/loans/:id` | vehicles:d | token | `loanerLoans` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -33,7 +34,6 @@
 | POST | `/api/v1/loaners/vehicles/bulk-delete` | vehicles:d | token | `loanerVehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/loaners/vehicles/bulk-update` | vehicles:e | token | `loanerVehicles` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/loaners/vehicles/export` | vehicles:x | token | `loanerVehicles` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/predictive/maintenance` | vehicles:v | token | — | — | 2 | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/tires/readings` | vehicles:v | token | `tireTreadReadings` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/tires/readings` | vehicles:c | token | `tireTreadReadings` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/tires/readings/:id` | vehicles:d | token | `tireTreadReadings` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

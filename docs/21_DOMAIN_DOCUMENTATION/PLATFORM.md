@@ -16,7 +16,7 @@
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 144 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 143 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -173,7 +173,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/parts-network/requests/bulk-update` | network:e | generated | — | **0** |
 | GET | `/api/v1/parts-network/requests/export` | network:x | generated | — | **0** |
 | GET | `/api/v1/platform/audit` | — | explicit | — | 1 |
-| GET | `/api/v1/platform/organizations` | — | explicit | — | 5 |
+| GET | `/api/v1/platform/organizations` | — | explicit | — | 4 |
 | GET | `/api/v1/platform/organizations/:id` | — | explicit | — | **0** |
 | POST | `/api/v1/platform/organizations/:id/activate` | — | explicit | — | **0** |
 | POST | `/api/v1/platform/organizations/:id/suspend` | — | explicit | — | **0** |
@@ -191,12 +191,11 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/portal/technician/documentation` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/parts` | — | explicit | — | 1 |
 | GET | `/api/v1/portal/technician/software` | — | explicit | — | 1 |
-| GET | `/api/v1/predictive/assignment` | — | explicit | — | 1 |
 | GET | `/api/v1/procurement/reports/price-compare` | network:v | explicit | — | 1 |
 | POST | `/api/v1/public/leads` | — | explicit | — | 2 |
 | GET | `/api/v1/security/summary` | — | explicit | — | 2 |
-| GET | `/api/v1/subscription` | settings:v | explicit | — | 2 |
-| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 3 |
+| GET | `/api/v1/subscription` | settings:v | explicit | — | 1 |
+| POST | `/api/v1/subscription/requests` | settings:c | explicit | — | 2 |
 | GET | `/api/v1/system/backups` | settings:v | explicit | — | 1 |
 | GET | `/api/v1/templates` | admin:v | generated | — | 1 |
 | POST | `/api/v1/templates` | admin:c | generated | — | 1 |
@@ -274,7 +273,7 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **17 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **83 of 144 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **83 of 143 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **11 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

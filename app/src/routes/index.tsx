@@ -345,13 +345,16 @@ export const SCREEN_ENTRIES = composeScreens({
     'ModelSettings',
     'KnowledgeBase',
     'AI-Automation',
-    'AI-Chatbot',
-    'AI-Chatbot-Assistant',
-    'AI-Service-Advisor',
     'Smart-Damage-Assessment',
     'ML-Fraud-Detection',
     'Neural-Network-Prediction',
     'Smart-Parts-Recommendations',
+    'Smart-Parts-Recommender',
+    'AI-Scheduling',
+    'Smart-Assignment',
+    'Predictive-Maintenance',
+    'Predictive-Diagnostics',
+    'Smart-Inventory-Forecasting',
     'Intelligent-Price-Optimizer',
     'Voice-Commands',
     'Voice-Command-Interface',
@@ -553,6 +556,10 @@ export const SCREEN_ENTRIES = composeScreens({
   ]),
 })
 
+/** The one assistant surface, and the retired routes that redirect to it. */
+const ASSISTANT_ROUTE = SCREENS.find((screen) => screen.name === 'AIAssistant')?.route ?? '/aiassistant'
+const RETIRED_AI_ROUTES = ['/ai-chatbot', '/ai-chatbot-assistant', '/ai-service-advisor'] as const
+
 export function AppRoutes() {
   return (
     // One boundary for the whole table: a lazy screen suspends here to the
@@ -654,6 +661,11 @@ export function AppRoutes() {
         <Route path="/customer-app" element={<Navigate to="/customer-app/home" replace />} />
         <Route path="/logout-confirmation" element={<LogoutConfirmation />} />
         <Route path="/support" element={<Navigate to="/call-center" replace />} />
+        {/* Batch 8 (AI4): three chatbot screens retired into the one assistant
+            surface. Their old URLs still land somewhere real. */}
+        {RETIRED_AI_ROUTES.map((path) => (
+          <Route key={path} path={path} element={<Navigate to={ASSISTANT_ROUTE} replace />} />
+        ))}
         <Route path="*" element={<Navigate to="/error404" replace />} />
       </Routes>
     </Suspense>

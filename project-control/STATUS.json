@@ -1,34 +1,34 @@
 {
   "generatedAt": "2026-09-27",
   "totals": {
-    "capabilities": 435,
-    "product": 380,
+    "capabilities": 432,
+    "product": 373,
     "referenceOnly": 28,
-    "externalDependency": 27,
-    "rendered": 435,
+    "externalDependency": 31,
+    "rendered": 432,
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
     "noBackend": 4,
-    "dataBacked": 304,
-    "e2eCovered": 435,
-    "contentAsserted": 435,
+    "dataBacked": 297,
+    "e2eCovered": 432,
+    "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 332,
-    "hasErrorState": 287,
-    "hasEmptyState": 311,
-    "tabletVerified": 435,
-    "arabicVerified": 407,
+    "hasLoadingState": 323,
+    "hasErrorState": 283,
+    "hasEmptyState": 307,
+    "tabletVerified": 432,
+    "arabicVerified": 404,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
     "goldenPathsPassing": 23,
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
-    "crudCreate": 61,
-    "crudRead": 214,
-    "crudUpdate": 63,
+    "crudCreate": 59,
+    "crudRead": 204,
+    "crudUpdate": 60,
     "crudDelete": 35,
     "unregisteredDesigns": 0,
     "orphanScreenFiles": 0,
@@ -39,11 +39,11 @@
     "rungs": {
       "DISCOVERED": 0,
       "IMPLEMENTED": 77,
-      "DATA_BACKED": 212,
+      "DATA_BACKED": 205,
       "TESTED": 67,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 24,
-      "BLOCKED": 27,
+      "BLOCKED": 31,
       "REFERENCE_ONLY": 28
     },
     "topRung": {
@@ -67,12 +67,12 @@
       "dataBacked": 1
     },
     "app": {
-      "total": 315,
-      "rendered": 315,
+      "total": 312,
+      "rendered": 312,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 315,
-      "dataBacked": 282
+      "e2e": 312,
+      "dataBacked": 275
     },
     "call-center": {
       "total": 2,
@@ -146,15 +146,15 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 25,
-      "dataBacked": 23
+      "dataBacked": 20
     },
     "ai": {
-      "total": 14,
-      "rendered": 14,
+      "total": 11,
+      "rendered": 11,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 14,
-      "dataBacked": 14
+      "e2e": 11,
+      "dataBacked": 10
     },
     "workshop": {
       "total": 22,
@@ -263,19 +263,19 @@
       "dataBacked": 9
     },
     "ai": {
-      "total": 14,
-      "rendered": 14,
+      "total": 9,
+      "rendered": 9,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 14,
-      "dataBacked": 13
+      "e2e": 9,
+      "dataBacked": 5
     },
     "aiadmin": {
-      "total": 5,
-      "rendered": 5,
+      "total": 6,
+      "rendered": 6,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 5,
+      "e2e": 6,
       "dataBacked": 5
     },
     "appointments": {
@@ -295,20 +295,20 @@
       "dataBacked": 1
     },
     "estimates": {
-      "total": 8,
-      "rendered": 8,
+      "total": 10,
+      "rendered": 10,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 8,
-      "dataBacked": 8
+      "e2e": 10,
+      "dataBacked": 10
     },
     "jobcards": {
-      "total": 23,
-      "rendered": 23,
+      "total": 24,
+      "rendered": 24,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 23,
-      "dataBacked": 23
+      "e2e": 24,
+      "dataBacked": 24
     },
     "audit": {
       "total": 1,
@@ -407,12 +407,12 @@
       "dataBacked": 11
     },
     "inventory": {
-      "total": 10,
-      "rendered": 10,
+      "total": 8,
+      "rendered": 8,
       "placeholder": 0,
       "mobileOwed": 0,
-      "e2e": 10,
-      "dataBacked": 10
+      "e2e": 8,
+      "dataBacked": 8
     },
     "invoices": {
       "total": 5,

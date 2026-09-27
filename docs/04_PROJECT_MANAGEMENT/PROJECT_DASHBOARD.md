@@ -21,17 +21,17 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 | Measure | Value | Source |
 | --- | --- | --- |
-| Registered capabilities | 435 | `STATUS.json` |
-| Rendering | 435 of 435 | `STATUS.json` |
-| Wired to the API | 304 of 435 | `STATUS.json` |
-| Reading design fixtures | 0 of 435 | `STATUS.json` |
-| Product screens still to connect | 4 of 435 | `MASTER_REGISTRY.json` |
-| End-to-end covered | 435 of 435 | `STATUS.json` |
+| Registered capabilities | 432 | `STATUS.json` |
+| Rendering | 432 of 432 | `STATUS.json` |
+| Wired to the API | 297 of 432 | `STATUS.json` |
+| Reading design fixtures | 0 of 432 | `STATUS.json` |
+| Product screens still to connect | 4 of 432 | `MASTER_REGISTRY.json` |
+| End-to-end covered | 432 of 432 | `STATUS.json` |
 | Golden paths passing | 23 of 23 | `GOLDEN_PATHS.json` |
-| Arabic verified | 407 of 435 | `STATUS.json` |
-| Tablet verified | 435 of 435 | `STATUS.json` |
-| API endpoints | 916 | the route files |
-| Test cases | 4071 | the spec files |
+| Arabic verified | 404 of 432 | `STATUS.json` |
+| Tablet verified | 432 of 432 | `STATUS.json` |
+| API endpoints | 902 | the route files |
+| Test cases | 4002 | the spec files |
 | Open risks | 9 of 11 | `RISK_REGISTER.json` |
 | Open blockers | 1 | `BLOCKERS.json` |
 | Unresolved findings | 0 of 49 | `FINDINGS.json` |
@@ -39,7 +39,7 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 
 ## The one number that matters most
 
-**4 of 435 product screens are still not connected to the API** (4 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
+**4 of 432 product screens are still not connected to the API** (4 with no backend collection, 0 on design fixtures). Everything else on this dashboard looks healthier than the project is, because "renders and is asserted" is a genuine achievement that is not the same as "works against the server". Read every other row against that one.
 
 ## Open blockers
 

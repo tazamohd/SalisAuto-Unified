@@ -12,7 +12,7 @@
 
 ## The one thing to read first
 
-Of 352 relationships in the model, **135 are backed by a database foreign key** and **217 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
+Of 364 relationships in the model, **139 are backed by a database foreign key** and **225 are not**. The declared ones are almost entirely `org_id` — the tenancy anchor, spread into every tenant-owned table. Every other association between business entities is a `*_id` column with no constraint behind it.
 
 Referential integrity for those rests on application code and on row-level security, not on the database. That is a deliberate architectural position and it has consequences a reader needs to know about: an orphaned `customer_id` is possible, a cascade is not automatic, and a `DELETE` is a soft delete anyway. It is recorded here rather than smoothed over, because an ERD that draws all 164 lines identically implies a guarantee that 103 of them do not carry.
 
@@ -314,18 +314,30 @@ Referential integrity for those rests on application code and on row-level secur
 | REL-AI-AGENTS-BRANCH-ID | `ai_agents` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-CONVERSATIONS-ORG-ID | `conversations` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-CONVERSATIONS-BRANCH-ID | `conversations` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-CONVERSATIONS-USER-ID | `conversations` | `user_id` | `users` | many-to-one | optional | **INFERRED** | no |
-| REL-AI-PROMPTS-ORG-ID | `ai_prompts` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
-| REL-AI-PROMPTS-BRANCH-ID | `ai_prompts` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-ORG-SETTINGS-ORG-ID | `ai_org_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AI-ORG-SETTINGS-BRANCH-ID | `ai_org_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-PROMPT-TEMPLATES-ORG-ID | `ai_prompt_templates` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AI-PROMPT-TEMPLATES-BRANCH-ID | `ai_prompt_templates` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-THREADS-ORG-ID | `ai_threads` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AI-THREADS-BRANCH-ID | `ai_threads` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-THREADS-USER-ID | `ai_threads` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-AI-MESSAGES-ORG-ID | `ai_messages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AI-MESSAGES-BRANCH-ID | `ai_messages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-MESSAGES-USER-ID | `ai_messages` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
+| REL-AI-OUTPUTS-ORG-ID | `ai_outputs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AI-OUTPUTS-BRANCH-ID | `ai_outputs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-OUTPUTS-USER-ID | `ai_outputs` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
+| REL-AI-PENDING-ACTIONS-ORG-ID | `ai_pending_actions` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-AI-PENDING-ACTIONS-BRANCH-ID | `ai_pending_actions` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-AI-PENDING-ACTIONS-USER-ID | `ai_pending_actions` | `user_id` | `users` | many-to-one | mandatory | **INFERRED** | no |
 | REL-AUTOMATION-RULES-ORG-ID | `automation_rules` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-AUTOMATION-RULES-BRANCH-ID | `automation_rules` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
 | REL-AUTOMATION-RUNS-ORG-ID | `automation_runs` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
 | REL-AUTOMATION-RUNS-BRANCH-ID | `automation_runs` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-AI-MODEL-SETTINGS-ORG-ID | `ai_model_settings` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
-| REL-AI-MODEL-SETTINGS-BRANCH-ID | `ai_model_settings` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-AI-MESSAGES-ORG-ID | `ai_messages` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
-| REL-AI-MESSAGES-BRANCH-ID | `ai_messages` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
-| REL-AI-MESSAGES-CONVERSATION-ID | `ai_messages` | `conversation_id` | `conversations` | many-to-one | mandatory | **INFERRED** | yes |
+| REL-DAMAGE-ASSESSMENTS-ORG-ID | `damage_assessments` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | yes |
+| REL-DAMAGE-ASSESSMENTS-BRANCH-ID | `damage_assessments` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
+| REL-DAMAGE-ASSESSMENTS-JOB-CARD-ID | `damage_assessments` | `job_card_id` | `job_cards` | many-to-one | optional | **INFERRED** | yes |
+| REL-DAMAGE-ASSESSMENTS-VEHICLE-ID | `damage_assessments` | `vehicle_id` | `vehicles` | many-to-one | optional | **INFERRED** | no |
 | REL-SUBSCRIPTION-REQUESTS-ORG-ID | `subscription_requests` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SUPPORT-TICKETS-ORG-ID | `support_tickets` | `org_id` | `organizations` | many-to-one | mandatory | DECLARED (FK) | no |
 | REL-SUPPORT-TICKETS-BRANCH-ID | `support_tickets` | `branch_id` | `branches` | many-to-one | optional | **INFERRED** | no |
@@ -405,9 +417,11 @@ A `*_id` column whose name does not resolve to a table. Some are legitimate (`au
 | `referrals` | `referrer_customer_id` |
 | `referrals` | `referred_customer_id` |
 | `customer_messages` | `rule_id` |
-| `ai_prompts` | `based_on_id` |
+| `ai_messages` | `thread_id` |
+| `ai_messages` | `output_id` |
+| `ai_outputs` | `template_id` |
+| `ai_pending_actions` | `thread_id` |
 | `automation_runs` | `rule_id` |
-| `ai_messages` | `prompt_id` |
 | `otp_challenges` | `subject_id` |
 | `audit_log` | `actor_id` |
 | `audit_log` | `entity_id` |

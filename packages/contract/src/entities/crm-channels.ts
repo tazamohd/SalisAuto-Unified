@@ -1,5 +1,5 @@
 /** CRM, loyalty and customer channels (BLK-013 wave 2, pack AG,
- *  `drizzle/0048_crm_loyalty_channels.sql`).
+ *  `drizzle/0049_crm_loyalty_channels.sql`).
  *
  *  Every lifecycle here is an explicit transition table, enforced by the
  *  server (`server/src/routes/crm-channels.ts`), not by

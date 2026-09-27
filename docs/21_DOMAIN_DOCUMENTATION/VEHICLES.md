@@ -57,6 +57,7 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/api/v1/ai/predict/maintenance` | vehicles:v | explicit | — | 1 |
 | GET | `/api/v1/loaners/loans` | vehicles:v | generated | — | 1 |
 | POST | `/api/v1/loaners/loans` | vehicles:c | generated | — | 1 |
 | DELETE | `/api/v1/loaners/loans/:id` | vehicles:d | generated | — | **0** |
@@ -76,7 +77,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | POST | `/api/v1/loaners/vehicles/bulk-delete` | vehicles:d | generated | — | **0** |
 | POST | `/api/v1/loaners/vehicles/bulk-update` | vehicles:e | generated | — | 1 |
 | GET | `/api/v1/loaners/vehicles/export` | vehicles:x | generated | — | **0** |
-| GET | `/api/v1/predictive/maintenance` | vehicles:v | explicit | — | 2 |
 | GET | `/api/v1/tires/readings` | vehicles:v | generated | — | 1 |
 | POST | `/api/v1/tires/readings` | vehicles:c | generated | — | 1 |
 | DELETE | `/api/v1/tires/readings/:id` | vehicles:d | generated | — | **0** |
@@ -189,7 +189,7 @@ stateDiagram-v2
 | Fact | Source |
 | --- | --- |
 | Entities and columns | `server/src/db/schema.ts` |
-| Endpoints and guards | `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/mobility-reports.ts`, `server/src/routes/predictive.ts` |
+| Endpoints and guards | `server/src/routes/ai.ts`, `server/src/routes/collections.ts (generated from server/src/registry.ts)`, `server/src/routes/history.ts`, `server/src/routes/mobility-reports.ts` |
 | Permissions | `packages/contract/src/rbac.ts` |
 | Rules | — |
 | Screens | `project-control/MASTER_REGISTRY.json` |

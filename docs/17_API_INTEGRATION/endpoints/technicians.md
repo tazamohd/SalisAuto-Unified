@@ -10,11 +10,10 @@
 
 # API — technicians
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27 · 14 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/predictive/assignment/:jobId` | technicians:v | token | — | — | — | `server/src/routes/predictive.ts` |
 | GET | `/api/v1/staff-schedules` | technicians:v | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/staff-schedules` | technicians:c | token | `staffSchedules` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | DELETE | `/api/v1/staff-schedules/:id` | technicians:d | token | `staffSchedules` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |

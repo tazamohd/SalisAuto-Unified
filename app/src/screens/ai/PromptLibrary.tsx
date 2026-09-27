@@ -1,289 +1,169 @@
-import { useMemo, useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Alert } from '@/components/ui/Alert'
+import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { Modal } from '@/components/ui/Modal'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
+import { ErrorState, Loading } from '@/components/ui/States'
 import { Textarea } from '@/components/ui/Textarea'
-import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
-import { RepositoryError, useCollection, useCreate, useUpdate } from '@/data/useCollection'
-import { AI_PROMPT_CATEGORIES, AI_PROMPT_TRANSITIONS, type AiPromptRow, type AiPromptStatus } from '@/data/ai-types'
+import { MobilePageHeader } from '@/components/shell/MobileShell'
+import { aiApi, type AiLocale, type AiTemplate, type AiTemplateKey } from '@/data/repository'
+import { useIsMobile } from '@/lib/useMediaQuery'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
-import { IsoDate, Pill, TransitionActions, type Tone } from '../compliance/shared'
-import { AiPage } from './ai-shared'
+import { AiApiGap, aiErrorMessage } from './AiShared'
 
-/** Prompt Library (BLK-013 wave 2, pack AI).
+/** Prompt Library (batch 8, AI1) — the organization's AR/EN prompt templates.
  *
- *  Was an honest gap over nine fixture prompt cards. Now the organization's
- *  own prompts, `aiPrompts` (`GET/POST/PATCH /ai/prompts`), versioned: every
- *  version of a prompt shares its family code (`PRM-…`) and carries a version
- *  number. A version is written as a draft, published, and archived; only a
- *  draft's text can change, and publishing a version archives the family's
- *  previously published one — the server enforces all of it
- *  (`AI_PROMPT_TRANSITIONS`, and a unique index for "one live version"). To
- *  change a published prompt, start a new version from it.
- *
- *  Published prompts are what the assistant screens offer to run. The
- *  fixture's "use count" and favourites are gone: nothing records either. */
-const STATUS_TONE: Record<AiPromptStatus, Tone> = { draft: 'orange', published: 'blue', archived: 'neutral' }
-const STATUS_LABEL: Record<AiPromptStatus, string> = { draft: 'Draft', published: 'Published', archived: 'Archived' }
-const MOVE_LABEL: Partial<Record<AiPromptStatus, string>> = { published: 'Publish', archived: 'Archive' }
-const CATEGORY_LABEL: Record<string, string> = {
-  operations: 'Operations',
-  workshop: 'Workshop',
-  customers: 'Customers',
-  finance: 'Finance',
-  inventory: 'Inventory',
-  other: 'Other',
-}
+ *  Replaces the GAP state this screen showed while no template collection
+ *  existed. Two kinds of template exist, each in Arabic and English: the
+ *  assistant's system prompt and the recommendation explainer. The built-ins
+ *  ship with the product; an administrator can add a version of their own,
+ *  which becomes the active one. Nothing is edited in place — a change is a
+ *  new version — so every stored AI output can name exactly the template that
+ *  produced it. The assistant's safety rules are appended by the server to
+ *  whatever template is active, so no version here can remove them. */
 
-type Editing = { mode: 'create' } | { mode: 'edit'; row: AiPromptRow } | { mode: 'version'; row: AiPromptRow }
-
-function PromptFormModal({ editing, onClose }: { editing: Editing; onClose: () => void }) {
-  const { t } = usePreferences()
-  const toast = useToast()
-  const create = useCreate('aiPrompts')
-  const update = useUpdate('aiPrompts')
-  const source = editing.mode === 'create' ? null : editing.row
-  const [title, setTitle] = useState(source?.title ?? '')
-  const [category, setCategory] = useState<string>(source?.category ?? 'other')
-  const [description, setDescription] = useState(source?.description ?? '')
-  const [body, setBody] = useState(source?.body ?? '')
-  const [error, setError] = useState<string | null>(null)
-  const busy = create.isPending || update.isPending
-
-  const heading =
-    editing.mode === 'create' ? 'New Prompt' : editing.mode === 'edit' ? 'Edit Draft' : 'New Version'
-
-  const submit = async () => {
-    setError(null)
-    if (!title.trim() || !body.trim()) {
-      setError(t('A prompt needs a title and its text.'))
-      return
-    }
-    try {
-      if (editing.mode === 'edit') {
-        await update.mutateAsync({
-          id: editing.row._id!,
-          patch: { title: title.trim(), category, description: description.trim() || null, body: body.trim() } as never,
-        })
-      } else {
-        await create.mutateAsync({
-          input: {
-            title: title.trim(),
-            category,
-            body: body.trim(),
-            ...(description.trim() ? { description: description.trim() } : {}),
-            ...(editing.mode === 'version' ? { basedOn: editing.row._id } : {}),
-          } as never,
-        })
-      }
-      toast.show({ title: t('Prompt saved'), description: title.trim() })
-      onClose()
-    } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
-    }
-  }
-
-  return (
-    <Modal
-      open
-      onClose={onClose}
-      title={heading}
-      icon="BookMarked"
-      description={editing.mode === 'version' ? t('The new version starts as a draft; the published one stays live until you publish this.') : undefined}
-      footer={
-        <>
-          <Button variant="subtle" onClick={onClose}>{t('Cancel')}</Button>
-          <Button onClick={() => void submit()} disabled={busy}>{busy ? t('Saving...') : t('Save Draft')}</Button>
-        </>
-      }
-    >
-      <div className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-medium text-muted">{t('Title')}</span>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-medium text-muted">{t('Category')}</span>
-          <Select value={category} onChange={(e) => setCategory(e.target.value)}>
-            {AI_PROMPT_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{t(CATEGORY_LABEL[c] ?? c)}</option>
-            ))}
-          </Select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-medium text-muted">{t('What it is for')}</span>
-          <Input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
-        </label>
-        <label className="flex flex-col gap-1">
-          <span className="text-[12px] font-medium text-muted">{t('Prompt text')}</span>
-          <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={7} maxLength={8000} />
-        </label>
-        {error ? <p role="alert" className="text-[13px] text-salis-orange">{error}</p> : null}
-      </div>
-    </Modal>
-  )
+const KEY_LABEL: Record<AiTemplateKey, string> = {
+  'assistant.system': 'Assistant system prompt',
+  'explain.recommendation': 'Recommendation explainer',
 }
 
 export function PromptLibrary() {
   const { t } = usePreferences()
+  const isMobile = useIsMobile()
+  const toast = useToast()
+  const queryClient = useQueryClient()
+  /* Reading templates is part of using AI (`ai:v`); adding one configures
+   * the platform (`aiadmin:c`), so the form is shown only to those roles. */
   const { can } = useSession()
-  const prompts = useCollection('aiPrompts', { sort: 'createdAt:desc', pageSize: 200 })
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<'all' | AiPromptStatus>('all')
-  const [editing, setEditing] = useState<Editing | null>(null)
-  const mayCreate = can('ai', 'c')
-  const mayEdit = can('ai', 'e')
+  const canAuthor = can('aiadmin', 'c')
+  const templates = useQuery({ queryKey: ['ai', 'templates'], queryFn: () => aiApi!.templates(), enabled: aiApi !== null })
 
-  /* One card per family, newest version first inside it. */
-  const families = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    const rows = (prompts.data ?? []).filter(
-      (r) =>
-        (status === 'all' || (r.status ?? 'draft') === status) &&
-        (!needle || [r.code ?? '', r.title, r.body, r.description ?? ''].some((v) => v.toLowerCase().includes(needle))),
-    )
-    /* A row a demo build created locally carries none of the server-derived
-     * fields; it is shown as what the server would make it — version 1 of its
-     * own family, a draft — since every prompt starts there. */
-    const byCode = new Map<string, AiPromptRow[]>()
-    for (const raw of rows) {
-      const r: AiPromptRow = { ...raw, code: raw.code ?? raw._id ?? '—', versionNo: raw.versionNo ?? 1, status: raw.status ?? 'draft' }
-      byCode.set(r.code, [...(byCode.get(r.code) ?? []), r])
-    }
-    return [...byCode.entries()].map(([code, versions]) => ({
-      code,
-      versions: versions.sort((a, b) => b.versionNo - a.versionNo),
-    }))
-  }, [prompts.data, query, status])
+  const [key, setKey] = useState<AiTemplateKey>('assistant.system')
+  const [locale, setLocale] = useState<AiLocale>('en')
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
 
-  const counts = useMemo(() => {
-    const rows = prompts.data ?? []
-    return {
-      families: new Set(rows.map((r) => r.code)).size,
-      published: rows.filter((r) => r.status === 'published').length,
-      drafts: rows.filter((r) => (r.status ?? 'draft') === 'draft').length,
-    }
-  }, [prompts.data])
+  const create = useMutation({
+    mutationFn: () => aiApi!.createTemplate({ templateKey: key, locale, title: title.trim(), body: body.trim() }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['ai', 'templates'] })
+      setTitle('')
+      setBody('')
+      toast.show({ title: t('New template version saved and made active') })
+    },
+  })
 
-  return (
-    <AiPage
-      icon="BookMarked"
-      title="Prompt Library"
-      subtitle={t('Versioned prompts the assistants can run')}
-      actions={
-        mayCreate ? (
-          <Button onClick={() => setEditing({ mode: 'create' })}>
-            <Icon name="Plus" size={16} />
-            {t('New Prompt')}
-          </Button>
-        ) : null
-      }
-    >
-      {editing ? <PromptFormModal editing={editing} onClose={() => setEditing(null)} /> : null}
+  const header = isMobile ? (
+    <MobilePageHeader icon="BookOpen" title={t('Prompt Library')} subtitle={t('AI Platform')} />
+  ) : (
+    <PageHeader icon="BookOpen" title={t('Prompt Library')} subtitle={t('AI Platform')} />
+  )
+  const shell = (content: ReactNode) => (
+    <div className={`flex animate-fade-up flex-col motion-reduce:animate-none ${isMobile ? 'gap-4' : 'gap-6'}`}>
+      {header}
+      {content}
+    </div>
+  )
 
-      <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
-        <span>{`${counts.families} ${t('prompts')}`}</span>
-        <span>·</span>
-        <span>{`${counts.published} ${t('published')}`}</span>
-        <span>·</span>
-        <span>{`${counts.drafts} ${t('drafts')}`}</span>
-      </div>
+  if (!aiApi) return shell(<AiApiGap icon="BookOpen" />)
+  if (templates.isLoading) return shell(<Loading />)
+  if (templates.isError) {
+    return shell(<ErrorState onRetry={() => void templates.refetch()} description={aiErrorMessage(templates.error, t)} />)
+  }
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('Code, title or text')}
-          aria-label={t('Search prompts')}
-          inputSize="sm"
-          className="max-w-xs"
-        />
-        <Select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label={t('Status')}>
-          <option value="all">{t('All statuses')}</option>
-          <option value="draft">{t('Draft')}</option>
-          <option value="published">{t('Published')}</option>
-          <option value="archived">{t('Archived')}</option>
-        </Select>
-      </div>
+  const groups = new Map<string, AiTemplate[]>()
+  for (const template of templates.data?.data ?? []) {
+    const slot = `${template.templateKey}/${template.locale}`
+    groups.set(slot, [...(groups.get(slot) ?? []), template])
+  }
 
-      {prompts.isLoading ? (
-        <Card className="p-4"><Loading /></Card>
-      ) : prompts.isError ? (
-        <Card className="p-4"><ErrorState description={prompts.error?.message} onRetry={() => void prompts.refetch()} /></Card>
-      ) : families.length === 0 ? (
-        <Card className="p-4">
-          <EmptyState
-            icon="BookMarked"
-            title={t((prompts.data ?? []).length === 0 ? 'No prompts yet' : 'No prompts match')}
-            description={(prompts.data ?? []).length === 0 ? t('Write a prompt, then publish it so the assistants can run it.') : undefined}
-          />
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          {families.map(({ code, versions }) => {
-            const head = versions[0]!
-            return (
-              <Card key={code} className="flex flex-col gap-3 p-4" data-testid={`prompt-family-${code}`}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <h2 className="truncate text-[15px] font-semibold text-heading">{head.title}</h2>
-                    <p className="text-[12px] text-muted">
-                      <span dir="ltr" className="font-mono">{code}</span> · {t(CATEGORY_LABEL[head.category] ?? head.category)}
-                    </p>
+  return shell(
+    <>
+      <div className={isMobile ? 'flex flex-col gap-3' : 'grid grid-cols-2 gap-4'}>
+        {[...groups.entries()].map(([slot, versions]) => {
+          const [templateKey, lang] = slot.split('/') as [AiTemplateKey, AiLocale]
+          const ordered = [...versions].sort((a, b) => b.version - a.version)
+          return (
+            <Card key={slot} className="flex flex-col gap-3 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <Icon name="MessageSquareText" size={16} className="text-salis-blue" />
+                <span className="text-sm font-semibold text-heading">{t(KEY_LABEL[templateKey])}</span>
+                <Badge background="var(--tint-navy)" color="var(--text-heading)">
+                  {lang === 'ar' ? t('Arabic') : t('English')}
+                </Badge>
+              </div>
+              {ordered.map((template) => (
+                <div key={template.id} className="flex flex-col gap-1 rounded-lg border border-border bg-inset p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[13px] font-medium text-heading">{template.title}</span>
+                    <span className="text-[11px] text-muted">v{template.version}</span>
+                    {template.builtin ? (
+                      <Badge background="var(--tint-neutral)" color="var(--text-muted)">{t('Built-in')}</Badge>
+                    ) : null}
+                    {template.active ? (
+                      <Badge background="var(--tint-blue)" color="var(--salis-blue)">{t('Active')}</Badge>
+                    ) : null}
                   </div>
+                  <p dir={lang === 'ar' ? 'rtl' : 'ltr'} className="whitespace-pre-wrap text-[12px] text-body">
+                    {template.body}
+                  </p>
                 </div>
-                <ul className="flex flex-col gap-2">
-                  {versions.map((v) => (
-                    <li key={v._id} className="flex flex-col gap-1.5 rounded-lg border border-border p-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[12px] text-heading" dir="ltr">{`v${v.versionNo}`}</span>
-                        <Pill tone={STATUS_TONE[v.status]}>{t(STATUS_LABEL[v.status])}</Pill>
-                        {v.publishedAt ? (
-                          <span className="flex items-center gap-1 text-[11px] text-muted">
-                            {t('Published')} <IsoDate value={v.publishedAt} />
-                          </span>
-                        ) : null}
-                      </div>
-                      {v.description ? <p className="text-[12.5px] text-muted">{v.description}</p> : null}
-                      <p className="line-clamp-3 whitespace-pre-wrap text-[13px] text-body">{v.body}</p>
-                      <div className="flex flex-wrap gap-2">
-                        {mayEdit ? (
-                          <TransitionActions
-                            collection="aiPrompts"
-                            row={v}
-                            status={v.status}
-                            table={AI_PROMPT_TRANSITIONS}
-                            labels={MOVE_LABEL}
-                            rowLabel={`${v.title} v${v.versionNo}`}
-                          />
-                        ) : null}
-                        {mayEdit && v.status === 'draft' ? (
-                          <Button size="sm" variant="subtle" onClick={() => setEditing({ mode: 'edit', row: v })} aria-label={`${t('Edit')}: ${v.title} v${v.versionNo}`}>
-                            <Icon name="Pencil" size={13} />
-                            {t('Edit')}
-                          </Button>
-                        ) : null}
-                        {mayCreate && v.status !== 'draft' ? (
-                          <Button size="sm" variant="subtle" onClick={() => setEditing({ mode: 'version', row: v })} aria-label={`${t('New Version')}: ${v.title} v${v.versionNo}`}>
-                            <Icon name="Copy" size={13} />
-                            {t('New Version')}
-                          </Button>
-                        ) : null}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            )
-          })}
+              ))}
+            </Card>
+          )
+        })}
+      </div>
+
+      {canAuthor ? (
+      <Card className="flex flex-col gap-3 p-5">
+        <h2 className="text-base font-semibold text-heading">{t('Add a template version')}</h2>
+        <p className="text-[13px] text-muted">
+          {t('The new version becomes active for new AI answers. The server always appends its safety rules to the assistant prompt.')}
+        </p>
+        <div className={isMobile ? 'flex flex-col gap-2' : 'flex gap-3'}>
+          <Select value={key} onChange={(e) => setKey(e.target.value as AiTemplateKey)} aria-label={t('Template')}>
+            <option value="assistant.system">{t(KEY_LABEL['assistant.system'])}</option>
+            <option value="explain.recommendation">{t(KEY_LABEL['explain.recommendation'])}</option>
+          </Select>
+          <Select value={locale} onChange={(e) => setLocale(e.target.value as AiLocale)} aria-label={t('Language')}>
+            <option value="en">{t('English')}</option>
+            <option value="ar">{t('Arabic')}</option>
+          </Select>
+          <Input
+            inputSize="md"
+            value={title}
+            maxLength={200}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t('Title')}
+            aria-label={t('Title')}
+            className="flex-1"
+          />
         </div>
-      )}
-    </AiPage>
+        <Textarea
+          value={body}
+          maxLength={8000}
+          rows={6}
+          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder={t('Prompt text')}
+          aria-label={t('Prompt text')}
+        />
+        {create.isError ? <Alert variant="warning">{aiErrorMessage(create.error, t)}</Alert> : null}
+        <div>
+          <Button onClick={() => create.mutate()} disabled={!title.trim() || !body.trim() || create.isPending}>
+            <Icon name="Save" size={15} />
+            {t('Save new version')}
+          </Button>
+        </div>
+      </Card>
+      ) : null}
+    </>,
   )
 }
