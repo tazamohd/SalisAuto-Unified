@@ -41,9 +41,12 @@ export const ANDROID: PlatformBuild = {
   appId: 'com.salisauto.app',
   version: '1.0',
   build: '1',
-  // `minSdkVersion = 24` in android/variables.gradle. API 24 is Android 7.0.
-  minimum: 'Android 7.0 (API 24)',
-  minimumRaw: '24',
+  // `minSdkVersion = 26` in android/variables.gradle. API 26 is Android 8.0.
+  // It was 24 until @capacitor/barcode-scanner, whose Android library
+  // (io.ionic.libs:ionbarcode-android) declares minSdk 26: at 24 the manifest
+  // merge fails and no APK is built at all.
+  minimum: 'Android 8.0 (API 26)',
+  minimumRaw: '26',
   devices: 'Phone and tablet',
 }
 
