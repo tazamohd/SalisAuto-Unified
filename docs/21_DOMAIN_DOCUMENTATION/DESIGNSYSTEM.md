@@ -12,7 +12,7 @@
 
 # Domain — Design system and reference surfaces
 
-**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -148,8 +148,8 @@ _No lifecycle in the contract belongs to this domain._
 | F-154 | `/bank-account-management` | app | yes | yes | yes | yes | verified | yes |
 | F-155 | `/budget-management` | app | **mock** | — | — | yes | verified | yes |
 | F-156 | `/capital-management` | app | **mock** | — | — | yes | verified | yes |
-| F-157 | `/assets-management` | app | **mock** | — | — | yes | verified | yes |
-| F-158 | `/liabilities-management` | app | **mock** | — | — | yes | verified | yes |
+| F-157 | `/assets-management` | app | yes | yes | yes | yes | verified | yes |
+| F-158 | `/liabilities-management` | app | yes | yes | yes | yes | verified | yes |
 | F-159 | `/equity-management` | app | yes | yes | yes | yes | verified | yes |
 | F-160 | `/retained-earnings` | app | yes | yes | yes | yes | verified | yes |
 | F-161 | `/cost-centers` | app | yes | yes | yes | yes | verified | yes |
@@ -200,8 +200,8 @@ _No lifecycle in the contract belongs to this domain._
 
 ## Known gaps in this domain
 
-- **91 of 149 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **69 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **89 of 149 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
+- **67 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

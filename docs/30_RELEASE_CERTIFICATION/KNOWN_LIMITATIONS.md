@@ -8,14 +8,14 @@
 
 # Known limitations
 
-**Sources as of:** 2026-09-26
+**Sources as of:** 2026-09-27
 
 Properties of the system as it stands. Each is a deliberate position or a known gap — none is a defect report, and none is speculation.
 
 | # | Limitation | Consequence | Evidence |
 | --- | --- | --- | --- |
 | L-01 | 243 of 388 relationships have no foreign key | Orphaned references are possible; no cascade; integrity depends on application code | `server/src/db/schema.ts` |
-| L-02 | 45 of 432 product screens are not connected to the API (44 no backend collection, 1 design fixtures) | Behaviour under real data, latency and error conditions is unproven for those screens | `project-control/STATUS.json` |
+| L-02 | 43 of 432 product screens are not connected to the API (42 no backend collection, 1 design fixtures) | Behaviour under real data, latency and error conditions is unproven for those screens | `project-control/STATUS.json` |
 | L-03 | 21 of 58 lifecycles declare states but no legal transitions | An illegal status move is refused only where a handler happens to check | `packages/contract/src/entities/*.ts` |
 | L-04 | Only 432 of 432 screens are tablet-verified | Tablet is the primary device on a workshop floor; layout regressions would not be caught | `project-control/STATUS.json` |
 | L-05 | Requirements are reverse-engineered from the implementation | The set cannot answer whether the system does what the business asked for | `docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md` |
