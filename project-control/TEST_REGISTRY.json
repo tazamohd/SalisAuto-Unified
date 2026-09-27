@@ -12,12 +12,12 @@
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
     "suites": 422,
-    "cases": 4308,
+    "cases": 4307,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 237,
-      "FINANCIAL_INTEGRITY": 266,
+      "FINANCIAL_INTEGRITY": 265,
       "SECURITY": 262,
       "UNIT_OR_API": 2952,
       "CONTRACT": 250,
@@ -3476,7 +3476,6 @@
       ],
       "cases": [
         "CashFlowStatement",
-        "Assets shows the class total the server computed, not a sum of rows",
         "states that a year is a calendar year while D-001 is unset",
         "asks the server for a year when one is picked",
         "Capital reports an unbalanced balance sheet as unbalanced",
@@ -3487,7 +3486,7 @@
         "offers the accountant Submit on a draft, and sends the transition to the server",
         "offers approval only to a role holding accounting:a"
       ],
-      "caseCount": 11,
+      "caseCount": 10,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant",

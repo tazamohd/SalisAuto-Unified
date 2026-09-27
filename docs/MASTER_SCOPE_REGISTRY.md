@@ -23,8 +23,8 @@ Every capability the product must ship, by surface and domain. Regenerate rather
 | content asserted | 432 |
 | rendered without assertion | 0 |
 | has loading state | 325 |
-| has error state | 285 |
-| has empty state | 307 |
+| has error state | 287 |
+| has empty state | 309 |
 | tablet verified | 432 |
 | arabic verified | 404 |
 | rtl hazards | 0 |

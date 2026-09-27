@@ -2358,4 +2358,6 @@ export const AR_SUPPLEMENT: Record<string, string> = {
   "Calibration overdue": "معايرة متأخرة",
   "Past the due date": "تجاوزت الموعد",
   "Calibration due soon": "معايرة قريبة",
+  "Asset accounts": "حسابات الأصول",
+  "Liability accounts": "حسابات الالتزامات",
 }
