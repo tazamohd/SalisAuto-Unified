@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -1950,7 +1950,7 @@
         "F-233",
         "F-234"
       ],
-      "dataBackedScreens": 58,
+      "dataBackedScreens": 60,
       "entities": [],
       "rules": [],
       "roles": [],
