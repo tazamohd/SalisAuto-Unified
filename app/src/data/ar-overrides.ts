@@ -7010,6 +7010,16 @@ export const AR_OVERRIDES: Record<string, string> = {
   "Create one with New Task; it lands in To Do.": "أنشئ مهمة عبر «مهمة جديدة»؛ ستظهر في «للتنفيذ».",
   "Tasks appear here once someone creates one.": "تظهر المهام هنا بعد أن ينشئها أحد.",
   // ── end pack U ──
+  /* ── a6-defects/minors ── */
+  "Settings needs the API": "تتطلب الإعدادات واجهة API",
+  "Advanced Settings needs the API": "تتطلب الإعدادات المتقدمة واجهة API",
+  "This build has no API configured, so the workshop profile, notification preferences and plan cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.":
+    "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن قراءة ملف الورشة وتفضيلات الإشعارات والباقة أو حفظها. عيّن VITE_API_URL لإدارة الإعدادات. لا يُعرض شيء هنا بدلاً من إعدادات مختلقة.",
+  "This build has no API configured, so business hours, contact details, locale defaults, invoice text and display prefixes cannot be read or saved. Set VITE_API_URL to manage settings. Nothing is shown here rather than invented settings.":
+    "لا تملك هذه النسخة واجهة API مُهيّأة، لذا لا يمكن قراءة ساعات العمل وبيانات الاتصال والإعدادات المحلية الافتراضية ونص الفاتورة وبادئات العرض أو حفظها. عيّن VITE_API_URL لإدارة الإعدادات. لا يُعرض شيء هنا بدلاً من إعدادات مختلقة.",
+  "Served by the API at:": "تُقدَّم عبر واجهة API على:",
+  "Attendance could not be loaded": "تعذّر تحميل سجل الحضور",
+  /* ── end ── */
   // ── BLK-013 wave 2 · Globalization reads org_settings ──
   "Change these in Advanced Settings": "غيّرها من الإعدادات المتقدمة",
   "Dates use": "تُحتسب التواريخ بتوقيت",

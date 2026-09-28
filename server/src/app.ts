@@ -81,9 +81,16 @@ import { bearerToken, createVerifier } from './security/principal'
 /* ── BLK-013 pack U: staff scheduling & reviews ── */
 import { registerPerformanceReviewRoutes } from './routes/performance-reviews'
 /* ── end pack U ── */
+/* ── a6-defects/DEF-010 ── */
+import { registerPlatformReadAudit } from './audit/platform-reads'
+/* ── end ── */
 import { buildAuth, isPublicAuthPath, registerAuth, type AuthModule } from './auth'
 import type { OtpTransport } from './auth'
-import { loadIntegrationConfig } from './integrations/config'
+import { loadIntegrationConfig, type IntegrationConfig } from './integrations/config'
+import type { FatooraClient } from './zatca/fatoora'
+import { ZatcaService } from './zatca/service'
+import { registerZatcaRoutes } from './routes/zatca'
+import { debitReversalHandlers, registerDebitNoteRoutes, registerDebitReversalRoutes } from './routes/debit-notes'
 import { obdBridgeFor, type ObdBridge } from './integrations/obd'
 import { messagingTransportFor, type MessagingTransport } from './integrations/messaging'
 import { createLocalMediaStore } from './storage/media'
@@ -228,6 +235,12 @@ export interface AppDeps {
    *  otherwise it comes from `MESSAGING_TRANSPORT`, whose default refuses
    *  rather than pretending a campaign was dispatched. */
   messagingTransport?: MessagingTransport
+  /** Overrides the integration environment (`integrations/config.ts`). Only
+   *  the test suite passes one, to switch ZATCA to the local Fatoora mock
+   *  without mutating `process.env` under other suites. */
+  integrationConfig?: IntegrationConfig
+  /** Overrides the Fatoora client. Only the test suite passes one. */
+  fatooraClient?: FatooraClient
   // ── BLK-013 wave 2 · pack AH1 ──
   /** Overrides the payment tokeniser. Only the test suite passes one;
    *  otherwise it comes from `PAYMENT_TOKENISER_TRANSPORT`, whose default
@@ -363,10 +376,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
    * and the campaign-dispatch messaging transport are EXTERNAL_DEPENDENCY, and
    * a test overrides them with a mock rather than the app pretending they are
    * live. */
-  const integrationConfig = loadIntegrationConfig()
+  const integrationConfig = deps.integrationConfig ?? loadIntegrationConfig()
   const obdBridge = deps.obdBridge ?? obdBridgeFor(integrationConfig)
   const messagingTransport = deps.messagingTransport ?? messagingTransportFor(integrationConfig)
   const mediaStore = createLocalMediaStore(deps.env.MEDIA_STORAGE_DIR)
+  /* ZATCA Phase 2. Constructed in every deployment; with ZATCA_MODE=off (the
+   * default) it signs nothing and every onboarding route answers 503. */
+  const zatca = new ZatcaService(integrationConfig, deps.db, app.log, deps.fatooraClient)
+  app.addHook('onClose', async () => zatca.close())
 
   app.addHook('onRequest', async (request) => {
     const path = request.url.split('?')[0] ?? ''
@@ -412,6 +429,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     }
     return payload
   })
+
+  /* ── a6-defects/DEF-010 ── */
+  /* A superadmin's reads through tenant endpoints are recorded in the audit
+   * log of each organization whose rows they returned. Here, on the root
+   * instance and before the API context is registered, so every route
+   * inherits it. */
+  registerPlatformReadAudit(app, deps.db)
+  /* ── end ── */
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof ApiError) {
@@ -583,7 +608,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       registerAuth(api, auth)
       registerCollectionRoutes(api, { db: deps.db })
-      registerInvoiceRoutes(api, { db: deps.db })
+      /* A credit note is issued and refunded at one URL whichever document it
+       * corrects; one that reverses a debit note is served by the debit-note
+       * router's handlers. */
+      registerInvoiceRoutes(api, { db: deps.db, zatca, debitReversal: debitReversalHandlers({ db: deps.db, zatca }) })
+      registerZatcaRoutes(api, { db: deps.db, zatca })
+      registerDebitNoteRoutes(api, { db: deps.db, zatca })
+      registerDebitReversalRoutes(api, { db: deps.db, zatca })
       registerFinanceReportRoutes(api, { db: deps.db, env: deps.env })
       registerCrmReportRoutes(api, { db: deps.db })
       registerHrReportRoutes(api, { db: deps.db })

@@ -58,8 +58,9 @@
  *  is decided by the create path, not checked here. */
 import { JOB_STAGE_TRANSITIONS, JOB_STATUS_TRANSITIONS } from '../entities/jobCard'
 import { ESTIMATE_STATUS_TRANSITIONS } from '../entities/estimate'
-import { INVOICE_STATUS_TRANSITIONS } from '../entities/invoice'
+import { INVOICE_STATUS_TRANSITIONS, INVOICE_ZATCA_TRANSITIONS } from '../entities/invoice'
 import { CREDIT_NOTE_STATUS_TRANSITIONS } from '../entities/creditNote'
+import { DEBIT_NOTE_STATUS_TRANSITIONS } from '../entities/debitNote'
 import {
   PURCHASE_ORDER_STATUS_TRANSITIONS,
   REQUISITION_STATUS_TRANSITIONS,
@@ -119,7 +120,9 @@ export type LifecycleKey =
   | 'jobStage'
   | 'estimate'
   | 'invoice'
+  | 'invoiceZatca'
   | 'creditNote'
+  | 'debitNote'
   | 'requisition'
   | 'purchaseOrder'
   | 'payrollRun'
@@ -196,12 +199,30 @@ export const LIFECYCLES: Readonly<Record<LifecycleKey, Lifecycle>> = {
     editable: ['draft', 'cancelled'],
     editHint: 'Issue it, or record a payment against it.',
   },
+  invoiceZatca: {
+    table: INVOICE_ZATCA_TRANSITIONS,
+    label: 'A ZATCA submission',
+    field: 'zatcaStatus',
+    /* Only the clearance/reporting client moves it, from the authority's
+     * answer. Nothing is set by an edit. */
+    editable: [],
+    editHint: 'It follows the authority; resubmission goes through the ZATCA queue.',
+  },
   creditNote: {
     table: CREDIT_NOTE_STATUS_TRANSITIONS,
     label: 'A credit note',
     field: 'status',
     /* Both moves are actions: issue posts the ledger reversal under the
      * approval ceiling, cancel is explicit. Nothing is set by an edit. */
+    editable: [],
+    editHint: 'Issue it or cancel it.',
+  },
+  debitNote: {
+    table: DEBIT_NOTE_STATUS_TRANSITIONS,
+    label: 'A debit note',
+    field: 'status',
+    /* As for credit notes: issue signs, chains and posts under the ceiling;
+     * cancel is explicit. Nothing is set by an edit. */
     editable: [],
     editHint: 'Issue it or cancel it.',
   },

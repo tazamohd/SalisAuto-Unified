@@ -293,6 +293,20 @@ export function checkPayment(args: {
       message: 'An invoice must be issued before it can take a payment.',
     }
   }
+  /* ZATCA Phase 2: a standard (B2B) invoice is not a tax invoice until the
+   * authority clears it, and a rejected one never becomes one. */
+  if (args.invoiceStatus === 'pending_clearance') {
+    return {
+      code: 'rule_violated',
+      message: 'This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared.',
+    }
+  }
+  if (args.invoiceStatus === 'rejected') {
+    return {
+      code: 'rule_violated',
+      message: 'ZATCA rejected this invoice. Cancel it and issue a corrected invoice.',
+    }
+  }
   if (args.amountHalalas <= 0) {
     return {
       code: 'rule_violated',

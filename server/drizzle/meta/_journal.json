@@ -330,6 +330,41 @@
       "when": 1791986200000,
       "tag": "0046_admin_remainder",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1792159000000,
+      "tag": "0047_zatca_phase2",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1792245400000,
+      "tag": "0048_journal_source_unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1792331800000,
+      "tag": "0049_debit_notes",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1792418200000,
+      "tag": "0050_credit_note_clearance",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1792504600000,
+      "tag": "0051_debit_note_reversal",
+      "breakpoints": true
     }
   ]
 }

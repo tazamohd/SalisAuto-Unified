@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-09-26",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 432,
     "screensTotal": 432,
-    "endpointsMapped": 801,
-    "endpointsTotal": 801
+    "endpointsMapped": 820,
+    "endpointsTotal": 820
   },
   "capabilities": [
     {
@@ -631,7 +631,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 33,
+      "endpointCount": 45,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -639,6 +639,12 @@
         "API-POST-CREDIT-NOTES-ID-CANCEL",
         "API-POST-CREDIT-NOTES-ID-ISSUE",
         "API-POST-CREDIT-NOTES-ID-REFUND",
+        "API-GET-DEBIT-NOTES-ID",
+        "API-POST-DEBIT-NOTES-ID-CANCEL",
+        "API-GET-DEBIT-NOTES-ID-CREDIT-NOTES",
+        "API-POST-DEBIT-NOTES-ID-CREDIT-NOTES",
+        "API-POST-DEBIT-NOTES-ID-ISSUE",
+        "API-POST-DEBIT-NOTES-ID-PAYMENTS",
         "API-POST-ESTIMATES-ID-INVOICE",
         "API-INVOICELINES-GET-LIST",
         "API-INVOICELINES-GETID",
@@ -650,6 +656,8 @@
         "API-PATCH-INVOICES-ID",
         "API-GET-INVOICES-ID-CREDIT-NOTES",
         "API-POST-INVOICES-ID-CREDIT-NOTES",
+        "API-GET-INVOICES-ID-DEBIT-NOTES",
+        "API-POST-INVOICES-ID-DEBIT-NOTES",
         "API-GET-INVOICES-ID-HISTORY",
         "API-POST-INVOICES-ID-ISSUE",
         "API-GET-INVOICES-ID-LINES",
@@ -665,7 +673,11 @@
         "API-POST-RECEIPTS",
         "API-RECEIPTS-GETID",
         "API-GET-RECEIPTS-ID-HISTORY",
-        "API-RECEIPTS-GETEXPORT"
+        "API-RECEIPTS-GETEXPORT",
+        "API-GET-ZATCA-DOCUMENTS-TYPE-ID",
+        "API-POST-ZATCA-INVOICES-ID-CANCEL",
+        "API-GET-ZATCA-SUBMISSIONS",
+        "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
       "screenCount": 7,
       "screens": [
@@ -1220,14 +1232,15 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 6,
+      "endpointCount": 7,
       "endpoints": [
         "API-GET-APPROVALS",
         "API-APPROVALLINES-GET-LIST",
         "API-APPROVALLINES-GETID",
         "API-GET-APPROVALS-LINES-ID-HISTORY",
         "API-APPROVALLINES-GETEXPORT",
-        "API-GET-AUDIT-LOG"
+        "API-GET-AUDIT-LOG",
+        "API-GET-ZATCA-CHAIN-VERIFY"
       ],
       "screenCount": 2,
       "screens": [
@@ -1411,7 +1424,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 136,
+      "endpointCount": 142,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1547,6 +1560,12 @@
         "API-GET-SUBSCRIPTION",
         "API-POST-SUBSCRIPTION-REQUESTS",
         "API-PUT-TIME-CLOCK-POLICY",
+        "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",
+        "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID",
+        "API-POST-ZATCA-ONBOARDING-CSR",
+        "API-POST-ZATCA-ONBOARDING-PRODUCTION-CSID",
+        "API-POST-ZATCA-ONBOARDING-REVOKE",
+        "API-GET-ZATCA-STATUS",
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
@@ -1595,7 +1614,7 @@
         "F-221",
         "F-222"
       ],
-      "dataBackedScreens": 24,
+      "dataBackedScreens": 25,
       "entities": [
         "departments",
         "branches",
