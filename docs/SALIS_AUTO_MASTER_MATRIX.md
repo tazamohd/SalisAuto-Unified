@@ -2,7 +2,7 @@
 
 # SALIS AUTO — Master Capability Matrix
 
-432 capabilities · 432 rendering · 0 placeholder · 260 data-backed.
+432 capabilities · 432 rendering · 0 placeholder · 261 data-backed.
 
 | Capability | Route | Surface | Module | Desktop | Tablet | Mobile | AR | RTL | Data | RBAC | Tests | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -405,7 +405,7 @@
 | ISO Quality Management | `/iso-quality-management` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Equipment Calibration | `/equipment-calibration` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | Franchise Management | `/franchise-management` | app | admin | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
-| Globalization Layer | `/globalization-layer` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | 4 roles | route | IMPLEMENTED |
+| Globalization Layer | `/globalization-layer` | app | settings | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | 4 roles | route | DATA_BACKED |
 | Multi Location Dashboard | `/multi-location-dashboard` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | DONE | — | route | TESTED |
 | Emerging Technologies | `/emerging-technologies` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |
 | NextGen Technologies | `/next-gen-technologies` | app | — | DONE | DONE | PARTIAL | VERIFIED | VERIFIED | MISSING | — | route | IMPLEMENTED |

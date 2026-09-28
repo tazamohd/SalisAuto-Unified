@@ -12,12 +12,12 @@
  *  issued invoice is never edited, it is credited, and the credit's VAT and
  *  ledger reversal are derived from the invoice's own figures.
  */
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
-import { createHash } from 'node:crypto'
+import { and, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
 import {
   IDEMPOTENCY_HEADER,
+  buyerAddress as buyerAddressSchema,
   QTY_SCALE,
   ZATCA_CREDIT_NOTE_TYPE_CODE,
   creditNoteCreate,
@@ -42,9 +42,9 @@ import {
 } from '@salis/contract/rules'
 import { z } from 'zod'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
+import { CUSTOMER_REFUNDS_ACCOUNT, applyCreditNoteEffects, ensureCustomerRefundsAccount } from '../accounting/credit-effects'
 import { writeAudit } from '../audit/audit'
 import {
-  chartOfAccounts,
   creditNoteLines,
   creditNoteRefunds,
   creditNotes,
@@ -57,7 +57,7 @@ import {
   payments,
   receipts,
 } from '../db/schema'
-import { advanceInvoiceChain, lockInvoiceChain, nextDocumentCode } from '../db/document-sequences'
+import { advanceInvoiceChain, lockChain, nextDocumentCode } from '../db/document-sequences'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
 import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
@@ -67,6 +67,25 @@ import { redact, requireApproval, requirePermission } from '../security/permissi
 import { count, meta, sarString } from '../present'
 import { assertTransition } from '../writers'
 import { presentRow, type RouteDeps } from './collections'
+import { pihOf, v1Hash } from '../zatca/chain'
+import { ZatcaService, creditNoteDocument, invoiceDocument, profileFor } from '../zatca/service'
+import { ZatcaTotalsError } from '../zatca/ubl'
+import { QrValueTooLong } from '../zatca/xades'
+import { zatcaShareable } from '../zatca/share'
+
+/** What the invoice routes need beyond the database: the ZATCA runtime, when
+ *  this deployment has one. Absent, every invoice issues as Phase 1. */
+export interface InvoiceRouteDeps extends RouteDeps {
+  zatca?: ZatcaService
+  /** Issue and refund for a credit note that reverses a DEBIT note
+   *  (`routes/debit-notes.ts`). Injected rather than imported: the debit-note
+   *  router builds on this module's helpers, and a credit note is addressed
+   *  by one URL whichever document it corrects. */
+  debitReversal?: {
+    issue(request: FastifyRequest, principal: Principal, id: string): Promise<unknown>
+    refund(request: FastifyRequest, reply: FastifyReply, principal: Principal): Promise<unknown>
+  }
+}
 /* ── BLK-013 pack S: accounts payable & refunds ── */
 import { creditNoteStatus } from '@salis/contract'
 import { canApprove, ceilingHalalas, granted } from '../security/permissions'
@@ -84,6 +103,7 @@ const RECEIPTS = () => must('receipts')
 const estimateInvoiceBody = z.object({
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected an ISO date (YYYY-MM-DD)'),
   buyerVatNumber: z.string().max(20).optional(),
+  buyerAddress: buyerAddressSchema.optional(),
   notes: z.string().max(2000).optional(),
 })
 
@@ -122,7 +142,7 @@ function must(key: string) {
  *  depend on header order. The refusals carry `field: 'Idempotency-Key'`,
  *  the same machine-readable discriminator procurement's receive route uses,
  *  because `ErrorCode` is a closed enum in the contract. */
-function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): string | undefined {
+export function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): string | undefined {
   const raw = request.headers[IDEMPOTENCY_HEADER]
   const key = typeof raw === 'string' && raw.length > 0 ? raw : undefined
   if (key === undefined) {
@@ -149,7 +169,7 @@ function idempotencyKeyOf(request: FastifyRequest, requiredFor: string | null): 
  *  (`POST /invoices`, `POST /estimates/:id/invoice`) only, where a duplicate is
  *  a visible draft rather than money taken twice. Payment and receipt refuse a
  *  missing key with 400 and never reach here without one. */
-async function once<T>(
+export async function once<T>(
   tx: Tx,
   request: FastifyRequest,
   args: { principal: Principal; endpoint: string; status: number; key: string | undefined },
@@ -189,7 +209,7 @@ async function once<T>(
   return { status: args.status, body }
 }
 
-export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): void {
+export function registerInvoiceRoutes(app: FastifyInstance, deps: InvoiceRouteDeps): void {
   /* --------------------------------------------------------------- create */
   app.post('/invoices', async (request, reply) => {
     const principal = principalOf(request)
@@ -241,6 +261,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
             discountHalalas: totals.discountHalalas,
             totalHalalas: totals.totalHalalas,
             buyerVatNumber: input.buyerVatNumber ?? null,
+            buyerAddress: input.buyerAddress ?? null,
             notes: input.notes ?? null,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -312,6 +333,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       if (parsed.data.dueDate) patch.dueDate = parsed.data.dueDate
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
       if (parsed.data.status) patch.status = parsed.data.status
+      /* The buyer's registration and address decide the ZATCA profile
+       * (standard or simplified) at issue, so a draft may still correct them. */
+      if (parsed.data.buyerVatNumber !== undefined) patch.buyerVatNumber = parsed.data.buyerVatNumber
+      if (parsed.data.buyerAddress !== undefined) patch.buyerAddress = parsed.data.buyerAddress
 
       if (parsed.data.lines) {
         const totals = computeInvoiceTotals(
@@ -493,6 +518,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
             discountHalalas: totals.discountHalalas,
             totalHalalas: totals.totalHalalas,
             buyerVatNumber: parsed.data.buyerVatNumber ?? null,
+            buyerAddress: parsed.data.buyerAddress ?? null,
             notes: parsed.data.notes ?? estimate.notes,
             createdBy: principal.userId,
             updatedBy: principal.userId,
@@ -553,7 +579,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
     requirePermission(principal, 'invoices', 'e')
     const { id } = request.params as { id: string }
 
-    return withTenant(deps.db, principal, async (tx) => {
+    const issued = await withTenant(deps.db, principal, async (tx) => {
       const before = await loadInvoice(tx, id)
       /* Issuing twice is a 409 (it already happened; reload). Any other state
        * that cannot reach `unpaid` — cancelled, or a row with no issuedAt that
@@ -568,19 +594,33 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
        * bypassing the inbox does not bypass the ceiling. */
       requireApproval(principal, before.totalHalalas)
 
+      /* ZATCA Phase 2: with an active EGS unit (the org is onboarded and this
+       * deployment can sign), the invoice is signed, chained and queued for
+       * the authority. Without one it issues exactly as before — Phase-1 QR,
+       * v1 hash. Decided before the chain lock, and the profile's own
+       * refusals (a B2B invoice with no buyer address) with it. */
+      const unit = deps.zatca ? await deps.zatca.unitForSigning(tx, before.orgId) : null
+      const profile = profileFor(before.buyerVatNumber)
+      if (unit && profile === 'standard' && !before.buyerAddress) {
+        throw ruleViolated(
+          'A standard (B2B) tax invoice needs the buyer’s national address. Add it to the draft before issuing.',
+          'buyerAddress',
+        )
+      }
+      const lines = unit ? await invoiceLinesOf(tx, before.id) : []
+
       /* The ZATCA hash chain is the organization's, not the branch's, and it
-       * is linear: each invoice's hash_prev is the hash_self of the org's
-       * previous issued invoice. The head is read from the org-wide
+       * is linear: each document's hash_prev is the hash_self of the org's
+       * previous chained document. The head is read from the org-wide
        * `document_sequences` INV-CHAIN row and that row stays locked until
        * commit, so concurrent issuers queue here and each extends the one
-       * before it. It used to be read from `invoices order by issued_at desc`
-       * — unlocked (two concurrent issues took the same parent) and under
-       * RLS, which narrows a branch-scoped issuer to its own branch, so the
-       * chain forked per branch. Locking that read would only have serialized
-       * a narrowed view. Taken after the cheap refusals above, so a refused
-       * request never queues on the org's chain. */
-      const previous = await lockInvoiceChain(tx, before.orgId)
-      const hashSelf = invoiceHash(before, previous)
+       * before it; the head's count is this document's ICV. It used to be
+       * read from `invoices order by issued_at desc` — unlocked (two
+       * concurrent issues took the same parent) and under RLS, which narrows
+       * a branch-scoped issuer to its own branch, so the chain forked per
+       * branch. Taken after the cheap refusals above, so a refused request
+       * never queues on the org's chain. */
+      const { previousHash: previous, icv } = await lockChain(tx, before.orgId)
 
       /* The seller identity the QR and the printed document carry from here
        * on — read from the organization, never a literal in a screen. Issuing
@@ -588,52 +628,107 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
        * moment the seller's registered VAT number is captured onto the row:
        * an issued invoice is immutable, and the org's own VAT number is not,
        * so freezing it here is what makes a later org-settings change not
-       * silently reach back into an invoice already issued. */
+       * silently reach back into an invoice already issued. Under Phase 2 the
+       * seller is the onboarded EGS unit's registration, which is what the
+       * CSID certifies. */
       const [orgRow] = await tx
         .select({ name: organizations.name, vatNumber: organizations.vatNumber })
         .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
+        .where(eq(organizations.id, before.orgId))
         .limit(1)
-      if (!orgRow?.vatNumber) {
+      if (!unit && !orgRow?.vatNumber) {
         throw ruleViolated(
           'This organization has no VAT registration number on file. Set it in organization settings before issuing invoices.',
         )
       }
-      const seller = { name: orgRow.name, vatNumber: orgRow.vatNumber }
+      const seller = unit
+        ? { name: unit.sellerName, vatNumber: unit.vatNumber }
+        : { name: (orgRow as { name: string }).name, vatNumber: orgRow?.vatNumber as string }
 
       /* The tax point, read once. The row's issued_at and the QR's tag 3 are
        * the same instant because they are this one value: they used to be two
        * clock reads (SQL now() at transaction start, and a JS new Date()
        * inside the encoder), so the timestamp a verification app decoded was
-       * not the invoice's issue time. Taken after `lockInvoiceChain`, so under
+       * not the invoice's issue time. Taken after the chain lock, so under
        * concurrency issued_at order follows chain order. A JS Date carries
        * millisecond precision, which timestamptz stores exactly, so the value
        * read back and presented (`toISOString()` in registry.ts) is
        * byte-for-byte the string in the QR. */
       const issuedAt = new Date()
 
-      /* `zatcaQr` refuses a seller name over 255 UTF-8 bytes with a 422. It
-       * throws while these `.set()` arguments are evaluated — before the
-       * UPDATE runs — and withTenant rolls the transaction back: the invoice
-       * stays a draft, the chain head does not move and nothing is posted. */
-      const [after] = await tx
-        .update(invoices)
-        .set({
+      let set: Partial<typeof invoices.$inferInsert>
+      if (unit && deps.zatca) {
+        const position = ZatcaService.position({ icv, pih: pihOf(previous), issuedAt })
+        let signed
+        try {
+          signed = deps.zatca.sign(invoiceDocument(before, lines, unit, position), unit)
+        } catch (err) {
+          /* The document cannot be formed: its figures do not reconcile, or a
+           * QR value is too long. The transaction rolls back — still a draft,
+           * the chain head unmoved. */
+          if (err instanceof ZatcaTotalsError) throw ruleViolated(err.message)
+          if (err instanceof QrValueTooLong) {
+            throw ruleViolated(
+              `A ZATCA QR value (tag ${err.tag}) is ${err.length} bytes in UTF-8; the QR carries at most 255. Shorten the seller name.`,
+              'sellerName',
+            )
+          }
+          throw err
+        }
+        set = {
+          status: profile === 'standard' ? 'pending_clearance' : 'unpaid',
+          issuedAt,
+          hashPrev: previous,
+          hashSelf: signed.invoiceHash,
+          hashScheme: 'zatca',
+          icv,
+          sellerVatNumber: seller.vatNumber,
+          qrCode: signed.qr,
+          signedXml: signed.xml,
+          zatcaUuid: position.uuid,
+          zatcaProfile: profile,
+          zatcaStatus: profile === 'standard' ? 'pending_clearance' : 'pending_reporting',
+          zatcaMessages: { warnings: signed.warnings },
+        }
+      } else {
+        /* `zatcaQr` refuses a seller name over 255 UTF-8 bytes with a 422. It
+         * throws while this object is built — before the UPDATE runs — and
+         * withTenant rolls the transaction back: the invoice stays a draft,
+         * the chain head does not move and nothing is posted. */
+        set = {
           status: 'unpaid',
           issuedAt,
           hashPrev: previous,
-          hashSelf,
+          hashSelf: v1Hash(before, previous),
+          hashScheme: 'v1',
+          icv,
           sellerVatNumber: seller.vatNumber,
           qrCode: zatcaQr(before, seller, issuedAt),
-          updatedBy: principal.userId,
-        })
+        }
+      }
+
+      const [after] = await tx
+        .update(invoices)
+        .set({ ...set, updatedBy: principal.userId })
         .where(and(eq(invoices.id, before.id), eq(invoices.version, before.version)))
         .returning()
       if (!after) throw conflict('This invoice changed since you loaded it.')
       /* Same transaction: the head moves if and only if this invoice was
        * issued. A version conflict above, or a failed posting below, rolls the
        * chain back with it. */
-      await advanceInvoiceChain(tx, before.orgId, hashSelf)
+      await advanceInvoiceChain(tx, before.orgId, after.hashSelf as string)
+
+      const submissionId =
+        unit && deps.zatca
+          ? await deps.zatca.enqueue(tx, {
+              orgId: before.orgId,
+              documentType: 'invoice',
+              documentId: after.id,
+              egsUnitId: (unit as { id: string }).id,
+              profile,
+              issuedAt,
+            })
+          : null
 
       /* DF-001: issuing is the moment the sale becomes a receivable, so it is
        * the moment the ledger has to hear about it. Dr receivables for what the
@@ -643,8 +738,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
        *
        * Posted inside the same transaction as the status change. If the posting
        * fails the invoice does not become issued, which is the only ordering
-       * that cannot leave the two disagreeing. */
-      if (!(await alreadyPosted(tx, 'invoice', after.id))) {
+       * that cannot leave the two disagreeing. A standard invoice awaiting
+       * clearance is not yet a tax invoice: the queue posts it when ZATCA
+       * clears it (`zatca/service.ts`). */
+      if (after.status === 'unpaid' && !(await alreadyPosted(tx, 'invoice', after.id))) {
         const netHalalas = before.subtotalHalalas - before.discountHalalas
         await postJournalEntry(tx, principal, {
           entryDate: new Date().toISOString().slice(0, 10),
@@ -666,11 +763,29 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         entity: 'invoice',
         entityId: after.id,
         before,
-        after,
+        /* The signed XML is on the row; the audit keeps the facts, not the
+         * document twice. */
+        after: { ...after, signedXml: after.signedXml ? '[stored on the invoice]' : null },
         ...metaOf(request),
       })
-      return presentRow(INVOICES(), principal, after as Record<string, unknown>)
+      return { after, submissionId, profile }
     })
+
+    /* After the commit, never inside it: the chain head is not held across a
+     * network call. Clearance is synchronous — the caller learns whether the
+     * invoice is cleared, rejected, or still pending because the authority
+     * could not be reached (then the queue retries). Reporting has 24 hours
+     * and runs in the background. */
+    if (issued.submissionId && deps.zatca) {
+      if (issued.profile === 'standard') {
+        await submitAfterCommit(deps.zatca, request, issued.after.orgId, issued.submissionId)
+        return withTenant(deps.db, principal, async (tx) =>
+          presentRow(INVOICES(), principal, (await loadInvoice(tx, issued.after.id)) as Record<string, unknown>),
+        )
+      }
+      deps.zatca.schedule(issued.after.orgId, 0)
+    }
+    return presentRow(INVOICES(), principal, issued.after as Record<string, unknown>)
   })
 
   /* --------------------------------------------------------------- lines */
@@ -977,8 +1092,11 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const principal = principalOf(request)
     requirePermission(principal, 'invoices', 'e')
     const { id } = request.params as { id: string }
+    if (deps.debitReversal && (await reversesDebitNote(deps, principal, id))) {
+      return deps.debitReversal.issue(request, principal, id)
+    }
 
-    return withTenant(deps.db, principal, async (tx) => {
+    const issued = await withTenant(deps.db, principal, async (tx) => {
       const { invoice, cn } = await lockCreditNoteAndInvoice(tx, id)
       if (cn.status === 'issued') throw conflict('This credit note has already been issued.')
       assertTransition('creditNote', cn.status, 'issued', { allowSame: false })
@@ -994,7 +1112,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       const byId = new Map(lines.map((line) => [line.id, line]))
       const requested = new Map<string, number>()
       cnLines.forEach((cnLine, index) => {
-        const line = byId.get(cnLine.invoiceLineId)
+        const line = cnLine.invoiceLineId ? byId.get(cnLine.invoiceLineId) : undefined
         if (!line) throw conflict(`${cn.code} names a line that is no longer on ${invoice.code}.`)
         const failure = checkCreditQuantity({
           invoiceQty: line.qty,
@@ -1017,35 +1135,88 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
        * the ceiling cannot be walked round by splitting one credit into
        * several sub-ceiling notes. Before any write: a 403 here leaves the
        * note a draft and the ledger untouched. */
-      requireApproval(principal, invoice.creditedHalalas + totals.totalHalalas)
+      requireApproval(principal, invoice.creditedHalalas + (await pendingCreditTotal(tx, invoice.id)) + totals.totalHalalas)
 
       /* The seller's VAT registration, captured onto the document at the
        * moment it becomes a tax document — as invoice issue does. */
       const [orgRow] = await tx
         .select({ vatNumber: organizations.vatNumber })
         .from(organizations)
-        .where(eq(organizations.id, principal.orgId))
+        .where(eq(organizations.id, invoice.orgId))
         .limit(1)
-      if (!orgRow?.vatNumber) {
+      /* ZATCA Phase 2: an onboarded org's credit note is a signed 381 in the
+       * same ICV/PIH chain as its invoices, in the profile of the invoice it
+       * corrects. Refusals first, before the chain lock. */
+      const unit = deps.zatca ? await deps.zatca.unitForSigning(tx, invoice.orgId) : null
+      const profile = (invoice.zatcaProfile as 'standard' | 'simplified' | null) ?? profileFor(invoice.buyerVatNumber)
+      if (unit && profile === 'standard' && !invoice.buyerAddress) {
+        throw ruleViolated(
+          `A standard (B2B) credit note needs the buyer’s national address, and ${invoice.code} has none on record.`,
+          'buyerAddress',
+        )
+      }
+      if (!unit && !orgRow?.vatNumber) {
         throw ruleViolated(
           'This organization has no VAT registration number on file. Set it in organization settings before issuing credit notes.',
         )
       }
 
-      const settle = applyCreditToInvoice({
-        status: invoice.status,
-        totalHalalas: invoice.totalHalalas,
-        paidHalalas: invoice.paidHalalas,
-        creditedHalalas: invoice.creditedHalalas,
-        creditAppliedHalalas: invoice.creditAppliedHalalas,
-        creditTotalHalalas: totals.totalHalalas,
-      })
-      if (settle.nextStatus !== invoice.status) {
-        assertTransition('invoice', invoice.status, settle.nextStatus)
+      /* A standard (B2B) note of an onboarded org is not a tax document until
+       * ZATCA clears it, so its effects — the invoice's credited figures and
+       * status, the refundable split, the ledger reversal — wait for the
+       * clearance (`accounting/credit-effects.ts`, applied by the queue), as
+       * a standard invoice's posting does. Every other note applies now; its
+       * invoice transition is checked before any write. */
+      const deferred = unit !== null && profile === 'standard'
+      if (!deferred) {
+        const preview = applyCreditToInvoice({
+          status: invoice.status,
+          totalHalalas: invoice.totalHalalas,
+          paidHalalas: invoice.paidHalalas,
+          creditedHalalas: invoice.creditedHalalas,
+          creditAppliedHalalas: invoice.creditAppliedHalalas,
+          creditTotalHalalas: totals.totalHalalas,
+        })
+        if (preview.nextStatus !== invoice.status) {
+          assertTransition('invoice', invoice.status, preview.nextStatus)
+        }
       }
 
       /* One clock read: the row's issued_at and the entry date agree. */
       const issuedAt = new Date()
+
+      let zatcaSet: Partial<typeof creditNotes.$inferInsert> = {}
+      if (unit && deps.zatca) {
+        /* Lock order: invoice → credit note (both held above) → INV-CHAIN →
+         * chart_of_accounts → JE sequence (`db/document-sequences.ts`). */
+        const { previousHash, icv } = await lockChain(tx, invoice.orgId)
+        const position = ZatcaService.position({ icv, pih: pihOf(previousHash), issuedAt })
+        let signed
+        try {
+          signed = deps.zatca.sign(
+            creditNoteDocument({ ...cn, ...totals }, cnLines, invoice, unit, position),
+            unit,
+          )
+        } catch (err) {
+          if (err instanceof ZatcaTotalsError) throw ruleViolated(err.message)
+          if (err instanceof QrValueTooLong) throw ruleViolated(err.message, 'sellerName')
+          throw err
+        }
+        await advanceInvoiceChain(tx, invoice.orgId, signed.invoiceHash)
+        zatcaSet = {
+          hashPrev: previousHash,
+          hashSelf: signed.invoiceHash,
+          hashScheme: 'zatca',
+          icv,
+          signedXml: signed.xml,
+          zatcaUuid: position.uuid,
+          zatcaProfile: profile,
+          zatcaStatus: profile === 'standard' ? 'pending_clearance' : 'pending_reporting',
+          qrCode: signed.qr,
+          zatcaMessages: { warnings: signed.warnings },
+        }
+      }
+
       const [after] = await tx
         .update(creditNotes)
         .set({
@@ -1056,50 +1227,21 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
           discountHalalas: totals.discountHalalas,
           taxHalalas: totals.taxHalalas,
           totalHalalas: totals.totalHalalas,
-          appliedToReceivableHalalas: settle.appliedHalalas,
-          refundableHalalas: settle.refundableHalalas,
-          sellerVatNumber: orgRow.vatNumber,
+          /* Set by the effects below (now, or at clearance). */
+          appliedToReceivableHalalas: 0,
+          refundableHalalas: 0,
+          sellerVatNumber: unit ? unit.vatNumber : (orgRow?.vatNumber as string),
+          ...zatcaSet,
           updatedBy: principal.userId,
         })
         .where(and(eq(creditNotes.id, cn.id), eq(creditNotes.version, cn.version)))
         .returning()
       if (!after) throw conflict('This credit note changed since you loaded it.')
 
-      const [invoiceAfter] = await tx
-        .update(invoices)
-        .set({
-          creditedHalalas: settle.creditedHalalas,
-          creditAppliedHalalas: settle.creditAppliedHalalas,
-          status: settle.nextStatus,
-          updatedBy: principal.userId,
-        })
-        .where(eq(invoices.id, invoice.id))
-        .returning()
-      if (!invoiceAfter) throw notFound('Invoice')
-
-      /* The reversal of the invoice's own posting, in proportion: Dr revenue
-       * for the net credited and Dr VAT payable for the VAT reversed (the
-       * output tax is no longer owed to the authority), against Cr receivables
-       * for the part that reduced what the customer owed and Cr Customer
-       * Refunds Payable for the part already paid, which is now owed back.
-       * A zero line (nothing applied, or nothing refundable) is dropped by
-       * postJournalEntry. Same transaction as the status change, as always. */
-      if (!(await alreadyPosted(tx, 'credit_note', after.id))) {
-        if (settle.refundableHalalas > 0) await ensureCustomerRefundsAccount(tx, principal)
-        await postJournalEntry(tx, principal, {
-          entryDate: issuedAt.toISOString().slice(0, 10),
-          ref: after.code,
-          narration: `Credit note ${after.code} against ${invoice.code}`,
-          source: 'credit_note',
-          sourceId: after.id,
-          lines: [
-            { accountCode: ACCOUNT.revenue, debitHalalas: totals.totalHalalas - totals.taxHalalas },
-            { accountCode: ACCOUNT.vatPayable, debitHalalas: totals.taxHalalas },
-            { accountCode: ACCOUNT.accountsReceivable, creditHalalas: settle.appliedHalalas },
-            { accountCode: CUSTOMER_REFUNDS_ACCOUNT.code, creditHalalas: settle.refundableHalalas },
-          ],
-        })
-      }
+      const effects = deferred
+        ? null
+        : await applyCreditNoteEffects(tx, principal, { invoice, note: after, meta: metaOf(request) })
+      const noteNow = effects?.note ?? after
 
       await writeAudit(tx, {
         actor: principal,
@@ -1107,29 +1249,44 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         entity: 'credit_note',
         entityId: after.id,
         before: cn,
-        after,
+        after: { ...noteNow, signedXml: noteNow.signedXml ? '[stored on the credit note]' : null },
+        reason: deferred ? 'awaiting ZATCA clearance; its effects apply when it is cleared' : null,
         ...metaOf(request),
       })
-      await writeAudit(tx, {
-        actor: principal,
-        action: 'transition',
-        entity: 'invoice',
-        entityId: invoice.id,
-        before: {
-          status: invoice.status,
-          creditedHalalas: invoice.creditedHalalas,
-          creditAppliedHalalas: invoice.creditAppliedHalalas,
-        },
-        after: {
-          status: invoiceAfter.status,
-          creditedHalalas: invoiceAfter.creditedHalalas,
-          creditAppliedHalalas: invoiceAfter.creditAppliedHalalas,
-        },
-        reason: `credit note ${after.code}`,
-        ...metaOf(request),
-      })
-      return presentCreditNote(principal, after, cnLines, [])
+      const submissionId =
+        unit && deps.zatca
+          ? await deps.zatca.enqueue(tx, {
+              orgId: invoice.orgId,
+              documentType: 'credit_note',
+              documentId: after.id,
+              egsUnitId: (unit as { id: string }).id,
+              profile,
+              issuedAt,
+            })
+          : null
+      return {
+        presented: presentCreditNote(principal, noteNow, cnLines, []),
+        submissionId,
+        profile,
+        id: after.id,
+        orgId: after.orgId,
+      }
     })
+
+    /* As for invoices: clearance synchronously after the commit, reporting in
+     * the background. The note's ledger effects were applied at issue (design
+     * §8.3 records why, and what a rejection then requires). */
+    if (issued.submissionId && deps.zatca) {
+      if (issued.profile === 'standard') {
+        await submitAfterCommit(deps.zatca, request, issued.orgId, issued.submissionId)
+        return withTenant(deps.db, principal, async (tx) => {
+          const cn = await loadCreditNote(tx, issued.id)
+          return presentCreditNote(principal, cn, await creditNoteLinesOf(tx, cn.id), await creditNoteRefundsOf(tx, cn.id))
+        })
+      }
+      deps.zatca.schedule(issued.orgId, 0)
+    }
+    return issued.presented
   })
 
   /** `POST /credit-notes/:id/cancel` — withdraw a draft. Touches neither the
@@ -1180,6 +1337,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
     const principal = principalOf(request)
     requirePermission(principal, 'payments', 'c')
     requirePermission(principal, 'invoices', 'e')
+    if (deps.debitReversal && (await reversesDebitNote(deps, principal, (request.params as { id: string }).id))) {
+      return deps.debitReversal.refund(request, reply, principal)
+    }
     const parsed = creditNoteRefundCreate.safeParse(request.body ?? {})
     if (!parsed.success) {
       const issue = parsed.error.issues[0]
@@ -1408,7 +1568,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       if (query.q) {
         const like = `%${query.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`
         conditions.push(
-          sql`(${creditNotes.code} ilike ${like} or ${creditNotes.invoiceCode} ilike ${like} or ${creditNotes.customerName} ilike ${like})`,
+          sql`(${creditNotes.code} ilike ${like} or ${creditNotes.invoiceCode} ilike ${like} or ${creditNotes.debitNoteCode} ilike ${like} or ${creditNotes.customerName} ilike ${like})`,
         )
       }
       const where = and(...conditions)
@@ -1432,22 +1592,39 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
         .offset((query.page - 1) * query.pageSize)
 
       /* The running totals each note's standing is judged against, per
-       * invoice: credited (issued notes) and refunded (across all its notes). */
-      const invoiceIds = [...new Set(notes.map((note) => note.invoiceId))]
+       * document it corrects — an invoice, or for a reversal the debit note:
+       * credited (issued notes, plus those still awaiting clearance, which
+       * reserve their total) and refunded (across all its notes). */
+      const pendingOf = (column: SQL) => sql`coalesce((select sum(p.total_halalas)
+                             from credit_notes p
+                            where ${column} and p.status = 'issued'
+                              and p.zatca_status = 'pending_clearance' and p.deleted_at is null), 0)::bigint`
       const running = new Map<string, { credited: number; refunded: number }>()
+      const invoiceIds = [...new Set(notes.flatMap((note) => (note.invoiceId ? [note.invoiceId] : [])))]
       if (invoiceIds.length) {
         const sums = (await tx.execute(sql`
-          select i.id as invoice_id,
-                 i.credited_halalas as credited,
+          select i.id as id,
+                 i.credited_halalas + ${pendingOf(sql`p.invoice_id = i.id`)} as credited,
                  coalesce((select sum(r.amount_halalas)
                              from credit_note_refunds r
                             where r.invoice_id = i.id and r.deleted_at is null), 0)::bigint as refunded
             from invoices i
            where i.id in (${sql.join(invoiceIds.map((invoiceId) => sql`${invoiceId}`), sql`, `)})
-        `)) as unknown as { invoice_id: string; credited: string | number; refunded: string | number }[]
-        for (const row of sums) {
-          running.set(row.invoice_id, { credited: Number(row.credited), refunded: Number(row.refunded) })
-        }
+        `)) as unknown as { id: string; credited: string | number; refunded: string | number }[]
+        for (const row of sums) running.set(`invoice:${row.id}`, { credited: Number(row.credited), refunded: Number(row.refunded) })
+      }
+      const debitNoteIds = [...new Set(notes.flatMap((note) => (note.debitNoteId ? [note.debitNoteId] : [])))]
+      if (debitNoteIds.length) {
+        const sums = (await tx.execute(sql`
+          select d.id as id,
+                 d.credited_halalas + ${pendingOf(sql`p.debit_note_id = d.id`)} as credited,
+                 coalesce((select sum(r.amount_halalas)
+                             from credit_note_refunds r
+                            where r.debit_note_id = d.id and r.deleted_at is null), 0)::bigint as refunded
+            from debit_notes d
+           where d.id in (${sql.join(debitNoteIds.map((debitNoteId) => sql`${debitNoteId}`), sql`, `)})
+        `)) as unknown as { id: string; credited: string | number; refunded: string | number }[]
+        for (const row of sums) running.set(`debit_note:${row.id}`, { credited: Number(row.credited), refunded: Number(row.refunded) })
       }
 
       const [summaryRow] = (await tx.execute(sql`
@@ -1473,7 +1650,10 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       const mayRefund = granted('payments', 'c', role) && mayEdit
       return {
         rows: notes.map((note) => {
-          const totals = running.get(note.invoiceId) ?? { credited: 0, refunded: 0 }
+          const totals = running.get(note.invoiceId ? `invoice:${note.invoiceId}` : `debit_note:${note.debitNoteId}`) ?? {
+            credited: 0,
+            refunded: 0,
+          }
           const balance = count(note.refundableHalalas) - count(note.refundedHalalas)
           /* The exact sums the two action routes put to requireApproval. */
           const issueWithinCeiling = canApprove(role, totals.credited + count(note.totalHalalas))
@@ -1484,6 +1664,8 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
             code: note.code,
             invoiceId: note.invoiceId,
             invoiceCode: note.invoiceCode,
+            debitNoteId: note.debitNoteId ?? null,
+            debitNoteCode: note.debitNoteCode ?? null,
             customerName: note.customerName,
             status: note.status,
             reasonCode: note.reasonCode,
@@ -1524,6 +1706,27 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
   /* ── end pack S ── */
 }
 
+/** The synchronous clearance attempt that follows an issue's commit. The
+ *  document is already issued, signed, chained and queued; this only tries to
+ *  settle it now. Anything unexpected here must not turn a committed issue
+ *  into a 500 — the row stays pending and the queue retries it. */
+export async function submitAfterCommit(
+  zatca: ZatcaService,
+  request: FastifyRequest,
+  orgId: string,
+  submissionId: string,
+): Promise<void> {
+  try {
+    await zatca.process(orgId, submissionId)
+  } catch (err) {
+    request.log.error(
+      { submissionId, err: err instanceof Error ? err.message : String(err) },
+      'zatca: clearance after issue failed; the queue will retry',
+    )
+    zatca.schedule(orgId, 30_000)
+  }
+}
+
 type InvoiceRow = typeof invoices.$inferSelect
 
 /** DF-002 / DEF-007: an invoice may only be raised against a job card that
@@ -1543,7 +1746,7 @@ async function assertJobInvoiceable(tx: Tx, jobCardId: string): Promise<void> {
   if (stageFailure) throw ruleViolated(stageFailure.message, 'jobCardId')
 }
 
-async function loadInvoice(
+export async function loadInvoice(
   tx: Tx,
   ref: string,
   options: { forUpdate?: boolean } = {},
@@ -1725,52 +1928,22 @@ async function settleInvoice(
 /* ------------------------------------------------------ credit-note helpers */
 
 type InvoiceLineRecord = typeof invoiceLines.$inferSelect
-type CreditNoteRecord = typeof creditNotes.$inferSelect
-type CreditNoteLineRecord = typeof creditNoteLines.$inferSelect
-type CreditNoteRefundRecord = typeof creditNoteRefunds.$inferSelect
-
-/** Customer Refunds Payable: what the workshop owes a customer whose paid
- *  invoice was credited, until the refund is paid out. A liability, so the
- *  class string is exactly 'Liabilities' — the one `postJournalEntry`'s
- *  natural-side rule and the trial balance match on.
- *
- *  2300, not 2200: 2200 is Salaries Payable in the payroll posting work. The
- *  code is local here rather than in `accounting/posting.ts` `ACCOUNT` so the
- *  two packs do not edit one object; at merge it moves into the shared
- *  provisioned-accounts list. */
-const CUSTOMER_REFUNDS_ACCOUNT = {
-  code: '2300',
-  name: 'Customer Refunds Payable',
-  type: 'Liabilities',
-} as const
-
-/** Makes sure the organization has account 2300. The chart of accounts exists
- *  only because the seed writes it — after migrations run — so a migration
- *  cannot provision it for every org. Instead it is created on first need,
- *  org-level (branch_id NULL), in the caller's transaction. `coa_org_code_idx`
- *  is a plain unique index on (org_id, code), so a concurrent first use or a
- *  pre-existing row is a no-op. A soft-deleted 2300 also conflicts, nothing
- *  is inserted, and `postJournalEntry` then refuses "no account 2300" — fail
- *  closed, which is right for an account someone deliberately retired.
- *
- *  Superseded at merge by the shared `ensureProvisionedAccounts`. */
-async function ensureCustomerRefundsAccount(tx: Tx, principal: Principal): Promise<void> {
-  await tx
-    .insert(chartOfAccounts)
-    .values({
-      id: ulid(),
-      orgId: principal.orgId,
-      branchId: null,
-      code: CUSTOMER_REFUNDS_ACCOUNT.code,
-      name: CUSTOMER_REFUNDS_ACCOUNT.name,
-      type: CUSTOMER_REFUNDS_ACCOUNT.type,
-      balanceHalalas: 0,
-      childrenCount: 0,
-      createdBy: principal.userId,
-      updatedBy: principal.userId,
-    })
-    .onConflictDoNothing({ target: [chartOfAccounts.orgId, chartOfAccounts.code] })
+/** Whether the credit note `ref` (id or code) reverses a debit note. A 404
+ *  for another tenant's note is left to the route that serves it. */
+async function reversesDebitNote(deps: RouteDeps, principal: Principal, ref: string): Promise<boolean> {
+  return withTenant(deps.db, principal, async (tx) => {
+    const [row] = await tx
+      .select({ debitNoteId: creditNotes.debitNoteId })
+      .from(creditNotes)
+      .where(and(isNull(creditNotes.deletedAt), sql`(${creditNotes.id} = ${ref} or ${creditNotes.code} = ${ref})`))
+      .limit(1)
+    return Boolean(row?.debitNoteId)
+  })
 }
+
+export type CreditNoteRecord = typeof creditNotes.$inferSelect
+export type CreditNoteLineRecord = typeof creditNoteLines.$inferSelect
+type CreditNoteRefundRecord = typeof creditNoteRefunds.$inferSelect
 
 /** The statuses an invoice can be credited from: issued and not already
  *  reversed. A paid invoice can be credited — its credit becomes refundable. */
@@ -1833,11 +2006,31 @@ async function creditedByLine(tx: Tx, invoiceId: string): Promise<Map<string, nu
       join credit_notes n on n.id = l.credit_note_id
      where n.invoice_id = ${invoiceId}
        and n.status = 'issued'
+       and n.zatca_status is distinct from 'rejected'
        and n.deleted_at is null
        and l.deleted_at is null
      group by l.invoice_line_id
   `)) as unknown as { line_id: string; milli: string | number }[]
   return new Map(rows.map((row) => [row.line_id, Number(row.milli)]))
+}
+
+/** Σ totals of standard notes issued but still awaiting ZATCA clearance. Their
+ *  quantities are already reserved (`creditedByLine` counts them) but their
+ *  money is not yet on the invoice, so the approval ceiling adds it back:
+ *  otherwise notes pending clearance would walk round the running total. */
+async function pendingCreditTotal(tx: Tx, invoiceId: string): Promise<number> {
+  const [row] = await tx
+    .select({ total: sql<string | null>`coalesce(sum(${creditNotes.totalHalalas}), 0)` })
+    .from(creditNotes)
+    .where(
+      and(
+        eq(creditNotes.invoiceId, invoiceId),
+        eq(creditNotes.status, 'issued'),
+        eq(creditNotes.zatcaStatus, 'pending_clearance'),
+        isNull(creditNotes.deletedAt),
+      ),
+    )
+  return Number(row?.total ?? 0)
 }
 
 /** Prices a credit of `requested` (milli-qty per line) on top of `credited`
@@ -1865,7 +2058,7 @@ function priceCredit(
   return computeCreditNoteTotals(header, before, after)
 }
 
-async function loadCreditNote(
+export async function loadCreditNote(
   tx: Tx,
   ref: string,
   options: { forUpdate?: boolean } = {},
@@ -1894,12 +2087,17 @@ async function lockCreditNoteAndInvoice(
   ref: string,
 ): Promise<{ invoice: InvoiceRow; cn: CreditNoteRecord }> {
   const head = await loadCreditNote(tx, ref)
+  if (!head.invoiceId) {
+    /* A debit-note reversal is served by routes/debit-notes.ts; reaching an
+     * invoice-only path with one is a routing bug, not a request error. */
+    throw new Error(`credit note ${head.code} reverses a debit note, not an invoice`)
+  }
   const invoice = await loadInvoice(tx, head.invoiceId, { forUpdate: true })
   const cn = await loadCreditNote(tx, head.id, { forUpdate: true })
   return { invoice, cn }
 }
 
-async function creditNoteLinesOf(tx: Tx, creditNoteId: string): Promise<CreditNoteLineRecord[]> {
+export async function creditNoteLinesOf(tx: Tx, creditNoteId: string): Promise<CreditNoteLineRecord[]> {
   return tx
     .select()
     .from(creditNoteLines)
@@ -1907,7 +2105,7 @@ async function creditNoteLinesOf(tx: Tx, creditNoteId: string): Promise<CreditNo
     .orderBy(creditNoteLines.sort)
 }
 
-async function creditNoteRefundsOf(tx: Tx, creditNoteId: string): Promise<CreditNoteRefundRecord[]> {
+export async function creditNoteRefundsOf(tx: Tx, creditNoteId: string): Promise<CreditNoteRefundRecord[]> {
   return tx
     .select()
     .from(creditNoteRefunds)
@@ -1919,7 +2117,7 @@ function sortLines(lines: CreditNoteLineRecord[]): CreditNoteLineRecord[] {
   return [...lines].sort((a, b) => a.sort - b.sort)
 }
 
-function presentRefund(refund: CreditNoteRefundRecord) {
+export function presentRefund(refund: CreditNoteRefundRecord) {
   return {
     _id: refund.id,
     paidOn: refund.paidOn,
@@ -1932,7 +2130,7 @@ function presentRefund(refund: CreditNoteRefundRecord) {
 /** The credit-note wire shape (`creditNoteRow` in the contract). Presented
  *  here rather than through the registry: credit notes are not a generic
  *  collection. `redact` applies the global field rules like any row. */
-function presentCreditNote(
+export function presentCreditNote(
   principal: Principal,
   cn: CreditNoteRecord,
   lines: readonly CreditNoteLineRecord[],
@@ -1945,6 +2143,9 @@ function presentCreditNote(
     code: cn.code,
     invoiceId: cn.invoiceId,
     invoiceCode: cn.invoiceCode,
+    /* Set instead of the invoice when the note reverses a debit note. */
+    debitNoteId: cn.debitNoteId ?? null,
+    debitNoteCode: cn.debitNoteCode ?? null,
     status: cn.status,
     reasonCode: cn.reasonCode,
     reason: cn.reason,
@@ -1959,9 +2160,17 @@ function presentCreditNote(
     refundBalanceHalalas: count(cn.refundableHalalas) - count(cn.refundedHalalas),
     issuedAt: iso(cn.issuedAt),
     zatca: {
+      /* Phase 2: where the signed note stands with the authority. The QR is
+       * withheld while a standard note awaits clearance or was rejected —
+       * it is not shareable until cleared. */
+      status: cn.zatcaStatus ?? null,
+      profile: cn.zatcaProfile ?? null,
+      uuid: cn.zatcaUuid ?? null,
+      icv: cn.icv ?? null,
+      qrCode: zatcaShareable(cn) ? (cn.qrCode ?? null) : null,
       documentTypeCode: ZATCA_CREDIT_NOTE_TYPE_CODE,
-      billingReference: cn.invoiceCode,
-      billingReferenceIssuedAt: iso(cn.invoiceIssuedAt),
+      billingReference: cn.invoiceCode ?? cn.debitNoteCode,
+      billingReferenceIssuedAt: iso(cn.invoiceIssuedAt ?? cn.debitNoteIssuedAt),
       reasonCode: cn.reasonCode,
       reason: cn.reason,
     },
@@ -1970,6 +2179,7 @@ function presentCreditNote(
     lines: lines.map((line) => ({
       _id: line.id,
       invoiceLineId: line.invoiceLineId,
+      debitNoteLineId: line.debitNoteLineId ?? null,
       desc: line.description,
       ar: line.descriptionAr ?? '',
       kind: line.kind,
@@ -1992,21 +2202,6 @@ function presentCreditNote(
  *  this same transaction (`src/db/document-sequences.ts`). */
 async function nextCode(tx: Tx, prefix: 'INV' | 'RCP' | 'CN'): Promise<string> {
   return nextDocumentCode(tx, prefix, { yearly: true })
-}
-
-function invoiceHash(invoice: InvoiceRow, previous: string | null): string {
-  return createHash('sha256')
-    .update(
-      [
-        previous ?? '',
-        invoice.id,
-        invoice.code,
-        invoice.customerName,
-        invoice.totalHalalas,
-        invoice.taxHalalas,
-      ].join('|'),
-    )
-    .digest('hex')
 }
 
 /** One TLV value's ceiling: ZATCA Phase-1 gives the length a single byte. */
