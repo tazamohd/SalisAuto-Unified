@@ -66,7 +66,19 @@
  */
 
 import { createRequire } from 'node:module'
+/* spawnSync still used directly for gitleaks (a real executable, not a shim). */
+/* Windows: `npm` and `npx` are cmd.exe shims (npm.cmd / npx.cmd), which
+ * spawnSync cannot execute without a shell. On win32 resolve the shim and
+ * run through it; elsewhere keep the direct exec. This is why the suite and
+ * the audits reported "did not run" on a Windows checkout while CI (Linux)
+ * worked. */
 import { spawnSync } from 'node:child_process'
+const IS_WIN = process.platform === 'win32'
+function runTool(tool, args, opts = {}) {
+  if (!IS_WIN) return spawnSync(tool, args, opts)
+  return spawnSync(tool + '.cmd', args, { ...opts, shell: true })
+}
+
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -223,7 +235,7 @@ async function runServerSuite() {
 
   const outFile = join(mkdtempSync(join(tmpdir(), 'release-gates-')), 'vitest.json')
   const started = Date.now()
-  const proc = spawnSync('npx', ['vitest', 'run', '--reporter=json', `--outputFile=${outFile}`], {
+  const proc = runTool('npx', ['vitest', 'run', '--reporter=json', `--outputFile=${outFile}`], {
     cwd: SERVER,
     env: process.env,
     encoding: 'utf8',
@@ -376,7 +388,7 @@ function npmAudit(dir, label) {
   if (!existsSync(join(dir, 'package.json'))) {
     return { name: label, ran: false, reason: 'no package.json' }
   }
-  const proc = spawnSync('npm', ['audit', '--json'], {
+  const proc = runTool('npm', ['audit', '--json'], {
     cwd: dir,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,

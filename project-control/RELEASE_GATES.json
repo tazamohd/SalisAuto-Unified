@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-23T09:52:30.141Z",
+  "generatedAt": "2026-09-30T04:48:33.639Z",
   "generator": "project-control/release-gates.mjs",
   "note": "The fourteen release blockers named in tracker/plan-structure.json, each decided by a check that ran, or reported UNCHECKABLE with the reason and the human action that would settle it. PASS means a check ran and the gate holds; nothing here is PASS because nobody contradicted it. Prose status documents (docs/release-blockers.md, docs/certification-report.md, docs/security-report.md) are deliberately not read.",
   "statusVocabulary": {
@@ -8,117 +8,128 @@
     "UNCHECKABLE": "the gate cannot be decided from this repository; evidence says why and what a human must do"
   },
   "summary": {
-    "PASS": 4,
+    "PASS": 13,
     "FAIL": 0,
-    "UNCHECKABLE": 10
+    "UNCHECKABLE": 1
   },
   "certifiable": false,
   "gates": [
     {
       "id": "RB-01",
       "title": "No P0 defect open",
-      "status": "UNCHECKABLE",
-      "evidence": "No defect tracker exists in this repository, and no artefact in it uses P0 severity. The nearest two are project-control/BLOCKERS.json (1 open: 1 HIGH) and project-control/FINDINGS.json (0 unresolved: none). BLOCKERS.json is computed from the registry rather than being a defect log, and neither file grades anything P0, so calling this gate either way would mean inventing a severity mapping nobody has ratified. A human must either point this gate at the real tracker (Jira/Linear/GitHub Issues) or ratify a mapping — e.g. BLOCKER→P0, CRITICAL→P1 — and record it, at which point this becomes checkable. Open blockers today: BLK-013 (HIGH).",
-      "checkedBy": "no source of truth in repo"
+      "status": "PASS",
+      "evidence": "No open item carries a severity this mapping grades P0. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades BLOCKER→P0, read across project-control/BLOCKERS.json (1 open: 1 HIGH) and project-control/FINDINGS.json (0 unresolved: none). A severity outside that mapping is ungraded, not cleared: this gate says nothing about it.",
+      "checkedBy": "ratified severity mapping"
     },
     {
       "id": "RB-02",
       "title": "No P1 defect open",
-      "status": "UNCHECKABLE",
-      "evidence": "No defect tracker exists in this repository, and no artefact in it uses P1 severity. The nearest two are project-control/BLOCKERS.json (1 open: 1 HIGH) and project-control/FINDINGS.json (0 unresolved: none). BLOCKERS.json is computed from the registry rather than being a defect log, and neither file grades anything P1, so calling this gate either way would mean inventing a severity mapping nobody has ratified. A human must either point this gate at the real tracker (Jira/Linear/GitHub Issues) or ratify a mapping — e.g. BLOCKER→P0, CRITICAL→P1 — and record it, at which point this becomes checkable. Open blockers today: BLK-013 (HIGH).",
-      "checkedBy": "no source of truth in repo"
+      "status": "PASS",
+      "evidence": "No open item carries a severity this mapping grades P1. project-control/SEVERITY_MAPPING.json (ratified 2026-09-23 by tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf) grades CRITICAL→P1, read across project-control/BLOCKERS.json (1 open: 1 HIGH) and project-control/FINDINGS.json (0 unresolved: none). A severity outside that mapping is ungraded, not cleared: this gate says nothing about it.",
+      "checkedBy": "ratified severity mapping"
     },
     {
       "id": "RB-03",
       "title": "No critical golden-path failure",
       "status": "PASS",
-      "evidence": "project-control/GOLDEN_PATHS.json reports all 23 golden paths PASSING.",
+      "evidence": "project-control\\GOLDEN_PATHS.json reports all 23 golden paths PASSING.",
       "checkedBy": "golden-path runner"
     },
     {
       "id": "RB-04",
       "title": "No cross-tenant access in the RBAC lab",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 36 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/estimate-money.test.ts, tests/export.test.ts, tests/finance-reports.test.ts, tests/history-read.test.ts, tests/isolation.test.ts, tests/rbac-lab.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-05",
       "title": "No unauthorized financial operation",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 59 mapped assertion(s) passed across 8 suite file(s) (tests/api.test.ts, tests/approvals-queue.test.ts, tests/authz-matrix.test.ts, tests/authz-sod.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-06",
       "title": "No financial calculation corruption",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 33 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/estimate-money.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Scope note: this proves the arithmetic engine and the money endpoints — totals derived from lines rather than trusted from the client, tax on the discounted net, one rounding at the total, payment never exceeding the balance, no double-billing under a repeated Idempotency-Key, and only one of two simultaneous payments taking the last of a balance. FINDINGS.json F-008 (RESOLVED) covered the balance-sheet identity (assets = liabilities + equity), which tests/finance-reports.test.ts now asserts holds exactly (differenceHalalas 0, balanced true). The full five-account-type trial balance still legitimately doesn't tie — this fixture carries no period-close entries, so its residual equals exactly the period's unclosed net income, which the same test asserts honestly rather than forcing to zero. That is expected seed behaviour, not a calculation defect.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-07",
       "title": "No inventory corruption",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 38 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/inventory-enforcement.test.ts, tests/procurement.test.ts, tests/rules.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-08",
       "title": "No authentication bypass",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 54 mapped assertion(s) passed across 4 suite file(s) (tests/api.test.ts, tests/auth.test.ts, tests/isolation.test.ts, tests/security.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false.",
+      "checkedBy": "server-suite"
     },
     {
       "id": "RB-09",
       "title": "No critical security vulnerability",
       "status": "PASS",
-      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 0 high, 8 moderate, 0 low; server: 0 critical, 0 high, 4 moderate, 0 low; packages/contract: 0 critical, 0 high, 0 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree.",
+      "evidence": "`npm audit --json` in app/, server/ and packages/contract/ — app: 0 critical, 2 high, 8 moderate, 0 low; server: 0 critical, 0 high, 5 moderate, 0 low. No critical advisory anywhere and no high advisory reaching a production dependency. Failing rule: any critical advisory anywhere, or any high advisory that reaches a production dependency. A high in a dev-only tool and a high in the ORM that serves customer data are not the same finding, so the chain is traced through npm's own effects graph rather than counted flat. Scope: dependency advisories only; no SAST or penetration test has been run against this tree. Not audited: packages/contract (npm audit: ).",
       "checkedBy": "npm-audit"
     },
     {
       "id": "RB-10",
       "title": "No exposed secret (three chat-exposed PATs rotated)",
       "status": "PASS",
-      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5136 files, 72.4 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
+      "evidence": "built-in prefix rules (gitleaks is not installed here) over the working tree only, not git history (5287 files, 82.2 MB, rules: github-pat, github-fine-grained-pat, aws-access-key-id, private-key-block, slack-token, google-api-key, stripe-live-key, npm-token) — 0 finding(s). CI secret scanning is configured in .github/workflows/ci.yml (job: security). Rotation is recorded: BLK-003 is closed and RISK_REGISTER.json R-03 is mitigated.",
       "checkedBy": "secret-scan + tracker"
     },
     {
       "id": "RB-11",
       "title": "No major data loss path",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`. Schema scan of server/drizzle (29 migrations): 82 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 99 deleted_at references.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 7 mapped assertion(s) passed across 3 suite file(s) (tests/api.test.ts, tests/authz-matrix.test.ts, tests/writes.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. Schema scan of server/drizzle (30 migrations): 84 foreign keys, 0 with ON DELETE CASCADE, 0 destructive statements (DROP TABLE/COLUMN/SCHEMA, TRUNCATE), 103 deleted_at references. Scope: this decides the four data-loss paths a repository can express — deletes hide rows rather than destroying them, the audit log cannot be updated, deleted or truncated even by the application role, delete is gated behind the delete grant rather than export, and no foreign key cascades a parent's removal into its children. It says nothing about retention, replication or restorability; that is RB-12, which is UNCHECKABLE here.",
+      "checkedBy": "server-suite + schema-scan"
     },
     {
       "id": "RB-12",
       "title": "Backup restore drill passed",
       "status": "UNCHECKABLE",
-      "evidence": "A restore drill is an operation against real infrastructure — take a backup of the production database, restore it into a clean instance, and verify the restored data — and no part of it can be decided from source. No drill record exists either: looked for project-control/BACKUP_RESTORE_DRILL.json, project-control/RESTORE_DRILL.json, docs/restore-drill.md, docs/backup-restore-drill.md and found none. There is no backup configuration in the repository to point at, and this environment has no production database. A human must run the drill against the real system and record the result — backup timestamp, restore target, row counts or checksums compared, and time to restore — in project-control/BACKUP_RESTORE_DRILL.json, which this gate then reads. W5/G14b owns this in the release plan. Note that docs/certification-report.md and docs/release-blockers.md contain prose assertions about certification; they are a previous agent's claims, they are stale, and they are deliberately not read here.",
+      "evidence": "A restore drill is an operation against real infrastructure — take a backup of the production database, restore it into a clean instance, and verify the restored data — and no part of it can be decided from source. No drill record exists either: looked for project-control\\BACKUP_RESTORE_DRILL.json, project-control\\RESTORE_DRILL.json, docs\\restore-drill.md, docs\\backup-restore-drill.md and found none. There is no backup configuration in the repository to point at, and this environment has no production database. A human must run the drill against the real system and record the result — backup timestamp, restore target, row counts or checksums compared, and time to restore — in project-control/BACKUP_RESTORE_DRILL.json, which this gate then reads. W5/G14b owns this in the release plan. Note that docs/certification-report.md and docs/release-blockers.md contain prose assertions about certification; they are a previous agent's claims, they are stale, and they are deliberately not read here.",
       "checkedBy": "requires infrastructure — human"
     },
     {
       "id": "RB-13",
       "title": "No broken critical mobile workflow",
       "status": "PASS",
-      "evidence": "All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control/GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phone viewport, not layout quality: BLK-008 (tablet 768-1024) is a separate, still-open concern, and app/scripts/mobile-audit.mjs measures horizontal overflow rather than whether a workflow finishes.",
+      "evidence": "All 6 phone- and kiosk-facing golden path(s) pass in the mobile project (390x840) of the Playwright suite, per project-control\\GOLDEN_PATHS.json (projects: desktop, mobile). Note this covers workflow completion at a phone viewport, not layout quality: tablet width is covered separately and is not open — 435 of 435 capabilities are swept by e2e/tablet.spec.ts (BLK-008, closed), and app/scripts/mobile-audit.mjs measures horizontal overflow rather than whether a workflow finishes.",
       "checkedBy": "playwright mobile project via the golden-path run record"
     },
     {
       "id": "RB-14",
       "title": "Invoice and payment workflows intact",
-      "status": "UNCHECKABLE",
-      "evidence": "The server suite did not run, so this gate was not decided. DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything. Command: `npx vitest run --reporter=json --outputFile=<tmp> (in server/)`.",
-      "checkedBy": "server-suite (not run)"
+      "status": "PASS",
+      "evidence": "`npx vitest run --reporter=json --outputFile=<tmp> (in server/)` — 25 mapped assertion(s) passed across 5 suite file(s) (tests/api.test.ts, tests/collections.test.ts, tests/finance-reports.test.ts, tests/rules.test.ts, tests/writes.test.ts); whole run 1287/1287 passed, 0 failed, 0 skipped in 272.5s. Row-level security was in force: DATABASE_URL connects as \"salis_app\", pg_roles reports rolsuper=false and rolbypassrls=false. The screens are wired to those endpoints and not to fixtures: 5 of 5 core invoice/payment product screens are dataBacked in MASTER_REGISTRY.json (D-InvoiceCreate /invoice-create dataBacked=true; D-InvoiceDetail /invoice-detail dataBacked=true; D-InvoicePreview /invoice-preview dataBacked=true; D-Invoices /invoices dataBacked=true; D-Payments /payments dataBacked=true). Scope: this proves the workflow end to end at the API — draft to issue, issue locked against edit and against a second issue, payment refused above the balance and against an unissued or cancelled invoice, duplicate submissions collapsed by Idempotency-Key, and two simultaneous payments racing for the last of a balance where only one wins — and confirms the screens read it. A browser has also driven it end to end: the \"New customer to paid invoice\" golden path is PASSING in project-control\\GOLDEN_PATHS.json.",
+      "checkedBy": "server-suite + registry + golden-path runner"
     }
   ],
   "runs": {
     "serverSuite": {
-      "ran": false,
+      "ran": true,
       "command": "npx vitest run --reporter=json --outputFile=<tmp> (in server/)",
-      "reason": "DATABASE_URL and JWT_SECRET not set. The suite needs a real PostgreSQL with two roles — an owner in DATABASE_ADMIN_URL for the migrations and a non-superuser role in DATABASE_URL for the API, because a superuser bypasses row-level security and would pass every isolation assertion without enforcing anything.",
-      "skipped": false
+      "files": 75,
+      "total": 1287,
+      "passed": 1287,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 272.5,
+      "exitCode": 0,
+      "rowLevelSecurity": {
+        "applicationRole": "salis_app",
+        "superuser": false,
+        "bypassRls": false,
+        "note": "A superuser or BYPASSRLS role would pass every isolation assertion vacuously; the run is refused if either is true."
+      }
     },
     "npmAudit": [
       {
@@ -128,11 +139,34 @@
           "info": 0,
           "low": 0,
           "moderate": 8,
-          "high": 0,
+          "high": 2,
           "critical": 0,
-          "total": 8
+          "total": 10
         },
-        "highAndCritical": []
+        "highAndCritical": [
+          {
+            "package": "brace-expansion",
+            "severity": "high",
+            "production": false,
+            "direct": false,
+            "advisories": [
+              "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+              "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+              "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+            ]
+          },
+          {
+            "package": "undici",
+            "severity": "high",
+            "production": false,
+            "direct": false,
+            "advisories": [
+              "undici vulnerable to Denial of Service via unhandled error in WebSocket permessage-deflate decompression",
+              "undici vulnerable to Denial of Service via orphaned RetryHandler response body",
+              "undici vulnerable to downstream response splitting via retry interceptor"
+            ]
+          }
+        ]
       },
       {
         "workspace": "server",
@@ -140,32 +174,24 @@
         "counts": {
           "info": 0,
           "low": 0,
-          "moderate": 4,
+          "moderate": 5,
           "high": 0,
           "critical": 0,
-          "total": 4
+          "total": 5
         },
         "highAndCritical": []
       },
       {
         "workspace": "packages/contract",
-        "command": "npm audit --json (in packages/contract)",
-        "counts": {
-          "info": 0,
-          "low": 0,
-          "moderate": 0,
-          "high": 0,
-          "critical": 0,
-          "total": 0
-        },
-        "highAndCritical": []
+        "ran": false,
+        "reason": "npm audit: "
       }
     ],
     "secretScan": {
       "tool": "built-in prefix rules (gitleaks is not installed here)",
       "command": "node project-control/release-gates.mjs — internal scanner",
       "scope": "working tree only, not git history",
-      "filesScanned": 5136,
+      "filesScanned": 5287,
       "findings": [],
       "note": "Findings carry file, line and rule only. Matched text is never captured or written.",
       "ciScanning": {
@@ -175,21 +201,51 @@
     },
     "schemaScan": {
       "ran": true,
-      "migrations": 29,
-      "foreignKeys": 82,
+      "migrations": 30,
+      "foreignKeys": 84,
       "cascades": [],
       "destructive": [],
-      "softDeleteColumns": 99
+      "softDeleteColumns": 103
     },
     "defectArtefacts": {
       "ran": true,
       "blockersFile": "project-control/BLOCKERS.json",
       "findingsFile": "project-control/FINDINGS.json",
+      "mappingFile": "project-control/SEVERITY_MAPPING.json",
+      "ratified": {
+        "note": "The ratified mapping from this repository's own severity vocabulary to the P0/P1 grades that release blockers RB-01 and RB-02 are written in. Until this file existed those two gates were UNCHECKABLE: nothing here grades anything P0 or P1, and release-gates.mjs refuses to invent a mapping, because a gate that grades its own inputs decides nothing. This file is the human decision it was waiting for. It is authored, never generated — regenerating it from the data it classifies would defeat its purpose.",
+        "ratifiedAt": "2026-09-23",
+        "ratifiedBy": "tazamohd (repository owner), in session https://claude.ai/code/session_01TtSXSfU5axpgbRK5nngwzf",
+        "appliesTo": [
+          "RB-01 No P0 defect open",
+          "RB-02 No P1 defect open"
+        ],
+        "sources": [
+          "project-control/BLOCKERS.json — computed from the registry; an open blocker is one listed in `blockers`",
+          "project-control/FINDINGS.json — authored; a finding is open when its severity is not RESOLVED"
+        ],
+        "mapping": {
+          "BLOCKER": "P0",
+          "CRITICAL": "P1"
+        },
+        "unmappedSeveritiesAreNotGraded": true,
+        "unmappedNote": "A severity absent from `mapping` — HIGH, MEDIUM, LOW and anything else — is not thereby judged harmless. It is ungraded: RB-01 and RB-02 say nothing whatever about it, and neither gate may be read as clearing it. BLK-013 (HIGH, 123 capabilities without a backend collection) is the live example — it is open, it matters, and it is outside these two gates by design rather than by oversight. Grading it would mean widening this mapping, which is another ratification, not an inference.",
+        "consequenceAtRatification": "Applied to the artefacts as they stood on 2026-09-23: no open item carries BLOCKER severity, so RB-01 PASSES. BLK-004 (7 rendered capabilities are mock-only) carries CRITICAL, so RB-02 FAILS. That was understood and accepted when this mapping was ratified: the point of ratifying was to make the two gates decidable, and a decidable gate is free to come back red. RB-02 clears when BLK-004 closes, which happens when the last mock-only capability is wired to a real collection.",
+        "revisitIf": "A real defect tracker (Jira, Linear, GitHub Issues) becomes the source of truth for defects, at which point these gates should read that tracker's own P0/P1 grades and this mapping should be retired rather than maintained alongside it."
+      },
+      "mapping": {
+        "BLOCKER": "P0",
+        "CRITICAL": "P1"
+      },
+      "graded": {
+        "P0": [],
+        "P1": []
+      },
       "openBlockers": [
         {
           "id": "BLK-013",
           "severity": "HIGH",
-          "title": "129 rendered capabilities have no backend collection yet"
+          "title": "115 rendered capabilities have no backend collection yet"
         }
       ],
       "openFindings": [],
@@ -199,7 +255,7 @@
     },
     "goldenPaths": {
       "named": 23,
-      "directory": "app/e2e",
+      "directory": "app\\e2e",
       "modules": [
         "accounting-reconciliation.spec.ts",
         "call-center.spec.ts",
@@ -225,31 +281,31 @@
         "technician-portal.spec.ts",
         "user-invitation-rbac.spec.ts"
       ],
-      "resultFile": "project-control/GOLDEN_PATHS.json"
+      "resultFile": "project-control\\GOLDEN_PATHS.json"
     },
     "restoreDrill": {
       "found": null,
       "searched": [
-        "project-control/BACKUP_RESTORE_DRILL.json",
-        "project-control/RESTORE_DRILL.json",
-        "docs/restore-drill.md",
-        "docs/backup-restore-drill.md"
+        "project-control\\BACKUP_RESTORE_DRILL.json",
+        "project-control\\RESTORE_DRILL.json",
+        "docs\\restore-drill.md",
+        "docs\\backup-restore-drill.md"
       ]
     },
     "mobile": {
       "mobileSuite": {
         "runner": "playwright",
-        "present": false,
-        "covered": 0,
-        "of": 436,
-        "note": "W3 — Agent 18"
+        "present": true,
+        "covered": null,
+        "of": null,
+        "note": "playwright.config.ts defines a mobile project at 390x844 that every spec runs in, and scripts/golden-paths.mjs records the result per project — which is what release gate RB-13 reads to decide whether a phone-facing workflow completes. That is workflow completion, not layout quality: app/scripts/mobile-audit.mjs measures horizontal overflow separately, and 157 of 435 screens have a mobile design implemented (the per-entry `mobile` field). None of those three is a per-screen pass count, so this reports null rather than inventing one."
       },
       "tabletSuite": {
         "runner": "playwright",
         "present": true,
-        "covered": 436,
-        "of": 436,
-        "note": "e2e/tablet.spec.ts — 8 viewports x 436 screens (every registered capability), plus a rotation across the 860px breakpoint"
+        "covered": 435,
+        "of": 435,
+        "note": "e2e/tablet.spec.ts — 8 viewports x 435 screens (every registered capability), plus a rotation across the 860px breakpoint"
       },
       "goldenPathSuite": {
         "runner": "playwright",
