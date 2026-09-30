@@ -14,7 +14,7 @@
 
 # Project dashboard
 
-**Status:** GENERATED · **Sources as of:** 2026-09-27
+**Status:** GENERATED · **Sources as of:** 2026-09-30
 
 A view over the canonical registers. Nothing here is entered by hand; if a number looks wrong, the register is wrong.
 
@@ -110,4 +110,4 @@ A view over the canonical registers. Nothing here is entered by hand; if a numbe
 | S10 — Store release and live integrations | weeks 16-17 | Ship the mobile apps to the stores and move integrations to live as the user provisions credentials. | A, B, C, D | 4 | Submissions lodged; integrations live or explicitly EXTERNAL_DEPENDENCY with the user's provisioning status recorded. |
 | S11 — Consolidation — completely done | weeks 18-19 | Repository disposition and the final convergence: every capability at the PRODUCTION_READY rung or an explicit external dependency. | A, B, C, D | 4 | COMPLETELY DONE: consolidation decided, parity confirmed, STATUS ladder converged, final evidence archived. |
 
-Task status: 2 done, 0 in progress, 44 pending of 46. The canonical state is `project-control/tracker/SPRINTS.json`; the sprint policy is [the sprint plan](SPRINT_PLAN.md). Session groups A–D own the work; their agent membership is in `project-control/OWNERSHIP.json`.
+Task status: 3 done, 0 in progress, 43 pending of 46. The canonical state is `project-control/tracker/SPRINTS.json`; the sprint policy is [the sprint plan](SPRINT_PLAN.md). Session groups A–D own the work; their agent membership is in `project-control/OWNERSHIP.json`.

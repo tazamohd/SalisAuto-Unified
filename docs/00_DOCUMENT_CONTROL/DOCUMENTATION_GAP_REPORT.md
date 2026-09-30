@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-27
+**Sources as of:** 2026-09-30
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -175,7 +175,7 @@ _None — every required document is present._
 ## Recommended next actions, in order
 
 1. **Have the product owner sign the requirements baseline.** The needs are stated and traced; the signature is what turns "stated" into "agreed", and the functional documents it cites are still Draft.
-2. **Declare transition tables for the remaining 0 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
+2. **Keep the declared transition tables enforced.** Every lifecycle declares its legal transitions and `checkLifecycleTransition` refuses an undeclared move; a new lifecycle ships with its table, its entry in `LIFECYCLE_TRANSITIONS`, and a test that walks it, or PR-14 fails again.
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
 4. **Drive the 0 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.

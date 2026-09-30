@@ -583,7 +583,9 @@ export function generateControl(model, requirements, trace) {
         baseline
           ? '1. **Have the product owner sign the requirements baseline.** The needs are stated and traced; the signature is what turns "stated" into "agreed", and the functional documents it cites are still Draft.'
           : '1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.',
-        `2. **Declare transition tables for the remaining ${stateSetOnly.length} lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.`,
+        stateSetOnly.length === 0
+          ? '2. **Keep the declared transition tables enforced.** Every lifecycle declares its legal transitions and `checkLifecycleTransition` refuses an undeclared move; a new lifecycle ships with its table, its entry in `LIFECYCLE_TRANSITIONS`, and a test that walks it, or PR-14 fails again.'
+          : `2. **Declare transition tables for the remaining ${stateSetOnly.length} lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.`,
         `3. **Confirm the ${noPermission.length} endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).`,
         `4. **Drive the ${untestedEndpoints.length} path-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,
         '5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application\'s job and why.',

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-09-30",
   "generator": "tools/docs/generators/control.mjs",
   "statusValues": [
     "MISSING",
@@ -310,7 +310,7 @@
     {
       "path": "00_DOCUMENT_CONTROL/DOCUMENTATION_GAP_REPORT.md",
       "section": "00_DOCUMENT_CONTROL",
-      "bytes": 16500,
+      "bytes": 16533,
       "lines": 184,
       "type": "GENERATED",
       "archived": false,
@@ -519,8 +519,8 @@
     {
       "path": "04_PROJECT_MANAGEMENT/SPRINT_PLAN.md",
       "section": "04_PROJECT_MANAGEMENT",
-      "bytes": 8241,
-      "lines": 137,
+      "bytes": 8289,
+      "lines": 138,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -783,8 +783,8 @@
     {
       "path": "14_SOLUTION_ARCHITECTURE/MASTER_ARCHITECTURE.md",
       "section": "14_SOLUTION_ARCHITECTURE",
-      "bytes": 11472,
-      "lines": 126,
+      "bytes": 11679,
+      "lines": 124,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
       "substantive": true,
@@ -2059,7 +2059,7 @@
     {
       "path": "AI_PROJECT_HANDOFF.md",
       "section": "(root)",
-      "bytes": 30357,
+      "bytes": 30540,
       "lines": 755,
       "type": "NORMATIVE_OR_AUTHORED",
       "archived": false,
