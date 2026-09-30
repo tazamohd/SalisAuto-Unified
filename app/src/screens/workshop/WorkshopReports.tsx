@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from '@/components/ui/Card'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { MobileCardHeader, MobileCardRow } from '@/components/shell/MobileShell'
 import { usePreferences } from '@/providers/PreferencesProvider'
@@ -143,7 +143,11 @@ export function WorkshopReports() {
             <Card className="rounded-2xl p-6">
               <h2 className="mb-5 text-[17px] font-bold text-heading">{t('Jobs by service')}</h2>
               {breakdown.length === 0 ? (
-                <p className="text-[13px] text-muted">{t('No job cards to summarize yet.')}</p>
+                <EmptyState
+                  icon="BarChart3"
+                  title="No job cards to summarize yet"
+                  description="Open a job card and it will appear here."
+                />
               ) : (
                 <div className="flex flex-col gap-3.5">
                   {breakdown.map((row) => (
