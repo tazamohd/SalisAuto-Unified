@@ -5,6 +5,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { MobileCard, MobileCardRow, MobilePageHeader } from '@/components/shell/MobileShell'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { useCollection } from '@/data/useCollection'
 
 /** A read-only profile view — editing lives on `Profile` (`/profile`).
@@ -33,6 +34,23 @@ export function UserProfile() {
     { label: t('Branch'), value: branchName ?? '—' },
   ]
 
+  /** The branch name is the one field this screen reads from the server; the
+   *  identity fields come from the session. Only the branch lookup can load,
+   *  fail, or come back empty — so only it gates the states. */
+  if (user?.branchId && branches.isError) {
+    return (
+      <Card className="rounded-2xl p-6">
+        <ErrorState
+          title={t("Couldn't load this")}
+          description={branches.error?.message}
+          onRetry={() => void branches.refetch()}
+        />
+      </Card>
+    )
+  }
+  const branchLoading = Boolean(user?.branchId) && branches.isLoading
+  const branchPending = Boolean(user?.branchId) && !branchName && !branches.isError && !branches.isLoading
+
   if (isMobile) {
     return (
       <div className="flex animate-fade-up flex-col gap-4 motion-reduce:animate-none">
@@ -45,9 +63,15 @@ export function UserProfile() {
               <p className="text-xs text-muted">{roleLabel}</p>
             </div>
           </div>
-          {details.map((d) => (
-            <MobileCardRow key={d.label} label={d.label} value={<span dir="ltr">{d.value}</span>} />
-          ))}
+          {branchLoading ? (
+            <Loading inline label="Loading branch..." />
+          ) : branchPending ? (
+            <EmptyState icon="MapPin" title="No branch" description="This account's branch is not on file." />
+          ) : (
+            details.map((d) => (
+              <MobileCardRow key={d.label} label={d.label} value={<span dir="ltr">{d.value}</span>} />
+            ))
+          )}
         </MobileCard>
       </div>
     )
@@ -66,12 +90,18 @@ export function UserProfile() {
           </div>
         </div>
         <div className="mt-5 grid gap-4">
-          {details.map((d) => (
-            <div key={d.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
-              <span className="text-sm text-muted">{d.label}</span>
-              <span dir="ltr" className="text-sm font-medium text-heading">{d.value}</span>
-            </div>
-          ))}
+          {branchLoading ? (
+            <Loading inline label="Loading branch..." />
+          ) : branchPending ? (
+            <EmptyState icon="MapPin" title="No branch" description="This account's branch is not on file." />
+          ) : (
+            details.map((d) => (
+              <div key={d.label} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0 last:pb-0">
+                <span className="text-sm text-muted">{d.label}</span>
+                <span dir="ltr" className="text-sm font-medium text-heading">{d.value}</span>
+              </div>
+            ))
+          )}
         </div>
       </Card>
     </div>

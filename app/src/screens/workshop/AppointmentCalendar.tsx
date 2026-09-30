@@ -5,7 +5,7 @@ import { MobilePageHeader } from '@/components/shell/MobileShell'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { ErrorState, Loading } from '@/components/ui/States'
+import { EmptyState, ErrorState, Loading } from '@/components/ui/States'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { useSession } from '@/providers/SessionProvider'
 import { useCollection } from '@/data/useCollection'
@@ -80,6 +80,12 @@ export function AppointmentCalendar() {
             onRetry={() => void appointments.refetch()} />
         ) : appointments.isLoading ? (
           <Card className="p-6"><Loading label="Loading appointments..." /></Card>
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon="Calendar"
+            title={t('No appointments')}
+            description={t('Nothing is booked yet — schedule one to see it here.')}
+          />
         ) : (
           <CalendarGrid appointments={rows} date={cursor} view={view} />
         )}
@@ -164,6 +170,12 @@ export function AppointmentCalendar() {
         <Card className="p-6">
           <Loading label="Loading appointments..." />
         </Card>
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon="Calendar"
+          title={t('No appointments')}
+          description={t('Nothing is booked yet — schedule one to see it here.')}
+        />
       ) : (
         <CalendarGrid appointments={rows} date={cursor} view={view} />
       )}
