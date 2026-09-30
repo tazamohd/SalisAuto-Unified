@@ -252,7 +252,7 @@ The most important unfinished engineering truths are:
 1. 115 rendered capabilities still have no backend collection according to `BLOCKERS.json`.
 2. The generated docs say 392 endpoint paths have no directly matched test by path.
 3. 27 authenticated endpoints have no stated permission guard in the documentation parser output; some may be false positives but must be checked.
-4. Only 1 of 29 lifecycles has a declared transition table.
+4. ~~Only 1 of 29 lifecycles has a declared transition table.~~ **Closed (PR-14): all 29 lifecycles now declare their legal transitions and the server refuses an undeclared move** — see `STATE_MACHINE_REGISTRY.json` and `rules/lifecycles.ts`.
 5. 135 of 214 relationships are convention-only with no database FK.
 6. Release gates are mostly uncheckable, not passed.
 7. Backup/restore drill evidence is absent.

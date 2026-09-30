@@ -23,9 +23,10 @@ agent membership of each group is `project-control/OWNERSHIP.json`
 | Golden paths | 23 of 23 passing |
 | Status ladder | 187 IMPLEMENTED · 105 DATA_BACKED · 64 TESTED · 7 VISUAL_VERIFIED · 17 PRODUCTION_READY · 27 EXTERNAL_DEPENDENCY · 28 REFERENCE_ONLY |
 
-The five failing criteria are the work: PR-13 (BLK-013), PR-12 (392/545
-endpoint tests), PR-10 (407/435 Arabic), PR-14 (1/29 declared lifecycles),
-PR-15 (no elicited requirements baseline). Behind them sits the structural
+The failing criteria are the work: PR-13 (BLK-013), PR-12 (392/545
+endpoint tests), PR-10 (407/435 Arabic), PR-15 (no elicited requirements baseline).
+**PR-14 closed: 29 of 29 lifecycles now declare and enforce their legal
+transitions.** Behind them sits the structural
 fact this plan opens with: **10 of 14 release gates have never produced an
 artefact**, so no release claim can currently be evidence-backed. Sprint 0
 exists to fix that before anything else claims progress.

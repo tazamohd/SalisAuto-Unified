@@ -377,8 +377,9 @@
           "agents": [
             "05"
           ],
-          "status": "pending",
-          "exit": "PR-14: 29 of 29 declared"
+          "status": "done",
+          "exit": "PR-14: 29 of 29 declared",
+          "closed": "2026-09-29 — 29 TransitionTables declared in packages/contract/src/entities, enforced by checkLifecycleTransition (rules/lifecycles.ts) at the generic collection router and in every bespoke transition route; server/tests/lifecycles.test.ts covers the tables and the refusals; docs regenerated with PR-14 met"
         },
         {
           "id": "S6-C1",
