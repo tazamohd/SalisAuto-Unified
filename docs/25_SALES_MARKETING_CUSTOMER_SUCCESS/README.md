@@ -9,7 +9,7 @@
 
 # Sales, marketing and customer success
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Go-to-market, onboarding, retention.
 

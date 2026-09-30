@@ -1,0 +1,554 @@
+{
+  "defs": [
+    {
+      "key": "branches",
+      "path": "branches",
+      "module": "dashboard",
+      "entity": "branch",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "customers",
+      "path": "customers",
+      "module": "customers",
+      "entity": "customer",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "vehicles",
+      "path": "vehicles",
+      "module": "vehicles",
+      "entity": "vehicle",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "fleets",
+      "path": "fleets",
+      "module": "customers",
+      "entity": "fleet",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "services",
+      "path": "services",
+      "module": "jobcards",
+      "entity": "service",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "jobs",
+      "path": "jobs",
+      "module": "jobcards",
+      "entity": "job_card",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "appointments",
+      "path": "appointments",
+      "module": "appointments",
+      "entity": "appointment",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "estimates",
+      "path": "estimates",
+      "module": "estimates",
+      "entity": "estimate",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "cannedJobs",
+      "path": "canned-jobs",
+      "module": "estimates",
+      "entity": "canned_job",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "declinedJobs",
+      "path": "declined-jobs",
+      "module": "estimates",
+      "entity": "declined_job",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "inspectionFindings",
+      "path": "inspection-findings",
+      "module": "jobcards",
+      "entity": "inspection_finding",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "inspectionMedia",
+      "path": "inspection-media",
+      "module": "jobcards",
+      "entity": "inspection_media",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "deliverySignoffs",
+      "path": "delivery-signoffs",
+      "module": "jobcards",
+      "entity": "delivery_signoff",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "invoices",
+      "path": "invoices",
+      "module": "invoices",
+      "entity": "invoice",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "invoiceLines",
+      "path": "invoice-lines",
+      "module": "invoices",
+      "entity": "invoice_line",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "invoicePayments",
+      "path": "payments",
+      "module": "payments",
+      "entity": "payment",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "receipts",
+      "path": "receipts",
+      "module": "payments",
+      "entity": "receipt",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "parts",
+      "path": "inventory",
+      "module": "inventory",
+      "entity": "part",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "warehouseZones",
+      "path": "warehouse-zones",
+      "module": "inventory",
+      "entity": "warehouse_zone",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "technicians",
+      "path": "technicians",
+      "module": "technicians",
+      "entity": "technician",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "departments",
+      "path": "admin/departments",
+      "module": "departments",
+      "entity": "department",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "leads",
+      "path": "crm/leads",
+      "module": "crm",
+      "entity": "lead",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "opportunities",
+      "path": "crm/opportunities",
+      "module": "crm",
+      "entity": "opportunity",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "campaigns",
+      "path": "crm/campaigns",
+      "module": "crm",
+      "entity": "campaign",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "segments",
+      "path": "crm/segments",
+      "module": "crm",
+      "entity": "segment",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "crmTasks",
+      "path": "crm/tasks",
+      "module": "crm",
+      "entity": "crm_task",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "feedback",
+      "path": "customer-feedback",
+      "module": "crm",
+      "entity": "customer_feedback",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "chartOfAccounts",
+      "path": "accounting/coa",
+      "module": "accounting",
+      "entity": "account",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "journalEntries",
+      "path": "accounting/journal-entries",
+      "module": "accounting",
+      "entity": "journal_entry",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "expenses",
+      "path": "accounting/expenses",
+      "module": "accounting",
+      "entity": "expense",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "bankStatements",
+      "path": "bank-statements",
+      "module": "accounting",
+      "entity": "bank_statement",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "savedReports",
+      "path": "saved-reports",
+      "module": "accounting",
+      "entity": "saved_report",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "insurancePolicies",
+      "path": "insurance-policies",
+      "module": "insurance",
+      "entity": "insurance_policy",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "insuranceClaims",
+      "path": "insurance-claims",
+      "module": "insurance",
+      "entity": "insurance_claim",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "loanContracts",
+      "path": "loan-contracts",
+      "module": "insurance",
+      "entity": "loan_contract",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "loanRepayments",
+      "path": "loan-repayments",
+      "module": "insurance",
+      "entity": "loan_repayment",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "equipmentWarranties",
+      "path": "equipment-warranties",
+      "module": "accounting",
+      "entity": "equipment_warranty",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "notifications",
+      "path": "notifications",
+      "module": "dashboard",
+      "entity": "notification",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "dashboardWidgets",
+      "path": "dashboard-widgets",
+      "module": "dashboard",
+      "entity": "dashboard_widget_pref",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "partsNetworkMembers",
+      "path": "parts-network/members",
+      "module": "network",
+      "entity": "parts_network_member",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "partsNetworkRequests",
+      "path": "parts-network/requests",
+      "module": "network",
+      "entity": "parts_network_request",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "partsNetworkQuotations",
+      "path": "parts-network/quotations",
+      "module": "network",
+      "entity": "parts_network_quotation",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "partsNetworkOrders",
+      "path": "parts-network/orders",
+      "module": "network",
+      "entity": "parts_network_order",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "employees",
+      "path": "employees",
+      "module": "hr",
+      "entity": "employee",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "payrollRuns",
+      "path": "payroll/runs",
+      "module": "hr",
+      "entity": "payroll_run",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "payrollLines",
+      "path": "payroll/lines",
+      "module": "hr",
+      "entity": "payroll_line",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "timesheets",
+      "path": "timesheets",
+      "module": "hr",
+      "entity": "timesheet",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "leaveRequests",
+      "path": "leave-requests",
+      "module": "hr",
+      "entity": "leave_request",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "trainingCourses",
+      "path": "training/courses",
+      "module": "hr",
+      "entity": "training_course",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "trainingEnrolments",
+      "path": "training/enrolments",
+      "module": "hr",
+      "entity": "training_enrolment",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "aiAgents",
+      "path": "ai/agents",
+      "module": "ai",
+      "entity": "ai_agent",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "conversations",
+      "path": "ai/conversations",
+      "module": "ai",
+      "entity": "conversation",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "supportTickets",
+      "path": "support-tickets",
+      "module": "callcenter",
+      "entity": "support_ticket",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "obdDevices",
+      "path": "diagnostics/devices",
+      "module": "jobcards",
+      "entity": "obd_device",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "obdReadings",
+      "path": "diagnostics/readings",
+      "module": "jobcards",
+      "entity": "obd_dtc_reading",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "dtcCodes",
+      "path": "kb/dtc",
+      "module": "jobcards",
+      "entity": "dtc_code",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "oemTools",
+      "path": "integrations/oem-tools",
+      "module": "settings",
+      "entity": "oem_tool",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "integrations",
+      "path": "integrations",
+      "module": "settings",
+      "entity": "integration",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "kbProcedures",
+      "path": "kb/procedures",
+      "module": "jobcards",
+      "entity": "kb_procedure",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "approvalLines",
+      "path": "approvals/lines",
+      "module": "approvals",
+      "entity": "approval_line",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "diagStages",
+      "path": "diagnostics/stages",
+      "module": "jobcards",
+      "entity": "diag_stage",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "diagFindings",
+      "path": "diagnostics/findings",
+      "module": "jobcards",
+      "entity": "diag_finding",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "diagParts",
+      "path": "diagnostics/parts",
+      "module": "jobcards",
+      "entity": "diag_part",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "diagLabour",
+      "path": "diagnostics/labour",
+      "module": "jobcards",
+      "entity": "diag_labour",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "diagCopies",
+      "path": "diagnostics/copies",
+      "module": "jobcards",
+      "entity": "diag_copy",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "suppliers",
+      "path": "procurement/suppliers",
+      "module": "procurement",
+      "entity": "supplier",
+      "writable": true,
+      "hasWriter": true
+    },
+    {
+      "key": "requisitions",
+      "path": "procurement/requisitions",
+      "module": "procurement",
+      "entity": "requisition",
+      "writable": false,
+      "hasWriter": false
+    },
+    {
+      "key": "purchaseOrders",
+      "path": "procurement/purchase-orders",
+      "module": "procurement",
+      "entity": "purchase_order",
+      "writable": false,
+      "hasWriter": false
+    }
+  ],
+  "failures": [
+    "declinedJobs: create is z.never() by design (action-route born rows)",
+    "inspectionFindings: create is z.never() by design (action-route born rows)",
+    "inspectionMedia: create is z.never() by design (action-route born rows)",
+    "deliverySignoffs: create is z.never() by design (action-route born rows)"
+  ]
+}

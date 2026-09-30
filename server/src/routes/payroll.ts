@@ -19,10 +19,11 @@
  */
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
+import { canTransitionState, PAYROLL_RUN_STATUS_TRANSITIONS } from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { payrollLines, payrollRuns } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { conflict, notFound } from '../http/errors'
+import { conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import { requirePermission } from '../security/permissions'
@@ -51,6 +52,11 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps): vo
       }
       if (before.status !== 'draft') {
         throw conflict(`A ${before.status} payroll run cannot be posted.`)
+      }
+      /* PR-14: the declared table governs — draft is the only state posting
+       * may be called on, and posted is terminal. */
+      if (!canTransitionState(PAYROLL_RUN_STATUS_TRANSITIONS, before.status, 'posted')) {
+        throw ruleViolated(`A ${before.status} payroll run cannot be posted.`, 'status')
       }
 
       /* Totals are the column sums of the run's live lines, in SQL over the

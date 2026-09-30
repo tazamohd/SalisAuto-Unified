@@ -12,7 +12,7 @@
 
 # Domain — HR and payroll
 
-**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-HR · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -64,78 +64,78 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/employees` | hr:v | generated | — | **0** |
-| POST | `/api/v1/employees` | hr:c | generated | — | **0** |
-| DELETE | `/api/v1/employees/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/employees/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/employees/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/employees/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/employees/export` | hr:x | generated | — | **0** |
+| GET | `/api/v1/employees` | hr:v | generated | — | 10 |
+| POST | `/api/v1/employees` | hr:c | generated | — | 10 |
+| DELETE | `/api/v1/employees/:id` | hr:d | generated | — | 1 |
+| GET | `/api/v1/employees/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/employees/:id` | hr:e | generated | — | 1 |
+| GET | `/api/v1/employees/:id/history` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/employees/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/employees/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/employees/export` | hr:x | generated | — | 1 |
 | GET | `/api/v1/hr/reports/timesheet-summary` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/leave-requests` | hr:v | generated | — | 3 |
-| POST | `/api/v1/leave-requests` | hr:c | generated | — | 3 |
-| DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | **0** |
+| GET | `/api/v1/leave-requests` | hr:v | generated | — | 4 |
+| POST | `/api/v1/leave-requests` | hr:c | generated | — | 4 |
+| DELETE | `/api/v1/leave-requests/:id` | hr:d | generated | — | 1 |
+| GET | `/api/v1/leave-requests/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/leave-requests/:id` | hr:e | generated | — | 1 |
 | POST | `/api/v1/leave-requests/:id/approve` | hr:a | explicit | — | 1 |
-| GET | `/api/v1/leave-requests/:id/history` | hr:v | explicit | — | **0** |
+| GET | `/api/v1/leave-requests/:id/history` | hr:v | explicit | — | 1 |
 | POST | `/api/v1/leave-requests/:id/reject` | hr:a | explicit | — | 1 |
-| POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/leave-requests/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 1 |
-| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/payroll/lines/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/payroll/lines/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/payroll/lines/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/payroll/lines/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/payroll/runs` | hr:v | generated | — | 1 |
-| POST | `/api/v1/payroll/runs` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/payroll/runs/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/payroll/runs/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/payroll/runs/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | **0** |
-| POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | **0** |
+| POST | `/api/v1/leave-requests/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/leave-requests/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/leave-requests/export` | hr:x | generated | — | 1 |
+| GET | `/api/v1/payroll/lines` | hr:v | generated | — | 2 |
+| POST | `/api/v1/payroll/lines` | hr:c | generated | — | 2 |
+| DELETE | `/api/v1/payroll/lines/:id` | hr:d | generated | — | 1 |
+| GET | `/api/v1/payroll/lines/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/payroll/lines/:id` | hr:e | generated | — | 1 |
+| GET | `/api/v1/payroll/lines/:id/history` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/payroll/lines/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/payroll/lines/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/payroll/lines/export` | hr:x | generated | — | 1 |
+| GET | `/api/v1/payroll/runs` | hr:v | generated | — | 12 |
+| POST | `/api/v1/payroll/runs` | hr:c | generated | — | 12 |
+| DELETE | `/api/v1/payroll/runs/:id` | hr:d | generated | — | 1 |
+| GET | `/api/v1/payroll/runs/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/payroll/runs/:id` | hr:e | generated | — | 1 |
+| GET | `/api/v1/payroll/runs/:id/history` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/payroll/runs/:id/post` | hr:e | explicit | — | 1 |
+| POST | `/api/v1/payroll/runs/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/payroll/runs/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/payroll/runs/export` | hr:x | generated | — | 1 |
 | GET | `/api/v1/reports/technician-leaderboard` | hr:v | explicit | — | 1 |
-| GET | `/api/v1/technicians` | technicians:v | generated | — | 4 |
-| GET | `/api/v1/technicians/:id` | technicians:v | generated | — | **0** |
-| GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | **0** |
-| GET | `/api/v1/technicians/export` | technicians:x | generated | — | **0** |
-| GET | `/api/v1/timesheets` | hr:v | generated | — | 1 |
-| POST | `/api/v1/timesheets` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/timesheets/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/timesheets/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/timesheets/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/timesheets/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/timesheets/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/training/courses` | hr:v | generated | — | 1 |
-| POST | `/api/v1/training/courses` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/training/courses/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/training/courses/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/training/courses/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/training/courses/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/training/courses/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/training/courses/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/training/courses/export` | hr:x | generated | — | **0** |
-| GET | `/api/v1/training/enrolments` | hr:v | generated | — | 1 |
-| POST | `/api/v1/training/enrolments` | hr:c | generated | — | 1 |
-| DELETE | `/api/v1/training/enrolments/:id` | hr:d | generated | — | **0** |
-| GET | `/api/v1/training/enrolments/:id` | hr:v | generated | — | **0** |
-| PATCH | `/api/v1/training/enrolments/:id` | hr:e | generated | — | **0** |
-| GET | `/api/v1/training/enrolments/:id/history` | hr:v | explicit | — | **0** |
-| POST | `/api/v1/training/enrolments/bulk-delete` | hr:d | generated | — | **0** |
-| POST | `/api/v1/training/enrolments/bulk-update` | hr:e | generated | — | **0** |
-| GET | `/api/v1/training/enrolments/export` | hr:x | generated | — | **0** |
+| GET | `/api/v1/technicians` | technicians:v | generated | — | 5 |
+| GET | `/api/v1/technicians/:id` | technicians:v | generated | — | 1 |
+| GET | `/api/v1/technicians/:id/history` | technicians:v | explicit | — | 1 |
+| GET | `/api/v1/technicians/export` | technicians:x | generated | — | 1 |
+| GET | `/api/v1/timesheets` | hr:v | generated | — | 3 |
+| POST | `/api/v1/timesheets` | hr:c | generated | — | 3 |
+| DELETE | `/api/v1/timesheets/:id` | hr:d | generated | — | 1 |
+| GET | `/api/v1/timesheets/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/timesheets/:id` | hr:e | generated | — | 1 |
+| GET | `/api/v1/timesheets/:id/history` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/timesheets/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/timesheets/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/timesheets/export` | hr:x | generated | — | 1 |
+| GET | `/api/v1/training/courses` | hr:v | generated | — | 12 |
+| POST | `/api/v1/training/courses` | hr:c | generated | — | 12 |
+| DELETE | `/api/v1/training/courses/:id` | hr:d | generated | — | 10 |
+| GET | `/api/v1/training/courses/:id` | hr:v | generated | — | 10 |
+| PATCH | `/api/v1/training/courses/:id` | hr:e | generated | — | 10 |
+| GET | `/api/v1/training/courses/:id/history` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/training/courses/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/training/courses/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/training/courses/export` | hr:x | generated | — | 1 |
+| GET | `/api/v1/training/enrolments` | hr:v | generated | — | 2 |
+| POST | `/api/v1/training/enrolments` | hr:c | generated | — | 2 |
+| DELETE | `/api/v1/training/enrolments/:id` | hr:d | generated | — | 1 |
+| GET | `/api/v1/training/enrolments/:id` | hr:v | generated | — | 1 |
+| PATCH | `/api/v1/training/enrolments/:id` | hr:e | generated | — | 1 |
+| GET | `/api/v1/training/enrolments/:id/history` | hr:v | explicit | — | 1 |
+| POST | `/api/v1/training/enrolments/bulk-delete` | hr:d | generated | — | 1 |
+| POST | `/api/v1/training/enrolments/bulk-update` | hr:e | generated | — | 1 |
+| GET | `/api/v1/training/enrolments/export` | hr:x | generated | — | 1 |
 
 ## Business rules
 
@@ -146,13 +146,32 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-### `trainingCourseStatus` (training)
+### `TRAINING_COURSE_STATUS_TRANSITIONS` (training)
 
-**State set only** — states: `draft`, `active`, `archived`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
 
-### `trainingEnrolmentStatus` (training)
+```mermaid
+stateDiagram-v2
+  draft --> active
+  active --> draft
+  active --> archived
+  archived --> active
+  archived --> draft
+```
 
-**State set only** — states: `enrolled`, `in_progress`, `completed`, `withdrawn`. No transition table is declared; legal moves are whatever the route handlers check.
+### `TRAINING_ENROLMENT_STATUS_TRANSITIONS` (training)
+
+**Declared transition table** — 4 states, 7 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  enrolled --> in_progress
+  enrolled --> completed
+  enrolled --> withdrawn
+  in_progress --> completed
+  in_progress --> withdrawn
+  completed --> withdrawn
+```
 
 
 ## Screens
@@ -176,8 +195,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Known gaps in this domain
 
-- **55 of 72 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **2 lifecycles (`trainingCourseStatus`, `trainingEnrolmentStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **6 of 9 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

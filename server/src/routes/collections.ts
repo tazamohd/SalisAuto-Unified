@@ -18,8 +18,9 @@ import {
 import { writeAudit } from '../audit/audit'
 import type { Database } from '../db/client'
 import { withTenant, type Principal, type Tx } from '../db/tenant'
-import { badRequest, forbidden, notFound, versionConflict } from '../http/errors'
+import { badRequest, forbidden, notFound, validationFailed, versionConflict } from '../http/errors'
 import { metaOf, parseListQuery, principalOf } from '../http/context'
+import { checkLifecycleTransition, LIFECYCLE_TRANSITIONS } from '@salis/contract/rules'
 import { findOne, listRows } from '../query'
 import { COLLECTIONS, REDACTIONS, type CollectionDef } from '../registry'
 import { redact, requirePermission } from '../security/permissions'
@@ -118,6 +119,26 @@ export function presentRow(def: CollectionDef, principal: Principal, row: Record
    * the two otherwise-dead `FIELD_RULES` entries fire the day a payload starts
    * carrying a salary or a branch P&L figure (F-005). */
   return redact(principal, presented as Record<string, unknown>, REDACTIONS[def.key])
+}
+
+/** PR-14: the declared transition tables govern every generic write. When a
+ *  patch carries a lifecycle field (`status`, a fleet's `contractStatus`), the
+ *  move it asks for is checked against the collection's declared table before
+ *  anything is written — here, at the one place every generic PATCH and bulk
+ *  update passes through, so no collection's writer has to remember. A move
+ *  the table does not list is a 422; a write that leaves the status unchanged
+ *  is a no-op and passes. */
+function assertLifecycleLegal(def: CollectionDef, parsed: unknown, before: Record<string, unknown>): void {
+  const lifecycle = LIFECYCLE_TRANSITIONS[def.key]
+  if (!lifecycle) return
+  const patch = parsed as Record<string, unknown> | null | undefined
+  if (!patch || typeof patch !== 'object') return
+  const to = patch[lifecycle.field]
+  if (to === undefined || to === null) return
+  const from = before[lifecycle.field]
+  if (typeof from !== 'string') return
+  const failure = checkLifecycleTransition(def.key, from, String(to))
+  if (failure) throw validationFailed(failure.message, failure.field)
 }
 
 function tenantColumns(def: CollectionDef, principal: Principal) {
@@ -369,6 +390,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
 
     return withTenant(deps.db, principal, async (tx) => {
       const before = await findOne(tx, def, id)
+      assertLifecycleLegal(def, parsed, before)
       const columns = await writer.toColumns(parsed, { tx, principal }, before)
       const after = await applyUpdate(tx, def, {
         id: String(before.id),
@@ -429,6 +451,7 @@ function registerOne(app: FastifyInstance, deps: RouteDeps, def: CollectionDef):
       const rows: unknown[] = []
       for (const id of body.data.ids) {
         const before = await findOne(tx, def, id)
+        assertLifecycleLegal(def, parsed, before)
         const columns = await writer.toColumns(parsed, { tx, principal }, before)
         const after = await applyUpdate(tx, def, {
           id: String(before.id),

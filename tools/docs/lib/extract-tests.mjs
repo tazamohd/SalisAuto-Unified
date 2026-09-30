@@ -78,7 +78,11 @@ export function extractTests() {
       caseCount: titles.length,
       // Which modules/paths the suite touches, used to link a test back to the
       // endpoint and permission it exercises.
-      touchesPaths: [...new Set([...source.matchAll(/['"`](\/(?:api\/v1\/)?[a-z0-9/:-]{3,})['"`]/g)].map((m) => m[1]))].slice(0, 40),
+      // Character class includes A-Z because route params carry camelCase
+      // names (`:widgetKey`, `:lineId`) — the registry's own paths use them,
+      // and a class without uppercase made their tests invisible to the
+      // linker while the routes stayed exercised.
+      touchesPaths: [...new Set([...source.matchAll(/['"`](\/(?:api\/v1\/)?[a-zA-Z0-9/:-]{3,})['"`]/g)].map((m) => m[1]))].slice(0, 40),
       touchesRoles: [...new Set([...source.matchAll(/'(owner|superadmin|manager|advisor|technician|qc|parts|accountant|hr|frontdesk|callcenter|procurement|supplier|customer|test)'/g)].map((m) => m[1]))],
     })
   }

@@ -8,12 +8,15 @@ import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
 import { z } from 'zod'
 import {
+  APPOINTMENT_STATUS_TRANSITIONS,
   jobAssignBody,
+  JOB_STATUS_TRANSITIONS,
   jobPriority,
   jobService,
   jobTransitionBody,
   type JobStage,
 } from '@salis/contract'
+import { canTransitionState } from '@salis/contract'
 import { checkQcIndependence, checkStageTransition } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { appointments, jobCards, technicians } from '../db/schema'
@@ -71,6 +74,17 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       const failure = checkStageTransition(before.stage as JobStage, parsed.data.to)
       if (failure) throw ruleViolated(failure.message, failure.field)
 
+      /* PR-14: the stage machine leads; the board status follows it, and the
+       * status table is what the mapping is checked against — so the two
+       * declared machines can never disagree about where a job stands. */
+      const nextStatus = STATUS_FOR_STAGE[parsed.data.to] ?? before.status
+      if (!canTransitionState(JOB_STATUS_TRANSITIONS, before.status, nextStatus)) {
+        throw ruleViolated(
+          `The board status cannot move from ${before.status} to ${nextStatus}.`,
+          'to',
+        )
+      }
+
       /* Passing QC is an approval action, and the technician who did the work
        * may not be the one who passes it. Two checks, because they catch
        * different things:
@@ -105,7 +119,7 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
         .update(jobCards)
         .set({
           stage: parsed.data.to,
-          status: STATUS_FOR_STAGE[parsed.data.to] ?? before.status,
+          status: nextStatus,
           qcPassedBy: parsed.data.to === 'delivery' ? principal.userId : before.qcPassedBy,
           updatedBy: principal.userId,
         })
@@ -220,6 +234,15 @@ export function registerWorkshopRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (appointment.status === 'cancelled' || appointment.status === 'no-show') {
         throw ruleViolated(
           `A ${appointment.status} appointment was not kept, so no job card can be opened from it.`,
+          'status',
+        )
+      }
+      /* PR-14: opening the job card moves the appointment to `completed`, and
+       * the declared appointment table must allow that move from wherever the
+       * booking stands right now. */
+      if (!canTransitionState(APPOINTMENT_STATUS_TRANSITIONS, appointment.status, 'completed')) {
+        throw ruleViolated(
+          `A ${appointment.status} appointment cannot be completed.`,
           'status',
         )
       }

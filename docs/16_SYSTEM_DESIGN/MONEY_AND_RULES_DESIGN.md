@@ -8,7 +8,7 @@
 
 # Money and business-rule design
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ## Money is an integer count of halalas
 
@@ -47,6 +47,7 @@ A rule that lives only in a component is a rule a second component will contradi
 | BR-INVENTORY-checkReservation | `Reserved ≤ Available`. | GUARD | inventory | `inventory.ts` |
 | BR-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | GUARD | inventory | `inventory.ts` |
 | BR-INVENTORY-movementDelta | The sign a movement type applies to on-hand quantity. For a transfer this is the sign of the *debit* row. The route writes the paired credit row (+qty against the destination branch) in the same transaction, so the org's books conserve; this function answers "what does the requested row do", which is also the feasibility question the guard below asks. | HELPER | inventory | `inventory.ts` |
+| BR-LIFECYCLES-checkLifecycleTransition | The declared table governs. A move it does not list — including a move out of a terminal state — is refused; a write that leaves the status unchanged is a no-op, not a transition, and is allowed. | GUARD | lifecycles | `lifecycles.ts` |
 | BR-LOANS-amortisedInstalmentHalalas | The level monthly instalment that amortises `principalHalalas` over `termMonths` at `rateBps` annual, as an integer count of halalas. A zero-rate loan divides the principal evenly, rounded half-up; the schedule then absorbs any remainder in the final instalment. Otherwise the standard annuity formula `P·i / (1 − (1+i)^−n)` gives the payment, with `i` the monthly rate. The `Math.pow` is the one floating-point step, and its product with the principal is rounded to a whole halala before it is ever used — nothing fractional is returned or stored. | HELPER | loans | `loans.ts` |
 | BR-LOANS-buildRepaymentPlan | The full amortised schedule for a loan. Each month: interest is computed on the running balance in integer halalas, the principal portion is the instalment minus that interest, and the balance is reduced by the principal portion. The final instalment is set to clear the balance exactly (`balance + interest`), so the amounts collect precisely `principalHalalas + Σ interest` with no drift, and no instalment ever amortises more principal than remains. | HELPER | loans | `loans.ts` |
 | BR-LOANS-monthlyInterestHalalas | One month's interest on an outstanding balance, in integer halalas: `balance · rateBps / (10000 · 12)`, rounded half-up at the last halala. | HELPER | loans | `loans.ts` |
@@ -81,4 +82,4 @@ A rule that lives only in a component is a rule a second component will contradi
 
 ## Where a rule is missing
 
-28 of 29 lifecycles have no declared transition table, so the legality of a status change on an invoice, a purchase order or a claim rests on whatever the route handler checks. For documents that move money that is a control gap, and it is listed in the gap report as one.
+Every one of the 29 lifecycles declares its legal transitions as a `TransitionTable` in the contract, and the moves are enforced by `checkLifecycleTransition` (`rules/lifecycles.ts`) at the generic collection router and inside the bespoke transition routes. A status change whose move no table declares is refused with 422 — the rule catalogue above names the guard, and the gap report no longer counts this as a gap.

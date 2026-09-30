@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,10 +8,10 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "caveat": "Only relationships marked DECLARED are backed by a database foreign key. INFERRED relationships are naming-convention links with no constraint behind them; referential integrity for those rests on application code and row-level security.",
   "totals": {
-    "relationships": 214,
-    "declared": 79,
-    "inferred": 135,
-    "orphanReferenceColumns": 20
+    "relationships": 222,
+    "declared": 81,
+    "inferred": 141,
+    "orphanReferenceColumns": 22
   },
   "orphanReferences": [
     {
@@ -81,6 +81,14 @@
     {
       "table": "leave_requests",
       "column": "approver_id"
+    },
+    {
+      "table": "approval_links",
+      "column": "signature_challenge_id"
+    },
+    {
+      "table": "approval_evidence",
+      "column": "challenge_id"
     },
     {
       "table": "audit_log",
@@ -3259,6 +3267,126 @@
       "tenantScope": "org_id",
       "branchScope": "branch_id",
       "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-LINKS-ORG-ID",
+      "from": "approval_links",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-LINKS-BRANCH-ID",
+      "from": "approval_links",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-LINKS-ESTIMATE-ID",
+      "from": "approval_links",
+      "fromColumn": "estimate_id",
+      "to": "estimates",
+      "toColumn": "id",
+      "cardinality": "one-to-many",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-LINKS-CUSTOMER-ID",
+      "from": "approval_links",
+      "fromColumn": "customer_id",
+      "to": "customers",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-EVIDENCE-ORG-ID",
+      "from": "approval_evidence",
+      "fromColumn": "org_id",
+      "to": "organizations",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "DECLARED",
+      "onDelete": "database default (no action)",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-EVIDENCE-BRANCH-ID",
+      "from": "approval_evidence",
+      "fromColumn": "branch_id",
+      "to": "branches",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "optional",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": false,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID",
+      "from": "approval_evidence",
+      "fromColumn": "approval_link_id",
+      "to": "approval_links",
+      "toColumn": "id",
+      "cardinality": "one-to-many",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
+      "evidence": "server/src/db/schema.ts"
+    },
+    {
+      "id": "REL-APPROVAL-EVIDENCE-ESTIMATE-ID",
+      "from": "approval_evidence",
+      "fromColumn": "estimate_id",
+      "to": "estimates",
+      "toColumn": "id",
+      "cardinality": "many-to-one",
+      "optionality": "mandatory",
+      "enforcement": "INFERRED",
+      "onDelete": "application-enforced; no database cascade",
+      "tenantScope": "org_id",
+      "branchScope": "branch_id",
+      "indexed": true,
       "evidence": "server/src/db/schema.ts"
     },
     {

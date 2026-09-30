@@ -9,13 +9,23 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const insurancePolicyType = z.enum(['comprehensive', 'third_party', 'own_damage'])
 export type InsurancePolicyType = z.infer<typeof insurancePolicyType>
 
 export const insurancePolicyStatus = z.enum(['active', 'expired', 'cancelled'])
 export type InsurancePolicyStatus = z.infer<typeof insurancePolicyStatus>
+
+/** The policy's lifecycle. A policy is in force, then ends exactly once — by
+ *  reaching its end date (`expired`) or being withdrawn (`cancelled`). Neither
+ *  end state revives: a customer who renews is sold a new policy with its own
+ *  number and term, not the old one resurrected. */
+export const INSURANCE_POLICY_STATUS_TRANSITIONS: TransitionTable<InsurancePolicyStatus> = {
+  active: ['expired', 'cancelled'],
+  expired: [],
+  cancelled: [],
+}
 
 export const insuranceClaimStatus = z.enum([
   'submitted',
@@ -25,6 +35,19 @@ export const insuranceClaimStatus = z.enum([
   'paid',
 ])
 export type InsuranceClaimStatus = z.infer<typeof insuranceClaimStatus>
+
+/** The claim's adjudication lifecycle, matching `routes/insurance-claims.ts`
+ *  gate for gate: a claim is submitted, may be taken under review, and is then
+ *  decided — approved against a ceiling with segregation of duties, or
+ *  rejected with a reason. Only an approved claim settles (`paid`); a rejected
+ *  or paid claim is closed, and no decision reopens. */
+export const INSURANCE_CLAIM_STATUS_TRANSITIONS: TransitionTable<InsuranceClaimStatus> = {
+  submitted: ['under_review', 'approved', 'rejected'],
+  under_review: ['approved', 'rejected'],
+  approved: ['paid'],
+  rejected: [],
+  paid: [],
+}
 
 /** Submitting a claim. The claimed amount is what the customer asks for; the
  *  approved amount is decided later, by the adjuster, at approval. No total is

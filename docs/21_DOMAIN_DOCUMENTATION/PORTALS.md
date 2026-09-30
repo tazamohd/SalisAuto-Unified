@@ -12,7 +12,7 @@
 
 # Domain — Portals and channels
 
-**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-PORTALS · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 

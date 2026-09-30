@@ -10,7 +10,7 @@
 
 # API — auth
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 28 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 28 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -20,8 +20,8 @@
 | POST | `/api/v1/auth/biometric/enrol` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/change-password` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/forgot-password` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/invite/:token` | — | token | — | — | — | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/invite/:token/accept` | — | token | — | — | — | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/invite/:token` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/invite/:token/accept` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/login` | — | token | — | — | 14 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/logout` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | GET | `/api/v1/auth/me` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
@@ -31,10 +31,10 @@
 | POST | `/api/v1/auth/register` | — | token | — | — | 5 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/request-otp` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/reset-password` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| GET | `/api/v1/auth/sessions` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| DELETE | `/api/v1/auth/sessions/:id` | — | token | — | — | — | `server/src/auth/routes.ts` |
+| GET | `/api/v1/auth/sessions` | — | token | — | — | 2 | `server/src/auth/routes.ts` |
+| DELETE | `/api/v1/auth/sessions/:id` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sessions/revoke-all` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
-| POST | `/api/v1/auth/social/:provider` | — | token | — | — | — | `server/src/auth/routes.ts` |
+| POST | `/api/v1/auth/social/:provider` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sso/callback` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/sso/start` | — | token | — | — | 1 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/auth/switch-role` | — | token | — | — | 1 | `server/src/auth/routes.ts` |

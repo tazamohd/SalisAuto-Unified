@@ -8,9 +8,9 @@
 
 # Data dictionary
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
-Every column of every table, 1462 in total.
+Every column of every table, 1502 in total.
 
 ## `organizations`
 
@@ -2202,6 +2202,71 @@ Per-device DTC readings (F-029). The device↔dtc link a re-scan or a clear-code
 | Index | Unique | Columns |
 | --- | --- | --- |
 | `otp_destination_idx` | no | destination, createdAt |
+
+## `approval_links`
+
+One per customer-approval session. The customer reaches the approval page through a single-use link — a URL that contains an opaque, hashed bearer token. The link is bound at issuance to a specific estimate `version` so a re-issued revision cannot be approved on a stale token; it expires (24h default); and it dies the moment a `/sign` call consumes it. Subsequent reads of a used token are 410, not "still good". Like `otp_challenges`, the plaintext token is never written: only its SHA-256 digest. The plaintext is returned once at issuance, lives in the customer's SMS/email, and is gone.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `estimate_version` | integer | NOT NULL | — | — | — |
+| `customer_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `token_hash` | varchar(64) | NOT NULL | — | — | — |
+| `expires_at` | timestamptz | NOT NULL | — | — | — |
+| `used_at` | timestamptz | nullable | — | — | — |
+| `consumed_by_action` | varchar(24) | nullable | — | — | — |
+| `last_reminder_at` | timestamptz | nullable | — | — | — |
+| `reminder_count` | integer | NOT NULL | — | 0 | — |
+| `signature_challenge_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `approval_links_token_idx` | yes | orgId, tokenHash |
+| `approval_links_estimate_idx` | no | orgId, estimateId, usedAt |
+| `approval_links_active_idx` | no | expiresAt |
+
+## `approval_evidence`
+
+The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay.
+
+| Column | Type | Null | Key | Default | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `id` | varchar(ULID_LENGTH) | nullable | PK | — | — |
+| `org_id` | varchar(ULID_LENGTH) | NOT NULL | FK → organizations | — | — |
+| `branch_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+| `created_at` | timestamptz | NOT NULL | — | now() | — |
+| `updated_at` | timestamptz | NOT NULL | — | now() | — |
+| `created_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `updated_by` | varchar(ULID_LENGTH) | nullable | — | — | — |
+| `deleted_at` | timestamptz | nullable | — | — | — |
+| `version` | integer | NOT NULL | — | 1 | — |
+| `approval_link_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `estimate_id` | varchar(ULID_LENGTH) | NOT NULL | ref (no constraint) | — | — |
+| `estimate_version` | integer | NOT NULL | — | — | — |
+| `signature_shape` | varchar(16) | NOT NULL | — | — | — |
+| `signature_svg_path` | text | nullable | — | — | — |
+| `full_name` | varchar(200) | nullable | — | — | — |
+| `action` | varchar(24) | NOT NULL | — | — | — |
+| `accepted_line_ids` | jsonb | nullable | — | — | — |
+| `reason` | text | nullable | — | — | — |
+| `ip` | varchar(64) | nullable | — | — | — |
+| `user_agent` | text | nullable | — | — | — |
+| `challenge_id` | varchar(ULID_LENGTH) | nullable | ref (no constraint) | — | — |
+
+| Index | Unique | Columns |
+| --- | --- | --- |
+| `approval_evidence_link_idx` | no | orgId, approvalLinkId |
+| `approval_evidence_estimate_idx` | no | orgId, estimateId |
 
 ## `audit_log`
 

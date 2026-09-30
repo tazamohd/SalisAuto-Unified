@@ -30,7 +30,7 @@
  */
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 /* ------------------------------------------------------------- enumerations */
 
@@ -44,6 +44,20 @@ export type TrainingCategory = z.infer<typeof trainingCategory>
  *  about how full or how complete it is — that is derived from enrolments. */
 export const trainingCourseStatus = z.enum(['draft', 'active', 'archived'])
 export type TrainingCourseStatus = z.infer<typeof trainingCourseStatus>
+
+/** The catalogue lifecycle: written (`draft`), published (`active` — enrolments
+ *  require it), retired (`archived`). A published course can go back to draft
+ *  to finish the writing, and an archived one can return — reactivated, or
+ *  back to draft — because retirement is a catalogue decision, not a
+ *  historical fact. A draft has never been published, so it cannot leap
+ *  straight to archived. `publishedAt`/`archivedAt` are derived from these
+ *  moves by the writer, and cleared when the row leaves the state they
+ *  describe, never posted. */
+export const TRAINING_COURSE_STATUS_TRANSITIONS: TransitionTable<TrainingCourseStatus> = {
+  draft: ['active'],
+  active: ['draft', 'archived'],
+  archived: ['active', 'draft'],
+}
 
 /** Where one employee has got to on one course.
  *
@@ -59,6 +73,20 @@ export const trainingEnrolmentStatus = z.enum([
   'withdrawn',
 ])
 export type TrainingEnrolmentStatus = z.infer<typeof trainingEnrolmentStatus>
+
+/** Progress through one course: enrolled, working, finished — or withdrawn,
+ *  which is a real state rather than a deletion (the roster's history). A
+ *  completion can be corrected — a withdrawn enrolment is the recording of a
+ *  departure, which can happen after someone was marked complete — but a
+ *  withdrawal is final: someone who returns is enrolled anew, so the record
+ *  shows both facts. `completedAt` is derived from the move into `completed`
+ *  and cleared when the row leaves it, never posted. */
+export const TRAINING_ENROLMENT_STATUS_TRANSITIONS: TransitionTable<TrainingEnrolmentStatus> = {
+  enrolled: ['in_progress', 'completed', 'withdrawn'],
+  in_progress: ['completed', 'withdrawn'],
+  completed: ['withdrawn'],
+  withdrawn: [],
+}
 
 /* ----------------------------------------------------------------- courses */
 

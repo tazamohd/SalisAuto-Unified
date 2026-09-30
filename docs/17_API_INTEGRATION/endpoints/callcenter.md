@@ -10,14 +10,14 @@
 
 # API — callcenter
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 5 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 5 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/support-tickets` | callcenter:v | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/support-tickets/:id` | callcenter:v | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
-| GET | `/api/v1/support-tickets/:id/history` | callcenter:v | token | — | — | — | `server/src/routes/history.ts` |
-| GET | `/api/v1/support-tickets/export` | callcenter:x | token | `supportTickets` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/support-tickets` | callcenter:v | token | `supportTickets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/support-tickets/:id` | callcenter:v | token | `supportTickets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/support-tickets/:id/history` | callcenter:v | token | — | — | 1 | `server/src/routes/history.ts` |
+| GET | `/api/v1/support-tickets/export` | callcenter:x | token | `supportTickets` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/support/reports/queue-summary` | callcenter:v | token | — | — | 1 | `server/src/routes/support-reports.ts` |
 
 ## Query contract for generated collection routes

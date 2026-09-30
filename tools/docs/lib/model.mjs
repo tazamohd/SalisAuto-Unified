@@ -90,6 +90,9 @@ export function buildModel() {
   const blockers = json(P.blockers, null)
   const findings = json(P.findings, null)
   const testStatus = json(P.testStatus, null)
+  const dependencies = json(P.dependencies, null)
+  const sprints = json(P.sprints, null)
+  const requirementsBaseline = json(P.requirementsBaseline, null)
   const screens = screenRegistry.entries ?? []
 
   // ── Links ────────────────────────────────────────────────────────────────
@@ -171,6 +174,9 @@ export function buildModel() {
     blockers,
     findings,
     testStatus,
+    dependencies,
+    sprints,
+    requirementsBaseline,
     staleness: detectStaleness(),
   }
 }

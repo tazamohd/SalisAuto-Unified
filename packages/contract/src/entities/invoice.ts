@@ -4,10 +4,26 @@
  *  the server. The client may display a total; the server decides it. */
 import { z } from 'zod'
 import { halalas, isoDate, isoDateTime, nonEmpty, ulid, vatNumber } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const invoiceStatus = z.enum(['draft', 'unpaid', 'partial', 'paid', 'overdue', 'cancelled'])
 export type InvoiceStatus = z.infer<typeof invoiceStatus>
+
+/** The invoice's lifecycle — the tax document whose issue is hashed into the
+ *  ZATCA chain. A draft is issued (`unpaid`) or cancelled; once issued the row
+ *  is immutable and the only moves left are the payment-derived ones:
+ *  `partial` as money arrives, `paid` when the balance reaches zero, `overdue`
+ *  when the due date passes with money still outstanding. `paid` and
+ *  `cancelled` are terminal — money is never un-taken, and a cancelled
+ *  document is referenced by nothing. */
+export const INVOICE_STATUS_TRANSITIONS: TransitionTable<InvoiceStatus> = {
+  draft: ['unpaid', 'cancelled'],
+  unpaid: ['partial', 'paid', 'overdue'],
+  partial: ['paid', 'overdue'],
+  overdue: ['partial', 'paid'],
+  paid: [],
+  cancelled: [],
+}
 
 export const invoiceLineKind = z.enum(['part', 'labour', 'fee'])
 
@@ -36,10 +52,12 @@ export const invoiceCreate = z.object({
 })
 
 /** An issued invoice is immutable — the server refuses a patch to one with 409
- *  rather than accepting the fields it happens to allow. */
-export const invoiceUpdate = invoiceCreate.partial().extend({
-  status: z.enum(['draft', 'cancelled']).optional(),
-})
+ *  rather than accepting the fields it happens to allow. `status` is not in
+ *  this shape at all: issuing (`POST /invoices/:id/issue`), cancelling
+ *  (`POST /invoices/:id/cancel`) and the payment route are the only writers of
+ *  the lifecycle, and a patch that could set `status` directly would be a
+ *  second, ungated opinion about where a tax document stands. */
+export const invoiceUpdate = invoiceCreate.partial()
 
 export type InvoiceCreate = z.infer<typeof invoiceCreate>
 export type InvoiceUpdate = z.infer<typeof invoiceUpdate>

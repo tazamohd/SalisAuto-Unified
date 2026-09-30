@@ -24,6 +24,7 @@ export type AuditAction =
   | 'decline'
   | 'post'
   | 'issue'
+  | 'cancel'
   | 'pay'
   | 'movement'
   | 'receive'

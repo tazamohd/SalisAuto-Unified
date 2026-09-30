@@ -8,9 +8,9 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
-85 tables. 80 are tenant-scoped (carry `org_id`) and 81 have row-level security enabled and forced.
+87 tables. 82 are tenant-scoped (carry `org_id`) and 83 have row-level security enabled and forced.
 
 ## Conventions the schema holds everywhere
 
@@ -107,6 +107,8 @@
 | ENT-SUPPORT-TICKETS | `support_tickets` | 15 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-SYSTEM-HEALTH | `system_health` | 8 | no | no | no | no | no | **no** | — | 0 |
 | ENT-OTP-CHALLENGES | `otp_challenges` | 8 | no | no | no | no | no | **no** | — | 0 |
+| ENT-APPROVAL-LINKS | `approval_links` | 19 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-APPROVAL-EVIDENCE | `approval_evidence` | 21 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-AUDIT-LOG | `audit_log` | 16 | yes | yes | no | no | no | yes | — | 0 |
 | ENT-IDEMPOTENCY-KEYS | `idempotency_keys` | 8 | yes | no | no | no | no | yes | — | 0 |
 

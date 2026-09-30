@@ -7,13 +7,14 @@
        - project-control/FINDINGS.json
        - project-control/RELEASE_GATES.json
        - project-control/DEPENDENCIES.json
+       - project-control/tracker/SPRINTS.json
        - project-control/OWNERSHIP.json
        - project-control/STATUS.json
 -->
 
 # PRINCE2 register views
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 ## How PRINCE2 is applied here
 
@@ -26,7 +27,7 @@ PRINCE2 asks for a risk register, an issue register, a quality register and a le
 | Quality Register | `project-control/RELEASE_GATES.json` + `TEST_REGISTRY.json` | This document, and the test catalogue |
 | Product Register | `project-control/MASTER_REGISTRY.json` | The screen registry |
 | Daily Log / blockers | `project-control/BLOCKERS.json` | The project dashboard |
-| Project Plan / stages | `project-control/DEPENDENCIES.json` (waves) | The project dashboard |
+| Project Plan / stages | `project-control/DEPENDENCIES.json` (waves) + `project-control/tracker/SPRINTS.json` (sprints) | The project dashboard |
 | Business Case | `docs/project-management/prince2/business-case.md` | Authored, pre-existing — see the migration manifest |
 | Project Initiation Documentation | `docs/project-management/prince2/project-initiation-document.md` | Authored, pre-existing |
 | Product Descriptions | `docs/project-management/prince2/product-descriptions.md` | Authored, pre-existing |
@@ -106,6 +107,6 @@ _9 further findings in `project-control/FINDINGS.json`._
 | Tenant isolation | `server/tests/isolation.test.ts` + RLS | suite present |
 | Segregation of duties enforced | `server/tests/authz-sod.test.ts` | suite present |
 | Accessibility contrast ratchet | `app/e2e/a11y.spec.ts` + `BASELINE.json` | ratcheted |
-| Arabic and RTL | Registry verification | 407 verified, 0 hazards |
+| Arabic and RTL | Registry verification | 435 verified, 0 hazards |
 
 **Present is not passing.** The rows that say "suite present" mean the suite exists and was catalogued by reading it. Whether it passes is a dated statement made only after a run — see the test catalogue.

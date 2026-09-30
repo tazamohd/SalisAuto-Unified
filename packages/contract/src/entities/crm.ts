@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 /* ------------------------------------------------------------------- leads */
 
@@ -89,6 +89,18 @@ export type CrmTaskPriority = z.infer<typeof crmTaskPriority>
 
 export const crmTaskStatus = z.enum(['todo', 'in_progress', 'done'])
 export type CrmTaskStatus = z.infer<typeof crmTaskStatus>
+
+/** The task's lifecycle. Work starts as `todo`, is picked up, and finishes —
+ *  and a finished task can be reopened (`done → todo`), because "actually, not
+ *  done" is a fact a task board needs to be able to record. What it can never
+ *  do is skip the work: `todo → done` directly is legal for a task completed
+ *  the moment it was picked up, but a `done` task returns to `todo`, never
+ *  straight back to `in_progress` without being re-taken. */
+export const CRM_TASK_STATUS_TRANSITIONS: TransitionTable<CrmTaskStatus> = {
+  todo: ['in_progress', 'done'],
+  in_progress: ['todo', 'done'],
+  done: ['todo'],
+}
 
 export const crmTaskCreate = z.object({
   title: nonEmpty.max(300),

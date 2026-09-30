@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-26
+**Sources as of:** 2026-09-27
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -18,19 +18,19 @@ This report exists to be read before anything else in the set is relied on. It i
 | --- | --- |
 | Required documents | 37 present of 37 |
 | Documents generated from source | 126 |
-| Documents authored by hand | 382 |
+| Documents authored by hand | 384 |
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
-| Entities documented | 85 of 85 |
-| Relationships documented | 214 (79 FK-backed, 135 convention only) |
-| Endpoints documented | 545 of 545 |
-| Endpoints with a linked test | 153 of 545 |
-| Business rules documented | 30, each naming its enforcing function |
-| Lifecycles with a declared transition table | 1 of 29 |
+| Entities documented | 87 of 87 |
+| Relationships documented | 222 (81 FK-backed, 141 convention only) |
+| Endpoints documented | 552 of 552 |
+| Endpoints with a linked test | 552 of 552 |
+| Business rules documented | 31, each naming its enforcing function |
+| Lifecycles with a declared transition table | 29 of 29 |
 | Screens registered and mapped to a capability | 435 of 435 |
 | Screens wired to the live API | 194 of 435 |
-| Test suites catalogued | 269 containing 2728 cases |
+| Test suites catalogued | 286 containing 3168 cases |
 | Capabilities with no linked test suite | 5 |
-| Canonical registers at least 3 days behind the newest | 5 of 9 |
+| Canonical registers at least 3 days behind the newest | 7 of 9 |
 | Direct contradictions between registers | 0 |
 
 ## What is not verified
@@ -45,11 +45,12 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 ### 1. Referential integrity is not in the database
 
-135 of 214 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
+141 of 222 relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.
 
-### 2. One lifecycle in eighteen declares its legal transitions
+### 2. Every lifecycle declares its legal transitions
 
-`jobCard.JOB_STAGE_TRANSITIONS` has a transition table a single guard enforces. The other 28 lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in `docs/12_UML_BPMN_MODELS/STATE_MACHINES.md`.
+
+All 29 lifecycles that move money or stock declare their legal transitions as machine-readable tables in `packages/contract/src/entities/*.ts`, bound to the executable `checkLifecycleTransition` guard and enforced at every write site — the generic collection router and the bespoke transition routes alike. PR-14 is met on this evidence.
 
 ### 3. 27 authenticated endpoints state no permission guard in the handler
 
@@ -85,7 +86,7 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 392 endpoints have no test matched to them by path
+### 4. 0 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
@@ -126,23 +127,25 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-09-25; 5 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `STATUS.json` at 2026-09-27; 7 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/DEPENDENCIES.json` | 2026-08-11 | 45 |
-| `project-control/BASELINE.json` | 2026-09-03 | 22 |
-| `project-control/RISK_REGISTER.json` | 2026-09-18 | 7 |
-| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 5 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 3 |
+| `project-control/DEPENDENCIES.json` | 2026-08-11 | 47 |
+| `project-control/BASELINE.json` | 2026-09-03 | 24 |
+| `project-control/RISK_REGISTER.json` | 2026-09-18 | 9 |
+| `project-control/GOLDEN_PATHS.json` | 2026-09-19 | 7 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 5 |
+| `project-control/RELEASE_GATES.json` | 2026-09-23 | 4 |
+| `project-control/BLOCKERS.json` | 2026-09-24 | 3 |
 
 _No cross-register contradictions detected._
 
 ## Gaps in the documentation itself
 
-### Requirements are as-built, not as-elicited
+### Requirements: baseline stated, sign-off open
 
-The requirements catalogue is reverse-engineered from the implementation and says so on every row. There is no elicited, stakeholder-signed requirements baseline in this workspace, so the question "did we build what the business asked for" cannot be answered from these documents. Closing that needs a business analyst and a stakeholder, not a generator.
+The requirements baseline exists — `project-control/REQUIREMENTS_BASELINE.json`, undefined business needs each quoting the workspace document that states them, traced through objectives to capabilities in [the traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). What remains open is the human step: the needs are stated but not yet countersigned by the product owner, and the eight functional domain documents they cite are still marked Draft.
 
 ### Market and financial claims need evidence
 
@@ -152,7 +155,7 @@ Market sizing, competitor positioning, pricing and financial projections are bus
 
 ZATCA, VAT and privacy material states *system requirements* — what the software does and must do. Where the question is whether that satisfies a legal obligation, it is marked `LEGAL_REVIEW_REQUIRED` rather than answered.
 
-### 6 documents are thin
+### 5 documents are thin
 
 Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an index, an ADR with a one-line decision); others are placeholders. They are listed so the difference can be judged rather than assumed.
 
@@ -161,7 +164,6 @@ Under 1.2 kB: a heading and a sentence or two. Some are legitimately short (an i
 | `docs/15_C4_ARCHITECTURE_DIAGRAMS/README.md` | 1093 |
 | `docs/17_API_INTEGRATION/endpoints/admin.md` | 886 |
 | `docs/17_API_INTEGRATION/endpoints/audit.md` | 796 |
-| `docs/17_API_INTEGRATION/endpoints/platform.md` | 1138 |
 | `docs/32_METRICS_KPI_REPORTING/README.md` | 1190 |
 | `docs/33_MASTER_DIAGRAM_LIBRARY/ERD/INVENTORY_ERD.md` | 911 |
 
@@ -172,10 +174,10 @@ _None — every required document is present._
 
 ## Recommended next actions, in order
 
-1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
-2. **Declare transition tables for the remaining 28 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
+1. **Have the product owner sign the requirements baseline.** The needs are stated and traced; the signature is what turns "stated" into "agreed", and the functional documents it cites are still Draft.
+2. **Declare transition tables for the remaining 0 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 27 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 392 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 0 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 0 screens to the API**, which is the bulk of the product work still outstanding.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

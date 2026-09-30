@@ -8,7 +8,8 @@
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { ulid } from 'ulid'
-import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate } from '@salis/contract'
+import { declinedJobDeclineBody, estimateApproveBody, estimateCreate, estimateUpdate, ESTIMATE_STATUS_TRANSITIONS } from '@salis/contract'
+import { canTransitionState } from '@salis/contract'
 import { checkEstimateFresh, computeInvoiceTotals } from '@salis/contract/rules'
 import { writeAudit } from '../audit/audit'
 import { declinedJobs, estimateLines, estimates } from '../db/schema'
@@ -130,7 +131,6 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       if (parsed.data.customerName) patch.customerName = parsed.data.customerName
       if (parsed.data.vehicleLabel) patch.vehicleLabel = parsed.data.vehicleLabel
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
-      if (parsed.data.status) patch.status = parsed.data.status
 
       if (parsed.data.lines) {
         const totals = computeInvoiceTotals(
@@ -203,6 +203,9 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
       const before = await loadEstimate(tx, id, { forUpdate: true })
       if (before.status === 'approved') throw conflict('This estimate is already approved.')
       if (before.status === 'rejected') throw conflict('This estimate was rejected.')
+      if (!canTransitionState(ESTIMATE_STATUS_TRANSITIONS, before.status, 'approved')) {
+        throw ruleViolated('An expired estimate cannot be approved. Raise a revision instead.')
+      }
 
       const stale = checkEstimateFresh({
         validUntil: before.validUntil ? before.validUntil.toISOString() : null,
@@ -251,6 +254,9 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     return withTenant(deps.db, principal, async (tx) => {
       const before = await loadEstimate(tx, id)
       if (before.status === 'approved') throw conflict('An approved estimate cannot be rejected.')
+      if (!canTransitionState(ESTIMATE_STATUS_TRANSITIONS, before.status, 'rejected')) {
+        throw ruleViolated('An expired estimate cannot be rejected; it is already closed.')
+      }
       const [after] = await tx
         .update(estimates)
         .set({ status: 'rejected', updatedBy: principal.userId })

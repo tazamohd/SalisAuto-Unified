@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -7,15 +7,15 @@
   ],
   "handEdit": "Never. Edit the source, then regenerate.",
   "totals": {
-    "entities": 85,
-    "tenantScoped": 80,
-    "branchScoped": 78,
-    "softDelete": 78,
-    "versioned": 78,
-    "audited": 77,
+    "entities": 87,
+    "tenantScoped": 82,
+    "branchScoped": 80,
+    "softDelete": 80,
+    "versioned": 80,
+    "audited": 79,
     "withMoneyColumns": 36,
-    "rlsEnabled": 81,
-    "columns": 1462
+    "rlsEnabled": 83,
+    "columns": 1502
   },
   "entities": [
     {
@@ -305,6 +305,8 @@
         "REL-CONVERSATIONS-ORG-ID",
         "REL-SUBSCRIPTION-REQUESTS-ORG-ID",
         "REL-SUPPORT-TICKETS-ORG-ID",
+        "REL-APPROVAL-LINKS-ORG-ID",
+        "REL-APPROVAL-EVIDENCE-ORG-ID",
         "REL-AUDIT-LOG-ORG-ID",
         "REL-IDEMPOTENCY-KEYS-ORG-ID"
       ],
@@ -634,13 +636,16 @@
         "REL-AI-AGENTS-BRANCH-ID",
         "REL-CONVERSATIONS-BRANCH-ID",
         "REL-SUPPORT-TICKETS-BRANCH-ID",
+        "REL-APPROVAL-LINKS-BRANCH-ID",
+        "REL-APPROVAL-EVIDENCE-BRANCH-ID",
         "REL-AUDIT-LOG-BRANCH-ID"
       ],
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-MULTI-LOCATION-DASHBOARD-TEST-TSX",
-        "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS"
+        "TS-SERVER-TESTS-INVENTORY-ENFORCEMENT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -1658,7 +1663,9 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -2023,7 +2030,8 @@
         "REL-INVOICES-CUSTOMER-ID",
         "REL-CUSTOMER-FEEDBACK-CUSTOMER-ID",
         "REL-INSURANCE-POLICIES-CUSTOMER-ID",
-        "REL-LOAN-CONTRACTS-CUSTOMER-ID"
+        "REL-LOAN-CONTRACTS-CUSTOMER-ID",
+        "REL-APPROVAL-LINKS-CUSTOMER-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -2037,6 +2045,8 @@
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-AUTH-TEST-TS",
         "TS-SERVER-TESTS-EXPORT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
     },
@@ -2401,7 +2411,8 @@
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-KIOSK-IDENTIFY-TEST-TSX",
         "TS-APP-TESTS-PORTAL-CUSTOMER-TEST-TSX",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -2613,7 +2624,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-COMPONENT-CUSTOMER-APP-BOOKING-TEST-TSX",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -3473,6 +3485,8 @@
         "TS-APP-TESTS-PORTAL-TECHNICIAN-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
         "TS-SERVER-TESTS-WORKSHOP-REPORTS-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -3968,7 +3982,9 @@
       "relationshipsIn": [
         "REL-ESTIMATE-LINES-ESTIMATE-ID",
         "REL-DECLINED-JOBS-ESTIMATE-ID",
-        "REL-INVOICES-ESTIMATE-ID"
+        "REL-INVOICES-ESTIMATE-ID",
+        "REL-APPROVAL-LINKS-ESTIMATE-ID",
+        "REL-APPROVAL-EVIDENCE-ESTIMATE-ID"
       ],
       "rlsEnabled": true,
       "tests": [
@@ -3982,7 +3998,11 @@
         "TS-SERVER-TESTS-APPROVALS-QUEUE-TEST-TS",
         "TS-SERVER-TESTS-CANNED-JOBS-TEST-TS",
         "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
-        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS"
+        "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS"
       ]
     },
     {
@@ -4293,7 +4313,9 @@
         "REL-INSPECTION-FINDINGS-ESTIMATE-LINE-ID"
       ],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
+      ]
     },
     {
       "id": "ENT-DECLINED-JOBS",
@@ -6877,6 +6899,8 @@
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-DOCUMENT-CHAIN-TEST-TS",
         "TS-SERVER-TESTS-FINANCE-REPORTS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS",
         "TS-SERVER-TESTS-WRITES-TEST-TS"
       ]
@@ -7186,7 +7210,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
+      ]
     },
     {
       "id": "ENT-PAYMENTS",
@@ -7489,7 +7515,10 @@
         "TS-APP-TESTS-FINANCE-SCREENS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-API-TEST-TS",
-        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS"
+        "TS-SERVER-TESTS-INSURANCE-LOANS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-07-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -7793,6 +7822,7 @@
         "TS-APP-TESTS-FINANCE-TRANSPORT-TEST-TS",
         "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-SEED-COHERENCE-TEST-TS"
       ]
     },
@@ -8159,6 +8189,11 @@
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
         "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-02-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-05-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS",
         "TS-SERVER-TESTS-WAREHOUSE-ZONES-TEST-TS"
       ]
     },
@@ -8794,7 +8829,8 @@
         "TS-APP-E2E-SUPPLIER-ORDER-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-PARTS-CATALOG-SEAM-TEST-TSX",
         "TS-SERVER-TESTS-PARTS-NETWORK-TEST-TS",
-        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS"
+        "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -9167,7 +9203,9 @@
         "TS-APP-E2E-SUPPLIER-PORTAL-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-PROCUREMENT-GAPS-TEST-TS",
-        "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS"
+        "TS-APP-TESTS-PROCUREMENT-RULES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -9460,7 +9498,9 @@
       ],
       "relationshipsIn": [],
       "rlsEnabled": true,
-      "tests": []
+      "tests": [
+        "TS-SERVER-TESTS-PROOF-ACTIONS-1-TEST-TS"
+      ]
     },
     {
       "id": "ENT-PURCHASE-ORDERS",
@@ -10453,6 +10493,7 @@
         "TS-APP-TESTS-COMPONENT-TECHNICIAN-LEADERBOARDS-TEST-TSX",
         "TS-APP-TESTS-COMPONENT-WORKSHOP-SCHEDULE-TEST-TSX",
         "TS-APP-TESTS-WORKSHOP-VEHICLE-HISTORY-TEST-TSX",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS",
         "TS-SERVER-TESTS-TECHNICIAN-LEADERBOARD-TEST-TS"
       ]
     },
@@ -10736,7 +10777,8 @@
         "TS-APP-E2E-ORG-BRANCH-SETUP-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-COST-CENTERS-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
-        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS"
+        "TS-SERVER-TESTS-DEPARTMENTS-WRITE-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -11058,7 +11100,9 @@
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-PUBLIC-CONTACT-LIVE-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
-        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS"
+        "TS-SERVER-TESTS-COLLECTIONS-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -11355,7 +11399,8 @@
         "TS-APP-TESTS-COMPONENT-DASHBOARD-ROLE-ADAPTIVE-TEST-TSX",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-UNIT-DERIVATIONS-TEST-TS",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -11742,7 +11787,9 @@
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
         "TS-APP-TESTS-CRM-GAPS-TEST-TS",
         "TS-APP-TESTS-SCREEN-SEAM-WIRING-TEST-TSX",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-3-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-03-TEST-TS"
       ]
     },
     {
@@ -11987,7 +12034,8 @@
       "tests": [
         "TS-APP-E2E-CRM-LEAD-CONVERSION-SPEC-TS",
         "TS-APP-TESTS-COMPONENT-CHARTS-TEST-TSX",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -14016,7 +14064,8 @@
       "tests": [
         "TS-APP-E2E-ACCOUNTING-RECONCILIATION-SPEC-TS",
         "TS-APP-E2E-ACCOUNTING-SPEC-TS",
-        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS"
+        "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-09-TEST-TS"
       ]
     },
     {
@@ -16995,7 +17044,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
-        "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX"
+        "TS-APP-TESTS-SETTINGS-SYSTEM-SETTINGS-TEST-TSX",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-04-TEST-TS"
       ]
     },
     {
@@ -19265,7 +19315,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
-        "TS-SERVER-TESTS-HR-TEST-TS"
+        "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-01-TEST-TS"
       ]
     },
     {
@@ -20185,7 +20236,8 @@
       "tests": [
         "TS-APP-E2E-EMPLOYEE-ONBOARDING-SPEC-TS",
         "TS-APP-TESTS-HR-FIXTURE-TEST-TSX",
-        "TS-SERVER-TESTS-HR-TEST-TS"
+        "TS-SERVER-TESTS-HR-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-06-TEST-TS"
       ]
     },
     {
@@ -22659,7 +22711,9 @@
       "tests": [
         "TS-APP-TESTS-COMPONENT-WORKSHOP-LIVE-WIRING-TEST-TSX",
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
-        "TS-SERVER-TESTS-OBD-OTP-TEST-TS"
+        "TS-SERVER-TESTS-OBD-OTP-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-08-TEST-TS"
       ]
     },
     {
@@ -23329,7 +23383,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-E2E-CUSTOMER-PORTAL-SPEC-TS",
-        "TS-APP-E2E-ESTIMATES-SPEC-TS"
+        "TS-APP-E2E-ESTIMATES-SPEC-TS",
+        "TS-SERVER-TESTS-PROOF-ACTIONS-2-TEST-TS"
       ]
     },
     {
@@ -25263,7 +25318,8 @@
       "rlsEnabled": true,
       "tests": [
         "TS-APP-TESTS-UNIT-GENERATED-TABLES-TEST-TS",
-        "TS-SERVER-TESTS-AI-USAGE-SUMMARY-TEST-TS"
+        "TS-SERVER-TESTS-AI-USAGE-SUMMARY-TEST-TS",
+        "TS-SERVER-TESTS-PROOF-COLLECTIONS-10-TEST-TS"
       ]
     },
     {
@@ -26565,6 +26621,734 @@
       "relationshipsOut": [],
       "relationshipsIn": [],
       "rlsEnabled": false,
+      "tests": []
+    },
+    {
+      "id": "ENT-APPROVAL-LINKS",
+      "property": "approvalLinks",
+      "table": "approval_links",
+      "description": "One per customer-approval session. The customer reaches the approval page through a single-use link — a URL that contains an opaque, hashed bearer token. The link is bound at issuance to a specific estimate `version` so a re-issued revision cannot be approved on a stale token; it expires (24h default); and it dies the moment a `/sign` call consumes it. Subsequent reads of a used token are 410, not \"still good\". Like `otp_challenges`, the plaintext token is never written: only its SHA-256 digest. The plaintext is returned once at issuance, lives in the customer's SMS/email, and is gone.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "estimateId",
+          "column": "estimate_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "estimateVersion",
+          "column": "estimate_version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "customerId",
+          "column": "customer_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "tokenHash",
+          "column": "token_hash",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "expiresAt",
+          "column": "expires_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "usedAt",
+          "column": "used_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "consumedByAction",
+          "column": "consumed_by_action",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "lastReminderAt",
+          "column": "last_reminder_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reminderCount",
+          "column": "reminder_count",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "0",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "signatureChallengeId",
+          "column": "signature_challenge_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "approval_links_token_idx",
+          "unique": true,
+          "columns": [
+            "orgId",
+            "tokenHash"
+          ]
+        },
+        {
+          "name": "approval_links_estimate_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "estimateId",
+            "usedAt"
+          ]
+        },
+        {
+          "name": "approval_links_active_idx",
+          "unique": false,
+          "columns": [
+            "expiresAt"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-APPROVAL-LINKS-ORG-ID",
+        "REL-APPROVAL-LINKS-BRANCH-ID",
+        "REL-APPROVAL-LINKS-ESTIMATE-ID",
+        "REL-APPROVAL-LINKS-CUSTOMER-ID"
+      ],
+      "relationshipsIn": [
+        "REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID"
+      ],
+      "rlsEnabled": true,
+      "tests": []
+    },
+    {
+      "id": "ENT-APPROVAL-EVIDENCE",
+      "property": "approvalEvidence",
+      "table": "approval_evidence",
+      "description": "The evidence a customer-side approval leaves behind. Append-only; the trigger from 0011 applies so it cannot be edited after capture. Both the drawn SVG path and the typed full-name surface use the same row — one of `signatureSvgPath` / `fullName` is set, `signatureShape` says which. The audit log carries a digest of the path and the originating IP/user-agent; the row itself holds the artifact for replay.",
+      "columns": [
+        {
+          "property": "id",
+          "column": "id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": true,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "orgId",
+          "column": "org_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": {
+            "table": "organizations",
+            "column": "id"
+          },
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "branchId",
+          "column": "branch_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdAt",
+          "column": "created_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedAt",
+          "column": "updated_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "now()",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "createdBy",
+          "column": "created_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "updatedBy",
+          "column": "updated_by",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "deletedAt",
+          "column": "deleted_at",
+          "type": "timestamptz",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "version",
+          "column": "version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": true,
+          "default": "1",
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "approvalLinkId",
+          "column": "approval_link_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "estimateId",
+          "column": "estimate_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "estimateVersion",
+          "column": "estimate_version",
+          "type": "integer",
+          "via": null,
+          "length": null,
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "signatureShape",
+          "column": "signature_shape",
+          "type": "varchar",
+          "via": null,
+          "length": "16",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "signatureSvgPath",
+          "column": "signature_svg_path",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "fullName",
+          "column": "full_name",
+          "type": "varchar",
+          "via": null,
+          "length": "200",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "action",
+          "column": "action",
+          "type": "varchar",
+          "via": null,
+          "length": "24",
+          "notNull": true,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "acceptedLineIds",
+          "column": "accepted_line_ids",
+          "type": "jsonb",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "reason",
+          "column": "reason",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "ip",
+          "column": "ip",
+          "type": "varchar",
+          "via": null,
+          "length": "64",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "userAgent",
+          "column": "user_agent",
+          "type": "text",
+          "via": null,
+          "length": null,
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        },
+        {
+          "property": "challengeId",
+          "column": "challenge_id",
+          "type": "varchar",
+          "via": null,
+          "length": "ULID_LENGTH",
+          "notNull": false,
+          "primaryKey": false,
+          "unique": false,
+          "hasDefault": false,
+          "default": null,
+          "references": null,
+          "money": false,
+          "presentational": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "approval_evidence_link_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "approvalLinkId"
+          ]
+        },
+        {
+          "name": "approval_evidence_estimate_idx",
+          "unique": false,
+          "columns": [
+            "orgId",
+            "estimateId"
+          ]
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "foreignKeys": [
+        {
+          "column": "org_id",
+          "referencesProperty": "organizations",
+          "referencesColumn": "id",
+          "referencesTable": "organizations"
+        }
+      ],
+      "tenantScoped": true,
+      "branchScoped": true,
+      "softDelete": true,
+      "versioned": true,
+      "audited": true,
+      "moneyColumns": [],
+      "presentationalColumns": [],
+      "missingUniversal": [],
+      "endpoints": [],
+      "collection": null,
+      "relationshipsOut": [
+        "REL-APPROVAL-EVIDENCE-ORG-ID",
+        "REL-APPROVAL-EVIDENCE-BRANCH-ID",
+        "REL-APPROVAL-EVIDENCE-APPROVAL-LINK-ID",
+        "REL-APPROVAL-EVIDENCE-ESTIMATE-ID"
+      ],
+      "relationshipsIn": [],
+      "rlsEnabled": true,
       "tests": []
     },
     {

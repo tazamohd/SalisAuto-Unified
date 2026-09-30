@@ -12,7 +12,7 @@
 
 # Domain — Design system and reference surfaces
 
-**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-DESIGNSYSTEM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -48,28 +48,28 @@ _No lifecycle in the contract belongs to this domain._
 
 | Screen | Route | Surface | Data-backed | Loading | Error | Empty | Arabic | e2e |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| D-UI.ActivityFeed | `/ui/activity-feed` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.AdvancedFilters | `/ui/advanced-filters` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Attachments | `/ui/attachments` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.CalendarView | `/ui/calendar-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.CardView | `/ui/card-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Charts | `/ui/charts` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Comments | `/ui/comments` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.ExportCenter | `/ui/export-center` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.ImportCenter | `/ui/import-center` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.KanbanView | `/ui/kanban-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.ListView | `/ui/list-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.MapView | `/ui/map-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.MediaGallery | `/ui/media-gallery` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Messages | `/ui/messages` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Actions | `/ui/modals/actions` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Capture | `/ui/modals/capture` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.CRUD | `/ui/modals/crud` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Data | `/ui/modals/data` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Lifecycle | `/ui/modals/lifecycle` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.Modals.Status | `/ui/modals/status` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.TableView | `/ui/table-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.ActivityFeed | `/ui/activity-feed` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.AdvancedFilters | `/ui/advanced-filters` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Attachments | `/ui/attachments` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.CalendarView | `/ui/calendar-view` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.CardView | `/ui/card-view` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Charts | `/ui/charts` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Comments | `/ui/comments` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.ExportCenter | `/ui/export-center` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.ImportCenter | `/ui/import-center` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.KanbanView | `/ui/kanban-view` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.ListView | `/ui/list-view` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.MapView | `/ui/map-view` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.MediaGallery | `/ui/media-gallery` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Messages | `/ui/messages` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Modals.Actions | `/ui/modals/actions` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Modals.Capture | `/ui/modals/capture` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Modals.CRUD | `/ui/modals/crud` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Modals.Data | `/ui/modals/data` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Modals.Lifecycle | `/ui/modals/lifecycle` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.Modals.Status | `/ui/modals/status` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.TableView | `/ui/table-view` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.TimelineView | `/ui/timeline-view` | reference | **mock** | yes | — | yes | verified | yes |
 | F-001 | `/dashboard-home` | app | yes | yes | yes | yes | verified | yes |
 | F-002 | `/welcome-page` | app | yes | yes | — | — | verified | yes |
 | F-003 | `/dashboard-main` | app | yes | yes | yes | yes | verified | yes |

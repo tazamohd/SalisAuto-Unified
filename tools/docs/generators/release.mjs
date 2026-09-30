@@ -48,7 +48,19 @@ export function generateRelease(model, requirements, trace, controlStats) {
     { id: 'PR-12', criterion: 'Every endpoint has a test matched to it', met: trace.untestedEndpoints === 0, evidence: `${trace.untestedEndpoints} of ${model.api.length} unmatched by path` },
     { id: 'PR-13', criterion: 'No open release blocker', met: Array.isArray(blockers?.blockers) ? blockers.blockers.filter((b) => b.status !== 'closed' && b.status !== 'resolved').length === 0 : blockers === null, evidence: 'project-control/BLOCKERS.json' },
     { id: 'PR-14', criterion: 'Every lifecycle that moves money or stock declares its legal transitions', met: model.stateMachines.filter((m) => !m.transitionsDeclared).length === 0, evidence: `${model.stateMachines.filter((m) => m.transitionsDeclared).length} of ${model.stateMachines.length} declared` },
-    { id: 'PR-15', criterion: 'A requirements baseline exists that traces to stated business need', met: false, evidence: 'Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace.' },
+    (() => {
+      const b = trace.baseline
+      if (!b) return { id: 'PR-15', criterion: 'A requirements baseline exists that traces to stated business need', met: false, evidence: 'Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace.' }
+      const met = b.needs > 0 && b.needsUnanswered === 0 && b.capabilitiesUnanswered === 0
+      return {
+        id: 'PR-15',
+        criterion: 'A requirements baseline exists that traces to stated business need',
+        met,
+        evidence: met
+          ? `project-control/REQUIREMENTS_BASELINE.json — ${b.needs} needs, each quoting a workspace document; every capability answers a stated need; owner sign-off still open`
+          : `${b.needs} needs baselined; ${b.needsUnanswered} need(s) with no capability, ${b.capabilitiesUnanswered} capabilit${b.capabilitiesUnanswered === 1 ? 'y' : 'ies'} answering no stated need`,
+      }
+    })(),
   ]
   const met = criteria.filter((c) => c.met).length
 
@@ -90,15 +102,17 @@ export function generateRelease(model, requirements, trace, controlStats) {
       table(
         ['#', 'Limitation', 'Consequence', 'Evidence'],
         [
-          ['L-01', `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key`, 'Orphaned references are possible; no cascade; integrity depends on application code', '`server/src/db/schema.ts`'],
-          ['L-02', `${t.mockOnly} of ${t.capabilities} screens read design fixtures, not the API`, 'Behaviour under real data, latency and error conditions is unproven for those screens', '`project-control/STATUS.json`'],
-          ['L-03', `${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles declare states but no legal transitions`, 'An illegal status move is refused only where a handler happens to check', '`packages/contract/src/entities/*.ts`'],
-          ['L-04', `Only ${t.tabletVerified} of ${t.capabilities} screens are tablet-verified`, 'Tablet is the primary device on a workshop floor; layout regressions would not be caught', '`project-control/STATUS.json`'],
-          ['L-05', 'Requirements are reverse-engineered from the implementation', 'The set cannot answer whether the system does what the business asked for', '`docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md`'],
-          ['L-06', `${trace.untestedEndpoints} endpoints have no test matched to them by path`, 'Over-reports (helpers and golden paths do not match), but the write endpoints among them are real exposure', '`project-control/API_REGISTRY.json`'],
-          ['L-07', 'Market, pricing and financial figures are unsourced', 'Anything in those sections is marked `RESEARCH_REQUIRED` and must not be quoted', '`docs/02_MARKET_BUSINESS_RESEARCH/`'],
-          ['L-08', 'ZATCA and privacy material states system behaviour, not legal sufficiency', 'Compliance conclusions are marked `LEGAL_REVIEW_REQUIRED`', '`docs/26_LEGAL_COMPLIANCE/`'],
-        ],
+          [`${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key`, 'Orphaned references are possible; no cascade; integrity depends on application code', '`server/src/db/schema.ts`'],
+          [`${t.mockOnly} of ${t.capabilities} screens read design fixtures, not the API`, 'Behaviour under real data, latency and error conditions is unproven for those screens', '`project-control/STATUS.json`'],
+          ...(model.stateMachines.some((m) => !m.transitionsDeclared)
+            ? [[`${model.stateMachines.filter((m) => !m.transitionsDeclared).length} of ${model.stateMachines.length} lifecycles declare states but no legal transitions`, 'An illegal status move is refused only where a handler happens to check', '`packages/contract/src/entities/*.ts`']]
+            : []),
+          [`Only ${t.tabletVerified} of ${t.capabilities} screens are tablet-verified`, 'Tablet is the primary device on a workshop floor; layout regressions would not be caught', '`project-control/STATUS.json`'],
+          ['Requirements are reverse-engineered from the implementation', 'The set cannot answer whether the system does what the business asked for', '`docs/09_SYSTEM_ANALYSIS/REQUIREMENTS_CATALOG.md`'],
+          [`${trace.untestedEndpoints} endpoints have no test matched to them by path`, 'Over-reports (helpers and golden paths do not match), but the write endpoints among them are real exposure', '`project-control/API_REGISTRY.json`'],
+          ['Market, pricing and financial figures are unsourced', 'Anything in those sections is marked `RESEARCH_REQUIRED` and must not be quoted', '`docs/02_MARKET_BUSINESS_RESEARCH/`'],
+          ['ZATCA and privacy material states system behaviour, not legal sufficiency', 'Compliance conclusions are marked `LEGAL_REVIEW_REQUIRED`', '`docs/26_LEGAL_COMPLIANCE/`'],
+        ].map(([limitation, consequence, evidence], i) => [`L-${String(i + 1).padStart(2, '0')}`, limitation, consequence, evidence]),
       ),
       '',
     ].join('\n'),

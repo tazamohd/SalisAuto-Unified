@@ -14,12 +14,21 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 /* ------------------------------------------------------------- enumerations */
 
 export const supplierStatus = z.enum(['active', 'inactive'])
 export type SupplierStatus = z.infer<typeof supplierStatus>
+
+/** A vendor directory entry is active or inactive, and either way round is
+ *  reversible — a supplier who returns comes back. Deactivation is the
+ *  directory's soft "we no longer buy from this one"; it is not a lifecycle
+ *  end, and a hard removal is the generic router's delete, not a status. */
+export const SUPPLIER_STATUS_TRANSITIONS: TransitionTable<SupplierStatus> = {
+  active: ['inactive'],
+  inactive: ['active'],
+}
 
 export const requisitionStatus = z.enum([
   'draft',
@@ -29,6 +38,21 @@ export const requisitionStatus = z.enum([
   'ordered',
 ])
 export type RequisitionStatus = z.infer<typeof requisitionStatus>
+
+/** The request-to-buy pipeline, matching `routes/procurement.ts` gate for
+ *  gate: drafted, `submitted` for decision, then `approved` (ceiling and
+ *  segregation of duties checked) or `rejected` with a reason. An approved
+ *  requisition ends at `ordered` — the purchase order raised from it marks it
+ *  so it cannot be raised twice. A draft is withdrawn by deletion or edited in
+ *  place; it is never *rejected*, because a rejection is a decision about a
+ *  request that was actually made, and `rejected` and `ordered` are ends. */
+export const REQUISITION_STATUS_TRANSITIONS: TransitionTable<RequisitionStatus> = {
+  draft: ['submitted'],
+  submitted: ['approved', 'rejected'],
+  approved: ['ordered'],
+  rejected: [],
+  ordered: [],
+}
 
 export const requisitionPriority = z.enum(['low', 'normal', 'high', 'urgent'])
 export type RequisitionPriority = z.infer<typeof requisitionPriority>
@@ -42,6 +66,22 @@ export const purchaseOrderStatus = z.enum([
   'closed',
 ])
 export type PurchaseOrderStatus = z.infer<typeof purchaseOrderStatus>
+
+/** The purchase order's lifecycle. A draft is `approved` (ceiling and
+ *  segregation of duties checked) and may then be `sent` to the supplier; a
+ *  sent or approved order `receives` stock line by line — `receiving` while
+ *  any line is short, `received` when every line has met its ordered quantity,
+ *  which one complete receipt may reach from any receivable state — and a
+ *  fully received order is `closed`. Approval is the money gate and nothing
+ *  moves before it: the receiving route refuses a draft outright. */
+export const PURCHASE_ORDER_STATUS_TRANSITIONS: TransitionTable<PurchaseOrderStatus> = {
+  draft: ['approved', 'sent'],
+  approved: ['sent', 'receiving', 'received'],
+  sent: ['receiving', 'received'],
+  receiving: ['received'],
+  received: ['closed'],
+  closed: [],
+}
 
 /* ---------------------------------------------------------------- suppliers */
 

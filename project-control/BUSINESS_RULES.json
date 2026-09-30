@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 30,
-    "guards": 16,
+    "rules": 31,
+    "guards": 17,
     "calculations": 1,
     "constants": 2
   },
@@ -152,6 +152,19 @@
       "messages": [],
       "enforcedIn": "packages/contract/src/rules/inventory.ts",
       "evidence": "packages/contract/src/rules/inventory.ts"
+    },
+    {
+      "id": "BR-LIFECYCLES-checkLifecycleTransition",
+      "name": "checkLifecycleTransition",
+      "domain": "lifecycles",
+      "kind": "GUARD",
+      "statement": "The declared table governs. A move it does not list — including a move out of a terminal state — is refused; a write that leaves the status unchanged is a no-op, not a transition, and is allowed.",
+      "section": null,
+      "messages": [
+        "${lifecycle.field}: a move from ${from} to ${to} is not declared."
+      ],
+      "enforcedIn": "packages/contract/src/rules/lifecycles.ts",
+      "evidence": "packages/contract/src/rules/lifecycles.ts"
     },
     {
       "id": "BR-LOANS-amortisedInstalmentHalalas",

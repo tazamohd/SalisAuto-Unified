@@ -2,10 +2,26 @@
  *  approver's ceiling escalates instead of approving (`RBAC.md` §ceilings). */
 import { z } from 'zod'
 import { halalas, isoDateTime, nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const estimateStatus = z.enum(['draft', 'sent', 'approved', 'rejected', 'expired'])
 export type EstimateStatus = z.infer<typeof estimateStatus>
+
+/** The estimate's lifecycle — the money document whose approval is gated on a
+ *  ceiling and segregation of duties. Status never moves through a patch
+ *  (`estimateUpdate` omits it): a draft is sent, decided (approved or
+ *  rejected), and a sent estimate that outlives its `validUntil` expires.
+ *  Approved and rejected are decisions and do not reopen — a changed estimate
+ *  is a revision, a new row with its own trail. Expired is terminal too: an
+ *  expired estimate is refused by the approval route's freshness check, so no
+ *  writer may legally move it anywhere. */
+export const ESTIMATE_STATUS_TRANSITIONS: TransitionTable<EstimateStatus> = {
+  draft: ['sent', 'approved', 'rejected'],
+  sent: ['approved', 'rejected', 'expired'],
+  approved: [],
+  rejected: [],
+  expired: [],
+}
 
 export const estimateLine = z.object({
   description: nonEmpty.max(300),
@@ -31,9 +47,13 @@ export const estimateCreate = z.object({
   notes: z.string().max(2000).optional(),
 })
 
-export const estimateUpdate = estimateCreate.partial().extend({
-  status: estimateStatus.optional(),
-})
+/** A general edit may change who and what the estimate is for — never where it
+ *  stands. `status` moves only through `POST /estimates/:id/approve` and
+ *  `/reject`, which run the ceiling and segregation-of-duties gates; leaving it
+ *  off this shape is what keeps a plain PATCH from approving its own spend,
+ *  the same bypass `jobCardUpdate` closed for the stage machine. A `status`
+ *  key on a PATCH is ignored, not obeyed. */
+export const estimateUpdate = estimateCreate.partial()
 
 export const estimateApproveBody = z.object({
   reason: z.string().max(500).optional(),

@@ -7,13 +7,26 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, phone } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const fleetContractType = z.enum(['standard', 'premium', 'enterprise', 'custom'])
 export type FleetContractType = z.infer<typeof fleetContractType>
 
 export const fleetContractStatus = z.enum(['active', 'renewal', 'expired', 'suspended'])
 export type FleetContractStatus = z.infer<typeof fleetContractStatus>
+
+/** The service contract's lifecycle. `renewal` is the negotiation window a
+ *  live contract enters as its end approaches; `POST /fleets/:id/renew` is the
+ *  way back to `active` — from `renewal`, from `suspended`, or from `expired`
+ *  (a lapsed contract can still be won back). `suspended` holds the account
+ *  without ending it. Every state can reach `expired`, because a contract ends
+ *  when its term does, whatever it was doing. */
+export const FLEET_CONTRACT_STATUS_TRANSITIONS: TransitionTable<FleetContractStatus> = {
+  active: ['renewal', 'expired', 'suspended'],
+  renewal: ['active', 'expired', 'suspended'],
+  suspended: ['active', 'expired'],
+  expired: ['active'],
+}
 
 export const fleetCreate = z.object({
   name: nonEmpty.max(200),

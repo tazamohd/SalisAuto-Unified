@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -50,8 +50,8 @@
     "capabilities": 18,
     "screensMapped": 435,
     "screensTotal": 435,
-    "endpointsMapped": 545,
-    "endpointsTotal": 545
+    "endpointsMapped": 552,
+    "endpointsTotal": 552
   },
   "capabilities": [
     {
@@ -67,7 +67,7 @@
       ],
       "objective": "OBJ-THROUGHPUT",
       "objectiveName": "Increase workshop throughput",
-      "endpointCount": 128,
+      "endpointCount": 130,
       "endpoints": [
         "API-APPOINTMENTS-GET-LIST",
         "API-APPOINTMENTS-POST-LIST",
@@ -143,10 +143,12 @@
         "API-PATCH-ESTIMATES-ID",
         "API-POST-ESTIMATES-ID-APPROVE",
         "API-GET-ESTIMATES-ID-HISTORY",
+        "API-POST-ESTIMATES-ID-ISSUE-APPROVAL-LINK",
         "API-GET-ESTIMATES-ID-LINES",
         "API-POST-ESTIMATES-ID-LINES-LINEID-DECLINE",
         "API-POST-ESTIMATES-ID-REJECT",
         "API-POST-ESTIMATES-ID-REQUEST-APPROVAL-OTP",
+        "API-POST-ESTIMATES-ID-REVOKE-APPROVAL-LINK",
         "API-POST-ESTIMATES-ID-VERIFY-APPROVAL-OTP",
         "API-ESTIMATES-GETEXPORT",
         "API-INSPECTIONFINDINGS-GET-LIST",
@@ -525,7 +527,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 25,
+      "endpointCount": 26,
       "endpoints": [
         "API-POST-ESTIMATES-ID-INVOICE",
         "API-INVOICELINES-GET-LIST",
@@ -536,6 +538,7 @@
         "API-POST-INVOICES",
         "API-INVOICES-GETID",
         "API-PATCH-INVOICES-ID",
+        "API-POST-INVOICES-ID-CANCEL",
         "API-GET-INVOICES-ID-HISTORY",
         "API-POST-INVOICES-ID-ISSUE",
         "API-GET-INVOICES-ID-LINES",
@@ -1152,7 +1155,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 81,
+      "endpointCount": 85,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1229,6 +1232,10 @@
         "API-PARTSNETWORKREQUESTS-POSTBULK-DELETE",
         "API-PARTSNETWORKREQUESTS-POSTBULK-UPDATE",
         "API-PARTSNETWORKREQUESTS-GETEXPORT",
+        "API-GET-PUBLIC-ESTIMATES-TOKEN",
+        "API-POST-PUBLIC-ESTIMATES-TOKEN-REQUEST-OTP",
+        "API-POST-PUBLIC-ESTIMATES-TOKEN-SIGN",
+        "API-POST-PUBLIC-ESTIMATES-TOKEN-VERIFY-OTP",
         "API-POST-PUBLIC-LEADS",
         "API-GET-SECURITY-SUMMARY",
         "API-GET-SUBSCRIPTION",

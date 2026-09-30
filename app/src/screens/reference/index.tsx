@@ -145,7 +145,7 @@ export function UITableView() {
       <PageHeader icon="Table" title="TableView" subtitle="Tabular data with sorting, filtering and pagination" />
       <Section title="Standard Table">
         <DataTable
-          caption="Sample tabular data"
+          caption={t('Sample tabular data')}
           columns={cols}
           rows={rows}
           rowKey={r => r.id}
@@ -355,7 +355,7 @@ export function UIMapView() {
                   color={loc.status === 'Open' ? 'var(--salis-blue)' : 'var(--text-muted)'}
                 >{t(loc.status)}</Badge>
               </div>
-              <span className="text-xs text-muted">{loc.address}</span>
+              <span className="text-xs text-muted">{t(loc.address)}</span>
               <span className="text-xs text-body">{t('Active Jobs')}: {loc.jobs}</span>
             </div>
           ))}
@@ -514,7 +514,7 @@ export function UIComments() {
               <div className="flex-1 rounded-lg border border-border bg-card p-3">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-heading">{c.author}</span>
-                  <PatternLabel text={c.role} />
+                  <PatternLabel text={t(c.role)} />
                   <span className="ms-auto text-xs text-muted">{c.time}</span>
                 </div>
                 <p className="mt-1.5 text-sm text-body">{t(c.text)}</p>
@@ -551,7 +551,7 @@ export function UIAttachments() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-heading">{f.name}</p>
-                <p className="text-xs text-muted">{f.type} &middot; {f.size}</p>
+                <p className="text-xs text-muted">{t(f.type)} &middot; {f.size}</p>
               </div>
               <Button variant="ghost" size="sm"><Icon name="Download" size={14} /></Button>
             </div>
@@ -1071,10 +1071,10 @@ export function UIModalsData() {
             {[
               ['Make', 'Toyota'], ['Model', 'Camry'], ['Year', '2024'],
               ['License Plate', 'ABC 1234'], ['VIN', '1HGCG5655WA044216'], ['Color', 'Silver'],
-            ].map(([label, value]) => (
+              ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between">
                 <span className="text-xs text-muted">{t(label)}</span>
-                <span className="text-sm font-medium text-heading">{value}</span>
+                <span className="text-sm font-medium text-heading">{t(value)}</span>
               </div>
             ))}
           </div>
@@ -1229,23 +1229,34 @@ export function FlowSpec() {
 // ---------------------------------------------------------------------------
 // 27. Index (Documentation)
 // ---------------------------------------------------------------------------
+/** The group label ScreenIndex derives for a screen: its family by name, or
+ *  its route prefix capitalised. Exported because the label reaches `t()` by
+ *  variable — `ar-supplement.ts` holds its Arabic — and the supplement's
+ *  rot-guard recreates this derivation to vouch for those keys. */
+export function deriveGroupLabel(route: string, name: string): string {
+  const prefix = route.split('/').filter(Boolean)[0] ?? 'root'
+  return name.startsWith('UI.') ? 'UI Patterns'
+    : name.startsWith('CustomerApp.') ? 'Customer App'
+    : name.startsWith('PartsNetwork.') ? 'Parts Network'
+    : name.startsWith('PublicPortal.') ? 'Public Portal'
+    : name.startsWith('ProcurementPortal.') ? 'Procurement'
+    : prefix === 'ui' ? 'UI Patterns'
+    : prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/-/g, ' ')
+}
+
 export function ScreenIndex() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const [search, setSearch] = useState('')
+
+  /** Arabic counted-noun form: 1/11+ singular, 2 dual, 3–10 plural. */
+  const arCount = (n: number, dual: string, plural: string, singular: string) =>
+    n % 100 === 2 ? dual : n % 100 >= 3 && n % 100 <= 10 ? plural : singular
 
   // Group screens by route prefix
   const groups: Record<string, typeof SCREENS[number][]> = {}
   for (const screen of SCREENS) {
-    const prefix = screen.route.split('/').filter(Boolean)[0] ?? 'root'
-    // Group UI pattern screens together
-    const group = screen.name.startsWith('UI.') ? 'UI Patterns'
-      : screen.name.startsWith('CustomerApp.') ? 'Customer App'
-      : screen.name.startsWith('PartsNetwork.') ? 'Parts Network'
-      : screen.name.startsWith('PublicPortal.') ? 'Public Portal'
-      : screen.name.startsWith('ProcurementPortal.') ? 'Procurement'
-      : prefix === 'ui' ? 'UI Patterns'
-      : prefix.charAt(0).toUpperCase() + prefix.slice(1).replace(/-/g, ' ')
+    const group = deriveGroupLabel(screen.route, screen.name)
     if (!groups[group]) groups[group] = []
     groups[group].push(screen)
   }
@@ -1262,9 +1273,17 @@ export function ScreenIndex() {
       )
     : groups
 
+  const groupCount = Object.keys(groups).length
+
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('Screen Index')}>
-      <PageHeader icon="BookOpen" title="Screen Index" subtitle={`${SCREENS.length} screens across ${Object.keys(groups).length} modules`} />
+      <PageHeader
+        icon="BookOpen"
+        title="Screen Index"
+        subtitle={rtl
+          ? `${SCREENS.length} ${arCount(SCREENS.length, 'شاشتان', 'شاشات', 'شاشة')} في ${groupCount} ${arCount(groupCount, 'قسمين', 'أقسام', 'قسمًا')}`
+          : `${SCREENS.length} screens across ${groupCount} modules`}
+      />
       <Card className="p-4">
         <Input
           placeholder={t('Search screens...')}
@@ -1289,8 +1308,10 @@ export function ScreenIndex() {
                 >
                   <Icon name={s.hasMobile ? 'Smartphone' : 'Monitor'} size={14} className="flex-shrink-0 text-muted" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-heading">{s.name}</p>
-                    <p className="truncate text-xs text-muted">{s.purpose ?? s.route}</p>
+                    <p className="truncate font-mono text-xs font-medium text-heading"><code dir="ltr">{s.name}</code></p>
+                    {s.purpose
+                      ? <p className="truncate text-xs text-muted">{t(s.purpose)}</p>
+                      : <p className="truncate text-xs text-muted"><code dir="ltr">{s.route}</code></p>}
                   </div>
                   <Icon name="ChevronRight" size={12} className="flex-shrink-0 text-muted" />
                 </a>
@@ -1307,9 +1328,13 @@ export function ScreenIndex() {
 // 28. RBACSpec (Documentation)
 // ---------------------------------------------------------------------------
 export function RBACSpec() {
-  const { t } = usePreferences()
+  const { t, rtl } = usePreferences()
   const isMobile = useIsMobile()
   const modules = Object.keys(PERMS)
+
+  /** Arabic counted-noun form: 1/11+ singular, 2 dual, 3–10 plural. */
+  const arCount = (n: number, dual: string, plural: string, singular: string) =>
+    n % 100 === 2 ? dual : n % 100 >= 3 && n % 100 <= 10 ? plural : singular
 
   const ACTION_LABELS: Record<string, string> = {
     v: 'View', c: 'Create', e: 'Edit', d: 'Delete', a: 'Approve', x: 'Export',
@@ -1325,7 +1350,13 @@ export function RBACSpec() {
 
   return (
     <div className="flex animate-fade-up flex-col gap-6 motion-reduce:animate-none" aria-label={t('RBAC Specification')}>
-      <PageHeader icon="Shield" title="RBAC Specification" subtitle={`${ROLES.length} roles, ${modules.length} modules, 6 actions`} />
+      <PageHeader
+        icon="Shield"
+        title="RBAC Specification"
+        subtitle={rtl
+          ? `${ROLES.length} ${arCount(ROLES.length, 'دوران', 'أدوار', 'دورًا')} و${modules.length} ${arCount(modules.length, 'وحدتان', 'وحدات', 'وحدة')} و6 إجراءات`
+          : `${ROLES.length} roles, ${modules.length} modules, 6 actions`}
+      />
 
       {/* Role overview */}
       <Section title="Roles">
@@ -1336,8 +1367,8 @@ export function RBACSpec() {
                 <Icon name={role.icon} size={18} style={{ color: role.color }} />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-heading">{role.label}</p>
-                <p className="text-xs text-muted">{t('Scope')}: {role.scope} &middot; {t('Limit')}: {role.limit === null ? t('Unlimited') : `SAR ${(role.limit ?? 0).toLocaleString()}`}</p>
+                <p className="text-sm font-semibold text-heading">{t(role.label)}</p>
+                <p className="text-xs text-muted">{t('Scope')}: <code dir="ltr">{role.scope}</code> &middot; {t('Limit')}: {role.limit === null ? t('Unlimited') : `SAR ${(role.limit ?? 0).toLocaleString()}`}</p>
               </div>
             </div>
           ))}
@@ -1359,7 +1390,7 @@ export function RBACSpec() {
                   <th key={r.id} className="whitespace-nowrap px-2 py-2 text-center font-semibold text-heading">
                     <div className="flex flex-col items-center gap-0.5">
                       <Icon name={r.icon} size={14} style={{ color: r.color }} />
-                      <span className="text-[10px]">{r.id}</span>
+                      <code className="text-[10px]" dir="ltr">{r.id}</code>
                     </div>
                   </th>
                 ))}
@@ -1368,7 +1399,7 @@ export function RBACSpec() {
             <tbody>
               {modules.map(mod => (
                 <tr key={mod} className="border-b border-border last:border-0">
-                  <td className="sticky start-0 z-[1] bg-card px-3 py-2 font-medium capitalize text-heading">{mod}</td>
+                  <td className="sticky start-0 z-[1] bg-card px-3 py-2 font-medium capitalize text-heading"><code dir="ltr">{mod}</code></td>
                   {ROLES.map(r => {
                     const perms = PERMS[mod]?.[r.id] ?? ''
                     return (
@@ -1378,7 +1409,7 @@ export function RBACSpec() {
                             {perms.split('').map(p => {
                               const [bg, fg] = ACTION_COLORS[p] ?? ['var(--tint-neutral)', 'var(--text-muted)']
                               return (
-                                <span key={p} className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold" style={{ background: bg, color: fg }} title={ACTION_LABELS[p]}>
+                                <span key={p} className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold" style={{ background: bg, color: fg }} title={t(ACTION_LABELS[p])}>
                                   {p}
                                 </span>
                               )

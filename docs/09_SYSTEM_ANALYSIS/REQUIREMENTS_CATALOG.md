@@ -12,7 +12,7 @@
 
 # Requirements catalogue
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 172 requirements
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 175 requirements
 
 ## What these requirements are, and what they are not
 
@@ -20,7 +20,37 @@ This is a catalogue of **requirements as built**. Every entry is derived from so
 
 It answers: *what does this system guarantee, and what proves it.* That is the question an auditor, a new engineer and a release gate ask.
 
-It does **not** answer: *what did the business ask for, and did we build it.* The evidence for the first half of that question — elicited, numbered, stakeholder-signed requirements — is not in this workspace. The eight documents under `docs/requirements/functional/` are domain narratives with a document ID each, not itemised requirements. Closing that gap needs a business analyst and a stakeholder, not a generator, and the gap report records it as an open item rather than filling it in.
+**What the business asked for lives in the requirements baseline** — `20 stated needs`, each quoting a named section of a workspace document, in `project-control/REQUIREMENTS_BASELINE.json`. The chain from a stated need down to the capabilities that serve it is in [the traceability matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md). The catalogue rows below remain as-built: the honest pairing is a stated need on one side and a derived, evidenced requirement on the other.
+
+
+## The business needs baseline
+
+Authored 2026-09-29 from 9 workspace documents — the executive summary (normative) and the eight functional domain narratives. Each need states where it comes from; nothing here is invented to fill the register.
+
+| ID | Need | Stated in | Priority | Objectives | Capabilities |
+| --- | --- | --- | --- | --- | --- |
+| BN-001 | A job card is findable and traceable through its whole life - booking, check-in, diagnosis, estimate, repair, quality control, invoice, delivery - so no job is ever lost the way a paper card is. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Why it exists | P1 | OBJ-THROUGHPUT, OBJ-VISIBILITY | 5 |
+| BN-002 | Stock is visible in real time and a part cannot be reserved twice: inventory moves through a signed-delta ledger that the server enforces. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Why it exists - a part reserved twice | P1 | OBJ-MARGIN | 2 |
+| BN-003 | An estimate is approved in writing, with an itemised record and an e-signature, so nothing is approved verbally and disputed at collection. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Why it exists - an estimate approved verbally | P1 | OBJ-CASH, OBJ-CONTROL | 5 |
+| BN-004 | Invoicing complies with ZATCA Phase 2 e-invoicing and VAT is computed and reported by the system, so a VAT return is never assembled by hand. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Why it exists - a VAT return assembled by hand | P1 | OBJ-CASH, OBJ-CONTROL | 5 |
+| BN-005 | The customer hears about status changes and approves work through the product - portals, the customer app, SMS - not through an unstructured WhatsApp thread. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Why it exists - WhatsApp for customer approval | P2 | OBJ-RETENTION | 5 |
+| BN-006 | One deployment serves many garage organizations, each with branches, and no organization can read another's data. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — What SALIS AUTO is | P1 | OBJ-CONTROL | 3 |
+| BN-007 | Financial control is auditable: approvals carry ceilings, duties are segregated, and the audit trail is append-only. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Why it exists - objective table, Keep financial control auditable | P1 | OBJ-CONTROL | 3 |
+| BN-008 | Procurement is controlled: requisitions move to purchase orders through approval with segregation of duties, so cost is visible and controlled. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Objective table, Protect parts and labour margin | P1 | OBJ-MARGIN, OBJ-CONTROL | 5 |
+| BN-009 | The sales pipeline from lead to opportunity to conversion is managed in the product, and service history drives repeat business through campaigns and segmentation. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Objective table, Retain customers | P2 | OBJ-RETENTION | 5 |
+| BN-010 | Technician capacity is used well: profiles, assignment, schedules and timesheets live in the product so utilisation is measurable. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Objective table, Use technician capacity well | P2 | OBJ-CAPACITY | 1 |
+| BN-011 | Payroll runs in the product with salary data redacted from unauthorised roles and posting segregated from its approval. | `docs/requirements/functional/hr-team.md` — 1. Overview | P2 | OBJ-CAPACITY, OBJ-CONTROL | 4 |
+| BN-012 | Owners decide on current numbers: financial statements, operational and executive reports are generated from the ledger, not rebuilt by hand. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — Objective table, Give owners operational visibility | P2 | OBJ-VISIBILITY | 2 |
+| BN-013 | Insurance claims and vehicle loan workflows are tracked in the product end to end, alongside fleet contracts for corporate customers. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — What SALIS AUTO is | P3 | OBJ-CASH, OBJ-RETENTION | 7 |
+| BN-014 | AI assistance earns its place: a conversational assistant, a repair knowledge base and an agent registry automate work with a human confirmation gate. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — What SALIS AUTO is | P3 | OBJ-THROUGHPUT | 3 |
+| BN-015 | Every audience the workshop serves has its own surface: customer, technician, supplier and procurement portals, a kiosk for walk-ins, and a call-centre console. | `docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md` — What SALIS AUTO is | P2 | OBJ-RETENTION, OBJ-THROUGHPUT | 8 |
+| BN-016 | Parts sourcing has a B2B network: RFQs go out, quotes come in, and members trade inside the product rather than by phone. | `docs/requirements/functional/inventory-procurement.md` — 1. Overview | P3 | OBJ-MARGIN | 2 |
+| BN-017 | Customer and vehicle records are the foundational data layer every other domain references: tenant-scoped, soft-deleted, concurrency-protected, with phone-based lookup. | `docs/requirements/functional/registry.md` — 1. Overview | P1 | OBJ-CONTROL | 3 |
+| BN-018 | Customer feedback is captured and scored (CSAT) so retention work has something to act on. | `docs/requirements/functional/registry.md` — 1. Overview | P3 | OBJ-RETENTION | 5 |
+| BN-019 | Appointments are scheduled in the product - a calendar of bookings feeding the workshop day - so bay time is planned rather than queued. | `docs/requirements/functional/workshop-operations.md` — 1. Overview | P2 | OBJ-THROUGHPUT, OBJ-CAPACITY | 4 |
+| BN-020 | Predefined, priced service packages (canned jobs) are maintained once and applied to estimates, so quoting is fast and consistent. | `docs/requirements/functional/workshop-operations.md` — 1. Overview (service templates) | P3 | OBJ-THROUGHPUT | 3 |
+
+Coverage: 20 of 20 needs are served by at least one capability; 0 of 18 capabilities answer no stated need.
 
 ## Identifier scheme
 
@@ -36,12 +66,12 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 
 | ID | Statement | Capability | Endpoints | Screens | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| FR-WORKSHOP-001 | The system provides workshop operations through 25 screens and 128 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 128 | 25 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-WORKSHOP-001 | The system provides workshop operations through 25 screens and 130 API endpoints, gated by the `jobcards`, `appointments`, `estimates` permission modules. | CAP-WORKSHOP | 130 | 25 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERS-001 | The system provides customer management through 4 screens and 20 API endpoints, gated by the `customers` permission module. | CAP-CUSTOMERS | 20 | 4 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-VEHICLES-001 | The system provides vehicle management through 5 screens and 9 API endpoints, gated by the `vehicles` permission module. | CAP-VEHICLES | 9 | 5 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-INVENTORY-001 | The system provides parts and inventory through 9 screens and 22 API endpoints, gated by the `inventory` permission module. | CAP-INVENTORY | 22 | 9 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PROCUREMENT-001 | The system provides procurement through 3 screens and 28 API endpoints, gated by the `procurement` permission module. | CAP-PROCUREMENT | 28 | 3 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-BILLING-001 | The system provides invoicing and payments through 6 screens and 25 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 25 | 6 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-BILLING-001 | The system provides invoicing and payments through 6 screens and 26 API endpoints, gated by the `invoices`, `payments` permission modules. | CAP-BILLING | 26 | 6 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-ACCOUNTING-001 | The system provides accounting and finance through 12 screens and 60 API endpoints, gated by the `accounting`, `insurance` permission modules. | CAP-ACCOUNTING | 60 | 12 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-HR-001 | The system provides hr and payroll through 14 screens and 72 API endpoints, gated by the `hr`, `technicians` permission modules. | CAP-HR | 72 | 14 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CRM-001 | The system provides crm and sales through 15 screens and 57 API endpoints, gated by the `crm`, `callcenter` permission modules. | CAP-CRM | 57 | 15 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -49,7 +79,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-GOVERNANCE-001 | The system provides approvals and governance through 2 screens and 6 API endpoints, gated by the `approvals`, `audit` permission modules. | CAP-GOVERNANCE | 6 | 2 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-PORTALS-001 | The system provides portals and channels through 11 screens and 0 API endpoints, gated by the `portaltech`, `portalcustomer`, `portalsupplier`, `portalprocure`, `kiosk` permission modules. | CAP-PORTALS | — | 11 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-AI-001 | The system provides ai and automation through 19 screens and 9 API endpoints, gated by the `ai`, `aiadmin` permission modules. | CAP-AI | 9 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
-| FR-PLATFORM-001 | The system provides administration and platform through 35 screens and 81 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 81 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
+| FR-PLATFORM-001 | The system provides administration and platform through 35 screens and 85 API endpoints, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules. | CAP-PLATFORM | 85 | 35 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-IDENTITY-001 | The system provides identity and access through 19 screens and 28 API endpoints, gated by the `auth` permission module. | CAP-IDENTITY | 28 | 19 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-WEBSITE-001 | The system provides public website and acquisition through 39 screens and 0 API endpoints, gated by the domain permission modules. | CAP-WEBSITE | — | 39 | `project-control/CAPABILITY_REGISTRY.json` |
 | FR-CUSTOMERAPP-001 | The system provides customer mobile application through 11 screens and 0 API endpoints, gated by the domain permission modules. | CAP-CUSTOMERAPP | — | 11 | `project-control/CAPABILITY_REGISTRY.json` |
@@ -61,6 +91,7 @@ It does **not** answer: *what did the business ask for, and did we build it.* Th
 | FR-RULE-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | — | — | — | `packages/contract/src/rules/inventory.ts` |
 | FR-RULE-INVENTORY-checkReservation | `Reserved ≤ Available`. | — | — | — | `packages/contract/src/rules/inventory.ts` |
 | FR-RULE-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | — | — | — | `packages/contract/src/rules/inventory.ts` |
+| FR-RULE-LIFECYCLES-checkLifecycleTransition | The declared table governs. A move it does not list — including a move out of a terminal state — is refused; a write that leaves the status unchanged is a no-op, not a transition, and is allowed. | — | — | — | `packages/contract/src/rules/lifecycles.ts` |
 | FR-RULE-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | — | — | — | `packages/contract/src/rules/money.ts` |
 | FR-RULE-MONEY-checkRefund | `Refund ≤ amount collected`. | — | — | — | `packages/contract/src/rules/money.ts` |
@@ -87,7 +118,7 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | NFR-REL-001 | A replayed Idempotency-Key returns the stored response and creates no second business effect; the same key with a different body is refused. | server/src/http/idempotency.ts + idempotency_keys unique index | CODE_AND_SCHEMA |
 | NFR-REL-002 | Concurrent updates are resolved optimistically on a database-maintained version column; a stale write is refused, not silently applied. | bump_version trigger on every tenant table | DATABASE_CONSTRAINT |
 | NFR-A11Y-001 | Colour-contrast violations do not increase. The axe sweep is ratcheted per route and per viewport. | project-control/BASELINE.json axeColourContrastNodes + app/e2e/a11y.spec.ts | RATCHETED_BASELINE |
-| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 407 of 435, rtlHazards 0 | MEASURED_REGISTRY |
+| NFR-I18N-001 | Arabic and RTL are verified per screen, and RTL hazards are held at zero. | project-control/STATUS.json — arabicVerified 435 of 435, rtlHazards 0 | MEASURED_REGISTRY |
 | NFR-UX-001 | Every registered capability renders and has an end-to-end assertion on its content, not merely on its route. | project-control/STATUS.json — contentAsserted 435 of 435 | MEASURED_REGISTRY |
 | NFR-PERF-001 | Bundle size and golden-path timings stay within the recorded ratchet. | app/scripts/check-bundle.mjs, app/scripts/golden-paths.mjs | RATCHETED_BASELINE |
 | NFR-OPS-001 | The service exposes liveness and readiness probes that are reachable without a token. | GET /health, GET /ready (server/src/routes/health.ts) | CODE |
@@ -179,6 +210,8 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | DR-SUPPORT-TICKETS | `support_tickets` holds 15 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-SYSTEM-HEALTH | `system_health` holds 8 columns, is not tenant-scoped and has **no row-level-security policy**. |
 | DR-OTP-CHALLENGES | `otp_challenges` holds 8 columns, is not tenant-scoped and has **no row-level-security policy**. |
+| DR-APPROVAL-LINKS | `approval_links` holds 19 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
+| DR-APPROVAL-EVIDENCE | `approval_evidence` holds 21 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-AUDIT-LOG | `audit_log` holds 16 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 | DR-IDEMPOTENCY-KEYS | `idempotency_keys` holds 8 columns, is tenant-scoped on `org_id` and is protected by row-level security. |
 
@@ -209,11 +242,11 @@ Each one names what measures it. An NFR with nothing measuring it would be an as
 | SR-RBAC-PORTALCUSTOMER | Access to `portalcustomer` is granted to 8 of 15 roles, with the grants in the RBAC matrix. |
 | SR-RBAC-PORTALSUPPLIER | Access to `portalsupplier` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
 | SR-RBAC-PORTALPROCURE | Access to `portalprocure` is granted to 7 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-S    * FOUR COLLECTIONS AND THE CLAIM LIFECYCLE (SUBMIT/APPROVE/REJECT/PAY). F-034:    * THESE WERE GATED ON `ACCOUNTING`, WHICH CONFLATED LEDGER AUTHORITY WITH    * CLAIM ADJUDICATION; NO DEDICATED ROLE EXISTS TO HOLD DIFFERENT GRANTS    * HERE YET, SO EVERY CELL BELOW IS COPIED VERBATIM FROM WHAT `ACCOUNTING`    * GRANTED, ON ITS OWN COLUMN SO THE TWO CAN DIVERGE WITHOUT TOUCHING    * LEDGER ACCESS. */    | Access to `s    * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:    * these were gated on `accounting`, which conflated ledger authority with    * claim adjudication; no dedicated role exists to hold different grants    * here yet, so every cell below is copied verbatim from what `accounting`    * granted, on its own column so the two can diverge without touching    * ledger access. */   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-,    | Access to `,   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-,   /* AI PLATFORM ADMINISTRATION — MODEL/PROVIDER CONFIG, AGENT REGISTRY,    * AUTOMATION RULES, WORKFLOW BUILDER, CROSS-ORG CONVERSATION HISTORY — KEPT    * APART FROM ORDINARY `AI` USE SO A BRANCH MANAGER OR SERVICE ADVISOR WHO    * MAY RUN AN ASSISTANT CAN NEVER REACH WHAT CONFIGURES THE PLATFORM. */    | Access to `,   /* AI platform administration — model/provider config, agent registry,    * automation rules, workflow builder, cross-org conversation history — kept    * apart from ordinary `ai` use so a Branch Manager or Service Advisor who    * may run an assistant can never reach what configures the platform. */   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-,    | Access to `,   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
-| SR-RBAC-,   /* DEPARTMENT DIRECTORY ONLY — SPLIT FROM `ADMIN` (F-038) SO STAFF-DIRECTORY/    * HR-MANAGEMENT/DEPARTMENTS (ALL `HR`-MODULE SCREENS) CAN READ AND, FOR HR,    * CREATE DEPARTMENTS WITHOUT ALSO OPENING `ADMIN` | Access to `,   /* Department directory only — split from `admin` (F-038) so Staff-Directory/    * HR-Management/Departments (all `hr`-module screens) can read and, for hr,    * create departments without also opening `admin`` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-S    * FOUR COLLECTIONS AND THE CLAIM LIFECYCLE (SUBMIT/APPROVE/REJECT/PAY). F-034:    * THESE WERE GATED ON `ACCOUNTING`, WHICH CONFLATED LEDGER AUTHORITY WITH    * CLAIM ADJUDICATION; NO DEDICATED ROLE EXISTS TO HOLD DIFFERENT GRANTS    * HERE YET, SO EVERY CELL BELOW IS COPIED VERBATIM FROM WHAT `ACCOUNTING`    * GRANTED, ON ITS OWN COLUMN SO THE TWO CAN DIVERGE WITHOUT TOUCHING    * LEDGER ACCESS. */    | Access to `s    * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:    * these were gated on `accounting`, which conflated ledger authority with    * claim adjudication; no dedicated role exists to hold different grants    * here yet, so every cell below is copied verbatim from what `accounting`    * granted, on its own column so the two can diverge without touching    * ledger access. */   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-,    | Access to `,   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-,   /* AI PLATFORM ADMINISTRATION — MODEL/PROVIDER CONFIG, AGENT REGISTRY,    * AUTOMATION RULES, WORKFLOW BUILDER, CROSS-ORG CONVERSATION HISTORY — KEPT    * APART FROM ORDINARY `AI` USE SO A BRANCH MANAGER OR SERVICE ADVISOR WHO    * MAY RUN AN ASSISTANT CAN NEVER REACH WHAT CONFIGURES THE PLATFORM. */    | Access to `,   /* AI platform administration — model/provider config, agent registry,    * automation rules, workflow builder, cross-org conversation history — kept    * apart from ordinary `ai` use so a Branch Manager or Service Advisor who    * may run an assistant can never reach what configures the platform. */   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-,    | Access to `,   ` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
+| SR-RBAC-,   /* DEPARTMENT DIRECTORY ONLY — SPLIT FROM `ADMIN` (F-038) SO STAFF-DIRECTORY/    * HR-MANAGEMENT/DEPARTMENTS (ALL `HR`-MODULE SCREENS) CAN READ AND, FOR HR,    * CREATE DEPARTMENTS WITHOUT ALSO OPENING `ADMIN` | Access to `,   /* Department directory only — split from `admin` (F-038) so Staff-Directory/    * HR-Management/Departments (all `hr`-module screens) can read and, for hr,    * create departments without also opening `admin`` is granted to 0 of 15 roles, with the grants in the RBAC matrix. |
 | SR-RBAC-DEPARTMENTS | Access to `departments` is granted to 6 of 15 roles, with the grants in the RBAC matrix. |
 | SR-RBAC-SETTINGS | Access to `settings` is granted to 4 of 15 roles, with the grants in the RBAC matrix. |
 | SR-RBAC-SUPERADMIN | Access to `superadmin` is granted to 3 of 15 roles, with the grants in the RBAC matrix. |

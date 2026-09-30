@@ -51,6 +51,31 @@ function nonFunctional(model) {
   ]
 }
 
+/** Derive the need chain from the baseline: every need answers capabilities
+ *  through its objectives, and a capability must be answerable by some need.
+ *  Both blind spots are real findings — a capability no stated need answers,
+ *  or a need nothing in the product serves — and are reported, not resolved. */
+export function deriveBaseline(model) {
+  const baseline = model.requirementsBaseline
+  if (!baseline || !Array.isArray(baseline.needs) || !baseline.needs.length) return null
+  const needs = baseline.needs.map((need) => {
+    const objectives = need.objectives ?? []
+    const capabilities = model.capabilities.filter((c) => objectives.includes(c.objective))
+    return { ...need, capabilities: capabilities.map((c) => c.id) }
+  })
+  const answeredObjectives = new Set(needs.flatMap((n) => n.objectives))
+  const capabilitiesUnanswered = model.capabilities.filter((c) => !answeredObjectives.has(c.objective)).map((c) => c.id)
+  const needsUnanswered = needs.filter((n) => !n.capabilities.length).map((n) => n.id)
+  return {
+    authoredAt: baseline.authoredAt ?? null,
+    sourceCount: (baseline.sources ?? []).length,
+    sources: baseline.sources ?? [],
+    needs,
+    needsUnanswered,
+    capabilitiesUnanswered,
+  }
+}
+
 export function buildRequirements(model) {
   const functional = []
 
@@ -117,6 +142,7 @@ export function buildRequirements(model) {
 export function generateRequirements(model, requirements) {
   const dir = join(P.docs, '09_SYSTEM_ANALYSIS')
   const all = [...requirements.functional, ...requirements.nonFunctional, ...requirements.data, ...requirements.security]
+  const baseline = deriveBaseline(model)
 
   write(
     join(dir, 'REQUIREMENTS_CATALOG.md'),
@@ -132,8 +158,26 @@ export function generateRequirements(model, requirements) {
       '',
       'It answers: *what does this system guarantee, and what proves it.* That is the question an auditor, a new engineer and a release gate ask.',
       '',
-      'It does **not** answer: *what did the business ask for, and did we build it.* The evidence for the first half of that question — elicited, numbered, stakeholder-signed requirements — is not in this workspace. The eight documents under `docs/requirements/functional/` are domain narratives with a document ID each, not itemised requirements. Closing that gap needs a business analyst and a stakeholder, not a generator, and the gap report records it as an open item rather than filling it in.',
+      baseline
+        ? [
+            `**What the business asked for lives in the requirements baseline** — \`${baseline.needs.length} stated needs\`, each quoting a named section of a workspace document, in \`project-control/REQUIREMENTS_BASELINE.json\`. The chain from a stated need down to the capabilities that serve it is in [the traceability matrix](REQUIREMENTS_TRACEABILITY_MATRIX.md). The catalogue rows below remain as-built: the honest pairing is a stated need on one side and a derived, evidenced requirement on the other.`,
+            '',
+          ].join('\n')
+        : 'It does **not** answer: *what did the business ask for, and did we build it.* The evidence for the first half of that question — elicited, numbered, stakeholder-signed requirements — is not in this workspace. The eight documents under `docs/requirements/functional/` are domain narratives with a document ID each, not itemised requirements. Closing that gap needs a business analyst and a stakeholder, not a generator, and the gap report records it as an open item rather than filling it in.',
       '',
+      baseline ? [
+        '## The business needs baseline',
+        '',
+        `Authored ${baseline.authoredAt} from ${baseline.sourceCount} workspace documents — the executive summary (normative) and the eight functional domain narratives. Each need states where it comes from; nothing here is invented to fill the register.`,
+        '',
+        table(
+          ['ID', 'Need', 'Stated in', 'Priority', 'Objectives', 'Capabilities'],
+          baseline.needs.map((n) => [n.id, n.statement, `\`${n.source.path}\` — ${n.source.section}`, n.priority ?? '—', (n.objectives ?? []).join(', '), n.capabilities.length]),
+        ),
+        '',
+        `Coverage: ${baseline.needs.length - baseline.needsUnanswered.length} of ${baseline.needs.length} needs are served by at least one capability; ${baseline.capabilitiesUnanswered.length} of ${model.capabilities.length} capabilities answer no stated need.`,
+        '',
+      ].join('\n') : '',
       '## Identifier scheme',
       '',
       table(
@@ -204,6 +248,7 @@ export function generateTraceability(model, requirements) {
   const unenforcedRules = model.rules.filter(
     (r) => (r.kind === 'GUARD' || r.kind === 'CALCULATION') && !model.tests.some((t) => t.cases.some((c) => c.includes(r.name)) || JSON.stringify(t.describes).includes(r.name)),
   )
+  const baseline = deriveBaseline(model)
 
   write(
     join(dir, 'REQUIREMENTS_TRACEABILITY_MATRIX.md'),
@@ -221,6 +266,20 @@ export function generateTraceability(model, requirements) {
       '',
       'Every link below is derived from a real identifier — a permission module, a table name, a route path. Nothing is linked on resemblance, so a blank cell means *no link exists in the source*, not *the generator could not find one*.',
       '',
+      baseline ? [
+        '## Top of the chain: stated need to capability',
+        '',
+        `The baseline in \`project-control/REQUIREMENTS_BASELINE.json\` carries ${baseline.needs.length} business needs, each quoting the workspace document that states it. A need reaches capabilities through the objectives it maps to; the counts below are derived, not asserted.`,
+        '',
+        table(
+          ['Need', 'Statement', 'Source document', 'Objectives', 'Capabilities', 'Endpoints', 'Screens'],
+          baseline.needs.map((n) => {
+            const caps = model.capabilities.filter((c) => n.capabilities.includes(c.id))
+            return [n.id, n.statement, `\`${n.source.path}\``, (n.objectives ?? []).join(', '), caps.length, caps.reduce((s, c) => s + c.endpointCount, 0), caps.reduce((s, c) => s + c.screenCount, 0)]
+          }),
+        ),
+        '',
+      ].join('\n') : '',
       '## Forward: objective down to test',
       '',
       table(
@@ -248,6 +307,22 @@ export function generateTraceability(model, requirements) {
       '',
       'The honest part of a traceability matrix is the list of links that do not exist.',
       '',
+      baseline ? [
+        `### Baseline blind spots`,
+        '',
+        baseline.needsUnanswered.length || baseline.capabilitiesUnanswered.length
+          ? table(
+              ['Blind spot', 'What it means'],
+              [
+                ...(baseline.needsUnanswered.length ? [[`Needs with no capability: ${baseline.needsUnanswered.join(', ')}`, 'A stated need nothing in the product serves — either the product is missing it or the need is met outside this system, and the baseline should say which.']] : []),
+                ...(baseline.capabilitiesUnanswered.length ? [[`Capabilities answering no stated need: ${baseline.capabilitiesUnanswered.join(', ')}`, 'Something was built that no stated business need asks for. Either a need is missing from the baseline or the capability is speculative.']] : []),
+              ],
+            )
+          : '_None — every stated need is served by at least one capability, and every capability answers at least one stated need._',
+        '',
+        `What remains open on the baseline itself: the needs are **stated** (the workspace carries them) but not yet **signed** by the product owner. Elicitation from documents is done; sign-off is a human step that no generator can do.`,
+        '',
+      ].join('\n') : '',
       `### Capabilities with no linked test suite (${untracedCapabilities.length} of ${capRows.length})`,
       '',
       untracedCapabilities.length
@@ -311,7 +386,9 @@ export function generateTraceability(model, requirements) {
       '',
       '## Where it is weak',
       '',
-      `**The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. There is no elicited requirements baseline in this workspace to derive the top link from, so the chain has no business-need anchor. This is the largest structural gap in the documentation.`,
+      baseline
+        ? `**The top link is stated, not signed.** Objectives and their mapping to capabilities are declared by a human; the ${baseline.needs.length} business needs of the requirements baseline quote the workspace documents that state them, and everything below is parsed from code. What the baseline cannot yet claim is a product owner's signature — the needs are stated, the sign-off is open.`
+        : '**The top link is asserted, not derived.** Objectives and their mapping to capabilities are declared by a human; everything below is parsed from code. There is no elicited requirements baseline in this workspace to derive the top link from, so the chain has no business-need anchor. This is the largest structural gap in the documentation.',
       '',
       `**Endpoint-to-test matching is by path string.** ${untestedEndpoints.length} of ${model.api.length} endpoints have no spec file naming their path. A test reaching an endpoint through a helper or a golden path does not match, so this over-reports — and it is still the right number to drive down.`,
       '',
@@ -342,5 +419,8 @@ export function generateTraceability(model, requirements) {
     untracedCapabilities: untracedCapabilities.length,
     untestedEndpoints: untestedEndpoints.length,
     unenforcedRules: unenforcedRules.length,
+    baseline: baseline
+      ? { needs: baseline.needs.length, needsUnanswered: baseline.needsUnanswered.length, capabilitiesUnanswered: baseline.capabilitiesUnanswered.length }
+      : null,
   }
 }

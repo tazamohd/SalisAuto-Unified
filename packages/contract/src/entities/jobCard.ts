@@ -6,10 +6,26 @@
  *  gate cannot be skipped and the board must still say `in_progress`. */
 import { z } from 'zod'
 import { nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const jobStatus = z.enum(['pending', 'in_progress', 'completed', 'delivered', 'cancelled'])
 export type JobStatus = z.infer<typeof jobStatus>
+
+/** The board status, declared so its two writers agree with each other. It is
+ *  *derived*: the stage machine (`JOB_STAGE_TRANSITIONS`) is the rule, and
+ *  `STATUS_FOR_STAGE` in `server/src/routes/workshop.ts` maps each stage to the
+ *  status the board shows. This table is what that mapping is checked against,
+ *  so the board status can never walk somewhere the stage machine did not
+ *  lead: pending while checked in, in_progress through the work, completed at
+ *  delivery, delivered once closed — or cancelled, which only a direct
+ *  cancellation may set and which nothing currently does. */
+export const JOB_STATUS_TRANSITIONS: TransitionTable<JobStatus> = {
+  pending: ['in_progress', 'cancelled'],
+  in_progress: ['completed', 'cancelled'],
+  completed: ['delivered'],
+  delivered: [],
+  cancelled: [],
+}
 
 export const jobStage = z.enum([
   'checkin',

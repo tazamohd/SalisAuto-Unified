@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-25",
+  "generatedAt": "2026-09-27",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -21,7 +21,7 @@
     "hasErrorState": 182,
     "hasEmptyState": 274,
     "tabletVerified": 435,
-    "arabicVerified": 407,
+    "arabicVerified": 435,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -4605,7 +4605,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -4641,9 +4641,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-ForgotPassword",
@@ -4888,7 +4886,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -4924,9 +4922,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-InsuranceReports",
@@ -11106,7 +11102,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -11142,9 +11138,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Receipts",
@@ -13247,7 +13241,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13283,9 +13277,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.AdvancedFilters",
@@ -13311,7 +13303,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13347,9 +13339,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Attachments",
@@ -13375,7 +13365,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13411,9 +13401,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.CalendarView",
@@ -13439,7 +13427,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13475,9 +13463,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.CardView",
@@ -13503,7 +13489,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13539,9 +13525,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Charts",
@@ -13567,7 +13551,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13603,9 +13587,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Comments",
@@ -13631,7 +13613,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13667,9 +13649,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.EmptyStates",
@@ -13695,7 +13675,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13731,9 +13711,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ExportCenter",
@@ -13759,7 +13737,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13795,9 +13773,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.FormValidation",
@@ -13823,7 +13799,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13859,9 +13835,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ImportCenter",
@@ -13887,7 +13861,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13923,9 +13897,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.KanbanView",
@@ -13951,7 +13923,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -13987,9 +13959,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.ListView",
@@ -14015,7 +13985,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14051,9 +14021,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.LoadingStates",
@@ -14079,7 +14047,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14115,9 +14083,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.MapView",
@@ -14143,7 +14109,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14179,9 +14145,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.MediaGallery",
@@ -14207,7 +14171,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14243,9 +14207,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Messages",
@@ -14271,7 +14233,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14307,9 +14269,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Actions",
@@ -14335,7 +14295,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14371,9 +14331,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Capture",
@@ -14399,7 +14357,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14435,9 +14393,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.CRUD",
@@ -14463,7 +14419,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14499,9 +14455,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Data",
@@ -14527,7 +14481,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14563,9 +14517,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Lifecycle",
@@ -14591,7 +14543,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14627,9 +14579,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.Modals.Status",
@@ -14655,7 +14605,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14691,9 +14641,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.TableView",
@@ -14719,7 +14667,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14755,9 +14703,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-UI.TimelineView",
@@ -14783,7 +14729,7 @@
       "tablet": "DONE",
       "mobile": "DONE",
       "responsive": "DONE",
-      "arabic": "PARTIAL",
+      "arabic": "VERIFIED",
       "rtl": "VERIFIED",
       "loadingState": "DONE",
       "emptyState": "DONE",
@@ -14819,9 +14765,7 @@
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "ARABIC_MISSING"
-      ]
+      "flags": []
     },
     {
       "screenId": "D-Unauthorized",

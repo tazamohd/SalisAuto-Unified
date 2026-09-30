@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const declinedJobReasonCategory = z.enum([
   'cost',
@@ -39,6 +39,24 @@ export const declinedJobStatus = z.enum([
   'expired',
 ])
 export type DeclinedJobStatus = z.infer<typeof declinedJobStatus>
+
+/** The follow-up pipeline. The open states (declined → scheduled → contacted →
+ *  reconsidering) may move freely among themselves, because a follow-up
+ *  conversation does not proceed in a straight line — a customer who was
+ *  contacted can ask to be called again next month. Resolution is one of the
+ *  three `resolvedAt` states. `approved_later` keeps one door open: the same
+ *  customer who approved later may change their mind again, which reopens the
+ *  row as `reconsidering` and clears `resolvedAt` (the writer derives it). A
+ *  permanent decline and an expiry close the record for good. */
+export const DECLINED_JOB_STATUS_TRANSITIONS: TransitionTable<DeclinedJobStatus> = {
+  declined: ['follow_up_scheduled', 'contacted', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
+  follow_up_scheduled: ['contacted', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
+  contacted: ['follow_up_scheduled', 'reconsidering', 'approved_later', 'permanently_declined', 'expired'],
+  reconsidering: ['follow_up_scheduled', 'contacted', 'approved_later', 'permanently_declined'],
+  approved_later: ['reconsidering'],
+  permanently_declined: [],
+  expired: [],
+}
 
 /** Body of `POST /estimates/:id/lines/:lineId/decline` and
  *  `POST /estimates/:id/reject`'s per-line fan-out. Not a collection-create

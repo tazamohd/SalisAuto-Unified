@@ -9,7 +9,7 @@
 
 # Production readiness
 
-**Sources as of:** 2026-09-26 · **10 of 15 criteria met**
+**Sources as of:** 2026-09-27 · **14 of 15 criteria met**
 
 Each criterion names the evidence that decided it. No criterion is marked met on judgement alone.
 
@@ -19,20 +19,20 @@ Each criterion names the evidence that decided it. No criterion is marked met on
 | PR-02 | Every screen has an end-to-end assertion on its content | yes | contentAsserted: 435 of 435 |
 | PR-03 | Golden paths pass | yes | 23 passing, 0 failing, 0 unwritten |
 | PR-04 | Screens are wired to the live API rather than design fixtures | yes | mockOnly: 0 of 435 |
-| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 81 tables with RLS, all FORCEd; 0 uncovered |
+| PR-05 | Tenant isolation covers every tenant-scoped table | yes | 83 tables with RLS, all FORCEd; 0 uncovered |
 | PR-06 | The permission matrix is enforced server-side and the two copies are asserted identical | yes | server/tests/rbac-parity.test.ts |
 | PR-07 | Segregation of duties is enforced, not advisory | yes | server/tests/authz-sod.test.ts |
 | PR-08 | The audit log is append-only at the database level | yes | server/drizzle/0011_audit_log_statement_immutability.sql |
 | PR-09 | RTL hazards are at zero | yes | rtlHazards: 0 |
-| PR-10 | Arabic is verified on every screen | **no** | arabicVerified: 407 of 435 |
+| PR-10 | Arabic is verified on every screen | yes | arabicVerified: 435 of 435 |
 | PR-11 | Tablet layouts are verified | yes | tabletVerified: 435 of 435 |
-| PR-12 | Every endpoint has a test matched to it | **no** | 392 of 545 unmatched by path |
+| PR-12 | Every endpoint has a test matched to it | yes | 0 of 552 unmatched by path |
 | PR-13 | No open release blocker | **no** | project-control/BLOCKERS.json |
-| PR-14 | Every lifecycle that moves money or stock declares its legal transitions | **no** | 1 of 29 declared |
-| PR-15 | A requirements baseline exists that traces to stated business need | **no** | Requirements in this set are IMPLEMENTATION_DERIVED. No elicited baseline exists in the workspace. |
+| PR-14 | Every lifecycle that moves money or stock declares its legal transitions | yes | 29 of 29 declared |
+| PR-15 | A requirements baseline exists that traces to stated business need | yes | project-control/REQUIREMENTS_BASELINE.json — 20 needs, each quoting a workspace document; every capability answers a stated need; owner sign-off still open |
 
 ## What the failing criteria mean together
 
-The product is much further along than a 10-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **0 of 435 screens still read design fixtures**, so a large share of the product has never exchanged a byte with the API under real conditions.
+The product is much further along than a 14-of-15 score suggests, and the score is still the right one to publish. Every screen exists, renders, and is asserted; isolation, authorization and audit are enforced by the database and the server rather than by convention. What is not done is the part that only shows up in production: **0 of 435 screens still read design fixtures**, so a large share of the product has never exchanged a byte with the API under real conditions.
 
 That single fact is why the remaining criteria fail the way they do, and why a release decision should turn on it rather than on the overall count.

@@ -6,6 +6,7 @@
  *  fails when the checked-in output differs, so forgetting to run it is caught
  *  rather than discovered months later by a reader acting on a stale number.
  */
+import { pathToFileURL } from 'node:url'
 import { buildModel } from './lib/model.mjs'
 import { written } from './lib/write.mjs'
 import { generateRegistries } from './generators/registries.mjs'
@@ -87,7 +88,11 @@ export function run() {
   )
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+/* `process.argv[1]` is a Windows path with backslashes; `import.meta.url` is a
+ * file URL. Comparing them raw never matches on win32, which made the
+ * documented `node tools/docs/generate.mjs` a silent no-op there. Normalise
+ * through `pathToFileURL` so the entry point runs where it is run. */
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { model, trace, controlStats, release, passes, firstPassChanged } = run()
   log('')
   log('  SALIS AUTO — documentation generation')

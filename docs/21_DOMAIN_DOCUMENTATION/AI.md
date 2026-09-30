@@ -12,7 +12,7 @@
 
 # Domain — AI and automation
 
-**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-AI · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -45,13 +45,13 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/ai/agents` | ai:v | generated | — | 1 |
-| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | **0** |
-| GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | **0** |
-| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | **0** |
+| GET | `/api/v1/ai/agents/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/ai/agents/:id/history` | ai:v | explicit | — | 1 |
+| GET | `/api/v1/ai/agents/export` | ai:x | generated | — | 1 |
 | GET | `/api/v1/ai/conversations` | ai:v | generated | — | 1 |
-| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | **0** |
-| GET | `/api/v1/ai/conversations/:id/history` | ai:v | explicit | — | **0** |
-| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | **0** |
+| GET | `/api/v1/ai/conversations/:id` | ai:v | generated | — | 1 |
+| GET | `/api/v1/ai/conversations/:id/history` | ai:v | explicit | — | 1 |
+| GET | `/api/v1/ai/conversations/export` | ai:x | generated | — | 1 |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | explicit | — | 1 |
 
 ## Business rules
@@ -89,7 +89,6 @@ _No lifecycle in the contract belongs to this domain._
 ## Known gaps in this domain
 
 - **14 of 19 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **6 of 9 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 - **14 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.

@@ -2,10 +2,24 @@
  *  `rules/appointment.ts`, not by the calendar component. */
 import { z } from 'zod'
 import { isoDate, nonEmpty, plate, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const appointmentStatus = z.enum(['confirmed', 'awaiting', 'no-show', 'cancelled', 'completed'])
 export type AppointmentStatus = z.infer<typeof appointmentStatus>
+
+/** The appointment's own lifecycle, now declared rather than implied. A booking
+ *  moves between `awaiting` and `confirmed` while it is still in the future,
+ *  and ends exactly once: kept (`completed`, which `POST
+ *  /appointments/:id/job-card` performs), `cancelled`, or a `no-show`. An ended
+ *  appointment is terminal — the work it became lives on the job card's stage
+ *  machine, and reopening a booking here would desynchronise the two. */
+export const APPOINTMENT_STATUS_TRANSITIONS: TransitionTable<AppointmentStatus> = {
+  awaiting: ['confirmed', 'cancelled', 'no-show', 'completed'],
+  confirmed: ['awaiting', 'cancelled', 'no-show', 'completed'],
+  completed: [],
+  cancelled: [],
+  'no-show': [],
+}
 
 /** `"9:00 AM"` — the wall-clock label the design shows. Stored alongside the
  *  machine value so the render is exact and the arithmetic is still possible. */

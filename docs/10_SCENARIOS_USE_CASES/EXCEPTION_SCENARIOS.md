@@ -7,11 +7,11 @@
 
 # Exception scenarios
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Every refusal the system can produce from a business rule, derived from the guard functions rather than imagined. Each is a scenario somebody has to design a screen for: a user who hits it needs to know what happened and what to do next.
 
-16 guards, each returning a named failure with a message intended for the user.
+17 guards, each returning a named failure with a message intended for the user.
 
 | Scenario | Trigger | What the user is told | Enforced in |
 | --- | --- | --- | --- |
@@ -22,6 +22,7 @@ Every refusal the system can produce from a business rule, derived from the guar
 | SCN-INVENTORY-checkReceipt | Receiving quantity ≤ ordered quantity; over-receipt needs approval. | "Receiving more than was ordered needs an approval." | `packages/contract/src/rules/inventory.ts` |
 | SCN-INVENTORY-checkReservation | `Reserved ≤ Available`. | "Cannot reserve more than is on hand." | `packages/contract/src/rules/inventory.ts` |
 | SCN-INVENTORY-checkReservationRelease | A release cannot give back more than is held. | "Cannot release more than is reserved." | `packages/contract/src/rules/inventory.ts` |
+| SCN-LIFECYCLES-checkLifecycleTransition | The declared table governs. A move it does not list — including a move out of a terminal state — is refused; a write that leaves the status unchanged is a no-op, not a transition, and is allowed. | "${lifecycle.field}: a move from ${from} to ${to} is not declared." | `packages/contract/src/rules/lifecycles.ts` |
 | SCN-MONEY-checkJournalBalanced | Double-entry: debits must equal credits. | "A journal entry needs at least two lines." / "Journal entry debits must equal credits." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkPayment | `Payment.amount ≤ invoice.balance`, and a cancelled invoice takes none. | "A cancelled invoice cannot take a payment." / "An invoice must be issued before it can take a payment." / "A payment must be greater than zero." / "A payment cannot exceed the outstanding balance." | `packages/contract/src/rules/money.ts` |
 | SCN-MONEY-checkRefund | `Refund ≤ amount collected`. | "A refund cannot exceed the amount collected." | `packages/contract/src/rules/money.ts` |

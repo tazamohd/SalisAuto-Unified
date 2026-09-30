@@ -1,0 +1,201 @@
+{
+  "authoredAt": "2026-09-29",
+  "note": "The elicited requirements baseline: the business needs SALIS AUTO is stated to serve, with the workspace document that states each one. Needs are stated, not derived — the statement quotes or paraphrases a named section of a workspace document. Each need maps to the seven canonical objectives of docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md; the generator derives need -> objective -> capability -> endpoint -> test from there and reports any capability no stated need answers. Status per need is the elicitation status: stated means the workspace carries the need; signed means the product owner has countersigned the baseline (still open).",
+  "objectiveSource": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md - Why it exists",
+  "canonicalObjectives": [
+    { "id": "OBJ-THROUGHPUT", "name": "Increase workshop throughput" },
+    { "id": "OBJ-MARGIN", "name": "Protect parts and labour margin" },
+    { "id": "OBJ-CASH", "name": "Shorten the cash cycle" },
+    { "id": "OBJ-RETENTION", "name": "Retain customers" },
+    { "id": "OBJ-CAPACITY", "name": "Use technician capacity well" },
+    { "id": "OBJ-VISIBILITY", "name": "Give owners operational visibility" },
+    { "id": "OBJ-CONTROL", "name": "Keep financial control auditable" }
+  ],
+  "sources": [
+    { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "role": "NORMATIVE - objectives and pain points" },
+    { "path": "docs/requirements/functional/workshop-operations.md", "id": "FR-WKS-001", "status": "Draft" },
+    { "path": "docs/requirements/functional/inventory-procurement.md", "id": "FR-INV-005", "status": "Draft" },
+    { "path": "docs/requirements/functional/finance-accounting.md", "id": "FR-FIN-003", "status": "Draft" },
+    { "path": "docs/requirements/functional/crm-marketing.md", "id": "FR-CRM-004", "status": "Draft" },
+    { "path": "docs/requirements/functional/hr-team.md", "id": "FR-HRT-006", "status": "Draft" },
+    { "path": "docs/requirements/functional/admin-portals.md", "id": "FR-ADM-008", "status": "Draft" },
+    { "path": "docs/requirements/functional/ai-platform.md", "id": "FR-AIP-007", "status": "Draft" },
+    { "path": "docs/requirements/functional/registry.md", "id": "FR-REG-002", "status": "Draft" }
+  ],
+  "needs": [
+    {
+      "id": "BN-001",
+      "statement": "A job card is findable and traceable through its whole life - booking, check-in, diagnosis, estimate, repair, quality control, invoice, delivery - so no job is ever lost the way a paper card is.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Why it exists" },
+      "elaboratedIn": "docs/requirements/functional/workshop-operations.md (FR-WKS-001)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-THROUGHPUT", "OBJ-VISIBILITY"]
+    },
+    {
+      "id": "BN-002",
+      "statement": "Stock is visible in real time and a part cannot be reserved twice: inventory moves through a signed-delta ledger that the server enforces.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Why it exists - a part reserved twice" },
+      "elaboratedIn": "docs/requirements/functional/inventory-procurement.md (FR-INV-005, sections 2-3)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-MARGIN"]
+    },
+    {
+      "id": "BN-003",
+      "statement": "An estimate is approved in writing, with an itemised record and an e-signature, so nothing is approved verbally and disputed at collection.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Why it exists - an estimate approved verbally" },
+      "elaboratedIn": "docs/requirements/functional/workshop-operations.md (FR-WKS-001, estimates and approval flows)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-CASH", "OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-004",
+      "statement": "Invoicing complies with ZATCA Phase 2 e-invoicing and VAT is computed and reported by the system, so a VAT return is never assembled by hand.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Why it exists - a VAT return assembled by hand" },
+      "elaboratedIn": "docs/requirements/functional/finance-accounting.md (FR-FIN-003, section 2)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-CASH", "OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-005",
+      "statement": "The customer hears about status changes and approves work through the product - portals, the customer app, SMS - not through an unstructured WhatsApp thread.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Why it exists - WhatsApp for customer approval" },
+      "elaboratedIn": "docs/requirements/functional/admin-portals.md (FR-ADM-008, self-service portals)",
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-RETENTION"]
+    },
+    {
+      "id": "BN-006",
+      "statement": "One deployment serves many garage organizations, each with branches, and no organization can read another's data.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "What SALIS AUTO is" },
+      "elaboratedIn": "docs/requirements/functional/admin-portals.md (FR-ADM-008, sections 2-4)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-007",
+      "statement": "Financial control is auditable: approvals carry ceilings, duties are segregated, and the audit trail is append-only.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Why it exists - objective table, Keep financial control auditable" },
+      "elaboratedIn": "docs/requirements/functional/finance-accounting.md (FR-FIN-003) and admin-portals.md (FR-ADM-008, audit log)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-008",
+      "statement": "Procurement is controlled: requisitions move to purchase orders through approval with segregation of duties, so cost is visible and controlled.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Objective table, Protect parts and labour margin" },
+      "elaboratedIn": "docs/requirements/functional/inventory-procurement.md (FR-INV-005, sections 4-5)",
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-MARGIN", "OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-009",
+      "statement": "The sales pipeline from lead to opportunity to conversion is managed in the product, and service history drives repeat business through campaigns and segmentation.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Objective table, Retain customers" },
+      "elaboratedIn": "docs/requirements/functional/crm-marketing.md (FR-CRM-004, sections 2-5)",
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-RETENTION"]
+    },
+    {
+      "id": "BN-010",
+      "statement": "Technician capacity is used well: profiles, assignment, schedules and timesheets live in the product so utilisation is measurable.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Objective table, Use technician capacity well" },
+      "elaboratedIn": "docs/requirements/functional/hr-team.md (FR-HRT-006, sections 2-6)",
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-CAPACITY"]
+    },
+    {
+      "id": "BN-011",
+      "statement": "Payroll runs in the product with salary data redacted from unauthorised roles and posting segregated from its approval.",
+      "source": { "path": "docs/requirements/functional/hr-team.md", "section": "1. Overview" },
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-CAPACITY", "OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-012",
+      "statement": "Owners decide on current numbers: financial statements, operational and executive reports are generated from the ledger, not rebuilt by hand.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "Objective table, Give owners operational visibility" },
+      "elaboratedIn": "docs/requirements/functional/finance-accounting.md (FR-FIN-003, financial reporting)",
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-VISIBILITY"]
+    },
+    {
+      "id": "BN-013",
+      "statement": "Insurance claims and vehicle loan workflows are tracked in the product end to end, alongside fleet contracts for corporate customers.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "What SALIS AUTO is" },
+      "elaboratedIn": "docs/requirements/functional/registry.md (FR-REG-002, fleet contracts)",
+      "priority": "P3",
+      "status": "stated",
+      "objectives": ["OBJ-CASH", "OBJ-RETENTION"]
+    },
+    {
+      "id": "BN-014",
+      "statement": "AI assistance earns its place: a conversational assistant, a repair knowledge base and an agent registry automate work with a human confirmation gate.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "What SALIS AUTO is" },
+      "elaboratedIn": "docs/requirements/functional/ai-platform.md (FR-AIP-007, sections 2-4)",
+      "priority": "P3",
+      "status": "stated",
+      "objectives": ["OBJ-THROUGHPUT"]
+    },
+    {
+      "id": "BN-015",
+      "statement": "Every audience the workshop serves has its own surface: customer, technician, supplier and procurement portals, a kiosk for walk-ins, and a call-centre console.",
+      "source": { "path": "docs/01_EXECUTIVE_STRATEGY/EXECUTIVE_SUMMARY.md", "section": "What SALIS AUTO is" },
+      "elaboratedIn": "docs/requirements/functional/admin-portals.md (FR-ADM-008, portals and call center)",
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-RETENTION", "OBJ-THROUGHPUT"]
+    },
+    {
+      "id": "BN-016",
+      "statement": "Parts sourcing has a B2B network: RFQs go out, quotes come in, and members trade inside the product rather than by phone.",
+      "source": { "path": "docs/requirements/functional/inventory-procurement.md", "section": "1. Overview" },
+      "priority": "P3",
+      "status": "stated",
+      "objectives": ["OBJ-MARGIN"]
+    },
+    {
+      "id": "BN-017",
+      "statement": "Customer and vehicle records are the foundational data layer every other domain references: tenant-scoped, soft-deleted, concurrency-protected, with phone-based lookup.",
+      "source": { "path": "docs/requirements/functional/registry.md", "section": "1. Overview" },
+      "priority": "P1",
+      "status": "stated",
+      "objectives": ["OBJ-CONTROL"]
+    },
+    {
+      "id": "BN-018",
+      "statement": "Customer feedback is captured and scored (CSAT) so retention work has something to act on.",
+      "source": { "path": "docs/requirements/functional/registry.md", "section": "1. Overview" },
+      "priority": "P3",
+      "status": "stated",
+      "objectives": ["OBJ-RETENTION"]
+    },
+    {
+      "id": "BN-019",
+      "statement": "Appointments are scheduled in the product - a calendar of bookings feeding the workshop day - so bay time is planned rather than queued.",
+      "source": { "path": "docs/requirements/functional/workshop-operations.md", "section": "1. Overview" },
+      "priority": "P2",
+      "status": "stated",
+      "objectives": ["OBJ-THROUGHPUT", "OBJ-CAPACITY"]
+    },
+    {
+      "id": "BN-020",
+      "statement": "Predefined, priced service packages (canned jobs) are maintained once and applied to estimates, so quoting is fast and consistent.",
+      "source": { "path": "docs/requirements/functional/workshop-operations.md", "section": "1. Overview (service templates)" },
+      "priority": "P3",
+      "status": "stated",
+      "objectives": ["OBJ-THROUGHPUT"]
+    }
+  ]
+}

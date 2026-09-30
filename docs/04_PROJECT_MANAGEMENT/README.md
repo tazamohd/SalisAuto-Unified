@@ -9,7 +9,7 @@
 
 # Project management
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 The live control centre: dashboard, plan, risks, blockers, decisions.
 
@@ -18,6 +18,7 @@ The live control centre: dashboard, plan, risks, blockers, decisions.
 | Document | Title | Kind |
 | --- | --- | --- |
 | [`PROJECT_DASHBOARD.md`](PROJECT_DASHBOARD.md) | Project dashboard | generated |
+| [`SPRINT_PLAN.md`](SPRINT_PLAN.md) | SALIS AUTO — Sprint Plan | authored |
 
 ## Canonical registers
 

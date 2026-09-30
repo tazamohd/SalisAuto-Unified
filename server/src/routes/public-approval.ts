@@ -51,7 +51,7 @@ import {
   publicPrincipal,
 } from '../services/approval-link-service'
 import { computeInvoiceTotals } from '@salis/contract/rules'
-import { approvalLinkSign } from '@salis/contract'
+import { approvalLinkSign, canTransitionState, ESTIMATE_STATUS_TRANSITIONS } from '@salis/contract'
 import { sql } from 'drizzle-orm'
 import type { Database } from '../db/client'
 
@@ -415,6 +415,11 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
         if (est.validUntil && est.validUntil.getTime() <= Date.now()) {
           throw ruleViolated('This estimate has expired and cannot be approved.')
         }
+        /* PR-14: the declared table governs — an expired estimate is closed,
+         * and no sign may move it. */
+        if (!canTransitionState(ESTIMATE_STATUS_TRANSITIONS, est.status, 'approved')) {
+          throw ruleViolated('This estimate has expired and cannot be approved.')
+        }
         /* The customer's approval is the customer's sign — the work the
          * customer reviewed. The internal ceiling/SOD approval by staff
          * (existing `POST /estimates/:id/approve`) is a separate gate that
@@ -437,6 +442,9 @@ export function registerPublicApprovalRoutes(app: FastifyInstance, deps: PublicA
           .where(sql`${estimates.id} = ${est.id}`)
         after = { status: 'approved', totalHalalas: est.totalHalalas }
       } else if (body.data.action === 'reject') {
+        if (!canTransitionState(ESTIMATE_STATUS_TRANSITIONS, est.status, 'rejected')) {
+          throw ruleViolated('This estimate cannot be rejected; it is already closed.')
+        }
         await tx
           .update(estimates)
           .set({ status: 'rejected', updatedBy: link.createdBy })

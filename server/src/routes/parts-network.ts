@@ -33,7 +33,12 @@
 import { and, eq, isNull, ne } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { acceptQuotationBody } from '@salis/contract'
+import {
+  acceptQuotationBody,
+  canTransitionState,
+  PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS,
+  PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS,
+} from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { partsNetworkOrders, partsNetworkQuotations, partsNetworkRequests } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
@@ -89,6 +94,12 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       if (quotation.status !== 'pending') {
         throw ruleViolated(`Quotation ${quotation.code} is ${quotation.status} and cannot be accepted.`)
       }
+      /* PR-14: the declared tables govern all three moves this acceptance
+       * performs — the quotation to `accepted`, the siblings to `rejected`,
+       * and the request to `ordered`. */
+      if (!canTransitionState(PARTS_NETWORK_QUOTATION_STATUS_TRANSITIONS, quotation.status, 'accepted')) {
+        throw ruleViolated(`A ${quotation.status} quotation cannot be accepted.`, 'status')
+      }
 
       const [req] = await tx
         .select()
@@ -100,6 +111,9 @@ export function registerPartsNetworkRoutes(app: FastifyInstance, deps: RouteDeps
       if (!req) throw notFound('Network request')
       if (req.status === 'ordered' || req.status === 'closed' || req.status === 'cancelled') {
         throw ruleViolated(`Request ${req.code} is ${req.status} and is no longer being sourced.`)
+      }
+      if (!canTransitionState(PARTS_NETWORK_REQUEST_STATUS_TRANSITIONS, req.status, 'ordered')) {
+        throw ruleViolated(`A ${req.status} request cannot move to ordered.`, 'status')
       }
 
       /* Default to what the request asked for; a caller may order fewer, never

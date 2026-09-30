@@ -8,13 +8,34 @@
  */
 import { z } from 'zod'
 import { ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const loanContractStatus = z.enum(['active', 'settled', 'defaulted', 'cancelled'])
 export type LoanContractStatus = z.infer<typeof loanContractStatus>
 
+/** The finance contract's lifecycle. A live contract ends once — paid through
+ *  (`settled`), `defaulted`, or `cancelled` before drawdown completes — and no
+ *  ending reopens: a restructured loan is a new contract, so the old row stays
+ *  as the record of what was originally financed. */
+export const LOAN_CONTRACT_STATUS_TRANSITIONS: TransitionTable<LoanContractStatus> = {
+  active: ['settled', 'defaulted', 'cancelled'],
+  settled: [],
+  defaulted: [],
+  cancelled: [],
+}
+
 export const loanRepaymentStatus = z.enum(['due', 'paid', 'overdue'])
 export type LoanRepaymentStatus = z.infer<typeof loanRepaymentStatus>
+
+/** One instalment's lifecycle. An instalment falls `due`, becomes `overdue`
+ *  when its date passes, and either state ends at `paid` — the only way money
+ *  owed stops being owed. Paid is terminal: an instalment is never un-paid,
+ *  and a refund is a contract-level event, not a schedule edit. */
+export const LOAN_REPAYMENT_STATUS_TRANSITIONS: TransitionTable<LoanRepaymentStatus> = {
+  due: ['paid', 'overdue'],
+  overdue: ['paid'],
+  paid: [],
+}
 
 export const loanContractRow = appRow({
   /** `LN-2026-0001` — the human contract number the design shows. */

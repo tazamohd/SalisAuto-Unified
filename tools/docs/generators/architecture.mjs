@@ -142,9 +142,13 @@ export function generateArchitecture(model) {
     '',
     '## What is and is not declared',
     '',
-    `${model.stateMachines.length} lifecycles exist in the contract. **${declared.length} declares a machine-readable transition table**; the other ${setOnly.length} declare a set of states with no table of legal moves.`,
+    setOnly.length === 0
+      ? `All ${model.stateMachines.length} lifecycles in the contract declare a machine-readable transition table. A move a table does not list is refused — by \`checkLifecycleTransition\` in the generic collection router, or by the same tables in the bespoke transition routes — so every diagram below is a guarantee the code makes, not a picture of what a handler happens to check.`
+      : `${model.stateMachines.length} lifecycles exist in the contract. **${declared.length} declares a machine-readable transition table**; the other ${setOnly.length} declare a set of states with no table of legal moves.`,
     '',
-    'That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.',
+    setOnly.length === 0
+      ? ''
+      : 'That distinction matters more than it looks. Where a transition table exists, an illegal move is refused by a single guard that every caller goes through. Where only a state enum exists, the legal moves are whatever the route handlers happen to check — which may be complete, may be partial, and cannot be verified by reading one file. Drawing a confident diagram for those would assert a guarantee the code does not make, so this document shows their states and names what actually guards them.',
     '',
   ]
 
@@ -152,6 +156,7 @@ export function generateArchitecture(model) {
     const lines = ['stateDiagram-v2']
     for (const t of machine.transitions) if (t.to) lines.push(`  ${mid(t.from)} --> ${mid(t.to)}`)
     for (const t of machine.terminal) lines.push(`  ${mid(t)} --> [*]`)
+    const emptyMoves = machine.transitions.length === 0
     smDoc.push(
       `## ${machine.entity} — \`${machine.name}\``,
       '',
@@ -161,28 +166,32 @@ export function generateArchitecture(model) {
       '',
       mermaid(lines.join('\n')),
       '',
-      table(['From', 'To'], machine.transitions.map((t) => [`\`${t.from}\``, t.to ? `\`${t.to}\`` : '_terminal_'])),
+      emptyMoves
+        ? 'No legal moves: the lifecycle is fixed — every state is terminal, and the table declares that nothing may relabel a row after creation.'
+        : table(['From', 'To'], machine.transitions.map((t) => [`\`${t.from}\``, t.to ? `\`${t.to}\`` : '_terminal_'])),
       '',
-      `Terminal states: ${machine.terminal.map((t) => `\`${t}\``).join(', ') || 'none'}. Enforced by \`canTransition\` via \`checkStageTransition\` in \`packages/contract/src/rules/workshop.ts\`.`,
+      `Terminal states: ${machine.terminal.map((t) => `\`${t}\``).join(', ') || 'none'}. Enforced by \`checkLifecycleTransition\` (\`packages/contract/src/rules/lifecycles.ts\`) and the routes and writers that own this lifecycle's writes.`,
       '',
     )
   }
 
-  smDoc.push('## Lifecycles with states but no declared transition table', '')
-  for (const machine of setOnly) {
-    const guards = model.rules.filter((r) => r.domain === machine.entity || (r.statement ?? '').toLowerCase().includes(machine.entity.toLowerCase()))
-    smDoc.push(
-      `### ${machine.entity} — \`${machine.name}\``,
-      '',
-      `**STATE SET ONLY** · \`${machine.evidence}\``,
-      '',
-      `States: ${machine.states.map((s) => `\`${s}\``).join(' · ')}`,
-      '',
-      guards.length
-        ? `Guarded by: ${guards.map((g) => `\`${g.name}\` (${g.enforcedIn})`).join(', ')}.`
-        : 'No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.',
-      '',
-    )
+  if (setOnly.length) {
+    smDoc.push('## Lifecycles with states but no declared transition table', '')
+    for (const machine of setOnly) {
+      const guards = model.rules.filter((r) => r.domain === machine.entity || (r.statement ?? '').toLowerCase().includes(machine.entity.toLowerCase()))
+      smDoc.push(
+        `### ${machine.entity} — \`${machine.name}\``,
+        '',
+        `**STATE SET ONLY** · \`${machine.evidence}\``,
+        '',
+        `States: ${machine.states.map((s) => `\`${s}\``).join(' · ')}`,
+        '',
+        guards.length
+          ? `Guarded by: ${guards.map((g) => `\`${g.name}\` (${g.enforcedIn})`).join(', ')}.`
+          : 'No rule guard in `packages/contract/src/rules` names this lifecycle. Any transition constraint is in the route handler, or absent.',
+        '',
+      )
+    }
   }
   write(join(uml, 'STATE_MACHINES.md'), smDoc.join('\n'))
 

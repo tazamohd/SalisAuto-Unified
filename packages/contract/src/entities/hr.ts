@@ -16,18 +16,48 @@
  */
 import { z } from 'zod'
 import { halalas, isoDate, nonEmpty, ulid } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 /* ------------------------------------------------------------- enumerations */
 
 export const employmentStatus = z.enum(['active', 'on_leave', 'terminated'])
 export type EmploymentStatus = z.infer<typeof employmentStatus>
 
+/** The employment lifecycle. Leave is a round trip — an employee comes back —
+ *  but termination is not: a terminated employment is a historical fact about
+ *  the organization, not a state a row passes through again. */
+export const EMPLOYMENT_STATUS_TRANSITIONS: TransitionTable<EmploymentStatus> = {
+  active: ['on_leave', 'terminated'],
+  on_leave: ['active', 'terminated'],
+  terminated: [],
+}
+
 export const payrollRunStatus = z.enum(['draft', 'posted'])
 export type PayrollRunStatus = z.infer<typeof payrollRunStatus>
 
+/** The payroll run's lifecycle, and §5b in one line: a run is drafted, then
+ *  posted once by `POST /payroll/runs/:id/post`, which freezes the totals.
+ *  Posted is terminal — a posted run cannot be reopened or edited, only
+ *  corrected by a new run. */
+export const PAYROLL_RUN_STATUS_TRANSITIONS: TransitionTable<PayrollRunStatus> = {
+  draft: ['posted'],
+  posted: [],
+}
+
 export const timesheetStatus = z.enum(['submitted', 'approved', 'rejected'])
 export type TimesheetStatus = z.infer<typeof timesheetStatus>
+
+/** The shared three-state decision machine — the shape a submitted record that
+ *  waits for one yes-or-no decision takes. The `timesheets` collection follows
+ *  it (a submitted timesheet is approved or rejected by HR), and so do leave
+ *  requests, whose `leaveStatus` enum carries the same three states and whose
+ *  `routes/leave.ts` decisions are checked against this table. A decision does
+ *  not reopen: a rejected timesheet is re-entered, not un-rejected. */
+export const DECISION_TRANSITIONS: TransitionTable<TimesheetStatus> = {
+  submitted: ['approved', 'rejected'],
+  approved: [],
+  rejected: [],
+}
 
 export const leaveType = z.enum(['annual', 'sick', 'unpaid', 'other'])
 export type LeaveType = z.infer<typeof leaveType>

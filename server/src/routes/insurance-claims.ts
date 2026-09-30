@@ -22,11 +22,16 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { ulid } from 'ulid'
-import { insuranceClaimApproveBody, insuranceClaimCreate } from '@salis/contract'
+import {
+  canTransitionState,
+  insuranceClaimApproveBody,
+  INSURANCE_CLAIM_STATUS_TRANSITIONS,
+  insuranceClaimCreate,
+} from '@salis/contract'
 import { writeAudit } from '../audit/audit'
 import { insuranceClaims, insurancePolicies } from '../db/schema'
 import { withTenant, type Tx } from '../db/tenant'
-import { badRequest, conflict, notFound } from '../http/errors'
+import { badRequest, conflict, notFound, ruleViolated } from '../http/errors'
 import { metaOf, principalOf } from '../http/context'
 import { collectionByKey } from '../registry'
 import {
@@ -118,6 +123,10 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
       if (before.status === 'approved') throw conflict('This claim is already approved.')
       if (before.status === 'paid') throw conflict('This claim has already been paid.')
       if (before.status === 'rejected') throw conflict('This claim was rejected.')
+      /* PR-14: the declared adjudication table governs. */
+      if (!canTransitionState(INSURANCE_CLAIM_STATUS_TRANSITIONS, before.status, 'approved')) {
+        throw ruleViolated(`A claim at ${before.status} cannot be approved.`, 'status')
+      }
 
       /* The adjuster may approve less than was claimed; omitting the figure
        * approves the claimed amount in full. Never more than was claimed. */
@@ -174,6 +183,9 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
       if (before.status === 'approved') throw conflict('An approved claim cannot be rejected.')
       if (before.status === 'paid') throw conflict('A paid claim cannot be rejected.')
       if (before.status === 'rejected') throw conflict('This claim is already rejected.')
+      if (!canTransitionState(INSURANCE_CLAIM_STATUS_TRANSITIONS, before.status, 'rejected')) {
+        throw ruleViolated(`A claim at ${before.status} cannot be rejected.`, 'status')
+      }
 
       const [after] = await tx
         .update(insuranceClaims)
@@ -210,6 +222,9 @@ export function registerInsuranceClaimRoutes(app: FastifyInstance, deps: RouteDe
       if (before.status === 'paid') throw conflict('This claim has already been paid.')
       if (before.status !== 'approved') {
         throw conflict('A claim must be approved before it can be paid.')
+      }
+      if (!canTransitionState(INSURANCE_CLAIM_STATUS_TRANSITIONS, before.status, 'paid')) {
+        throw ruleViolated(`A claim at ${before.status} cannot be paid.`, 'status')
       }
 
       const [after] = await tx

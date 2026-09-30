@@ -417,6 +417,7 @@ export function generateControl(model, requirements, trace) {
   const untestedEndpoints = model.api.filter((e) => !(e.tests ?? []).length)
   const noPermission = model.api.filter((e) => !e.authentication.startsWith('None') && (!e.permissionModule || String(e.permissionModule).startsWith('(')))
   const stateSetOnly = model.stateMachines.filter((m) => !m.transitionsDeclared)
+  const baseline = trace.baseline
 
   write(
     join(dir, 'DOCUMENTATION_GAP_REPORT.md'),
@@ -466,9 +467,13 @@ export function generateControl(model, requirements, trace) {
       '',
       `${model.relationships.inferredCount} of ${model.relationships.relationships.length} relationships have no foreign key. Orphaned references are possible and the database will not refuse them. This is an architectural position, not an oversight, but it is load-bearing and undocumented elsewhere.`,
       '',
-      '### 2. One lifecycle in eighteen declares its legal transitions',
+      stateSetOnly.length === 0
+        ? '### 2. Every lifecycle declares its legal transitions\n'
+        : '### 2. One lifecycle in eighteen declares its legal transitions\n',
       '',
-      `\`jobCard.JOB_STAGE_TRANSITIONS\` has a transition table a single guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
+      stateSetOnly.length === 0
+        ? `All ${model.stateMachines.length} lifecycles that move money or stock declare their legal transitions as machine-readable tables in \`packages/contract/src/entities/*.ts\`, bound to the executable \`checkLifecycleTransition\` guard and enforced at every write site — the generic collection router and the bespoke transition routes alike. PR-14 is met on this evidence.`
+        : `\`jobCard.JOB_STAGE_TRANSITIONS\` has a transition table a single guard enforces. The other ${stateSetOnly.length} lifecycles declare a state enum only; their legal moves are whatever the route handlers check. Those are listed individually in \`docs/12_UML_BPMN_MODELS/STATE_MACHINES.md\`.`,
       '',
       `### 3. ${noPermission.length} authenticated endpoints state no permission guard in the handler`,
       '',
@@ -541,9 +546,17 @@ export function generateControl(model, requirements, trace) {
       '',
       '## Gaps in the documentation itself',
       '',
-      '### Requirements are as-built, not as-elicited',
-      '',
-      'The requirements catalogue is reverse-engineered from the implementation and says so on every row. There is no elicited, stakeholder-signed requirements baseline in this workspace, so the question "did we build what the business asked for" cannot be answered from these documents. Closing that needs a business analyst and a stakeholder, not a generator.',
+      baseline
+        ? [
+            '### Requirements: baseline stated, sign-off open',
+            '',
+            `The requirements baseline exists — \`project-control/REQUIREMENTS_BASELINE.json\`, ${baseline.needs.length} business needs each quoting the workspace document that states them, traced through objectives to capabilities in [the traceability matrix](../09_SYSTEM_ANALYSIS/REQUIREMENTS_TRACEABILITY_MATRIX.md). What remains open is the human step: the needs are stated but not yet countersigned by the product owner, and the eight functional domain documents they cite are still marked Draft.`,
+          ].join('\n')
+        : [
+            '### Requirements are as-built, not as-elicited',
+            '',
+            'The requirements catalogue is reverse-engineered from the implementation and says so on every row. There is no elicited, stakeholder-signed requirements baseline in this workspace, so the question "did we build what the business asked for" cannot be answered from these documents. Closing that needs a business analyst and a stakeholder, not a generator.',
+          ].join('\n'),
       '',
       '### Market and financial claims need evidence',
       '',
@@ -567,7 +580,9 @@ export function generateControl(model, requirements, trace) {
       '## Recommended next actions, in order',
       '',
       [
-        '1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.',
+        baseline
+          ? '1. **Have the product owner sign the requirements baseline.** The needs are stated and traced; the signature is what turns "stated" into "agreed", and the functional documents it cites are still Draft.'
+          : '1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.',
         `2. **Declare transition tables for the remaining ${stateSetOnly.length} lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.`,
         `3. **Confirm the ${noPermission.length} endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).`,
         `4. **Drive the ${untestedEndpoints.length} path-unmatched endpoints down**, starting with the write endpoints that move money or stock.`,

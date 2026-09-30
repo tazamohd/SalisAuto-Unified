@@ -13,10 +13,12 @@ import { ulid } from 'ulid'
 import {
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
+  INVOICE_STATUS_TRANSITIONS,
   invoiceCreate,
   invoiceUpdate,
   paymentCreate,
 } from '@salis/contract'
+import { canTransitionState } from '@salis/contract'
 import { checkInvoiceable, checkPayment, computeInvoiceTotals } from '@salis/contract/rules'
 import { z } from 'zod'
 import { ACCOUNT, alreadyPosted, postJournalEntry } from '../accounting/posting'
@@ -219,7 +221,6 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       if (parsed.data.customerName) patch.customerName = parsed.data.customerName
       if (parsed.data.dueDate) patch.dueDate = parsed.data.dueDate
       if (parsed.data.notes !== undefined) patch.notes = parsed.data.notes
-      if (parsed.data.status) patch.status = parsed.data.status
 
       if (parsed.data.lines) {
         const totals = computeInvoiceTotals(
@@ -454,6 +455,9 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
       const before = await loadInvoice(tx, id)
       if (before.issuedAt) throw conflict('This invoice has already been issued.')
       if (before.status === 'cancelled') throw conflict('A cancelled invoice cannot be issued.')
+      if (before.status !== 'draft' || !canTransitionState(INVOICE_STATUS_TRANSITIONS, before.status, 'unpaid')) {
+        throw ruleViolated(`A ${before.status} invoice cannot be issued.`)
+      }
 
       /* Issuing commits the amount, so the amount must be within the issuer's
        * ceiling — the same rule the approval inbox applies, applied here so
@@ -535,6 +539,47 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
     })
   })
 
+  /* --------------------------------------------------------------- cancel */
+  /* Cancelling is a lifecycle action, not a field write: only a draft — an
+   * invoice that has never been issued, hashed or posted to the ledger — may
+   * be cancelled, and the table declares `cancelled` terminal. */
+  app.post('/invoices/:id/cancel', async (request) => {
+    const principal = principalOf(request)
+    requirePermission(principal, 'invoices', 'e')
+    const { id } = request.params as { id: string }
+
+    return withTenant(deps.db, principal, async (tx) => {
+      const before = await loadInvoice(tx, id, { forUpdate: true })
+      if (before.issuedAt) {
+        throw conflict('An issued invoice cannot be cancelled. Raise a credit note instead.')
+      }
+      if (before.status === 'cancelled') throw conflict('This invoice is already cancelled.')
+      /* PR-14: the declared table governs. Cancelled is terminal, so a second
+       * cancel is a conflict, not a no-op write. */
+      if (!canTransitionState(INVOICE_STATUS_TRANSITIONS, before.status, 'cancelled')) {
+        throw ruleViolated(`A ${before.status} invoice cannot be cancelled.`)
+      }
+
+      const [after] = await tx
+        .update(invoices)
+        .set({ status: 'cancelled', updatedBy: principal.userId })
+        .where(and(eq(invoices.id, before.id), eq(invoices.version, before.version)))
+        .returning()
+      if (!after) throw conflict('This invoice changed since you loaded it.')
+
+      await writeAudit(tx, {
+        actor: principal,
+        action: 'cancel',
+        entity: 'invoice',
+        entityId: after.id,
+        before: { status: before.status },
+        after: { status: after.status },
+        ...metaOf(request),
+      })
+      return presentRow(INVOICES(), principal, after as Record<string, unknown>)
+    })
+  })
+
   /* --------------------------------------------------------------- lines */
   app.get('/invoices/:id/lines', async (request) => {
     const principal = principalOf(request)
@@ -583,6 +628,14 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
           })
           if (failure) throw ruleViolated(failure.message, failure.field)
 
+          /* PR-14: the declared table governs the move the payment performs —
+           * an issued invoice is at `unpaid`/`partial`/`overdue`, and the
+           * payment lands it on `partial` or `paid`. */
+          const nextStatus = paidStatus(invoice.paidHalalas + input.amountHalalas, invoice.totalHalalas)
+          if (!canTransitionState(INVOICE_STATUS_TRANSITIONS, invoice.status, nextStatus)) {
+            throw ruleViolated(`A ${invoice.status} invoice cannot take a payment.`)
+          }
+
           const paymentId = ulid()
           const paidOn = input.paidOn ?? new Date().toISOString().slice(0, 10)
           const [payment] = await tx
@@ -609,7 +662,7 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
             .update(invoices)
             .set({
               paidHalalas: paid,
-              status: paid >= invoice.totalHalalas ? 'paid' : 'partial',
+              status: nextStatus,
               updatedBy: principal.userId,
             })
             .where(eq(invoices.id, invoice.id))
@@ -739,6 +792,13 @@ export function registerInvoiceRoutes(app: FastifyInstance, deps: RouteDeps): vo
 }
 
 type InvoiceRow = typeof invoices.$inferSelect
+
+/** Where a payment leaves the invoice: `paid` when the balance is settled,
+ *  `partial` while anything is still owed. One owner for the derivation, so
+ *  the check and the write cannot disagree. */
+function paidStatus(paidHalalas: number, totalHalalas: number): 'paid' | 'partial' {
+  return paidHalalas >= totalHalalas ? 'paid' : 'partial'
+}
 
 async function loadInvoice(
   tx: Tx,

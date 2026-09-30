@@ -41,14 +41,17 @@ import { ulid } from 'ulid'
 import {
   IDEMPOTENCY_HEADER,
   idempotencyKey as idempotencyKeySchema,
+  PURCHASE_ORDER_STATUS_TRANSITIONS,
   purchaseOrderApproveBody,
   purchaseOrderCreate,
   purchaseOrderReceiveBody,
   purchaseOrderUpdate,
+  REQUISITION_STATUS_TRANSITIONS,
   requisitionApproveBody,
   requisitionCreate,
   requisitionUpdate,
 } from '@salis/contract'
+import { canTransitionState } from '@salis/contract'
 import {
   checkPurchaseOrderApprovable,
   checkReceive,
@@ -198,6 +201,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       if (before.status !== 'draft') {
         throw conflict('Only a draft requisition can be submitted.')
       }
+      assertRequisitionMove(before.status, 'submitted')
       const after = await updateRow(tx, requisitions, before, {
         status: 'submitted',
         submittedBy: principal.userId,
@@ -230,6 +234,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       if (before.status !== 'submitted') {
         throw conflict('A requisition must be submitted before it can be approved.')
       }
+      assertRequisitionMove(before.status, 'approved')
 
       /* Ceiling first (against the estimated total), then segregation of duties —
        * the same order as the estimate approval. */
@@ -267,6 +272,9 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       const before = await loadRequisition(tx, id, { forUpdate: true })
       if (before.status === 'approved') throw conflict('An approved requisition cannot be rejected.')
       if (before.status === 'ordered') throw conflict('An ordered requisition cannot be rejected.')
+      /* A draft is withdrawn (deleted or edited), not rejected — a rejection is
+       * a decision about a request that was actually made. */
+      assertRequisitionMove(before.status, 'rejected')
       const after = await updateRow(tx, requisitions, before, {
         status: 'rejected',
         updatedBy: principal.userId,
@@ -366,6 +374,7 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 
       if (requisitionId) {
         const requisition = await loadRequisition(tx, requisitionId, { forUpdate: true })
+        assertRequisitionMove(requisition.status, 'ordered')
         await updateRow(tx, requisitions, requisition, {
           status: 'ordered',
           updatedBy: principal.userId,
@@ -451,6 +460,9 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
       const before = await loadPurchaseOrder(tx, id, { forUpdate: true })
       const notApprovable = checkPurchaseOrderApprovable(before.status)
       if (notApprovable) throw conflict(notApprovable.message)
+      if (!canTransitionState(PURCHASE_ORDER_STATUS_TRANSITIONS, before.status, 'approved')) {
+        throw ruleViolated(`A ${before.status} purchase order cannot be approved.`)
+      }
 
       /* The invariant: a purchase order cannot exceed the approver's ceiling.
        * Ceiling first (against the server-computed total), then segregation of
@@ -512,7 +524,6 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           `A ${order.status} purchase order cannot receive stock. Approve it first.`,
         )
       }
-
       /* An over-receipt is only allowed when it is explicitly approved AND the
        * caller holds procurement approval authority — never silent (§5b). */
       if (input.overReceiptApproved && !hasPermission(principal, MODULE, 'a')) {
@@ -652,8 +663,13 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
           ),
         )
       const complete = after.every((line) => line.receivedQty >= line.qty)
+      /* PR-14: the declared table governs where receiving may land the order. */
+      const landing = complete ? 'received' : 'receiving'
+      if (!canTransitionState(PURCHASE_ORDER_STATUS_TRANSITIONS, order.status, landing)) {
+        throw ruleViolated(`A ${order.status} purchase order cannot move to ${landing}.`)
+      }
       const updated = await updateRow(tx, purchaseOrders, order, {
-        status: complete ? 'received' : 'receiving',
+        status: landing,
         updatedBy: principal.userId,
       })
 
@@ -760,6 +776,16 @@ export function registerProcurementRoutes(app: FastifyInstance, deps: RouteDeps)
 }
 
 /* --------------------------------------------------------------- helpers */
+
+/** PR-14: the requisition's declared table governs. A move it does not list is
+ *  refused as a rule violation (422) — the complement to the state-specific
+ *  conflict messages above, so no route can invent a move the contract never
+ *  declared. */
+function assertRequisitionMove(from: string, to: 'submitted' | 'approved' | 'rejected' | 'ordered'): void {
+  if (!canTransitionState(REQUISITION_STATUS_TRANSITIONS, from, to)) {
+    throw ruleViolated(`A ${from} requisition cannot move to ${to}.`, 'status')
+  }
+}
 
 type RequisitionRow = typeof requisitions.$inferSelect
 type PurchaseOrderRow = typeof purchaseOrders.$inferSelect

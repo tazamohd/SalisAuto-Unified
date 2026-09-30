@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,7 +11,9 @@
     "rlsTables": [
       "ai_agents",
       "appointments",
+      "approval_evidence",
       "approval_lines",
+      "approval_links",
       "audit_log",
       "bank_statements",
       "branches",
@@ -94,7 +96,9 @@
     "forcedTables": [
       "ai_agents",
       "appointments",
+      "approval_evidence",
       "approval_lines",
+      "approval_links",
       "audit_log",
       "bank_statements",
       "branches",
@@ -1101,6 +1105,60 @@
         "predicate": "app_scope() <> 'self'",
         "purpose": null,
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "approval_links",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR app_scope() = 'external' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "approval_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "p_tenant",
+        "appliesTo": "approval_evidence",
+        "type": "PERMISSIVE",
+        "command": "ALL",
+        "predicate": "app_scope() = 'platform' OR org_id = app_org()",
+        "purpose": null,
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "r_branch",
+        "appliesTo": "approval_evidence",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() NOT IN ('branch','own','self','assigned','external') OR branch_id IS NULL OR branch_id = app_branch()",
+        "purpose": null,
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "approval_links",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR estimate_id IN (SELECT id FROM estimates)",
+        "purpose": null,
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "r_self",
+        "appliesTo": "approval_evidence",
+        "type": "RESTRICTIVE",
+        "command": "ALL",
+        "predicate": "app_scope() <> 'self' OR estimate_id IN (SELECT id FROM estimates)",
+        "purpose": null,
+        "file": "server/drizzle/0029_approval_links.sql"
       }
     ],
     "triggers": [
@@ -1350,6 +1408,36 @@
         "table": "dashboard_widget_prefs",
         "function": "bump_version",
         "file": "server/drizzle/0028_dashboard_widget_prefs.sql"
+      },
+      {
+        "name": "approval_links_bump_version",
+        "table": "approval_links",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "approval_evidence_bump_version",
+        "table": "approval_evidence",
+        "function": "bump_version",
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "approval_evidence_no_update",
+        "table": "approval_evidence",
+        "function": "audit_log_is_immutable",
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "approval_evidence_no_delete",
+        "table": "approval_evidence",
+        "function": "audit_log_is_immutable",
+        "file": "server/drizzle/0029_approval_links.sql"
+      },
+      {
+        "name": "approval_evidence_no_truncate",
+        "table": "approval_evidence",
+        "function": "audit_log_is_immutable",
+        "file": "server/drizzle/0029_approval_links.sql"
       }
     ],
     "contextFunctions": [
@@ -1359,9 +1447,9 @@
       "app_scope()"
     ],
     "coverage": {
-      "tenantScopedTables": 80,
-      "rlsEnabled": 81,
-      "forced": 81,
+      "tenantScopedTables": 82,
+      "rlsEnabled": 83,
+      "forced": 83,
       "tenantScopedWithoutRls": [],
       "rlsWithoutForce": []
     },
@@ -1394,7 +1482,8 @@
       "server/drizzle/0025_warehouse_zones.sql",
       "server/drizzle/0026_training_lms.sql",
       "server/drizzle/0027_money_and_quantity_invariants.sql",
-      "server/drizzle/0028_dashboard_widget_prefs.sql"
+      "server/drizzle/0028_dashboard_widget_prefs.sql",
+      "server/drizzle/0029_approval_links.sql"
     ]
   },
   "authenticationSurface": [
@@ -1412,6 +1501,26 @@
       "method": "POST",
       "path": "/api/v1/public/customers/verify-otp",
       "source": "server/src/auth/routes.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/estimates/:token",
+      "source": "server/src/routes/public-approval.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/estimates/:token/request-otp",
+      "source": "server/src/routes/public-approval.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/estimates/:token/sign",
+      "source": "server/src/routes/public-approval.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/estimates/:token/verify-otp",
+      "source": "server/src/routes/public-approval.ts"
     },
     {
       "method": "POST",

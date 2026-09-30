@@ -12,7 +12,7 @@
 
 # Domain — Parts and inventory
 
-**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-INVENTORY · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
@@ -54,28 +54,28 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 | Method | Path | Permission | Kind | Idempotent | Tests |
 | --- | --- | --- | --- | --- | --- |
-| GET | `/api/v1/inventory` | inventory:v | generated | — | 11 |
-| POST | `/api/v1/inventory` | inventory:c | generated | — | 11 |
-| DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | **0** |
+| GET | `/api/v1/inventory` | inventory:v | generated | — | 13 |
+| POST | `/api/v1/inventory` | inventory:c | generated | — | 13 |
+| DELETE | `/api/v1/inventory/:id` | inventory:d | generated | — | 1 |
+| GET | `/api/v1/inventory/:id` | inventory:v | generated | — | 1 |
+| PATCH | `/api/v1/inventory/:id` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/inventory/:id/history` | inventory:v | explicit | — | 1 |
+| POST | `/api/v1/inventory/:id/movement` | inventory:e | explicit | yes | 1 |
 | GET | `/api/v1/inventory/:id/movements` | inventory:v | explicit | — | 1 |
-| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | **0** |
-| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | **0** |
-| POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/inventory/export` | inventory:x | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 1 |
-| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 1 |
-| DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | **0** |
-| PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones/:id/history` | inventory:v | explicit | — | **0** |
-| POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | **0** |
-| POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | **0** |
-| GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | **0** |
+| DELETE | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 1 |
+| POST | `/api/v1/inventory/:id/reservation` | inventory:e | explicit | — | 1 |
+| POST | `/api/v1/inventory/bulk-delete` | inventory:d | generated | — | 1 |
+| POST | `/api/v1/inventory/bulk-update` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/inventory/export` | inventory:x | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones` | inventory:v | generated | — | 3 |
+| POST | `/api/v1/warehouse-zones` | inventory:c | generated | — | 3 |
+| DELETE | `/api/v1/warehouse-zones/:id` | inventory:d | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones/:id` | inventory:v | generated | — | 1 |
+| PATCH | `/api/v1/warehouse-zones/:id` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones/:id/history` | inventory:v | explicit | — | 1 |
+| POST | `/api/v1/warehouse-zones/bulk-delete` | inventory:d | generated | — | 1 |
+| POST | `/api/v1/warehouse-zones/bulk-update` | inventory:e | generated | — | 1 |
+| GET | `/api/v1/warehouse-zones/export` | inventory:x | generated | — | 1 |
 
 ## Business rules
 
@@ -89,9 +89,17 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Lifecycles
 
-### `warehouseZoneStatus` (warehouse)
+### `WAREHOUSE_ZONE_STATUS_TRANSITIONS` (warehouse)
 
-**State set only** — states: `active`, `maintenance`, `closed`. No transition table is declared; legal moves are whatever the route handlers check.
+**Declared transition table** — 3 states, 5 legal transitions, enforced for every caller.
+
+```mermaid
+stateDiagram-v2
+  active --> maintenance
+  active --> closed
+  maintenance --> active
+  maintenance --> closed
+```
 
 
 ## Screens
@@ -110,8 +118,6 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 
 ## Known gaps in this domain
 
-- **17 of 22 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
-- **1 lifecycle (`warehouseZoneStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **1 of 2 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 
 ## Evidence

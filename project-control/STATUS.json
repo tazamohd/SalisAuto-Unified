@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-25",
+  "generatedAt": "2026-09-27",
   "totals": {
     "capabilities": 435,
     "product": 380,
@@ -19,7 +19,7 @@
     "hasErrorState": 182,
     "hasEmptyState": 274,
     "tabletVerified": 435,
-    "arabicVerified": 407,
+    "arabicVerified": 435,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,

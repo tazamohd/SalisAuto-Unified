@@ -1,10 +1,22 @@
 /** Vehicles. VIN is unique per tenant (`DATA_MODEL.md` §VEHICLES). */
 import { z } from 'zod'
 import { nonEmpty, plate, ulid, vin } from '../primitives'
-import { appRow } from './common'
+import { appRow, TransitionTable } from './common'
 
 export const vehicleStatus = z.enum(['active', 'service', 'inactive'])
 export type VehicleStatus = z.infer<typeof vehicleStatus>
+
+/** The vehicle's operational lifecycle. `service` is a round trip (the car
+ *  comes back to the floor); `inactive` is the ledger's way of retiring a
+ *  vehicle that is still someone's property, and is reversible — a sold-then-
+ *  returned or mistakenly retired vehicle comes back. Nothing here says
+ *  anything about a job card: work in the workshop is the stage machine's
+ *  business, not the directory's. */
+export const VEHICLE_STATUS_TRANSITIONS: TransitionTable<VehicleStatus> = {
+  active: ['service', 'inactive'],
+  service: ['active', 'inactive'],
+  inactive: ['active'],
+}
 
 export const vehicleCreate = z.object({
   plate,
