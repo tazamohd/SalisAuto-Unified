@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "app/scripts/build-registry.mjs",
   "note": "Discovered from the repository. Never hand-edit; re-run the generator.",
   "totals": {
@@ -11,14 +11,14 @@
     "placeholder": 0,
     "designedMobileOwed": 0,
     "untested": 0,
-    "mockOnly": 1,
-    "noBackend": 44,
-    "dataBacked": 258,
+    "mockOnly": 0,
+    "noBackend": 42,
+    "dataBacked": 261,
     "e2eCovered": 432,
     "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 285,
-    "hasErrorState": 259,
+    "hasLoadingState": 286,
+    "hasErrorState": 261,
     "hasEmptyState": 314,
     "tabletVerified": 432,
     "arabicVerified": 404,
@@ -29,7 +29,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 54,
-    "crudRead": 210,
+    "crudRead": 211,
     "crudUpdate": 52,
     "crudDelete": 38,
     "unregisteredDesigns": 0,
@@ -287,7 +287,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "aiAgents"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": false,
@@ -1301,6 +1308,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/trial-balance",
+        "chartOfAccounts",
+        "expenses",
+        "invoices",
+        "invoices/summary",
         "jobs"
       ],
       "crud": {
@@ -1654,7 +1666,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -1724,7 +1743,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "chartOfAccounts"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -2062,7 +2085,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "crmTasks"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -2126,7 +2156,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "appointments"
+        "appointments",
+        "insurancePolicies",
+        "jobs",
+        "loanContracts"
       ],
       "crud": {
         "create": false,
@@ -2192,6 +2225,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "appointments",
         "vehicles"
       ],
       "crud": {
@@ -2324,7 +2358,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "insurancePolicies"
+        "appointments",
+        "insurancePolicies",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -2390,7 +2426,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "loanContracts"
+        "appointments",
+        "loanContracts",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -2744,7 +2782,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "jobs"
+        "insurancePolicies",
+        "jobs",
+        "loanContracts"
       ],
       "crud": {
         "create": false,
@@ -3277,7 +3317,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "customers"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": true,
@@ -3508,6 +3552,7 @@
         "employees",
         "estimates",
         "invoices",
+        "invoices/summary",
         "jobs",
         "leads",
         "leaveRequests",
@@ -3587,7 +3632,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "departments"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -3738,7 +3787,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -3954,7 +4010,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "estimates"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -4024,7 +4084,12 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/trial-balance",
+        "chartOfAccounts",
         "customers",
+        "expenses",
+        "invoices",
+        "invoices/summary",
         "jobs"
       ],
       "crud": {
@@ -4095,7 +4160,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "expenses"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -4166,9 +4235,14 @@
       "dataBacked": true,
       "dataSource": [
         "accounting/reports/trial-balance",
+        "appointments",
         "chartOfAccounts",
+        "customers",
         "expenses",
-        "invoices"
+        "invoices",
+        "invoices/summary",
+        "jobs",
+        "technicians"
       ],
       "crud": {
         "create": false,
@@ -4238,9 +4312,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "accounting/reports/trial-balance",
         "chartOfAccounts",
         "expenses",
-        "invoices"
+        "invoices",
+        "invoices/summary"
       ],
       "crud": {
         "create": false,
@@ -4392,7 +4468,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "fleets"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": true,
@@ -5157,7 +5237,7 @@
       "responsive": "DONE",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "DONE",
+      "loadingState": "MISSING",
       "emptyState": "DONE",
       "errorState": "DONE",
       "successState": "MISSING",
@@ -5692,7 +5772,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "journalEntries"
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
+        "receipts"
       ],
       "crud": {
         "create": true,
@@ -5975,7 +6059,7 @@
       ],
       "crud": {
         "create": false,
-        "read": false,
+        "read": true,
         "update": true,
         "delete": false
       },
@@ -6042,7 +6126,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "leads"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -7083,7 +7174,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "opportunities"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -7354,6 +7452,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts-network/quotations/:id/accept",
         "partsNetworkMembers",
         "partsNetworkOrders",
         "partsNetworkQuotations",
@@ -7621,6 +7720,8 @@
       "dataBacked": true,
       "dataSource": [
         "parts-network/quotations/:id/accept",
+        "partsNetworkMembers",
+        "partsNetworkOrders",
         "partsNetworkQuotations",
         "partsNetworkRequests"
       ],
@@ -7829,8 +7930,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts-network/quotations/:id/accept",
         "partsNetworkMembers",
-        "partsNetworkOrders"
+        "partsNetworkOrders",
+        "partsNetworkQuotations",
+        "partsNetworkRequests"
       ],
       "crud": {
         "create": false,
@@ -8113,7 +8217,8 @@
       "dataBacked": true,
       "dataSource": [
         "purchaseOrders",
-        "requisitions"
+        "requisitions",
+        "suppliers"
       ],
       "crud": {
         "create": false,
@@ -11033,6 +11138,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "chartOfAccounts",
+        "departments",
+        "expenses",
+        "journalEntries",
         "receipts"
       ],
       "crud": {
@@ -11236,6 +11345,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "invoices",
         "savedReports"
       ],
       "crud": {
@@ -11580,6 +11690,8 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "chartOfAccounts",
+        "expenses",
         "invoices",
         "invoices/summary"
       ],
@@ -11869,7 +11981,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -12780,7 +12899,11 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "technicians"
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
+        "vehicles"
       ],
       "crud": {
         "create": true,
@@ -14937,6 +15060,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "customers",
+        "estimates",
+        "fleets",
+        "technicians",
         "vehicles"
       ],
       "crud": {
@@ -15214,7 +15341,14 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "campaigns"
+        "aiAgents",
+        "campaigns",
+        "conversations",
+        "crmTasks",
+        "integrations",
+        "leads",
+        "opportunities",
+        "segments"
       ],
       "crud": {
         "create": true,
@@ -16882,6 +17016,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "recommend/assignment"
       ],
       "crud": {
@@ -17529,7 +17664,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "vehicles",
         "vin/decode",
+        "vin/decodes/:id/save-to-vehicle",
         "vin/decodes/summary",
         "vinDecodes"
       ],
@@ -17670,7 +17807,9 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "tyreMeasurements",
         "tyreSets",
+        "tyres",
         "vehicles/tyres/summary"
       ],
       "crud": {
@@ -18046,7 +18185,8 @@
       "dataBacked": true,
       "dataSource": [
         "vehicleWalkarounds",
-        "workshop/walkarounds/summary"
+        "workshop/walkarounds/summary",
+        "workshopPhotos"
       ],
       "crud": {
         "create": false,
@@ -18264,7 +18404,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "predict/diagnostics"
+        "predict/diagnostics",
+        "predict/inventory",
+        "predict/maintenance",
+        "recommend/assignment",
+        "recommend/parts",
+        "recommend/schedule",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -18339,7 +18485,13 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
-        "predict/maintenance"
+        "predict/diagnostics",
+        "predict/inventory",
+        "predict/maintenance",
+        "recommend/assignment",
+        "recommend/parts",
+        "recommend/schedule",
+        "vehicles"
       ],
       "crud": {
         "create": false,
@@ -18409,6 +18561,7 @@
       "dataBacked": true,
       "dataSource": [
         "integrations/oem-subscriptions",
+        "integrations/oem-subscriptions/:id",
         "integrations/oem-subscriptions/summary",
         "oemTools"
       ],
@@ -18859,6 +19012,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "estimateVideos",
         "estimates",
         "estimates/:id/videos",
         "video-estimates"
@@ -19334,6 +19488,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "recommend/parts"
       ],
       "crud": {
@@ -19409,6 +19564,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "jobs",
         "recommend/parts"
       ],
       "crud": {
@@ -20285,6 +20441,7 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "parts-network/quotations/:id/accept",
         "partsNetworkMembers",
         "partsNetworkOrders",
         "partsNetworkQuotations",
@@ -25418,13 +25575,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/trial-balance"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -25448,12 +25607,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -25483,13 +25641,15 @@
       "responsive": "PARTIAL",
       "arabic": "VERIFIED",
       "rtl": "VERIFIED",
-      "loadingState": "MISSING",
+      "loadingState": "DONE",
       "emptyState": "DONE",
-      "errorState": "MISSING",
+      "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "accounting/reports/trial-balance"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -25513,12 +25673,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
       "flags": [
-        "NO_BACKEND",
         "NO_RBAC_MODULE"
       ]
     },
@@ -27648,8 +27807,10 @@
       "errorState": "DONE",
       "successState": "MISSING",
       "accessibility": "MISSING",
-      "dataBacked": false,
-      "dataSource": [],
+      "dataBacked": true,
+      "dataSource": [
+        "org-settings/effective"
+      ],
       "crud": {
         "create": false,
         "read": false,
@@ -27673,13 +27834,11 @@
       "securityTests": false,
       "performanceTest": false,
       "inNav": false,
-      "status": "IMPLEMENTED",
+      "status": "DATA_BACKED",
       "blockers": [],
       "dependencies": [],
       "evidence": [],
-      "flags": [
-        "MOCK_ONLY"
-      ]
+      "flags": []
     },
     {
       "screenId": "F-192",
@@ -29551,6 +29710,10 @@
       "accessibility": "MISSING",
       "dataBacked": true,
       "dataSource": [
+        "workshop-tools/:id/checkout",
+        "workshop-tools/:id/return",
+        "workshop-tools/summary",
+        "workshopToolCheckouts",
         "workshopTools"
       ],
       "crud": {

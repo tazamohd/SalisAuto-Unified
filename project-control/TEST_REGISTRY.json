@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 400,
-    "cases": 4070,
+    "suites": 410,
+    "cases": 4201,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 262,
-      "UNIT_OR_API": 2778,
+      "UNIT_OR_API": 2909,
       "CONTRACT": 247,
       "DATA_FIDELITY": 15
     }
@@ -1885,6 +1885,8 @@
         "live: an organization with no VAT number reads as not recorded, with the consequence",
         "live: a failed read is an error state, never a substituted number",
         "live: output VAT is the server’s figure, and no net VAT is shown",
+        "live: input VAT recorded on supplier bills is shown, with the server’s net payable",
+        "live: recorded input VAT still shows when no invoice has been issued yet",
         "fixture: discloses the VAT-return gap instead of a period total",
         "no fabricated registration number or invented tax total survives",
         "follows the accounting module, the same gate the endpoints enforce",
@@ -1899,7 +1901,7 @@
         "states the statutory rate as law, not as a configured setting",
         "fixture: reads no registration number rather than inventing one"
       ],
-      "caseCount": 19,
+      "caseCount": 21,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant",
@@ -1950,6 +1952,7 @@
       "describes": [
         "AccountsPayable — demo build",
         "AccountsPayable — live build",
+        "AccountsPayable — the paid-on date is bounded by the bill date and today",
         "agingBucket (screen) agrees with the contract apAgingBucket"
       ],
       "cases": [
@@ -1959,12 +1962,31 @@
         "shows an approval_required refusal in the server's own words",
         "disables Post above the reported ceiling, with the ceiling in its reason",
         "records a payment with an idempotency key, defaulting to the balance",
+        "sets min/max on the date input, refuses before and after with a message, allows both ends",
+        "paidOnProblem (screen) agrees with the contract checkBillPaidOn",
         "on every boundary"
       ],
-      "caseCount": 7,
+      "caseCount": 9,
       "touchesPaths": [],
       "touchesRoles": [
         "accountant"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-ADVANCED-SETTINGS-BRANCH-PIN-TEST-TSX",
+      "file": "app/tests/component/advanced-settings-branch-pin.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "AdvancedSettings branch picker"
+      ],
+      "cases": [
+        "offers a superadmin only its own org’s branches, asking the server for exactly those"
+      ],
+      "caseCount": 1,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "superadmin"
       ]
     },
     {
@@ -1984,9 +2006,10 @@
         "shows the VAT rate read-only, as deployment configuration",
         "manager: locked to their branch, no org-only sections, can revert the override",
         "manager: saving hours writes the branch override, never the org row",
+        "translates the reset dialog, description included, in Arabic",
         "renders in Arabic"
       ],
-      "caseCount": 9,
+      "caseCount": 10,
       "touchesPaths": [],
       "touchesRoles": [
         "owner",
@@ -3640,6 +3663,34 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-APP-TESTS-COMPONENT-SERVER-SEARCH-REGISTRIES-TEST-TSX",
+      "file": "app/tests/component/server-search-registries.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "DEF-008: the Vehicles status filter narrows every row, not the page",
+        "DEF-008: the vehicle-owner picker searches every customer on the server",
+        "DEF-008: the invoice-customer picker searches every customer on the server"
+      ],
+      "cases": [
+        "sends the search to the server as q and shows the match from past page 1",
+        "shows the real total and pages to row 30",
+        "sends filter[status] and lists the one match, which is past page 1",
+        "finds a customer older than the newest 200 and saves them as the owner",
+        "suggests a customer older than the newest 200 and bills their record, not just their name",
+        "still bills a walk-in by name when no customer record matches"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [
+        "/vehicles",
+        "/invoice-create"
+      ],
+      "touchesRoles": [
+        "owner",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-APP-TESTS-COMPONENT-SERVICE-BAY-DASHBOARD-TEST-TSX",
       "file": "app/tests/component/service-bay-dashboard.test.tsx",
       "kind": "UNIT_OR_API",
@@ -4068,9 +4119,10 @@
       "cases": [
         "demo: disables the form and says why, inventing no contact details",
         "live: shows the real technician and saves only the changed whitelisted key",
+        "attendance: a failed read says so and retries, instead of claiming no entries",
         "live: an unlinked account cannot edit"
       ],
-      "caseCount": 3,
+      "caseCount": 4,
       "touchesPaths": [],
       "touchesRoles": [
         "technician"
@@ -9305,6 +9357,50 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-DEBIT-NOTES-TEST-TS",
+      "file": "server/tests/debit-notes.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "drafting",
+        "issuing",
+        "payments",
+        "tenancy",
+        "reversal by credit note"
+      ],
+      "cases": [
+        "prices the note on the server and references the invoice",
+        "refuses a draft invoice, and a malformed body",
+        "needs invoices:e — frontdesk (vc) and technician are refused",
+        "posts the receivable once, freezes the note, and leaves the invoice alone",
+        "a paid invoice still takes a debit note",
+        "applies the approval ceiling to the invoice’s running debit total",
+        "a draft can be cancelled, and then never issued",
+        "require an Idempotency-Key, and only an issued note takes one",
+        "are capped at the balance, posted, and a replay pays nothing twice",
+        "another org cannot read, issue or pay a note — 404, never 403",
+        "lists an invoice’s notes with the issued total",
+        "fully reverses an unpaid note: its balance goes to zero, the reversal posts, the invoice is untouched",
+        "reverses part of a note by quantity, and refuses more than was billed",
+        "a paid note reverses into a refund owed, paid back from the debit note’s own money",
+        "only an issued debit note is reversed",
+        "needs invoices:e, and another org sees nothing — 404",
+        "the credit-note list finds a reversal by its debit note, and judges its standing as the issue route will",
+        "the database refuses a credit note that names both an invoice and a debit note, or neither",
+        "the database keeps a reversal inside its tenant and its debit note, and freezes it once issued"
+      ],
+      "caseCount": 19,
+      "touchesPaths": [
+        "/invoices"
+      ],
+      "touchesRoles": [
+        "owner",
+        "frontdesk",
+        "technician",
+        "accountant"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-DECLINED-JOBS-TEST-TS",
       "file": "server/tests/declined-jobs.test.ts",
       "kind": "UNIT_OR_API",
@@ -10135,6 +10231,27 @@
         "frontdesk",
         "hr"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-JOURNAL-SOURCE-UNIQUE-TEST-TS",
+      "file": "server/tests/journal-source-unique.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "journal_entries: one posting per (org, source, source_id)",
+        "drizzle/0048 verifies existing data before building the index"
+      ],
+      "cases": [
+        "is a unique partial index with the alreadyPosted predicate",
+        "refuses a second entry for the same business event",
+        "refuses a duplicate posting through postJournalEntry, which has no replay check of its own",
+        "leaves manual entries (no source), soft-deleted entries and other tenants alone",
+        "raises and names the event when a duplicate posting already exists",
+        "passes on the seeded ledger"
+      ],
+      "caseCount": 6,
+      "touchesPaths": [],
+      "touchesRoles": []
     },
     {
       "id": "TS-SERVER-TESTS-LEDGER-INVARIANTS-TEST-TS",
@@ -11024,6 +11141,54 @@
       ]
     },
     {
+      "id": "TS-SERVER-TESTS-PLATFORM-AUDIT-TEST-TS",
+      "file": "server/tests/platform-audit.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "superadmin writes are audited under the target org",
+        "customer portal grant is pinned to the caller’s org",
+        "a superadmin can pin a branch list to its own org",
+        "superadmin reads through tenant endpoints are audited",
+        "the target org can see the platform operator’s acts on its data",
+        "entity lookup"
+      ],
+      "cases": [
+        "files a PATCH to another tenant’s record in that tenant’s log, not the home org’s",
+        "resolves the target org by lookup when the payload is a summary rather than a row",
+        "still files a tenant actor’s write under its own org",
+        "refuses to pair another tenant’s branch with the home org on staff creation",
+        "refuses another tenant’s customer for a platform principal",
+        "narrows GET /branches to one org with filter[orgId]",
+        "records a detail read in the owning org’s log only",
+        "splits a cross-tenant list into one read per org, each carrying only its own ids",
+        "attributes a custom sub-resource read by its record’s owner",
+        "files an aggregate read under the actor’s org with no other tenant’s identifiers",
+        "splits a cross-tenant export into one export row per org and adds no duplicate read",
+        "records the query parameter names, never their values",
+        "audits HEAD like GET, since it runs the same handler",
+        "files a read by a business code several tenants share with each of them, not a guess",
+        "does not audit a tenant principal’s ordinary reads",
+        "does not audit a refused or missing platform read",
+        "shows up in the neighbour owner’s GET /audit-log",
+        "finds the owner of a record by id and by business code"
+      ],
+      "caseCount": 18,
+      "touchesPaths": [
+        "/admin/departments",
+        "/admin/staff",
+        "/invoices/summary",
+        "/customers/export",
+        "/notifications/export"
+      ],
+      "touchesRoles": [
+        "superadmin",
+        "owner",
+        "customer",
+        "parts"
+      ]
+    },
+    {
       "id": "TS-SERVER-TESTS-PROCUREMENT-TEST-TS",
       "file": "server/tests/procurement.test.ts",
       "kind": "INVENTORY_INTEGRITY",
@@ -11191,6 +11356,25 @@
         "/api/v1/auth/me"
       ],
       "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-REGISTRY-SEARCH-PAGING-TEST-TS",
+      "file": "server/tests/registry-search-paging.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [],
+      "cases": [
+        "row 30 is not on the unsearched default page (the premise)",
+        "q on the ${column} finds row 30 with a one-row page envelope",
+        "a q that matches all 30 pages them: 25 on page 1, the last 5 (row 30 among them) on page 2",
+        "a q that matches nothing is an empty page, not the whole table"
+      ],
+      "caseCount": 4,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner",
+        "customer"
+      ]
     },
     {
       "id": "TS-SERVER-TESTS-REPORT-COLLECTIONS-TEST-TS",
@@ -11612,6 +11796,8 @@
         "holds the ceiling on the CUMULATIVE paid total, writing nothing above it",
         "lets the owner settle a bill above the accountant's ceiling (payments:c + unlimited approvals)",
         "refuses a role that moves cash but cannot see the books (frontdesk: payments:c, no accounting:v)",
+        "bounds paidOn by the bill date and today (Riyadh), both inclusive; a refusal writes nothing",
+        "refuses any payment on a bill dated after today: no paid-on date can satisfy both bounds",
         "lists a bill\\'s payments",
         "voids a draft with a reason and posts nothing",
         "voids a posted bill with the exact mirror entry, returning every balance",
@@ -11622,9 +11808,10 @@
         "reports the caller's authority: the accountant's ceiling, the owner's unlimited",
         "refuses a malformed asOf (400)",
         "draws the bucket boundaries at 0, 30, 60 and 90 days past due",
-        "refuses a payment above the remaining balance, or of nothing"
+        "refuses a payment above the remaining balance, or of nothing",
+        "checkBillPaidOn: bill date and today inclusive, before or after refused on paidOn"
       ],
-      "caseCount": 37,
+      "caseCount": 40,
       "touchesPaths": [
         "/api/v1",
         "/procurement/suppliers",
@@ -11965,7 +12152,7 @@
         "does not treat a create as a transition",
         "leaves writers without a lifecycle untouched",
         "${writer} declares the ${lifecycle} lifecycle",
-        "every lifecycle field is status, except the fleet contract and the media stage",
+        "every lifecycle field is status, except the fleet contract, the media stage and the ZATCA submission",
         "every editable target is a declared state",
         "guards the fleet contract inline on 'contractStatus', because the wrapper reads 'status'",
         "refuses a job card created past check-in, before any database read",
@@ -11989,7 +12176,8 @@
       "describes": [
         "GET /accounting/tax/return · the period is the tax point",
         "GET /accounting/tax/return · rate and input VAT",
-        "input VAT from posted supplier bills"
+        "input VAT from posted supplier bills",
+        "debit notes and their reversals"
       ],
       "cases": [
         "reports an invoice in the month it was issued, not the month it was created",
@@ -11999,9 +12187,10 @@
         "refuses a date that has the right shape but is not on the calendar",
         "echoes the contract rate the VAT was charged at, whatever the env says",
         "reports input VAT as recorded from supplier bills, with a net payable",
-        "sums the VAT of posted bills dated in the period, and nothing else"
+        "sums the VAT of posted bills dated in the period, and nothing else",
+        "a debit note adds output VAT in its own period, and its reversal takes it off in the reversal’s"
       ],
-      "caseCount": 8,
+      "caseCount": 9,
       "touchesPaths": [
         "/api/v1/invoices",
         "/procurement/suppliers",
@@ -12390,6 +12579,129 @@
       "touchesRoles": []
     },
     {
+      "id": "TS-SERVER-TESTS-ZATCA-CHAIN-MIGRATION-TEST-TS",
+      "file": "server/tests/zatca-chain-migration.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "0047 migrates the v1 chain forward"
+      ],
+      "cases": [
+        "assigns ICVs in chain (linkage) order — not clock order — and marks the recipe, keeping every hash and version",
+        "the head hands out an ICV above every assigned one",
+        "a chained row can no longer be re-pointed or re-hashed",
+        "the migrated chain verifies, and its head counts three",
+        "the new constraints hold the migrated rows to their recipe"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-E2E-TEST-TS",
+      "file": "server/tests/zatca-e2e.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "before onboarding",
+        "onboarding is admin-only, stepwise and audited",
+        "issue → sign → clear (standard, B2B)",
+        "the durable queue: an unreachable authority, then a retry",
+        "a rejection",
+        "clearance switched off (HTTP 303)",
+        "issue → sign → report (simplified, B2C)",
+        "credit notes join the chain",
+        "a standard credit note posts at clearance, not at issue",
+        "debit notes join the chain",
+        "a debit note is reversed by a credit note that references it",
+        "the chain verifies end to end, across both recipes",
+        "a pending document is submitted under the unit that signed it",
+        "tenancy",
+        "a signed document is immutable, and tampering is detected"
+      ],
+      "cases": [
+        "reports the deployment configured and the org not onboarded",
+        "issues Phase-1 invoices on the v1 chain, with an ICV",
+        "refuses every non-admin role",
+        "refuses a seller VAT number that is not the org’s",
+        "generates the key and CSR, sealing the key",
+        "will not skip a step",
+        "an OTP the authority refuses leaves the unit where it was",
+        "compliance CSID → compliance checks → production CSID",
+        "audited every step, and no secret, token, key or OTP reached the audit log",
+        "refuses a B2B invoice with no buyer address, before touching the chain",
+        "clears synchronously, continuing the v1 chain",
+        "posted the receivable when it cleared, once, on the invoice’s branch and dated at its tax point",
+        "the cleared document is downloadable, and takes a payment",
+        "a 503 leaves the invoice pending clearance — not shareable, not payable, not posted, not on the VAT return",
+        "a dropped connection is a retry too",
+        "a row that is not due is not sent",
+        "the retry clears it: now unpaid, shareable, posted",
+        "moves the invoice to rejected; it is cancelled, never shared, never posted",
+        "reports the standard invoice instead",
+        "is shareable at once, and reported in the background",
+        "rounds per line and still reproduces the stored totals to the halala",
+        "a credit note against a cleared B2B invoice is signed (381), chained and cleared",
+        "moves nothing while pending; on clearance it applies, splitting against the payments made meanwhile",
+        "a rejected note never applies, and its quantities can be credited again",
+        "a debit note on a cleared B2B invoice is signed (383), chained, cleared and then payable",
+        "while its clearance is pending it takes no payment and is not posted",
+        "the 381 is signed, chained and cleared with the debit note as its billing reference",
+        "while its clearance is pending it moves nothing; the queue applies it on clearance",
+        "walks every document in ICV order with no break",
+        "a branch-scoped role may not verify a chain it can only partly see",
+        "survives a revoke and re-onboard while it waits",
+        "the queue is org-level: a branch-scoped role neither reads nor drains it",
+        "another org sees no unit, and none of this org’s documents",
+        "the database refuses to rewrite a signed document or its chain position",
+        "an edit made around the guard (as the table owner) still breaks the chain report"
+      ],
+      "caseCount": 35,
+      "touchesPaths": [
+        "/invoices",
+        "/zatca/status",
+        "/zatca/onboarding/csr",
+        "/zatca/onboarding/production-csid",
+        "/zatca/onboarding/compliance-checks",
+        "/zatca/onboarding/compliance-csid",
+        "/accounting/tax/return",
+        "/invoices/clearance/single",
+        "/zatca/submissions/drain",
+        "/zatca/chain/verify",
+        "/zatca/onboarding/revoke",
+        "/zatca/submissions"
+      ],
+      "touchesRoles": [
+        "owner",
+        "manager",
+        "accountant",
+        "advisor"
+      ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-FATOORA-CLIENT-TEST-TS",
+      "file": "server/tests/zatca-fatoora-client.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "outcome classification",
+        "the requests",
+        "retry backoff"
+      ],
+      "cases": [
+        "${label} → ${outcome}",
+        "a network failure is a retry with no status",
+        "decodes the cleared document and collects messages",
+        "clearance: V2, Basic auth from token:secret, Clearance-Status 1, base64 document",
+        "reporting sends Clearance-Status 0; the compliance CSID request sends the OTP header and no Authorization",
+        "a refused CSID request throws, naming the status and not the secret",
+        "doubles from 30 s and caps at an hour"
+      ],
+      "caseCount": 7,
+      "touchesPaths": [],
+      "touchesRoles": []
+    },
+    {
       "id": "TS-SERVER-TESTS-ZATCA-QR-TEST-TS",
       "file": "server/tests/zatca-qr.test.ts",
       "kind": "UNIT_OR_API",
@@ -12412,6 +12724,47 @@
       "touchesRoles": [
         "accountant"
       ]
+    },
+    {
+      "id": "TS-SERVER-TESTS-ZATCA-SIGNING-TEST-TS",
+      "file": "server/tests/zatca-signing.test.ts",
+      "kind": "UNIT_OR_API",
+      "surface": "server",
+      "describes": [
+        "money printing",
+        "UBL totals reconcile to the stored header, to the halala",
+        "schema validity against the vendored UBL 2.1 XSDs",
+        "the invoice hash and the signature",
+        "the Phase-2 QR",
+        "the XML parser is hardened",
+        "the CSR and the certificate",
+        "keys never print, and a sealed key belongs to one org and one purpose"
+      ],
+      "cases": [
+        "prints halalas with integer arithmetic",
+        "uses the stored figures when the lines round cleanly",
+        "carries per-line rounding as a document allowance, keeping VAT and total exact",
+        "carries a downward line rounding as a document charge",
+        "refuses a header that does not reconcile, or lines that are not its lines",
+        "prints a ledger VAT that differs from taxable × rate as it is, with a warning",
+        "${label}: unsigned and signed documents are schema-valid, and both verifiers accept the signature",
+        "a schema violation is reported, not passed",
+        "the hash excludes exactly the signature, the cac:Signature and the QR",
+        "any change to a signed figure breaks both verifiers",
+        "a signature from another key is refused",
+        "canonical output is what is stored: parse → canonicalise is the identity on our documents",
+        "carries tags 1–9 for a simplified invoice, 1–8 for a standard one",
+        "refuses a DOCTYPE, undeclared entities and processing instructions in content",
+        "OpenSSL verifies the CSR and reads ZATCA subject and extensions from it",
+        "refuses a malformed subject before signing anything",
+        "the mock CA issues a certificate OpenSSL parses and that verifies under the CA key",
+        "round-trips, and refuses another org, another purpose or another KEK",
+        "a Sealed value serialises to [redacted] in JSON, string and inspect form",
+        "refuses a KEK that is not 32 bytes without echoing it"
+      ],
+      "caseCount": 20,
+      "touchesPaths": [],
+      "touchesRoles": []
     }
   ]
 }

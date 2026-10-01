@@ -102,7 +102,26 @@ export function agingBucket(dueDate: string, asOf: string): ApAgingBucketKey {
 const isOpen = (bill: SupplierBillRow) => bill.status === 'posted' || bill.status === 'partially_paid'
 const sar = (halalas: number) => formatSar(halalas / 100)
 const idOf = (bill: SupplierBillRow) => bill._id ?? bill.code
-const today = () => new Date().toISOString().slice(0, 10)
+/* ── a6-defects/minors ──
+ * Today on the workshop's calendar (Asia/Riyadh, no daylight saving), the date
+ * the server bounds a payment by (`riyadhToday` in routes/payables.ts). A UTC
+ * date would be yesterday between midnight and 03:00 in Riyadh, and the pay
+ * form would then refuse a bill dated today that the server accepts. */
+const today = (now: Date = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+
+/** Why a paid-on date would be refused, or null. Transcribes the contract's
+ *  `checkBillPaidOn` (`packages/contract/src/rules/payables.ts`): the bill date
+ *  and today are both allowed, before or after is not. The returned sentence is
+ *  an English key for `t()`. `accounts-payable.test.tsx` holds the two to the
+ *  same cases; the server re-checks regardless. */
+export function paidOnProblem(paidOn: string, billDate: string, asOf: string): string | null {
+  if (!paidOn) return 'Choose the date the payment was made.'
+  if (paidOn < billDate) return 'A payment cannot be dated before the bill date.'
+  if (paidOn > asOf) return 'A payment cannot be dated in the future.'
+  return null
+}
+/* ── end ── */
 
 type Dialog =
   | { kind: 'create' }
@@ -684,7 +703,12 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
   const [busy, setBusy] = useState(false)
 
   const amountHalalas = toHalalas(amount)
-  const valid = Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= bill.balanceHalalas
+  const amountValid = Number.isInteger(amountHalalas) && amountHalalas > 0 && amountHalalas <= bill.balanceHalalas
+  /* ── a6-defects/minors: paid on, between the bill date and today ── */
+  const maxPaidOn = today()
+  const dateProblem = paidOnProblem(paidOn, bill.billDate, maxPaidOn)
+  const valid = amountValid && dateProblem === null
+  /* ── end ── */
   const cumulative = bill.paidHalalas + (valid ? amountHalalas : 0)
   const aboveCeiling = ceiling !== null && cumulative > ceiling
 
@@ -740,7 +764,7 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
         </Alert>
       ) : null}
       <Field id="pay-amount" label={t('Amount (SAR)')}>
-        <Input id="pay-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!valid} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
+        <Input id="pay-amount" inputSize="md" inputMode="decimal" dir="ltr" value={amount} invalid={!amountValid} disabled={busy} onChange={(e) => setAmount(e.target.value)} />
       </Field>
       <Field id="pay-method" label={t('Payment method')}>
         <Select id="pay-method" value={method} disabled={busy} onChange={(e) => setMethod(e.target.value)} className={SELECT_CLASS}>
@@ -752,7 +776,27 @@ function PayDialog({ bill, ceiling, onClose }: { bill: SupplierBillRow; ceiling:
         </Select>
       </Field>
       <Field id="pay-date" label={t('Paid on')}>
-        <Input id="pay-date" type="date" inputSize="md" dir="ltr" value={paidOn} disabled={busy} onChange={(e) => setPaidOn(e.target.value)} />
+        <Input
+          id="pay-date"
+          type="date"
+          inputSize="md"
+          dir="ltr"
+          value={paidOn}
+          min={bill.billDate}
+          max={maxPaidOn}
+          invalid={dateProblem !== null}
+          aria-describedby={dateProblem ? 'pay-date-error' : undefined}
+          disabled={busy}
+          onChange={(e) => setPaidOn(e.target.value)}
+        />
+        {dateProblem ? (
+          <p id="pay-date-error" role="alert" className="text-[11px] text-salis-orange">
+            {t(dateProblem)}{' '}
+            <span dir="ltr">
+              ({bill.billDate} – {maxPaidOn})
+            </span>
+          </p>
+        ) : null}
       </Field>
       <Field id="pay-reference" label={t('Reference')}>
         <Input id="pay-reference" inputSize="md" dir="ltr" value={reference} disabled={busy} onChange={(e) => setReference(e.target.value)} />

@@ -8,8 +8,8 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "Every entry names the function that enforces it. A rule with no function here is a rule nothing enforces.",
   "totals": {
-    "rules": 52,
-    "guards": 20,
+    "rules": 53,
+    "guards": 21,
     "calculations": 2,
     "constants": 4
   },
@@ -250,7 +250,7 @@
         "A cancelled invoice cannot take a payment.",
         "A fully credited invoice cannot take a payment.",
         "An invoice must be issued before it can take a payment.",
-        "A payment must be greater than zero."
+        "This invoice is awaiting ZATCA clearance and cannot take a payment until it is cleared."
       ],
       "enforcedIn": "packages/contract/src/rules/money.ts",
       "evidence": "packages/contract/src/rules/money.ts"
@@ -364,6 +364,20 @@
       "statement": "The aging bucket of a bill due on `dueDate`, as of `asOf`. Days past due is `asOf − dueDate`. Zero or fewer (not yet due, or due today) is `current`; then 1–30, 31–60, 61–90, and over 90. The server's summary computes the same CASE in SQL (`routes/payables.ts`), and `server/tests/supplier-bills.test.ts` holds the two to the same fixtures.",
       "section": null,
       "messages": [],
+      "enforcedIn": "packages/contract/src/rules/payables.ts",
+      "evidence": "packages/contract/src/rules/payables.ts"
+    },
+    {
+      "id": "BR-PAYABLES-checkBillPaidOn",
+      "name": "checkBillPaidOn",
+      "domain": "payables",
+      "kind": "GUARD",
+      "statement": "A payment's date lies between the bill's own date and today, both inclusive. Before `billDate` there was nothing to pay: the supplier's tax invoice did not exist, and the ledger would carry a Dr 2000 settling a payable that was only credited later. After `today` it is a payment not yet made, and the entry would sit in a period nobody has reached. All three are plain `YYYY-MM-DD` calendar dates, so the string comparison is the date comparison. No clock here: the caller passes `today` — the server its Riyadh calendar date (`riyadhToday` in `routes/payables.ts`), the screen the same. The field is the route's own body field, `paidOn`.",
+      "section": null,
+      "messages": [
+        "A payment cannot be dated before the bill date (${args.billDate}).",
+        "A payment cannot be dated in the future (today is ${args.today})."
+      ],
       "enforcedIn": "packages/contract/src/rules/payables.ts",
       "evidence": "packages/contract/src/rules/payables.ts"
     },
