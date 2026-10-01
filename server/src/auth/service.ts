@@ -1051,11 +1051,22 @@ export function createAuthService(deps: AuthDeps) {
 
       const requestedBranchId = input.branchId?.trim() || principal.branchId || null
       if (requestedBranchId) {
+        /* The branch must be one of *this* org's (DEF-010). RLS alone does not
+         * say so for a platform principal — a superadmin sees every tenant's
+         * branches — and the user row below is always stamped with
+         * `principal.orgId`, so without the org predicate another tenant's
+         * branch id would pass and pair a foreign branch with this org. */
         const [branch] = await withTenant(db, principal, async (tx) =>
           tx
             .select({ id: branches.id })
             .from(branches)
-            .where(and(eq(branches.id, requestedBranchId), isNull(branches.deletedAt)))
+            .where(
+              and(
+                eq(branches.id, requestedBranchId),
+                eq(branches.orgId, principal.orgId),
+                isNull(branches.deletedAt),
+              ),
+            )
             .limit(1),
         )
         if (!branch) {
@@ -1247,7 +1258,16 @@ export function createAuthService(deps: AuthDeps) {
         tx
           .select()
           .from(customers)
-          .where(and(eq(customers.id, customerId), isNull(customers.deletedAt)))
+          /* This org's customer only (DEF-010): a platform principal's RLS
+           * admits every tenant's, and the login below is stamped with
+           * `principal.orgId`. */
+          .where(
+            and(
+              eq(customers.id, customerId),
+              eq(customers.orgId, principal.orgId),
+              isNull(customers.deletedAt),
+            ),
+          )
           .limit(1),
       )
       if (!customer) {

@@ -98,7 +98,12 @@ describe('AdvancedSettings', () => {
   it('fixture: shows the honest gap — no invented hours, prefixes or Save', async () => {
     live.org = null
     await mount()
-    expect(await screen.findByText('Advanced Settings has no data source yet')).toBeInTheDocument()
+    /* The collection exists now (org_settings, BLK-013 pack P); what a fixture
+     * build lacks is the API, and the copy says exactly that (A6 minor). */
+    expect(await screen.findByText('Advanced Settings needs the API')).toBeInTheDocument()
+    expect(screen.getByText(/Set VITE_API_URL to manage settings/)).toBeInTheDocument()
+    expect(screen.queryByText(/no data source yet/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/no collection this API serves/)).not.toBeInTheDocument()
     expect(screen.queryByText('Business hours')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Save Changes/ })).not.toBeInTheDocument()
   })
@@ -207,6 +212,23 @@ describe('AdvancedSettings', () => {
     await waitFor(() => expect(live.api!.saveBranch).toHaveBeenCalledTimes(1))
     expect(live.api!.saveBranch.mock.calls[0]![0]).toBe(BRANCH)
     expect(live.api!.saveOrg).not.toHaveBeenCalled()
+  })
+
+  it('translates the reset dialog, description included, in Arabic', async () => {
+    live.api = api({
+      org: row({ contactPhone: '+966 11 000 0000' }),
+      branches: [row({ _id: '01JSETTINGSBRANCHROW000001', _version: 4, branchId: BRANCH, contactPhone: '+966 12 111 2222' })],
+    })
+    const user = userEvent.setup()
+    await mount('manager', 'ar')
+    await user.click(await screen.findByRole('button', { name: new RegExp(arabic('Reset to organization default')) }))
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      within(dialog).getByText(
+        arabic("This branch's own hours, phone and notification choices are removed; the organization values apply again."),
+      ),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByText(/organization values apply again/)).not.toBeInTheDocument()
   })
 
   it('renders in Arabic', async () => {

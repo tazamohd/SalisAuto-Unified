@@ -5639,8 +5639,12 @@ export type CreditNoteReasonCode = 'cancellation' | 'returned' | 'amount_changed
 export interface CreditNoteListRow extends EntityMeta {
   id: string
   code: string
-  invoiceId: string
-  invoiceCode: string
+  /** Exactly one of the invoice or the debit note the note corrects; a note
+   *  that reverses a debit note has no invoice. */
+  invoiceId: string | null
+  invoiceCode: string | null
+  debitNoteId: string | null
+  debitNoteCode: string | null
   customerName: string
   status: CreditNoteStatus
   reasonCode: CreditNoteReasonCode

@@ -20,10 +20,14 @@ const SECURITY_SUMMARY_KEY = ['security-summary'] as const
  *    own `name` field, the same accessor the tax-compliance screens use.
  *    `Language` is real — `usePreferences()`'s live setting, the same fact
  *    `UserSettings` shows. `Currency` is real too, the identical enforced
- *    fact `FinancialSettings` shows, not a per-org setting. `Timezone`
- *    ('Asia/Riyadh (UTC+3)') has no backing anywhere — no timezone column or
- *    config exists on the organization row or anywhere else in the schema —
- *    and is dropped rather than re-sourced.
+ *    fact `FinancialSettings` shows, not a per-org setting. `Timezone` was a
+ *    hard-coded 'Asia/Riyadh (UTC+3)' with no backing, and was dropped. It has
+ *    a real home now — `org_settings.timezone` (BLK-013 pack P, migration
+ *    0035), organization-wide only (`org_settings_org_only_fields_chk` keeps
+ *    it off branch rows) — and it is read and edited on
+ *    `AdvancedSettings` under Locale defaults, through `orgSettingsApi`. It is
+ *    not repeated here: this screen shows facts, and a second, read-only copy
+ *    of an editable setting would be one more place for the two to disagree.
  *  - **Notifications**: the `Email`/`SMS`/`Push Notifications` toggles had no
  *    backing — no per-channel preference table or column exists — and stay
  *    dropped, the same as `Fiscal Year Start`/`Payment Terms` were in

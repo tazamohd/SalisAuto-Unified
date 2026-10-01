@@ -178,7 +178,7 @@ export function RefundManagement() {
 
   const columns: Column<CreditNoteListRow>[] = [
     { header: 'Credit note', cell: (n) => n.code, code: true },
-    { header: 'Invoice', cell: (n) => n.invoiceCode, code: true },
+    { header: 'Invoice', cell: (n) => n.invoiceCode ?? n.debitNoteCode, code: true },
     { header: 'Customer', cell: (n) => n.customerName },
     { header: 'Total', cell: (n) => <Money sar={n.totalHalalas / 100} /> },
     { header: 'Refund balance', cell: (n) => <Money sar={n.refundBalanceHalalas / 100} className="font-semibold" /> },
@@ -284,7 +284,7 @@ export function RefundManagement() {
           <>
             <MobileCardHeader title={n.code} trailing={<StatusPill status={n.status} />} />
             <MobileCardRow label={t('Invoice')}>
-              <span dir="ltr">{n.invoiceCode}</span>
+              <span dir="ltr">{n.invoiceCode ?? n.debitNoteCode}</span>
             </MobileCardRow>
             <MobileCardRow label={t('Customer')}>{n.customerName}</MobileCardRow>
             <MobileCardRow label={t('Refund balance')}>
@@ -494,7 +494,7 @@ function DecideDialog({ kind, note, onClose }: { kind: 'issue' | 'cancel'; note:
     >
       <Refusal message={outcome.refusal} />
       <p className="text-[13px] text-body">
-        <span dir="ltr">{note.invoiceCode}</span> · {note.customerName} · <Money sar={note.totalHalalas / 100} className="font-semibold" />
+        <span dir="ltr">{note.invoiceCode ?? note.debitNoteCode}</span> · {note.customerName} · <Money sar={note.totalHalalas / 100} className="font-semibold" />
       </p>
       <p className="text-[12px] text-muted">
         {kind === 'issue'

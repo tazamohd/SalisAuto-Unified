@@ -25,9 +25,15 @@ export const chromiumPath = () => {
   return fs.existsSync(SANDBOX_CHROMIUM) ? SANDBOX_CHROMIUM : undefined
 }
 
+/** Without an explicit path, full Chromium in new-headless mode rather than
+ *  Playwright's default `chrome-headless-shell`. The shell build that ships with
+ *  Playwright 1.62 (chromium_headless_shell-1234) takes its browser process
+ *  down with SIGILL part-way through the Arabic audit on the CI runner, and
+ *  every route after that fails against a dead browser. `npx playwright install
+ *  chromium` installs both builds, so the `chromium` channel is always there. */
 export const launchBrowser = () => {
   const executablePath = chromiumPath()
-  return chromium.launch({ ...(executablePath ? { executablePath } : {}) })
+  return chromium.launch(executablePath ? { executablePath } : { channel: 'chromium' })
 }
 
 /** A browser context for the route audits, with the service worker blocked.
