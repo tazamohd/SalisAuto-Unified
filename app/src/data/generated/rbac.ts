@@ -236,6 +236,36 @@
 // the last in their objects, carrying no inline marker because
 // scripts/build-registry.mjs parses those object bodies as JSON.
 // ── end pack U ──
+//
+// ── S3-1: SCREEN_MODULE backfill for every gated-but-unmapped route ──
+// 142 entries hand-applied here and in project/gms-data.js (wholesale
+// regeneration stays unsafe until the hand exceptions above are reconciled
+// into the source; same precedent as every pack in this header).
+// scripts/audit-unmapped-screens.mjs listed 170 gated routes with no
+// SCREEN_MODULE entry; the 28 REFERENCE_ONLY screens (the 25 UI.* galleries
+// plus Index, FlowSpec, RBACSpec) stay unmapped on purpose — the S3-2
+// SIGNED_IN_ONLY allowlist is their lane — and the other 142 are mapped to
+// the module whose server collections each screen reads (the S1-2 analysis,
+// verified against server/src/registry.ts). Every mapping is a narrowing:
+// canScreen fails open for an unmapped screen, so every signed-in role could
+// reach all 142 until now. None widens a grant — no cell in PERMS moves.
+// Judgment notes, JSON allowing no comment beside the entries themselves:
+//   "Portal-Dashboard" / "Portal-Communications": "dashboard", NOT
+//   "portalcustomer" — their collections (portalActivity,
+//   portalCommunications) are staff-only by in-session decision, so a
+//   customer mapped to a portal module there would open a dead screen whose
+//   every read answers 403; "dashboard" is the every-operating-role gate and
+//   customers hold none of it. The sibling Portal-Appointments /
+//   Portal-Invoices / Portal-Vehicles read self-scoped collections and go to
+//   "portalcustomer" as normal.
+//   Two EXISTING entries also move: "Client-Portal-Appointments" (was
+//   "appointments") and "Client-Portal-Vehicles" (was "vehicles") →
+//   "portalcustomer". The old mappings blocked customers from their own
+//   portal screens — canScreen confines a self-scoped role to portal
+//   modules, so a customer holding appointments:vc / vehicles:v was still
+//   turned away; "portalcustomer" is the module the portal endpoints
+//   enforce, narrowed to the customer's own rows by RLS (app_customer()).
+// ── end S3-1 ──
 import type { Role, PermissionMatrix, FieldRule, SodRule } from '../types'
 
 export const ROLES = [
@@ -1024,8 +1054,8 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Interactive-3D-Parts": "inventory",
   "Purchase-Agent-Payments": "procurement",
   "Purchase-Agent-Suppliers": "procurement",
-  "Client-Portal-Appointments": "appointments",
-  "Client-Portal-Vehicles": "vehicles",
+  "Client-Portal-Appointments": "portalcustomer",
+  "Client-Portal-Vehicles": "portalcustomer",
   "Technician-App-Jobs": "jobcards",
   "Technician-Mobile": "jobcards",
   "Technician-Portal-Dashboard": "jobcards",
@@ -1075,7 +1105,149 @@ export const SCREEN_MODULE: Record<string, string> = {
   "Technician-Portal-Profile": "portaltech",
   "Technician-App-Profile": "portaltech",
   "Staff-Scheduling": "technicians",
-  "Staff-Performance-Review": "dashboard"
+  "Staff-Performance-Review": "dashboard",
+  "Accounts-Receivable": "accounting",
+  "Assets-Management": "accounting",
+  "Balance-Sheet": "accounting",
+  "Bank-Account-Management": "accounting",
+  "Budget-Management": "accounting",
+  "Capital-Management": "accounting",
+  "Cash-Flow-Statement": "accounting",
+  "Contract-Management": "accounting",
+  "Equity-Management": "accounting",
+  "Expense-Tracking": "accounting",
+  "Expenses-Management": "accounting",
+  "Financial-Settings": "accounting",
+  "General-Ledger": "accounting",
+  "Income-Statement": "accounting",
+  "Liabilities-Management": "accounting",
+  "Loss-Account": "accounting",
+  "Partners-Current-Account": "accounting",
+  "Retained-Earnings": "accounting",
+  "Trial-Balance": "accounting",
+  "Cost-Centers": "departments",
+  "Sales-Management": "invoices",
+  "Business-Heatmaps": "execreports",
+  "Business-Intelligence": "execreports",
+  "Business-Intelligence-Dashboard": "execreports",
+  "KPI-Dashboard": "execreports",
+  "Profit-Analysis": "execreports",
+  "Customer-LTV-Analysis": "customers",
+  "System-Settings": "settings",
+  "Security-Settings": "settings",
+  "Accounting-Integration": "settings",
+  "SMS-Integration": "settings",
+  "Stripe-Payment-Processing": "settings",
+  "Wearable-Integration": "settings",
+  "Role-Management": "admin",
+  "Compliance-Management": "admin",
+  "Environmental-Compliance": "admin",
+  "Equipment-Calibration": "admin",
+  "Safety-Incidents": "admin",
+  "Mobile-Device-Management": "admin",
+  "Document-OCR": "admin",
+  "Digital-Signage": "admin",
+  "Security-Cameras": "admin",
+  "Dashboard-Home": "dashboard",
+  "Dashboard-Main": "dashboard",
+  "Dashboard-Widgets": "dashboard",
+  "Welcome-Page": "dashboard",
+  "Multi-Location-Dashboard": "dashboard",
+  "Notifications": "dashboard",
+  "User-Profile": "dashboard",
+  "User-Settings": "dashboard",
+  "Portal-Dashboard": "dashboard",
+  "Portal-Communications": "dashboard",
+  "Calendar": "appointments",
+  "Task-Management": "crm",
+  "Marketing-Hub": "crm",
+  "Google-My-Business": "crm",
+  "Social-Media-Integration": "crm",
+  "Social-Media-Monitoring": "crm",
+  "Customer-Reviews-Ratings": "crm",
+  "Video-Consultations": "crm",
+  "VR-Showroom": "crm",
+  "Automated-Reordering": "inventory",
+  "Barcode-Scanner": "inventory",
+  "Dynamic-Pricing": "inventory",
+  "Inventory-Management": "inventory",
+  "Parts-Auto-Reorder": "inventory",
+  "Parts-Availability": "inventory",
+  "Parts-Marketplace": "inventory",
+  "Spare-Parts": "inventory",
+  "Parts-Network-Dashboard": "network",
+  "Parts-Network-Incoming-Requests": "network",
+  "Parts-Network-My-Requests": "network",
+  "PartsNetwork.Incoming": "network",
+  "PartsNetwork.Members": "network",
+  "PartsNetwork.Orders": "network",
+  "PartsNetwork.Quotations": "network",
+  "PartsNetwork.Requests": "network",
+  "PartsNetwork.SendRequest": "network",
+  "Purchase-Agent-Dashboard": "procurement",
+  "Purchase-Agent-Delivery": "procurement",
+  "Purchase-Agent-Inventory": "procurement",
+  "Purchase-Agent-Orders": "procurement",
+  "Purchase-Agent-Price-Compare": "procurement",
+  "Purchase-Agent-Quotations": "procurement",
+  "Purchase-Agent-Reports": "procurement",
+  "Purchase-Agent-Tasks": "procurement",
+  "Purchase-Agent-Tracking": "procurement",
+  "Purchase-Orders": "procurement",
+  "Suppliers": "procurement",
+  "Vendor-Supplier-Portal": "portalsupplier",
+  "Client-Portal-Dashboard": "portalcustomer",
+  "Client-Portal-Invoices": "portalcustomer",
+  "Client-Portal-Live-Tracking": "portalcustomer",
+  "Client-Portal-Profile": "portalcustomer",
+  "Client-Portal-Reminders": "portalcustomer",
+  "Client-Portal-Review-Chat": "portalcustomer",
+  "Client-Portal-Service-History": "portalcustomer",
+  "Customer-App-Booking": "portalcustomer",
+  "Customer-App-Payments": "portalcustomer",
+  "Customer-App-Vehicles": "portalcustomer",
+  "CustomerApp.Appointments": "portalcustomer",
+  "CustomerApp.Garage": "portalcustomer",
+  "CustomerApp.Home": "portalcustomer",
+  "CustomerApp.Insurance": "portalcustomer",
+  "CustomerApp.Loans": "portalcustomer",
+  "CustomerApp.Profile": "portalcustomer",
+  "CustomerApp.ServiceTracking": "portalcustomer",
+  "Native.iOS": "portalcustomer",
+  "Native.Android": "portalcustomer",
+  "Portal-Appointments": "portalcustomer",
+  "Portal-Invoices": "portalcustomer",
+  "Portal-Vehicles": "portalcustomer",
+  "Technician-App-Home": "portaltech",
+  "Technician-App-Lookup": "portaltech",
+  "Technician-Management": "technicians",
+  "Technician-Performance": "technicians",
+  "Technician-Portal-Documentation": "technicians",
+  "Technician-Portal-Guides": "technicians",
+  "Technician-Portal-Parts": "technicians",
+  "Technician-Portal-Software": "technicians",
+  "Quality-Control": "jobcards",
+  "ISO-Quality-Management": "jobcards",
+  "Vehicle-Inspections": "jobcards",
+  "License-Plate-Recognition": "jobcards",
+  "Drone-Inspection": "jobcards",
+  "AR-Repair-Guide": "jobcards",
+  "AR-Overlay": "jobcards",
+  "Vehicle-History": "vehicles",
+  "Vehicles-List": "vehicles",
+  "Fleet-Tracking": "vehicles",
+  "Vehicle-Tracking": "vehicles",
+  "Telematics-Integration": "vehicles",
+  "Blockchain-Service-History": "vehicles",
+  "Emerging-Technologies": "ai",
+  "NextGen-Technologies": "ai",
+  "Intelligent-Price-Optimizer": "ai",
+  "IoT-Dashboard": "ai",
+  "Edge-Computing": "ai",
+  "Digital-Twin-Viewer": "ai",
+  "Quantum-Computing": "ai",
+  "Smart-Contracts": "ai",
+  "Sustainable-Energy-Monitoring": "ai"
 }
 
 /** Field-level redaction: which roles may NOT see each field. */
