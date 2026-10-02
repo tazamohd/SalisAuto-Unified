@@ -3,7 +3,7 @@
 // from this, so a capability cannot exist without appearing in coverage.
 import type { RegistryEntry } from '../registry-types'
 
-export const REGISTRY_GENERATED_AT = '2026-09-27'
+export const REGISTRY_GENERATED_AT = '2026-09-28'
 
 export const REGISTRY: readonly RegistryEntry[] = [
   {
@@ -882,6 +882,51 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": "project/CustomerPortal.Booking.dc.html",
     "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CustomerPortal.Vehicles",
+    "name": "CustomerPortal.Vehicles",
+    "title": "CustomerPortal · Vehicles",
+    "route": "/customer-portal/vehicles",
+    "surface": "portal",
+    "shell": "PortalShell",
+    "module": "portalcustomer",
+    "category": "PRODUCT",
+    "domain": "portals",
+    "owner": "16",
+    "mobileType": "A-designed",
+    "status": "DATA_BACKED",
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY",
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/CustomerPortal.Vehicles.Mobile.dc.html",
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-CustomerRegister",
+    "name": "CustomerRegister",
+    "title": "CustomerRegister",
+    "route": "/customer-register",
+    "surface": "app",
+    "shell": "none",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "admin",
+    "owner": "—",
+    "mobileType": "A-designed",
+    "status": "DATA_BACKED",
+    "flags": [
+      "NO_CONTENT_ASSERTION",
+      "NO_RBAC_MODULE"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/CustomerRegister.Mobile.dc.html",
     "featureMapSource": null
   },
   {
@@ -2506,6 +2551,29 @@ export const REGISTRY: readonly RegistryEntry[] = [
     "inNav": false,
     "designSource": "project/PublicPortal.Contact.dc.html",
     "designMobileSource": null,
+    "featureMapSource": null
+  },
+  {
+    "screenId": "D-PublicPortal.FindGarage",
+    "name": "PublicPortal.FindGarage",
+    "title": "PublicPortal · FindGarage",
+    "route": "/find-a-garage",
+    "surface": "public",
+    "shell": "PublicShell",
+    "module": null,
+    "category": "PRODUCT",
+    "domain": "website",
+    "owner": "17",
+    "mobileType": "A-designed",
+    "status": "DATA_BACKED",
+    "flags": [
+      "MOBILE_MISSING",
+      "DESKTOP_ONLY",
+      "NO_CONTENT_ASSERTION"
+    ],
+    "inNav": false,
+    "designSource": null,
+    "designMobileSource": "project/PublicPortal.FindGarage.Mobile.dc.html",
     "featureMapSource": null
   },
   {

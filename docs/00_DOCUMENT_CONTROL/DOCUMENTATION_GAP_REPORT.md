@@ -8,7 +8,7 @@
 
 # Documentation gap report
 
-**Sources as of:** 2026-09-26
+**Sources as of:** 2026-09-27
 
 This report exists to be read before anything else in the set is relied on. It is generated, so it cannot be quietly improved by editing it.
 
@@ -22,17 +22,17 @@ This report exists to be read before anything else in the set is relied on. It i
 | Documents marked VERIFIED | **0** — see "What is not verified" below |
 | Entities documented | 150 of 150 |
 | Relationships documented | 405 (154 FK-backed, 251 convention only) |
-| Endpoints documented | 820 of 820 |
-| Endpoints with a linked test | 283 of 820 |
+| Endpoints documented | 826 of 826 |
+| Endpoints with a linked test | 285 of 826 |
 | Business rules documented | 53, each naming its enforcing function |
 | Lifecycles with a declared transition table | 39 of 60 |
-| Screens registered and mapped to a capability | 432 of 432 |
-| Screens wired to the live API | 261 of 432 |
-| Product screens still to connect (no backend collection, or reading fixtures) | 42 of 432 |
-| Test suites catalogued | 410 containing 4201 cases |
+| Screens registered and mapped to a capability | 435 of 435 |
+| Screens wired to the live API | 264 of 435 |
+| Product screens still to connect (no backend collection, or reading fixtures) | 42 of 435 |
+| Test suites catalogued | 412 containing 4225 cases |
 | Capabilities with no linked test suite | 4 |
-| Canonical registers at least 3 days behind the newest | 2 of 9 |
-| Direct contradictions between registers | 0 |
+| Canonical registers at least 3 days behind the newest | 4 of 9 |
+| Direct contradictions between registers | 2 |
 
 ## What is not verified
 
@@ -99,13 +99,13 @@ Marking documents VERIFIED because a generator wrote them is precisely the self-
 
 Some of these guard through a shared helper or a `preHandler` this parser does not follow, so the number over-reports. Each still needs a human to confirm which.
 
-### 4. 537 endpoints have no test matched to them by path
+### 4. 541 endpoints have no test matched to them by path
 
 Matching is by path string, so a test that reaches an endpoint through a helper or a golden path does not match. The number over-reports and is still the right one to drive down.
 
-### 5. 171 of 432 screens are not wired to the live API
+### 5. 171 of 435 screens are not wired to the live API
 
-Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 42 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 432 of 432 have a content assertion.
+Measured per screen in `project-control/MASTER_REGISTRY.json` (the same run writes the `STATUS.json` rollup), not asserted here. Of those, 42 are product screens with no backend collection yet. They show an honest empty state naming the missing collection (NO_BACKEND, BLK-013). 0 still render design fixtures (MOCK_ONLY, BLK-004). The other 129 are unwired by design: 72 content-only screens (auth, public, static RBAC matrix, identity and native-build pages with no collection to read), 28 reference-only and 29 waiting on an external service. 432 of 435 have a content assertion.
 
 ## Implementation findings surfaced by documenting the system
 
@@ -140,14 +140,23 @@ One of them is closed only in part, and says so rather than reading as finished:
 
 ## The canonical registers disagree with each other
 
-The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `RELEASE_GATES.json` at 2026-09-27; 2 registers are at least 3 days behind it.
+The registries under `project-control/` are each generated at their own time by their own tooling, and nothing makes them agree. The newest is `BLOCKERS.json` at 2026-09-28; 4 registers are at least 3 days behind it.
 
 | Register | Generated | Days behind the newest |
 | --- | --- | --- |
-| `project-control/BASELINE.json` | 2026-09-03 | 24 |
-| `project-control/FINDINGS.json` | 2026-09-22 | 5 |
+| `project-control/BASELINE.json` | 2026-09-03 | 25 |
+| `project-control/FINDINGS.json` | 2026-09-22 | 6 |
+| `project-control/RISK_REGISTER.json` | 2026-09-25 | 3 |
+| `project-control/DEPENDENCIES.json` | 2026-09-25 | 3 |
 
-_No cross-register contradictions detected._
+Staleness alone would be tolerable. These are direct contradictions — one register quoting another's numbers from an earlier state, and reading as authoritative while disagreeing with the register it cites:
+
+| Claim | Current reality |
+| --- | --- |
+| RELEASE_GATES.json gate RB-01 quotes 1 open blockers | BLOCKERS.json currently holds 3 |
+| RELEASE_GATES.json gate RB-02 quotes 1 open blockers | BLOCKERS.json currently holds 3 |
+
+A contradiction between two canonical registers is worse than a single stale document, because it carries the authority of two sources. It is reported rather than resolved here: picking a winner would hide the disagreement, which is the fact a reader most needs. Regenerating the stale registers is the fix, and it belongs to their owners rather than to the documentation toolchain.
 
 ## Gaps in the documentation itself
 
@@ -187,7 +196,7 @@ _None — every required document is present._
 1. **Establish a requirements baseline.** Everything else in this set traces to the implementation; nothing traces to a stated business need. This is the largest structural gap.
 2. **Declare transition tables for the remaining 21 lifecycles**, or document in each domain document where the transition is guarded. An invoice or a purchase order moving between states unguarded is a financial-control gap, not a documentation one.
 3. **Confirm the 41 endpoints with no stated guard.** Each is either guarded through a helper (fix the documentation) or genuinely open (fix the code).
-4. **Drive the 537 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
+4. **Drive the 541 path-unmatched endpoints down**, starting with the write endpoints that move money or stock.
 5. **Decide the foreign-key position explicitly.** Either add constraints or record an ADR saying integrity is the application's job and why.
 6. **Connect the remaining 42 product screens to the API** (42 with no backend collection, 0 still on design fixtures). This is the bulk of the product work still outstanding. The other 129 unwired screens read no collection by design.
 7. **Complete the documentation migration** in `DOCUMENTATION_MIGRATION_MANIFEST.md`, one section per change so each move is reviewable.

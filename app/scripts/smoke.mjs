@@ -1508,6 +1508,8 @@ const EXPECTED_TEXT = {
   '/public-portal/supply-chain': "PublicPortal · SupplyChain",
   '/customer-portal/health-check-report': "HealthCheckReport",
   '/canned-jobs': "CannedJobs",
+  '/customer-portal/vehicles': "CustomerPortal · Vehicles",
+  '/find-a-garage': "PublicPortal · FindGarage",
 }
 
 // ── Overrides for registry titles that don't match rendered text ──────────────

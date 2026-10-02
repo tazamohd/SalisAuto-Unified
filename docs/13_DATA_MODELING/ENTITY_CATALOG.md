@@ -8,7 +8,7 @@
 
 # Entity catalogue
 
-**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Source of truth:** `server/src/db/schema.ts` · **Sources as of:** 2026-09-27
 
 150 tables. 144 are tenant-scoped (carry `org_id`) and 146 have row-level security enabled and forced.
 
@@ -25,15 +25,15 @@
 | Entity | Table | Cols | Tenant | Branch | Soft delete | Versioned | Audited | RLS | Money columns | Endpoints |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ENT-ORGANIZATIONS | `organizations` | 15 | no | no | yes | yes | no | yes | — | 0 |
-| ENT-BRANCHES | `branches` | 13 | yes | yes | yes | yes | yes | yes | — | 3 |
+| ENT-BRANCHES | `branches` | 17 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-USERS | `users` | 18 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-USER-SESSIONS | `user_sessions` | 17 | yes | yes | yes | yes | yes | yes | — | 0 |
 | ENT-FLEETS | `fleets` | 21 | yes | yes | yes | yes | yes | yes | 1 | 8 |
 | ENT-CUSTOMERS | `customers` | 19 | yes | yes | yes | yes | yes | yes | 1 | 8 |
-| ENT-VEHICLES | `vehicles` | 18 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-VEHICLES | `vehicles` | 22 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-SERVICES | `services` | 11 | yes | yes | yes | yes | yes | yes | — | 3 |
-| ENT-JOB-CARDS | `job_cards` | 23 | yes | yes | yes | yes | yes | yes | — | 0 |
-| ENT-APPOINTMENTS | `appointments` | 23 | yes | yes | yes | yes | yes | yes | — | 8 |
+| ENT-JOB-CARDS | `job_cards` | 28 | yes | yes | yes | yes | yes | yes | — | 0 |
+| ENT-APPOINTMENTS | `appointments` | 28 | yes | yes | yes | yes | yes | yes | — | 8 |
 | ENT-ESTIMATES | `estimates` | 28 | yes | yes | yes | yes | yes | yes | 4 | 3 |
 | ENT-ESTIMATE-LINES | `estimate_lines` | 17 | yes | yes | yes | yes | yes | yes | 1 | 0 |
 | ENT-DECLINED-JOBS | `declined_jobs` | 27 | yes | yes | yes | yes | yes | yes | 1 | 0 |

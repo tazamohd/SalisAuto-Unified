@@ -17,6 +17,7 @@ import { usePreferences } from '@/providers/PreferencesProvider'
 import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
 import { RepositoryError, isLive } from '@/data/repository'
 import type { JobRow } from './stages'
+import { VehicleFields, vehicleFormFields, vehicleInitialValues, vehiclePayload } from './VehicleFields'
 
 /** Opening a job card, for real.
  *
@@ -28,10 +29,22 @@ import type { JobRow } from './stages'
  *  endpoint validates against. `status` and `stage` are deliberately absent: the
  *  server defaults them to `pending`/`checkin`, and a client that sent its own
  *  guess would be the client deciding a lifecycle the server owns.
+ *
+ *  The vehicle is four fields — brand, series, model, year (`VehicleFields`) —
+ *  and the one-line `vehicleLabel` the API also takes is composed from them on
+ *  submit. The odometer is the reading at check-in and is required: a card
+ *  without it cannot say what the car had done when it arrived, which every
+ *  warranty and service-interval question later turns on.
  */
 const jobCardForm = z.object({
   customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
-  vehicleLabel: z.string().trim().min(1, 'Enter the vehicle.').max(120),
+  ...vehicleFormFields,
+  odometerKm: z
+    .string()
+    .trim()
+    .min(1, 'Enter the odometer reading.')
+    .regex(/^\d{1,7}$/, 'Enter the odometer reading in whole kilometres.')
+    .transform(Number),
   service: z.enum([
     'maintenance',
     'repair',
@@ -90,14 +103,19 @@ export function JobCardForm({
     schema: jobCardForm,
     initial: {
       customerName: job?.cust ?? '',
-      vehicleLabel: job?.veh ?? '',
+      ...vehicleInitialValues(job),
+      odometerKm: job?.odometerKm === null || job?.odometerKm === undefined ? '' : String(job.odometerKm),
       service: (job?.svc ?? 'maintenance') as JobCardFormValues['service'],
       priority: (job?.pr ?? 'medium') as JobCardFormValues['priority'],
       complaint: '',
       authorization: '',
     } satisfies JobCardFormValues,
     async onSubmit(values) {
-      const input = values as unknown as Partial<RowOf<'jobs'>>
+      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, ...rest } = values
+      const input = {
+        ...rest,
+        ...vehiclePayload({ vehicleBrand, vehicleSeries, vehicleModel, vehicleYear }),
+      } as unknown as Partial<RowOf<'jobs'>>
       let saved: RowOf<'jobs'>
       try {
         saved = job
@@ -222,7 +240,15 @@ export function JobCardForm({
       <Form form={form}>
         <FormErrorSummary />
         <Field name="customerName" label="Customer" required placeholder={t('Ahmed Al-Rashid')} />
-        <Field name="vehicleLabel" label="Vehicle" required placeholder={t('Toyota Camry 2022')} />
+        <VehicleFields />
+        <Field
+          name="odometerKm"
+          label="Odometer"
+          kind="number"
+          unit="km"
+          required
+          hint="The reading on the dash at check-in, in kilometres."
+        />
         <Field name="service" label="Service" kind="select" options={SERVICE_OPTIONS} required />
         <Field name="priority" label="Priority" kind="select" options={PRIORITY_OPTIONS} required />
         <Field

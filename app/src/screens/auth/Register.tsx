@@ -19,7 +19,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
  *  courtesy, not the rule. */
 const MIN_PASSWORD_LENGTH = 12
 
-interface FieldErrors {
+export interface FieldErrors {
   name?: string
   email?: string
   phone?: string

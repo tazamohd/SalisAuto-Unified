@@ -1,49 +1,127 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { z } from 'zod'
 import { Modal, DESTRUCTIVE_BUTTON, useModal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/ui/Icon'
-import { Input } from '@/components/ui/Input'
+import {
+  Field,
+  Form,
+  FormErrorSummary,
+  ServerValidationError,
+  useUnsavedChangesGuard,
+  useZodForm,
+  type FieldOption,
+} from '@/components/ui/Form'
 import { usePreferences } from '@/providers/PreferencesProvider'
+import { useSession } from '@/providers/SessionProvider'
 import { useToast } from '@/components/ui/Toast'
-import { useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
-import { RepositoryError } from '@/data/repository'
+import { MAX_PAGE_SIZE, useCollection, useCreate, useUpdate, useDelete, type RowOf } from '@/data/useCollection'
+import { useServerSearch } from '@/data/useServerSearch'
+import { appointmentsApi, isLive, RepositoryError, type AppointmentRow, type ServiceBayRow } from '@/data/repository'
+import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { rowId } from '../registry/writes'
-import { isValidTimeLabel, parseTimeLabel } from './schedule'
+import { isValidTimeLabel, labelOfMinute, parseTimeLabel } from './schedule'
+import { VehicleFields, vehicleFormFields, vehicleInitialValues, vehiclePayload } from './VehicleFields'
+import { VinAutofill } from './VinAutofill'
 
-type Appointment = RowOf<'appointments'>
+type Appointment = AppointmentRow
 
-interface Fields {
-  customerName: string
-  vehicleLabel: string
-  plate: string
-  serviceLabel: string
-  scheduledDate: string
-  timeLabel: string
-  durationMins: string
-  bay: string
-  technicianName: string
-}
-
-const EMPTY: Fields = {
-  customerName: '',
-  vehicleLabel: '',
-  plate: '',
-  serviceLabel: '',
-  scheduledDate: '',
-  timeLabel: '',
-  durationMins: '60',
-  bay: '',
-  technicianName: '',
-}
-
-/** Books or edits an appointment.
+/** Books or edits an appointment — the front door of a job card.
  *
  *  The write goes through the ordinary collection create/update, so the server
  *  runs the bay double-booking rule (`rules/appointment.ts`) and answers with a
  *  `rule_violated` this form surfaces rather than swallows. `startMinute` is
  *  derived from the time label with the same `minuteOfDay` the server uses, so
  *  the overlap the form sends and the overlap the server checks are the same
- *  arithmetic. */
+ *  arithmetic.
+ *
+ *  Nothing here is typed that the garage already knows. The service is one of
+ *  the garage's own list (`services`), the technician one of its roster
+ *  (`technicians`, by id so the booking survives a rename), the bay one of its
+ *  bays (`serviceBays`, with typing allowed for a garage that has not set them
+ *  up), and the customer is looked up as the name is typed. The vehicle is
+ *  brand / series / model / year (`VehicleFields`), and a VIN fills the brand
+ *  and the year from its own characters (`VinAutofill`).
+ *
+ *  **Open Job Card** on a kept booking calls `POST /appointments/:id/job-card`,
+ *  which copies the customer, the vehicle and the technician across and marks
+ *  the booking completed — the one route that opens a job card from a booking,
+ *  so a car never has to be typed twice. */
+const appointmentForm = z.object({
+  customerName: z.string().trim().min(1, 'Enter the customer name.').max(160),
+  plate: z.string().trim().min(3, 'Enter the plate.').max(16),
+  vin: z
+    .string()
+    .optional()
+    .refine((value) => !value || normalizeVin(value).length === 0 || normalizeVin(value).length === 17, {
+      message: 'A VIN is 17 characters.',
+    })
+    .refine((value) => !value || vinAcceptable(value), {
+      message: "The VIN's check digit does not match. One character is misread or mistyped.",
+    }),
+  ...vehicleFormFields,
+  serviceLabel: z.string().trim().min(1, 'Select the service.').max(80),
+  scheduledDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick a date.'),
+  timeLabel: z.string().trim().refine(isValidTimeLabel, 'Pick a time.'),
+  durationMins: z
+    .string()
+    .trim()
+    .regex(/^\d{1,4}$/, 'Enter a duration of at least 5 minutes.')
+    .transform(Number)
+    .pipe(z.number().int().min(5, 'Enter a duration of at least 5 minutes.').max(24 * 60)),
+  bay: z.string().trim().min(1, 'Pick a bay.').max(32),
+  technicianId: z.string().optional(),
+})
+
+type AppointmentFormValues = z.input<typeof appointmentForm>
+
+/** Half-hour slots across the working day. A select, not a free-text time:
+ *  the grid is drawn in these steps and the server's overlap check is exact
+ *  arithmetic, so a typed "9.05" would only ever be refused. */
+const SLOT_OPTIONS: readonly FieldOption[] = (() => {
+  const out: FieldOption[] = []
+  for (let minute = 7 * 60; minute <= 21 * 60; minute += 30) {
+    const label = labelOfMinute(minute)
+    out.push({ value: label, label })
+  }
+  return out
+})()
+
+/** The job-card service enum, for the hand-off. Mirrors `jobService` in the
+ *  contract (the same list `JobCardForm` offers). */
+const JOB_SERVICE_OPTIONS: readonly FieldOption[] = [
+  { value: 'maintenance', label: 'Maintenance' },
+  { value: 'repair', label: 'Repair' },
+  { value: 'diagnostic', label: 'Diagnostics' },
+  { value: 'inspection', label: 'Inspection' },
+  { value: 'tire_service', label: 'Tire Service' },
+  { value: 'body_paint', label: 'Body & Paint' },
+  { value: 'ac_service', label: 'AC Service' },
+  { value: 'oil_change', label: 'Oil Change' },
+]
+
+const PRIORITY_OPTIONS: readonly FieldOption[] = [
+  { value: 'low', label: 'low' },
+  { value: 'medium', label: 'medium' },
+  { value: 'high', label: 'high' },
+  { value: 'urgent', label: 'urgent' },
+]
+
+/** The garage's booking label that most plainly names a job-card service, so
+ *  the hand-off opens pre-selected on the obvious choice. */
+function guessJobService(serviceLabel: string): string {
+  const needle = serviceLabel.toLowerCase()
+  if (/tire|tyre|wheel|align/.test(needle)) return 'tire_service'
+  if (/body|paint|dent/.test(needle)) return 'body_paint'
+  if (/\ba\/?c\b|air ?con|cool/.test(needle)) return 'ac_service'
+  if (/oil/.test(needle)) return 'oil_change'
+  if (/inspect|check|mot/.test(needle)) return 'inspection'
+  if (/diagnos|obd|scan|fault/.test(needle)) return 'diagnostic'
+  if (/repair|fix|brake|engine|gearbox|transmission/.test(needle)) return 'repair'
+  return 'maintenance'
+}
+
 export function AppointmentForm({
   open,
   onClose,
@@ -56,103 +134,115 @@ export function AppointmentForm({
   existingRecord?: Appointment
 }) {
   const { t } = usePreferences()
+  const { can } = useSession()
   const toast = useToast()
   const { confirm } = useModal()
+  const navigate = useNavigate()
   const create = useCreate('appointments')
   const update = useUpdate('appointments')
   const remove = useDelete('appointments')
   const editing = Boolean(existingRecord)
 
-  const [fields, setFields] = useState<Fields>(() => {
-    if (existingRecord) {
-      return {
-        customerName: existingRecord.cust ?? '',
-        vehicleLabel: existingRecord.veh ?? '',
-        plate: existingRecord.plate ?? '',
-        serviceLabel: existingRecord.svc ?? '',
-        scheduledDate: '',
-        timeLabel: existingRecord.time ?? '',
-        durationMins: existingRecord.mins != null ? String(existingRecord.mins) : '60',
-        bay: existingRecord.bay ?? '',
-        technicianName: existingRecord.tech ?? '',
-      }
-    }
-    return { ...EMPTY, scheduledDate: defaultDate ?? '' }
-  })
-  const [error, setError] = useState<string | null>(null)
+  // ── The garage's own lists ────────────────────────────────────────────────
+  const services = useCollection('services')
+  const technicians = useCollection('technicians', { pageSize: MAX_PAGE_SIZE })
+  const bays = useCollection('serviceBays', { pageSize: MAX_PAGE_SIZE })
 
-  function set<K extends keyof Fields>(key: K, value: string) {
-    setFields((prev) => ({ ...prev, [key]: value }))
-  }
+  const serviceOptions = useMemo<FieldOption[]>(() => {
+    // `GET /services` presents each row as the design's `[icon, label]` pair.
+    const rows = (services.data ?? []) as unknown as readonly (readonly [string, string])[]
+    const options = rows.map(([, label]) => ({ value: label, label }))
+    // An existing booking's label stays choosable even if the list changed.
+    const current = existingRecord?.svc
+    if (current && !options.some((option) => option.value === current)) options.unshift({ value: current, label: current })
+    return options
+  }, [services.data, existingRecord?.svc])
 
-  function reset() {
-    setFields({ ...EMPTY, scheduledDate: defaultDate ?? '' })
-    setError(null)
-  }
+  const technicianOptions = useMemo<FieldOption[]>(() => {
+    const rows = (technicians.data ?? []) as readonly (RowOf<'technicians'> & { _id?: string })[]
+    return rows
+      .map((tech) => ({ value: rowId(tech) ?? '', label: tech.name }))
+      .filter((option) => option.value)
+  }, [technicians.data])
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault()
-    setError(null)
+  const bayOptions = useMemo<FieldOption[]>(() => {
+    const rows = (bays.data ?? []) as readonly ServiceBayRow[]
+    return rows.filter((bay) => bay.status === 'active').map((bay) => ({ value: bay.name, label: bay.name, hint: bay.code }))
+  }, [bays.data])
 
-    const label = fields.timeLabel.trim()
-    if (!isValidTimeLabel(label)) {
-      setError(t('Enter a time like 9:00 AM.'))
-      return
-    }
-    const startMinute = parseTimeLabel(label)
-    if (startMinute === null) {
-      setError(t('Enter a time like 9:00 AM.'))
-      return
-    }
-    const duration = Number(fields.durationMins)
-    if (!Number.isFinite(duration) || duration < 5) {
-      setError(t('Enter a duration of at least 5 minutes.'))
-      return
-    }
-    for (const [key, message] of [
-      ['customerName', t('Enter the customer name.')],
-      ['vehicleLabel', t('Enter the vehicle.')],
-      ['plate', t('Enter the plate.')],
-      ['serviceLabel', t('Enter the service.')],
-      ['scheduledDate', t('Pick a date.')],
-      ['bay', t('Pick a bay.')],
-    ] as const) {
-      if (!fields[key].trim()) {
-        setError(message)
-        return
-      }
-    }
+  // ── Customer lookup as the name is typed ──────────────────────────────────
+  const [customerTerm, setCustomerTerm] = useState('')
+  const { rows: customers, searching: customersSearching } = useServerSearch('customers', customerTerm)
+  const [pickedCustomer, setPickedCustomer] = useState<{ name: string; id: string } | null>(() =>
+    existingRecord?.customerId && existingRecord.cust
+      ? { name: existingRecord.cust, id: existingRecord.customerId }
+      : null
+  )
 
-    const input = {
-      scheduledDate: fields.scheduledDate,
-      timeLabel: label,
-      startMinute,
-      durationMins: duration,
-      customerName: fields.customerName.trim(),
-      vehicleLabel: fields.vehicleLabel.trim(),
-      plate: fields.plate.trim(),
-      serviceLabel: fields.serviceLabel.trim(),
-      bay: fields.bay.trim(),
-      technicianName: fields.technicianName.trim() || undefined,
-    } as unknown as Partial<Appointment>
+  const form = useZodForm({
+    schema: appointmentForm,
+    initial: {
+      customerName: existingRecord?.cust ?? '',
+      plate: existingRecord?.plate ?? '',
+      vin: existingRecord?.vin ?? '',
+      ...vehicleInitialValues(existingRecord),
+      serviceLabel: existingRecord?.svc ?? '',
+      scheduledDate: existingRecord?.scheduledDate ?? defaultDate ?? '',
+      timeLabel: existingRecord?.time ?? '',
+      durationMins: existingRecord?.mins != null ? String(existingRecord.mins) : '60',
+      bay: existingRecord?.bay ?? '',
+      technicianId: existingRecord?.technicianId ?? '',
+    } satisfies AppointmentFormValues,
+    async onSubmit(values) {
+      const startMinute = parseTimeLabel(values.timeLabel)
+      if (startMinute === null) throw new ServerValidationError({ timeLabel: 'Pick a time.' })
+      const { vehicleBrand, vehicleSeries, vehicleModel, vehicleYear, vin, technicianId, ...rest } = values
+      const technician = technicianOptions.find((option) => option.value === technicianId)
+      const customerId = pickedCustomer && pickedCustomer.name === values.customerName ? pickedCustomer.id : undefined
+      const normalisedVin = vin ? normalizeVin(vin) : ''
+      const input = {
+        ...rest,
+        plate: values.plate.toUpperCase(),
+        startMinute,
+        ...vehiclePayload({ vehicleBrand, vehicleSeries, vehicleModel, vehicleYear }),
+        ...(normalisedVin ? { vin: normalisedVin } : {}),
+        ...(customerId ? { customerId } : {}),
+        /* Both or neither: an id with no name would show "—" on the board, a
+         * name with no id would not survive a rename. */
+        ...(technician ? { technicianId: technician.value, technicianName: technician.label } : {}),
+      } as unknown as Partial<RowOf<'appointments'>>
 
-    try {
-      if (existingRecord) {
-        const id = rowId(existingRecord)
-        if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
-        await update.mutateAsync({ id, patch: input })
-      } else {
-        await create.mutateAsync({ input })
+      try {
+        if (existingRecord) {
+          const id = rowId(existingRecord)
+          if (!id) throw new Error(t('This record has no id, so it cannot be saved.'))
+          await update.mutateAsync({ id, patch: input })
+        } else {
+          await create.mutateAsync({ input })
+        }
+      } catch (cause) {
+        if (cause instanceof RepositoryError) {
+          if (cause.field) throw new ServerValidationError({ [cause.field]: cause.message })
+          throw new Error(cause.message)
+        }
+        throw cause
       }
       toast.show({
         title: t(editing ? 'Appointment updated' : 'Appointment booked'),
-        description: fields.customerName.trim(),
+        description: values.customerName,
       })
-      reset()
+      form.reset()
       onClose()
-    } catch (cause) {
-      setError(cause instanceof RepositoryError ? cause.message : String(cause))
-    }
+    },
+  })
+
+  const { confirmDiscard } = useUnsavedChangesGuard(open && form.dirty)
+
+  const close = async () => {
+    if (form.pending) return
+    if (!(await confirmDiscard())) return
+    form.reset()
+    onClose()
   }
 
   const handleDelete = async () => {
@@ -181,18 +271,59 @@ export function AppointmentForm({
     onClose()
   }
 
-  const busy = create.isPending || update.isPending || remove.isPending
+  // ── Open Job Card (DF-007) ────────────────────────────────────────────────
+  const existingId = rowId(existingRecord)
+  const canOpenJobCard =
+    editing &&
+    Boolean(existingId) &&
+    isLive &&
+    appointmentsApi !== null &&
+    can('jobcards', 'c') &&
+    can('appointments', 'e') &&
+    existingRecord?.status !== 'cancelled' &&
+    existingRecord?.status !== 'no-show' &&
+    existingRecord?.status !== 'completed'
+  const [jobService, setJobService] = useState(() => guessJobService(existingRecord?.svc ?? ''))
+  const [jobPriority, setJobPriority] = useState('medium')
+  const [opening, setOpening] = useState(false)
+
+  const openJobCard = async () => {
+    if (!existingId || !appointmentsApi) return
+    setOpening(true)
+    try {
+      const job = await appointmentsApi.openJobCard(existingId, { service: jobService, priority: jobPriority })
+      toast.show({ title: t('New Job Card'), description: job.id })
+      onClose()
+      navigate(`/job-card-detail?id=${encodeURIComponent(job.id)}`)
+    } catch (cause) {
+      toast.show({
+        title: t('Could not open the job card'),
+        description: cause instanceof RepositoryError ? cause.message : String(cause),
+        error: true,
+      })
+    } finally {
+      setOpening(false)
+    }
+  }
+
+  const busy = form.pending || remove.isPending || opening
 
   return (
     <Modal
       open={open}
-      onClose={onClose}
+      onClose={() => void close()}
       title={t(editing ? 'Edit Appointment' : 'New Appointment')}
+      description={
+        editing
+          ? 'A kept booking opens its job card from here, with the customer and the car carried across.'
+          : 'The booking carries the customer and the car onto the job card opened at check-in.'
+      }
       icon={editing ? 'Pencil' : 'CalendarPlus'}
       variant="crud"
+      dismissible={!busy}
       footer={
         <>
-          {editing && rowId(existingRecord) ? (
+          {editing && existingId ? (
             <Button
               variant="subtle"
               onClick={() => void handleDelete()}
@@ -204,68 +335,143 @@ export function AppointmentForm({
             </Button>
           ) : null}
           <div className="flex-1" />
-          <Button variant="subtle" onClick={onClose}>
+          <Button variant="subtle" onClick={() => void close()} disabled={busy}>
             {t('Cancel')}
           </Button>
-          <Button type="submit" form="appointment-form" disabled={busy}>
-            {t(busy ? 'Saving...' : editing ? 'Save Changes' : 'Book Appointment')}
+          <Button onClick={() => form.submit()} disabled={busy}>
+            {form.pending ? (
+              t('Saving...')
+            ) : (
+              <>
+                <Icon name={editing ? 'Check' : 'CalendarPlus'} size={16} />
+                {t(editing ? 'Save Changes' : 'Book Appointment')}
+              </>
+            )}
           </Button>
         </>
       }
     >
-      <form id="appointment-form" onSubmit={submit} className="flex flex-col gap-3">
-        <FormField label={t('Customer')} value={fields.customerName} onChange={(v) => set('customerName', v)} />
-        <FormField label={t('Vehicle')} value={fields.vehicleLabel} onChange={(v) => set('vehicleLabel', v)} />
-        <div className="grid grid-cols-2 gap-3">
-          <FormField label={t('Plate')} value={fields.plate} onChange={(v) => set('plate', v)} ltr />
-          <FormField label={t('Service')} value={fields.serviceLabel} onChange={(v) => set('serviceLabel', v)} />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <FormField label={t('Date')} type="date" value={fields.scheduledDate} onChange={(v) => set('scheduledDate', v)} ltr />
-          <FormField label={t('Time')} value={fields.timeLabel} onChange={(v) => set('timeLabel', v)} placeholder="9:00 AM" ltr />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <FormField label={t('Bay')} value={fields.bay} onChange={(v) => set('bay', v)} />
-          <FormField label={t('Duration (min)')} type="number" value={fields.durationMins} onChange={(v) => set('durationMins', v)} ltr />
-        </div>
-        <FormField label={t('Technician')} value={fields.technicianName} onChange={(v) => set('technicianName', v)} />
+      <Form form={form}>
+        <FormErrorSummary />
 
-        {error ? (
-          <p role="alert" className="text-[13px] font-medium text-salis-orange">
-            {error}
+        <Field
+          name="customerName"
+          label="Customer"
+          kind="combobox"
+          required
+          placeholder={t('Ahmed Al-Rashid')}
+          options={customers.map((customer) => ({
+            value: rowId(customer) ?? customer.name,
+            label: customer.name,
+            hint: customer.phone,
+          }))}
+          onSearch={setCustomerTerm}
+          searching={customersSearching}
+          onPick={(option) =>
+            setPickedCustomer(option.value !== option.label ? { name: option.label, id: option.value } : null)
+          }
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field name="plate" label="Plate" required placeholder={t('RUH 4821')} />
+          <VinAutofill />
+        </div>
+        <VehicleFields />
+
+        <Field
+          name="serviceLabel"
+          label="Service"
+          kind="select"
+          required
+          options={serviceOptions}
+          placeholder="Select service"
+          hint={serviceOptions.length === 0 && !services.isLoading ? 'This garage has no services listed yet.' : undefined}
+        />
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field name="scheduledDate" label="Date" kind="date" required />
+          <Field name="timeLabel" label="Time" kind="select" required options={SLOT_OPTIONS} placeholder="Select time" />
+        </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field
+            name="bay"
+            label="Bay"
+            kind="combobox"
+            required
+            options={bayOptions}
+            placeholder={bayOptions[0]?.label ?? 'Bay 1'}
+            hint={bayOptions.length === 0 && !bays.isLoading ? 'No bays set up yet — type the bay name.' : undefined}
+          />
+          <Field name="durationMins" label="Duration" kind="number" unit="min" min={5} required />
+        </div>
+        <Field
+          name="technicianId"
+          label="Technician"
+          kind="select"
+          options={technicianOptions}
+          placeholder="Unassigned"
+          hint={technicianOptions.length === 0 && !technicians.isLoading ? 'No technicians on the roster yet.' : undefined}
+        />
+
+        <button type="submit" className="sr-only" tabIndex={-1}>
+          {t(editing ? 'Save Changes' : 'Book Appointment')}
+        </button>
+      </Form>
+
+      {canOpenJobCard ? (
+        <section
+          aria-labelledby="open-job-card-heading"
+          className="mt-5 flex flex-col gap-3 rounded-lg border border-border bg-inset p-4"
+        >
+          <div className="flex items-center gap-2">
+            <Icon name="ClipboardPlus" size={16} className="text-salis-blue" />
+            <h3 id="open-job-card-heading" className="font-display text-sm font-bold text-heading">
+              {t('Open Job Card')}
+            </h3>
+          </div>
+          <p className="text-xs text-muted">
+            {t('The car is here. Opens the job card at Check-In with this booking’s customer, vehicle and technician, and marks the booking kept.')}
           </p>
-        ) : null}
-      </form>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label className="flex flex-col gap-1">
+              <span className="font-action text-xs font-medium text-heading">{t('Service')}</span>
+              <select
+                value={jobService}
+                onChange={(event) => setJobService(event.target.value)}
+                disabled={opening}
+                className="h-11 w-full rounded border border-border bg-card px-3 font-action text-sm text-heading outline-none focus:border-salis-blue"
+              >
+                {JOB_SERVICE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.label)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-action text-xs font-medium text-heading">{t('Priority')}</span>
+              <select
+                value={jobPriority}
+                onChange={(event) => setJobPriority(event.target.value)}
+                disabled={opening}
+                className="h-11 w-full rounded border border-border bg-card px-3 font-action text-sm text-heading outline-none focus:border-salis-blue"
+              >
+                {PRIORITY_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.label)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="flex justify-end">
+            <Button size="md" onClick={() => void openJobCard()} disabled={busy}>
+              <Icon name="ClipboardPlus" size={16} />
+              {opening ? t('Opening...') : t('Open Job Card')}
+            </Button>
+          </div>
+        </section>
+      ) : null}
     </Modal>
-  )
-}
-
-function FormField({
-  label,
-  value,
-  onChange,
-  type = 'text',
-  placeholder,
-  ltr,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  type?: string
-  placeholder?: string
-  ltr?: boolean
-}) {
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="font-action text-[12px] font-medium text-body">{label}</span>
-      <Input
-        type={type}
-        value={value}
-        placeholder={placeholder}
-        dir={ltr ? 'ltr' : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        inputSize="sm"
-      />
-    </label>
   )
 }

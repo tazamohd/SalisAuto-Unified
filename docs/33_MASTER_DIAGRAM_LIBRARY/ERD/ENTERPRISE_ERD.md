@@ -8,7 +8,7 @@
 
 # ENTERPRISE ERD
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 8 tables
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 8 tables
 
 ### ENTERPRISE
 
@@ -33,6 +33,10 @@ erDiagram
     varchar name_ar
     varchar city
     boolean is_main
+    varchar address
+    varchar phone
+    integer lat_micro
+    integer lng_micro
   }
   users {
     varchar id PK

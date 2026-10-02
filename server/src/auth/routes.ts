@@ -33,6 +33,7 @@ import {
   publicCustomerRegister,
   publicCustomerResend,
   publicCustomerVerify,
+  publicGarageQuery,
   type ModuleId,
 } from '@salis/contract'
 import { badRequest } from '../http/errors'
@@ -90,6 +91,9 @@ const PUBLIC_AUTH_PATHS = [
   '/public/customers/register',
   '/public/customers/verify-otp',
   '/public/customers/resend-otp',
+  /* The garage directory a visitor registers from — read-only, and the only
+   * public read; `service.listGarages` says what it exposes. */
+  '/public/garages',
 ] as const
 
 /* `/auth/invite/:token` (preview) and `/auth/invite/:token/accept` are public
@@ -522,6 +526,20 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthRouteDeps): v
       return authFailureReply(reply, request, error)
     }
   })
+
+  /* The directory a visitor registers from. Read-only, no principal, and
+   * answers only the shop front (see `service.listGarages`). Rate-limited
+   * like the other public routes — a directory is browsed, not hammered — but
+   * more generously than a credential endpoint, since a map pans. */
+  app.get(
+    '/public/garages',
+    { config: { rateLimit: { max: config.LOGIN_RATE_LIMIT_PER_MINUTE * 6, timeWindow: '1 minute' } } },
+    async (request) => {
+      const query = parse(publicGarageQuery, request.query)
+      const garages = await service.listGarages(query)
+      return { garages }
+    },
+  )
 
   app.post('/public/customers/verify-otp', veryStrictLimit, async (request, reply) => {
     const body = parse(publicCustomerVerify, request.body)

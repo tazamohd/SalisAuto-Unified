@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-09-27",
-  "open": 1,
+  "generatedAt": "2026-09-28",
+  "open": 3,
   "blockers": [
     {
       "id": "BLK-013",
@@ -8,6 +8,22 @@
       "title": "42 rendered capabilities have no backend collection yet",
       "detail": "They show an honest empty state naming the missing collection rather than fixture data. Cleared per capability as the API grows to serve it.",
       "owner": "05",
+      "wave": "W3"
+    },
+    {
+      "id": "BLK-012",
+      "severity": "HIGH",
+      "title": "3 rendering capabilities are visited but assert nothing",
+      "detail": "The route is checked but no content assertion covers it. A visit with no assertion is the weakest possible test.",
+      "owner": "07",
+      "wave": "W2"
+    },
+    {
+      "id": "BLK-006",
+      "severity": "HIGH",
+      "title": "2 built screens owe their designed mobile layout",
+      "detail": "A .Mobile.dc.html exists and is not yet implemented. Card lists, not narrowed tables.",
+      "owner": "18",
       "wave": "W3"
     }
   ]

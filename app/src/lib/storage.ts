@@ -32,6 +32,9 @@ export const STORAGE_KEYS = {
   role: 'salis-role',
   notifications: 'salis-notif',
   region: 'salis-region',
+  /** The garage a visitor picked on the public directory (JSON: id, name),
+   *  so registration knows who it is for after a reload. */
+  garage: 'salis-garage',
   /** JWT access token — read by the API client as `Authorization: Bearer`. */
   token: 'salis-token',
   /** Refresh token, exchanged for a new access token on 401. */

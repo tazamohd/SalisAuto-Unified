@@ -34,6 +34,10 @@ export default defineConfig({
           // scanner's html5-qrcode alone would add ~50 kB to it.
           if (/[\\/]node_modules[\\/](@capacitor[\\/](camera|barcode-scanner)|html5-qrcode)[\\/]/.test(id))
             return undefined
+          // Leaflet is only imported by the garage directory's map, a lazy
+          // public screen; left to Rollup so it ships with that screen rather
+          // than in the `vendor` chunk every first paint pays for.
+          if (/[\\/]node_modules[\\/]leaflet[\\/]/.test(id)) return undefined
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id))
             return 'react-vendor'
           if (/[\\/]node_modules[\\/](react-router|react-router-dom|@remix-run[\\/]router)[\\/]/.test(id))

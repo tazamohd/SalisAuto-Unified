@@ -1,8 +1,9 @@
 /** Appointments. A bay cannot be double-booked — enforced server-side by
  *  `rules/appointment.ts`, not by the calendar component. */
 import { z } from 'zod'
-import { isoDate, nonEmpty, plate, ulid } from '../primitives'
+import { isoDate, nonEmpty, plate, ulid, vin } from '../primitives'
 import { appRow } from './common'
+import { vehicleYear } from './jobCard'
 
 export const appointmentStatus = z.enum(['confirmed', 'awaiting', 'no-show', 'cancelled', 'completed'])
 export type AppointmentStatus = z.infer<typeof appointmentStatus>
@@ -46,6 +47,15 @@ export const appointmentCreate = z.object({
   customerName: nonEmpty.max(160),
   vehicleId: ulid.optional(),
   vehicleLabel: nonEmpty.max(120),
+  /** The label's parts (see `jobCard.ts`), carried onto the job card the
+   *  appointment opens. Optional: the customer portal books with a label. */
+  vehicleBrand: nonEmpty.max(60).optional(),
+  vehicleSeries: z.string().trim().max(80).optional(),
+  vehicleModel: z.string().trim().max(60).optional(),
+  vehicleYear: vehicleYear.optional(),
+  /** Taken at booking when the customer has it to hand, so check-in can open
+   *  the vehicle record without asking again. */
+  vin: vin.optional(),
   plate,
   serviceLabel: nonEmpty.max(80),
   bay: nonEmpty.max(32),
@@ -63,11 +73,19 @@ export const appointmentRow = appRow({
   time: z.string(),
   cust: z.string(),
   veh: z.string(),
+  vehicleBrand: z.string().nullable(),
+  vehicleSeries: z.string().nullable(),
+  vehicleModel: z.string().nullable(),
+  vehicleYear: z.number().int().nullable(),
+  vin: z.string().nullable(),
   plate: z.string(),
   svc: z.string(),
   status: appointmentStatus,
   bay: z.string(),
   tech: z.string(),
+  /** The booked technician's id, so an edit form reopens on the same name. */
+  technicianId: ulid.nullable(),
+  customerId: ulid.nullable(),
   mins: z.number().int(),
   scheduledDate: z.string().nullable(),
   startMinute: z.number().int(),

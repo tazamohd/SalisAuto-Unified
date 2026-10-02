@@ -1,4 +1,5 @@
 export * from './common'
+export * from './branch'
 export * from './customer'
 export * from './vehicle'
 export * from './appointment'
