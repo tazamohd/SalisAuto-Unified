@@ -12,7 +12,7 @@
 
 # Requirements traceability matrix
 
-**Status:** GENERATED · **Sources as of:** 2026-10-03
+**Status:** GENERATED · **Sources as of:** 2026-10-02
 
 ## The chain
 
@@ -26,7 +26,7 @@ Every link below is derived from a real identifier — a permission module, a ta
 
 | Objective | Capability | Requirement | Entities | Endpoints | Permissioned roles | Screens | Rules | Linked test suites |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 24 | 193 | 12 | 41 | 0 | 42 |
+| OBJ-THROUGHPUT | CAP-WORKSHOP | FR-WORKSHOP-001 | 24 | 193 | 12 | 41 | 0 | 43 |
 | OBJ-RETENTION | CAP-CUSTOMERS | FR-CUSTOMERS-001 | 3 | 29 | 9 | 4 | 0 | 22 |
 | OBJ-THROUGHPUT | CAP-VEHICLES | FR-VEHICLES-001 | 2 | 18 | 11 | 11 | 0 | 16 |
 | OBJ-MARGIN | CAP-INVENTORY | FR-INVENTORY-001 | 8 | 75 | 9 | 11 | 5 | 17 |
