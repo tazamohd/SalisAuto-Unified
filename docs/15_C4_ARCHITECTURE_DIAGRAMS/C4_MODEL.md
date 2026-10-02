@@ -43,9 +43,9 @@ flowchart TB
 flowchart TB
   browser["Web browser / Capacitor shell<br/>iOS + Android"]
   spa["<b>SPA</b><br/>React 18 + Vite + React Router<br/>TanStack Query, Zustand<br/>app/"]
-  api["<b>API</b><br/>Fastify 5 on Node<br/>914 endpoints under /api/v1<br/>server/"]
+  api["<b>API</b><br/>Fastify 5 on Node<br/>937 endpoints under /api/v1<br/>server/"]
   contract["<b>Shared contract</b><br/>Zod entities, RBAC matrix,<br/>business rules<br/>packages/contract/"]
-  db[("<b>PostgreSQL</b><br/>157 tables<br/>Row-level security on 153<br/>Drizzle ORM")]
+  db[("<b>PostgreSQL</b><br/>162 tables<br/>Row-level security on 158<br/>Drizzle ORM")]
   browser --> spa
   spa -->|"HTTPS, Bearer token"| api
   spa -.->|"types, RBAC, rules"| contract
@@ -65,8 +65,8 @@ flowchart TB
     authn["authn onRequest hook<br/>authenticated by default"]
   end
   subgraph routing[Routing]
-    generic["collections.ts<br/>539 generated routes<br/>from registry.ts"]
-    explicit["375 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
+    generic["collections.ts<br/>542 generated routes<br/>from registry.ts"]
+    explicit["395 explicit routes<br/>estimates, invoices, procurement,<br/>HR, insurance, loans, OBD, auth"]
   end
   subgraph guards[Guards]
     perms["security/permissions.ts<br/>module + action"]
@@ -120,28 +120,28 @@ sequenceDiagram
 | Domain | Endpoints | Capability |
 | --- | --- | --- |
 | accounting | 67 | CAP-ACCOUNTING |
-| admin | 35 | CAP-PLATFORM |
+| admin | 41 | CAP-PLATFORM |
 | ai | 18 | CAP-AI |
 | aiadmin | 9 | CAP-AI |
 | appointments | 13 | CAP-WORKSHOP |
 | approvals | 5 | CAP-GOVERNANCE |
-| audit | 1 | CAP-GOVERNANCE |
-| auth | 28 | CAP-IDENTITY |
+| audit | 2 | CAP-GOVERNANCE |
+| auth | 29 | CAP-IDENTITY |
 | callcenter | 20 | CAP-CRM |
 | compliance | 19 | CAP-GOVERNANCE |
 | crm | 81 | CAP-CRM |
 | customers | 20 | CAP-CUSTOMERS |
-| dashboard | 18 | CAP-PLATFORM |
+| dashboard | 21 | CAP-PLATFORM |
 | departments | 9 | CAP-PLATFORM |
 | estimates | 37 | CAP-WORKSHOP |
 | execreports | 4 | CAP-REPORTING |
 | hr | 77 | CAP-HR |
 | insurance | 22 | CAP-ACCOUNTING |
 | inventory | 53 | CAP-INVENTORY |
-| invoices | 20 | CAP-BILLING |
+| invoices | 31 | CAP-BILLING |
 | jobcards | 125 | CAP-WORKSHOP |
 | network | 38 | CAP-PLATFORM |
-| payments | 13 | CAP-BILLING |
+| payments | 14 | CAP-BILLING |
 | performance | 12 | CAP-HR |
 | platform | 28 | CAP-PLATFORM |
 | portalcustomer | 4 | CAP-PORTALS |

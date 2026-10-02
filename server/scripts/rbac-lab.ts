@@ -145,6 +145,11 @@ function collectionSurfaces(): Surface[] {
       url: `/${c.path}/${ABSENT_ID}`,
       body: {},
     })
+    /* `deletable: false` means the delete routes are not registered at all
+     * (`registerOne` returns before them), so there is no `d` surface to
+     * probe: every role would get the router's 404, which is neither the
+     * matrix's grant nor its refusal. */
+    if (c.deletable === false) continue
     surfaces.push({
       module: c.module,
       action: 'd',

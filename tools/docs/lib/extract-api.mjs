@@ -115,6 +115,9 @@ export function extractCollections() {
       codeColumn: str('codeColumn'),
       defaultSort: defaultSort ? { column: defaultSort[1], dir: defaultSort[2] } : null,
       writable: /writable:\s*true/.test(body),
+      /* `deletable: false` keeps the two delete routes off a writable
+       * collection (`registerOne` returns before registering them). */
+      deletable: !/deletable:\s*false/.test(body),
     })
   }
   return collections
@@ -158,6 +161,8 @@ export function extractApi(collections) {
     for (const shape of shapes) {
       const isWrite = ['POST', 'PATCH', 'DELETE'].includes(shape.method)
       if (isWrite && !collection.writable) continue
+      const isDelete = shape.method === 'DELETE' || shape.suffix.includes('bulk-delete')
+      if (isDelete && !collection.deletable) continue
       endpoints.push({
         id: `API-${collection.key}-${shape.method}${shape.suffix.replace(/[^a-z-]/gi, '') || '-list'}`.toUpperCase(),
         method: shape.method,

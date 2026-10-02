@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import { vehicleCreate } from '@contract'
 import { Button } from '@/components/ui/Button'
@@ -15,18 +15,13 @@ import {
 } from '@/components/ui/Form'
 import { useToast } from '@/components/ui/Toast'
 import {
-  MAX_PAGE_SIZE,
   RepositoryError,
-  useCollection,
   useCreate,
   useUpdate,
   useDelete,
   type RowOf,
 } from '@/data/useCollection'
-
-/** See the picker comment in `VehicleFormModal`. A module constant so the
- *  query key is stable across renders. */
-const NEWEST_CUSTOMERS = { pageSize: MAX_PAGE_SIZE, sort: 'createdAt:desc' }
+import { useServerSearch } from '@/data/useServerSearch'
 import { usePreferences } from '@/providers/PreferencesProvider'
 import { normalizeVin, vinAcceptable } from '@/lib/vin'
 import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
@@ -43,11 +38,24 @@ import { NoWritesNotice, asPatch, rowId, serverFieldError } from './writes'
  *  Owner is a picker over existing customers rather than free text, because the
  *  vehicle carries both a `customerId` and a denormalised `ownerName` and the
  *  two must agree. Picking resolves both; leaving it empty sends neither, which
- *  the contract allows for a vehicle whose owner has no record yet. */
+ *  the contract allows for a vehicle whose owner has no record yet.
+ *
+ *  The picker searches the server (DEF-008): what is typed goes out as `q`
+ *  against `/customers`, which searches name, phone and email across every
+ *  customer. It used to list the newest 200 customers and filter those in the
+ *  browser, so in a shop with more, an older customer could not be chosen as
+ *  an owner at all. */
 /** `vin`/`mileageKm`/`customerId` are typed on `Repository` itself now
  *  (F-020), so `RowOf<'vehicles'>` already carries them. */
 type Vehicle = RowOf<'vehicles'>
 type Customer = RowOf<'customers'>
+/** One choice in the owner picker. */
+interface Owner {
+  value: string
+  name: string
+  id?: string
+  phone?: string
+}
 
 const STATUS_OPTIONS: readonly FieldOption[] = [
   { value: 'active', label: 'Active' },
@@ -58,15 +66,15 @@ const STATUS_OPTIONS: readonly FieldOption[] = [
 /** Kilometres as typed — `42,180` or `42180`, never a decimal. */
 const KILOMETRES = /^\d{1,3}(,\d{3})*$|^\d+$/
 
-/** Built over the customer list so the owner picker can resolve one choice into
- *  the two columns the vehicle stores. A factory rather than a constant for
- *  that reason alone. */
+/** Built over the owner picker's resolver so one choice becomes the two
+ *  columns the vehicle stores. A factory rather than a constant for that reason
+ *  alone. */
 function vehicleForm(
-  owners: readonly { value: string; name: string; id?: string }[],
+  ownerOf: (ref: string) => Owner | undefined,
   /** The VIN already on the record. It is not re-checked on an unrelated edit —
    *  the check digit is enforced on a VIN being entered or changed, which is
    *  when a misread or a typo can still be caught at the source. */
-  savedVin = ''
+  savedVin = '',
 ) {
   return z
     .object({
@@ -84,7 +92,7 @@ function vehicleForm(
       status: z.string(),
     })
     .transform((values) => {
-      const owner = owners.find((o) => o.value === values.ownerRef)
+      const owner = values.ownerRef ? ownerOf(values.ownerRef) : undefined
       const mileage = values.mileage.replace(/,/g, '').trim()
       const vin = normalizeVin(values.vin)
       return {
@@ -118,35 +126,39 @@ export function VehicleFormModal({
   const create = useCreate('vehicles')
   const update = useUpdate('vehicles')
   const remove = useDelete('vehicles')
-  /* The newest customers first, at the page-size ceiling: a bare
-   * `useCollection('customers')` is page 1 of 25 in creation order (the
-   * server's default sort is createdAt ascending), so a customer registered
-   * today was missing from the picker once the registry passed 25 (a DEF-002
-   * sibling). The newest 200 is a bound, not the whole registry — a
-   * server-searched combobox is the real follow-up. */
-  const { data: customers = [] } = useCollection('customers', NEWEST_CUSTOMERS)
+  /* The server's matches for what is typed in the picker's search box — the
+   * newest customers while it is empty. */
+  const [ownerTerm, setOwnerTerm] = useState('')
+  const { rows: customers, searching } = useServerSearch('customers', ownerTerm)
   const editing = Boolean(vehicle)
 
   /** A customer is addressed by its ULID when the API issued one, and by name
-   *  against the fixtures, which have no ids at all.
-   *
-   *  The vehicle's current owner is added even when the customer list has not
-   *  arrived yet — it is fetched, and the modal renders before it lands. Without
-   *  this the picker would open empty on an edit, and saving would have quietly
-   *  removed the owner the record already had. */
-  const owners = useMemo(() => {
-    const list = customers.map((customer: Customer) => {
-      const id = rowId(customer)
-      return { value: id ?? customer.name, name: customer.name, id }
-    })
-    const current = vehicle?.customerId ?? vehicle?.owner
-    if (current && vehicle?.owner && !list.some((o) => o.value === current)) {
-      list.unshift({ value: current, name: vehicle.owner, id: vehicle.customerId ?? undefined })
-    }
-    return list
-  }, [customers, vehicle?.customerId, vehicle?.owner])
+   *  against the fixtures, which have no ids at all. */
+  const results = useMemo(
+    () =>
+      customers.map((customer: Customer): Owner => {
+        const id = rowId(customer)
+        return { value: id ?? customer.name, name: customer.name, id, phone: customer.phone }
+      }),
+    [customers],
+  )
 
-  const schema = useMemo(() => vehicleForm(owners, vehicle?.vin ?? ''), [owners, vehicle?.vin])
+  /** Every owner this form has offered, keyed by the picker's value. A choice
+   *  must still resolve to its id and name at submit, after the search that
+   *  found it has been replaced by another (or cleared by the pick itself), so
+   *  choices are remembered rather than looked up in the current results.
+   *
+   *  The vehicle's current owner is in it from the start. Without that the
+   *  picker would open empty on an edit, and saving would have quietly removed
+   *  the owner the record already had. */
+  const known = useRef(new Map<string, Owner>())
+  const current = vehicle?.customerId ?? vehicle?.owner
+  if (current && vehicle?.owner && !known.current.has(current)) {
+    known.current.set(current, { value: current, name: vehicle.owner, id: vehicle.customerId ?? undefined })
+  }
+  for (const owner of results) known.current.set(owner.value, owner)
+
+  const schema = useMemo(() => vehicleForm((ref) => known.current.get(ref), vehicle?.vin ?? ''), [vehicle?.vin])
 
   // Read from the record, not from the list — the list is asynchronous and the
   // form's initial values are captured once, at mount.
@@ -185,6 +197,12 @@ export function VehicleFormModal({
   })
 
   const { confirmDiscard } = useUnsavedChangesGuard(form.dirty && !form.pending)
+
+  /* The search's matches, with the chosen owner kept at the top so the picker
+   * can always show whose name is selected. */
+  const ownerRef = typeof form.values.ownerRef === 'string' ? form.values.ownerRef : ''
+  const chosen = ownerRef ? known.current.get(ownerRef) : undefined
+  const owners = chosen && !results.some((o) => o.value === chosen.value) ? [chosen, ...results] : results
 
   const close = async () => {
     if (form.pending) return
@@ -261,7 +279,9 @@ export function VehicleFormModal({
           name="ownerRef"
           label="Owner"
           kind="searchselect"
-          options={owners.map((owner) => ({ value: owner.value, label: owner.name }))}
+          options={owners.map((owner) => ({ value: owner.value, label: owner.name, hint: owner.phone }))}
+          onSearch={setOwnerTerm}
+          searching={searching}
           placeholder={t('No owner on record')}
         />
         <Field name="mileage" label="Mileage" placeholder="42180" hint="Kilometres on the odometer." />

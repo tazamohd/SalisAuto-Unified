@@ -48,10 +48,10 @@
   ],
   "totals": {
     "capabilities": 18,
-    "screensMapped": 432,
-    "screensTotal": 432,
-    "endpointsMapped": 914,
-    "endpointsTotal": 914
+    "screensMapped": 435,
+    "screensTotal": 435,
+    "endpointsMapped": 937,
+    "endpointsTotal": 937
   },
   "capabilities": [
     {
@@ -658,7 +658,7 @@
       ],
       "objective": "OBJ-CASH",
       "objectiveName": "Shorten the cash cycle",
-      "endpointCount": 33,
+      "endpointCount": 45,
       "endpoints": [
         "API-POST-ACCOUNTING-SUPPLIER-BILLS-ID-PAYMENTS",
         "API-GET-CREDIT-NOTES",
@@ -666,6 +666,12 @@
         "API-POST-CREDIT-NOTES-ID-CANCEL",
         "API-POST-CREDIT-NOTES-ID-ISSUE",
         "API-POST-CREDIT-NOTES-ID-REFUND",
+        "API-GET-DEBIT-NOTES-ID",
+        "API-POST-DEBIT-NOTES-ID-CANCEL",
+        "API-GET-DEBIT-NOTES-ID-CREDIT-NOTES",
+        "API-POST-DEBIT-NOTES-ID-CREDIT-NOTES",
+        "API-POST-DEBIT-NOTES-ID-ISSUE",
+        "API-POST-DEBIT-NOTES-ID-PAYMENTS",
         "API-POST-ESTIMATES-ID-INVOICE",
         "API-INVOICELINES-GET-LIST",
         "API-INVOICELINES-GETID",
@@ -677,6 +683,8 @@
         "API-PATCH-INVOICES-ID",
         "API-GET-INVOICES-ID-CREDIT-NOTES",
         "API-POST-INVOICES-ID-CREDIT-NOTES",
+        "API-GET-INVOICES-ID-DEBIT-NOTES",
+        "API-POST-INVOICES-ID-DEBIT-NOTES",
         "API-GET-INVOICES-ID-HISTORY",
         "API-POST-INVOICES-ID-ISSUE",
         "API-GET-INVOICES-ID-LINES",
@@ -692,7 +700,11 @@
         "API-POST-RECEIPTS",
         "API-RECEIPTS-GETID",
         "API-GET-RECEIPTS-ID-HISTORY",
-        "API-RECEIPTS-GETEXPORT"
+        "API-RECEIPTS-GETEXPORT",
+        "API-GET-ZATCA-DOCUMENTS-TYPE-ID",
+        "API-POST-ZATCA-INVOICES-ID-CANCEL",
+        "API-GET-ZATCA-SUBMISSIONS",
+        "API-POST-ZATCA-SUBMISSIONS-DRAIN"
       ],
       "screenCount": 7,
       "screens": [
@@ -1291,7 +1303,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 64,
+      "endpointCount": 65,
       "endpoints": [
         "API-GET-APPROVALS",
         "API-APPROVALLINES-GET-LIST",
@@ -1356,7 +1368,8 @@
         "API-SAFETYINCIDENTS-POSTBULK-DELETE",
         "API-SAFETYINCIDENTS-POSTBULK-UPDATE",
         "API-SAFETYINCIDENTS-GETEXPORT",
-        "API-GET-SAFETY-SUMMARY"
+        "API-GET-SAFETY-SUMMARY",
+        "API-GET-ZATCA-CHAIN-VERIFY"
       ],
       "screenCount": 7,
       "screens": [
@@ -1422,7 +1435,7 @@
         "API-GET-TECHNICIAN-PROFILE-ME",
         "API-PATCH-TECHNICIAN-PROFILE-ME"
       ],
-      "screenCount": 26,
+      "screenCount": 27,
       "screens": [
         "D-CustomerApp.Marketplace",
         "D-CustomerApp.Notifications",
@@ -1430,6 +1443,7 @@
         "D-CustomerApp.Wallet",
         "D-CustomerPortal",
         "D-CustomerPortal.Booking",
+        "D-CustomerPortal.Vehicles",
         "D-KioskCheckIn",
         "D-Native.Android",
         "D-Native.iOS",
@@ -1451,7 +1465,7 @@
         "F-122",
         "F-126"
       ],
-      "dataBackedScreens": 24,
+      "dataBackedScreens": 25,
       "entities": [],
       "rules": [],
       "roles": [
@@ -1561,7 +1575,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 150,
+      "endpointCount": 159,
       "endpoints": [
         "API-DEPARTMENTS-GET-LIST",
         "API-DEPARTMENTS-POST-LIST",
@@ -1577,8 +1591,11 @@
         "API-GET-BACKUP-DRILLS",
         "API-POST-BACKUP-DRILLS",
         "API-BRANCHES-GET-LIST",
+        "API-BRANCHES-POST-LIST",
         "API-BRANCHES-GETID",
+        "API-BRANCHES-PATCHID",
         "API-GET-BRANCHES-ID-HISTORY",
+        "API-BRANCHES-POSTBULK-UPDATE",
         "API-BRANCHES-GETEXPORT",
         "API-PUT-CRM-LOYALTY-SETTINGS",
         "API-GET-CUSTOMER-APP-NOTIFICATIONS",
@@ -1711,6 +1728,12 @@
         "API-GET-SUBSCRIPTION",
         "API-POST-SUBSCRIPTION-REQUESTS",
         "API-PUT-TIME-CLOCK-POLICY",
+        "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CHECKS",
+        "API-POST-ZATCA-ONBOARDING-COMPLIANCE-CSID",
+        "API-POST-ZATCA-ONBOARDING-CSR",
+        "API-POST-ZATCA-ONBOARDING-PRODUCTION-CSID",
+        "API-POST-ZATCA-ONBOARDING-REVOKE",
+        "API-GET-ZATCA-STATUS",
         "API-GET-HEALTH",
         "API-GET-READY"
       ],
@@ -1761,7 +1784,7 @@
         "F-221",
         "F-222"
       ],
-      "dataBackedScreens": 26,
+      "dataBackedScreens": 27,
       "entities": [
         "departments",
         "branches",
@@ -1807,7 +1830,7 @@
       ],
       "objective": "OBJ-CONTROL",
       "objectiveName": "Keep financial control auditable",
-      "endpointCount": 28,
+      "endpointCount": 29,
       "endpoints": [
         "API-POST-AUTH-2FA-ENROL",
         "API-POST-AUTH-2FA-VERIFY",
@@ -1836,13 +1859,15 @@
         "API-POST-AUTH-VERIFY-OTP",
         "API-POST-PUBLIC-CUSTOMERS-REGISTER",
         "API-POST-PUBLIC-CUSTOMERS-RESEND-OTP",
-        "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP"
+        "API-POST-PUBLIC-CUSTOMERS-VERIFY-OTP",
+        "API-GET-PUBLIC-GARAGES"
       ],
-      "screenCount": 19,
+      "screenCount": 20,
       "screens": [
         "D-BiometricSetup",
         "D-CookiePolicy",
         "D-CreatePIN",
+        "D-CustomerRegister",
         "D-ForgotPassword",
         "D-InviteAcceptance",
         "D-LanguageSelection",
@@ -1860,7 +1885,7 @@
         "D-TwoFactorVerification",
         "D-WorkspaceSelection"
       ],
-      "dataBackedScreens": 1,
+      "dataBackedScreens": 2,
       "entities": [],
       "rules": [],
       "roles": [],
@@ -1877,7 +1902,7 @@
       "objectiveName": "Retain customers",
       "endpointCount": 0,
       "endpoints": [],
-      "screenCount": 39,
+      "screenCount": 40,
       "screens": [
         "D-PublicPortal.About",
         "D-PublicPortal.Accounting",
@@ -1889,6 +1914,7 @@
         "D-PublicPortal.CompanyStory",
         "D-PublicPortal.ComparePlans",
         "D-PublicPortal.Contact",
+        "D-PublicPortal.FindGarage",
         "D-PublicPortal.CRM",
         "D-PublicPortal.CustomerPortal",
         "D-PublicPortal.DealsOffers",
@@ -1919,7 +1945,7 @@
         "D-PublicPortal.TechnicianPortal",
         "D-PublicPortal.Workshop"
       ],
-      "dataBackedScreens": 0,
+      "dataBackedScreens": 1,
       "entities": [],
       "rules": [],
       "roles": [],

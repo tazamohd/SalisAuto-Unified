@@ -15,6 +15,7 @@ import { TechnicianPortal } from '../portals/TechnicianPortal'
 import { TechnicianPortalJobDetail } from '../portals/TechnicianPortalJobDetail'
 import { CustomerPortal } from '../portals/CustomerPortal'
 import { CustomerPortalBooking } from '../portals/CustomerPortalBooking'
+import { CustomerPortalVehicles } from '../portals/CustomerPortalVehicles'
 import { CustomerHealthCheckReport } from '../workshop/CustomerHealthCheckReport'
 import { SupplierPortal } from '../portals/SupplierPortal'
 import { SupplierPortalOrders } from '../portals/SupplierPortalOrders'
@@ -69,6 +70,7 @@ export const SCREENS: DomainScreens = {
   'TechnicianPortal.JobDetail': { component: TechnicianPortalJobDetail, shell: PortalShell },
   CustomerPortal: { component: CustomerPortal, shell: PortalShell },
   'CustomerPortal.Booking': { component: CustomerPortalBooking, shell: PortalShell },
+  'CustomerPortal.Vehicles': { component: CustomerPortalVehicles, shell: PortalShell },
   'HealthCheckReport': { component: CustomerHealthCheckReport, shell: PortalShell },
   SupplierPortal: { component: SupplierPortal, shell: PortalShell },
   'SupplierPortal.Orders': { component: SupplierPortalOrders, shell: PortalShell },

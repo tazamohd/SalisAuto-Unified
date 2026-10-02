@@ -42,7 +42,7 @@
 | superadmin | vcedax | vcedax | · | · | · | · | · | · | · | · | · | · | · | · | vcedax |
 | technicians | vcedax | v | vcedax | v | v | v | · | · | vcedx | v | · | · | · | · | vcedax |
 | timeclock | vcedax | v | vcex | · | vc | · | · | · | vex | · | · | · | · | · | vcedax |
-| vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | v | vcedax |
+| vehicles | vcedax | v | vcedx | vce | v | v | · | v | · | vce | v | · | · | vc | vcedax |
 
 ## Approval ceilings
 

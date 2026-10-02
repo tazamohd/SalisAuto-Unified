@@ -138,7 +138,7 @@
 // ungated. One PERMS cell widens, and only on a portal module — `customer` on
 // `portalcustomer` goes from `vx` to `vcex` — because the customer portal now
 // writes the caller's own rows (contact preferences, a review, a message),
-// each narrowed by `r_self` in `drizzle/0050_portal_scopes.sql`. The
+// each narrowed by `r_self` in `drizzle/0058_portal_scopes.sql`. The
 // technician's clock and profile are pack T's (below), so `technician` keeps
 // `vx` on `portaltech`, and still has no `hr`.
 //
@@ -633,7 +633,7 @@ export const PERMS: PermissionMatrix = {
     "accountant": "v",
     "frontdesk": "vce",
     "callcenter": "v",
-    "customer": "v",
+    "customer": "vc",
     "superadmin": "v",
     "test": "vcedax"
   },
@@ -1002,6 +1002,7 @@ export const SCREEN_MODULE: Record<string, string> = {
   "TechnicianKB": "technicians",
   "CustomerPortal": "portalcustomer",
   "CustomerPortal.Booking": "portalcustomer",
+  "CustomerPortal.Vehicles": "portalcustomer",
   "KioskCheckIn": "kiosk",
   "SupplierPortal": "portalsupplier",
   "SupplierPortal.Orders": "portalsupplier",

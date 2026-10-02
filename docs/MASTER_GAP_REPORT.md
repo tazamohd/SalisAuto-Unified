@@ -8,7 +8,6 @@ Computed from the registry. Every line is a query, not an opinion.
 
 | ID | Severity | Title | Owner | Wave |
 |---|---|---|---|---|
-| BLK-004 | CRITICAL | 1 rendered capabilities are mock-only | 05 | W2 |
 | BLK-013 | HIGH | 4 rendered capabilities have no backend collection yet | 05 | W3 |
 
 ## Flags across the inventory
@@ -19,10 +18,10 @@ Computed from the registry. Every line is a query, not an opinion.
 | CONTENT_ONLY | 72 | auth or public surface: renders content, reads no collection by design |
 | ARABIC_MISSING | 28 | Arabic not certified: outside the CI Arabic audit (reference screens), with an untranslated or dynamic key |
 | NO_BACKEND | 4 | shows the honest gap state: no collection exists yet for it to read |
-| MOCK_ONLY | 1 | renders, but from fixtures rather than an API |
 | DESKTOP_ONLY | 0 | renders on desktop with no mobile treatment |
 | DUPLICATE | 0 | two entries claim one route |
 | MOBILE_MISSING | 0 | a .Mobile design exists and is not built |
+| MOCK_ONLY | 0 | renders, but from fixtures rather than an API |
 | NO_CONTENT_ASSERTION | 0 | the route is visited but nothing is asserted about it |
 | PLACEHOLDER | 0 | product route renders PendingScreen |
 | RTL_BROKEN | 0 | a hard-coded physical side (ml-/pr-/text-left) the RTL flip will not mirror |
