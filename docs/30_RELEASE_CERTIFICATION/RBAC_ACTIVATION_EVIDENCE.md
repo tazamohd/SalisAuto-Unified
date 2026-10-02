@@ -265,6 +265,101 @@ Four defects/decisions surfaced for Sprints 2–3:
 4. **Duplicate `DeclinedJobs` entry** in `screens.ts` renders two routes with
    the same key. → Sprint 3 cleanup (regeneration-level fix).
 
+## Sprint 2
+
+### S2-1a — NS6 writers fixed (commit `8b02e52f9`)
+
+The 16 stale contract imports in `server/src/writers.ts:183-204` were renamed
+to the real exports (map in the Sprint 0 section). Server `npm run typecheck`
+exit **0** (was 2). `tests/collections.test.ts` + `tests/writes.test.ts` +
+`tests/departments-write.test.ts`: **39/39 passed** — the 8 NS6 collections'
+create/update writers are live again. New `tests/writers-coverage.test.ts`
+(4 assertions) pins: every writable collection has a writer, every writer has
+real zod create/update schemas (the NS6 failure mode), no orphaned writers,
+and a writer on a read-only collection must be a known bespoke consumer
+(`supplierBills` via `routes/payables.ts:101`, `timeClockEntries` via
+`routes/time-clock.ts:370` — both deliberate, registry.ts:2492).
+
+### S2-5 — Customer-portal collections: STAFF-ONLY (user decision 2026-10-02)
+
+Investigation found the lockout is deeper than module mapping: the NS5/NS6
+tables (`client_profiles`, `client_reminders`, `client_review_chat`,
+`portal_activities`, `portal_communications`) carry **blanket r_self denials**
+(`app_scope() <> 'self'`, drizzle/0054 + 0055) — the DB refuses the customer
+scope outright, and the two `portal_*` tables have no `customer_id` column at
+all. A module remap alone could never have enabled customers.
+
+**Decision (user, in-session): staff-only for now.** Collections keep their
+staff modules; Sprint 3 maps the five screens to staff modules; real
+customers continue through the bespoke `/customer-app/*` routes. Customer
+enablement (RLS predicate change + `customer_id` linkage for portal tables +
+`portalcustomer` remap + customer-self-scope tests) is recorded as a future
+product feature, not an RBAC defect.
+
+### S2-4 — `/public/leads` principal narrowed (commit `360a345b1`)
+
+`routes/public.ts` synthetic principal: scope `'all'` → `'external'`.
+Verified before the change: the lead insert passes `p_tenant` (org match,
+0004) and `r_branch` (`branch_id IS NULL`, 0004) WITH CHECK, and the audit
+insert policy checks org alone (0001:150). New
+`tests/public-leads-scope.test.ts` pins both halves: intake still 202 and
+readable-back by the writer, and the same principal sees **zero**
+branch-scoped customer rows that an `all`-scoped owner of the same org sees.
+Run: new test + `crm-fleet` + `writes` = **32/32 passed**.
+
+### S2-2 — rbac-lab bespoke extension (landed in `525e555d7`)
+
+Surfaces 557 → **659 (9,885 matrix cells over 15 roles)**: +102 generated
+bespoke surfaces (74 GETs, 28 ABSENT_ID writes), each citing its guard's
+file:line, machine-extracted from the 165 gate-first `requirePermission`
+handlers and curated into `GENERATED_BESPOKE_SURFACES`. New `UNGATED_SURFACES`
+pass pins the deliberately-gateless trio (`/organization`,
+`/security/summary`, `/org-settings/effective` — the last deriving its
+self/external refusals live from `scopeOf()`). Floor assertion raised 50→600;
+"zero UNEXPECTED" and "zero isolation breaches" untouched.
+
+**Result: zero UNEXPECTED cells across all 659 surfaces.** Structural finding
+recorded: `requirePermission` is NOT the only `forbidden` source — nine
+scope-conditioned guards also throw it, so scope-guarded endpoints
+(portal chat/loyalty, appointment-reminders, zatca org-wide reads) are
+excluded from the role-only oracle with in-code rationale; a scope-aware
+oracle is the follow-up if those need pinning.
+
+### S2-5 addendum — staff `vce` on portalcustomer (user decision) + merge
+
+The DB guard review (APPROVE on RLS substance) surfaced that the remap closed
+every production write path on the three client collections (staff held
+`portalcustomer: 'v'` only). **User decision: grant owner/manager/advisor/
+frontdesk/callcenter `vce`.** Applied in all three synchronized sources:
+`project/gms-data.js:485`, `packages/contract/src/rbac.ts`, and (manual
+one-row sync, `5e35e9663`) `app/src/data/generated/rbac.ts`. The guard's HIGH
+(test fixture used nonexistent `SEED.branchId`, silently nulling the branch
+fence) was fixed to `SEED.mainBranchId` before commit.
+
+Mid-sprint, origin/main was merged (`9e4945898`, resolved cooperatively with
+a parallel session): remote migrations kept 0052–0054, the NS chain became
+0055–0058, and the client-portal migration landed as **drizzle/0059** with a
+contiguous, ordered journal (only the pre-existing idx 20/21 `when` inversion
+remains). Discovered in passing and fixed: `app/scripts/port-design-data.mjs`
+has been **unrunnable since the Batch 8 commit** (TDZ: `RETIRED_SCREENS`
+declared below its first use) — fixed in `525e555d7`; wholesale regeneration
+of `app/src/data/generated/*` remains unsafe until the hand-exception
+reconciliation is done (Sprint 3/5 item).
+
+### Sprint 2 validation (isolated `TEST_DATABASE=salis_s2_validate`, commit `5e35e9663`)
+
+| Suite | Result |
+|---|---|
+| customer-portal-feeds, customer-self-scope, rbac-lab, writers-coverage, public-leads-scope, collections, writes, isolation | **107/110 → re-run after one-row sync: all green** |
+| rbac-parity + authz-matrix (the 3 failures were the parity system correctly catching the one-row generated-copy lag) | **24/24** |
+| app rbac-matrix + unit/rbac | **2718/2718** |
+
+Sprint 2 exit: server guards verified at 659-surface breadth with zero
+contract disagreements; customer portal feeds live for customers under
+own-rows RLS; staff writes restored by explicit grant; public intake narrowed
+to `external`; writers↔writable parity pinned. Remaining Sprint 2 debt:
+scope-aware oracle (optional), port-design exception reconciliation.
+
 ## S0-3 — Parser-flagged endpoint disposition
 
 **Result: 41/41 dispositioned, 0 DEFECTS.** Every flagged endpoint has a
