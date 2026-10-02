@@ -9,7 +9,7 @@
 
 # Release and certification
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Sources as of:** 2026-09-27
 
 Release plan, readiness, known limitations, certification against evidence.
 
@@ -17,6 +17,7 @@ Release plan, readiness, known limitations, certification against evidence.
 
 | Document | Title | Kind |
 | --- | --- | --- |
+| [`CERTIFICATION_REPORT_2026-10-01.md`](CERTIFICATION_REPORT_2026-10-01.md) | Certification report — 2026-10-01 | authored |
 | [`DOCUMENTATION_CERTIFICATION.md`](DOCUMENTATION_CERTIFICATION.md) | Documentation certification | generated |
 | [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) | Known limitations | generated |
 | [`PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md) | Production readiness | generated |

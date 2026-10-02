@@ -12,11 +12,11 @@
 
 # Domain — Workshop operations
 
-**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-WORKSHOP · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 175 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
+This domain serves the objective **OBJ-THROUGHPUT** (Increase workshop throughput). It comprises 43 screens, 211 API endpoints and 3 entities, gated by the `jobcards`, `appointments`, `estimates` permission modules.
 
 
 ## Actors
@@ -214,6 +214,42 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/services/:id` | jobcards:v | generated | — | **0** |
 | GET | `/api/v1/services/:id/history` | jobcards:v | explicit | — | **0** |
 | GET | `/api/v1/services/export` | jobcards:x | generated | — | **0** |
+| GET | `/api/v1/technician/docs` | workshop:v | generated | — | **0** |
+| POST | `/api/v1/technician/docs` | workshop:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/docs/:id` | workshop:d | generated | — | **0** |
+| GET | `/api/v1/technician/docs/:id` | workshop:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/docs/:id` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/docs/:id/history` | workshop:v | explicit | — | **0** |
+| POST | `/api/v1/technician/docs/bulk-delete` | workshop:d | generated | — | **0** |
+| POST | `/api/v1/technician/docs/bulk-update` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/docs/export` | workshop:x | generated | — | **0** |
+| GET | `/api/v1/technician/parts` | workshop:v | generated | — | **0** |
+| POST | `/api/v1/technician/parts` | workshop:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/parts/:id` | workshop:d | generated | — | **0** |
+| GET | `/api/v1/technician/parts/:id` | workshop:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/parts/:id` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/parts/:id/history` | workshop:v | explicit | — | **0** |
+| POST | `/api/v1/technician/parts/bulk-delete` | workshop:d | generated | — | **0** |
+| POST | `/api/v1/technician/parts/bulk-update` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/parts/export` | workshop:x | generated | — | **0** |
+| GET | `/api/v1/technician/performance` | workshop:v | generated | — | **0** |
+| POST | `/api/v1/technician/performance` | workshop:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/performance/:id` | workshop:d | generated | — | **0** |
+| GET | `/api/v1/technician/performance/:id` | workshop:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/performance/:id` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/performance/:id/history` | workshop:v | explicit | — | **0** |
+| POST | `/api/v1/technician/performance/bulk-delete` | workshop:d | generated | — | **0** |
+| POST | `/api/v1/technician/performance/bulk-update` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/performance/export` | workshop:x | generated | — | **0** |
+| GET | `/api/v1/technician/software` | workshop:v | generated | — | **0** |
+| POST | `/api/v1/technician/software` | workshop:c | generated | — | **0** |
+| DELETE | `/api/v1/technician/software/:id` | workshop:d | generated | — | **0** |
+| GET | `/api/v1/technician/software/:id` | workshop:v | generated | — | **0** |
+| PATCH | `/api/v1/technician/software/:id` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/software/:id/history` | workshop:v | explicit | — | **0** |
+| POST | `/api/v1/technician/software/bulk-delete` | workshop:d | generated | — | **0** |
+| POST | `/api/v1/technician/software/bulk-update` | workshop:e | generated | — | **0** |
+| GET | `/api/v1/technician/software/export` | workshop:x | generated | — | **0** |
 | GET | `/api/v1/towing/providers` | jobcards:v | generated | — | 1 |
 | POST | `/api/v1/towing/providers` | jobcards:c | generated | — | 1 |
 | DELETE | `/api/v1/towing/providers/:id` | jobcards:d | generated | — | **0** |
@@ -341,7 +377,7 @@ stateDiagram-v2
 | D-JobCards | `/job-cards` | app | yes | yes | yes | yes | verified | yes |
 | D-JobDetail | `/job-detail` | app | yes | yes | yes | yes | verified | yes |
 | D-OBDDiagnostics | `/obddiagnostics` | app | yes | yes | yes | yes | verified | yes |
-| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | yes | — | yes | yes | verified | yes |
+| D-Smart-Damage-Assessment | `/smart-damage-assessment` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopCheckIn | `/workshop-check-in` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopDelivery | `/workshop-delivery` | app | yes | yes | yes | yes | verified | yes |
 | D-WorkshopEstimate | `/workshop-estimate` | app | yes | yes | yes | yes | verified | yes |
@@ -374,7 +410,7 @@ stateDiagram-v2
 
 ## Known gaps in this domain
 
-- **135 of 175 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **171 of 211 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **9 of 12 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
 

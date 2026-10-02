@@ -3849,3 +3849,740 @@ export const performanceReviews = pgTable(
 )
 
 /* ── end pack U ── */
+
+/* ── NS3: reorder rules, shipments, quotes, purchase tasks ─────────────── */
+
+/** Automated reorder rules (F-060, F-056). When stock drops below
+ *  `reorder_at`, the system can trigger a purchase order. */
+export const reorderRules = pgTable(
+  'reorder_rules',
+  {
+    ...tenant,
+    partId: varchar('part_id', { length: ULID_LENGTH }).notNull(),
+    partSku: varchar('part_sku', { length: 64 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    reorderAt: integer('reorder_at').notNull(),
+    orderQty: integer('order_qty').notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    supplierName: varchar('supplier_name', { length: 200 }),
+    /** `active` · `paused` · `triggered`. */
+    status: varchar('status', { length: 16 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    onePerPart: uniqueIndex('reorder_rules_org_part_idx')
+      .on(t.orgId, t.partId)
+      .where(sql`${t.deletedAt} is null`),
+    byOrg: index('reorder_rules_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Incoming shipments (F-083, F-088). Tracks deliveries against POs. */
+export const shipments = pgTable(
+  'shipments',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    supplierName: varchar('supplier_name', { length: 200 }).notNull(),
+    carrier: varchar('carrier', { length: 200 }),
+    trackingNumber: varchar('tracking_number', { length: 200 }),
+    /** `pending` · `in_transit` · `delivered` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('pending'),
+    shippedAt: timestamp('shipped_at', { withTimezone: true }),
+    expectedAt: timestamp('expected_at', { withTimezone: true }),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    codePerOrg: uniqueIndex('shipments_org_code_idx').on(t.orgId, t.code),
+    byOrg: index('shipments_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/** Parts network quotes (F-087). Side-by-side vendor pricing. */
+export const partsNetworkQuotes = pgTable(
+  'parts_network_quotes',
+  {
+    ...tenant,
+    partSku: varchar('part_sku', { length: 64 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    qtyRequested: integer('qty_requested').notNull(),
+    supplierName: varchar('supplier_name', { length: 200 }).notNull(),
+    supplierId: varchar('supplier_id', { length: ULID_LENGTH }),
+    unitPriceHalalas: money('unit_price_halalas'),
+    leadTimeDays: integer('lead_time_days'),
+    /** `requested` · `quoted` · `accepted` · `declined` · `expired`. */
+    status: varchar('status', { length: 16 }).notNull().default('requested'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('parts_network_quotes_org_idx').on(t.orgId, t.branchId, t.status),
+    byPart: index('parts_network_quotes_part_idx').on(t.orgId, t.partSku),
+  }),
+)
+
+/** Purchase tasks (F-080). Task list for order processing and follow-ups. */
+export const purchaseTasks = pgTable(
+  'purchase_tasks',
+  {
+    ...tenant,
+    title: varchar('title', { length: 300 }).notNull(),
+    description: text('description'),
+    purchaseOrderId: varchar('purchase_order_id', { length: ULID_LENGTH }),
+    assignedTo: varchar('assigned_to', { length: 200 }),
+    priority: varchar('priority', { length: 16 }).notNull().default('normal'),
+    /** `open` · `in_progress` · `done` · `cancelled`. */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    dueAt: timestamp('due_at', { withTimezone: true }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('purchase_tasks_org_idx').on(t.orgId, t.branchId, t.status),
+    byAssignee: index('purchase_tasks_assignee_idx').on(t.orgId, t.assignedTo, t.status),
+  }),
+)
+
+/* ── end NS3 ── */
+
+/* ── NS4: finance, reporting, BI ─────────────────────────────────────────── */
+
+export const budgets = pgTable(
+  'budgets',
+  {
+    ...tenant,
+    department: varchar('department', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    fiscalYear: integer('fiscal_year').notNull(),
+    period: varchar('period', { length: 40 }).notNull(),
+    plannedHalalas: money('planned_halalas').notNull().default(0),
+    actualHalalas: money('actual_halalas').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('budgets_org_idx').on(t.orgId, t.branchId, t.fiscalYear),
+  }),
+)
+
+export const capitalAssets = pgTable(
+  'capital_assets',
+  {
+    ...tenant,
+    code: varchar('code', { length: 32 }).notNull(),
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    acquisitionDate: date('acquisition_date'),
+    acquisitionCostHalalas: money('acquisition_cost_halalas').notNull().default(0),
+    currentValueHalalas: money('current_value_halalas').notNull().default(0),
+    depreciationMethod: varchar('depreciation_method', { length: 40 }).notNull().default('straight_line'),
+    usefulLifeMonths: integer('useful_life_months').notNull().default(60),
+    status: varchar('status', { length: 20 }).notNull().default('active'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('capital_assets_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const cashFlowEntries = pgTable(
+  'cash_flow_entries',
+  {
+    ...tenant,
+    activityType: varchar('activity_type', { length: 20 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    entryDate: date('entry_date').notNull().defaultNow(),
+    description: varchar('description', { length: 500 }),
+    reference: varchar('reference', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('cash_flow_entries_org_idx').on(t.orgId, t.branchId, t.entryDate),
+  }),
+)
+
+export const lossEntries = pgTable(
+  'loss_entries',
+  {
+    ...tenant,
+    accountName: varchar('account_name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    lossDate: date('loss_date').notNull().defaultNow(),
+    description: varchar('description', { length: 500 }),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('loss_entries_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const profitReports = pgTable(
+  'profit_reports',
+  {
+    ...tenant,
+    period: varchar('period', { length: 40 }).notNull(),
+    periodType: varchar('period_type', { length: 20 }).notNull(),
+    revenueHalalas: money('revenue_halalas').notNull().default(0),
+    cogsHalalas: money('cogs_halalas').notNull().default(0),
+    grossProfitHalalas: money('gross_profit_halalas').notNull().default(0),
+    opexHalalas: money('opex_halalas').notNull().default(0),
+    netProfitHalalas: money('net_profit_halalas').notNull().default(0),
+    marginPct: numeric('margin_pct', { precision: 5, scale: 2, mode: 'number' }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('profit_reports_org_idx').on(t.orgId, t.branchId, t.periodType),
+  }),
+)
+
+export const businessHeatmapCells = pgTable(
+  'business_heatmap_cells',
+  {
+    ...tenant,
+    metric: varchar('metric', { length: 200 }).notNull(),
+    dimensionX: varchar('dimension_x', { length: 200 }).notNull(),
+    dimensionY: varchar('dimension_y', { length: 200 }).notNull(),
+    cellValue: quantity('cell_value').notNull().default(0),
+    period: varchar('period', { length: 40 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('business_heatmap_cells_org_idx').on(t.orgId, t.branchId, t.metric),
+  }),
+)
+
+export const biInsights = pgTable(
+  'bi_insights',
+  {
+    ...tenant,
+    category: varchar('category', { length: 200 }).notNull(),
+    title: varchar('title', { length: 300 }).notNull(),
+    metricValue: quantity('metric_value'),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    trend: varchar('trend', { length: 20 }).notNull().default('stable'),
+    period: varchar('period', { length: 40 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('bi_insights_org_idx').on(t.orgId, t.branchId, t.category),
+  }),
+)
+
+export const biDashboardWidgets = pgTable(
+  'bi_dashboard_widgets',
+  {
+    ...tenant,
+    widgetType: varchar('widget_type', { length: 20 }).notNull().default('metric'),
+    title: varchar('title', { length: 300 }).notNull(),
+    metricValue: quantity('metric_value'),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    config: jsonb('config').default({}),
+    position: integer('position').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('bi_dashboard_widgets_org_idx').on(t.orgId, t.branchId, t.widgetType),
+  }),
+)
+
+export const kpiSnapshots = pgTable(
+  'kpi_snapshots',
+  {
+    ...tenant,
+    kpiName: varchar('kpi_name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    targetValue: quantity('target_value').notNull().default(0),
+    actualValue: quantity('actual_value').notNull().default(0),
+    unit: varchar('unit', { length: 40 }).notNull().default('%'),
+    period: varchar('period', { length: 40 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('on_track'),
+    trend: varchar('trend', { length: 20 }).notNull().default('stable'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('kpi_snapshots_org_idx').on(t.orgId, t.branchId, t.category),
+  }),
+)
+
+export const portalActivities = pgTable(
+  'portal_activities',
+  {
+    ...tenant,
+    portal: varchar('portal', { length: 100 }).notNull(),
+    action: varchar('action', { length: 200 }).notNull(),
+    entityType: varchar('entity_type', { length: 100 }),
+    entityId: varchar('entity_id', { length: ULID_LENGTH }),
+    entityLabel: varchar('entity_label', { length: 300 }),
+    actorName: varchar('actor_name', { length: 200 }).notNull(),
+    description: varchar('description', { length: 500 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('portal_activities_org_idx').on(t.orgId, t.branchId, t.portal),
+  }),
+)
+
+export const procurementReports = pgTable(
+  'procurement_reports',
+  {
+    ...tenant,
+    reportType: varchar('report_type', { length: 20 }).notNull(),
+    period: varchar('period', { length: 40 }).notNull(),
+    metricName: varchar('metric_name', { length: 200 }).notNull(),
+    metricValue: quantity('metric_value').notNull().default(0),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    comparisonValue: quantity('comparison_value'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('procurement_reports_org_idx').on(t.orgId, t.branchId, t.reportType),
+  }),
+)
+
+/* ── end NS4 ── */
+
+/* ── NS5: customer, portal, CRM, quality, compliance ── */
+
+export const clientProfiles = pgTable(
+  'client_profiles',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    fullName: varchar('full_name', { length: 200 }).notNull(),
+    email: varchar('email', { length: 200 }),
+    phone: varchar('phone', { length: 40 }),
+    vehicleCount: integer('vehicle_count').notNull().default(0),
+    memberSince: varchar('member_since', { length: 40 }),
+    preferredLanguage: varchar('preferred_language', { length: 10 }).notNull().default('ar'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('client_profiles_org_idx').on(t.orgId, t.branchId, t.customerId),
+  }),
+)
+
+export const clientReminders = pgTable(
+  'client_reminders',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    message: text('message').notNull(),
+    reminderDate: varchar('reminder_date', { length: 40 }).notNull(),
+    channel: varchar('channel', { length: 20 }).notNull().default('sms'),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('client_reminders_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const clientReviewChat = pgTable(
+  'client_review_chat',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    jobCardId: varchar('job_card_id', { length: 100 }),
+    rating: integer('rating'),
+    comment: text('comment').notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('open'),
+    repliedBy: varchar('replied_by', { length: 200 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('client_review_chat_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const customerLtv = pgTable(
+  'customer_ltv',
+  {
+    ...tenant,
+    customerId: varchar('customer_id', { length: 100 }).notNull(),
+    customerName: varchar('customer_name', { length: 200 }).notNull(),
+    totalRevenueHalalas: bigint('total_revenue_halalas', { mode: 'number' }).notNull().default(0),
+    visitCount: integer('visit_count').notNull().default(0),
+    avgTicketHalalas: bigint('avg_ticket_halalas', { mode: 'number' }).notNull().default(0),
+    firstVisit: varchar('first_visit', { length: 40 }),
+    lastVisit: varchar('last_visit', { length: 40 }),
+    ltvSegment: varchar('ltv_segment', { length: 20 }).notNull().default('low'),
+    churnRisk: varchar('churn_risk', { length: 20 }).notNull().default('none'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('customer_ltv_org_idx').on(t.orgId, t.branchId, t.ltvSegment),
+  }),
+)
+
+export const isoQuality = pgTable(
+  'iso_quality',
+  {
+    ...tenant,
+    standardCode: varchar('standard_code', { length: 40 }).notNull(),
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('pending_audit'),
+    lastAuditDate: varchar('last_audit_date', { length: 40 }),
+    nextAuditDate: varchar('next_audit_date', { length: 40 }),
+    owner: varchar('owner', { length: 200 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('iso_quality_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const qualityControl = pgTable(
+  'quality_control',
+  {
+    ...tenant,
+    jobCardId: varchar('job_card_id', { length: 100 }),
+    inspectionType: varchar('inspection_type', { length: 200 }).notNull(),
+    inspector: varchar('inspector', { length: 200 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    defectsFound: integer('defects_found').notNull().default(0),
+    checkedAt: varchar('checked_at', { length: 40 }).notNull(),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('quality_control_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const technicianPerformance = pgTable(
+  'technician_performance',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: 100 }).notNull(),
+    technicianName: varchar('technician_name', { length: 200 }).notNull(),
+    period: varchar('period', { length: 40 }).notNull(),
+    jobsCompleted: integer('jobs_completed').notNull().default(0),
+    avgCompletionMinutes: integer('avg_completion_minutes').notNull().default(0),
+    reworkRate: quantity('rework_rate').notNull().default(0),
+    customerRating: quantity('customer_rating'),
+    utilizationPct: quantity('utilization_pct'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_performance_org_idx').on(t.orgId, t.branchId, t.technicianId),
+  }),
+)
+
+export const technicianDocs = pgTable(
+  'technician_docs',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: 100 }),
+    title: varchar('title', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    documentUrl: text('document_url'),
+    versionLabel: varchar('version_label', { length: 40 }).notNull().default('1.0'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_docs_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const technicianParts = pgTable(
+  'technician_parts',
+  {
+    ...tenant,
+    technicianId: varchar('technician_id', { length: 100 }).notNull(),
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    quantityRequested: integer('quantity_requested').notNull().default(0),
+    quantityIssued: integer('quantity_issued').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('requested'),
+    jobCardId: varchar('job_card_id', { length: 100 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_parts_org_idx').on(t.orgId, t.branchId, t.technicianId),
+  }),
+)
+
+export const technicianSoftware = pgTable(
+  'technician_software',
+  {
+    ...tenant,
+    toolName: varchar('tool_name', { length: 200 }).notNull(),
+    toolVersion: varchar('tool_version', { length: 40 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    licenseStatus: varchar('license_status', { length: 20 }).notNull().default('active'),
+    deviceCount: integer('device_count').notNull().default(0),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('technician_software_org_idx').on(t.orgId, t.branchId, t.licenseStatus),
+  }),
+)
+
+export const complianceManagement = pgTable(
+  'compliance_management',
+  {
+    ...tenant,
+    regulation: varchar('regulation', { length: 200 }).notNull(),
+    requirement: varchar('requirement', { length: 500 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    status: varchar('status', { length: 20 }).notNull().default('in_progress'),
+    owner: varchar('owner', { length: 200 }).notNull(),
+    dueDate: varchar('due_date', { length: 40 }),
+    evidenceUrl: text('evidence_url'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('compliance_management_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const environmentalCompliance = pgTable(
+  'environmental_compliance',
+  {
+    ...tenant,
+    regulation: varchar('regulation', { length: 200 }).notNull(),
+    category: varchar('category', { length: 200 }).notNull(),
+    metric: varchar('metric', { length: 200 }),
+    metricValue: quantity('metric_value'),
+    metricUnit: varchar('metric_unit', { length: 40 }),
+    status: varchar('status', { length: 20 }).notNull().default('monitoring'),
+    lastInspection: varchar('last_inspection', { length: 40 }),
+    nextInspection: varchar('next_inspection', { length: 40 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('environmental_compliance_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/* ── end NS5 ── */
+
+/* ── NS6: advanced pricing, partners, workflow, integrations ── */
+
+export const contractManagementTable = pgTable(
+  'contract_management',
+  {
+    ...tenant,
+    partyName: varchar('party_name', { length: 200 }).notNull(),
+    contractType: varchar('contract_type', { length: 40 }).notNull().default('service'),
+    startDate: varchar('start_date', { length: 40 }).notNull(),
+    endDate: varchar('end_date', { length: 40 }),
+    valueHalalas: money('value_halalas').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    renewalDate: varchar('renewal_date', { length: 40 }),
+    autoRenew: boolean('auto_renew').notNull().default(false),
+    terms: text('terms'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('contract_management_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const dynamicPricing = pgTable(
+  'dynamic_pricing',
+  {
+    ...tenant,
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    basePriceHalalas: money('base_price_halalas').notNull().default(0),
+    currentPriceHalalas: money('current_price_halalas').notNull().default(0),
+    priceSource: varchar('price_source', { length: 20 }).notNull().default('manual'),
+    trend: varchar('trend', { length: 20 }).notNull().default('stable'),
+    marginPercent: numeric('margin_percent', { precision: 5, scale: 2, mode: 'number' }),
+    lastUpdated: varchar('last_updated', { length: 40 }),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('dynamic_pricing_org_idx').on(t.orgId, t.branchId, t.partNumber),
+  }),
+)
+
+export const emergingTechnologies = pgTable(
+  'emerging_technologies',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    category: varchar('category', { length: 40 }).notNull().default('ev'),
+    maturity: varchar('maturity', { length: 40 }).notNull().default('research'),
+    relevance: varchar('relevance', { length: 20 }).notNull().default('medium'),
+    description: text('description'),
+    impactAssessment: text('impact_assessment'),
+    adoptionTarget: varchar('adoption_target', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('emerging_technologies_org_idx').on(t.orgId, t.branchId, t.category),
+  }),
+)
+
+export const equipmentCalibration = pgTable(
+  'equipment_calibration',
+  {
+    ...tenant,
+    equipmentName: varchar('equipment_name', { length: 200 }).notNull(),
+    equipmentCode: varchar('equipment_code', { length: 100 }).notNull(),
+    calibrationType: varchar('calibration_type', { length: 200 }),
+    lastCalibration: varchar('last_calibration', { length: 40 }),
+    nextCalibration: varchar('next_calibration', { length: 40 }),
+    calibratedBy: varchar('calibrated_by', { length: 200 }),
+    certificateNumber: varchar('certificate_number', { length: 100 }),
+    status: varchar('status', { length: 20 }).notNull().default('due'),
+    notes: text('notes'),
+  },
+  (t) => ({
+    byOrg: index('equipment_calibration_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const intelligentPriceOptimizer = pgTable(
+  'intelligent_price_optimizer',
+  {
+    ...tenant,
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    currentPriceHalalas: money('current_price_halalas').notNull().default(0),
+    suggestedPriceHalalas: money('suggested_price_halalas').notNull().default(0),
+    confidence: numeric('confidence', { precision: 5, scale: 2, mode: 'number' }),
+    reason: text('reason'),
+    status: varchar('status', { length: 20 }).notNull().default('pending'),
+    appliedAt: varchar('applied_at', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('intelligent_price_optimizer_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const nextGenTechnologies = pgTable(
+  'next_gen_technologies',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    domain: varchar('domain', { length: 40 }).notNull().default('diagnostics'),
+    readiness: varchar('readiness', { length: 40 }).notNull().default('concept'),
+    investmentHalalas: money('investment_halalas'),
+    expectedRoi: varchar('expected_roi', { length: 200 }),
+    timeline: varchar('timeline', { length: 200 }),
+    status: varchar('status', { length: 20 }).notNull().default('evaluating'),
+    description: text('description'),
+  },
+  (t) => ({
+    byOrg: index('next_gen_technologies_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const partnersCurrentAccount = pgTable(
+  'partners_current_account',
+  {
+    ...tenant,
+    partnerName: varchar('partner_name', { length: 200 }).notNull(),
+    partnerType: varchar('partner_type', { length: 40 }).notNull().default('supplier'),
+    transactionDate: varchar('transaction_date', { length: 40 }).notNull(),
+    transactionType: varchar('transaction_type', { length: 20 }).notNull().default('debit'),
+    amountHalalas: money('amount_halalas').notNull().default(0),
+    balanceHalalas: money('balance_halalas').notNull().default(0),
+    reference: varchar('reference', { length: 200 }),
+    description: text('description'),
+  },
+  (t) => ({
+    byOrg: index('partners_current_account_org_idx').on(t.orgId, t.branchId, t.partnerType),
+  }),
+)
+
+export const partsMarketplace = pgTable(
+  'parts_marketplace',
+  {
+    ...tenant,
+    listingCode: varchar('listing_code', { length: 100 }).notNull(),
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    sellerName: varchar('seller_name', { length: 200 }),
+    priceHalalas: money('price_halalas').notNull().default(0),
+    condition: varchar('condition', { length: 20 }).notNull().default('new'),
+    quantity: integer('quantity').notNull().default(0),
+    status: varchar('status', { length: 20 }).notNull().default('active'),
+    listedAt: varchar('listed_at', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('parts_marketplace_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const portalCommunications = pgTable(
+  'portal_communications',
+  {
+    ...tenant,
+    sender: varchar('sender', { length: 200 }).notNull(),
+    recipient: varchar('recipient', { length: 200 }).notNull(),
+    channel: varchar('channel', { length: 20 }).notNull().default('in_app'),
+    subject: varchar('subject', { length: 400 }),
+    body: text('body'),
+    status: varchar('status', { length: 20 }).notNull().default('sent'),
+    sentAt: varchar('sent_at', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('portal_communications_org_idx').on(t.orgId, t.branchId, t.channel),
+  }),
+)
+
+export const safetyIncidents = pgTable(
+  'safety_incidents',
+  {
+    ...tenant,
+    incidentDate: varchar('incident_date', { length: 40 }).notNull(),
+    location: varchar('location', { length: 200 }).notNull(),
+    incidentType: varchar('incident_type', { length: 40 }).notNull().default('near_miss'),
+    severity: varchar('severity', { length: 20 }).notNull().default('low'),
+    reportedBy: varchar('reported_by', { length: 200 }),
+    description: text('description'),
+    rootCause: text('root_cause'),
+    correctiveAction: text('corrective_action'),
+    status: varchar('status', { length: 20 }).notNull().default('open'),
+  },
+  (t) => ({
+    byOrg: index('safety_incidents_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const workflowBuilderTable = pgTable(
+  'workflow_builder',
+  {
+    ...tenant,
+    name: varchar('name', { length: 200 }).notNull(),
+    trigger: varchar('trigger', { length: 40 }).notNull().default('on_create'),
+    entityType: varchar('entity_type', { length: 200 }),
+    conditions: text('conditions'),
+    actions: text('actions'),
+    status: varchar('status', { length: 20 }).notNull().default('draft'),
+    lastRun: varchar('last_run', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('workflow_builder_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+export const partsAvailability = pgTable(
+  'parts_availability',
+  {
+    ...tenant,
+    partNumber: varchar('part_number', { length: 100 }).notNull(),
+    partName: varchar('part_name', { length: 200 }).notNull(),
+    currentStock: integer('current_stock').notNull().default(0),
+    reorderLevel: integer('reorder_level').notNull().default(0),
+    leadTimeDays: integer('lead_time_days'),
+    supplier: varchar('supplier', { length: 200 }),
+    status: varchar('status', { length: 20 }).notNull().default('in_stock'),
+    lastChecked: varchar('last_checked', { length: 40 }),
+  },
+  (t) => ({
+    byOrg: index('parts_availability_org_idx').on(t.orgId, t.branchId, t.status),
+  }),
+)
+
+/* ── end NS6 ── */

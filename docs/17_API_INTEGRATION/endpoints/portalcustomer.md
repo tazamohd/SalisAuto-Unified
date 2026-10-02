@@ -10,7 +10,7 @@
 
 # API — portalcustomer
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 4 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 4 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

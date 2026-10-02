@@ -10,12 +10,21 @@
 
 # API — admin
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 40 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 49 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | GET | `/api/v1/admin/staff` | admin:v | token | — | — | 2 | `server/src/auth/routes.ts` |
 | POST | `/api/v1/admin/staff` | admin:c | token | — | — | 2 | `server/src/auth/routes.ts` |
+| GET | `/api/v1/admin/workflow-builder` | admin:v | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/admin/workflow-builder` | admin:c | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/admin/workflow-builder/:id` | admin:d | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/admin/workflow-builder/:id` | admin:v | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/admin/workflow-builder/:id` | admin:e | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/admin/workflow-builder/:id/history` | admin:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/admin/workflow-builder/bulk-delete` | admin:d | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/admin/workflow-builder/bulk-update` | admin:e | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/admin/workflow-builder/export` | admin:x | token | `workflowBuilderTable` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/data-import/:entity` | admin:c | token | — | — | — | `server/src/routes/data-import.ts` |
 | GET | `/api/v1/document-templates` | admin:v | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/document-templates` | admin:c | token | `documentTemplates` | — | 1 | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
@@ -62,5 +71,6 @@
 | documentTemplates | `/document-templates` | `name`, `body` | `name`, `kind`, `locale`, `status`, `createdAt`, `updatedAt` | `kind`, `locale`, `status` | name asc | yes |
 | documents | `/documents` | `title`, `fileName` | `title`, `category`, `sizeBytes`, `createdAt` | `category`, `entityType`, `entityId`, `mimeType` | createdAt desc | yes |
 | franchiseUnits | `/franchise/units` | `code`, `franchiseeName` | `code`, `franchiseeName`, `agreementStart`, `agreementEnd`, `status`, `createdAt` | `status` | code asc | yes |
+| workflowBuilder | `/admin/workflow-builder` | `name`, `entityType` | `name`, `trigger`, `status`, `lastRun`, `createdAt` | `trigger`, `status` | createdAt desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.

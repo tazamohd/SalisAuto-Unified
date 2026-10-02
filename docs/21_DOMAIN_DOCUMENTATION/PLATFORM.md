@@ -12,11 +12,11 @@
 
 # Domain — Administration and platform
 
-**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-26
+**Status:** GENERATED · **Capability:** CAP-PLATFORM · **Sources as of:** 2026-09-27
 
 ## Purpose and scope
 
-This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 142 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
+This domain serves the objective **OBJ-CONTROL** (Keep financial control auditable). It comprises 42 screens, 151 API endpoints and 5 entities, gated by the `admin`, `departments`, `settings`, `superadmin`, `dashboard`, `network`, `ungated`, `platform` permission modules.
 
 
 ## Actors
@@ -82,6 +82,15 @@ Relationships marked *convention only* have no database constraint: an orphaned 
 | GET | `/api/v1/admin/departments/export` | departments:x | generated | — | **0** |
 | GET | `/api/v1/admin/staff` | admin:v | explicit | — | 2 |
 | POST | `/api/v1/admin/staff` | admin:c | explicit | — | 2 |
+| GET | `/api/v1/admin/workflow-builder` | admin:v | generated | — | **0** |
+| POST | `/api/v1/admin/workflow-builder` | admin:c | generated | — | **0** |
+| DELETE | `/api/v1/admin/workflow-builder/:id` | admin:d | generated | — | **0** |
+| GET | `/api/v1/admin/workflow-builder/:id` | admin:v | generated | — | **0** |
+| PATCH | `/api/v1/admin/workflow-builder/:id` | admin:e | generated | — | **0** |
+| GET | `/api/v1/admin/workflow-builder/:id/history` | admin:v | explicit | — | **0** |
+| POST | `/api/v1/admin/workflow-builder/bulk-delete` | admin:d | generated | — | **0** |
+| POST | `/api/v1/admin/workflow-builder/bulk-update` | admin:e | generated | — | **0** |
+| GET | `/api/v1/admin/workflow-builder/export` | admin:x | generated | — | **0** |
 | GET | `/api/v1/backup/drills` | superadmin:v | explicit | — | 1 |
 | POST | `/api/v1/backup/drills` | superadmin:c | explicit | — | 1 |
 | GET | `/api/v1/branches` | dashboard:v | generated | — | 2 |
@@ -235,13 +244,13 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | D-AccountLocked | `/account-locked` | auth | **mock** | — | — | — | verified | yes |
 | D-AdvancedSettings | `/advanced-settings` | app | yes | yes | yes | yes | verified | yes |
-| D-Backup | `/backup` | app | yes | yes | yes | — | verified | yes |
+| D-Backup | `/backup` | app | yes | yes | yes | yes | verified | yes |
 | D-Branches | `/branches` | app | yes | yes | yes | yes | verified | yes |
 | D-Dashboard | `/dashboard` | app | yes | yes | yes | yes | verified | yes |
 | D-Error404 | `/error404` | auth | **mock** | — | — | — | verified | yes |
-| D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-FlowSpec | `/flow-spec` | reference | **mock** | yes | — | yes | verified | yes |
 | D-GlobalSearch | `/global-search` | app | yes | yes | yes | yes | verified | yes |
-| D-Index | `/index` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-Index | `/index` | reference | **mock** | yes | — | yes | verified | yes |
 | D-Integrations | `/integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Login | `/login` | auth | **mock** | — | — | — | verified | yes |
 | D-Maintenance | `/maintenance` | auth | **mock** | — | — | — | verified | yes |
@@ -252,7 +261,7 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-PartsSupplyNetwork | `/parts-supply-network` | app | yes | yes | yes | yes | verified | yes |
 | D-PrivacyPolicy | `/privacy-policy` | auth | **mock** | — | — | — | verified | yes |
 | D-Profile | `/profile` | app | yes | yes | yes | yes | verified | yes |
-| D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-RBACSpec | `/rbacspec` | reference | **mock** | yes | — | yes | verified | yes |
 | D-RolesPermissions | `/roles-permissions` | app | **mock** | — | — | — | verified | yes |
 | D-SessionExpired | `/session-expired` | auth | **mock** | — | — | — | verified | yes |
 | D-Settings | `/settings` | app | yes | yes | yes | yes | verified | yes |
@@ -262,9 +271,9 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | D-SystemIntegrations | `/system-integrations` | app | yes | yes | yes | yes | verified | yes |
 | D-Templates | `/templates` | app | yes | yes | yes | yes | verified | yes |
 | D-TermsConditions | `/terms-conditions` | auth | **mock** | — | — | — | verified | yes |
-| D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | PARTIAL | yes |
-| D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | PARTIAL | yes |
+| D-UI.EmptyStates | `/ui/empty-states` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.FormValidation | `/ui/form-validation` | reference | **mock** | yes | — | yes | verified | yes |
+| D-UI.LoadingStates | `/ui/loading-states` | reference | **mock** | yes | — | yes | verified | yes |
 | D-Unauthorized | `/unauthorized` | auth | **mock** | — | — | — | verified | yes |
 | D-UsersTeams | `/users-teams` | app | yes | yes | yes | yes | verified | yes |
 | D-Welcome | `/welcome` | auth | **mock** | — | — | — | verified | yes |
@@ -273,17 +282,17 @@ _No rule guard in `packages/contract/src/rules` is specific to this domain. Any 
 | F-190 | `/franchise-management` | app | yes | yes | yes | yes | verified | yes |
 | F-191 | `/globalization-layer` | app | yes | yes | yes | — | verified | yes |
 | F-219 | `/document-management` | app | yes | yes | yes | yes | verified | yes |
-| F-221 | `/data-import-export` | app | yes | — | — | — | verified | yes |
+| F-221 | `/data-import-export` | app | yes | yes | yes | yes | verified | yes |
 | F-222 | `/data-backup` | app | yes | yes | yes | — | verified | yes |
 
 ## Known gaps in this domain
 
 - **17 of 42 screens read design fixtures rather than the API.** They render and are asserted; they have not exchanged data with the server.
-- **87 of 142 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
+- **96 of 151 endpoints have no test matched to them by path.** Matching is by path string, so this over-reports where a test reaches the endpoint through a helper.
 - **2 lifecycles (`templateStatus`, `franchiseStatus`) declare states but no legal transitions.** An illegal move is refused only where a handler happens to check.
 - **5 of 10 relationships have no foreign key.** Integrity depends on application code; nothing cascades.
 - **No rule guard in the shared contract is specific to this domain.** Any business constraint lives in route handlers, where it is not reusable by the form and not asserted by a contract test.
-- **12 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
+- **11 screens declare neither a loading nor an error state.** Acceptable for a static reference screen; a defect for one that fetches.
 
 ## Evidence
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-27",
+  "generatedAt": "2026-10-01",
   "totals": {
     "capabilities": 432,
     "product": 373,
@@ -10,16 +10,16 @@
     "designedMobileOwed": 0,
     "untested": 0,
     "mockOnly": 0,
-    "noBackend": 42,
-    "dataBacked": 261,
+    "noBackend": 1,
+    "dataBacked": 302,
     "e2eCovered": 432,
     "contentAsserted": 432,
     "renderedWithoutAssertion": 0,
-    "hasLoadingState": 286,
-    "hasErrorState": 261,
-    "hasEmptyState": 314,
+    "hasLoadingState": 331,
+    "hasErrorState": 303,
+    "hasEmptyState": 323,
     "tabletVerified": 432,
-    "arabicVerified": 404,
+    "arabicVerified": 432,
     "rtlHazards": 0,
     "goldenPaths": 23,
     "goldenPathsMeasured": true,
@@ -27,7 +27,7 @@
     "goldenPathsFailing": 0,
     "goldenPathsUnwritten": 0,
     "crudCreate": 54,
-    "crudRead": 211,
+    "crudRead": 252,
     "crudUpdate": 52,
     "crudDelete": 38,
     "unregisteredDesigns": 0,
@@ -38,8 +38,8 @@
     "note": "Cumulative rungs from app/scripts/build-registry.mjs. REFERENCE_ONLY is a category rather than a rung, and BLOCKED replaces whatever rung an entry with an open blocker would otherwise hold.",
     "rungs": {
       "DISCOVERED": 0,
-      "IMPLEMENTED": 114,
-      "DATA_BACKED": 169,
+      "IMPLEMENTED": 73,
+      "DATA_BACKED": 210,
       "TESTED": 66,
       "VISUAL_VERIFIED": 0,
       "PRODUCTION_READY": 24,
@@ -72,7 +72,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 312,
-      "dataBacked": 239
+      "dataBacked": 280
     },
     "call-center": {
       "total": 2,
@@ -154,7 +154,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 11,
-      "dataBacked": 10
+      "dataBacked": 11
     },
     "workshop": {
       "total": 22,
@@ -242,7 +242,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 202,
-      "dataBacked": 135
+      "dataBacked": 175
     }
   },
   "byModule": {
@@ -276,7 +276,7 @@
       "placeholder": 0,
       "mobileOwed": 0,
       "e2e": 6,
-      "dataBacked": 5
+      "dataBacked": 6
     },
     "appointments": {
       "total": 5,

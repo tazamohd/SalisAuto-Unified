@@ -10,7 +10,7 @@
 
 # API — timeclock
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 13 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 13 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |

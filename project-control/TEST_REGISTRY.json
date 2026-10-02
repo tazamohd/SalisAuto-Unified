@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -11,15 +11,15 @@
   "handEdit": "Never. Edit the source, then regenerate.",
   "note": "This catalogues what the suites contain, not whether they pass. Pass/fail is a dated, evidence-backed statement made only in docs/30_RELEASE_CERTIFICATION.",
   "totals": {
-    "suites": 410,
-    "cases": 4201,
+    "suites": 411,
+    "cases": 4206,
     "byKind": {
       "ACCESSIBILITY": 2,
       "E2E": 324,
       "INVENTORY_INTEGRITY": 201,
       "FINANCIAL_INTEGRITY": 241,
       "SECURITY": 262,
-      "UNIT_OR_API": 2909,
+      "UNIT_OR_API": 2914,
       "CONTRACT": 247,
       "DATA_FIDELITY": 15
     }
@@ -4601,6 +4601,27 @@
       "touchesRoles": [
         "owner",
         "advisor"
+      ]
+    },
+    {
+      "id": "TS-APP-TESTS-COMPONENT-WORKSHOP-CALENDAR-HONESTY-TEST-TSX",
+      "file": "app/tests/component/workshop-calendar-honesty.test.tsx",
+      "kind": "UNIT_OR_API",
+      "surface": "app",
+      "describes": [
+        "WorkshopCalendar — live schedule honesty (DEF-090)"
+      ],
+      "cases": [
+        "renders a real appointment on the bay grid without the invented job codes",
+        "shows an honest gap when no bays and no appointments exist",
+        "shows an honest gap when bays exist but nothing is booked",
+        "does not place cancelled bookings on the grid",
+        "derives Occupied Slots from the appointment data, not a literal"
+      ],
+      "caseCount": 5,
+      "touchesPaths": [],
+      "touchesRoles": [
+        "owner"
       ]
     },
     {

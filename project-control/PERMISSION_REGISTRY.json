@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-26",
+  "generatedAt": "2026-09-27",
   "generator": "tools/docs/generators/registries.mjs",
   "regenerate": "node tools/docs/generate.mjs",
   "derivedFrom": [
@@ -56,18 +56,18 @@
     "portalcustomer",
     "portalsupplier",
     "portalprocure",
-    "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
-    ",\n  ",
-    ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
-    ",\n  ",
-    ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+    "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
+    ",\r\n  ",
+    ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
+    ",\r\n  ",
+    ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
     "departments",
     "settings",
     "superadmin",
     "audit",
     "network",
     "timeclock",
-    "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+    "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
     "performance"
   ],
   "dataScopes": [
@@ -3996,525 +3996,525 @@
       "denied": false
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "owner",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "superadmin",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\n   * these were gated on `accounting`, which conflated ledger authority with\n   * claim adjudication; no dedicated role exists to hold different grants\n   * here yet, so every cell below is copied verbatim from what `accounting`\n   * granted, on its own column so the two can diverge without touching\n   * ledger access. */\n  ",
+      "module": "s\r\n   * four collections and the claim lifecycle (submit/approve/reject/pay). F-034:\r\n   * these were gated on `accounting`, which conflated ledger authority with\r\n   * claim adjudication; no dedicated role exists to hold different grants\r\n   * here yet, so every cell below is copied verbatim from what `accounting`\r\n   * granted, on its own column so the two can diverge without touching\r\n   * ledger access. */\r\n  ",
       "role": "test",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "owner",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "superadmin",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "test",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "owner",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "superadmin",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* AI platform administration — model/provider config, agent registry,\n   * automation rules, workflow builder, cross-org conversation history — kept\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\n   * may run an assistant can never reach what configures the platform. */\n  ",
+      "module": ",\r\n  /* AI platform administration — model/provider config, agent registry,\r\n   * automation rules, workflow builder, cross-org conversation history — kept\r\n   * apart from ordinary `ai` use so a Branch Manager or Service Advisor who\r\n   * may run an assistant can never reach what configures the platform. */\r\n  ",
       "role": "test",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "owner",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "superadmin",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  ",
+      "module": ",\r\n  ",
       "role": "test",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "owner",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "superadmin",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": ",\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\n   * create departments without also opening `admin`",
+      "module": ",\r\n  /* Department directory only — split from `admin` (F-038) so Staff-Directory/\r\n   * HR-Management/Departments (all `hr`-module screens) can read and, for hr,\r\n   * create departments without also opening `admin`",
       "role": "test",
       "grant": "",
       "actions": [],
@@ -5309,105 +5309,105 @@
       "denied": false
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "owner",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "superadmin",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "manager",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "advisor",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "technician",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "qc",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "parts",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "accountant",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "hr",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "frontdesk",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "callcenter",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "procurement",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "supplier",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "customer",
       "grant": "",
       "actions": [],
       "denied": true
     },
     {
-      "module": "s behalf\" (HR oversight). A manager\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\n   * included, since a platform operator has no business reading a tenant",
+      "module": "s behalf\" (HR oversight). A manager\r\n   * authors and edits their own drafts (`vce`). Nobody else — superadmin\r\n   * included, since a platform operator has no business reading a tenant",
       "role": "test",
       "grant": "",
       "actions": [],

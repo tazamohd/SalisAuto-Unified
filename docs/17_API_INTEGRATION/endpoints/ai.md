@@ -10,7 +10,7 @@
 
 # API — ai
 
-**Status:** GENERATED · **Sources as of:** 2026-09-26 · 18 endpoints
+**Status:** GENERATED · **Sources as of:** 2026-09-27 · 27 endpoints
 
 | Method | Path | Permission | Auth | Entity | Idempotent | Tests | Declared in |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -29,6 +29,15 @@
 | GET | `/api/v1/ai/conversations/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
 | GET | `/api/v1/ai/conversations/export` | ai:x | token | `conversations` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | POST | `/api/v1/ai/explain` | ai:v | token | — | — | 1 | `server/src/routes/ai.ts` |
+| GET | `/api/v1/ai/price-optimizer` | ai:v | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/ai/price-optimizer` | ai:c | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| DELETE | `/api/v1/ai/price-optimizer/:id` | ai:d | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/price-optimizer/:id` | ai:v | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| PATCH | `/api/v1/ai/price-optimizer/:id` | ai:e | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/price-optimizer/:id/history` | ai:v | token | — | — | — | `server/src/routes/history.ts` |
+| POST | `/api/v1/ai/price-optimizer/bulk-delete` | ai:d | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| POST | `/api/v1/ai/price-optimizer/bulk-update` | ai:e | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
+| GET | `/api/v1/ai/price-optimizer/export` | ai:x | token | `intelligentPriceOptimizer` | — | — | `server/src/routes/collections.ts (generated from server/src/registry.ts)` |
 | GET | `/api/v1/ai/reports/usage-summary` | ai:v | token | — | — | 1 | `server/src/routes/ai-reports.ts` |
 | GET | `/api/v1/ai/settings` | ai:v | token | — | — | 5 | `server/src/routes/ai.ts` |
 | GET | `/api/v1/ai/templates` | ai:v | token | — | — | 2 | `server/src/routes/ai.ts` |
@@ -39,5 +48,6 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | aiAgents | `/ai/agents` | `name`, `role`, `model` | `name`, `tasks`, `createdAt` | `status` | createdAt asc | read-only |
 | conversations | `/ai/conversations` | `title`, `userName` | `title`, `conversationDate`, `messageCount` | — | createdAt asc | read-only |
+| intelligentPriceOptimizer | `/ai/price-optimizer` | `partNumber`, `partName` | `partNumber`, `partName`, `status`, `confidence`, `createdAt` | `status` | createdAt desc | yes |
 
 An unknown `?sort=` key is a 400, not a silent fallback, so a typo is visible instead of ignored.
