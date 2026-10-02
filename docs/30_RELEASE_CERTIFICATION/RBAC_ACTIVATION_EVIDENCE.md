@@ -440,6 +440,61 @@ row-logic kept intact alongside the role gate.
   files (GarageMap/leaflet, vehicle-catalog/simple-icons, insurance contract
   entities) — none in Sprint 3 files.
 
+## Sprint 4
+
+### S4-2 — `withAuthPlane` fence VERIFIED (with a documentation fix)
+
+The fence is real and strong, but lives under a different name than the code
+claimed: `tests/isolation.test.ts` ("the authentication plane does not widen
+anything", :348-385) walks every file under `src/`, failing on any non-auth
+use of `withAuthPlane` **and** on any hardcoded
+`set_config('app.scope','platform')` — and it already carries a fix for a
+Windows path bug that had once kept it from running. The phantom filename
+`tests/isolation-plane.test.ts` cited in `auth/context.ts:12` and
+`auth/routes.ts:490` is corrected to the real suite.
+
+### S4-1 — `publicPrincipal` designed, stubbed, deny-by-default-proven
+
+`server/src/db/tenant.ts`: `publicPrincipal(orgId, branchId, customerId)` —
+role `customer`, scope `self`, customerId from the token's stored binding,
+org/branch never from the caller. No route uses it yet (there is still no
+public approval-token flow); it exists so the first one starts from the
+narrowest principal. `tests/public-principal.test.ts` (6/6,
+`TEST_DATABASE=salis_s4_validate`) pins: sees exactly the token's customer;
+reads only that customer's estimates; blanket-denial tables return nothing;
+an update against another customer's estimate matches **zero rows** (invisible,
+not forbidden — the 404-shape); an empty customerId reads as nobody
+(fail-closed `nullif`); the GUC the context sets is `self` and nothing wider.
+
+### S4-2b — OTP table decision (recorded, not changed)
+
+`otp_challenges` stays without RLS/org column for now: challenges are bound
+in code by `(purpose, subjectId, destination, challengeId)` and consumed
+once; the dedicated OTP least-privilege phase of the DB hardening sprint
+(salis-sprint-runner Phase 3) owns any schema change, and duplicating it here
+would fork that work. Risk accepted until that phase runs.
+
+### S4-3 — Branch-scope gap statement (risk acceptance)
+
+`r_branch` is RESTRICTIVE and bites only for scopes
+branch/own/self/assigned/external. Roles with scope `all` or `org`
+(owner, accountant, hr, callcenter, procurement, test) see the whole org at
+the DB; their branch narrowing is app-layer only. This is the designed
+meaning of `scope: all` (ROLE_META), not a defect; recorded so nobody
+re-discovers it as a finding. Revisit only if a business requirement makes
+branch confinement mandatory for an `all`-scoped role.
+
+### Extras folded in (session-manager request, both verified one-liners)
+
+- `app/scripts/mobile-version.mjs` shebang removed (CI calls it via `node`;
+  the test imports it as a module and the shebang was a syntax error):
+  `tests/unit/mobile-version.test.ts` now **6/6**.
+- Arabic failures diagnosed, NOT fixed (owned by the Arabic sharding
+  session): all four are stale-data fallout from source churn — the override
+  ratchet counts 1603 orphans against a 1576 budget (27 overrides whose
+  English sources were removed by screen rewrites) and one supplement entry
+  lost its source string. No RBAC involvement.
+
 ## S0-3 — Parser-flagged endpoint disposition
 
 **Result: 41/41 dispositioned, 0 DEFECTS.** Every flagged endpoint has a
