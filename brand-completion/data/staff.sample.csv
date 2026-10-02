@@ -1,0 +1,5 @@
+staff_id,name_en,name_ar,title_en,title_ar,department_en,department_ar,email,phone,mobile,is_sample
+STF-SAMPLE-001,Omar Al-Example,عمر المثال,Sales Director (SAMPLE),مدير المبيعات (عيّنة),Sales,المبيعات,omar.sample@example.com,+966 00 000 0000,+966 50 000 0000,TRUE
+STF-SAMPLE-002,Layla Sample-Hassan,ليلى عيّنة الحسن,Customer Success Lead (SAMPLE),قائدة نجاح العملاء (عيّنة),Customer Success,نجاح العملاء,layla.sample@example.com,+966 00 000 0000,+966 50 000 0001,TRUE
+STF-SAMPLE-003,Abdulrahman Placeholder Al-Longname,عبدالرحمن بن عبدالعزيز بن محمد آل الاسم الطويل التجريبي,Senior Diagnostic Technician — Long Title Test (SAMPLE),فني تشخيص أول — اختبار مسمى وظيفي طويل (عيّنة),Workshop,الورشة,abdulrahman.sample@example.com,+966 00 000 0000,+966 50 000 0002,TRUE
+STF-SAMPLE-004,Sara Example,سارة المثال,Service Advisor (SAMPLE),مستشارة الخدمة (عيّنة),Workshop,الورشة,sara.sample@example.com,+966 00 000 0000,+966 50 000 0003,TRUE

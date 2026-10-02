@@ -1,0 +1,25 @@
+SALIS AUTO · سلس أوتو
+
+
+{{section_label}}
+{{headline}}
+
+{{lead_paragraph}}
+
+{{cta_label}}: {{cta_url}}
+
+Screens shown are the real product running on demo data. SALIS AUTO is pre-launch: built and tested, not yet in production.
+
+— {{section_1_title}}
+{{section_1_text}}
+
+— {{section_2_title}}
+{{section_2_text}}
+
+{{tip_title}}: {{tip_text}}
+
+—
+{{postal_address}}
+{{consent_reason}}
+Unsubscribe: {{unsubscribe_url}}
+Manage preferences: {{preferences_url}}
